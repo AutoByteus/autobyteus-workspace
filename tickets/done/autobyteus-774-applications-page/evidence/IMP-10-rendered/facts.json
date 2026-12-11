@@ -1,0 +1,56 @@
+{
+  "startedAt": "2026-12-11T09:28:50.104Z",
+  "node": "v22.23.1",
+  "checks": {
+    "P01": {
+      "result": "Pass",
+      "detail": "three Available cards (one needs newer)"
+    },
+    "P01b": {
+      "result": "Pass",
+      "detail": "nothing installed state"
+    },
+    "P02": {
+      "result": "Pass",
+      "detail": "Installed mark with Open"
+    },
+    "C01": {
+      "result": "Pass",
+      "detail": "two entries: the team and the agent"
+    },
+    "C01b": {
+      "result": "Pass",
+      "detail": "the team shows its members"
+    }
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:95324",
+    "backend": "terminated:94914",
+    "owned": "removed"
+  },
+  "isolation": {
+    "owned": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-774-preview-5RRpoU",
+    "backendPort": 57725,
+    "frontendPort": 57726
+  },
+  "backendEnvKeys": [
+    "AUTOBYTEUS_ALLOWED_ORIGINS",
+    "AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY",
+    "AUTOBYTEUS_APPLICATIONS_LISTING_URL",
+    "AUTOBYTEUS_SERVER_HOST",
+    "AUTOBYTEUS_TEMP_WORKSPACE_DIR",
+    "COREPACK_ENABLE_AUTO_PIN"
+  ],
+  "apps": [
+    "research-desk",
+    "lab-notes"
+  ],
+  "configureText": "Applications\nCP\nConfiguration Probe\n\nTest fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.\n\nEnter\n\nCan't run yet: Antigravity CLI isn't available.\n\nConfiguration Probe can't run yet\nConfiguration Probe is set to use Antigravity CLI, which isn't available on this computer.\n\nUntil this is fixed, Configuration Probe can't start its agents, so you can't enter it yet.\n\nFix it in one of these ways:\n\nChoose another runtime or model for Probe Team, Probe Solo below (for example Claude, a model with an API key, or a local model), then press Save.\nOr install Antigravity CLI in Settings → Agent Runtimes, then press Check again.\nCheck again\nPT\nTeam:\nProbe Team\nModel\ngemini-3.8-flash-low\nAntigravity CLI\nThinking\nNot available for this model\nFolder\nDefault folder\nCustom folder\n\n/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-774-preview-5RRpoU/server-data/applications/research-desk/workspace\n\nMembers\nP\nprobe\ngemini-3.8-flash-low · Antigravity CLI\nPS\nAgent:\nProbe Solo\nModel\ngemini-3.8-flash-low\nAntigravity CLI\n\nNo longer offered by Antigravity CLI. Choose another model before this run resumes.\n\nThinking\nNot available for this model\nFolder\nDefault folder\nCustom folder\n\n/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-774-preview-5RRpoU/server-data/applications/research-desk/workspace\n\nSettings\nGreeting\nDraft tone\nNot selected\nFriendly\nDirect\nPlatforms\nReddit\nHacker News\nMaximum leads\nVerbose\nEnabled\nAPI key\nLinks\nAsk before opening",
+  "memberButtons": [
+    "P\nprobe\ngemini-3.8-flash-low · Antigravity CLI",
+    ""
+  ],
+  "settingsUrl": "http://127.0.0.1:57726/settings?section=applications",
+  "result": "Done"
+}

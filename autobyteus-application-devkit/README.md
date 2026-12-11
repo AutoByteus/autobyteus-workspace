@@ -25,7 +25,7 @@ With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my
 
 The starter has a `.gitignore` and a `pnpm-workspace.yaml` that approves esbuild's install script; pnpm 11 and later fail `pnpm install` without that approval (pnpm 10 only warns). Keep the file; npm ignores it.
 
-The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Import `dist/importable-package` into AutoByteus (Settings → Application Packages → Import Package).
+The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Install `dist/importable-package` in AutoByteus (Applications page → Install from file or folder → From a folder).
 
 ## Commands
 

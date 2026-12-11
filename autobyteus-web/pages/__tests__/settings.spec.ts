@@ -21,7 +21,6 @@ const translationMap: Record<string, string> = {
   'settings.page.sections.language': 'Language',
   'settings.page.sections.localTools': 'Local Tools',
   'settings.page.sections.mcpServers': 'MCP Servers',
-  'settings.page.sections.applications': 'Applications',
   'settings.page.sections.agentPackages': 'Agent Packages',
   'settings.page.sections.serverSettings': 'Server Settings',
   'settings.page.sections.extensions': 'Extensions',
@@ -76,10 +75,6 @@ const mountSettings = () =>
         DisplaySettingsManager: { template: '<div data-testid="section-display" />' },
         LanguageSettingsManager: { template: '<div data-testid="section-language" />' },
         AboutSettingsManager: { template: '<div data-testid="section-updates" />' },
-        ApplicationsManager: {
-          emits: ['openServerSettings'],
-          template: '<div data-testid="section-applications"><button data-testid="applications-open-server-settings" @click="$emit(\'openServerSettings\')" /></div>',
-        },
         AgentPackagesManager: { template: '<div data-testid="section-agent-packages" />' },
         ExtensionsManager: { template: '<div data-testid="section-extensions" />' },
         ToolsManagementWorkspace: { template: '<div data-testid="section-tools-management" />' },
@@ -120,7 +115,6 @@ describe('settings page', () => {
     expect(wrapper.text()).toContain('Updates')
     expect(wrapper.text()).toContain('Local Tools')
     expect(wrapper.text()).toContain('MCP Servers')
-    expect(wrapper.text()).toContain('Applications')
     expect(wrapper.text()).toContain('Agent Packages')
     expect(wrapper.text()).toContain('Server Settings')
     const sidebarText = wrapper.text()
@@ -448,36 +442,18 @@ describe('settings page', () => {
     expect(setupState.activeSection).toBe('mcp-servers')
   })
 
-  it('supports applications section query and activates the Applications section (autobyteus-46)', async () => {
-    routeMock.query = { section: 'applications' }
+  // autobyteus-774 (REQ-003): applications are managed on the Applications page; Settings has no Applications section,
+  // and its old links (and the retired application-packages one) open the default section.
+  it.each(['applications', 'application-packages'])('has no Applications section: ?section=%s opens the default section', async (section) => {
     const wrapper = mountSettings()
+    expect(wrapper.find('[data-testid="settings-nav-applications"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Applications')
+
+    routeMock.query = { section }
+    const linked = mountSettings()
     await nextTick()
-    const setupState = (wrapper.vm as any).$?.setupState
-
-    expect(setupState.activeSection).toBe('applications')
-    expect(wrapper.find('[data-testid="section-applications"]').exists()).toBe(true)
-  })
-
-  it('names the section Applications in the menu and opens it; the retired application-packages query falls back to the default', async () => {
-    const wrapper = mountSettings()
-    expect(wrapper.get('[data-testid="settings-nav-applications"]').text()).toBe('Applications')
-    expect(wrapper.find('[data-testid="settings-nav-application-packages"]').exists()).toBe(false)
-    await wrapper.get('[data-testid="settings-nav-applications"]').trigger('click')
-    expect(wrapper.find('[data-testid="section-applications"]').exists()).toBe(true)
-
-    routeMock.query = { section: 'application-packages' }
-    const retired = mountSettings()
-    await nextTick()
-    expect(retired.find('[data-testid="section-applications"]').exists()).toBe(false)
-    expect(retired.find('[data-testid="section-api-keys"]').exists()).toBe(true)
-  })
-
-  it('opens Server Settings Basics when the Applications section links to the switch (REQ-001)', async () => {
-    routeMock.query = { section: 'applications' }
-    const wrapper = mountSettings()
-    await nextTick()
-    await wrapper.get('[data-testid="applications-open-server-settings"]').trigger('click')
-    expect(wrapper.get('[data-testid="section-server-settings"]').text()).toContain('mode=quick')
+    expect((linked.vm as any).$?.setupState.activeSection).toBe('api-keys')
+    expect(linked.find('[data-testid="section-api-keys"]').exists()).toBe(true)
   })
 
   it('supports agent-packages section query and activates agent-packages section', async () => {

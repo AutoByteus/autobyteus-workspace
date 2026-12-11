@@ -3,7 +3,7 @@
     <ServerSettingsEndpointCards @notify="showNotification" />
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-      <ApplicationsFeatureToggleCard />
+      <ApplicationRunsCard />
       <MediaDefaultModelsCard />
       <CodexFullAccessCard />
       <ClaudeRuntimeCard />
@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import ApplicationsFeatureToggleCard from '~/components/settings/ApplicationsFeatureToggleCard.vue'
+import ApplicationRunsCard from '~/components/settings/ApplicationRunsCard.vue'
 import ClaudeRuntimeCard from '~/components/settings/ClaudeRuntimeCard.vue'
 import CodexFullAccessCard from '~/components/settings/CodexFullAccessCard.vue'
 import CompactionConfigCard from '~/components/settings/CompactionConfigCard.vue'

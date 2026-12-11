@@ -80,7 +80,7 @@ try {
     if (url.pathname === '/graphql') {
       const body = req.postDataJSON() || {}; evidence.graphql.push({ operation: body.operationName, query: body.query })
       assert(!/^\s*mutation/.test(body.query || ''), 'Navigation must not mutate project/backend data')
-      const data = { projects: [], agentDefinitions: [], agentTeamDefinitions: [], agentOrgDefinitions: [], workspaces: [], listWorkspaceRunHistory: [], listCollaborationRootHistory: [], applicationsCapability: { __typename: 'ApplicationsCapability', enabled: true, settingKey: 'ENABLE_APPLICATIONS', source: 'SERVER_SETTING', scope: 'BOUND_NODE' } }
+      const data = { projects: [], agentDefinitions: [], agentTeamDefinitions: [], agentOrgDefinitions: [], workspaces: [], listWorkspaceRunHistory: [], listCollaborationRootHistory: [] }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
     }
     if (url.pathname.startsWith('/rest/') || url.pathname === '/health') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) })
@@ -109,16 +109,14 @@ try {
   }
   await gotoFixture()
   await record('B-001', async () => {
-    const observations = {}; observations.expandedOn = await checkOrder('expanded', labels); await screenshot('expanded-applications-on')
-    await collapse(); observations.compactOn = await checkOrder('compact', labels); await screenshot('compact-applications-on')
-    await page.getByTestId('toggle-applications').click(); observations.compactOff = await checkOrder('compact', labels.filter(x => x !== 'Applications'))
-    await redock(); observations.expandedOff = await checkOrder('expanded', labels.filter(x => x !== 'Applications')); return observations
+    const observations = {}; observations.expanded = await checkOrder('expanded', labels); await screenshot('expanded')
+    await collapse(); observations.compact = await checkOrder('compact', labels); await screenshot('compact')
+    await redock(); return observations
   })
   await record('B-002', async () => {
-    // projects-always-on: Projects has no capability; it stays directly after Agent Orgs whatever Applications is.
-    const result = { expandedAppsOff: await checkOrder('expanded', labels.filter(x => x !== 'Applications')) }
-    await page.getByTestId('toggle-applications').click(); result.expandedAppsOn = await checkOrder('expanded', labels)
-    await collapse(); result.compactAppsOn = await checkOrder('compact', labels); await redock(); return result
+    // projects-always-on: Projects stays directly after Agent Orgs; autobyteus-774: Applications is always shown, after Projects.
+    const result = { expanded: await checkOrder('expanded', labels) }
+    await collapse(); result.compact = await checkOrder('compact', labels); await redock(); return result
   })
   await record('B-003', async () => {
     const projects = () => expanded().filter({ hasText: /^Projects$/ })

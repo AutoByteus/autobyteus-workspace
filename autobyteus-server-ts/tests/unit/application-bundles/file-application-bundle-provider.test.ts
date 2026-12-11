@@ -147,15 +147,6 @@ describe("FileApplicationBundleProvider", () => {
           executionResourceSlots: [
             {
               slotKey: "draftingTeam",
-              name: "Drafting Team",
-              allowedExecutionResourceKinds: ["AGENT_TEAM"],
-              supportedLaunchConfig: {
-                AGENT_TEAM: {
-                  runtimeKind: true,
-                  llmModelIdentifier: true,
-                  workspaceRootPath: true,
-                },
-              },
               defaultExecutionResourceRef: {
                 source: "bundle",
                 kind: "AGENT_TEAM",
@@ -358,15 +349,6 @@ describe("FileApplicationBundleProvider", () => {
       executionResourceSlots: [
         {
           slotKey: "draftingTeam",
-          allowedExecutionResourceKinds: ["AGENT_TEAM"],
-          allowedExecutionResourceSources: ["bundle", "shared"],
-          supportedLaunchConfig: {
-            AGENT_TEAM: {
-              runtimeKind: true,
-              llmModelIdentifier: true,
-              workspaceRootPath: true,
-            },
-          },
           defaultExecutionResourceRef: {
             source: "bundle",
             kind: "AGENT_TEAM",
@@ -497,8 +479,7 @@ describe("FileApplicationBundleProvider", () => {
           executionResourceSlots: [
             {
               slotKey: "broken slot key",
-              name: "Broken Slot",
-              allowedExecutionResourceKinds: ["AGENT_TEAM"],
+              defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
             },
           ],
         },
@@ -585,57 +566,65 @@ describe("FileApplicationBundleProvider", () => {
     );
   });
 
-  it.each([
-    {
-      name: "allowedResourceKinds",
-      legacySlotFields: {
-        allowedResourceKinds: ["AGENT_TEAM"],
-      },
-      expectedMessage: "executionResourceSlots[0].allowedResourceKinds is no longer supported",
-    },
-    {
-      name: "allowedResourceOwners",
-      legacySlotFields: {
-        allowedResourceOwners: ["bundle"],
-      },
-      expectedMessage: "executionResourceSlots[0].allowedResourceOwners is no longer supported",
-    },
-    {
-      name: "defaultResourceRef",
-      legacySlotFields: {
-        defaultResourceRef: {
-          owner: "bundle",
-          kind: "AGENT_TEAM",
-          localId: "sample-team",
-        },
-      },
-      expectedMessage: "executionResourceSlots[0].defaultResourceRef is no longer supported",
-    },
-    {
-      name: "defaultExecutionResourceRef.owner",
-      legacySlotFields: {
-        defaultExecutionResourceRef: {
-          owner: "bundle",
-          source: "bundle",
-          kind: "AGENT_TEAM",
-          localId: "sample-team",
-        },
-      },
-      expectedMessage: "executionResourceSlots[0].defaultExecutionResourceRef.owner is no longer supported",
-    },
-  ])("surfaces legacy slot field $name as diagnostics", async ({ legacySlotFields, expectedMessage }) => {
+  it("reads an entry written in the older shape, ignoring keys that no longer have a meaning (AC-016)", async () => {
+    // Lead Radar-shaped entry: published packages are frozen and still carry these keys.
     await writeBundle(builtInRoot, {
       manifestOverrides: {
         executionResourceSlots: [
           {
             slotKey: "draftingTeam",
             name: "Drafting Team",
+            description: "Writes the drafts.",
+            required: false,
             allowedExecutionResourceKinds: ["AGENT_TEAM"],
-            ...legacySlotFields,
+            allowedExecutionResourceSources: ["bundle", "shared"],
+            allowedResourceKinds: ["AGENT_TEAM"],
+            defaultResourceRef: { owner: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
+            supportedLaunchConfig: { AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true } },
+            defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
           },
         ],
       },
     });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.diagnostics).toEqual([]);
+    expect(snapshot.applications).toHaveLength(1);
+    expect((await buildProvider().listBundles())[0]?.executionResourceSlots).toEqual([
+      {
+        slotKey: "draftingTeam",
+        defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
+      },
+    ]);
+  });
+
+  it.each([
+    {
+      name: "a missing default",
+      slot: { slotKey: "draftingTeam", allowedExecutionResourceKinds: ["AGENT_TEAM"] },
+      expectedMessage:
+        "executionResourceSlots[0].defaultExecutionResourceRef must name the application's own agent or team (source \"bundle\").",
+    },
+    {
+      name: "a shared default",
+      slot: {
+        slotKey: "draftingTeam",
+        defaultExecutionResourceRef: { source: "shared", kind: "AGENT_TEAM", definitionId: "shared-team" },
+      },
+      expectedMessage:
+        "executionResourceSlots[0].defaultExecutionResourceRef must name the application's own agent or team (source \"bundle\").",
+    },
+    {
+      name: "a legacy owner key inside the default",
+      slot: {
+        slotKey: "draftingTeam",
+        defaultExecutionResourceRef: { owner: "bundle", source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
+      },
+      expectedMessage: "executionResourceSlots[0].defaultExecutionResourceRef contains unsupported key 'owner'.",
+    },
+  ])("quarantines an entry with $name", async ({ slot, expectedMessage }) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { executionResourceSlots: [slot] } });
 
     const snapshot = await buildProvider().getCatalogSnapshot();
 
@@ -650,8 +639,6 @@ describe("FileApplicationBundleProvider", () => {
         executionResourceSlots: [
           {
             slotKey: "draftingTeam",
-            name: "Drafting Team",
-            allowedExecutionResourceKinds: ["AGENT_TEAM"],
             defaultExecutionResourceRef: {
               source: "bundle",
               kind: "AGENT_TEAM",

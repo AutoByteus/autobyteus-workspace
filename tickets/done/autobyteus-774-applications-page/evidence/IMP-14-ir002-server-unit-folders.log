@@ -1,0 +1,15 @@
+# IMP-14 (IR-002) server unit folders reached by the credential-readiness and sign-in changes and CR-001
+# Command: (autobyteus-server-ts) pnpm exec vitest run tests/unit/application-platform tests/unit/application-bundles tests/unit/agent-execution/backends/grok --no-watch --maxWorkers=1
+# Commit: b710b3f65c + the whole IR-002 working tree (committed next); 1-minute load 86 at start (narrow run, one worker)
+# Env: inherited shell; the server test setup removes every variable outside its allowlist before a unit file loads (QR-003 table)
+# Guard check: with the two IR-002 source files set back to HEAD, 13 of the 56 cases in the three changed test files fail (adapter, validator, Grok registration); restored, all pass
+ Test Files  19 passed (19)
+      Tests  193 passed (193)
+   Duration  14.74s (transform 4.05s, setup 655ms, import 10.50s, tests 1.61s, environment 1ms)
+exit=0
+
+## Added after the reuse search: the one other server test file that builds the bundle provider
+# Command: (autobyteus-server-ts) pnpm exec vitest run tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts --no-watch --maxWorkers=1
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0

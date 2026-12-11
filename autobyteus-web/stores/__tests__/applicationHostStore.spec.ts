@@ -3,15 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { installFullScreenDouble, type FullScreenDouble } from '~/utils/application/__tests__/fullScreenDouble'
 
 const {
-  applicationsCapabilityStoreMock,
   windowNodeContextStoreMock,
   fetchMock,
 } = vi.hoisted(() => ({
-  applicationsCapabilityStoreMock: {
-    ensureResolved: vi.fn(),
-    isEnabled: true,
-    status: 'resolved',
-  },
   windowNodeContextStoreMock: {
     bindingRevision: 0,
     lastReadyError: null,
@@ -19,10 +13,6 @@ const {
     getBoundEndpoints: vi.fn(),
   },
   fetchMock: vi.fn(),
-}))
-
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => applicationsCapabilityStoreMock,
 }))
 
 vi.mock('~/stores/windowNodeContextStore', () => ({
@@ -55,10 +45,6 @@ describe('applicationHostStore', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     vi.stubGlobal('fetch', fetchMock)
-
-    applicationsCapabilityStoreMock.ensureResolved.mockResolvedValue(undefined)
-    applicationsCapabilityStoreMock.isEnabled = true
-    applicationsCapabilityStoreMock.status = 'resolved'
 
     windowNodeContextStoreMock.bindingRevision = 0
     windowNodeContextStoreMock.lastReadyError = null

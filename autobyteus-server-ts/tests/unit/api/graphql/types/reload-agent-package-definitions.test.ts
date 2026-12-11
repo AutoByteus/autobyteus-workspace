@@ -23,7 +23,6 @@ describe("reloadAgentPackageDefinitions GraphQL boundary", () => {
       collaborationRootHistoryService: {} as never,
       runModelConfigService: {} as never,
       bundleService: {} as ApplicationBundleService,
-      capabilityService: {} as never,
       packageQueries: {} as ApplicationPackageRegistryService,
       packageCommands: {} as never,
       applicationListing: {} as never,

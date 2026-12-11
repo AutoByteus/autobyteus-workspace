@@ -7,7 +7,6 @@ import {
   getStudioAgentRunService,
   getStudioAgentTeamDefinitionService,
   getStudioApplicationBundleService,
-  getStudioApplicationCapabilityService,
   getStudioApplicationListing,
   getStudioApplicationAgentActivity,
   getStudioApplicationPackageCommands,
@@ -37,7 +36,6 @@ const buildServices = () => ({
   runTree: { subject: "run-tree" },
   runViewStreams: { subject: "run-view-streams" },
   bundleService: { subject: "bundle" },
-  capabilityService: { subject: "capability" },
   packageQueries: { subject: "package-queries" },
   packageCommands: { subject: "package-commands" },
   applicationListing: { subject: "application-listing" },
@@ -64,7 +62,6 @@ describe("Studio application API service registration", () => {
     expect(getStudioCollaborationRootHistoryService()).toBe(services.collaborationRootHistoryService);
     expect(getStudioRunModelConfigService()).toBe(services.runModelConfigService);
     expect(getStudioApplicationBundleService()).toBe(services.bundleService);
-    expect(getStudioApplicationCapabilityService()).toBe(services.capabilityService);
     expect(getStudioApplicationPackageQueries()).toBe(services.packageQueries);
     expect(getStudioApplicationPackageCommands()).toBe(services.packageCommands);
     expect(getStudioApplicationListing()).toBe(services.applicationListing);
@@ -93,7 +90,6 @@ describe("Studio application API service registration", () => {
     "collaborationRootHistoryService",
     "runModelConfigService",
     "bundleService",
-    "capabilityService",
     "packageQueries",
     "packageCommands",
     "applicationListing",

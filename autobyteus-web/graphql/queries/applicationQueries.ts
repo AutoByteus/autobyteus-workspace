@@ -8,10 +8,6 @@ export const ApplicationCatalogFields = gql`
     name
     description
     iconAssetPath
-    executionResourceSlots {
-      slotKey
-      required
-    }
   }
 `
 

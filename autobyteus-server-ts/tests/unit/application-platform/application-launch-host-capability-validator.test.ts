@@ -446,13 +446,14 @@ describe("ApplicationLaunchHostCapabilityValidator issue cause (autobyteus-55)",
   const offered = (runtimeKind: string, id: string) => model(id, "provider-1", LLMRuntime.API);
   const validatorFor = (input: {
     credential?: ApplicationProviderCredentialReadiness;
-    availability?: { enabled: boolean; reason: string | null };
+    availability?: { enabled: boolean; reason: string | null; signedOut?: true };
     catalog?: (runtime: string, id: string) => Promise<unknown>;
     policy?: ApplicationCurrentModelSelectionPolicy;
   }) => new ApplicationLaunchHostCapabilityValidator({
     currentModelSelectionPolicy: input.policy ?? policyOk(),
     runtimeAvailabilityService: { getRuntimeAvailability: async (runtimeKind: RuntimeKind) => ({
-      runtimeKind, enabled: input.availability?.enabled ?? true, reason: input.availability?.reason ?? null }) },
+      runtimeKind, enabled: input.availability?.enabled ?? true, reason: input.availability?.reason ?? null,
+      ...(input.availability?.signedOut ? { signedOut: true as const } : {}) }) },
     modelCatalogService: { resolveExactCurrentLlmModel: (input.catalog ?? (async (runtime: string, id: string) => offered(runtime, id))) as never },
     providerCredentialReadiness: {
       ...credentialPort(),
@@ -474,6 +475,30 @@ describe("ApplicationLaunchHostCapabilityValidator issue cause (autobyteus-55)",
     expect(issues).toEqual([expect.objectContaining({
       code: "RUNTIME_UNAVAILABLE", message: "Claude Agent SDK is not installed.",
       cause: { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK },
+    })]);
+  });
+
+  it("reports a signed-out runtime as needing its sign-in, not as unavailable, and stops there (autobyteus-774 SR-009)", async () => {
+    const catalog = vi.fn();
+    const validator = validatorFor({
+      availability: { enabled: false, reason: "Not signed in on this node. Run `agy` to sign in.", signedOut: true },
+      catalog,
+    });
+    const issues = await validator.validate(configuration([{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low" }]));
+    expect(issues).toEqual([{
+      severity: "blocking", scope: "HOST_CAPABILITY", code: "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+      slotKey: "draftingTeam", memberAddress: null, message: "Not signed in on this node. Run `agy` to sign in.",
+      cause: { kind: "SIGN_IN_REQUIRED", runtimeKind: RuntimeKind.ANTIGRAVITY_CLI },
+    }]);
+    expect(catalog).not.toHaveBeenCalled();
+  });
+
+  it("keeps any other disabled Antigravity as not available (autobyteus-774 SR-009)", async () => {
+    const issues = await validatorFor({ availability: { enabled: false, reason: "agy is not installed." } })
+      .validate(configuration([{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "gemini-3.8-flash-low" }]));
+    expect(issues).toEqual([expect.objectContaining({
+      code: "RUNTIME_UNAVAILABLE", message: "agy is not installed.",
+      cause: { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind: RuntimeKind.ANTIGRAVITY_CLI },
     })]);
   });
 
@@ -522,10 +547,13 @@ describe("ApplicationLaunchHostCapabilityValidator issue cause (autobyteus-55)",
     }]);
   });
 
-  it("gives no cause when the adapter cannot say what is missing (an unknown reading, an unsupported runtime)", async () => {
-    const issues = await validatorFor({ credential: { configured: false, reason: "Credential readiness is unsupported for model runtime 'x'.", missing: null } })
-      .validate(configuration([{ runtimeKind: RuntimeKind.GROK_BUILD, llmModelIdentifier: "grok-4.7" }]));
-    expect(issues).toHaveLength(1);
+  it.each([
+    ["an unknown reading", RuntimeKind.GROK_BUILD, "grok-4.7", "Grok Build authentication is unavailable: exited with code 1."],
+    ["a runtime with no credential owner", RuntimeKind.AUTOBYTEUS, "future-model", "Credential readiness is unsupported for model runtime 'x'."],
+  ])("gives no cause when the adapter cannot say what is missing: %s", async (_label, runtimeKind, llmModelIdentifier, reason) => {
+    const issues = await validatorFor({ credential: { configured: false, reason, missing: null } })
+      .validate(configuration([{ runtimeKind, llmModelIdentifier }]));
+    expect(issues).toEqual([expect.objectContaining({ code: "RUNTIME_AUTHENTICATION_UNAVAILABLE", message: reason })]);
     expect(issues[0]).not.toHaveProperty("cause");
   });
 });

@@ -1,40 +1,31 @@
 #!/usr/bin/env node
-// The application page (autobyteus-732's design) of an application whose bundled default cannot run, in a real browser against a
-// real node (autobyteus-55 SR-005: AC-003..AC-008, AC-012, AC-021, AC-023, AC-028, AC-029).
+// Configure on the run settings card (autobyteus-774; AC-013, AC-014, AC-015, AC-017, AC-018), in a real browser against a
+// real node. A probe-owned built node runs Codex App Server through the scripted Codex CLI
+// (`autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs` linked as `codex`; models M1, M2, M3, each with
+// Thinking "medium"); the same script linked as `agy` and `grok` answers Antigravity's and Grok's sign-in reads. It imports one application from a folder: a team slot (members writer and reviewer, team model M1)
+// whose `application.json` entry still carries every retired key and a `supportedLaunchConfig` that allows nothing, and an
+// agent slot. A Nuxt dev server serves Studio; headless Chrome opens the application's page as the owner. The application's
+// next run is started through its own backend query (`launchProbeRun`) and read back from the node's team run record.
 //
-// A probe-owned built node imports three applications (the third, a runnable one that is entered for the Configure panel, is built from the fixture as is): "Brief Studio" (one team slot whose
-// default is Codex App Server, no settings) and "Lead Radar" (one team slot, and settings: sites to search and a required
-// Tavily key). A probe-owned Nuxt dev server serves Studio and headless Chromium (owner credential on every request, as the
-// desktop does) opens them at 1280x800, in English and in Chinese.
+//   S01 (AC-018, AC-014, AC-015) Codex signed out: one name per agent or team, no tag, chooser or switch; the readiness
+//       notice names what cannot run; the Model row is not locked. Signed in + "Check again": the notice goes.
+//   S02 (AC-013, design walk a) member /writer Thinking, then the team's Model M2, Save: the stored row is the team's
+//       model alone (writer followed it); the next run: every member on M2 with the model's defaults.
+//   S03 (AC-013, design walk c; Reset) /writer saved with its own Thinking on M1; the app's team model becomes M3: the
+//       panel shows /writer customized, reviewer following M3, no warning; the next run keeps /writer on M1 with its
+//       Thinking. Model Reset on /writer, Save: /writer follows M3 in the stored row and in the next run.
+//   S04 (AC-017) saved writer M2 and reviewer M2 + Thinking; the team becomes writer + editor: the panel shows writer
+//       with its own model, editor following the team, no reviewer, no warning; the next run starts that way.
+//   S05 (CR-005, SR-008/SR-009) the team set to Antigravity, then to Grok, each signed out on this node: the readiness
+//       notice offers that runtime's sign-in (`agy`; Grok: the sign-in button or `grok login --oauth`), never says the
+//       runtime is unavailable, unsupported or not installed; the entry gate under Enter says it isn't signed in and Enter
+//       is off. Grok signed in + "Check again": the notice goes and Enter is on. The sign-in button is never pressed.
+// "Not available for this model" (a model without Thinking): every scripted Codex model has Thinking, so
+// RunSettingsCard.spec covers that row.
 //
-// LIMIT, stated plainly: this sandbox has no Codex account, and a node without the Codex CLI does not report a signed-out Codex
-// the way a node with the CLI does. So the probe rewrites ONE response, `GET .../execution-resource-configurations`:
-//   - Brief Studio, no saved choice: the shape the server's own red-to-green e2e proves a node returns for a signed-out Codex
-//     (`HOST_REQUIREMENT_MISSING`, `HOST_CAPABILITY` issues with `cause: SIGN_IN_REQUIRED`);
-//   - Brief Studio, step 4: the shape of a saved shared team that was deleted later (`SAVED_RESOURCE_UNAVAILABLE`, no baseline);
-//   - Lead Radar, always: runnable, as it is for a user whose Codex works (Ryan's case, AC-021).
-// Everything else (the page, the saves, the node's answers to the saves) is real. The server side of the signed-out state is
-// evidenced by the server e2e, not by this probe.
-//
-//   1. Brief Studio, signed-out default: the page opens (never an error page); under Agents, one plain notice (title, one
-//      problem line, what it affects, the fixes, "Check again") with no identifier, code or server sentence, in English and
-//      Chinese; no raw issue box in the agent card; Enter is disabled with the plain reason under it. With one agent change
-//      unsaved, "Check again" (the account signed in: the rewrite off) takes the node's new reading and keeps the change.
-//   2. Brief Studio, another choice: another runtime and a model, "Save" stores the choice on the node (read back through REST).
-//   3. Lead Radar, Ryan's case (AC-021, SR-008): from the top of the page, scroll only as far as the Reddit checkbox needs to be
-//      visible, tick it, scroll no further, and capture that one view: it must show Enter disabled with "Save or cancel your
-//      changes first." under it AND the Settings section's Save and Cancel row. When it does not, the probe records a FINDING
-//      (printed, in result.json, with the screenshot) instead of failing; the layout is not changed. Save then enables Enter.
-//      `--lead-radar-package=<folder with applications/lead-radar>` imports the real Lead Radar 1.0.0 package (its agent slot and
-//      five settings) instead of the stand-in built from the configuration fixture.
-//   4. A saved choice that no longer works (rewritten response): the agent line, the notice and the reason under Enter say it in
-//      plain words, no identifier and no server sentence, and the team shows no "Loading current team members" line.
-//   5. AC-031 (SR-009): the Save/Cancel row of a part with unsaved changes stays at the bottom of the view inside its own part:
-//      an agent card taller than the view, Lead Radar's agent card and Settings both with changes (the rows never overlap), and the
-//      Configure side panel of an entered application. Each is scanned top to bottom: sticky, inside its part, in view while its
-//      part is on screen. (A smaller window height makes the card or the panel taller than the view; the height is recorded.)
-//
-// Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree), a Chromium (see --browser-executable).
+// Environment (TESTING.md Rule 2, QR-003): every child gets only PATH, TMPDIR, LANG, USER, LOGNAME, SHELL, a probe-owned
+// HOME and the variables the probe names. Its own data folder, ports and temporary folder, removed at the end.
+// Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree), Chrome.
 // Run: `pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime -- --output-dir=<new folder>`.
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -42,10 +33,13 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, withNodeCredential, redactCredentials } from './fixtures/probe-node-access.mjs';
+import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
+import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
+import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
 attachToProbeProcess();
 
 const require = createRequire(import.meta.url);
@@ -53,24 +47,50 @@ const { chromium } = require('playwright-core');
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const root = path.dirname(webDir);
 const serverDir = path.join(root, 'autobyteus-server-ts');
-const { buildConfigurationProbePackage } =
+const { buildConfigurationProbePackage, CONFIGURATION_PROBE_TEAM_SLOT: TEAM_SLOT } =
   await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
+const FAKE_CLI = path.join(serverDir, 'tests/fixtures/agent-runtimes-fake-cli.mjs');
 
 const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const outputDir = path.resolve(arg('output-dir', path.join(webDir, 'test-results/application-setup-without-default-runtime', new Date().toISOString().replace(/[:.]/g, '-'))));
+const outputDir = prepareOutputDir(probeOutputDir(webDir, 'application-setup-without-default-runtime', arg('output-dir')));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
-  || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
+  || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const timeoutMs = Number(arg('timeout-ms', '180000'));
-const leadRadarPackage = arg('lead-radar-package', null);
-/** Lead Radar as the probe imports it: the real 1.0.0 package when given (an agent slot, its sites field is `platforms`), else a stand-in. */
-const radar = leadRadarPackage
-  ? { localId: 'lead-radar', slotKey: 'leadFinder', sitesKey: 'platforms', resetSites: { key: 'platforms', action: 'SET_VALUE', value: ['hackernews'] }, storedAfterTick: ['reddit', 'hackernews'] }
-  : { localId: 'lead-radar-probe', slotKey: 'probeTeam', sitesKey: 'sites', resetSites: { key: 'sites', action: 'CLEAR' }, storedAfterTick: ['reddit'] };
-const evidence = { startedAt: new Date().toISOString(), result: 'Fail', findings: [], failures: [], leadRadarPackage: leadRadarPackage ?? 'stand-in from the configuration fixture', platform: `${process.platform}-${process.arch}`, node: process.version, browserExecutable: executablePath || 'playwright-default', cases: {}, error: null };
-const assert = (condition, message) => { if (!condition) throw new Error(message); };
+
+const CODEX = 'codex_app_server';
+const M1 = 'gpt-5.6-luna';
+const M2 = 'gpt-774-m2';
+const M3 = 'gpt-774-m3';
+const MEDIUM = { reasoning_effort: 'medium' };
+const APP_ID = 'run-settings-probe';
+const AGY = 'antigravity_cli';
+const AGY_MODEL = 'gemini-3.8-flash-low';
+const GROK = 'grok_build';
+const GROK_MODEL = 'grok-4.7';
+
+const evidence = {
+  startedAt: new Date().toISOString(), result: 'Fail', node: process.version, browserExecutable: executablePath || 'none',
+  environment: {}, cases: {}, browserErrors: [], devServerWarmup: [], cleanup: {}, error: null,
+};
+const assert = (condition, message, detail) => {
+  if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`);
+};
+/** A cold `nuxt dev` may re-optimize its dependencies on the first page and fail that load ("504 Outdated Optimize Dep");
+ * it is ready after a reload. The probe loads `/` until the main navigation shows; errors of that kind while it
+ * warms up are kept in `evidence.devServerWarmup`, not counted as browser errors (as projects-left-navigation-probe does). */
+const DEV_WARMUP_NOISE = /Outdated Optimize Dep|Failed to fetch dynamically imported module|error caught during app initialization/;
+let warming = false;
+let phase = 'setup';
+const kase = async (id, title, fn) => {
+  phase = id;
+  const started = Date.now();
+  evidence.cases[id] = { title, result: 'Started' };
+  const facts = await fn();
+  evidence.cases[id] = { title, result: 'Pass', ms: Date.now() - started, ...(facts ?? {}) };
+};
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const waitFor = async (description, fn) => {
-  const deadline = Date.now() + timeoutMs;
+const waitFor = async (description, fn, ms = timeoutMs) => {
+  const deadline = Date.now() + ms;
   let lastError;
   while (Date.now() < deadline) {
     try { const value = await fn(); if (value) return value; } catch (error) { lastError = error; }
@@ -85,485 +105,444 @@ const choosePort = () => new Promise((resolve, reject) => {
 });
 const exited = child => child.exitCode !== null || child.signalCode !== null;
 const start = (command, args, cwd, env, logPath) => {
-  const log = createWriteStream(logPath);
-  const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const log = createWriteStream(logPath, { flags: 'a' });
+  const child = spawn(command, args, { cwd, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.pipe(log); child.stderr.pipe(log);
+  child.once('close', () => log.end());
   return child;
 };
-const run = (command, args, cwd, env, logPath) => new Promise((resolve, reject) => {
-  const child = start(command, args, cwd, env, logPath);
-  child.once('close', code => (code === 0 ? resolve() : reject(new Error(`${command} exited ${code}; see ${logPath}`))));
-});
 const stop = async child => {
-  if (!child || exited(child)) return;
-  try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); }
-  await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(8000)]);
-  if (!exited(child)) { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } }
+  if (!child) return 'not-started';
+  const signal = name => { try { process.kill(-child.pid, name); } catch { child.kill(name); } };
+  if (!exited(child)) { signal('SIGTERM'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(8000)]); }
+  if (!exited(child)) { signal('SIGKILL'); await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(5000)]); }
+  assert(exited(child), `Owned child ${child.pid} did not exit`);
+  return `terminated:${child.pid}`;
 };
+/** The environment of every child: an allowlist, never the probe's own environment (QR-003). */
+const ALLOWED_INHERITED = ['PATH', 'TMPDIR', 'LANG', 'USER', 'LOGNAME', 'SHELL'];
+const childEnv = (home, extra) => ({
+  ...Object.fromEntries(ALLOWED_INHERITED.filter(key => process.env[key]).map(key => [key, process.env[key]])),
+  HOME: home, ...extra,
+});
 
-// Written out from the requirements (TXT-*), not read from the catalogs under test.
-const TEXTS = {
-  en: {
-    title: "Brief Studio can't run yet",
-    problem: "Brief Studio is set to use Codex App Server, which isn't signed in on this computer.",
-    reason: "Can't run yet: Codex App Server isn't signed in.",
-    chooseFix: 'Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save.',
-    checkAgain: 'Check again',
-    saveOrCancel: 'Save or cancel your changes first.',
-    staleName: 'Your earlier choice', staleTag: "isn't available any more", useApp: "Use the app's team",
-    staleProblem: 'Your saved choice for Brief Studio team no longer works with this version of Brief Studio.',
-    staleReason: "Can't run yet: the saved choice no longer works.",
-    staleFix: 'Press Reset to defaults, or choose again and press Save.',
-  },
-  'zh-CN': {
-    title: 'Brief Studio 暂时还不能运行',
-    problem: 'Brief Studio 设置为使用 Codex App Server，但这台电脑上的 Codex App Server 尚未登录。',
-    reason: '暂时还不能运行：Codex App Server 尚未登录。',
-    chooseFix: '在下方选择其他运行时或模型（例如 Claude、使用 API 密钥的模型或本地模型），然后点击“保存”。',
-    checkAgain: '重新检查',
-    saveOrCancel: '请先保存或取消你的更改。',
-    staleName: '你之前的选择', staleTag: '已不可用', useApp: '使用应用的团队',
-    staleProblem: '你为 Brief Studio team 保存的选择已不适用于当前版本的 Brief Studio。',
-    staleReason: '暂时还不能运行：保存的选择已失效。',
-    staleFix: '点击“恢复默认”，或重新选择后点击“保存”。',
-  },
-};
-const IDENTIFIERS = /RUNTIME_AUTHENTICATION_UNAVAILABLE|HOST_CAPABILITY|HOST_REQUIREMENT_MISSING|HOST_OVERRIDE|SAVED_RESOURCE_UNAVAILABLE|SIGN_IN_REQUIRED|codex_app_server|PACKAGE_AGENT_DEFAULT|application-local:|deleted-team-42|was not found|no logged-in account|AGENT_TEAM/;
-const LEAD_RADAR_TAVILY = 'dummy-lead-radar-key-0001';
-const VIEWPORT = { width: 1280, height: 800 };
-
-let ownedRoot, backend, frontend, browser, currentPage;
-await fs.mkdir(outputDir, { recursive: true });
+let ownedRoot, backend, frontend, browser;
 try {
-  assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Build the server first: pnpm -C autobyteus-server-ts build');
-  ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'application-setup-without-default-runtime-'));
+  assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Build the worktree server with pnpm -C autobyteus-server-ts build first');
+  assert(executablePath, 'No Chrome found: pass --browser-executable');
+  ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-run-settings-probe-')));
+  const home = path.join(ownedRoot, 'home');
   const dataRoot = path.join(ownedRoot, 'server-data');
-  const databasePath = path.join(dataRoot, 'db', 'probe.db');
-  await fs.mkdir(path.dirname(databasePath), { recursive: true });
-  for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
+  const fakeBin = path.join(ownedRoot, 'fake-bin');
+  const fakeState = path.join(ownedRoot, 'fake-state');
+  for (const folder of [home, fakeBin, fakeState, path.join(dataRoot, 'logs'), path.join(dataRoot, 'memory'), path.join(dataRoot, 'temp_workspace')]) await fs.mkdir(folder, { recursive: true });
+  for (const name of ['codex', 'agy', 'grok']) await fs.symlink(FAKE_CLI, path.join(fakeBin, name));
+  const fakeStateFile = (name, value) => fs.writeFile(path.join(fakeState, name), value);
+  await fakeStateFile('codex-account', 'signedOut');
+  await fakeStateFile('codex-models', [M1, M2, M3].join(','));
+  await fakeStateFile('codex-turn', 'complete');
+  await fakeStateFile('agy-account', 'signedOut');
+  await fakeStateFile('grok-account', 'signedOut');
+
+  // The application: a folder install, so an app update is a change of the folder and a Reload.
+  const built = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package'), applicationId: APP_ID, runtimeKind: CODEX, model: M1, agent: true });
+  const manifest = JSON.parse(await fs.readFile(built.manifestPath, 'utf8'));
+  manifest.name = 'Run Settings Probe';
+  manifest.executionResourceSlots = manifest.executionResourceSlots.map(slot => (slot.slotKey === TEAM_SLOT ? {
+    ...slot, name: 'Drafting Team', description: 'Drafts and reviews.', required: true,
+    allowedExecutionResourceKinds: ['AGENT_TEAM'], allowedExecutionResourceSources: ['bundle', 'shared'],
+    supportedLaunchConfig: { AGENT_TEAM: { runtimeKind: false, llmModelIdentifier: false, llmConfig: false, workspaceRootPath: false } },
+  } : slot));
+  await fs.writeFile(built.manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  const teamRoot = path.join(built.applicationRoot, 'agent-teams', 'probe-team');
+  /** The app's team as an app update leaves it: members `[memberName, agent folder]`, team model. */
+  const setTeam = async ({ model, members }) => {
+    await fs.rm(path.join(teamRoot, 'agents'), { recursive: true, force: true });
+    for (const [, folder] of members) {
+      const agentRoot = path.join(teamRoot, 'agents', folder);
+      await fs.mkdir(agentRoot, { recursive: true });
+      await fs.writeFile(path.join(agentRoot, 'agent.md'), `---\nname: ${folder}\ndescription: The ${folder}.\ncategory: Testing\nrole: ${folder}\n---\nYou answer what you are asked.\n`);
+      await fs.writeFile(path.join(agentRoot, 'agent-config.json'), `${JSON.stringify({ toolNames: [], skillNames: [], defaultLaunchConfig: { runtimeKind: CODEX, llmModelIdentifier: M1 } }, null, 2)}\n`);
+    }
+    await fs.writeFile(path.join(teamRoot, 'team-config.json'), `${JSON.stringify({
+      coordinatorMemberName: members[0][0],
+      members: members.map(([memberName, folder]) => ({ memberName, ref: folder, refScope: 'team_local' })),
+      handoffs: [], avatarUrl: null,
+      defaultLaunchConfig: { runtimeKind: CODEX, llmModelIdentifier: model, llmConfig: null },
+    }, null, 2)}\n`);
+  };
+  await setTeam({ model: M1, members: [['writer', 'writer'], ['reviewer', 'reviewer']] });
+
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
-  const backendEnv = {
-    ...process.env, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: backendUrl,
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'), AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
-    AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
-  };
-  delete backendEnv.AUTOBYTEUS_TEST_VAULT;
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
-
-  // Brief Studio: one team slot defaulting to Codex App Server, no settings. Lead Radar: one team slot and settings.
-  const briefStudio = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package-brief'), applicationId: 'brief-studio-probe', runtimeKind: 'codex_app_server', model: 'gpt-5.5' });
-  const briefManifest = JSON.parse(await fs.readFile(briefStudio.manifestPath, 'utf8'));
-  briefManifest.name = 'Brief Studio';
-  delete briefManifest.configurationFields;
-  briefManifest.executionResourceSlots[0].name = 'Brief Studio team';
-  briefManifest.executionResourceSlots[0].required = true;
-  await fs.writeFile(briefStudio.manifestPath, `${JSON.stringify(briefManifest, null, 2)}\n`);
-
-  let radarPackageRoot = leadRadarPackage ? path.resolve(leadRadarPackage) : null;
-  if (!radarPackageRoot) {
-    const standIn = buildConfigurationProbePackage({
-      destination: path.join(ownedRoot, 'package-radar'), applicationId: 'lead-radar-probe',
-      fields: [
-        { key: 'sites', label: 'Sites to search', kind: 'multiChoice', default: [], options: [{ value: 'reddit', label: 'Reddit' }, { value: 'hackernews', label: 'Hacker News' }] },
-        { key: 'tavilyApiKey', label: 'Tavily API key', kind: 'secret', required: true },
-      ],
-    });
-    const radarManifest = JSON.parse(await fs.readFile(standIn.manifestPath, 'utf8'));
-    radarManifest.name = 'Lead Radar';
-    radarManifest.executionResourceSlots[0].name = 'Lead Radar team';
-    radarManifest.executionResourceSlots[0].required = true;
-    await fs.writeFile(standIn.manifestPath, `${JSON.stringify(radarManifest, null, 2)}\n`);
-    radarPackageRoot = standIn.packageRoot;
-  }
-
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, backendEnv, path.join(outputDir, 'migrate.log'));
+  evidence.isolation = { tempRoot: ownedRoot, backendPort, frontendPort };
+  await fs.writeFile(path.join(dataRoot, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
+  const backendEnv = withNodeCredential(childEnv(home, {
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    CODEX_APP_SERVER_COMMAND: path.join(fakeBin, 'codex'), FAKE_RUNTIME_STATE_DIR: fakeState,
+    ANTIGRAVITY_CLI_COMMAND: path.join(fakeBin, 'agy'), GROK_BUILD_COMMAND: path.join(fakeBin, 'grok'),
+    OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
+  }));
+  evidence.environment.backend = { keys: Object.keys(backendEnv).sort(), home, dataRoot };
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
-    serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
+    serverDir, backendEnv, path.join(outputDir, 'backend.log'));
   await waitFor('backend health', async () => {
     if (exited(backend)) throw new Error(`backend exited ${backend.exitCode}/${backend.signalCode}`);
-    return fetch(`${backendUrl}/rest/health`).then(r => r.ok).catch(() => false);
+    return fetch(`${backendUrl}/rest/health`).then(response => response.ok).catch(() => false);
   });
-  const graphql = async (query, variables) => (await (await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })).json()).data;
-  // A third application for the Configure panel (AC-031): the fixture's own default slot, which this node can run, so it can be entered.
-  const configureApp = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package-configure'), applicationId: 'configure-panel-probe' });
-  for (const packageRoot of [briefStudio.packageRoot, radarPackageRoot, configureApp.packageRoot]) {
-    await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: packageRoot } });
-  }
-  const listed = (await graphql('{ listApplications { id localApplicationId } }')).listApplications;
-  const briefId = listed.find(app => app.localApplicationId === 'brief-studio-probe')?.id;
-  const radarId = listed.find(app => app.localApplicationId === radar.localId)?.id;
-  const configureId = listed.find(app => app.localApplicationId === 'configure-panel-probe')?.id;
-  assert(briefId && radarId && configureId, 'the three applications are listed');
+  const graphql = async (query, variables) => {
+    const response = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) });
+    const body = await response.json();
+    assert(response.ok && !body.errors?.length, 'GraphQL failed', body.errors);
+    return body.data;
+  };
   const rest = async (method, route, body) => {
     const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     return { status: response.status, body: await response.json().catch(() => null) };
   };
-  const launchView = async id => (await rest('GET', `/applications/${encodeURIComponent(id)}/execution-resource-configurations`)).body;
-  const settingsView = async id => (await rest('GET', `/applications/${encodeURIComponent(id)}/configuration`)).body;
-  // Lead Radar starts "settings complete": its required Tavily key is saved (a dummy), as a user would have done before.
-  const keySaved = await rest('PUT', `/applications/${encodeURIComponent(radarId)}/configuration`, { changes: [{ key: 'tavilyApiKey', action: 'SET_SECRET', secret: LEAD_RADAR_TAVILY }] });
-  assert(keySaved.status === 200, `the Tavily key is saved: ${keySaved.status}`);
-  const realBrief = await launchView(briefId);
-  assert(realBrief.slots.length === 1 && realBrief.slots[0].slot.slotKey === 'probeTeam', 'Brief Studio has its one team slot');
-  evidence.nodeReadinessOfBriefStudioWithoutRewrite = realBrief.readiness.status;
 
-  frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
-    { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
+  const imported = (await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
+    { input: { sourceKind: 'LOCAL_PATH', source: built.packageRoot } })).importApplicationPackage;
+  // `importApplicationPackage` answers the node's package list; the installed application names its own package.
+  const installedApp = (await graphql('{ listApplications { id localApplicationId packageId } }')).listApplications.find(app => app.localApplicationId === APP_ID);
+  const applicationId = installedApp?.id;
+  const packageId = installedApp?.packageId;
+  assert(applicationId && packageId, 'the application was installed', installedApp);
+  assert([].concat(imported).some(entry => entry.packageId === packageId), 'the import answered with its package', imported);
+  const encodedId = encodeURIComponent(applicationId);
+  const view = async () => {
+    const response = await rest('GET', `/applications/${encodedId}/execution-resource-configurations`);
+    assert(response.status === 200, 'view', response);
+    return response.body;
+  };
+  const teamSlot = current => current.slots.find(slot => slot.slot.slotKey === TEAM_SLOT);
+  const saved = async () => teamSlot(await view()).savedOverride?.launchOverride ?? null;
+  const save = async launchOverride => {
+    const response = await rest('PUT', `/applications/${encodedId}/execution-resource-configurations/${TEAM_SLOT}`, { launchOverride });
+    assert(response.status === 200, 'save', response);
+  };
+  const resetSaved = async () => { await rest('DELETE', `/applications/${encodedId}/execution-resource-configurations/${TEAM_SLOT}`); };
+  const reload = async () => { await graphql('mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }', { id: packageId }); };
+  const leaves = async () => Object.fromEntries(teamSlot(await view()).effectiveConfiguration.leaves.map(leaf => [String(leaf.memberAddress).replace(/^\//, ''), leaf]));
+  const identity = leaf => ({ memberAddress: leaf.memberAddress, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId });
+  /** The application's next run, as the node started it: each member's runtime, model and model settings. */
+  const launch = async label => {
+    const entered = await rest('POST', `/applications/${encodedId}/backend/ensure-ready`);
+    assert(entered.status === 200, 'ensure-ready', entered);
+    const pageInfo = await rest('GET', `/applications/${encodedId}/page`);
+    const started = await rest('POST', `${pageInfo.body.pagePath}/backend/queries/launchProbeRun`, { input: { launchRequestId: `rsp-${randomBytes(4).toString('hex')}`, text: `hello from ${label}` } });
+    assert(started.status === 200, 'launchProbeRun', started);
+    const teamRunId = started.body.result.teamRunId;
+    const record = await waitFor(`${label}: the team run record`, async () => (await graphql(
+      'query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { teamRunId executionTree } }', { id: teamRunId })).getTeamRunResumeConfig?.executionTree ?? null);
+    const tree = typeof record === 'string' ? JSON.parse(record) : record;
+    return Object.fromEntries((tree.root_team?.members ?? []).map(member => [String(member.address).replace(/^\//, ''), {
+      runtimeKind: member.launch_configuration?.runtime_kind ?? null,
+      llmModelIdentifier: member.launch_configuration?.llm_model_identifier ?? null,
+      llmConfig: member.launch_configuration?.llm_config ?? null,
+    }]));
+  };
+  const same = (actual, expected) => JSON.stringify(actual) === JSON.stringify(expected);
+
+  const frontendEnv = childEnv(home, { NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl, NUXT_TELEMETRY_DISABLED: '1' });
+  evidence.environment.frontend = { keys: Object.keys(frontendEnv).sort(), home };
+  frontend = start(process.execPath, [path.join(webDir, 'node_modules/nuxt/bin/nuxt.mjs'), 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+    frontendEnv, path.join(outputDir, 'frontend.log'));
   await waitFor('frontend', async () => {
     if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}/${frontend.signalCode}`);
-    return fetch(`${frontendUrl}/applications`).then(r => r.ok).catch(() => false);
+    return fetch(`${frontendUrl}/rest/health`).then(response => response.ok).catch(() => false);
+  });
+  await waitForDevServerReady(frontendUrl, { timeoutMs });
+
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'] });
+  evidence.browserVersion = browser.version();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+  await attachToBrowserContext(context);
+  await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+  const page = await context.newPage();
+  page.on('pageerror', error => evidence.browserErrors.push(`pageerror[${phase}]: ${error.message}`));
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    if (warming && DEV_WARMUP_NOISE.test(message.text())) evidence.devServerWarmup.push(`console[${phase}]: ${message.text()}`);
+    else evidence.browserErrors.push(`console[${phase}]: ${message.text()}`);
+  });
+  const tid = id => `[data-testid="${id}"]`;
+  const sel = id => `[data-test="${id}"]`;
+  const shot = async name => { await page.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true }); };
+  const text = async locator => (await locator.first().innerText()).replace(/\s+/g, ' ').trim();
+  const teamCard = () => page.locator(sel(`run-settings-card-${TEAM_SLOT}`));
+  const member = key => page.locator(`[data-test="run-member-/${key}"]`);
+  const memberCard = key => member(key).locator(sel('run-member-detail'));
+  const openConfigure = async () => {
+    await page.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await page.locator(tid('application-team-run-settings')).waitFor({ timeout: timeoutMs });
+    await teamCard().locator(sel('chat-model-trigger')).waitFor({ timeout: timeoutMs });
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
+  };
+  const expand = async key => {
+    if (await memberCard(key).count()) return;
+    await member(key).locator(sel('run-member-toggle')).first().click();
+    await memberCard(key).waitFor({ timeout: timeoutMs });
+  };
+  const MODEL_ROW = 'button[role="menuitemradio"][data-test^="chat-model-option-"]';
+  /** Chooses runtime Codex and `model` in the Model menu opened from `scope` (as run-settings-live-probe does). */
+  const chooseModel = async (scope, model) => {
+    await scope.locator(sel('chat-model-trigger')).first().click();
+    await page.locator(sel('chat-model-menu')).first().waitFor({ timeout: timeoutMs });
+    const list = page.locator(sel(`chat-model-list-${CODEX}`));
+    await waitFor('the Codex model list', async () => {
+      if (await list.isVisible().catch(() => false)) return true;
+      await page.locator(sel(`chat-runtime-${CODEX}`)).hover(); await sleep(300);
+      if (!(await list.isVisible().catch(() => false))) await page.locator(sel(`chat-runtime-${CODEX}`)).click();
+      await sleep(700);
+      return list.isVisible().catch(() => false);
+    }, 60000);
+    const row = list.locator(`${MODEL_ROW}${sel(`chat-model-option-${model}`)}`).first();
+    await row.waitFor({ timeout: timeoutMs });
+    const runtimeRow = await page.locator(sel(`chat-runtime-${CODEX}`)).boundingBox().catch(() => null);
+    const flyout = await list.boundingBox().catch(() => null);
+    if (runtimeRow && flyout && flyout.x > runtimeRow.x) await page.mouse.move(flyout.x + 12, Math.min(Math.max(runtimeRow.y + runtimeRow.height / 2, flyout.y + 6), flyout.y + flyout.height - 6), { steps: 5 });
+    await row.click();
+    await sleep(500);
+  };
+  /** Sets Thinking from the scope's Thinking control; returns the options the menu offered. */
+  const chooseThinking = async (scope, value) => {
+    await scope.locator(sel('chat-thinking-trigger')).first().click();
+    const menu = page.locator(sel('chat-thinking-menu')).first();
+    await menu.waitFor({ timeout: timeoutMs });
+    const offered = await menu.locator('[data-test^="chat-thinking-option-"]').evaluateAll(els => els.map(el => el.getAttribute('data-test')));
+    const primary = menu.locator(sel(`chat-thinking-option-primary-${value}`));
+    if (await primary.count()) await primary.first().click();
+    else await menu.locator(`[data-test$="-${value}"]`).first().click();
+    await page.keyboard.press('Escape').catch(() => undefined);
+    await sleep(400);
+    return offered;
+  };
+  const saveTeam = async () => {
+    const button = page.locator(tid(`application-launch-setup-save-${TEAM_SLOT}`));
+    await waitFor('Save enabled', async () => button.isEnabled());
+    await button.click();
+    await button.waitFor({ state: 'detached', timeout: timeoutMs });
+  };
+  const noWarnings = async () => page.locator(`${sel('run-member-launch-note')}, ${sel('run-member-note-count')}, ${sel('run-setting-model-unavailable')}`).count();
+
+  const warmUp = async (target = page) => {
+    warming = true;
+    try {
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        if (attempt === 1) await target.goto(`${frontendUrl}/`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        else await target.reload({ waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        const ready = await target.locator('[data-test="app-left-panel-primary-nav"]:visible, [data-test="workspace-left-navigation-strip"]:visible').first().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+        evidence.devServerWarmup.push({ phase, attempt, ready });
+        if (ready) return;
+      }
+      throw new Error('the dev server never served the workspace page');
+    } finally { warming = false; }
+  };
+  await warmUp();
+
+  await kase('S01', 'Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)', async () => {
+    await openConfigure();
+    const names = await page.locator(tid('application-slot-resource')).allInnerTexts();
+    assert(names.length === 2, 'one heading per agent or team', names);
+    const panelText = await text(page.locator(tid('application-launch-setup-panel')));
+    assert(!/Drafting Team|Drafts and reviews/.test(panelText), 'no job-name heading from the retired manifest keys', panelText.slice(0, 400));
+    // No choice of WHICH agent or team: the Folder row's Default/Custom switch and the app's own configuration fields
+    // are other rows and stay.
+    const choosers = await page.locator(`${tid('application-launch-setup-panel')} select, ${tid('application-launch-setup-panel')} input[type="radio"], ${tid('application-launch-setup-panel')} [role="radiogroup"]`)
+      .evaluateAll(els => els.filter(el => !el.closest('[data-testid="application-folder-row"], [data-testid^="application-configuration-field-"]'))
+        .map(el => el.outerHTML.slice(0, 160)));
+    assert(choosers.length === 0, 'no chooser or switch for the agent or team', choosers);
+    assert(await teamCard().locator(sel('run-setting-locked')).count() === 0, 'nothing locked although supportedLaunchConfig allowed nothing (AC-015)');
+    assert(await page.locator(tid('application-folder-row')).count() >= 1, 'the Folder row is offered (AC-015)');
+    const notice = page.locator(tid('application-launch-readiness-notice'));
+    await notice.waitFor({ timeout: timeoutMs });
+    const noticeText = await text(notice);
+    const namedSubjects = names.map(name => name.replace(/^\S{1,2}\s+/, '').replace(/^(Team|Agent):\s*/, '').trim()).filter(name => noticeText.includes(name));
+    assert(namedSubjects.length > 0, 'the notice names the agent or team', { noticeText, names });
+    assert(!/codex_app_server|SIGN_IN_REQUIRED|HOST_/.test(noticeText), 'no identifier or code in the notice', noticeText);
+    await shot('S01-signed-out');
+    await fakeStateFile('codex-account', 'signedIn');
+    await page.locator(tid('application-launch-readiness-check-again')).click();
+    await notice.waitFor({ state: 'detached', timeout: timeoutMs });
+    await shot('S01-signed-in');
+    return { names, noticeText, namedSubjects, choosers };
   });
 
-  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  const test = id => `[data-testid="${id}"]`;
+  await kase('S02', 'Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)', async () => {
+    await openConfigure();
+    await expand('writer');
+    const offered = await chooseThinking(memberCard('writer'), 'medium');
+    await waitFor('writer customized', async () => (await member('writer').getAttribute('data-customized')) === 'true');
+    await shot('S02-writer-thinking');
+    await chooseModel(teamCard(), M2);
+    await waitFor('the team on M2', async () => (await text(teamCard().locator(sel('chat-model-trigger')))).toUpperCase().includes(M2.toUpperCase()));
+    const writerAfter = await member('writer').getAttribute('data-customized');
+    assert(writerAfter === 'false', 'writer follows the team model change, its Thinking goes with the old model (W5)', writerAfter);
+    await shot('S02-team-m2');
+    await saveTeam();
+    const stored = await saved();
+    assert(stored?.defaults?.runtimeKind === CODEX && stored.defaults.llmModelIdentifier === M2 && !stored.defaults.llmConfig, 'team defaults: runtime and M2, no llmConfig (W1)', stored);
+    assert((stored.memberProfiles ?? []).length === 0, 'no member entry (W6)', stored);
+    const launched = await launch('S02');
+    assert(same(launched, { writer: { runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: null }, reviewer: { runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: null } }), 'the next run', launched);
+    return { thinkingOffered: offered, stored, launched };
+  });
 
-  /** Brief Studio's rewritten response: Codex signed out while the slot has no saved choice. */
-  const signedOut = { on: true };
-  /** The other rewritten shape: the slot's saved choice is a shared team that was deleted later. */
-  const stale = { on: false, message: "Agent team definition 'deleted-team-42' was not found." };
-  const installRewrite = async page => {
-    await page.route(/\/rest\/applications\/[^/]+\/execution-resource-configurations$/, async route => {
-      if (route.request().method() !== 'GET') return route.continue();
-      const response = await route.fetch();
-      const body = await response.json();
-      const target = body.slots.find(view => view.slot.slotKey === 'probeTeam');
-      const forApp = id => route.request().url().includes(`/applications/${encodeURIComponent(id)}/`);
-      if (forApp(radarId)) {
-        for (const view of body.slots) view.issues = [];
-        body.readiness = { status: 'RUNNABLE', issues: [] };
-      } else if (!forApp(briefId)) {
-        // the Configure panel's application: the node's own answer
-      } else if (stale.on && target) {
-        const issue = { severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'probeTeam', memberAddress: null, message: stale.message };
-        Object.assign(target, {
-          savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'deleted-team-42' }, launchOverride: null },
-          savedOverrideState: 'INVALID', selectedResourceBaseline: null, effectiveConfiguration: null, canResetToPackageDefaults: true, issues: [issue],
-        });
-        body.readiness = { status: 'HOST_REQUIREMENT_MISSING', issues: [issue] };
-      } else if (signedOut.on && target && !target.savedOverride) {
-        const issues = ['/', '/probe'].map(memberAddress => ({
-          severity: 'blocking', scope: 'HOST_CAPABILITY', code: 'RUNTIME_AUTHENTICATION_UNAVAILABLE', slotKey: 'probeTeam', memberAddress,
-          message: 'Codex App Server authentication is unavailable: no logged-in account.',
-          cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' },
-        }));
-        body.readiness = { status: 'HOST_REQUIREMENT_MISSING', issues };
-        target.issues = issues;
-      }
-      return route.fulfill({ response, json: body });
-    });
+  await kase('S03', 'Walk (c): /writer saved with its own Thinking on M1; the app team model becomes M3; Reset (AC-013)', async () => {
+    await resetSaved();
+    const current = await leaves();
+    await save({ kind: 'AGENT_TEAM', defaults: {}, memberProfiles: [{ ...identity(current.writer), runtimeKind: CODEX, llmModelIdentifier: M1, llmConfig: MEDIUM }] });
+    await setTeam({ model: M3, members: [['writer', 'writer'], ['reviewer', 'reviewer']] });
+    await reload();
+    const launchedBefore = await launch('S03.afterUpdate');
+    assert(same(launchedBefore, { writer: { runtimeKind: CODEX, llmModelIdentifier: M1, llmConfig: MEDIUM }, reviewer: { runtimeKind: CODEX, llmModelIdentifier: M3, llmConfig: null } }), 'writer keeps M1 with its Thinking, reviewer runs M3', launchedBefore);
+    await openConfigure();
+    assert((await text(teamCard().locator(sel('chat-model-trigger')))).toUpperCase().includes(M3.toUpperCase()), 'the team shows the app\'s new model M3');
+    assert(await member('writer').getAttribute('data-customized') === 'true', 'writer is customized');
+    assert(await member('reviewer').getAttribute('data-customized') === 'false', 'reviewer follows the team');
+    const writerSummary = await text(member('writer').locator(sel('run-member-summary')));
+    assert(await noWarnings() === 0, 'no warning');
+    await shot('S03-after-update');
+    // Reset on the team's Model returns it to the app's own value (a draft change, then Reset).
+    await chooseModel(teamCard(), M2);
+    await teamCard().locator(`${sel('run-setting-model')} ${sel('run-setting-reset')}`).click();
+    await waitFor('the team back on M3', async () => (await text(teamCard().locator(sel('chat-model-trigger')))).toUpperCase().includes(M3.toUpperCase()));
+    // Reset on /writer's Model: it follows M3 with M3's defaults.
+    await expand('writer');
+    await memberCard('writer').locator(`${sel('run-setting-model')} ${sel('run-setting-reset')}`).click();
+    await waitFor('writer follows', async () => (await member('writer').getAttribute('data-customized')) === 'false');
+    await shot('S03-writer-reset');
+    await saveTeam();
+    const stored = await saved();
+    assert(!stored || (stored.memberProfiles ?? []).length === 0, 'no member entry after Reset', stored);
+    const launchedAfter = await launch('S03.afterReset');
+    assert(same(launchedAfter, { writer: { runtimeKind: CODEX, llmModelIdentifier: M3, llmConfig: null }, reviewer: { runtimeKind: CODEX, llmModelIdentifier: M3, llmConfig: null } }), 'writer follows M3 in the next run', launchedAfter);
+    return { launchedBefore, writerSummary, stored, launchedAfter };
+  });
+
+  await kase('S04', 'The team becomes writer + editor: writer keeps its model, editor follows, no reviewer, no warning (AC-017)', async () => {
+    await resetSaved();
+    const current = await leaves();
+    await save({ kind: 'AGENT_TEAM', defaults: {}, memberProfiles: [
+      { ...identity(current.writer), runtimeKind: CODEX, llmModelIdentifier: M2 },
+      { ...identity(current.reviewer), runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: MEDIUM },
+    ] });
+    await setTeam({ model: M3, members: [['writer', 'writer'], ['editor', 'editor']] });
+    await reload();
+    await openConfigure();
+    const rows = await page.locator('[data-test^="run-member-/"]').evaluateAll(els => els.map(el => el.getAttribute('data-test')));
+    assert(same(rows.sort(), ['run-member-/editor', 'run-member-/writer']), 'members writer and editor only', rows);
+    assert(await member('writer').getAttribute('data-customized') === 'true', 'writer keeps its own model');
+    assert(await member('editor').getAttribute('data-customized') === 'false', 'editor follows the team');
+    assert(await noWarnings() === 0, 'no warning');
+    await expand('writer');
+    const writerModel = await text(memberCard('writer').locator(sel('chat-model-trigger')));
+    assert(writerModel.toUpperCase().includes(M2.toUpperCase()), 'writer shows M2', writerModel);
+    await shot('S04-realigned');
+    const launched = await launch('S04');
+    assert(same(launched, { writer: { runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: null }, editor: { runtimeKind: CODEX, llmModelIdentifier: M3, llmConfig: null } }), 'the next run', launched);
+    return { rows, writerModel, launched };
+  });
+
+  /** The page as the owner sees it with the team on `runtimeKind`, signed out: the notice, its sign-in fix, the entry gate. */
+  const signedOutPage = async (runtimeKind, label) => {
+    await openConfigure();
+    // A running application is entered as it is (REQ-006); the earlier cases started its backend, so the owner stops
+    // it first, as they would to change how it runs.
+    const stopButton = page.locator(tid('application-page-stop'));
+    if (await stopButton.isVisible().catch(() => false)) {
+      await stopButton.click();
+      // Stop asks once (ApplicationStopDialog): its confirm is the dialog's last button (as application-full-mode-probe).
+      await page.locator(tid('application-stop-body')).waitFor({ timeout: timeoutMs });
+      await page.locator('[role="dialog"]').filter({ has: page.locator(tid('application-stop-body')) }).locator('button').last().click();
+      await stopButton.waitFor({ state: 'detached', timeout: timeoutMs });
+    }
+    const notice = page.locator(tid('application-launch-readiness-notice'));
+    await notice.waitFor({ timeout: timeoutMs });
+    const fix = notice.locator(`${tid('application-runtime-sign-in-fix')}[data-runtime-kind="${runtimeKind}"]`);
+    await fix.waitFor({ timeout: timeoutMs });
+    await waitFor(`${label}: the sign-in fix settled`, async () => (await fix.locator(`${tid('application-sign-in-button')}, ${tid('application-sign-in-command')}`).count()) > 0, 60000);
+    const noticeText = await text(notice);
+    const fixText = await text(fix);
+    const command = await fix.locator(tid('application-sign-in-command')).count() ? await text(fix.locator(tid('application-sign-in-command'))) : null;
+    const button = await fix.locator(tid('application-sign-in-button')).count();
+    const fixKinds = await notice.locator('[data-fix]').evaluateAll(els => els.map(el => el.getAttribute('data-fix')));
+    const reason = page.locator(tid('application-page-entry-reason'));
+    await reason.waitFor({ timeout: timeoutMs });
+    const entryReason = await text(reason);
+    const enterDisabled = await page.locator(tid('application-page-enter')).isDisabled();
+    assert(fixKinds.includes('SIGN_IN') && !fixKinds.includes('INSTALL'), 'the fix is the sign-in, not an install', fixKinds);
+    assert(!/unavailable|unsupported|not installed|isn't installed/i.test(noticeText), 'the notice does not call the runtime unavailable', noticeText);
+    assert(/isn.t signed in/i.test(entryReason) && !/unavailable|unsupported|installed/i.test(entryReason), 'the entry gate says it is not signed in', entryReason);
+    assert(enterDisabled, 'Enter is off while signed out');
+    assert(!/antigravity_cli|grok_build|SIGN_IN_REQUIRED|HOST_|RUNTIME_AUTHENTICATION/.test(`${noticeText} ${entryReason}`), 'no identifier or code shown', { noticeText, entryReason });
+    await shot(`S05-${label}-signed-out`);
+    return { notice, noticeText, fixText, command, button, fixKinds, entryReason, enterDisabled };
   };
-  /** One reading of each named part and its Save/Cancel row per scroll position, top to bottom (AC-031). */
-  const scanRows = (page, scrollerSelector, parts) => page.evaluate(async ({ scrollerSelector, parts }) => {
-    const scroller = document.querySelector(scrollerSelector);
-    const box = element => { const rect = element.getBoundingClientRect(); return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }; };
-    const max = scroller.scrollHeight - scroller.clientHeight;
-    const readings = [];
-    for (let top = 0; ; top += 120) {
-      scroller.scrollTop = Math.min(top, max);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      readings.push({
-        scrollTop: Math.round(scroller.scrollTop), view: box(scroller),
-        parts: parts.map(part => {
-          const partElement = document.querySelector(part.part);
-          const rowElement = partElement?.querySelector(part.row);
-          if (!rowElement) return { name: part.name, row: null };
-          // The highest a sticky row can sit: the top of its containing block's content box plus its own top margin.
-          const block = rowElement.parentElement;
-          const blockStyle = getComputedStyle(block);
-          const highestRowTop = Math.round(block.getBoundingClientRect().top + parseFloat(blockStyle.borderTopWidth) + parseFloat(blockStyle.paddingTop) + parseFloat(getComputedStyle(rowElement).marginTop));
-          return { name: part.name, part: box(partElement), row: box(rowElement), highestRowTop, position: getComputedStyle(rowElement).position };
-        }),
-      });
-      if (top >= max) break;
-    }
-    scroller.scrollTop = 0;
-    return { scrollable: max > 0, readings };
-  }, { scrollerSelector, parts });
-  /** What must hold at every scroll position: pinned (sticky), inside its own part, in view while there is room, never over another row. */
-  const rowProblems = (scan, label) => {
-    const problems = [];
-    for (const { scrollTop, view, parts } of scan.readings) {
-      const present = parts.filter(part => part.row);
-      for (const part of present) {
-        if (part.position !== 'sticky') problems.push(`${label}: the ${part.name} row is ${part.position}, not sticky (scroll ${scrollTop})`);
-        if (part.row.top < part.part.top - 1 || part.row.bottom > part.part.bottom + 1) problems.push(`${label}: the ${part.name} row leaves its own part at scroll ${scrollTop}: ${JSON.stringify(part)}`);
-        const onScreen = part.part.bottom > view.top && part.part.top < view.bottom;
-        // Room to show the whole row: sticky cannot lift it above its containing block's content box (the part's top padding
-        // and the row's own margin), so a part that only peeks into the view has no room yet.
-        const roomForRow = part.highestRowTop + (part.row.bottom - part.row.top) <= view.bottom;
-        if (onScreen && roomForRow && part.row.bottom > view.bottom + 1) problems.push(`${label}: the ${part.name} row is below the view at scroll ${scrollTop}: ${JSON.stringify({ view, ...part })}`);
-      }
-      for (let first = 0; first < present.length; first++) for (let second = first + 1; second < present.length; second++) {
-        if (present[first].row.top < present[second].row.bottom && present[second].row.top < present[first].row.bottom) problems.push(`${label}: the ${present[first].name} and ${present[second].name} rows overlap at scroll ${scrollTop}`);
-      }
-    }
-    return problems;
-  };
-  /** At some scroll position the part reaches below the view and its row is in the view, well above the end of the part where it would sit unpinned. */
-  const pinnedAt = (scan, name) => scan.readings.find(({ view, parts }) => {
-    const part = parts.find(entry => entry.name === name);
-    return part?.row && part.part.bottom > view.bottom && part.row.top >= view.top && part.row.bottom <= view.bottom && part.part.bottom - part.row.bottom > 30;
-  })?.scrollTop ?? null;
-  const AGENT_PART = { name: 'agent', part: '[data-testid="application-launch-setup-slot"]', row: '[data-testid="application-launch-setup-slot-actions"]' };
-  const SETTINGS_PART = { name: 'settings', part: '[data-testid="application-configuration-section"]', row: '[data-testid="application-configuration-actions"]' };
-  const PAGE_SCROLLER = '[data-testid="application-setup-phase"]';
-  const shot = (page, locale, name) => page.screenshot({ path: path.join(outputDir, `application-setup-without-default-runtime-${locale}-${name}.png`) });
 
-  for (const locale of ['en', 'zh-CN']) {
-    const text = TEXTS[locale];
-    const context = await browser.newContext({ viewport: VIEWPORT, locale: locale === 'en' ? 'en-US' : 'zh-CN' });
-    await attachToBrowserContext(context);
-    await context.addInitScript(mode => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', mode); }, locale);
-    const page = currentPage = await context.newPage();
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await installRewrite(page);
-    const record = (evidence.cases[locale] = {});
-    signedOut.on = true;
-    stale.on = false;
-    // (the node keeps what the English run saved; start each language from a node without a saved choice)
-    await rest('DELETE', `/applications/${encodeURIComponent(briefId)}/execution-resource-configurations/probeTeam`);
-    await rest('PUT', `/applications/${encodeURIComponent(radarId)}/configuration`, { changes: [radar.resetSites] });
-    const notice = page.locator(test('application-launch-readiness-notice'));
-    const enter = page.locator(test('application-page-enter'));
-    const entryReason = page.locator(test('application-page-entry-reason'));
-    const checkAgain = page.locator(test('application-launch-readiness-check-again'));
-    const open = async id => {
-      await page.goto(`${frontendUrl}/applications/${encodeURIComponent(id)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-      await page.waitForSelector(test('application-launch-setup-panel'), { timeout: timeoutMs });
-    };
+  await kase('S05', 'The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never "unavailable"; Grok signed in + Check again: Enter on (CR-005)', async () => {
+    await resetSaved();
+    await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: AGY, llmModelIdentifier: AGY_MODEL }, memberProfiles: [] });
+    const agy = await signedOutPage(AGY, 'antigravity');
+    assert(agy.command === 'agy', 'Antigravity: the command `agy`', agy);
+    await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: GROK, llmModelIdentifier: GROK_MODEL }, memberProfiles: [] });
+    const grok = await signedOutPage(GROK, 'grok');
+    assert(grok.button > 0 || grok.command === 'grok login --oauth', 'Grok: the sign-in button or `grok login --oauth`', grok);
+    await fakeStateFile('grok-account', 'signedIn');
+    await page.locator(tid('application-launch-readiness-check-again')).click();
+    await grok.notice.waitFor({ state: 'detached', timeout: timeoutMs });
+    await waitFor('Enter on', async () => page.locator(tid('application-page-enter')).isEnabled());
+    const reasonLeft = await page.locator(tid('application-page-entry-reason')).count();
+    assert(reasonLeft === 0, 'no entry reason once signed in', reasonLeft);
+    await shot('S05-grok-signed-in');
+    await resetSaved();
+    const strip = ({ notice, ...rest }) => rest;
+    return { antigravity: strip(agy), grok: strip(grok) };
+  });
 
-    // 1. Brief Studio, signed-out default
-    await open(briefId);
-    await waitFor(`${locale} the notice`, async () => (await notice.count()) > 0);
-    assert(await page.locator(test('application-launch-setup-load-error')).count() === 0 && await page.getByText(/Unable to load|Couldn't load/).count() === 0, `${locale}: no error page`);
-    assert((await page.locator(test('application-launch-readiness-title')).innerText()).trim() === text.title, `${locale} notice title`);
-    const problems = (await page.locator(test('application-launch-readiness-problem')).allInnerTexts()).map(row => row.trim());
-    assert(JSON.stringify(problems) === JSON.stringify([text.problem]), `${locale} notice problems: ${JSON.stringify(problems)}`);
-    const noticeText = await notice.innerText();
-    assert(!IDENTIFIERS.test(noticeText), `${locale} the notice shows no identifier or code: ${noticeText}`);
-    assert(noticeText.includes(text.chooseFix) && noticeText.includes(text.checkAgain), `${locale} the notice offers choosing another and Check again`);
-    assert(await page.locator(test('application-launch-slot-issues')).count() === 0, `${locale} no raw issue box in the agent card`);
-    const pageText = await page.locator(test('application-launch-setup-panel')).innerText();
-    assert(!IDENTIFIERS.test(pageText), `${locale} the Agents section shows no identifier or server sentence: ${pageText}`);
-    assert((await entryReason.innerText()).trim() === text.reason, `${locale} the reason under Enter: ${await entryReason.innerText()}`);
-    assert(await enter.isDisabled(), `${locale} Enter is disabled`);
-    await shot(page, locale, 'brief-studio-notice');
-    record.notice = { title: text.title, problems, reasonUnderEnter: (await entryReason.innerText()).trim() };
-
-    // an unsaved change, then the account is signed in (the rewrite off) and "Check again": the node's reading is taken, the change stays
-    const runtimeSelect = page.locator(`${test('application-launch-setup-slot')} select`).first();
-    const otherRuntime = await runtimeSelect.evaluate(select => [...select.options].find(option => option.value && option.value !== 'codex_app_server' && !option.disabled)?.value ?? null);
-    assert(otherRuntime, `${locale} the page offers another runtime`);
-    await runtimeSelect.selectOption(otherRuntime);
-    await waitFor(`${locale} the agent's Save and Cancel appear`, async () => (await page.locator(test('application-launch-setup-save-probeTeam')).count()) === 1);
-    signedOut.on = false;
-    await checkAgain.click();
-    await waitFor(`${locale} Check again finished`, async () => (await checkAgain.count()) === 0 || (await checkAgain.innerText()).trim() === text.checkAgain);
-    await sleep(500);
-    assert(await runtimeSelect.inputValue() === otherRuntime, `${locale} Check again keeps the unsaved runtime`);
-    assert(await page.locator(test('application-launch-setup-save-probeTeam')).count() === 1, `${locale} Check again keeps the agent's Save and Cancel`);
-    const afterCheck = (await notice.count()) ? await notice.innerText() : '';
-    assert(!IDENTIFIERS.test(afterCheck), `${locale} the notice after Check again is plain: ${afterCheck}`);
-    await shot(page, locale, 'brief-studio-after-check-again');
-    record.checkAgain = { unsavedRuntimeKept: otherRuntime, noticeAfter: afterCheck.replace(/\s+/g, ' ').slice(0, 300) };
-    signedOut.on = true;
-
-    // 2. Brief Studio, another choice: reopen, pick another runtime and a model of it, Save stores it on the node
-    await open(briefId);
-    await waitFor(`${locale} the notice again`, async () => (await notice.count()) > 0);
-    await runtimeSelect.selectOption(otherRuntime);
-    const pickedModel = await waitFor(`${locale} a model of the other runtime`, async () => page.evaluate(async () => {
-      const trigger = document.querySelector('[data-testid="application-launch-setup-slot"] button[aria-haspopup="listbox"]');
-      if (!trigger || trigger.disabled) return null;
-      trigger.click();
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const option = document.querySelector('[role="option"]');
-      if (!option) return null;
-      const label = option.textContent.trim();
-      option.click();
-      return label;
-    }));
-    const save = page.locator(test('application-launch-setup-save-probeTeam'));
-    await waitFor(`${locale} Save is possible`, async () => (await save.count()) === 1 && await save.isEnabled());
-    await shot(page, locale, 'brief-studio-changed');
-    await save.click();
-    await waitFor(`${locale} the node stores the choice`, async () => (await launchView(briefId)).slots[0].savedOverride !== null);
-    const stored = (await launchView(briefId)).slots[0].savedOverride;
-    assert(stored.launchOverride?.kind === 'AGENT_TEAM' && stored.launchOverride.defaults?.runtimeKind === otherRuntime, `${locale} the node stored the other runtime: ${JSON.stringify(stored.launchOverride).slice(0, 300)}`);
-    assert(await page.locator(test('application-immersive-phase')).count() === 0, `${locale} Save never enters`);
-    await sleep(500);
-    await shot(page, locale, 'brief-studio-saved');
-    record.anotherChoice = { runtime: otherRuntime, modelPicked: pickedModel, stored: { runtimeKind: stored.launchOverride.defaults.runtimeKind, model: stored.launchOverride.defaults.llmModelIdentifier ?? null } };
-
-    // 3. Lead Radar, Ryan's case (AC-021, SR-008): from the top, scroll only as far as the Reddit checkbox needs, tick it, scroll no
-    //    further, and look at that one view: Enter disabled with its reason AND the Settings Save/Cancel row.
-    await open(radarId);
-    await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
-    assert(await notice.count() === 0, `${locale} Lead Radar (runnable) has no notice`);
-    await waitFor(`${locale} Lead Radar's Enter is open`, async () => !(await enter.isDisabled()));
-    const reddit = page.locator(`[data-testid="application-configuration-field-${radar.sitesKey}"] input[type="checkbox"]`).first();
-    const scrollPositions = () => page.evaluate(() => {
-      const positions = [['window', window.scrollY]];
-      for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) positions.push([element.getAttribute('data-testid') || element.tagName, element.scrollTop]);
-      return positions;
-    });
-    await page.evaluate(() => { window.scrollTo(0, 0); for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) element.scrollTop = 0; });
-    await sleep(300);
-    await reddit.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-    await sleep(300);
-    const scrollBefore = await scrollPositions();
-    const redditBox = await reddit.boundingBox();
-    const sectionBefore = await page.locator(test('application-configuration-section')).boundingBox();
-    assert(redditBox && redditBox.y >= 0 && redditBox.y + redditBox.height <= VIEWPORT.height, `${locale} the Reddit checkbox is visible before ticking: ${JSON.stringify(redditBox)}`);
-    await page.mouse.click(redditBox.x + redditBox.width / 2, redditBox.y + redditBox.height / 2);
-    const actions = page.locator(test('application-configuration-actions'));
-    await waitFor(`${locale} the Settings Save and Cancel row`, async () => (await actions.count()) === 1);
-    await sleep(300);
-    const scrollAfter = await scrollPositions();
-    assert(JSON.stringify(scrollAfter) === JSON.stringify(scrollBefore), `${locale} ticking did not scroll the page: ${JSON.stringify(scrollBefore)} then ${JSON.stringify(scrollAfter)}`);
-    /** In this one view: inside the window and not covered by anything else at its centre. */
-    const inThisView = locator => locator.evaluate(element => {
-      const box = element.getBoundingClientRect();
-      const inside = box.width > 0 && box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.left >= 0 && box.right <= window.innerWidth;
-      const hit = inside ? document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) : null;
-      return { inside, uncovered: Boolean(hit && element.contains(hit)), top: Math.round(box.top), bottom: Math.round(box.bottom) };
-    });
-    const oneView = {
-      reddit: await inThisView(reddit),
-      enter: await inThisView(enter),
-      reasonUnderEnter: await inThisView(entryReason),
-      saveAndCancelRow: await inThisView(actions),
-      enterDisabled: await enter.isDisabled(),
-      reasonText: (await entryReason.count()) ? (await entryReason.innerText()).trim() : null,
-      scrolledTo: scrollAfter,
-      redditBeforeTick: { top: Math.round(redditBox.y), bottom: Math.round(redditBox.y + redditBox.height) },
-      settingsSectionTopBeforeAndAfter: [Math.round(sectionBefore.y), Math.round((await page.locator(test('application-configuration-section')).boundingBox()).y)],
-    };
-    await shot(page, locale, 'lead-radar-ryan-case-one-view');
-    const seen = ['enter', 'reasonUnderEnter', 'saveAndCancelRow'].every(name => oneView[name].inside && oneView[name].uncovered);
-    const reasonOk = oneView.enterDisabled && oneView.reasonText === text.saveOrCancel;
-    assert(reasonOk, `${locale} AC-021: after ticking, Enter is disabled with "${text.saveOrCancel}" under it: ${JSON.stringify(oneView)}`);
-    if (!seen) {
-      const finding = `${locale} AC-021: after ticking Reddit with no further scrolling, Enter, its reason and the Settings Save/Cancel row are NOT all in the one 1280x800 view: ${JSON.stringify(oneView)}`;
-      evidence.findings.push(finding);
-      process.stdout.write(`FINDING ${finding}\n`);
-    }
-    await page.locator(test('application-configuration-save')).click();
-    await waitFor(`${locale} Enter enables after the save`, async () => !(await enter.isDisabled()));
-    const storedSites = (await settingsView(radarId)).fields.find(entry => entry.field.key === radar.sitesKey).state.value;
-    assert(JSON.stringify([...storedSites].sort()) === JSON.stringify([...radar.storedAfterTick].sort()), `${locale} the node stored the ticked site: ${JSON.stringify(storedSites)}`);
-    await sleep(300);
-    await shot(page, locale, 'lead-radar-saved-enter-open');
-    record.leadRadarRyanCase = { oneViewShowsEnterReasonAndSaveCancelRow: seen, oneView, afterSave: 'Enter enabled', storedSites };
-
-    // 4. a saved choice that no longer works (the rewrite shows the node's answer for a shared team deleted after it was saved)
-    stale.on = true;
-    await open(briefId);
-    await page.waitForSelector(test('application-slot-resource-tag'), { timeout: timeoutMs });
-    const card = page.locator(test('application-launch-setup-slot'));
-    const cardText = await card.innerText();
-    assert(!IDENTIFIERS.test(cardText), `${locale} the agent card shows no identifier or server sentence: ${cardText}`);
-    assert(await page.locator(test('application-selection-preview-error')).count() === 0, `${locale} the agent line says it once: no second line under it`);
-    const line = (await page.locator(test('application-slot-resource')).innerText()).replace(/\s+/g, ' ');
-    assert(line.includes(text.staleName) && line.includes(text.staleTag) && line.includes(text.useApp), `${locale} the agent line is plain: ${line}`);
-    assert(await page.locator(test('application-team-members-loading')).count() === 0, `${locale} no "Loading current team members" line for a team that cannot be used`);
-    assert((await page.locator(test('application-launch-readiness-problem')).first().innerText()).trim() === text.staleProblem, `${locale} the notice's problem`);
-    assert((await notice.innerText()).includes(text.staleFix), `${locale} the notice's fix`);
-    assert((await entryReason.innerText()).trim() === text.staleReason, `${locale} the reason under Enter: ${await entryReason.innerText()}`);
-    assert(!IDENTIFIERS.test(await page.locator(test('application-setup-phase')).innerText()), `${locale} the page shows no identifier or server sentence`);
-    await page.evaluate(() => document.querySelector('[data-testid="application-launch-setup-slot"]')?.scrollIntoView({ block: 'center' }));
-    await sleep(500);
-    await shot(page, locale, 'brief-studio-stale-choice');
-    record.staleSavedChoice = { secondLine: 'none', name: text.staleName, tag: text.staleTag, reasonUnderEnter: text.staleReason, noLoadingLine: true };
-    stale.on = false;
-
-    // 5. AC-031 (SR-009): the Save/Cancel row of a part with unsaved changes stays at the bottom of the view inside its own part
-    const ac031 = record.ac031 = {};
-    //  a. an agent card taller than the view: Brief Studio's team with its members open and a runtime change
-    await rest('DELETE', `/applications/${encodeURIComponent(briefId)}/execution-resource-configurations/probeTeam`);
-    await open(briefId);
-    await waitFor(`${locale} the notice for AC-031`, async () => (await notice.count()) > 0);
-    await runtimeSelect.selectOption(otherRuntime);
-    await page.locator(`${test('application-launch-setup-slot')} details`).first().evaluate(details => { details.open = true; });
-    await page.locator(test('application-launch-setup-slot-actions')).waitFor({ timeout: timeoutMs });
-    const cardHeight = await page.locator(test('application-launch-setup-slot')).evaluate(card => Math.round(card.getBoundingClientRect().height));
-    const shortHeight = Math.max(420, Math.min(VIEWPORT.height, cardHeight - 120));
-    await page.setViewportSize({ width: VIEWPORT.width, height: shortHeight });
-    await sleep(400);
-    const agentScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART]);
-    assert(agentScan.scrollable, `${locale} AC-031 the agent card page scrolls at ${shortHeight}px`);
-    const agentProblems = rowProblems(agentScan, `${locale} AC-031 agent card`);
-    const agentPinnedAt = pinnedAt(agentScan, 'agent');
-    assert(agentPinnedAt !== null, `${locale} AC-031 the agent row is pinned to the bottom of the view while its place is below: ${JSON.stringify(agentScan.readings)}`);
-    await page.evaluate(([selector, top]) => { document.querySelector(selector).scrollTop = top; }, [PAGE_SCROLLER, agentPinnedAt]);
-    await sleep(300);
-    await shot(page, locale, 'ac031-agent-card-taller-than-the-view');
-    ac031.agentCard = { cardHeight, viewHeight: shortHeight, problems: agentProblems };
-    await page.setViewportSize(VIEWPORT);
-    await sleep(300);
-    await page.locator(test('application-launch-setup-reset-probeTeam')).click();
-    //  b. Lead Radar: the agent card and Settings both changed: the two rows never overlap
-    await open(radarId);
-    await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
-    const radarRuntime = page.locator(`${test('application-launch-setup-slot')} select`).first();
-    await radarRuntime.selectOption(await radarRuntime.evaluate(select => [...select.options].find(option => option.value && !option.disabled && option.value !== select.value)?.value));
-    await page.locator(`[data-testid="application-configuration-field-${radar.sitesKey}"] input[type="checkbox"]`).first().click();
-    await page.locator(test('application-launch-setup-slot-actions')).waitFor({ timeout: timeoutMs });
-    await page.locator(test('application-configuration-actions')).waitFor({ timeout: timeoutMs });
-    await sleep(300);
-    const bothScan = await scanRows(page, PAGE_SCROLLER, [AGENT_PART, SETTINGS_PART]);
-    ac031.twoParts = { scrollable: bothScan.scrollable, problems: rowProblems(bothScan, `${locale} AC-031 two parts`) };
-    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 200; }, PAGE_SCROLLER);
-    await sleep(300);
-    await shot(page, locale, 'ac031-lead-radar-two-changed-parts');
-    await page.locator(test('application-configuration-reset')).click();
-    await page.locator(test(`application-launch-setup-reset-${radar.slotKey}`)).click();
-    //  c. the Configure side panel of an entered application, with a changed setting
-    await open(configureId);
-    await waitFor(`${locale} the Configure panel's application can be entered`, async () => !(await enter.isDisabled()));
-    await enter.click();
-    // Configure is in the ⋯ menu of the entered application's running row (autobyteus-749 REQ-002; it was 732's bar menu).
-    await page.waitForSelector(test('application-controls-menu-button-row'), { timeout: timeoutMs });
-    await page.locator(test('application-controls-menu-button-row')).click();
-    await page.locator(test('application-controls-configure')).click();
-    const panel = test('application-configure-panel');
-    await page.waitForSelector(`${panel} ${test('application-configuration-section')}`, { timeout: timeoutMs });
-    await page.setViewportSize({ width: VIEWPORT.width, height: 520 });
-    await sleep(400);
-    await page.locator(`${panel} #application-configuration-greeting`).fill('changed in the panel');
-    await page.locator(`${panel} ${test('application-configuration-actions')}`).waitFor({ timeout: timeoutMs });
-    const panelScan = await scanRows(page, `${panel} .overflow-y-auto`, [SETTINGS_PART]);
-    assert(panelScan.scrollable, `${locale} AC-031 the Configure panel scrolls at 520px`);
-    const panelProblems = rowProblems(panelScan, `${locale} AC-031 Configure panel`);
-    const panelPinnedAt = pinnedAt(panelScan, 'settings');
-    assert(panelPinnedAt !== null, `${locale} AC-031 the Settings row is pinned to the bottom of the Configure panel while its place is below: ${JSON.stringify(panelScan.readings)}`);
-    await page.evaluate(([selector, top]) => { document.querySelector(selector).scrollTop = top; }, [`${panel} .overflow-y-auto`, panelPinnedAt]);
-    await sleep(300);
-    await shot(page, locale, 'ac031-configure-panel');
-    ac031.configurePanel = { viewHeight: 520, problems: panelProblems };
-    await page.setViewportSize(VIEWPORT);
-    for (const [name, found] of Object.entries(ac031)) evidence.failures.push(...found.problems.slice(0, 3).map(problem => `${name}: ${problem}`));
-
-    record.pageErrors = errors.map(message => message.slice(0, 160));
-    await context.close();
-  }
-  assert(evidence.failures.length === 0, `AC-031: ${evidence.failures.join(' | ')}`);
+  phase = 'finish';
+  evidence.unexpectedBrowserErrors = evidence.browserErrors;
+  assert(evidence.browserErrors.length === 0, 'browser errors', evidence.browserErrors);
   evidence.result = 'Pass';
+  await context.close();
 } catch (error) {
-  evidence.error = error?.stack || String(error);
+  evidence.error = redactCredentials(error?.stack || String(error));
+  evidence.failedPhase = phase;
+  if (evidence.cases[phase]?.result === 'Started') evidence.cases[phase].result = 'Fail';
   process.stderr.write(`${evidence.error}\n`);
-  await currentPage?.screenshot({ path: path.join(outputDir, 'failure.png') }).catch(() => undefined);
+  try {
+    const pages = browser ? browser.contexts().flatMap(item => item.pages()) : [];
+    for (const [index, open] of pages.entries()) await open.screenshot({ path: path.join(outputDir, `FAILURE-${index}.png`), fullPage: true });
+  } catch { /* the page is gone */ }
 } finally {
-  if (browser) await browser.close().catch(() => undefined);
-  await stop(frontend);
-  await stop(backend);
-  if (ownedRoot) await fs.rm(ownedRoot, { recursive: true, force: true }).catch(() => undefined);
+  if (browser) await browser.close().catch(error => { evidence.cleanup.browserError = error.message; });
+  try { evidence.cleanup.frontend = await stop(frontend); } catch (error) { evidence.cleanup.frontendError = error.message; }
+  try { evidence.cleanup.backend = await stop(backend); } catch (error) { evidence.cleanup.backendError = error.message; }
+  if (ownedRoot) {
+    // The scripted Codex app-servers end with the node. One still running (its command names this probe's folder) is
+    // the probe's own: it is stopped and reported.
+    const pids = (await fs.readFile(path.join(ownedRoot, 'fake-state', 'codex-app-server.pids'), 'utf8').catch(() => '')).split(/\s+/).filter(Boolean);
+    evidence.cleanup.fakeAppServers = { started: pids.length, leftRunning: [] };
+    for (const pid of pids) {
+      let command = '';
+      try { command = execFileSync('ps', ['-o', 'command=', '-p', pid]).toString(); } catch { continue; }
+      if (!command.includes(ownedRoot) && !command.includes(FAKE_CLI)) continue;
+      evidence.cleanup.fakeAppServers.leftRunning.push(Number(pid));
+      try { process.kill(Number(pid), 'SIGKILL'); } catch { /* gone meanwhile */ }
+    }
+    try { await fs.rm(ownedRoot, { recursive: true, force: true }); evidence.cleanup.tempRoot = 'removed'; }
+    catch (error) { evidence.cleanup.tempRootError = error.message; }
+  }
+  if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(JSON.stringify(evidence, null, 2)));
-  process.stdout.write(`${redactCredentials(JSON.stringify({ result: evidence.result, findings: evidence.findings, cases: evidence.cases, error: evidence.error }, null, 2))}\n`);
-  process.exit(evidence.result === 'Pass' ? 0 : 1);
+  for (const log of ['backend.log', 'frontend.log']) {
+    const file = path.join(outputDir, log);
+    if (existsSync(file)) await fs.writeFile(file, redactCredentials(await fs.readFile(file, 'utf8')));
+  }
+  process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
+  if (evidence.result !== 'Pass') process.exitCode = 1;
 }

@@ -3,8 +3,8 @@ import type {
   ApplicationResolvedLaunchBaselineLeaf,
   ApplicationResolvedResourceLaunchBaseline,
   ApplicationResolvedTeamLaunchBaselineScope,
-  ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSlotDeclaration,
+  ApplicationExecutionResourceSummary,
 } from "@autobyteus/application-sdk-contracts";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
@@ -14,36 +14,22 @@ import {
 } from "../../agent-team-definition/utils/scoped-team-member-resolution.js";
 import type { DefaultLaunchConfig } from "../../launch-preferences/default-launch-config.js";
 import { createAgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
-import type { ApplicationExecutionResourceResolver } from "../../application-orchestration/services/application-execution-resource-resolver.js";
 
 type LaunchLayer = {
   config: DefaultLaunchConfig | null;
   source: ApplicationLaunchDefinitionValueSource;
 };
 
-const definitionValueSource = (input: {
-  provenance: "PACKAGE" | "SELECTED_RESOURCE";
-  definitionKind: "AGENT" | "AGENT_TEAM";
-  definitionId: string;
-}): ApplicationLaunchDefinitionValueSource => {
-  if (input.provenance === "PACKAGE") {
-    return input.definitionKind === "AGENT"
-      ? { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: input.definitionId }
-      : { kind: "PACKAGE_TEAM_DEFAULT", teamDefinitionId: input.definitionId };
-  }
-  return input.definitionKind === "AGENT"
-    ? { kind: "SELECTED_RESOURCE_AGENT_DEFAULT", agentDefinitionId: input.definitionId }
-    : { kind: "SELECTED_RESOURCE_TEAM_DEFAULT", teamDefinitionId: input.definitionId };
-};
+const definitionValueSource = (
+  definitionKind: "AGENT" | "AGENT_TEAM",
+  definitionId: string,
+): ApplicationLaunchDefinitionValueSource => definitionKind === "AGENT"
+  ? { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: definitionId }
+  : { kind: "PACKAGE_TEAM_DEFAULT", teamDefinitionId: definitionId };
 
 export class ApplicationLaunchResourceBaselineError extends Error {
   constructor(
-    readonly code:
-      | "PACKAGE_DEFAULT_MISSING"
-      | "PACKAGE_RESOURCE_UNAVAILABLE"
-      | "PACKAGE_RESOURCE_NOT_ALLOWED"
-      | "PACKAGE_DEFAULT_INCOMPLETE"
-      | "PACKAGE_TEAM_TOPOLOGY_INVALID",
+    readonly code: "PACKAGE_TEAM_TOPOLOGY_INVALID",
     message: string,
   ) {
     super(message);
@@ -152,43 +138,31 @@ type TeamBaselineTopology = {
   leaves: ApplicationResolvedLaunchBaselineLeaf[];
 };
 
+/**
+ * Builds the application's own values for one entry from its agent or team definitions. The caller resolves the
+ * entry's resource (`ApplicationExecutionResourceResolver`) and passes it in, so each entry is resolved once.
+ */
 export class ApplicationLaunchResourceBaselineBuilder {
   constructor(private readonly dependencies: {
-    executionResourceResolver: ApplicationExecutionResourceResolver;
     agentDefinitionService: AgentDefinitionService;
     agentTeamDefinitionService: AgentTeamDefinitionService;
   }) {}
 
   async build(input: {
-    applicationId: string;
     slot: ApplicationExecutionResourceSlotDeclaration;
-    executionResourceRef: ApplicationExecutionResourceRef;
-    provenance: "PACKAGE" | "SELECTED_RESOURCE";
+    resource: ApplicationExecutionResourceSummary;
   }): Promise<ApplicationResolvedResourceLaunchBaseline> {
-    this.assertSelectionAllowed(input.slot, input.executionResourceRef);
-    let resource;
-    try {
-      resource = await this.dependencies.executionResourceResolver.resolveExecutionResource(
-        input.applicationId,
-        input.executionResourceRef,
-      );
-    } catch (error) {
-      throw new ApplicationLaunchResourceBaselineError(
-        "PACKAGE_RESOURCE_UNAVAILABLE",
-        error instanceof Error ? error.message : String(error),
-      );
-    }
+    const { resource } = input;
     if (resource.kind === "AGENT") {
       const leaves = [await this.buildAgentLeaf({
           agentDefinitionId: resource.definitionId,
           memberAddress: null,
           displayName: resource.name,
           parentLayers: [],
-          provenance: input.provenance,
         })];
       return {
         slotKey: input.slot.slotKey,
-        executionResourceRef: structuredClone(input.executionResourceRef),
+        executionResourceRef: structuredClone(input.slot.defaultExecutionResourceRef),
         resourceDefinitionId: resource.definitionId,
         resourceKind: "AGENT",
         leaves,
@@ -199,18 +173,17 @@ export class ApplicationLaunchResourceBaselineBuilder {
       memberPath: [],
       displayName: resource.name,
       parentLayers: [],
-      provenance: input.provenance,
       visited: new Set(),
     });
     if (topology.leaves.length === 0) {
       throw new ApplicationLaunchResourceBaselineError(
         "PACKAGE_TEAM_TOPOLOGY_INVALID",
-        `Application slot '${input.slot.slotKey}' selected team has no leaf agents.`,
+        `Application slot '${input.slot.slotKey}' team '${resource.name}' has no leaf agents.`,
       );
     }
     return {
       slotKey: input.slot.slotKey,
-      executionResourceRef: structuredClone(input.executionResourceRef),
+      executionResourceRef: structuredClone(input.slot.defaultExecutionResourceRef),
       resourceDefinitionId: resource.definitionId,
       resourceKind: "AGENT_TEAM",
       teamScopes: topology.teamScopes.sort((left, right) =>
@@ -220,31 +193,11 @@ export class ApplicationLaunchResourceBaselineBuilder {
     };
   }
 
-  private assertSelectionAllowed(
-    slot: ApplicationExecutionResourceSlotDeclaration,
-    ref: ApplicationExecutionResourceRef,
-  ): void {
-    if (!slot.allowedExecutionResourceKinds.includes(ref.kind)) {
-      throw new ApplicationLaunchResourceBaselineError(
-        "PACKAGE_RESOURCE_NOT_ALLOWED",
-        `Application slot '${slot.slotKey}' does not allow resource kind '${ref.kind}'.`,
-      );
-    }
-    const allowedSources = slot.allowedExecutionResourceSources ?? ["bundle", "shared"];
-    if (!allowedSources.includes(ref.source)) {
-      throw new ApplicationLaunchResourceBaselineError(
-        "PACKAGE_RESOURCE_NOT_ALLOWED",
-        `Application slot '${slot.slotKey}' does not allow resource source '${ref.source}'.`,
-      );
-    }
-  }
-
   private async buildAgentLeaf(input: {
     agentDefinitionId: string;
     memberAddress: string | null;
     displayName: string;
     parentLayers: LaunchLayer[];
-    provenance: "PACKAGE" | "SELECTED_RESOURCE";
   }): Promise<ApplicationResolvedLaunchBaselineLeaf> {
     const definition = await this.dependencies.agentDefinitionService
       .getAgentDefinitionById(input.agentDefinitionId);
@@ -261,11 +214,7 @@ export class ApplicationLaunchResourceBaselineBuilder {
         ...input.parentLayers,
         {
           config: definition.defaultLaunchConfig,
-          source: definitionValueSource({
-            provenance: input.provenance,
-            definitionKind: "AGENT",
-            definitionId: input.agentDefinitionId,
-          }),
+          source: definitionValueSource("AGENT", input.agentDefinitionId),
         },
       ],
     });
@@ -276,7 +225,6 @@ export class ApplicationLaunchResourceBaselineBuilder {
     memberPath: string[];
     displayName: string;
     parentLayers: LaunchLayer[];
-    provenance: "PACKAGE" | "SELECTED_RESOURCE";
     visited: Set<string>;
   }): Promise<TeamBaselineTopology> {
     if (input.visited.has(input.teamDefinitionId)) {
@@ -296,11 +244,7 @@ export class ApplicationLaunchResourceBaselineBuilder {
     const teamLayers: LaunchLayer[] = [
       {
         config: team.defaultLaunchConfig,
-        source: definitionValueSource({
-          provenance: input.provenance,
-          definitionKind: "AGENT_TEAM",
-          definitionId: input.teamDefinitionId,
-        }),
+        source: definitionValueSource("AGENT_TEAM", input.teamDefinitionId),
       },
       ...input.parentLayers,
     ];
@@ -319,7 +263,6 @@ export class ApplicationLaunchResourceBaselineBuilder {
         memberAddress: createAgentTeamAddress(memberPath),
         displayName: member.memberName.trim(),
         parentLayers: teamLayers,
-        provenance: input.provenance,
       }));
     }
     return { teamScopes, leaves };

@@ -1,19 +1,17 @@
 import type {
   ApplicationEffectiveLaunchConfiguration,
   ApplicationExecutionResourceOverride,
-  ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSlotDeclaration,
   ApplicationHostOverrideState,
   ApplicationLaunchConfigurationView,
   ApplicationLaunchIssue,
   ApplicationLaunchOverride,
   ApplicationLaunchReadiness,
-  ApplicationLaunchSelectionIssue,
-  ApplicationLaunchSelectionPreview,
   ApplicationLaunchSlotView,
   ApplicationResolvedResourceLaunchBaseline,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
+import type { ApplicationExecutionResourceResolver } from "../../application-orchestration/services/application-execution-resource-resolver.js";
 import type {
   ApplicationLaunchOverrideStore,
   StoredApplicationLaunchOverride,
@@ -32,26 +30,31 @@ import {
   applyApplicationLaunchOverride,
 } from "./application-launch-override-overlay.js";
 import { ApplicationLaunchConfigurationError, buildApplicationLaunchIssue as issue } from "./application-launch-configuration-diagnostics.js";
-import { isSameApplicationExecutionResourceRef } from "./application-execution-resource-ref.js";
 import {
-  parseStoredExecutionResourceRef,
   readParsedStoredJsonCell,
   readRawStoredApplicationLaunchOverride,
 } from "./application-launch-stored-override-reader.js";
 import type { ApplicationCurrentModelSelectionPolicy } from "./application-current-model-selection-policy.js";
 import { requireApplicationCurrentModelSelections } from "./application-current-model-selection-guard.js";
 
-type SlotBaselineResult = { baseline: ApplicationResolvedResourceLaunchBaseline | null; issue: ApplicationLaunchIssue | null };
+type SlotBaselineResult = {
+  resourceName: string;
+  baseline: ApplicationResolvedResourceLaunchBaseline | null;
+  issue: ApplicationLaunchIssue | null;
+};
 
 type StoredEvaluation = {
-  savedOverride: ApplicationExecutionResourceOverride | null; state: ApplicationHostOverrideState;
-  selectedResourceBaseline: ApplicationResolvedResourceLaunchBaseline | null; effectiveConfiguration: ApplicationEffectiveLaunchConfiguration | null; issues: ApplicationLaunchIssue[];
+  savedOverride: ApplicationExecutionResourceOverride | null;
+  state: ApplicationHostOverrideState;
+  effectiveConfiguration: ApplicationEffectiveLaunchConfiguration | null;
+  issues: ApplicationLaunchIssue[];
 };
 
 export class ApplicationLaunchConfigurationService {
   constructor(private readonly dependencies: {
     applicationBundleService: ApplicationBundleService;
     overrideStore: ApplicationLaunchOverrideStore;
+    executionResourceResolver: ApplicationExecutionResourceResolver;
     baselineBuilder: ApplicationLaunchResourceBaselineBuilder;
     hostCapabilityValidator: ApplicationLaunchHostCapabilityValidator;
     currentModelSelectionPolicy: ApplicationCurrentModelSelectionPolicy;
@@ -77,25 +80,18 @@ export class ApplicationLaunchConfigurationService {
     for (const slot of slots) {
       const baselineResult = baselineBySlot.get(slot.slotKey)!;
       const stored = storedBySlot.get(slot.slotKey) ?? null;
-      const storedEvaluation = hasInvalidPackage
-        ? this.notEvaluatedStored(stored, slot, baselineResult.baseline)
-        : await this.evaluateStoredOverride(
-            applicationId,
-            slot,
-            baselineResult.baseline,
-            stored,
-          );
+      const storedEvaluation = hasInvalidPackage || !baselineResult.baseline
+        ? this.notEvaluatedStored(stored)
+        : await this.evaluateStoredOverride(applicationId, slot, baselineResult.baseline, stored);
       const slotIssues = [
         ...(baselineResult.issue ? [baselineResult.issue] : []),
         ...storedEvaluation.issues,
       ];
       views.push({
         slot: structuredClone(slot),
+        resourceName: baselineResult.resourceName,
         packageBaseline: baselineResult.baseline
           ? structuredClone(baselineResult.baseline)
-          : null,
-        selectedResourceBaseline: storedEvaluation.selectedResourceBaseline
-          ? structuredClone(storedEvaluation.selectedResourceBaseline)
           : null,
         savedOverride: storedEvaluation.savedOverride,
         savedOverrideState: storedEvaluation.state,
@@ -110,9 +106,9 @@ export class ApplicationLaunchConfigurationService {
     if (hasInvalidPackage) {
       readiness = { status: "INVALID_PACKAGE", issues: packageIssues };
     } else {
-      const requiredViews = views.filter((view) => view.slot.required);
-      const hostIssues = requiredViews.flatMap((view) => view.issues);
-      for (const view of requiredViews) {
+      // Every agent or team the application lists is always used, so every one must be runnable.
+      const hostIssues = views.flatMap((view) => view.issues);
+      for (const view of views) {
         if (view.effectiveConfiguration && view.issues.length === 0) {
           const capabilityIssues = await this.dependencies.hostCapabilityValidator
             .validate(view.effectiveConfiguration);
@@ -120,63 +116,13 @@ export class ApplicationLaunchConfigurationService {
           hostIssues.push(...capabilityIssues);
         }
       }
-      const missingRequired = requiredViews.some((view) => !view.effectiveConfiguration);
-      readiness = hostIssues.length > 0 || missingRequired
+      const missingConfiguration = views.some((view) => !view.effectiveConfiguration);
+      readiness = hostIssues.length > 0 || missingConfiguration
         ? { status: "HOST_REQUIREMENT_MISSING", issues: hostIssues }
         : { status: "RUNNABLE", issues: [] };
     }
     // Record L (autobyteus-732, SR-009): the default folder, also while a custom folder is saved.
     return { applicationId, slots: views, readiness, defaultWorkspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId) };
-  }
-
-  async previewSelectedResourceBaseline(
-    applicationId: string,
-    slotKey: string,
-    executionResourceRef: ApplicationExecutionResourceRef,
-  ): Promise<ApplicationLaunchSelectionPreview> {
-    const slot = await this.requireDeclaredSlot(applicationId, slotKey);
-    const ref = structuredClone(executionResourceRef);
-    try {
-      const baseline = await this.dependencies.baselineBuilder.build({
-        applicationId,
-        slot,
-        executionResourceRef: ref,
-        provenance: isSameApplicationExecutionResourceRef(ref, slot.defaultExecutionResourceRef)
-          ? "PACKAGE"
-          : "SELECTED_RESOURCE",
-      });
-      return {
-        status: "RESOLVED",
-        applicationId,
-        slotKey: slot.slotKey,
-        executionResourceRef: ref,
-        selectedResourceBaseline: baseline,
-        issues: [],
-      };
-    } catch (error) {
-      const baselineError = error instanceof ApplicationLaunchResourceBaselineError ? error : null;
-      const code: ApplicationLaunchSelectionIssue["code"] =
-        baselineError?.code === "PACKAGE_RESOURCE_UNAVAILABLE"
-          ? "SELECTION_UNAVAILABLE"
-          : baselineError?.code === "PACKAGE_RESOURCE_NOT_ALLOWED"
-            ? "SELECTION_NOT_ALLOWED"
-            : "SELECTION_TOPOLOGY_INVALID";
-      return {
-        status: "INVALID_SELECTION",
-        applicationId,
-        slotKey: slot.slotKey,
-        executionResourceRef: ref,
-        selectedResourceBaseline: null,
-        issues: [{
-          scope: "SELECTION",
-          code,
-          applicationId,
-          slotKey: slot.slotKey,
-          executionResourceRef: structuredClone(ref),
-          message: error instanceof Error ? error.message : String(error),
-        }],
-      };
-    }
   }
 
   async evaluateApplicationReadiness(applicationId: string): Promise<ApplicationLaunchReadiness> {
@@ -198,30 +144,25 @@ export class ApplicationLaunchConfigurationService {
   async upsertOverride(
     applicationId: string,
     slotKey: string,
-    input: {
-      executionResourceRef?: ApplicationExecutionResourceRef | null;
-      launchOverride?: ApplicationLaunchOverride | null;
-    },
+    input: { launchOverride?: ApplicationLaunchOverride | null },
   ): Promise<ApplicationLaunchConfigurationView> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
-    const packageBaseline = (await this.buildPackageBaseline(applicationId, slot)).baseline;
+    const packageResult = await this.buildPackageBaseline(applicationId, slot);
+    if (!packageResult.baseline) {
+      throw new ApplicationLaunchConfigurationError({
+        status: "INVALID_PACKAGE",
+        issues: packageResult.issue ? [packageResult.issue] : [],
+      });
+    }
     const stored: StoredApplicationLaunchOverride = {
       slotKey: slot.slotKey,
-      executionResourceRef: input.executionResourceRef
-        ? { state: "parsed", value: structuredClone(input.executionResourceRef) }
-        : { state: "absent" },
       launchOverride: input.launchOverride
         ? { state: "parsed", value: structuredClone(input.launchOverride) }
         : { state: "absent" },
       legacyLaunchDefaults: { state: "absent" },
       updatedAt: new Date().toISOString(),
     };
-    const evaluation = await this.evaluateStoredOverride(
-      applicationId,
-      slot,
-      packageBaseline,
-      stored,
-    );
+    const evaluation = await this.evaluateStoredOverride(applicationId, slot, packageResult.baseline, stored);
     if (evaluation.state !== "VALID") {
       throw new ApplicationLaunchConfigurationError({
         status: "HOST_REQUIREMENT_MISSING",
@@ -233,9 +174,6 @@ export class ApplicationLaunchConfigurationService {
     );
     await this.dependencies.overrideStore.upsertOverride(applicationId, {
       slotKey: stored.slotKey,
-      executionResourceRef: input.executionResourceRef
-        ? structuredClone(input.executionResourceRef)
-        : null,
       launchOverride: evaluation.savedOverride?.launchOverride ?? null,
       updatedAt: stored.updatedAt,
     });
@@ -271,81 +209,60 @@ export class ApplicationLaunchConfigurationService {
     return slot;
   }
 
+  /**
+   * The application's own values for one entry. The entry's agent or team is resolved once here and handed to the
+   * builder; its name is the view's `resourceName`, or the ref's `localId` when it cannot be resolved.
+   */
   private async buildPackageBaseline(
     applicationId: string,
     slot: ApplicationExecutionResourceSlotDeclaration,
   ): Promise<SlotBaselineResult> {
-    const ref = slot.defaultExecutionResourceRef ?? null;
-    if (!ref) {
-      return slot.required
-        ? {
-            baseline: null,
-            issue: issue({
-              slotKey: slot.slotKey,
-              scope: "PACKAGE",
-              code: "PACKAGE_DEFAULT_MISSING",
-              message: `Required application slot '${slot.slotKey}' has no package default resource.`,
-            }),
-          }
-        : { baseline: null, issue: null };
-    }
-    if (ref.source !== "bundle") {
+    const ref = slot.defaultExecutionResourceRef;
+    const packageIssue = (code: ApplicationLaunchIssue["code"], message: string) =>
+      issue({ slotKey: slot.slotKey, scope: "PACKAGE", code, message });
+    let resource;
+    try {
+      resource = await this.dependencies.executionResourceResolver.resolveExecutionResource(applicationId, ref);
+    } catch (error) {
       return {
+        resourceName: ref.localId,
         baseline: null,
-        issue: issue({
-          slotKey: slot.slotKey,
-          scope: "PACKAGE",
-          code: "PACKAGE_RESOURCE_NOT_ALLOWED",
-          message: `Application slot '${slot.slotKey}' package default must be bundle-owned.`,
-        }),
+        issue: packageIssue("PACKAGE_RESOURCE_UNAVAILABLE", error instanceof Error ? error.message : String(error)),
       };
     }
     try {
-      const baseline = await this.dependencies.baselineBuilder.build({
-        applicationId,
-        slot,
-        executionResourceRef: ref,
-        provenance: "PACKAGE",
-      });
+      const baseline = await this.dependencies.baselineBuilder.build({ slot, resource });
       const subjects = baseline.resourceKind === "AGENT_TEAM"
         ? [...baseline.teamScopes, ...baseline.leaves]
         : baseline.leaves;
       if (subjects.some(({ runtimeKind, llmModelIdentifier }) =>
         !runtimeKind?.trim() || !llmModelIdentifier?.trim())) {
-        throw new ApplicationLaunchResourceBaselineError(
-          "PACKAGE_DEFAULT_INCOMPLETE",
-          `Application slot '${slot.slotKey}' has an incomplete package launch default.`,
-        );
-      }
-      return { baseline, issue: null };
-    } catch (error) {
-      const baselineError = error instanceof ApplicationLaunchResourceBaselineError
-        ? error
-        : new ApplicationLaunchResourceBaselineError(
+        return {
+          resourceName: resource.name,
+          baseline: null,
+          issue: packageIssue(
             "PACKAGE_DEFAULT_INCOMPLETE",
-            error instanceof Error ? error.message : String(error),
-          );
+            `Application slot '${slot.slotKey}' has an incomplete package launch default.`,
+          ),
+        };
+      }
+      return { resourceName: resource.name, baseline, issue: null };
+    } catch (error) {
       return {
+        resourceName: resource.name,
         baseline: null,
-        issue: issue({
-          slotKey: slot.slotKey,
-          scope: "PACKAGE",
-          code: baselineError.code,
-          message: baselineError.message,
-        }),
+        issue: packageIssue(
+          error instanceof ApplicationLaunchResourceBaselineError ? error.code : "PACKAGE_DEFAULT_INCOMPLETE",
+          error instanceof Error ? error.message : String(error),
+        ),
       };
     }
   }
 
-  private notEvaluatedStored(
-    stored: StoredApplicationLaunchOverride | null,
-    slot: ApplicationExecutionResourceSlotDeclaration,
-    baseline: ApplicationResolvedResourceLaunchBaseline | null,
-  ): StoredEvaluation {
+  private notEvaluatedStored(stored: StoredApplicationLaunchOverride | null): StoredEvaluation {
     return {
-      savedOverride: readRawStoredApplicationLaunchOverride({ stored, slot, baseline }),
+      savedOverride: readRawStoredApplicationLaunchOverride(stored),
       state: stored ? "NOT_EVALUATED" : "ABSENT",
-      selectedResourceBaseline: stored ? null : baseline ? structuredClone(baseline) : null,
       effectiveConfiguration: null,
       issues: [],
     };
@@ -354,86 +271,22 @@ export class ApplicationLaunchConfigurationService {
   private async evaluateStoredOverride(
     applicationId: string,
     slot: ApplicationExecutionResourceSlotDeclaration,
-    packageBaseline: ApplicationResolvedResourceLaunchBaseline | null,
+    packageBaseline: ApplicationResolvedResourceLaunchBaseline,
     stored: StoredApplicationLaunchOverride | null,
   ): Promise<StoredEvaluation> {
+    const workspaceRootPath = this.dependencies.resolveWorkspaceRootPath(applicationId);
     if (!stored) {
       return {
         savedOverride: null,
         state: "ABSENT",
-        selectedResourceBaseline: packageBaseline ? structuredClone(packageBaseline) : null,
-        effectiveConfiguration: packageBaseline
-          ? applyApplicationLaunchOverride({
-              baseline: packageBaseline,
-              launchOverride: null,
-              workspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId),
-            })
-          : null,
+        effectiveConfiguration: applyApplicationLaunchOverride({
+          baseline: packageBaseline,
+          launchOverride: null,
+          workspaceRootPath,
+        }),
         issues: [],
       };
     }
-    let storedRef: ApplicationExecutionResourceRef | null;
-    try {
-      storedRef = parseStoredExecutionResourceRef(stored.executionResourceRef);
-    } catch (error) {
-      return this.invalidStored(
-        null,
-        null,
-        issue({
-          slotKey: slot.slotKey,
-          scope: "HOST_OVERRIDE",
-          code: "SAVED_OVERRIDE_MALFORMED",
-          message: error instanceof Error ? error.message : String(error),
-        }),
-      );
-    }
-    const selectedRef = storedRef
-      ?? packageBaseline?.executionResourceRef
-      ?? slot.defaultExecutionResourceRef
-      ?? null;
-    if (!selectedRef) {
-      return this.invalidStored(
-        null,
-        null,
-        issue({
-          slotKey: slot.slotKey,
-          scope: "HOST_OVERRIDE",
-          code: "SAVED_OVERRIDE_MALFORMED",
-          message: `Saved override for slot '${slot.slotKey}' has no selected resource.`,
-        }),
-      );
-    }
-
-    let selectedBaseline: ApplicationResolvedResourceLaunchBaseline;
-    try {
-      selectedBaseline = isSameApplicationExecutionResourceRef(selectedRef, slot.defaultExecutionResourceRef)
-        && packageBaseline
-        ? structuredClone(packageBaseline)
-        : await this.dependencies.baselineBuilder.build({
-            applicationId,
-            slot,
-            executionResourceRef: selectedRef,
-            provenance: "SELECTED_RESOURCE",
-          });
-    } catch (error) {
-      const baselineError = error instanceof ApplicationLaunchResourceBaselineError ? error : null;
-      const code = baselineError?.code === "PACKAGE_RESOURCE_UNAVAILABLE"
-        ? "SAVED_RESOURCE_UNAVAILABLE"
-        : baselineError?.code === "PACKAGE_RESOURCE_NOT_ALLOWED"
-          ? "SAVED_RESOURCE_NOT_ALLOWED"
-          : "SAVED_OVERRIDE_MALFORMED";
-      return this.invalidStored(
-        readRawStoredApplicationLaunchOverride({ stored, slot, baseline: packageBaseline }),
-        null,
-        issue({
-          slotKey: slot.slotKey,
-          scope: "HOST_OVERRIDE",
-          code,
-          message: error instanceof Error ? error.message : String(error),
-        }),
-      );
-    }
-
     try {
       if (stored.launchOverride.state === "malformed") {
         throw new ApplicationLaunchOverrideValidationError(
@@ -452,28 +305,22 @@ export class ApplicationLaunchConfigurationService {
       }
       const rawOverride = readParsedStoredJsonCell(stored.launchOverride);
       const normalized = normalizeApplicationLaunchOverride({
-        slot,
-        resourceKind: selectedBaseline.resourceKind,
+        slotKey: slot.slotKey,
+        resourceKind: packageBaseline.resourceKind,
         launchOverride: rawOverride,
-        currentTeamMembers: selectedBaseline.leaves.map((leaf) => ({
+        currentTeamMembers: packageBaseline.leaves.map((leaf) => ({
           memberAddress: leaf.memberAddress ?? "/",
           displayName: leaf.displayName,
           agentDefinitionId: leaf.agentDefinitionId,
         })),
       });
-      const savedOverride: ApplicationExecutionResourceOverride = {
-        slotKey: slot.slotKey,
-        executionResourceRef: structuredClone(selectedRef),
-        launchOverride: normalized,
-      };
       return {
-        savedOverride,
+        savedOverride: { slotKey: slot.slotKey, launchOverride: normalized },
         state: "VALID",
-        selectedResourceBaseline: structuredClone(selectedBaseline),
         effectiveConfiguration: applyApplicationLaunchOverride({
-          baseline: selectedBaseline,
+          baseline: packageBaseline,
           launchOverride: normalized,
-          workspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId),
+          workspaceRootPath,
         }),
         issues: [],
       };
@@ -486,34 +333,17 @@ export class ApplicationLaunchConfigurationService {
               ? error.message
               : error instanceof Error ? error.message : String(error),
           );
-      return this.invalidStored(
-        readRawStoredApplicationLaunchOverride({ stored, slot, baseline: packageBaseline }),
-        selectedBaseline,
-        issue({
+      return {
+        savedOverride: readRawStoredApplicationLaunchOverride(stored),
+        state: "INVALID",
+        effectiveConfiguration: null,
+        issues: [issue({
           slotKey: slot.slotKey,
           scope: "HOST_OVERRIDE",
           code: validationError.code,
           message: validationError.message,
-          staleMembers: validationError.staleMembers,
-        }),
-      );
+        })],
+      };
     }
   }
-
-  private invalidStored(
-    savedOverride: ApplicationExecutionResourceOverride | null,
-    selectedResourceBaseline: ApplicationResolvedResourceLaunchBaseline | null,
-    validationIssue: ApplicationLaunchIssue,
-  ): StoredEvaluation {
-    return {
-      savedOverride,
-      state: "INVALID",
-      selectedResourceBaseline: selectedResourceBaseline
-        ? structuredClone(selectedResourceBaseline)
-        : null,
-      effectiveConfiguration: null,
-      issues: [validationIssue],
-    };
-  }
-
 }

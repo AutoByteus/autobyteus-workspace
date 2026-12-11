@@ -92,7 +92,6 @@ const buildApplication = (): ApplicationDetailRecord => ({
   name: 'Sample App',
   description: 'Sample description',
   iconAssetPath: null,
-  executionResourceSlots: [],
   technicalDetails: {
     localApplicationId: 'sample-app',
     writable: true,

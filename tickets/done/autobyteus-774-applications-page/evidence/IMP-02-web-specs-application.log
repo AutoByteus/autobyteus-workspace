@@ -1,0 +1,42 @@
+# IMP-02 web specs reached by the edits (narrow; full suite is IMP-03)
+# Command: (autobyteus-web) npx vitest run components/applications utils/application stores/__tests__/applicationsPageStore.spec.ts stores/__tests__/applicationHostStore.spec.ts composables/__tests__/useShellPrimaryNavigation.highlight.spec.ts components/settings/__tests__/ApplicationRunsCard.spec.ts components/settings/__tests__/ServerSettingsCompactionFailure.spec.ts components/settings/__tests__/ServerSettingsBasicsPanel.spec.ts --maxWorkers=2
+# Commit: ff42dd316c (working tree before the commit)
+# Env: macOS Darwin 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-11
+
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 618ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (9 tests) 143ms
+ ✓ stores/__tests__/applicationHostStore.spec.ts (11 tests) 114ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (16 tests) 108ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 86ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (10 tests) 59ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (7 tests) 56ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 56ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (7 tests) 64ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 48ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (11 tests) 43ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (4 tests) 41ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 33ms
+ ✓ components/settings/__tests__/ServerSettingsCompactionFailure.spec.ts (2 tests) 33ms
+ ✓ components/applications/setup/__tests__/ApplicationRuntimeSignInFix.spec.ts (13 tests) 31ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (7 tests) 30ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (7 tests) 28ms
+ ✓ components/settings/__tests__/ServerSettingsBasicsPanel.spec.ts (2 tests) 27ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts (5 tests) 31ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (10 tests) 24ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 25ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 20ms
+ ✓ components/applications/__tests__/ApplicationAvailableCard.spec.ts (6 tests) 17ms
+ ✓ components/settings/__tests__/ApplicationRunsCard.spec.ts (4 tests) 17ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (3 tests) 14ms
+ ✓ stores/__tests__/applicationsPageStore.spec.ts (10 tests) 14ms
+ ✓ utils/application/__tests__/applicationRunSettings.spec.ts (17 tests) 12ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (10 tests) 12ms
+ ✓ utils/application/__tests__/applicationLaunchProfile.adoptCheckedLaunchView.spec.ts (4 tests) 10ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts (19 tests) 8ms
+ ✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (13 tests) 5ms
+ ✓ composables/__tests__/useShellPrimaryNavigation.highlight.spec.ts (8 tests) 3ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 2ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (2 tests) 2ms
+ Test Files  34 passed (34)
+      Tests  273 passed (273)

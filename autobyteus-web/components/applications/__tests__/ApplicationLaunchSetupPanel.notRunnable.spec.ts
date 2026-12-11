@@ -32,32 +32,30 @@ useEnglishTemplateTexts({ beforeAll, afterAll }, config as never)
  */
 
 const GONE_ID = 'deleted-agent-42'
-const GHOST_ID = 'ghost-agent-7'
 const SERVER_SENTENCE = `Agent definition '${GONE_ID}' was not found.`
 const SIGNED_OUT_SENTENCE = 'Codex App Server authentication is unavailable: no logged-in account.'
-const RAW_TEXTS = [GONE_ID, GHOST_ID, 'was not found', SIGNED_OUT_SENTENCE, 'SAVED_RESOURCE_UNAVAILABLE', 'RUNTIME_AUTHENTICATION_UNAVAILABLE', 'HOST_OVERRIDE', 'HOST_CAPABILITY', 'AGENT · shared', 'AGENT_TEAM · shared', 'codex_app_server']
+const RAW_TEXTS = [GONE_ID, 'was not found', SIGNED_OUT_SENTENCE, 'SAVED_OVERRIDE_MALFORMED', 'PACKAGE_RESOURCE_UNAVAILABLE', 'RUNTIME_AUTHENTICATION_UNAVAILABLE', 'HOST_OVERRIDE', 'HOST_CAPABILITY', 'AGENT · shared', 'AGENT_TEAM · shared', 'codex_app_server']
 
 let node: FakeNode
 let gates: ApplicationLaunchSetupGateState[]
 
 const profileEditorStub = (name: string) => defineComponent({
   name,
-  props: ['slot', 'inheritedProfiles', 'inheritedProfile', 'draft', 'serverOriginDraft', 'defaultFolder', 'disabled', 'preserveInvalidSavedOverride', 'choiceUnavailable'],
+  props: ['slotKey', 'name', 'draft', 'baseline', 'teamBaseline', 'leaves', 'savedDraft', 'defaultFolder', 'disabled'],
   emits: ['update:draft', 'readiness-change'],
   setup(props, { emit }) {
-    onMounted(() => emit('readiness-change', { isReady: true, blockingReason: null, hasEffectiveResource: true }))
+    onMounted(() => emit('readiness-change', { isReady: true, blockingReason: null }))
     return () => h('button', {
       type: 'button',
-      'data-testid': `edit-model-${(props.slot as { slotKey: string }).slotKey}`,
+      'data-testid': `edit-model-${props.slotKey as string}`,
       onClick: () => emit('update:draft', { ...(props.draft as object), llmModelIdentifier: 'claude-sonnet' }),
     }, 'edit')
   },
 })
 const NuxtLink = { props: ['to'], template: '<a :href="to"><slot /></a>' }
 
-const mountPanel = async (launch: ReturnType<typeof launchViewFixture>, options: { presentation?: 'page' | 'panel'; keySet?: boolean; resources?: unknown[] } = {}) => {
+const mountPanel = async (launch: ReturnType<typeof launchViewFixture>, options: { presentation?: 'page' | 'panel'; keySet?: boolean } = {}) => {
   node = createFakeNode(vi, { launch, settings: settingsViewFixture(options.keySet ?? true) })
-  node.setResources(options.resources ?? [])
   vi.stubGlobal('fetch', node.fetch)
   gates = []
   const wrapper = mount(ApplicationLaunchSetupPanel, {
@@ -86,13 +84,13 @@ describe('the Agents section of an application that cannot run', () => {
     Element.prototype.scrollIntoView = vi.fn()
   })
 
-  it('shows one plain notice under the Agents heading and above the first agent, with no raw issue box (AC-005)', async () => {
+  it('shows one plain notice above the first agent, with no raw issue box (AC-005)', async () => {
     const wrapper = await mountPanel(signedOut('a'))
 
     const section = wrapper.get('[data-testid="application-agents-section"]')
-    expect(section.element.children[0]!.tagName).toBe('H2')
-    expect(section.element.children[1]!.getAttribute('data-testid')).toBe('application-launch-readiness-notice')
-    expect(section.element.children[2]!.getAttribute('data-testid')).toBe('application-launch-setup-slot')
+    // autobyteus-774: the section has no title.
+    expect(section.element.children[0]!.getAttribute('data-testid')).toBe('application-launch-readiness-notice')
+    expect(section.element.children[1]!.getAttribute('data-testid')).toBe('application-launch-setup-slot')
     expect(wrapper.get('[data-testid="application-launch-readiness-title"]').text()).toBe("Lead Radar can't run yet")
     expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]').map((row) => row.text()))
       .toEqual(["Lead Radar is set to use Codex App Server, which isn't signed in on this computer."])
@@ -100,7 +98,7 @@ describe('the Agents section of an application that cannot run', () => {
     expectNoRawText(wrapper.text())
   })
 
-  it('says it once when several agents share the problem, and names the slots in the fix', async () => {
+  it('says it once when several agents share the problem, and names them in the fix', async () => {
     const wrapper = await mountPanel(signedOut('a', 'b'))
 
     expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]')).toHaveLength(1)
@@ -293,7 +291,7 @@ describe('Check again (autobyteus-55 REQ-005, AC-029)', () => {
   })
 })
 
-describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC-028)', () => {
+describe('an agent the node cannot read, or a saved setup it cannot read (autobyteus-55 REQ-022, AC-028; autobyteus-774)', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
@@ -301,24 +299,20 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
     Element.prototype.scrollIntoView = vi.fn()
   })
 
-  const staleSlotView = () => ({
+  const unreadableSave = () => ({
     ...slotViewFixture('a', 'Lead finder', {
-      issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never,
+      issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_OVERRIDE_MALFORMED', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never,
     }),
-    savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT', definitionId: GONE_ID }, launchOverride: null },
+    savedOverride: { slotKey: 'a', launchOverride: { kind: 'AGENT', llmModelIdentifier: 'gpt-5' } },
     savedOverrideState: 'INVALID',
-    selectedResourceBaseline: null,
     effectiveConfiguration: null,
     canResetToPackageDefaults: true,
   }) as unknown as ApplicationLaunchSlotView
 
-  it('says so once in plain words on the agent line, and in the notice and under Enter, with no identifier and no server sentence', async () => {
-    const wrapper = await mountPanel(launchViewFixture([staleSlotView()]))
+  it('says a saved setup that no longer works once, in plain words, with Reset to defaults and the reason under Enter', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave()]))
 
-    expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain("Your earlier choice")
-    expect(wrapper.get('[data-testid="application-slot-resource-tag"]').text()).toBe("isn't available any more")
-    expect(wrapper.get('[data-testid="application-slot-use-app-resource"]').text()).toBe("Use the app's agent")
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('Lead finder')
     expect(wrapper.get('[data-testid="application-launch-readiness-problem"]').text())
       .toBe('Your saved choice for Lead finder no longer works with this version of Lead Radar.')
     expect(wrapper.get('[data-fix="SAVED"]').text()).toBe('Press Reset to defaults, or choose again and press Save.')
@@ -327,54 +321,28 @@ describe('a saved or chosen agent that cannot be used (autobyteus-55 REQ-022, AC
     expectNoRawText(wrapper.text())
   })
 
-  it('says the same for a saved team that is gone: plain line, no loading line, and the reason is the saved choice, not unsaved changes', async () => {
-    const view = {
-      ...slotViewFixture('a', 'Lead finder', { kind: 'AGENT_TEAM', issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never }),
-      savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT_TEAM', definitionId: GONE_ID }, launchOverride: null },
-      savedOverrideState: 'INVALID', selectedResourceBaseline: null, effectiveConfiguration: null, canResetToPackageDefaults: true,
-    } as never
-    const wrapper = await mountPanel(launchViewFixture([view]))
-
-    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('Your earlier choice')
-    expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="application-team-members-loading"]').exists()).toBe(false)
-    expect(lastGate().blockingReason).toBe("Can't run yet: the saved choice no longer works.")
-    expectNoRawText(wrapper.text())
-  })
-
-  it('says a saved choice that still exists but cannot be used is not available right now, under its own name', async () => {
-    const view = { ...staleSlotView(), savedOverride: { executionResourceRef: { source: 'shared', kind: 'AGENT', definitionId: 'other-agent' }, launchOverride: null } } as never
-    const wrapper = await mountPanel(launchViewFixture([view]), {
-      resources: [{ source: 'shared', kind: 'AGENT', definitionId: 'other-agent', localId: null, name: 'Other agent', description: '' }],
-    })
-
-    expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toBe("This choice isn't available right now.")
-    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('Other agent')
-    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).not.toContain('Your earlier choice')
-    expect(lastGate().blockingReason).toBe("Can't run yet: the saved choice no longer works.")
-    expectNoRawText(wrapper.text())
-  })
-
-  it('keeps the page plain when the user edits another part of that agent', async () => {
-    const wrapper = await mountPanel(launchViewFixture([staleSlotView()]))
+  it('keeps the page plain when the user edits that agent', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave()]))
     await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
 
     expectNoRawText(wrapper.text())
     expect(lastGate().blockingReason).toBe('Save or cancel your changes first.')
   })
 
-  it('says a new choice the server refused can\'t be used, and never shows the server sentence', async () => {
-    const view = slotViewFixture('a', 'Lead finder')
-    const open = { ...view, slot: { ...view.slot, defaultExecutionResourceRef: null }, selectedResourceBaseline: null, effectiveConfiguration: null } as never
-    const wrapper = await mountPanel(launchViewFixture([open]), {
-      resources: [{ source: 'shared', kind: 'AGENT', definitionId: 'other-agent', localId: null, name: 'Other agent', description: '' }],
-    })
-    node.setInvalidPreview(`Agent definition '${GHOST_ID}' was not found.`)
+  it('names an agent the node cannot read by its id, with no settings to change and no server sentence', async () => {
+    const view = {
+      ...slotViewFixture('a', 'a-agent', {
+        issues: [{ severity: 'blocking', scope: 'PACKAGE', code: 'PACKAGE_RESOURCE_UNAVAILABLE', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never,
+      }),
+      packageBaseline: null,
+      effectiveConfiguration: null,
+    } as unknown as ApplicationLaunchSlotView
+    const wrapper = await mountPanel(launchViewFixture([view]))
 
-    await wrapper.get('[data-testid="application-slot-chooser"]').setValue('shared:AGENT:other-agent')
-    await flushPromises()
-
-    expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toBe("This choice can't be used here. Choose another one.")
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('a-agent')
+    expect(wrapper.find('[data-testid="edit-model-a"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="application-launch-setup-save-a"]').exists()).toBe(false)
+    expect(lastGate().isLaunchReady).toBe(false)
     expectNoRawText(wrapper.text())
   })
 })

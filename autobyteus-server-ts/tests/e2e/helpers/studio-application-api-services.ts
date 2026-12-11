@@ -83,10 +83,6 @@ export const configureE2eStudioApplicationApiServices = (
       ),
     bundleService: overrides.bundleService
       ?? unavailableService<StudioApplicationApiServices["bundleService"]>("bundleService"),
-    capabilityService: overrides.capabilityService
-      ?? unavailableService<StudioApplicationApiServices["capabilityService"]>(
-        "capabilityService",
-      ),
     packageQueries: overrides.packageQueries
       ?? unavailableService<StudioApplicationApiServices["packageQueries"]>("packageQueries"),
     packageCommands: overrides.packageCommands

@@ -25,24 +25,6 @@
   "executionResourceSlots": [
     {
       "slotKey": "draftingTeam",
-      "name": "Drafting Team",
-      "description": "Team resource used when Brief Studio launches a new drafting run.",
-      "allowedExecutionResourceKinds": ["AGENT_TEAM"],
-      "allowedExecutionResourceSources": ["bundle", "shared"],
-      "required": true,
-      "supportedLaunchConfig": {
-        "AGENT_TEAM": {
-          "runtimeKind": true,
-          "llmModelIdentifier": true,
-          "llmConfig": true,
-          "workspaceRootPath": true,
-          "memberOverrides": {
-            "runtimeKind": true,
-            "llmModelIdentifier": true,
-            "llmConfig": true
-          }
-        }
-      },
       "defaultExecutionResourceRef": {
         "source": "bundle",
         "kind": "AGENT_TEAM",

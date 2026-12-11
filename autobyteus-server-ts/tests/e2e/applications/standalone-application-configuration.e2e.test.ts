@@ -22,6 +22,7 @@ import {
 } from "../../fixtures/application-configuration/build-package.mjs";
 
 const serverRoot = path.resolve(import.meta.dirname, "../../..");
+const AGY_CLI = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
   const full = path.join(directory, entry.name);
   return entry.isDirectory() ? walk(full) : [full];
@@ -53,7 +54,13 @@ try {
 `);
     host = spawn(process.execPath, [entry], {
       cwd: serverRoot,
-      env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "" },
+      // The fixture's team runs on Antigravity, and the host checks that its runtime is signed in before it starts
+      // (autobyteus-774: every agent or team an application lists is checked). The scripted AGY answers `agy models`
+      // as a signed-in CLI does; a real `agy` on PATH would read signed out in this empty HOME.
+      env: {
+        PATH: process.env.PATH, HOME: home, TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+        ANTIGRAVITY_CLI_COMMAND: AGY_CLI,
+      },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
     host.stdout!.on("data", (chunk) => { logs += chunk; });

@@ -1,0 +1,8 @@
+# IMP-08 server integration tests nearest the change (narrow; the whole test:integration is IMP-09)
+# Command: (autobyteus-server-ts) npx vitest run tests/integration/application-configuration tests/integration/application-platform tests/integration/application-orchestration tests/integration/application-computers tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts tests/integration/run-history/application-run-visibility.integration.test.ts tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts tests/integration/api/run-file-changes-api.integration.test.ts
+# Commit: 1b3ef7690d
+# Env: macOS Darwin 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-11
+
+ Test Files  11 passed (11)
+      Tests  57 passed (57)

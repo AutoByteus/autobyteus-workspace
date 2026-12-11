@@ -1,0 +1,200 @@
+{
+  "startedAt": "2026-12-11T12:17:57.033Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "environment": {
+    "backend": {
+      "keys": [
+        "ANTIGRAVITY_CLI_COMMAND",
+        "APP_ENV",
+        "AUTOBYTEUS_ALLOWED_ORIGINS",
+        "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL",
+        "AUTOBYTEUS_SERVER_HOST",
+        "AUTOBYTEUS_TEMP_WORKSPACE_DIR",
+        "CODEX_APP_SERVER_COMMAND",
+        "FAKE_RUNTIME_STATE_DIR",
+        "GROK_BUILD_COMMAND",
+        "HOME",
+        "LANG",
+        "LMSTUDIO_HOSTS",
+        "LOGNAME",
+        "OLLAMA_HOSTS",
+        "PATH",
+        "TMPDIR",
+        "USER"
+      ],
+      "home": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-run-settings-probe-sMY98Z/home",
+      "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-run-settings-probe-sMY98Z/server-data"
+    },
+    "frontend": {
+      "keys": [
+        "BACKEND_NODE_BASE_URL",
+        "HOME",
+        "LANG",
+        "LOGNAME",
+        "NODE_ENV",
+        "NUXT_TELEMETRY_DISABLED",
+        "PATH",
+        "TMPDIR",
+        "USER"
+      ],
+      "home": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-run-settings-probe-sMY98Z/home"
+    }
+  },
+  "cases": {
+    "S01": {
+      "title": "Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)",
+      "result": "Pass",
+      "ms": 2977,
+      "names": [
+        "PT\nTeam:\nProbe Team",
+        "PS\nAgent:\nProbe Solo"
+      ],
+      "noticeText": "Run Settings Probe can't run yet Run Settings Probe is set to use Codex App Server, which isn't signed in on this computer. Until this is fixed, Run Settings Probe can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model for Probe Team, Probe Solo below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Codex App Server here: Sign in to Codex App Server. The setup is checked again when you're done. Check again",
+      "namedSubjects": [
+        "Probe Team",
+        "Probe Solo"
+      ],
+      "choosers": []
+    },
+    "S02": {
+      "title": "Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)",
+      "result": "Pass",
+      "ms": 6878,
+      "thinkingOffered": [
+        "chat-thinking-option-reasoning_effort-medium"
+      ],
+      "stored": {
+        "kind": "AGENT_TEAM",
+        "defaults": {
+          "llmModelIdentifier": "gpt-774-m2",
+          "runtimeKind": "codex_app_server"
+        },
+        "memberProfiles": []
+      },
+      "launched": {
+        "writer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m2",
+          "llmConfig": null
+        },
+        "reviewer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m2",
+          "llmConfig": null
+        }
+      }
+    },
+    "S03": {
+      "title": "Walk (c): /writer saved with its own Thinking on M1; the app team model becomes M3; Reset (AC-013)",
+      "result": "Pass",
+      "ms": 8346,
+      "launchedBefore": {
+        "writer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-5.6-luna",
+          "llmConfig": {
+            "reasoning_effort": "medium"
+          }
+        },
+        "reviewer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m3",
+          "llmConfig": null
+        }
+      },
+      "writerSummary": "Customized · GPT-5.6-LUNA (default reasoning: medium) · Codex App Server",
+      "stored": null,
+      "launchedAfter": {
+        "writer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m3",
+          "llmConfig": null
+        },
+        "reviewer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m3",
+          "llmConfig": null
+        }
+      }
+    },
+    "S04": {
+      "title": "The team becomes writer + editor: writer keeps its model, editor follows, no reviewer, no warning (AC-017)",
+      "result": "Pass",
+      "ms": 4520,
+      "rows": [
+        "run-member-/editor",
+        "run-member-/writer"
+      ],
+      "writerModel": "GPT-774-M2 (default reasoning: medium) Codex App Server",
+      "launched": {
+        "writer": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m2",
+          "llmConfig": null
+        },
+        "editor": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-774-m3",
+          "llmConfig": null
+        }
+      }
+    },
+    "S05": {
+      "title": "The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never \"unavailable\"; Grok signed in + Check again: Enter on (CR-005)",
+      "result": "Pass",
+      "ms": 37550,
+      "antigravity": {
+        "noticeText": "Run Settings Probe can't run yet Run Settings Probe is set to use Antigravity CLI, which isn't signed in on this computer. Until this is fixed, Run Settings Probe can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model for Probe Team below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Antigravity CLI: open a terminal on this computer, run this command, then press Check again: agyCopy Check again",
+        "fixText": "Or sign in to Antigravity CLI: open a terminal on this computer, run this command, then press Check again: agyCopy",
+        "command": "agy",
+        "button": 0,
+        "fixKinds": [
+          "CHOOSE",
+          "SIGN_IN"
+        ],
+        "entryReason": "Can't run yet: Antigravity CLI isn't signed in.",
+        "enterDisabled": true
+      },
+      "grok": {
+        "noticeText": "Run Settings Probe can't run yet Run Settings Probe is set to use Grok Build, which isn't signed in on this computer. Until this is fixed, Run Settings Probe can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model for Probe Team below (for example Claude, a model with an API key, or a local model), then press Save. Or sign in to Grok Build here: Sign in to Grok Build. The setup is checked again when you're done. Check again",
+        "fixText": "Or sign in to Grok Build here: Sign in to Grok Build. The setup is checked again when you're done.",
+        "command": null,
+        "button": 1,
+        "fixKinds": [
+          "CHOOSE",
+          "SIGN_IN"
+        ],
+        "entryReason": "Can't run yet: Grok Build isn't signed in.",
+        "enterDisabled": true
+      }
+    }
+  },
+  "browserErrors": [],
+  "devServerWarmup": [
+    {
+      "phase": "setup",
+      "attempt": 1,
+      "ready": true
+    }
+  ],
+  "cleanup": {
+    "frontend": "terminated:12088",
+    "backend": "terminated:12061",
+    "fakeAppServers": {
+      "started": 137,
+      "leftRunning": []
+    },
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-run-settings-probe-sMY98Z",
+    "backendPort": 56821,
+    "frontendPort": 56822
+  },
+  "browserVersion": "158.0.8127.108",
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-11T12:19:13.391Z"
+}

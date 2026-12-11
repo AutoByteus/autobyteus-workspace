@@ -137,7 +137,6 @@ import { getRunningApplicationsFeed } from '~/services/runningApplications/runni
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
@@ -149,7 +148,6 @@ const host = useApplicationHostStore()
 const links = useApplicationLinksStore()
 const running = useRunningApplicationsStore()
 const applicationStore = useApplicationStore()
-const capability = useApplicationsCapabilityStore()
 const appLayoutStore = useAppLayoutStore()
 
 const sidePanelRef = ref<HTMLElement | null>(null)
@@ -175,12 +173,10 @@ const sidePanelTitle = computed(() => {
 })
 const activity = useApplicationAgentActivity(computed(() => (host.sidePanel === 'activity' ? shownId.value : null)))
 
-// The node's running list, for this window's whole life while Applications are on (owner windows only, NA-7).
-let releaseFeed: (() => void) | null = null
-watch(() => capability.isEnabled && isFeatureAvailableInRuntime('applicationIframe'), (on) => {
-  if (on && !releaseFeed) releaseFeed = getRunningApplicationsFeed().retain()
-  else if (!on && releaseFeed) { releaseFeed(); releaseFeed = null }
-}, { immediate: true })
+// The node's running list, for this window's whole life where applications run (owner windows only, NA-7).
+let releaseFeed: (() => void) | null = isFeatureAvailableInRuntime('applicationIframe')
+  ? getRunningApplicationsFeed().retain()
+  : null
 onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
 
 // The catalog names the running and shown apps (rows, strip tile).

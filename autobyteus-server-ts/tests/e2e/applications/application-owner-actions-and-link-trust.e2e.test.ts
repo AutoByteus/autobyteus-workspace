@@ -5,9 +5,8 @@
  * - OA-01 (AC-007, REQ-008, NAS-63): a paired phone's credential, obtained the way a person gets one, is refused with
  *   403 `NODE_ROUTE_NOT_PERMITTED` on every application action (POST ensure-ready, stop, reload; PUT configuration;
  *   PUT and DELETE an execution-resource configuration; GET and PUT link-settings), and nothing changes: the application
- *   does not start, its settings, its resource choice and its link trust stay as they were. The reads (status, page,
- *   configuration, execution resources, available resources) and the selection preview answer the phone as they answer
- *   the owner. A made-up credential gets 401. The owner's credential then does each action.
+ *   does not start, its settings, its run settings and its link trust stay as they were. The reads (status, page,
+ *   configuration, execution resources) answer the phone as they answer the owner. A made-up credential gets 401. The owner's credential then does each action.
  * - LT-01 (REQ-007, T, T-API): link settings start at "ask"; `PUT {askBeforeOpening:false}` trusts the application (a row
  *   in `__autobyteus_application_link_trust`); a body that is not exactly `{askBeforeOpening: boolean}` is 400; an
  *   unknown application is 404; the trust survives a node restart; removing the package forgets it (the row is gone,
@@ -117,14 +116,13 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     const teamSlot = (before.resources.slots as Json[]).find((slot) => slot.slot?.slotKey === CONFIGURATION_PROBE_TEAM_SLOT)
       ?? (before.resources.slots as Json[])[0];
     const slotKey = (teamSlot?.slot?.slotKey as string | undefined) ?? CONFIGURATION_PROBE_TEAM_SLOT;
-    const defaultRef = teamSlot?.slot?.defaultExecutionResourceRef ?? null;
 
     const ACTIONS: Array<[string, string, unknown?]> = [
       ["POST", "/backend/ensure-ready"],
       ["POST", "/backend/stop"],
       ["POST", "/backend/reload"],
       ["PUT", "/configuration", { changes: [{ key: "greeting", action: "SET_VALUE", value: "set by a phone" }] }],
-      ["PUT", `/execution-resource-configurations/${slotKey}`, { executionResourceRef: defaultRef }],
+      ["PUT", `/execution-resource-configurations/${slotKey}`, { launchOverride: null }],
       ["DELETE", `/execution-resource-configurations/${slotKey}`],
       ["GET", "/link-settings"],
       ["PUT", "/link-settings", { askBeforeOpening: false }],
@@ -145,14 +143,12 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     expect(after).toEqual(before);
     expect(trustRows()).toEqual([]);
 
-    // The reads and the preview answer the phone as they answer the owner.
+    // The reads answer the phone as they answer the owner.
     const READS: Array<[string, string, unknown?]> = [
       ["GET", "/backend/status"],
       ["GET", "/page"],
       ["GET", "/configuration"],
       ["GET", "/execution-resource-configurations"],
-      ["GET", "/available-execution-resources"],
-      ["POST", `/execution-resource-configurations/${slotKey}/selection-preview`, { executionResourceRef: defaultRef }],
     ];
     const reads = [];
     for (const [method, suffix, body] of READS) {
@@ -176,7 +172,7 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
       await owner("POST", "/backend/reload"),
       await owner("POST", "/backend/stop"),
       await owner("PUT", "/configuration", { changes: [{ key: "greeting", action: "SET_VALUE", value: "set by the owner" }] }),
-      await owner("PUT", `/execution-resource-configurations/${slotKey}`, { executionResourceRef: defaultRef }),
+      await owner("PUT", `/execution-resource-configurations/${slotKey}`, { launchOverride: null }),
       await owner("DELETE", `/execution-resource-configurations/${slotKey}`),
       await owner("GET", "/link-settings"),
     ];

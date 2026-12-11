@@ -268,7 +268,7 @@ exist, so a failing check means something changed: fix it before the tag.
 
 ### Applications listing check
 
-Settings → Applications offers applications only from AutoByteus's signed
+The Applications page offers applications only from AutoByteus's signed
 listing, which lives in its own repository and is released separately
 ([AutoByteus applications listing](#autobyteus-applications-listing)). An app
 whose built-in key does not match the repository's key shows every listing as
@@ -821,7 +821,7 @@ released without the founder's word.
 
 ### AutoByteus applications listing
 
-The list of applications AutoByteus offers in Settings → Applications is
+The list of applications AutoByteus offers on the Applications page is
 maintained in the independent `AutoByteus/autobyteus-applications` repository
 (public), with its own workflows and versions: *Release the listing* (run by
 hand; it checks every entry and its package, signs `applications-listing.json`

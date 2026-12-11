@@ -446,7 +446,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   page shows). Not the application listing.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
   signed with AutoByteus's applications listing key and published on the release `listing` of
-  `AutoByteus/autobyteus-applications`; shown in Settings → Applications as the available applications.
+  `AutoByteus/autobyteus-applications`; shown on the Applications page as the applications available to install.
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain

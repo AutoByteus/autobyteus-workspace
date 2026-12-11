@@ -1,0 +1,36 @@
+# API-09 AC-011 search, round 2, at 8909f41dac (code 2183723713), 2026-12-11T12:41:31Z
+# rg -n -F <term> --glob '!**/tickets/**' --glob '!**/node_modules/**' --glob '!**/dist/**' --glob '!**/tests/**' --glob '!**/__tests__/**' --glob '!**/*.spec.*' --glob '!**/.nuxt/**'
+## ENABLE_APPLICATIONS
+./autobyteus-server-ts/docs/modules/applications.md:7:Application-owned runtime orchestration, backend transport, worker lifecycle, and storage ownership are documented separately in [`application_orchestration.md`](./application_orchestration.md), [`applicati
+./autobyteus-server-ts/docs/modules/applications.md:299:  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is removed at start
+./autobyteus-server-ts/src/config/app-config-setting-policy.ts:20:  "ENABLE_APPLICATIONS",
+./autobyteus-web/docs/applications.md:73:`setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
+./autobyteus-web/docs/settings.md:580:node any more: Applications is always on (autobyteus-774; `ENABLE_APPLICATIONS`
+## applications-feature-toggle
+## Settings → Applications
+./autobyteus-web/localization/messages/en/applicationsPage.ts:4: * autobyteus-774: the Applications page holds what Settings → Applications did (that section is gone).
+./autobyteus-web/localization/messages/en/applicationsPage.ts:5: * Texts kept from Settings → Applications keep their wording.
+./autobyteus-web/stores/applicationsPageStore.ts:11: * autobyteus-774 (REQ-001..REQ-005): the Applications page holds what Settings → Applications did. It joins the node's
+./autobyteus-web/pages/applications/index.vue:2:  <!-- autobyteus-774 (REQ-001..REQ-007): one page for the node's applications. Settings → Applications and the Applications
+./autobyteus-web/components/applications/ApplicationCard.vue:5:       autobyteus-774 (REQ-001..REQ-004): the installed card also holds what Settings → Applications did, for an owner window:
+./autobyteus-web/components/applications/ApplicationRemoveDialog.vue:2:  <!-- The Remove confirmation of any installed application (Settings → Applications' dialog, moved to the Applications
+./autobyteus-web/components/applications/ApplicationInstallDialog.vue:3:       Skills page's Sources dialog (same shell: title and ✕, sections). It holds what Settings → Applications'
+## section=applications
+./autobyteus-web/docs/applications.md:408:Applications is gone (`/settings?section=applications` opens Settings' first section). There is no GitHub link field.
+./autobyteus-web/docs/settings.md:947:applications is on the Applications page, and `/settings?section=applications` (or the old `application-packages`)
+## Applications is off
+## applicationsCapability
+./test-results/event-monitor-html-file-preview/browser-probe.json:712:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/browser-probe.json:3748:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/event-monitor-launcher-browser-probe.json:792:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/event-monitor-launcher-browser-probe.json:3408:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./frontend-execution-evidence/full-nuxt-vitest.log:446:stderr | stores/__tests__/applicationsCapabilityStore.spec.ts
+./frontend-execution-evidence/full-nuxt-vitest.log:493:stdout | stores/__tests__/applicationsCapabilityStore.spec.ts
+./frontend-execution-evidence/full-nuxt-vitest.log:501: ✓ stores/__tests__/applicationsCapabilityStore.spec.ts (4 tests) 108ms
+./autobyteus-web/docs/applications.md:72:(`applicationsCapabilityStore`, `middleware/feature-flags.global.ts`, the GraphQL `applicationsCapability` query and
+## setApplicationsEnabled
+./autobyteus-web/docs/applications.md:73:`setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
+## ApplicationsManager
+## CR-004: autobyteus-server-ts/docs/modules/applications.md around the .env line
+7:Application-owned runtime orchestration, backend transport, worker lifecycle, and storage ownership are documented separately in [`application_orchestration.md`](./application_orchestration.md), [`application_backend_api_gateway.md`](./application_backend_api_gateway.md), [`application_engine.md`](./application_engine.md), and [`application_storage.md`](./application_storage.md). Applications are always on: there is no switch for the module (autobyteus-774; `ENABLE_APPLICATIONS` is a retired setting).
+299:  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is removed at start

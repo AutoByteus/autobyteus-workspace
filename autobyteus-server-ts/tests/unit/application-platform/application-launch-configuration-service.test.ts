@@ -1,6 +1,6 @@
 import type {
-  ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSlotDeclaration,
+  ApplicationExecutionResourceSummary,
   ApplicationResolvedResourceLaunchBaseline,
 } from "@autobyteus/application-sdk-contracts";
 import { CurrentModelSelectionRequiredError } from "autobyteus-ts/llm/index.js";
@@ -13,9 +13,6 @@ import {
   ApplicationLaunchConfigurationError,
 } from "../../../src/application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
 import {
-  ApplicationLaunchResourceBaselineError,
-} from "../../../src/application-platform/launch-configuration/application-launch-resource-baseline-builder.js";
-import {
   ApplicationCurrentModelSelectionPolicy,
 } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
 import type {
@@ -24,213 +21,141 @@ import type {
 } from "../../../src/application-orchestration/stores/application-launch-override-store.js";
 
 const applicationId = "brief-app";
-const packageRef = {
-  source: "bundle",
-  kind: "AGENT_TEAM",
-  localId: "brief-team",
-} as const;
-const alternateRef = {
-  source: "shared",
-  kind: "AGENT_TEAM",
-  definitionId: "alternate-team",
-} as const;
+const packageRef = { source: "bundle", kind: "AGENT_TEAM", localId: "brief-team" } as const;
 
 const slot: ApplicationExecutionResourceSlotDeclaration = {
   slotKey: "draftingTeam",
-  name: "Drafting Team",
-  allowedExecutionResourceKinds: ["AGENT_TEAM"],
-  allowedExecutionResourceSources: ["bundle", "shared"],
-  required: true,
-  supportedLaunchConfig: {
-    AGENT_TEAM: {
-      runtimeKind: true,
-      llmModelIdentifier: true,
-      llmConfig: true,
-      workspaceRootPath: true,
-      memberOverrides: {
-        runtimeKind: true,
-        llmModelIdentifier: true,
-        llmConfig: true,
-      },
-    },
-  },
   defaultExecutionResourceRef: packageRef,
 };
 
-const resourceKey = (ref: ApplicationExecutionResourceRef): string => (
-  ref.source === "bundle" ? `bundle:${ref.localId}` : `shared:${ref.definitionId}`
-);
-
-const buildBaseline = (input: {
-  ref: ApplicationExecutionResourceRef;
-  definitionId: string;
-  provenance: "PACKAGE" | "SELECTED_RESOURCE";
-  writerDefinitionId?: string;
-}): ApplicationResolvedResourceLaunchBaseline => {
-  const sourceKind = input.provenance === "PACKAGE"
-    ? "PACKAGE_AGENT_DEFAULT"
-    : "SELECTED_RESOURCE_AGENT_DEFAULT";
-  const leaf = (
-    memberAddress: string,
-    agentDefinitionId: string,
-    runtimeKind: string,
-    llmModelIdentifier: string,
-  ) => ({
-    memberAddress,
-    displayName: memberAddress.slice(1),
-    agentDefinitionId,
-    runtimeKind,
-    llmModelIdentifier,
-    llmConfig: { reasoning_effort: "high" },
-    provenance: {
-      runtimeKind: { kind: sourceKind, agentDefinitionId } as const,
-      llmModelIdentifier: { kind: sourceKind, agentDefinitionId } as const,
-      llmConfig: { kind: sourceKind, agentDefinitionId } as const,
-    },
-  });
-  return {
-    slotKey: slot.slotKey,
-    executionResourceRef: structuredClone(input.ref),
-    resourceDefinitionId: input.definitionId,
-    resourceKind: "AGENT_TEAM",
-    teamScopes: [],
-    leaves: input.provenance === "PACKAGE"
-      ? [
-          leaf("/researcher", "package-researcher", "codex_app_server", "gpt-5.6-luna"),
-          leaf("/writer", "package-writer", "codex_app_server", "gpt-5.6-luna"),
-        ]
-      : [
-          leaf("/researcher", "alternate-researcher", "codex_app_server", "gpt-5.6-luna"),
-          leaf(
-            "/writer",
-            input.writerDefinitionId ?? "alternate-writer",
-            "claude_agent_sdk",
-            "claude-sonnet",
-          ),
-        ],
-  };
+const teamResource: ApplicationExecutionResourceSummary = {
+  source: "bundle",
+  kind: "AGENT_TEAM",
+  localId: "brief-team",
+  definitionId: "package-team-definition",
+  name: "Brief Studio Team",
+  applicationId,
 };
 
-const packageBaseline = () => buildBaseline({
-  ref: packageRef,
-  definitionId: "package-team-definition",
-  provenance: "PACKAGE",
+type LeafSpec = { memberAddress: string; agentDefinitionId: string; runtimeKind?: string; llmModelIdentifier?: string };
+
+const DEFAULT_LEAVES: LeafSpec[] = [
+  { memberAddress: "/researcher", agentDefinitionId: "package-researcher" },
+  { memberAddress: "/writer", agentDefinitionId: "package-writer" },
+];
+
+const buildBaseline = (leaves: LeafSpec[] = DEFAULT_LEAVES): ApplicationResolvedResourceLaunchBaseline => ({
+  slotKey: slot.slotKey,
+  executionResourceRef: structuredClone(packageRef),
+  resourceDefinitionId: teamResource.definitionId,
+  resourceKind: "AGENT_TEAM",
+  teamScopes: [],
+  leaves: leaves.map((spec) => ({
+    memberAddress: spec.memberAddress,
+    displayName: spec.memberAddress.slice(1),
+    agentDefinitionId: spec.agentDefinitionId,
+    runtimeKind: spec.runtimeKind ?? "codex_app_server",
+    llmModelIdentifier: spec.llmModelIdentifier ?? "gpt-5.6-luna",
+    llmConfig: { reasoning_effort: "high" },
+    provenance: {
+      runtimeKind: { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: spec.agentDefinitionId },
+      llmModelIdentifier: { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: spec.agentDefinitionId },
+      llmConfig: { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: spec.agentDefinitionId },
+    },
+  })),
 });
-const alternateBaseline = (writerDefinitionId?: string) => buildBaseline({
-  ref: alternateRef,
-  definitionId: "alternate-team",
-  provenance: "SELECTED_RESOURCE",
-  writerDefinitionId,
+
+const storedRow = (launchOverride: unknown): StoredApplicationLaunchOverride => ({
+  slotKey: slot.slotKey,
+  launchOverride: launchOverride === null
+    ? { state: "absent" }
+    : { state: "parsed", value: structuredClone(launchOverride) },
+  legacyLaunchDefaults: { state: "absent" },
+  updatedAt: "2026-12-01T10:00:00.000Z",
 });
 
 const createHarness = (input: {
-  buildBaseline?: (
-    ref: ApplicationExecutionResourceRef,
-    provenance: "PACKAGE" | "SELECTED_RESOURCE",
-  ) => ApplicationResolvedResourceLaunchBaseline | Promise<ApplicationResolvedResourceLaunchBaseline>;
+  slots?: ApplicationExecutionResourceSlotDeclaration[];
+  resolve?: (ref: ApplicationExecutionResourceSlotDeclaration["defaultExecutionResourceRef"]) => ApplicationExecutionResourceSummary;
+  buildBaseline?: (slot: ApplicationExecutionResourceSlotDeclaration) => ApplicationResolvedResourceLaunchBaseline;
+  validate?: (slotKey: string) => unknown[];
   initialStored?: StoredApplicationLaunchOverride | null;
   ensureAutoByteusModelAvailable?: (modelIdentifier: string) => Promise<void>;
   requireCurrentAutoByteusModelIdentifier?: (modelIdentifier: string) => Promise<void>;
 } = {}) => {
   let stored = input.initialStored ? structuredClone(input.initialStored) : null;
   const listOverrides = vi.fn(async () => stored ? [structuredClone(stored)] : []);
-  const upsertOverride = vi.fn(async (
-    _applicationId: string,
-    next: ApplicationLaunchOverrideWrite,
-  ) => {
-    stored = {
-      slotKey: next.slotKey,
-      executionResourceRef: next.executionResourceRef
-        ? { state: "parsed", value: structuredClone(next.executionResourceRef) }
-        : { state: "absent" },
-      launchOverride: next.launchOverride
-        ? { state: "parsed", value: structuredClone(next.launchOverride) }
-        : { state: "absent" },
-      legacyLaunchDefaults: { state: "absent" },
-      updatedAt: next.updatedAt,
-    };
+  const upsertOverride = vi.fn(async (_applicationId: string, next: ApplicationLaunchOverrideWrite) => {
+    stored = storedRow(next.launchOverride);
+    stored.updatedAt = next.updatedAt;
     return structuredClone(stored);
   });
   const removeOverride = vi.fn(async () => {
     stored = null;
   });
+  const resolveExecutionResource = vi.fn(async (_applicationId: string, ref: typeof packageRef) =>
+    input.resolve ? input.resolve(ref) : structuredClone(teamResource));
   const build = vi.fn(async (request: {
-    executionResourceRef: ApplicationExecutionResourceRef;
-    provenance: "PACKAGE" | "SELECTED_RESOURCE";
-  }) => {
-    if (input.buildBaseline) {
-      return input.buildBaseline(request.executionResourceRef, request.provenance);
-    }
-    return resourceKey(request.executionResourceRef) === resourceKey(packageRef)
-      ? packageBaseline()
-      : alternateBaseline();
-  });
-  const validate = vi.fn(async () => []);
+    slot: ApplicationExecutionResourceSlotDeclaration;
+    resource: ApplicationExecutionResourceSummary;
+  }) => input.buildBaseline ? input.buildBaseline(request.slot) : buildBaseline());
+  const validate = vi.fn(async (configuration: { slotKey: string }) =>
+    input.validate ? input.validate(configuration.slotKey) : []);
   const requireCurrentAutoByteusModelIdentifier = vi.fn(
     input.requireCurrentAutoByteusModelIdentifier ?? (async () => undefined),
   );
-  const ensureAutoByteusModelAvailable = vi.fn(
-    input.ensureAutoByteusModelAvailable ?? (async () => undefined),
-  );
-  const currentModelSelectionPolicy = new ApplicationCurrentModelSelectionPolicy({
-    ensureAutoByteusModelAvailable,
-    requireCurrentAutoByteusModelIdentifier,
-  });
+  const ensureAutoByteusModelAvailable = vi.fn(input.ensureAutoByteusModelAvailable ?? (async () => undefined));
   const service = new ApplicationLaunchConfigurationService({
     applicationBundleService: {
-      getApplicationById: vi.fn(async () => ({
-        id: applicationId,
-        executionResourceSlots: [slot],
-      })),
+      getApplicationById: vi.fn(async () => ({ id: applicationId, executionResourceSlots: input.slots ?? [slot] })),
     } as never,
-    overrideStore: {
-      listOverrides,
-      upsertOverride,
-      removeOverride,
-    } as never,
+    overrideStore: { listOverrides, upsertOverride, removeOverride } as never,
+    executionResourceResolver: { resolveExecutionResource } as never,
     baselineBuilder: { build } as never,
     hostCapabilityValidator: { validate } as never,
-    currentModelSelectionPolicy,
+    currentModelSelectionPolicy: new ApplicationCurrentModelSelectionPolicy({
+      ensureAutoByteusModelAvailable,
+      requireCurrentAutoByteusModelIdentifier,
+    }),
     resolveWorkspaceRootPath: () => "/runtime/brief-app",
   });
   return {
     service,
     build,
+    resolveExecutionResource,
     validate,
-    listOverrides,
     upsertOverride,
     removeOverride,
     ensureAutoByteusModelAvailable,
-    requireCurrentAutoByteusModelIdentifier,
     getStored: () => stored ? structuredClone(stored) : null,
   };
 };
 
-const memberIdentityOnly = (
-  baseline: ApplicationResolvedResourceLaunchBaseline,
-) => baseline.leaves.map((leaf) => ({
-  memberAddress: leaf.memberAddress!,
-  displayName: leaf.displayName,
-  agentDefinitionId: leaf.agentDefinitionId,
-}));
+const identity = (spec: LeafSpec) => ({
+  memberAddress: spec.memberAddress,
+  displayName: spec.memberAddress.slice(1),
+  agentDefinitionId: spec.agentDefinitionId,
+});
 
-describe("ApplicationLaunchConfigurationService selected-resource resolution", () => {
+describe("ApplicationLaunchConfigurationService (the application's own agent or team)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("keeps package, selected, saved, and effective meanings distinct with exact provenance", async () => {
+  it("names each entry by its agent's or team's own name and resolves its resource once for the builder", async () => {
     const harness = createHarness();
 
     const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
 
     expect(view.readiness).toEqual({ status: "RUNNABLE", issues: [] });
-    expect(view.slots).toHaveLength(1);
     const row = view.slots[0]!;
-    expect(row.packageBaseline).toEqual(packageBaseline());
-    expect(row.selectedResourceBaseline).toEqual(packageBaseline());
+    expect(row.slot).toEqual(slot);
+    expect(row.resourceName).toBe("Brief Studio Team");
+    expect(row).not.toHaveProperty("selectedResourceBaseline");
+    expect(row.packageBaseline).toEqual(buildBaseline());
     expect(row.savedOverride).toBeNull();
     expect(row.savedOverrideState).toBe("ABSENT");
+    expect(row.effectiveConfiguration?.executionResourceRef).toEqual(packageRef);
     expect(row.effectiveConfiguration?.leaves).toEqual([
       expect.objectContaining({
         memberAddress: "/researcher",
@@ -238,28 +163,65 @@ describe("ApplicationLaunchConfigurationService selected-resource resolution", (
         llmModelIdentifier: "gpt-5.6-luna",
         workspaceRootPath: "/runtime/brief-app",
         provenance: expect.objectContaining({
-          runtimeKind: {
-            kind: "PACKAGE_AGENT_DEFAULT",
-            agentDefinitionId: "package-researcher",
-          },
-          llmModelIdentifier: {
-            kind: "PACKAGE_AGENT_DEFAULT",
-            agentDefinitionId: "package-researcher",
-          },
+          runtimeKind: { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: "package-researcher" },
           workspaceRootPath: "APPLICATION_RUNTIME",
         }),
       }),
-      expect.objectContaining({
-        memberAddress: "/writer",
-        provenance: expect.objectContaining({
-          runtimeKind: {
-            kind: "PACKAGE_AGENT_DEFAULT",
-            agentDefinitionId: "package-writer",
-          },
-        }),
-      }),
+      expect.objectContaining({ memberAddress: "/writer" }),
     ]);
+    expect(harness.resolveExecutionResource).toHaveBeenCalledOnce();
+    expect(harness.resolveExecutionResource).toHaveBeenCalledWith(applicationId, packageRef);
+    expect(harness.build).toHaveBeenCalledWith({ slot, resource: teamResource });
     expect(harness.validate).toHaveBeenCalledWith(row.effectiveConfiguration);
+  });
+
+  it("reports an agent or team that cannot be resolved as PACKAGE_RESOURCE_UNAVAILABLE, named by its localId", async () => {
+    const harness = createHarness({
+      resolve: () => {
+        throw new Error("Execution resource 'brief-team' is not available to 'brief-app'.");
+      },
+    });
+
+    const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
+
+    expect(harness.build).not.toHaveBeenCalled();
+    expect(view.slots[0]).toMatchObject({
+      resourceName: "brief-team",
+      packageBaseline: null,
+      effectiveConfiguration: null,
+      issues: [{
+        scope: "PACKAGE",
+        code: "PACKAGE_RESOURCE_UNAVAILABLE",
+        slotKey: slot.slotKey,
+        message: "Execution resource 'brief-team' is not available to 'brief-app'.",
+      }],
+    });
+    expect(view.readiness.status).toBe("INVALID_PACKAGE");
+  });
+
+  it("counts every entry toward readiness: one entry missing a host requirement keeps the app from running", async () => {
+    const agentSlot: ApplicationExecutionResourceSlotDeclaration = {
+      slotKey: "reviewer",
+      defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "reviewer" },
+    };
+    const harness = createHarness({
+      slots: [slot, agentSlot],
+      buildBaseline: (current) => current.slotKey === "reviewer"
+        ? { ...buildBaseline([{ memberAddress: "/reviewer", agentDefinitionId: "reviewer" }]), slotKey: "reviewer" }
+        : buildBaseline(),
+      validate: (slotKey) => slotKey === "reviewer"
+        ? [{ severity: "blocking", scope: "HOST_CAPABILITY", code: "RUNTIME_UNAVAILABLE", slotKey, message: "No runtime." }]
+        : [],
+    });
+
+    const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
+
+    expect(view.readiness).toEqual({
+      status: "HOST_REQUIREMENT_MISSING",
+      issues: [expect.objectContaining({ slotKey: "reviewer", code: "RUNTIME_UNAVAILABLE" })],
+    });
+    await expect(harness.service.requireRunnableConfiguration(applicationId, slot.slotKey))
+      .rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
   });
 
   // autobyteus-732 (SR-009, record L): the view names the app's default folder, also while a custom one is saved.
@@ -269,12 +231,7 @@ describe("ApplicationLaunchConfigurationService selected-resource resolution", (
       .toBe("/runtime/brief-app");
 
     const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: packageRef,
-      launchOverride: {
-        kind: "AGENT_TEAM",
-        defaults: { workspaceRootPath: "/home/me/briefs" },
-        memberProfiles: memberIdentityOnly(packageBaseline()),
-      },
+      launchOverride: { kind: "AGENT_TEAM", defaults: { workspaceRootPath: "/home/me/briefs" }, memberProfiles: [] },
     });
     expect(saved.slots[0]!.effectiveConfiguration?.leaves[0]).toMatchObject({
       workspaceRootPath: "/home/me/briefs",
@@ -283,192 +240,201 @@ describe("ApplicationLaunchConfigurationService selected-resource resolution", (
     expect(saved.defaultWorkspaceRootPath).toBe("/runtime/brief-app");
   });
 
-  it("previews an exact alternate baseline without reading or writing override state", async () => {
+  it("saves {launchOverride} with every field accepted, writes no resource choice, and re-inherits a cleared field", async () => {
     const harness = createHarness();
-
-    const preview = await harness.service.previewSelectedResourceBaseline(
-      applicationId,
-      slot.slotKey,
-      alternateRef,
-    );
-
-    expect(preview).toEqual({
-      status: "RESOLVED",
-      applicationId,
-      slotKey: slot.slotKey,
-      executionResourceRef: alternateRef,
-      selectedResourceBaseline: alternateBaseline(),
-      issues: [],
-    });
-    expect(harness.listOverrides).not.toHaveBeenCalled();
-    expect(harness.upsertOverride).not.toHaveBeenCalled();
-    expect(harness.removeOverride).not.toHaveBeenCalled();
-    expect(harness.validate).not.toHaveBeenCalled();
-    expect(harness.build).toHaveBeenCalledOnce();
-    expect(harness.build).toHaveBeenCalledWith(expect.objectContaining({
-      applicationId,
-      slot,
-      executionResourceRef: alternateRef,
-      provenance: "SELECTED_RESOURCE",
-    }));
-  });
-
-  it("first-saves an alternate sparsely, inherits mixed member baselines, and re-inherits a cleared field", async () => {
-    const harness = createHarness();
-    const baseline = alternateBaseline();
 
     const firstView = await harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: alternateRef,
       launchOverride: {
         kind: "AGENT_TEAM",
-        defaults: null,
-        memberProfiles: memberIdentityOnly(baseline).map((member) => (
-          member.memberAddress === "/writer"
-            ? { ...member, llmModelIdentifier: "host-writer-model" }
-            : member
-        )),
+        defaults: {
+          runtimeKind: "claude_agent_sdk",
+          llmModelIdentifier: "claude-sonnet",
+          llmConfig: { thinking_enabled: true },
+        },
+        memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier: "host-writer-model" }],
       },
     });
 
+    expect(harness.upsertOverride).toHaveBeenCalledWith(applicationId, {
+      slotKey: slot.slotKey,
+      launchOverride: expect.objectContaining({ kind: "AGENT_TEAM" }),
+      updatedAt: expect.any(String),
+    });
     const firstRow = firstView.slots[0]!;
-    expect(firstRow.packageBaseline).toEqual(packageBaseline());
-    expect(firstRow.selectedResourceBaseline).toEqual(baseline);
     expect(firstRow.savedOverride).toEqual({
       slotKey: slot.slotKey,
-      executionResourceRef: alternateRef,
       launchOverride: {
         kind: "AGENT_TEAM",
-        defaults: null,
-        memberProfiles: [
-          {
-            memberAddress: "/researcher",
-            displayName: "researcher",
-            agentDefinitionId: "alternate-researcher",
-          },
-          {
-            memberAddress: "/writer",
-            displayName: "writer",
-            agentDefinitionId: "alternate-writer",
-            llmModelIdentifier: "host-writer-model",
-          },
-        ],
+        defaults: {
+          runtimeKind: "claude_agent_sdk",
+          llmModelIdentifier: "claude-sonnet",
+          llmConfig: { thinking_enabled: true },
+        },
+        memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier: "host-writer-model" }],
       },
     });
     expect(firstRow.effectiveConfiguration?.leaves).toEqual([
       expect.objectContaining({
         memberAddress: "/researcher",
-        runtimeKind: "codex_app_server",
-        llmModelIdentifier: "gpt-5.6-luna",
-        provenance: expect.objectContaining({
-          runtimeKind: {
-            kind: "SELECTED_RESOURCE_AGENT_DEFAULT",
-            agentDefinitionId: "alternate-researcher",
-          },
-          llmModelIdentifier: {
-            kind: "SELECTED_RESOURCE_AGENT_DEFAULT",
-            agentDefinitionId: "alternate-researcher",
-          },
-        }),
+        runtimeKind: "claude_agent_sdk",
+        llmModelIdentifier: "claude-sonnet",
+        llmConfig: { thinking_enabled: true },
       }),
       expect.objectContaining({
         memberAddress: "/writer",
-        runtimeKind: "claude_agent_sdk",
         llmModelIdentifier: "host-writer-model",
         provenance: expect.objectContaining({
-          runtimeKind: {
-            kind: "SELECTED_RESOURCE_AGENT_DEFAULT",
-            agentDefinitionId: "alternate-writer",
-          },
-          llmModelIdentifier: {
-            kind: "HOST_MEMBER_OVERRIDE",
-            memberAddress: "/writer",
-          },
+          llmModelIdentifier: { kind: "HOST_MEMBER_OVERRIDE", memberAddress: "/writer" },
         }),
       }),
     ]);
 
     const clearedView = await harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: alternateRef,
-      launchOverride: {
-        kind: "AGENT_TEAM",
-        defaults: null,
-        memberProfiles: memberIdentityOnly(baseline),
-      },
+      launchOverride: { kind: "AGENT_TEAM", defaults: null, memberProfiles: [] },
     });
-
     const clearedWriter = clearedView.slots[0]!.effectiveConfiguration!.leaves[1]!;
-    expect(clearedWriter.llmModelIdentifier).toBe("claude-sonnet");
+    expect(clearedWriter.llmModelIdentifier).toBe("gpt-5.6-luna");
     expect(clearedWriter.provenance.llmModelIdentifier).toEqual({
-      kind: "SELECTED_RESOURCE_AGENT_DEFAULT",
-      agentDefinitionId: "alternate-writer",
-    });
-    expect(harness.getStored()?.launchOverride).toEqual({
-      state: "parsed",
-      value: {
-        kind: "AGENT_TEAM",
-        defaults: null,
-        memberProfiles: memberIdentityOnly(baseline),
-      },
+      kind: "PACKAGE_AGENT_DEFAULT",
+      agentDefinitionId: "package-writer",
     });
   });
 
+  it("AC-017: saved member settings follow a changed team (kept, dropped, new members follow), with no issue", async () => {
+    const savedOverride = {
+      kind: "AGENT_TEAM",
+      defaults: null,
+      memberProfiles: [
+        { ...identity({ memberAddress: "/a", agentDefinitionId: "agent-a" }), llmModelIdentifier: "model-a" },
+        { ...identity({ memberAddress: "/b", agentDefinitionId: "agent-b" }), llmModelIdentifier: "model-b" },
+        { ...identity({ memberAddress: "/d", agentDefinitionId: "agent-d" }), llmModelIdentifier: "model-d" },
+      ],
+    };
+    // The team now has /a (same agent), /c (new) and /d with another agent; /b is gone.
+    const harness = createHarness({
+      initialStored: storedRow(savedOverride),
+      buildBaseline: () => buildBaseline([
+        { memberAddress: "/a", agentDefinitionId: "agent-a" },
+        { memberAddress: "/c", agentDefinitionId: "agent-c" },
+        { memberAddress: "/d", agentDefinitionId: "agent-d-v2" },
+      ]),
+    });
+
+    const row = (await harness.service.getApplicationLaunchConfigurationView(applicationId)).slots[0]!;
+
+    expect(row.savedOverrideState).toBe("VALID");
+    expect(row.issues).toEqual([]);
+    expect(row.savedOverride?.launchOverride).toEqual({
+      kind: "AGENT_TEAM",
+      defaults: null,
+      memberProfiles: [{ ...identity({ memberAddress: "/a", agentDefinitionId: "agent-a" }), llmModelIdentifier: "model-a" }],
+    });
+    expect(row.effectiveConfiguration?.leaves.map((leaf) => [leaf.memberAddress, leaf.llmModelIdentifier])).toEqual([
+      ["/a", "model-a"],
+      ["/c", "gpt-5.6-luna"],
+      ["/d", "gpt-5.6-luna"],
+    ]);
+    // Nothing is rewritten on read; the next Save writes the current shape.
+    expect(harness.upsertOverride).not.toHaveBeenCalled();
+  });
+
+  it("AC-016: a row saved for another (shared) team runs the app's own team, keeping team values and matching members", async () => {
+    // The store no longer reads `resource_ref_json`; the profile alone is evaluated against the app's own team.
+    const harness = createHarness({
+      initialStored: storedRow({
+        kind: "AGENT_TEAM",
+        defaults: { llmModelIdentifier: "m1" },
+        memberProfiles: [
+          { ...identity({ memberAddress: "/x", agentDefinitionId: "shared-x" }), llmModelIdentifier: "mx" },
+          { ...identity(DEFAULT_LEAVES[0]!), llmModelIdentifier: "model-r" },
+        ],
+      }),
+    });
+
+    const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
+    const row = view.slots[0]!;
+
+    expect(view.readiness.status).toBe("RUNNABLE");
+    expect(row.savedOverride?.launchOverride).toEqual({
+      kind: "AGENT_TEAM",
+      defaults: { llmModelIdentifier: "m1" },
+      memberProfiles: [{ ...identity(DEFAULT_LEAVES[0]!), llmModelIdentifier: "model-r" }],
+    });
+    expect(row.effectiveConfiguration?.executionResourceRef).toEqual(packageRef);
+    expect(row.effectiveConfiguration?.leaves.map((leaf) => [leaf.memberAddress, leaf.llmModelIdentifier])).toEqual([
+      ["/researcher", "model-r"],
+      ["/writer", "m1"],
+    ]);
+  });
+
+  it("still refuses duplicate member addresses as SAVED_OVERRIDE_MALFORMED", async () => {
+    const harness = createHarness({
+      initialStored: storedRow({
+        kind: "AGENT_TEAM",
+        defaults: null,
+        memberProfiles: [identity(DEFAULT_LEAVES[0]!), identity(DEFAULT_LEAVES[0]!)],
+      }),
+    });
+
+    const row = (await harness.service.getApplicationLaunchConfigurationView(applicationId)).slots[0]!;
+
+    expect(row.savedOverrideState).toBe("INVALID");
+    expect(row.effectiveConfiguration).toBeNull();
+    expect(row.issues).toEqual([expect.objectContaining({ scope: "HOST_OVERRIDE", code: "SAVED_OVERRIDE_MALFORMED" })]);
+    expect(row.savedOverride?.launchOverride).toEqual(expect.objectContaining({ kind: "AGENT_TEAM" }));
+
+    const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
+    expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
+    expect(reset.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(reset.slots[0]).toEqual(expect.objectContaining({
+      savedOverride: null,
+      savedOverrideState: "ABSENT",
+      canResetToPackageDefaults: false,
+    }));
+  });
+
+  it("refuses a Save while the app's own values cannot be built, without writing", async () => {
+    const harness = createHarness({
+      resolve: () => {
+        throw new Error("Execution resource 'brief-team' is not available.");
+      },
+    });
+
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
+      launchOverride: { kind: "AGENT_TEAM", defaults: { llmModelIdentifier: "m1" }, memberProfiles: [] },
+    })).rejects.toMatchObject({
+      readiness: {
+        status: "INVALID_PACKAGE",
+        issues: [expect.objectContaining({ code: "PACKAGE_RESOURCE_UNAVAILABLE" })],
+      },
+    });
+    expect(harness.upsertOverride).not.toHaveBeenCalled();
+  });
 
   it("rejects a stale AutoByteus Save before writing the prior row", async () => {
     const harness = createHarness({
-      initialStored: {
-        slotKey: slot.slotKey,
-        executionResourceRef: { state: "absent" },
-        launchOverride: { state: "absent" },
-        legacyLaunchDefaults: { state: "absent" },
-        updatedAt: "2026-08-23T10:00:00.000Z",
-      },
+      initialStored: storedRow(null),
       requireCurrentAutoByteusModelIdentifier: async (modelIdentifier) => {
-        if (modelIdentifier === "removed-model") {
-          throw new CurrentModelSelectionRequiredError(modelIdentifier);
-        }
+        if (modelIdentifier === "removed-model") throw new CurrentModelSelectionRequiredError(modelIdentifier);
       },
-      buildBaseline: (ref, provenance) => {
-        const baseline = resourceKey(ref) === resourceKey(packageRef)
-          ? packageBaseline()
-          : alternateBaseline();
-        return {
-          ...baseline,
-          leaves: baseline.leaves.map((leaf) => ({
-            ...leaf,
-            runtimeKind: "autobyteus",
-            llmModelIdentifier: "removed-model",
-            provenance: {
-              ...leaf.provenance,
-              runtimeKind: { kind: provenance === "PACKAGE" ? "PACKAGE_AGENT_DEFAULT" : "SELECTED_RESOURCE_AGENT_DEFAULT", agentDefinitionId: leaf.agentDefinitionId },
-              llmModelIdentifier: { kind: provenance === "PACKAGE" ? "PACKAGE_AGENT_DEFAULT" : "SELECTED_RESOURCE_AGENT_DEFAULT", agentDefinitionId: leaf.agentDefinitionId },
-            },
-          })),
-        };
-      },
+      buildBaseline: () => buildBaseline(DEFAULT_LEAVES.map((leaf) => ({
+        ...leaf,
+        runtimeKind: "autobyteus",
+        llmModelIdentifier: "removed-model",
+      }))),
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: packageRef,
-      launchOverride: null,
-    })).rejects.toMatchObject({
-      readiness: {
-        status: "HOST_REQUIREMENT_MISSING",
-        issues: [
-          expect.objectContaining({
-            scope: "HOST_CAPABILITY",
-            code: "CURRENT_MODEL_SELECTION_REQUIRED",
-            memberAddress: "/researcher",
-          }),
-          expect.objectContaining({
-            scope: "HOST_CAPABILITY",
-            code: "CURRENT_MODEL_SELECTION_REQUIRED",
-            memberAddress: "/writer",
-          }),
-        ],
-      },
-    });
-
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+      .rejects.toMatchObject({
+        readiness: {
+          status: "HOST_REQUIREMENT_MISSING",
+          issues: [
+            expect.objectContaining({ code: "CURRENT_MODEL_SELECTION_REQUIRED", memberAddress: "/researcher" }),
+            expect.objectContaining({ code: "CURRENT_MODEL_SELECTION_REQUIRED", memberAddress: "/writer" }),
+          ],
+        },
+      });
     expect(harness.upsertOverride).not.toHaveBeenCalled();
     expect(harness.getStored()).toEqual(prior);
   });
@@ -477,182 +443,28 @@ describe("ApplicationLaunchConfigurationService selected-resource resolution", (
     const identifierA = buildOpenAICompatibleEndpointModelIdentifier("provider-a", "model-a");
     const identifierB = buildOpenAICompatibleEndpointModelIdentifier("provider-b", "model-b");
     const harness = createHarness({
-      initialStored: {
-        slotKey: slot.slotKey,
-        executionResourceRef: { state: "absent" },
-        launchOverride: { state: "absent" },
-        legacyLaunchDefaults: { state: "absent" },
-        updatedAt: "2026-08-23T10:00:00.000Z",
-      },
+      initialStored: storedRow(null),
       ensureAutoByteusModelAvailable: async (modelIdentifier) => {
         if (modelIdentifier === identifierB) throw new Error("provider B unavailable");
       },
-      buildBaseline: (ref, provenance) => {
-        const baseline = resourceKey(ref) === resourceKey(packageRef)
-          ? packageBaseline()
-          : alternateBaseline();
-        return {
-          ...baseline,
-          leaves: baseline.leaves.map((leaf, index) => ({
-            ...leaf,
-            runtimeKind: "autobyteus",
-            llmModelIdentifier: index === 0 ? identifierA : identifierB,
-            provenance: {
-              ...leaf.provenance,
-              runtimeKind: {
-                kind: provenance === "PACKAGE"
-                  ? "PACKAGE_AGENT_DEFAULT"
-                  : "SELECTED_RESOURCE_AGENT_DEFAULT",
-                agentDefinitionId: leaf.agentDefinitionId,
-              },
-              llmModelIdentifier: {
-                kind: provenance === "PACKAGE"
-                  ? "PACKAGE_AGENT_DEFAULT"
-                  : "SELECTED_RESOURCE_AGENT_DEFAULT",
-                agentDefinitionId: leaf.agentDefinitionId,
-              },
-            },
-          })),
-        };
-      },
+      buildBaseline: () => buildBaseline(DEFAULT_LEAVES.map((leaf, index) => ({
+        ...leaf,
+        runtimeKind: "autobyteus",
+        llmModelIdentifier: index === 0 ? identifierA : identifierB,
+      }))),
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: packageRef,
-      launchOverride: null,
-    })).rejects.toMatchObject({
-      readiness: {
-        status: "HOST_REQUIREMENT_MISSING",
-        issues: [expect.objectContaining({
-          code: "MODEL_UNAVAILABLE",
-          memberAddress: "/writer",
-        })],
-      },
-    });
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+      .rejects.toMatchObject({
+        readiness: {
+          status: "HOST_REQUIREMENT_MISSING",
+          issues: [expect.objectContaining({ code: "MODEL_UNAVAILABLE", memberAddress: "/writer" })],
+        },
+      });
     expect(harness.ensureAutoByteusModelAvailable).toHaveBeenNthCalledWith(1, identifierA);
     expect(harness.ensureAutoByteusModelAvailable).toHaveBeenNthCalledWith(2, identifierB);
     expect(harness.upsertOverride).not.toHaveBeenCalled();
     expect(harness.getStored()).toEqual(prior);
-  });
-
-  it("preserves deleted and stale saved rows as blocking until explicit Reset", async () => {
-    const savedBaseline = alternateBaseline();
-    const initialStored: StoredApplicationLaunchOverride = {
-      slotKey: slot.slotKey,
-      executionResourceRef: { state: "parsed", value: alternateRef },
-      launchOverride: {
-        state: "parsed",
-        value: {
-          kind: "AGENT_TEAM",
-          defaults: null,
-          memberProfiles: memberIdentityOnly(savedBaseline),
-        },
-      },
-      legacyLaunchDefaults: { state: "absent" },
-      updatedAt: "2026-07-29T12:00:00.000Z",
-    };
-    let mode: "deleted" | "stale" = "deleted";
-    const harness = createHarness({
-      initialStored,
-      buildBaseline: (ref, provenance) => {
-        if (resourceKey(ref) === resourceKey(packageRef)) return packageBaseline();
-        if (mode === "deleted") {
-          throw new ApplicationLaunchResourceBaselineError(
-            "PACKAGE_RESOURCE_UNAVAILABLE",
-            "Selected shared team is unavailable.",
-          );
-        }
-        return buildBaseline({
-          ref,
-          definitionId: "alternate-team",
-          provenance,
-          writerDefinitionId: "alternate-writer-v2",
-        });
-      },
-    });
-
-    const deleted = (await harness.service.getApplicationLaunchConfigurationView(applicationId))
-      .slots[0]!;
-    expect(deleted.savedOverrideState).toBe("INVALID");
-    expect(deleted.savedOverride).toEqual(expect.objectContaining({
-      executionResourceRef: alternateRef,
-    }));
-    expect(deleted.selectedResourceBaseline).toBeNull();
-    expect(deleted.effectiveConfiguration).toBeNull();
-    expect(deleted.issues).toEqual([
-      expect.objectContaining({
-        scope: "HOST_OVERRIDE",
-        code: "SAVED_RESOURCE_UNAVAILABLE",
-      }),
-    ]);
-
-    mode = "stale";
-    const stale = (await harness.service.getApplicationLaunchConfigurationView(applicationId))
-      .slots[0]!;
-    expect(stale.savedOverrideState).toBe("INVALID");
-    expect(stale.selectedResourceBaseline).toEqual(alternateBaseline("alternate-writer-v2"));
-    expect(stale.effectiveConfiguration).toBeNull();
-    expect(stale.issues).toEqual([
-      expect.objectContaining({
-        scope: "HOST_OVERRIDE",
-        code: "SAVED_MEMBER_TOPOLOGY_STALE",
-        staleMembers: expect.arrayContaining([
-          expect.objectContaining({
-            memberAddress: "/writer",
-            reason: "AGENT_CHANGED",
-            currentAgentDefinitionId: "alternate-writer-v2",
-          }),
-        ]),
-      }),
-    ]);
-
-    const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
-    expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
-    expect(reset.readiness).toEqual({ status: "RUNNABLE", issues: [] });
-    expect(reset.slots[0]).toEqual(expect.objectContaining({
-      savedOverride: null,
-      savedOverrideState: "ABSENT",
-      selectedResourceBaseline: packageBaseline(),
-      canResetToPackageDefaults: false,
-    }));
-    expect(reset.slots[0]!.effectiveConfiguration?.executionResourceRef).toEqual(packageRef);
-  });
-
-  it("re-resolves topology at PUT and refuses a stale preview without writing", async () => {
-    let alternateBuild = 0;
-    const harness = createHarness({
-      buildBaseline: (ref, provenance) => {
-        if (resourceKey(ref) === resourceKey(packageRef)) return packageBaseline();
-        alternateBuild += 1;
-        return buildBaseline({
-          ref,
-          definitionId: "alternate-team",
-          provenance,
-          writerDefinitionId: alternateBuild === 1
-            ? "alternate-writer"
-            : "alternate-writer-v2",
-        });
-      },
-    });
-    const preview = await harness.service.previewSelectedResourceBaseline(
-      applicationId,
-      slot.slotKey,
-      alternateRef,
-    );
-    if (preview.status !== "RESOLVED") throw new Error("Expected resolved preview.");
-
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
-      executionResourceRef: alternateRef,
-      launchOverride: {
-        kind: "AGENT_TEAM",
-        defaults: null,
-        memberProfiles: memberIdentityOnly(preview.selectedResourceBaseline),
-      },
-    })).rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
-
-    expect(harness.upsertOverride).not.toHaveBeenCalled();
-    expect(harness.getStored()).toBeNull();
-    expect(alternateBuild).toBe(2);
   });
 });

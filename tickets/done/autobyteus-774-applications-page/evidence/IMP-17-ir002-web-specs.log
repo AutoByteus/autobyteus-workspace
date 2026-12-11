@@ -1,0 +1,15 @@
+# IMP-17 (IR-002) web specs reached by CR-002 and CR-003
+# Command: (autobyteus-web) npx vitest run components/run-settings components/applications stores/__tests__/applicationsPageStore.spec.ts localization --maxWorkers=2
+# Commit: b710b3f65c + IR-002 working tree (committed next); 1-minute load 39.95 at start
+# Env: inherited shell; jsdom specs, no node, no database
+# A first run failed 1 case: the members-list stub declared its props untyped, so the boolean attribute arrived as ''; the stub now declares types
+ Test Files  48 passed (48)
+      Tests  279 passed (279)
+   Duration  46.42s (transform 4.64s, setup 69.80s, collect 4.55s, tests 2.32s, environment 6.32s, prepare 3.91s)
+exit=0
+
+## Added after the reuse search: the one other web spec that renders the member rows
+# Command: (autobyteus-web) npx vitest run components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts --maxWorkers=2
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+exit=0

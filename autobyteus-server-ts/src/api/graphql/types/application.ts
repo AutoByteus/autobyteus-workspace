@@ -23,15 +23,6 @@ export class ApplicationExecutionResource {
 }
 
 @ObjectType()
-export class ApplicationExecutionResourceSlotSummary {
-  @Field(() => String)
-  slotKey!: string;
-
-  @Field(() => Boolean)
-  required!: boolean;
-}
-
-@ObjectType()
 export class Application {
   @Field(() => String)
   id!: string;
@@ -56,9 +47,6 @@ export class Application {
 
   @Field(() => [ApplicationExecutionResource])
   bundleResources!: ApplicationExecutionResource[];
-
-  @Field(() => [ApplicationExecutionResourceSlotSummary])
-  executionResourceSlots!: ApplicationExecutionResourceSlotSummary[];
 }
 
 @Resolver()
@@ -85,10 +73,6 @@ export class ApplicationResolver {
         localId: resource.localId,
         definitionId: resource.definitionId,
       })),
-      executionResourceSlots: application.executionResourceSlots.map((slot) => ({
-        slotKey: slot.slotKey,
-        required: slot.required === true,
-      })),
     }));
   }
 
@@ -114,10 +98,6 @@ export class ApplicationResolver {
             : ApplicationExecutionResourceKindGraph.AGENT_TEAM,
         localId: resource.localId,
         definitionId: resource.definitionId,
-      })),
-      executionResourceSlots: application.executionResourceSlots.map((slot) => ({
-        slotKey: slot.slotKey,
-        required: slot.required === true,
       })),
     };
   }

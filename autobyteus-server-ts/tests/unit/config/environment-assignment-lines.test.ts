@@ -14,10 +14,10 @@ const addThenRemove = (content: string) =>
 
 describe("environment assignment lines", () => {
   it.each([
-    ["\\n, no final newline", "APP_ENV=development\nENABLE_APPLICATIONS=false"],
-    ["\\n, a final newline", "APP_ENV=development\nENABLE_APPLICATIONS=false\n"],
-    ["\\r\\n, no final newline", "APP_ENV=development\r\nENABLE_APPLICATIONS=false"],
-    ["\\r\\n, a final newline", "APP_ENV=development\r\nENABLE_APPLICATIONS=false\r\n"],
+    ["\\n, no final newline", "APP_ENV=development\nENABLE_REMOTE_COLLABORATION=false"],
+    ["\\n, a final newline", "APP_ENV=development\nENABLE_REMOTE_COLLABORATION=false\n"],
+    ["\\r\\n, no final newline", "APP_ENV=development\r\nENABLE_REMOTE_COLLABORATION=false"],
+    ["\\r\\n, a final newline", "APP_ENV=development\r\nENABLE_REMOTE_COLLABORATION=false\r\n"],
     ["one line, no final newline", "APP_ENV=development"],
     ["an empty file", ""],
   ])("add then remove gives the original bytes (%s)", (_case, content) => {
@@ -25,8 +25,8 @@ describe("environment assignment lines", () => {
   });
 
   it("removes a file's last line without an ending together with the ending before it (as SIR-002's retired keys)", () => {
-    const before = "APP_ENV=development\nHOST=http://127.0.0.1:1\nENABLE_APPLICATIONS=false";
-    const withKeys = "APP_ENV=development\nRETIRED_A=true\nHOST=http://127.0.0.1:1\nRETIRED_B=x\nENABLE_APPLICATIONS=false\nRETIRED_C=false";
+    const before = "APP_ENV=development\nHOST=http://127.0.0.1:1\nENABLE_REMOTE_COLLABORATION=false";
+    const withKeys = "APP_ENV=development\nRETIRED_A=true\nHOST=http://127.0.0.1:1\nRETIRED_B=x\nENABLE_REMOTE_COLLABORATION=false\nRETIRED_C=false";
     const removed = ["RETIRED_A", "RETIRED_B", "RETIRED_C"].reduce(removeEnvironmentAssignment, withKeys);
     expect(removed).toBe(before);
   });

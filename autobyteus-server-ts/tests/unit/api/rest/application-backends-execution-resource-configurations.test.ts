@@ -6,8 +6,6 @@ import { ApplicationLaunchConfigurationError } from "../../../../src/application
 
 const orchestration = {
   getApplicationLaunchConfigurationView: vi.fn(),
-  previewSelectedApplicationResource: vi.fn(),
-  listAvailableExecutionResources: vi.fn(),
   upsertApplicationLaunchOverride: vi.fn(),
   removeApplicationLaunchOverride: vi.fn(),
 };
@@ -31,16 +29,16 @@ describe("application launch-configuration REST routes", () => {
     vi.clearAllMocks();
   });
 
-  it("returns the current four-meaning launch view through GET", async () => {
+  it("returns the launch view through GET", async () => {
     const responseBody = {
       applicationId: "app-1",
       slots: [{
         slot: { slotKey: "draftingTeam" },
+        resourceName: "Brief Studio Team",
         packageBaseline: { resourceDefinitionId: "package-team" },
-        selectedResourceBaseline: { resourceDefinitionId: "shared-team" },
         savedOverride: { slotKey: "draftingTeam" },
         savedOverrideState: "VALID",
-        effectiveConfiguration: { resourceDefinitionId: "shared-team" },
+        effectiveConfiguration: { resourceDefinitionId: "package-team" },
         issues: [],
         canResetToPackageDefaults: true,
         updatedAt: "2026-07-29T12:00:00.000Z",
@@ -62,72 +60,24 @@ describe("application launch-configuration REST routes", () => {
     }
   });
 
-  it("previews one exact selected resource without changing its request identity", async () => {
-    const executionResourceRef = {
-      source: "shared",
-      kind: "AGENT_TEAM",
-      definitionId: "shared-writing-team",
-    };
-    const responseBody = {
-      status: "RESOLVED",
-      applicationId: "app-1",
-      slotKey: "draftingTeam",
-      executionResourceRef,
-      selectedResourceBaseline: { executionResourceRef },
-      issues: [],
-    };
-    orchestration.previewSelectedApplicationResource.mockResolvedValueOnce(responseBody);
+  it("no longer serves the chooser-era selection preview or available-resources routes (autobyteus-774)", async () => {
     const app = await buildRestApp();
     try {
-      const response = await app.inject({
+      const preview = await app.inject({
         method: "POST",
         url: "/rest/applications/app-1/execution-resource-configurations/draftingTeam/selection-preview",
-        payload: { executionResourceRef },
+        payload: { executionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "team" } },
       });
-      expect(response.statusCode).toBe(200);
-      expect(response.json()).toEqual(responseBody);
-      expect(orchestration.previewSelectedApplicationResource).toHaveBeenCalledWith(
-        "app-1",
-        "draftingTeam",
-        executionResourceRef,
-      );
+      const available = await app.inject({ method: "GET", url: "/rest/applications/app-1/available-execution-resources" });
+      expect(preview.statusCode).toBe(404);
+      expect(available.statusCode).toBe(404);
     } finally {
       await app.close();
     }
   });
 
-  it("lists available execution-resource identities through the current host service", async () => {
-    const responseBody = [{
-      source: "shared",
-      kind: "AGENT_TEAM",
-      localId: null,
-      definitionId: "shared-writing-team",
-      name: "Shared Writing Team",
-      applicationId: null,
-    }];
-    orchestration.listAvailableExecutionResources.mockResolvedValueOnce(responseBody);
-    const app = await buildRestApp();
-    try {
-      const response = await app.inject({
-        method: "GET",
-        url: "/rest/applications/app-1/available-execution-resources",
-      });
-      expect(response.statusCode).toBe(200);
-      expect(response.json()).toEqual(responseBody);
-      expect(orchestration.listAvailableExecutionResources).toHaveBeenCalledWith("app-1");
-    } finally {
-      await app.close();
-    }
-  });
-
-  it("forwards the sparse execution-resource ref and launch override through PUT", async () => {
-    const payload = {
-      executionResourceRef: {
-        source: "shared",
-        kind: "AGENT_TEAM",
-        definitionId: "shared-writing-team",
-      },
-      launchOverride: {
+  it("forwards only the launch override through PUT; a stray resource choice is not passed on", async () => {
+    const launchOverride = {
         kind: "AGENT_TEAM",
         defaults: null,
         memberProfiles: [{
@@ -136,7 +86,10 @@ describe("application launch-configuration REST routes", () => {
           agentDefinitionId: "shared-writer",
           llmModelIdentifier: "host-writer-model",
         }],
-      },
+    };
+    const payload = {
+      executionResourceRef: { source: "shared", kind: "AGENT_TEAM", definitionId: "shared-writing-team" },
+      launchOverride,
     };
     orchestration.upsertApplicationLaunchOverride.mockResolvedValueOnce(runnableView);
     const app = await buildRestApp();
@@ -151,22 +104,22 @@ describe("application launch-configuration REST routes", () => {
       expect(orchestration.upsertApplicationLaunchOverride).toHaveBeenCalledWith(
         "app-1",
         "draftingTeam",
-        payload,
+        { launchOverride },
       );
     } finally {
       await app.close();
     }
   });
 
-  it("maps PUT-time topology re-resolution failure to the structured readiness conflict", async () => {
+  it("maps a refused Save to the structured readiness conflict", async () => {
     const readiness = {
       status: "HOST_REQUIREMENT_MISSING" as const,
       issues: [{
         severity: "blocking" as const,
         scope: "HOST_OVERRIDE" as const,
-        code: "SAVED_MEMBER_TOPOLOGY_STALE" as const,
+        code: "SAVED_OVERRIDE_MALFORMED" as const,
         slotKey: "draftingTeam",
-        message: "Selected team topology changed after preview.",
+        message: "Application slot 'draftingTeam' has duplicate memberAddress '/writer'.",
       }],
     };
     orchestration.upsertApplicationLaunchOverride.mockRejectedValueOnce(
@@ -177,18 +130,11 @@ describe("application launch-configuration REST routes", () => {
       const response = await app.inject({
         method: "PUT",
         url: "/rest/applications/app-1/execution-resource-configurations/draftingTeam",
-        payload: {
-          executionResourceRef: {
-            source: "shared",
-            kind: "AGENT_TEAM",
-            definitionId: "shared-writing-team",
-          },
-          launchOverride: null,
-        },
+        payload: { launchOverride: null },
       });
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
-        detail: "Selected team topology changed after preview.",
+        detail: "Application slot 'draftingTeam' has duplicate memberAddress '/writer'.",
         readiness,
       });
     } finally {

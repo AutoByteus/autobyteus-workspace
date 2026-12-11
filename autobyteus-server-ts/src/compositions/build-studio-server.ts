@@ -21,7 +21,6 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
 import {
@@ -309,9 +308,6 @@ export const buildStudioServer = async (input: {
     });
     studioApiHandle = configureStudioApplicationApiServices({
       bundleService: packages.bundleService,
-      capabilityService: new ApplicationCapabilityService({
-        applicationBundleService: packages.bundleService,
-      }),
       packageQueries: packages.packageRegistryService,
       packageCommands: applicationServices.packageCommandService,
       applicationListing: applicationServices.applicationListingService, applicationAgentActivity: currentApplicationRuntime.queries.agentActivity,

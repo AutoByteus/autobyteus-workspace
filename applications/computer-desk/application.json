@@ -14,19 +14,6 @@
   "executionResourceSlots": [
     {
       "slotKey": "deskAgent",
-      "name": "Desk Agent",
-      "description": "The agent that creates and uses the computers.",
-      "allowedExecutionResourceKinds": ["AGENT"],
-      "allowedExecutionResourceSources": ["bundle"],
-      "required": true,
-      "supportedLaunchConfig": {
-        "AGENT": {
-          "runtimeKind": true,
-          "llmModelIdentifier": true,
-          "llmConfig": true,
-          "workspaceRootPath": true
-        }
-      },
       "defaultExecutionResourceRef": {
         "source": "bundle",
         "kind": "AGENT",

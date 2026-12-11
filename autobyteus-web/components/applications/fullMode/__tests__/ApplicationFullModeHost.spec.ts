@@ -21,9 +21,6 @@ vi.mock('~/composables/useLocalization', () => ({
 vi.mock('~/services/runningApplications/runningApplicationsFeed', () => ({
   getRunningApplicationsFeed: () => ({ retain: mocks.retain }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,

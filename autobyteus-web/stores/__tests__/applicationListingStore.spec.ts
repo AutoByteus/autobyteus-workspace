@@ -21,7 +21,7 @@ const item = (overrides: Partial<ApplicationListingItem> = {}): ApplicationListi
 const listing = (items: ApplicationListingItem[], status: ApplicationListing['status'] = 'VERIFIED'): ApplicationListing => ({ status, items })
 const refused = { graphQLErrors: [{ extensions: { code: 'NODE_ROUTE_NOT_PERMITTED' } }], message: 'refused' }
 
-describe('applicationListingStore (Settings → Applications, the signed listing)', () => {
+describe('applicationListingStore (the Applications page, the signed listing)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     setActivePinia(createPinia())

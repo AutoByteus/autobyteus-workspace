@@ -62,7 +62,7 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
     }
   });
 
-  it("hydrates current rows without changing bytes or updated_at", async () => {
+  it("hydrates current rows without reading the old resource choice, changing bytes or updated_at", async () => {
     const databasePath = storage.layoutOf(APPLICATION_ID).platformDatabasePath;
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const db = new DatabaseSync(databasePath);
@@ -89,9 +89,10 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
     db.close();
     const before = await fs.readFile(databasePath);
 
-    await expect(store.getOverride(APPLICATION_ID, "writer")).resolves.toMatchObject({
+    const hydrated = await store.getOverride(APPLICATION_ID, "writer");
+    expect(hydrated).not.toHaveProperty("executionResourceRef");
+    expect(hydrated).toMatchObject({
       slotKey: "writer",
-      executionResourceRef: { state: "parsed" },
       launchOverride: { state: "parsed" },
       legacyLaunchDefaults: { state: "absent" },
       updatedAt: "2026-08-22T12:00:00.000Z",
@@ -113,7 +114,6 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
   it("creates current schema only on explicit save and deletes only on explicit Reset", async () => {
     await store.upsertOverride(APPLICATION_ID, {
       slotKey: "writer",
-      executionResourceRef: null,
       launchOverride: {
         kind: "AGENT",
         llmModelIdentifier: "gpt-5.6-luna",
@@ -122,6 +122,14 @@ describe("ApplicationLaunchOverrideStore SQLite mutation boundaries", () => {
     });
 
     await expect(store.listOverrides(APPLICATION_ID)).resolves.toHaveLength(1);
+    const db = new DatabaseSync(storage.layoutOf(APPLICATION_ID).platformDatabasePath, { readOnly: true });
+    try {
+      // autobyteus-774: an application always uses its own agent or team, so no resource choice is written.
+      expect(db.prepare(`SELECT resource_ref_json FROM ${TABLE_NAME} WHERE slot_key = 'writer'`).get())
+        .toEqual({ resource_ref_json: null });
+    } finally {
+      db.close();
+    }
     await store.removeOverride(APPLICATION_ID, "writer");
     await expect(store.listOverrides(APPLICATION_ID)).resolves.toEqual([]);
   });

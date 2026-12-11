@@ -85,6 +85,18 @@ export class ApplicationLaunchHostCapabilityValidator {
       }
       const availability = await this.dependencies.runtimeAvailabilityService
         .getRuntimeAvailability(runtimeKind);
+      if (!availability.enabled && availability.signedOut) {
+        // A signed-out runtime is never "unavailable" (the launch rule, `launch-usability-check.ts`): it needs its sign-in.
+        issues.push(hostCapabilityIssue(
+          configuration,
+          leaf,
+          "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          availability.reason
+            ?? `Authentication is unavailable for ${agentRuntimeName(runtimeKind)}.`,
+          { kind: "SIGN_IN_REQUIRED", runtimeKind },
+        ));
+        continue;
+      }
       if (!availability.enabled) {
         issues.push(hostCapabilityIssue(
           configuration,

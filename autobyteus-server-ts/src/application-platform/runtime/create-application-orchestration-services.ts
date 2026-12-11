@@ -157,7 +157,6 @@ export const createApplicationOrchestrationServices = (
     agentTeamDefinitionService: input.agentTeamDefinitionService,
   });
   const baselineBuilder = new ApplicationLaunchResourceBaselineBuilder({
-    executionResourceResolver,
     agentDefinitionService: input.agentDefinitionService,
     agentTeamDefinitionService: input.agentTeamDefinitionService,
   });
@@ -169,6 +168,7 @@ export const createApplicationOrchestrationServices = (
   const configurationService = new ApplicationLaunchConfigurationService({
     applicationBundleService: input.bundleService,
     overrideStore: input.overrideStore,
+    executionResourceResolver,
     baselineBuilder,
     currentModelSelectionPolicy,
     // New runs work in the app's `workspace/`; `runtime/` keeps the engine's and the app backend's files.

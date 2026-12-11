@@ -114,14 +114,6 @@ export default {
 // which the `launchProbeAgentRun` query starts. No other fixture starts a single agent.
 const AGENT_SLOT = {
   slotKey: CONFIGURATION_PROBE_AGENT_SLOT,
-  name: "Probe Agent",
-  description: "Single agent the probe application starts.",
-  allowedExecutionResourceKinds: ["AGENT"],
-  allowedExecutionResourceSources: ["bundle"],
-  required: false,
-  supportedLaunchConfig: {
-    AGENT: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true },
-  },
   defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "probe-solo" },
 };
 
@@ -144,17 +136,6 @@ export const buildConfigurationProbePackage = (options) => {
     }],
     executionResourceSlots: [{
       slotKey: CONFIGURATION_PROBE_TEAM_SLOT,
-      name: "Probe Team",
-      description: "Team the probe application starts to call its app tool.",
-      allowedExecutionResourceKinds: ["AGENT_TEAM"],
-      allowedExecutionResourceSources: ["bundle"],
-      required: false,
-      supportedLaunchConfig: {
-        AGENT_TEAM: {
-          runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true,
-          memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true },
-        },
-      },
       defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "probe-team" },
     }, ...(options.agent ? [AGENT_SLOT] : [])],
     ...(options.fields ? { configurationFields: options.fields } : {}),

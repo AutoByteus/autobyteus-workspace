@@ -9,7 +9,6 @@ import {
 import { ACTIVE_CONTEXT_TOKENS_OVERRIDE_KEY, isSensitiveSettingName } from "./server-setting-secret-names.js";
 import { COMPUTER_NODE_IMAGE_SETTING } from "../computers/computer-settings.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
-import { APPLICATIONS_CAPABILITY_SETTING_KEY } from "../application-capability/domain/models.js";
 import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
 import {
   AUTO_UPDATE_SETTING_KEYS,
@@ -163,11 +162,6 @@ export class ServerSettingsService {
     );
 
     this.registerPredefinedSetting(
-      APPLICATIONS_CAPABILITY_SETTING_KEY,
-      "Controls whether the Applications module is available for this node at runtime.",
-    );
-
-    this.registerPredefinedSetting(
       PRIVATE_NETWORK_VISIBLE_SETTING,
       "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
     );
@@ -272,7 +266,7 @@ export class ServerSettingsService {
 
     this.registerPredefinedSetting(
       SHOW_APPLICATION_RUNS_SETTING_KEY,
-      "Show application runs (the runs and folders of installed applications, labelled with their app) in the run list and Workspaces (true/false). Default: false. Takes effect on the next list. Set in Settings → Applications.",
+      "Show application runs (the runs and folders of installed applications, labelled with their app) in the run list and Workspaces (true/false). Default: false. Takes effect on the next list. Set in Server Settings → Basics.",
       true,
       { normalizeForPersistence: normalizeShowApplicationRunsForPersistence },
     );
