@@ -1,0 +1,943 @@
+{
+  "LT90_E2E_001": {
+    "model": "claude-haiku-5-5",
+    "warmPrompt": 5289,
+    "trigger": 16289,
+    "settings": {
+      "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "193412",
+      "AUTOBYTEUS_COMPACTION_TRIGGER_RATIO": "0.25"
+    },
+    "turnId": "turn_0002",
+    "crossing": {
+      "index": 4,
+      "prompt": 17362,
+      "hadThinking": true,
+      "toolUseIds": [
+        "toolu_017God1xT3JMnqLWaDwttSBT"
+      ]
+    },
+    "summary": {
+      "index": 5,
+      "at": 1796948091690,
+      "headersAt": 1796948092543,
+      "endAt": 1796948099146,
+      "status": 200,
+      "stopReasons": [
+        "end_turn"
+      ],
+      "toolUse": false,
+      "usage": {
+        "input": 4,
+        "cacheRead": 17358,
+        "cacheWrite": 5090,
+        "output": 1641
+      },
+      "summaryMode": "cached",
+      "shape": [
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        }
+      ],
+      "thinking": {
+        "type": "adaptive"
+      },
+      "outputConfig": {
+        "effort": "high"
+      },
+      "errorBody": null
+    },
+    "after": {
+      "index": 6,
+      "at": 1796948099185,
+      "headersAt": 1796948099652,
+      "endAt": 1796948101375,
+      "status": 200,
+      "stopReasons": [
+        "end_turn"
+      ],
+      "toolUse": false,
+      "usage": {
+        "input": 4,
+        "cacheRead": 5203,
+        "cacheWrite": 5308,
+        "output": 382
+      },
+      "summaryMode": null,
+      "shape": [
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        }
+      ],
+      "thinking": {
+        "type": "adaptive"
+      },
+      "outputConfig": {
+        "effort": "high"
+      },
+      "errorBody": null,
+      "prompt": 10515
+    },
+    "calls": [
+      {
+        "index": 1,
+        "at": 1796948083384,
+        "headersAt": 1796948083981,
+        "endAt": 1796948084811,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 5285,
+          "cacheWrite": 101,
+          "output": 232
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 2,
+        "at": 1796948084875,
+        "headersAt": 1796948086450,
+        "endAt": 1796948087570,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 2,
+          "cacheRead": 5386,
+          "cacheWrite": 3923,
+          "output": 316
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 3,
+        "at": 1796948087624,
+        "headersAt": 1796948088548,
+        "endAt": 1796948089322,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 9309,
+          "cacheWrite": 4053,
+          "output": 260
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 4,
+        "at": 1796948089386,
+        "headersAt": 1796948090991,
+        "endAt": 1796948091615,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 13362,
+          "cacheWrite": 3996,
+          "output": 232
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 5,
+        "at": 1796948091690,
+        "headersAt": 1796948092543,
+        "endAt": 1796948099146,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 17358,
+          "cacheWrite": 5090,
+          "output": 1641
+        },
+        "summaryMode": "cached",
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 6,
+        "at": 1796948099185,
+        "headersAt": 1796948099652,
+        "endAt": 1796948101375,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 5203,
+          "cacheWrite": 5308,
+          "output": 382
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      }
+    ],
+    "frames": [
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948083377,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948083377
+      },
+      {
+        "type": "AGENT_COMMAND_ACK",
+        "at": 1796948083377,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "lt90_reader_1796948082057_811af1dde8314987a857cf4f4ba05c37"
+        }
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948083378
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948083379,
+        "status": "running"
+      },
+      {
+        "type": "TURN_STARTED",
+        "at": 1796948083386,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "USER_MESSAGE",
+        "at": 1796948083386,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948083386
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948084683,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948084834,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948084847,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948084847,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948084847,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948084877,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948084878,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948084878,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948087012,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948087210,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948087588,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948087589,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948087600,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948087601,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948087601,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948087626,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948087626,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948087627,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948088742,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948088938,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948089350,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948089350,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948089363,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948089363,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948089363,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948089388,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948089388,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948089389,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948091096,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948091229,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948091636,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948091636,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948091654,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948091655,
+        "turn_id": "turn_0002",
+        "phase": "requested",
+        "compaction_operation_id": "compaction_operation_mxi8hxbe_1"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948091656,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948091656,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948091693,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948091693,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948091694,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948091694,
+        "turn_id": "turn_0002",
+        "phase": "started",
+        "compaction_operation_id": "compaction_operation_mxi8hxbe_1"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948099200,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948099200,
+        "turn_id": "turn_0002",
+        "phase": "completed",
+        "compaction_operation_id": "compaction_operation_mxi8hxbe_1"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948101351,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948101385,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948101395,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "ASSISTANT_COMPLETE",
+        "at": 1796948101395
+      },
+      {
+        "type": "TURN_COMPLETED",
+        "at": 1796948101395,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948101395,
+        "status": "idle"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948101395
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948101396,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948101397,
+        "status": "idle"
+      }
+    ],
+    "historyFrameTypes": [
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOOL_EXECUTION_STARTED",
+      "TOOL_EXECUTION_SUCCEEDED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TURN_COMPLETED"
+    ],
+    "finalText": "llowed by nominal sensor rows. Next is part 4.{\"command\": \"cat part-4.txt\", \"cwd\": \"<test-runtime-root>/native-long-turn-55700-1796948077121/lt90-001-workspace\"}LT90-P1-37 LT90-P2-74 LT90-P3-10 LT90-P4-47"
+  }
+}
