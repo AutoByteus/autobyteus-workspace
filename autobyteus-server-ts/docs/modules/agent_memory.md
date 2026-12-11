@@ -15,6 +15,10 @@ run that never failed. It is not part of the raw traces, so no raw-trace reader,
 notice from `system.failed_turn_continue` ("Continue the task where it was left off.") that memory records as a notice, never as a user message.
 See [Run events](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83).
 
+A `user` or `system_task_notification` raw trace may carry an optional `preface` (autobyteus-83 REQ-011): the runtime hand-over text the
+agent read in front of that input, when the hand-over is not its own row. `RuntimeMemoryEventAccumulator` writes it from the input's
+row event, `MemoryIngestInputProcessor` for native runs; replay hands it back on the same row. A trace without one reads as before.
+
 ## Native Accepted Input Recording And Projection
 
 Native ingestion now preserves optional `message_id` / `dedupe_key` from the

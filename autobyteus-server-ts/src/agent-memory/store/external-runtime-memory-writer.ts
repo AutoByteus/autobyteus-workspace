@@ -61,6 +61,7 @@ export class ExternalRuntimeMemoryWriter {
       options.senderId = input.senderId;
       options.correlationId = input.correlationId;
       options.messageId = input.messageId;
+      options.preface = input.preface;
     } else if (input.traceType === "provider_compaction_boundary") {
       if (input.toolResult !== undefined) options.toolResult = input.toolResult;
       options.correlationId = input.correlationId;
@@ -72,6 +73,7 @@ export class ExternalRuntimeMemoryWriter {
         options.messageId = input.messageId;
         options.dedupeKey = input.dedupeKey;
         options.peerOwnerNode = input.peerOwnerNode;
+        options.preface = input.preface;
       }
       options.correlationId = input.correlationId;
     }

@@ -952,6 +952,9 @@ standalone run metadata -> memoryDir/runId -> chat raw traces -> historical repl
 team member metadata -> member memoryDir -> chat raw traces -> historical replay events -> history frames
 ```
 
+- A `user` or `system_task_notification` trace's optional `preface` (autobyteus-83 REQ-011, the hand-over the agent read in front of
+  that input) is carried into the same row's frame (`USER_MESSAGE`, `INTER_AGENT_MESSAGE`, `SYSTEM_TASK_NOTIFICATION`) as `preface`;
+  a trace without one gives a row without it.
 - `AgentRunViewProjectionService` owns the normal UI source policy and always
   delegates to `LocalMemoryRunViewProjectionProvider` for the history read,
   regardless of `runtimeKind` (`autobyteus`, `codex_app_server`,

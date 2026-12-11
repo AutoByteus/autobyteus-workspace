@@ -18,6 +18,9 @@ const attachmentsOf = (fileAttachments: readonly ContextFileReference[], media: 
   image_urls: [...(media?.images ?? [])],
 });
 
+/** The shown preface, on a row that has one (autobyteus-83 REQ-011); no key on the rest. */
+export const prefaceOf = (preface: string | null | undefined): { preface?: string } => preface ? { preface } : {};
+
 /** `USER_MESSAGE`: a person's input, in its turn. */
 export const userMessageRowPayload = (input: Readonly<{
   /** Null only for an old stored row with no turn: it is then its own unit (C-5). */
@@ -28,6 +31,8 @@ export const userMessageRowPayload = (input: Readonly<{
   fileAttachments: readonly ContextFileReference[];
   media: RawTraceMedia | null;
   senderPeerNode: string | null;
+  /** The platform notice the runtime read in front of this input, shown with it (autobyteus-83 REQ-011). */
+  preface?: string | null;
 }>): Record<string, unknown> => ({
   turn_id: input.turnId,
   message_id: input.messageId,
@@ -35,6 +40,7 @@ export const userMessageRowPayload = (input: Readonly<{
   content: input.content,
   ...attachmentsOf(input.fileAttachments, input.media),
   sender_peer_node: input.senderPeerNode,
+  ...prefaceOf(input.preface),
 });
 
 /**
@@ -52,6 +58,7 @@ export const interAgentMessageRowPayload = (input: Readonly<{
   content: string;
   messageType: string | null;
   createdAt: string | null;
+  preface?: string | null;
 }>): Record<string, unknown> => {
   const envelope = parseTeammateMessage(input.content);
   return {
@@ -66,6 +73,7 @@ export const interAgentMessageRowPayload = (input: Readonly<{
     message_type: input.messageType ?? "agent_message",
     reference_files: [...(envelope?.files ?? [])],
     created_at: input.createdAt,
+    ...prefaceOf(input.preface),
     // What the runtime read, for the run's memory recorder only: the live mapper does not send it.
     recorded_content: input.content,
   };

@@ -6,13 +6,13 @@ import type { RunHistoryProvider } from "../../src/run-history/projection/run-pr
  * autobyteus-688 DEC-014: the one read of stored history is frames (`agentRunHistoryPage`, the agent stream snapshot).
  * Suites that check what a run stored assert on entries; this turns frames into them, one entry per stored row, in order:
  *
- * - `message`, role `user`: the input's row (`messageId`, `dedupeKey`, `fileAttachments`, `peerOwnerNode`, `turnId`);
- * - `inter_agent_message`, role `user`: an agent's message (`senderAgentRunId`, `messageId`);
+ * - `message`, role `user`: the input's row (`messageId`, `dedupeKey`, `fileAttachments`, `peerOwnerNode`, `preface`, `turnId`);
+ * - `inter_agent_message`, role `user`: an agent's message (`senderAgentRunId`, `messageId`, `preface`);
  * - `message`, role `assistant`: the agent's text (`turnId`, `media` when the row carried media);
  * - `reasoning`: the agent's reasoning (`turnId`);
  * - `tool_call`: a tool call with its outcome (`invocationId`, `toolName`, `toolArgs`, `toolResult`, `toolError`,
  *   `toolStatus`: `executing` when no outcome was stored, `success`, `error`, `denied`, `interrupted`);
- * - `system_task_notification`: a notice (`senderId`, `messageId`).
+ * - `system_task_notification`: a notice (`senderId`, `messageId`, `preface`).
  *
  * Turn, compaction, instruction and log frames are not rows of the conversation and give no entry.
  */
@@ -37,10 +37,12 @@ export const historyEntriesOfFrames = (frames: readonly HistoryFrame[]): History
         ...(payload.dedupe_key ? { dedupeKey: payload.dedupe_key } : {}),
         ...(payload.context_file_paths?.length ? { fileAttachments: payload.context_file_paths.map((file: Record<string, any>) =>
           ({ uri: file.uri, fileType: file.file_type, fileName: file.file_name ?? null })) } : {}),
-        ...(payload.sender_peer_node ? { peerOwnerNode: payload.sender_peer_node } : {}) });
+        ...(payload.sender_peer_node ? { peerOwnerNode: payload.sender_peer_node } : {}),
+        ...(payload.preface ? { preface: payload.preface } : {}) });
     } else if (type === "INTER_AGENT_MESSAGE") {
       entries.push({ kind: "inter_agent_message", role: "user", content: payload.content, senderAgentRunId: payload.sender_agent_id,
-        ...(payload.message_id ? { messageId: payload.message_id } : {}) });
+        ...(payload.message_id ? { messageId: payload.message_id } : {}),
+        ...(payload.preface ? { preface: payload.preface } : {}) });
     } else if (type === "SEGMENT_START") {
       // A stored row's media (`images`, `audio`, `video`) is a media segment after its text (`<row id>:<type>`).
       const mediaKey = payload.metadata?.media_type === "image" ? "images" : payload.metadata?.media_type;
@@ -72,7 +74,8 @@ export const historyEntriesOfFrames = (frames: readonly HistoryFrame[]): History
       if (outcome.field !== "result") entry.toolError = payload[outcome.field] ?? null;
     } else if (type === "SYSTEM_TASK_NOTIFICATION") {
       entries.push({ kind: "system_task_notification", role: null, content: payload.content, senderId: payload.sender_id,
-        ...(payload.message_id ? { messageId: payload.message_id } : {}) });
+        ...(payload.message_id ? { messageId: payload.message_id } : {}),
+        ...(payload.preface ? { preface: payload.preface } : {}) });
     }
   }
   return entries as HistoryEntry[];

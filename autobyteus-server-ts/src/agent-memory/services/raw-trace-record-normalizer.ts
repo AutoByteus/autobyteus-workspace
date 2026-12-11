@@ -78,6 +78,8 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent 
   }));
   const peerOwnerNode = event.traceType === 'user' ? asString(trace["peer_owner_node"]) : null;
   if (peerOwnerNode) event.peerOwnerNode = peerOwnerNode;
+  const preface = event.traceType === 'user' || event.traceType === 'system_task_notification' ? asString(trace["preface"]) : null;
+  if (preface) event.preface = preface;
   // A notice's one id (autobyteus-526): the conversation shows it once beside its live copy.
   const noticeId = event.traceType === "system_task_notification" ? asString(trace.message_id) : null;
   if (noticeId) event.messageId = noticeId;

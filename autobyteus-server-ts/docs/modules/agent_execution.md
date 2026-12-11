@@ -709,6 +709,13 @@ run execution profile has it as its only notice, autobyteus-599).
     delivery, `AgentRun` publishes `SYSTEM_TASK_NOTIFICATION` with the
     preface's sender, its id as `message_id` and the turn ID. Every other outcome (not forwarded,
     failed, uncertain, `undeliveredRetryAsStart`) returns it.
+  - **Shown preface** (autobyteus-83 REQ-011, "Show the full message"). A preface with `recordAsNotice: false` is a notice that
+    has no row of its own (today only the runtime hand-over: its marker is its one row). When it rode on an input that has content
+    of its own, that input's row carries its text as an optional `preface`: the `USER_MESSAGE`, `INTER_AGENT_MESSAGE` or
+    presented-as-notice `SYSTEM_TASK_NOTIFICATION` payload that `inputRowEvents` builds, then the trace the recorder stores and the
+    replayed row (the one rule is `prefaceShownWithInput`, autobyteus-ts `platform-input-preface-metadata.ts`). A notice that is its
+    own row (a skill update, a restart notice) is never repeated on the input. The web shows the preface, a blank line and the row's
+    text under "Show the full message"; the combined text is never stored a second time.
   - A failing port never affects the input.
   - Admission state and the backend dispatch contract are unchanged.
 - **`AgentRunPlatformNotices`** asks its sources in order and hands over the

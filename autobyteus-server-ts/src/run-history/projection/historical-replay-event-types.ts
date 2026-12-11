@@ -27,8 +27,10 @@ export type HistoricalReplayMessageEvent = HistoricalReplayMessageEventBase & (
       senderId?: string | null;
       /** The peer node whose owner wrote it (autobyteus-677 S-5); absent for this node's person. */
       peerOwnerNode?: string;
+      /** The platform notice the runtime read in front of it, shown with it (autobyteus-83 REQ-011); absent for none. */
+      preface?: string;
     }
-  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never; peerOwnerNode?: never }
+  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never; peerOwnerNode?: never; preface?: never }
 );
 
 export interface HistoricalReplayReasoningEvent {
@@ -92,6 +94,8 @@ export interface HistoricalReplaySystemTaskNotificationEvent {
   content: string;
   /** The notice's one id (autobyteus-526); null for a notice stored before it. */
   messageId: string | null;
+  /** The platform notice the runtime read in front of this notice (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
   ts: number | null;
 }
 

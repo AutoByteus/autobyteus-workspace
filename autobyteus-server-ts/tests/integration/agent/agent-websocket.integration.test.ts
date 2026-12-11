@@ -29,6 +29,7 @@ class FakeRuntimeRun {
   private snapshot: {
     status: "offline" | "initializing" | "idle" | "running" | "error";
     background_tasks_running: number;
+    last_turn_failed: boolean;
     agent_id: string;
     recoverableBlock: null;
   };

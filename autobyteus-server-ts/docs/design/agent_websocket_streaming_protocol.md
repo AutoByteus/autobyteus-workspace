@@ -351,6 +351,13 @@ stopped run as `SEND_MESSAGE` does. It is answered with `CONTINUE_TURN_RESULT
 first, then continues. `/ws/agent-collaboration` and a peer's stream refuse it
 (`CONTINUE_TURN_NOT_AVAILABLE`): a run of another node continues on its node.
 
+### The shown preface on an input's row (autobyteus-83 REQ-011)
+
+`USER_MESSAGE`, `INTER_AGENT_MESSAGE` and `SYSTEM_TASK_NOTIFICATION` carry an optional `preface` (a non-empty string; the key is
+absent for none): the runtime hand-over text the agent read in front of that input, when the hand-over has no row of its own.
+Live frames, history frames and a Team's or an Org's presentation messages carry it alike; a client shows the row's own text and
+offers the preface, a blank line and that text as "Show the full message".
+
 ### Team interrupt and tool decisions
 
 `INTERRUPT_GENERATION` carries `{command_id,agent_run_id}`.

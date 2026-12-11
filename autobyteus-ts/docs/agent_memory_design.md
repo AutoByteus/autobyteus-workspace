@@ -593,6 +593,10 @@ validates it; a message stored before `notice_id` reads `noticeId: null`). The c
   notice's one id, the same as on its published notice; autobyteus-526), then the `user` trace with
   `original_content` (attachments unchanged). A notice-only input
   (`original_content: null`) writes only the system trace.
+- **Shown preface** (autobyteus-83 REQ-011). When the preface has `recordAsNotice: false` (the notice is not its own row; today
+  the runtime hand-over) and the input has content, the notice text is kept on the input's own trace as the optional `preface`
+  (`RawTraceItem.preface`, serialized as `preface`, only on `user` and `system_task_notification` traces; a trace without it reads
+  as before): `prefaceShownWithInput` is the one rule for the native and the external-runtime writers. Nothing is migrated.
 - **Turn linkage.** Both trace IDs are recorded on the `AgentTurn`
   (`recordInputRawTraceIds`). `llm-phase` passes them to
   `LLMRequestAssembler.prepareRequest` as explicit `rawTraceIds`. They are not

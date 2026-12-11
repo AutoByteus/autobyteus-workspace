@@ -18,6 +18,8 @@ type MemoryTraceEventBase = {
   senderId?: string | null;
   /** A `user` trace's peer owner node (autobyteus-677 S-5): another node's owner wrote it. */
   peerOwnerNode?: string;
+  /** A `user` or notice trace's shown preface (autobyteus-83 REQ-011): the platform notice read in front of this input. */
+  preface?: string;
   ts: number;
 };
 

@@ -1,5 +1,5 @@
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
-import { interAgentMessageRowPayload, userMessageRowPayload } from "../../agent-execution/input/agent-run-input-row-payloads.js";
+import { interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "../../agent-execution/input/agent-run-input-row-payloads.js";
 import { TOOL_EXECUTION_INTERRUPTED_TEXT } from "../../agent-memory/domain/tool-result-interruption.js";
 import { turnIdOfReplayTurnGroup } from "./historical-replay-event-identity.js";
 import type { HistoricalReplayEvent } from "./historical-replay-event-types.js";
@@ -49,11 +49,11 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
         if (item.role === "user" && item.senderId) {
           push(AgentRunEventType.INTER_AGENT_MESSAGE, interAgentMessageRowPayload({ turnId, messageId: item.messageId ?? item.eventId,
             senderAgentRunId: item.senderId, senderAgentName: null, senderRuntimeKind: null, receiverRunId: runId,
-            content: item.content ?? "", messageType: null, createdAt: new Date(at).toISOString() }), at);
+            content: item.content ?? "", messageType: null, createdAt: new Date(at).toISOString(), preface: item.preface }), at);
         } else if (item.role === "user") {
           push(AgentRunEventType.USER_MESSAGE, userMessageRowPayload({ turnId, messageId: item.messageId ?? item.eventId,
             dedupeKey: item.dedupeKey ?? null, content: item.content ?? "", fileAttachments: item.fileAttachments ?? [],
-            media: item.media, senderPeerNode: item.peerOwnerNode ?? null }), at);
+            media: item.media, senderPeerNode: item.peerOwnerNode ?? null, preface: item.preface }), at);
         } else {
           if (item.content) segment(item.eventId, turnId, "text", item.content, at);
           for (const [mediaType, urls] of [["image", item.media?.images], ["audio", item.media?.audio], ["video", item.media?.video]] as const) {
@@ -85,7 +85,7 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
       }
       case "system_task_notification":
         push(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: item.senderId, content: item.content, message_id: item.messageId,
-          ...(turnId ? { turn_id: turnId } : {}) }, at);
+          ...prefaceOf(item.preface), ...(turnId ? { turn_id: turnId } : {}) }, at);
         break;
       case "turn_failure":
         push(AgentRunEventType.TURN_FAILED, { turn_id: item.turnId, code: item.code, message: item.message, error_kind: item.errorKind,

@@ -227,6 +227,7 @@ export const buildHistoricalReplayEvents = (
           ...(trace.messageId ? { messageId: trace.messageId } : {}),
           ...(trace.dedupeKey ? { dedupeKey: trace.dedupeKey } : {}),
           ...(trace.peerOwnerNode ? { peerOwnerNode: trace.peerOwnerNode } : {}),
+          ...(trace.preface ? { preface: trace.preface } : {}),
         } : { role: "assistant" as const }),
         content: trace.content ?? null,
         media: trace.media ?? null,
@@ -256,6 +257,7 @@ export const buildHistoricalReplayEvents = (
           senderId: trace.senderId ?? null,
           content: trace.content,
           messageId: trace.messageId ?? null,
+          ...(trace.preface ? { preface: trace.preface } : {}),
           ts: trace.ts ?? null,
         });
       }

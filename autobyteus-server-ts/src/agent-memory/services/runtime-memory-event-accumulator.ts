@@ -101,6 +101,8 @@ export class RuntimeMemoryEventAccumulator {
       senderId: agent ? asString(event.payload.sender_agent_id) : null,
       // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is.
       peerOwnerNode: agent ? null : asString(event.payload.sender_peer_node),
+      // autobyteus-83 REQ-011: the hand-over the runtime read in front of this input, kept on its trace.
+      preface: asString(event.payload.preface),
       ...normalizeAcceptedInputIdentity({ messageId: event.payload.message_id, dedupeKey: event.payload.dedupe_key }),
     });
   }
@@ -292,6 +294,7 @@ export class RuntimeMemoryEventAccumulator {
       senderId,
       // The notice's one id (autobyteus-526), so the conversation shows it once beside its live copy.
       messageId: asString(event.payload.message_id) ?? undefined,
+      preface: asString(event.payload.preface),
       sourceEvent: event.eventType,
       ts: extractTimestamp(event.payload),
     });

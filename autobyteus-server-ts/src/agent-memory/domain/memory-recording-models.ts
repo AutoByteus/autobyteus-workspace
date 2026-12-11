@@ -72,6 +72,8 @@ type RuntimeMemoryUserTraceInput = Omit<RuntimeMemoryNonToolTraceInput, "traceTy
   dedupeKey?: string;
   /** The peer node whose owner wrote the input (autobyteus-677 S-5); absent for this node's person. */
   peerOwnerNode?: string | null;
+  /** The platform notice the runtime read in front of this input, shown with it (autobyteus-83 REQ-011); absent for none. */
+  preface?: string | null;
 };
 
 /**
@@ -83,6 +85,8 @@ export type RuntimeMemorySystemTaskNotificationTraceInput = RuntimeMemoryTraceIn
   senderId: string;
   /** The notice's one id (autobyteus-526), the same as on its published notice; absent when it has none. */
   messageId?: string;
+  /** The platform notice the runtime read in front of this notice's text (an input presented as a notice, autobyteus-83 REQ-011). */
+  preface?: string | null;
   media?: never;
   toolName?: never;
   toolCallId?: never;
