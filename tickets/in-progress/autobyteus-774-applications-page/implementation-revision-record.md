@@ -47,7 +47,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Current authoritative result: CR-005 built as designed; CR-001..CR-004 fixed; implementation-scoped checks pass (IMP-14..IMP-18).
 - Related solution revision IDs: SR-008, SR-009 (requirements SR-004 with the QR-003 addendum)
 - Related architecture-review revision IDs: ARCH-REV-004 (ARCH-REV-003 AR-006 resolved upstream)
-- Related code-review revision IDs: CRR-001 (CR-001..CR-004), CRR-002 (CR-005)
+- Related code-review revision IDs: CRR-001 (CR-001..CR-004), CRR-002 (CR-005); CRR-003 Pass on IR-002 (informational to implementation)
 - Related API/E2E revision IDs: API-REV-001 (API-06)
 - Related delivery revision IDs: N/A
 - Why this change is recorded: every app agent or team on Antigravity CLI or Grok Build was refused at launch readiness, even when signed in.

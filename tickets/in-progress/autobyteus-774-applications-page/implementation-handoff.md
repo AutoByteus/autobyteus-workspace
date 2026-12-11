@@ -23,7 +23,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applic
 - Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-009 (SR-008, SR-006; requirements SR-004, QR-003 addendum)
 - Related architecture-review revision IDs: ARCH-REV-004 (ARCH-REV-003 findings AR-006 resolved upstream; ARCH-REV-002)
-- Related code-review / API/E2E / delivery revision IDs: CRR-001 Pass with Low CR-001..CR-004 (all fixed in IR-002, `a8db055ba1`); CRR-002 Design Impact CR-005 (built in IR-002, `030d00ebc7`); API-REV-001 Fail API-06 (the cause of CR-005)
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 Pass with Low CR-001..CR-004 (all fixed in IR-002, `a8db055ba1`); CRR-002 Design Impact CR-005 (built in IR-002, `030d00ebc7`); API-REV-001 Fail API-06 (the cause of CR-005); CRR-003 Pass on IR-002 (10/10, CR-001..CR-005 resolved), routed to API/E2E
 - Triggering finding IDs: CR-005 (via SR-008/SR-009, ARCH-REV-004); CR-001..CR-004 fixed in the same round. IR-001: AR-005 fixed in passing, below
 
 Commits (on top of `f527ea0a18`):
