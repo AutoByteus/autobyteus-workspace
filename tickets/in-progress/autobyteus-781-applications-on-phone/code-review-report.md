@@ -14,15 +14,24 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-001)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: implementation engineer, IR-001 ready for code review (Large/High)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Reviewed commit: `fd8707c8c4` on `codex/autobyteus-781-applications-on-phone`, base `origin/personal@0444abdec0` (one commit). The working tree had only the untracked SDK/app `dist/` folders from `prepare:source`, so nothing else was excluded.
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. Every IR-002 change stays within the files and behavior of CR-001..CR-005:
+  - the four test or harness files CR-001 named, plus the shared credential-attachment harness those tests need;
+  - the composable, the slot-scope helper and the slot editor (CR-002, CR-003);
+  - one constant moved (CR-004) and one doc paragraph (CR-005).
+
+  No server source, interface or data shape changed. Round 1's evidence for the untouched checks carries forward.
+- Trigger: implementation engineer, IR-002 (CRR-001 local fixes)
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
+- Reviewed commits:
+  - Round 1: `fd8707c8c4` (IR-001).
+  - Round 2: `46f2736aba` (IR-002), one commit after my `1406aa6120`.
+
+  Both on `codex/autobyteus-781-applications-on-phone`, base `origin/personal@0444abdec0`. The working tree holds only the untracked `dist/` folders from `prepare:source`.
 
 ## Routing Classification Review
 
@@ -54,6 +63,17 @@
   - IMP-06, IMP-07: guards and icons.
   - IMP-08: rendered phone states.
 - Explicit exclusions: real phones, real nodes and the iPad split. Those are API/E2E's, as the handoff says.
+- Round 2 (CRR-002):
+  - Read: `git diff 1406aa6120 46f2736aba` (10 source, test, harness and doc files, plus evidence).
+  - Greps at `46f2736aba`:
+    - `teamAddress === '/'` and `leaves[0]`: one place each, `applicationSlotScope.ts:51,58`.
+    - The removed members (`launchReadiness`, `savingSlotKeys`, `.readiness`): no reader in components, composables or pages.
+  - Checked how `readPhonePass` compares the mac: as text with `timingSafeEqual` (`application-page-tokens.ts:8-11,43`), so the test's one-character tamper is always a mismatch.
+  - Ran `npx vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts -t "NAS-05" --maxWorkers=1` six times at load about 23: 6 of 6 passed. This checks the new ordered log assertion over concurrent upgrades (C-9).
+  - Reused, not rerun:
+    - IMP-09 (phone-routes file, 11/11)
+    - IMP-10 (owner-actions file on the built server, 5/5; the receipt holds `OA-02.passRefusals`, `OA-02.revocationCloses` and `OA-01.phoneActs`)
+    - IMP-11..IMP-14 (probe syntax; affected web specs 68 files / 616 tests; both typechecks)
 
 ## Use Cases And Behavior Basis
 
@@ -98,6 +118,8 @@
 | C-6 | On the list's first opening the feed's first frame may not have arrived, so readiness is read for running apps too | UC-001 DS-001 read policy | First Applications visit | Extra GETs; the running mark still wins in the row | `MobileApplicationRow.vue` chip `v-if` before "Not set up" | Reject | — | No visible or behavioral consequence |
 | C-7 | A phone's `mra_` credential (header or query) is admitted on page WebSocket routes, not only the pass | NA-7, NA-8 | — | The phone never holds an owner token, and its pass plus a credential is two forms (401) | resolver form count; NAS-73 unit test | Reject | — | No path gives the phone more than its pass already does |
 | C-8 | A node restart during `preparing` is skipped by the restart watch | UC-006 | Restart while starting | The start's own failure path answers | `useMobileApplicationOpening` watch | Reject | — | The surface's failure covers it (design: crash → surface failure) |
+| C-9 (round 2) | NAS-05 asserts the three page-hook refusal log lines in a fixed order, while its 13 upgrades run concurrently (`Promise.all`) | test determinism | Server work runs in a different order | A possible flaky order mismatch | The page routes are the last three issued on loopback; 6 of 6 isolated runs plus IMP-09 passed | Reject | — | No observed flake; the order follows the order connections are accepted. If it ever flakes, compare sorted lines. |
+| C-10 (round 2) | The test harness `owner-credential-attachment.mjs` no longer attaches the owner Bearer to a loopback path holding `/application-pages/<id>/pp.` | NA-7 test fidelity (the harness mirrors the desktop main process) | A phone page request in a test | Without it, the pass and the owner Bearer would be two forms (401) | Owner page tokens are base64url, so they never contain `.` and cannot start with `pp.`; the change only touches requests with a pass. Test code only. | Reject | — | Correct mirror of real use: a phone's page sends no owner credential |
 
 ## Structural / Design Checks
 
@@ -112,10 +134,10 @@
 | Data-flow spine preserved | 3 | Pass | Each DS traced (table). The pass parser exists only in `ApplicationPageTokens`. | — |
 | Off-spine concern clarity | 3 | Pass | `no-referrer` sits on the asset sender; log redaction is unchanged and covers the pass segment | — |
 | Design health preserved | 4 | Pass | The setup sequence is extracted; the desktop panel only binds the composable (old script lines 186-330 compared line by line with `useApplicationLaunchSetup.ts`) | — |
-| Ownership / one owner per fact | 4 | Fail | CR-003: the team's own baseline scope is selected in two files | CR-003 |
+| Ownership / one owner per fact | 4 | Pass (round 2) | CR-003 resolved: `applicationAgentBaseline` / `applicationTeamBaseline` in `applicationSlotScope.ts:50-59` are the one owner; the slot editor uses them (`ApplicationExecutionResourceSlotEditor.vue:20,33`) | — |
 | Capability reuse | 4 | Pass | `useAvatarObjectUrl`, `authorizedFetch`, `MobileRuntimeModelRows`, `MobileChoiceSheet`, `useMobileLaunchWorkspaces`, the links opener, `closePage` | — |
 | Repeated coordination | 4 | Pass | `closePage` has three triggers and one owner; DS-009 is in one place (`open`) | — |
-| No unjustified duplication | 4 | Fail | CR-003 | CR-003 |
+| No unjustified duplication | 4 | Pass (round 2) | Grep at `46f2736aba`: `teamAddress === '/'` and `leaves[0]` each appear once in web production code | — |
 | Empty indirection | 4 | Pass | `PhonePagePassReader` and `PhoneDeviceVerifier` are ports declared by the asker (node-access) and implemented across a module boundary. They keep node-access free of application-platform and remote-access imports. | — |
 | Authoritative Boundary Rule | 4 | Pass | Phone code goes through the stores, the surface and the composable. The routes read the identity only through `getClientIdentity`. | — |
 | Dependency graph | 5 | Pass | Server: 4 new file edges, all planned. One module edge, `application-platform → node-access`, a type-only port, sits inside the existing 76-module SCC; SCC sizes are unchanged at both levels (FU-781-04 keeps it). Web: 66 new file edges, all from new phone files or the planned ones; 17 file SCCs at base and head, same sizes `[3,4,6,8,51]`, so no new or grown cycle. | — |
@@ -124,16 +146,16 @@
 | SoC / file responsibility | 7 | Pass | `useMobileApplicationOpening` holds the host's sequence (the design's `MobileApplicationHost` ownership) so the component stays a view | — |
 | File placement | 7 | Pass | `components/mobile/applications/*`, `composables/mobile/*`, `utils/application/*` | — |
 | Layout | 7 | Pass | — | — |
-| Naming / readability | 8 | Fail (Low) | CR-004, CR-005 | CR-004, CR-005 |
+| Naming / readability | 8 | Pass (round 2) | CR-004 resolved: the constant now sits above `treeRunOf`'s comment (`useMobileSubjectRestore.ts:11-14`). CR-005 resolved: `node_access_model.md:104-107` names `sendApplicationUiAsset` and says the backend answers carry no such header. | — |
 | Patch-on-patch | 9 | Pass | — | — |
 | Test scenarios clear | 11 | Pass | NAS-72..74 unit cases, store restart cases, host feed-retention case, `ApplicationKeptPage.spec.ts` | — |
 | Test structure | 11 | Pass | — | — |
-| No stale tests | 11 | Fail | CR-001 | CR-001 |
-| API/E2E readiness | 11 | Fail | CR-001: server e2e NAS-05, NAS-09 and OA-01 fail on this commit | CR-001 |
+| No stale tests | 11 | Pass (round 2) | CR-001 resolved. NAS-09 lists only the routes phones still lack. NAS-05 asserts that the gate admits the phone on the three page WebSockets and the hook answers 404, with the token redacted in the log. OA-01 follows NAS-63/NAS-75. The probe frame has `nodeInstanceId`. | — |
+| API/E2E readiness | 11 | Pass (round 2) | IMP-09: 11/11. IMP-10: 5/5 on the built server. New OA-02 covers NAS-72..74 and 76 end to end. I reran NAS-05 6/6. The harness change is a correct mirror of real use (C-10). | — |
 
 ## Source File Size And Structure Audit
 
-Counting method: `grep -cv '^\s*$'` on `git show <rev>:<path>` (non-empty lines), base `0444abdec0`, head `fd8707c8c4`.
+Counting method: `grep -cv '^\s*$'` on `git show <rev>:<path>` (non-empty lines), base `0444abdec0`, head `fd8707c8c4`. Round 2 at `46f2736aba`: `applicationSlotScope.ts` 80 → 85, `ApplicationExecutionResourceSlotEditor.vue` 77 → 78; the others are unchanged.
 
 | Source File | Before | After | `>500` | `>220` Delta | SoC | Placement | Classification | Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +165,7 @@ Counting method: `grep -cv '^\s*$'` on `git show <rev>:<path>` (non-empty lines)
 | `web/components/applications/ApplicationSurface.vue` | 332 | 334 | Pass | Pass | Pass | Pass | — | — |
 | `server/.../application-configuration-service.ts` | 238 | 261 | Pass | Pass | Pass | Pass | — | — |
 | `web/components/mobile/MobilePairedShell.vue` | 215 | 238 | Pass | Pass | Pass | Pass | — | — |
-| `web/composables/useApplicationLaunchSetup.ts` | 0 | 237 | Pass | Pass (moved from the panel, 384 → 176) | Pass | Pass | — | — |
+| `web/composables/useApplicationLaunchSetup.ts` | 0 | 224 (237 in round 1) | Pass | Pass (moved from the panel, 384 → 176) | Pass | Pass | — | — |
 | `web/components/mobile/applications/MobileApplicationConfigure.vue` | 0 | 208 | Pass | Pass | Pass | Pass | — | — |
 | `web/composables/mobile/useMobileNavigation.ts` | 137 | 171 | Pass | Pass | Pass | Pass | — | — |
 | `web/composables/mobile/useMobileApplicationOpening.ts` | 0 | 167 | Pass | Pass | Pass | Pass | — | — |
@@ -156,20 +178,20 @@ Counting method: `grep -cv '^\s*$'` on `git show <rev>:<path>` (non-empty lines)
 | --- | --- | --- |
 | No backward-compatibility mechanisms | Pass | The parser requires `nodeInstanceId` (rule 9 clean cut); `verify` is replaced by `isPagePathOf` |
 | No legacy old-behavior retention | Pass | The `applicationIframe` gate is gone from every reader (grep at head: 0 outside tickets); its locale keys are removed |
-| Dead code removed in touched files | Fail | CR-002 |
+| Dead code removed in touched files | Pass (round 2) | CR-002 resolved: `readiness`, its import, and the returned `launchReadiness`/`savingSlotKeys` are gone (`useApplicationLaunchSetup.ts:234-238`). The last two stay internal, feeding `gateState`. No reader outside the file (grep). The design-spec interface line is noted for the Solution Designer in the handoff. |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
 | Item / Path | Type | Evidence | Why | Required Action |
 | --- | --- | --- | --- | --- |
-| `useApplicationLaunchSetup.ts:97-107` `readiness` (and its entry in the returned object, `:250`; the `readiness`/`launchReadiness` snapshot fields at `:75`/`:87` are separate and stay; the import of `buildApplicationLaunchReadinessReading` / `ApplicationLaunchReadinessReading`, `:10`) | DeadCode | No production reader: neither the desktop panel's `toRefs` list nor `MobileApplicationConfigure` reads it; only `useApplicationLaunchSetup.spec.ts:78-80` does | DESIGN rule 11; Principle 17 | Remove it and the spec lines that read it (CR-002) |
-| `useApplicationLaunchSetup.ts:250` returned `launchReadiness`, `savingSlotKeys` | DeadCode (unread exports) | Used inside the composable; no caller reads them from the returned object | Same | Drop them from the returned object, unless a caller needs them |
+| `useApplicationLaunchSetup.ts:97-107` `readiness` (and its entry in the returned object, `:250`; the `readiness`/`launchReadiness` snapshot fields at `:75`/`:87` are separate and stay; the import of `buildApplicationLaunchReadinessReading` / `ApplicationLaunchReadinessReading`, `:10`) | DeadCode | No production reader: neither the desktop panel's `toRefs` list nor `MobileApplicationConfigure` reads it; only `useApplicationLaunchSetup.spec.ts:78-80` does | DESIGN rule 11; Principle 17 | Done in IR-002 (CR-002 resolved) |
+| `useApplicationLaunchSetup.ts:250` returned `launchReadiness`, `savingSlotKeys` | DeadCode (unread exports) | Used inside the composable; no caller reads them from the returned object | Same | Done in IR-002 (CR-002 resolved) |
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
-- Why: the change rewrites NA-7, NA-8, NAS-63 and adds NAS-72..76, the glossary entries and the applications module text. All of these were checked against the code, and they match except CR-005.
-- Files or areas likely affected: `autobyteus-server-ts/docs/design/node_access_model.md:104` (CR-005). Nothing else.
+- Why: the change rewrites NA-7, NA-8, NAS-63 and adds NAS-72..76, the glossary entries and the applications module text. All of these were checked against the code. Round 2: CR-005 is resolved (`node_access_model.md:104-107`), and they now all match.
+- Files or areas likely affected: none open. One design-doc note goes to the Solution Designer through the implementation handoff: the design spec's interface line names `useApplicationLaunchSetup … readiness`, which nothing reads (CR-002).
 
 ## Additional Material Premise Validation (When Required)
 
@@ -190,20 +212,29 @@ None new.
 | 1 | Runtime Correctness And Behavioral Fidelity | 10 | — |
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
-| 4 | Ownership Clarity And Boundary Encapsulation | 8 | CR-003 (M) |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | — (CR-003 resolved) |
 | 5 | Dependency Graph And Direction | 10 | — |
 | 6 | API / Interface / Query / Command Clarity | 10 | — |
 | 7 | Separation Of Concerns And File Placement | 10 | — |
-| 8 | Naming Quality And Local Readability | 9.2 | CR-004 (L), CR-005 (L) |
+| 8 | Naming Quality And Local Readability | 10 | — (CR-004, CR-005 resolved) |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 8 | CR-002 (M) |
-| 11 | Tests And API/E2E Readiness | 8 | CR-001 (M) |
+| 10 | Cleanup Completeness | 10 | — (CR-002 resolved) |
+| 11 | Tests And API/E2E Readiness | 10 | — (CR-001 resolved) |
 
-Overall: 9.4/10 (103.2 / 11). This is a Fail: three categories are below 9.2 with an open Medium each.
+Overall: 10/10 (round 2). No finding is open, and every category is at 10. Round 1 was 9.4: categories 4, 10 and 11 were at 8 and category 8 at 9.2, for CR-001..CR-005.
 
 ## Findings
 
 ### CR-001 — Server e2e suites and a web probe still pin the phone refusals and feed frame this change replaces (Medium, category 11)
+
+- **Status (round 2): Resolved in IR-002 (`46f2736aba`).**
+  - NAS-09 refuses only `/ws/terminal` and `/ws/update-notifications`.
+  - NAS-05 asserts the three page WebSockets are `refused 404` by the hook, with exactly three `APPLICATION_PAGE_NOT_FOUND` log lines and the token and credential redacted. I reran it 6/6.
+  - OA-01 follows NAS-63/NAS-75. It refuses stop, reload, link settings and the two secret writes; then the phone's value save, execution-resource PUT/DELETE and ensure-ready (`ready`) all return 200, and the key's state is unchanged.
+  - New OA-02 covers NAS-72..74 and 76 on the built server. The receipt holds its refusals (401 REQUIRED, REQUIRED, INVALID) and the revoke closes (4403 for both the page socket and the feed).
+  - The probe frame has `nodeInstanceId`.
+  - The harness change is accepted (C-10). IMP-09: 11/11; IMP-10: 5/5.
+
 
 - Protects: NAS-05, NAS-09, NAS-63 (rewritten), NAS-75, NAS-76; DESIGN rule 11 ("When cleaning up production code breaks old tests, change the tests"); API/E2E readiness. Candidate C-1.
 - Problem:
@@ -228,6 +259,9 @@ Overall: 9.4/10 (103.2 / 11). This is a Fail: three categories are below 9.2 wit
 
 ### CR-002 — `useApplicationLaunchSetup` returns a `readiness` that only its spec reads (Medium, category 10)
 
+- **Status (round 2): Resolved in IR-002.** `readiness` and its import are removed, and the returned object (`:234-238`) no longer has `launchReadiness` or `savingSlotKeys`. A grep finds no reader. The spec now asserts `gateState`, still with two fetches. The design-line note is in the handoff for the Solution Designer.
+
+
 - Protects: DESIGN rule 11; Principle 17 (no dead code in touched files). Candidate C-2.
 - Problem: `composables/useApplicationLaunchSetup.ts:97-107` computes a whole `ApplicationLaunchReadinessReading` on every change of the views. It is returned at `:248-252`, but no production code reads it:
   - the desktop panel binds `notice` and `gateState`;
@@ -245,6 +279,9 @@ Overall: 9.4/10 (103.2 / 11). This is a Fail: three categories are below 9.2 wit
 
 ### CR-003 — "The team's own values" of an application team are selected in two places (Medium, category 4)
 
+- **Status (round 2): Resolved in IR-002.** `applicationAgentBaseline` and `applicationTeamBaseline` (`applicationSlotScope.ts:50-59`) are exported and used by both `applicationSlotScope` and the slot editor (`:20,33`). The rule now appears once in web production code.
+
+
 - Protects: REQ-009 ("with the desktop's rules and results"), DEC-018; Principle 10. Candidate C-3, scenario S-4.
 - Problem:
   - Which baseline scope holds an application team's own values (`teamScopes.find(scope => scope.teamAddress === '/') ?? teamScopes[0]`) is decided in two places:
@@ -258,11 +295,17 @@ Overall: 9.4/10 (103.2 / 11). This is a Fail: three categories are below 9.2 wit
 
 ### CR-004 — A new constant sits between `treeRunOf` and its doc comment (Low, category 8)
 
+- **Status (round 2): Resolved in IR-002** (`useMobileSubjectRestore.ts:11-14`).
+
+
 - Evidence: `composables/mobile/useMobileSubjectRestore.ts:11-13`. `treeRunOf`'s comment ("A delegated row of an agent run…") now sits above the new comment for `SCREENS_WITHOUT_RUN`, so two doc comments stack on the constant and `treeRunOf` has none.
 - Required action: move `SCREENS_WITHOUT_RUN` and its comment above line 11.
 - Classification and owner: `Local Fix`, implementation.
 
 ### CR-005 — The node access model overstates where `no-referrer` is sent (Low, category 8)
+
+- **Status (round 2): Resolved in IR-002.** `node_access_model.md:104-107` now names the `ui/` files and `sendApplicationUiAsset`, and says the backend answers carry no such header. This matches `application-bundles.ts:26`.
+
 
 - Evidence: `autobyteus-server-ts/docs/design/node_access_model.md:104` says "Everything served for a page also says `Referrer-Policy: no-referrer`". The header is set only in `sendApplicationUiAsset` (`api/rest/application-bundles.ts:26`), which covers the page's `ui/` files and catalog icons. Backend gateway and other page-route answers don't send it. The guarantee holds because the policy of the page's document governs the requests it makes, but the canonical access doc states a broader rule than the code has.
 - Required action: reword it to "the page's own files (`ui/` assets) are served with `Referrer-Policy: no-referrer`, so the requests a page makes send no referrer and its path (token or pass) does not leave it".
@@ -274,34 +317,41 @@ Overall: 9.4/10 (103.2 / 11). This is a Fail: three categories are below 9.2 wit
 
 ## Classification
 
-- `Local Fix` (implementation) for CR-001..CR-005. No upstream design or requirement change is needed. CR-002's design-interface note is wording only.
+- Round 2: `Pass`. CR-001..CR-005 are resolved, with no new finding.
+- Round 1 classified them as `Local Fix` (implementation). No upstream design or requirement change was needed; CR-002's design-interface note is wording only, carried in the implementation handoff for the Solution Designer.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (rule: "source review identifies an implementation-owned Local Fix … before executable coverage").
-- Next review round: a `Targeted Delta Review` of CR-001..CR-005 and the files they touch, plus the two e2e files' results.
+- `/api_e2e_engineer` (rule: implementation review passes; the package is ready for API/E2E and executable coverage). After that, `/implementation_engineer` gets the informational pass notification.
 
 ## Residual Risks
 
-- Real WebViews, AC-007 user activation, the phone bundle probe, iPad split and real nodes: as the handoff lists, for API/E2E.
+- For API/E2E, as the handoff lists:
+  - real WebViews (iOS Simulator, Android emulator) on isolated nodes only, never the founder's live nodes, paired phone or data;
+  - AC-007 user activation for links;
+  - the phone bundle probe;
+  - the iPad split;
+  - a real application page;
+  - running `standalone-agent-error-stop-probe.mjs`, which IR-002 only syntax-checked.
+- NAS-05's ordered log assertion over concurrent upgrades was stable in 7 runs (C-9). If it ever flakes, compare the lines sorted.
 - Two UI-spec gaps for the Solution Designer, not code findings:
   - native checkbox/select for on/off and choice settings;
   - the not-set-up hint uses the desktop gate's reason (e.g. "Your name is required."), where the spec's examples read "Fill in {setting} first."
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review` (round 2, `Targeted Delta Review`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.4/10. Category 4 is 8 (CR-003); category 8 is 9.2 (CR-004, CR-005); category 10 is 8 (CR-002); category 11 is 8 (CR-001). All other categories are 10.
+- Score: overall 10/10; every category is at 10. No Low findings passed open.
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: `/api_e2e_engineer`
 - Notes:
   - The access boundary is sound:
     - the pass is parsed in one place and read only on page routes;
-    - it is bound by HMAC to the application and the device;
+    - it is bound by HMAC to the application and the device, and compared as text in constant time;
     - the device check is shared with the Bearer;
     - a secret write from a phone is refused whole;
     - no credential enters the iframe bootstrap.
-  - The fixes are small and bounded.
+  - The server e2e suites now state the new rules, and pass.
