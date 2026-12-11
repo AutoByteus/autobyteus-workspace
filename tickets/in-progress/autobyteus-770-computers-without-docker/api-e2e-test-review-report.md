@@ -4,8 +4,8 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 
 ## Review Meta
 
-- Review Round: 1. It covers the durable test changes of both API/E2E rounds; round 1's were never test-reviewed, because that round failed.
-- Trigger: API/E2E, API-REV-002 `Pass`; proportional test-code review requested.
+- Review Round: 2 (round 1, CRR-005: Fail, TF-1 and TF-2). Round 1 covered the durable test changes of both API/E2E rounds; round 1's had never been test-reviewed, because that round failed. Round 2 rechecks TF-1 and TF-2 in `git diff 6472f0cf1a a69d192b9c`.
+- Trigger: round 1, API/E2E API-REV-002 `Pass`; round 2, API-REV-003 `Pass` (TF-1 and TF-2 fixed in test commit `a69d192b9c`, record `91a00d4ac9`).
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (AC-001…AC-012)
 - Investigation Notes Reviewed As Context: N/A for this review
 - Solution Revision Record Reviewed As Context: SR-008/SR-009 (as cited in the design)
@@ -15,14 +15,14 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 - Implementation Revision Record Reviewed As Context: N/A for this review
 - Original Code Review Report: `code-review-report.md` (CRR-004, Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
+- Current Code Review Revision ID: `CRR-006`
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001, API-REV-002)
 - Delivery Revision Record Reviewed As Context: N/A
 - API/E2E Result: `Pass` (API-REV-002)
 - Final Validation Confidence: 95% (post-repository 80%)
-- Prior unresolved test-review findings rechecked: none (first test review)
+- Prior unresolved test-review findings rechecked: TF-1 and TF-2, both resolved (below)
 - Project testing guideline applied: root `TESTING.md` (Rules 2, 5, 9, 12; Environments). The coverage investigation records one discrepancy, TESTING.md § Computers still describing host Docker; it is held for the founder's yes, as the investigation says, and is not a test-code matter.
 - Commits: branch `codex/autobyteus-770-api-e2e` `23b69d0496`, which includes the ticket branch `188e13049a` through merge `03e696a866` (code `5c8e5f0a48`, extensions `ac4ed3d`). Diff of the durable tests: `git diff 188e13049a 23b69d0496 -- S/tests`.
 - Supported Product Scenario Basis Confirmed: `Yes`. Every case maps to an AC, a DS step or a walk row: AC-002…AC-008 and AC-011; DS-001, DS-004, DS-006; SR-008 FO-1/FO-2; SR-009 AR-010.
@@ -47,11 +47,11 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
-| Scenario grouping and names make intent clear | Fail | The case names are clear and carry their AC and DS IDs. But the engine suite's index has not kept up with round 2: TF-1. The desktop suite's header describes a seam it does not use: TF-2 |
+| Scenario grouping and names make intent clear | Pass (round 2) | The case names are clear and carry their AC and DS IDs. But the engine suite's index has not kept up with round 2: TF-1. The desktop suite's header describes a seam it does not use: TF-2 |
 | Assertions prove approved requirements, not incidental details | Pass | The cases assert product outcomes: tool refusal codes and texts (C-3), records and their states, Off/Remove answer times against the 5 s bound, process listings (`watchProcesses`), folders, VM counts, extension item states, and the host `docker` never called. CEL-04's direct `limactl stop --force` on a stopped machine is a labelled premise check (C-15) inside a real scenario, not the scenario itself |
 | Fixtures, setup, helpers reuse meaningful repetition | Pass | `test-engine.ts` replaces five private `docker` runners. `TestExtensionCatalog`, `installStandInEngine` and `recordingDockerShim` are shared |
 | Isolation and determinism fit the boundary | Pass | Each suite has its own data root, `HOME`, catalog keys and evidence folder. Failsafes remove by exact names. Waits use `until` with labelled limits (Rule 12). The timing windows are made reachable on purpose: a fresh engine pulls its image (CEL-11); `until(isLimactlStart / isHostAgent)` catches the boot (CEL-10, CEL-13). Optional: CEL-11's `finally` asserts that On succeeded, so a failure there would hide the case's own failure. Not required |
-| Large files stay coherent and navigable | Pass, with TF-1 | 877 lines, one surface: the real engine on one node. The sequence is necessary, because one VM serves the whole chain (DEC-012) |
+| Large files stay coherent and navigable | Pass | 877 lines, one surface: the real engine on one node. The sequence is necessary, because one VM serves the whole chain (DEC-012) |
 | No stale, duplicated, disabled-without-reason or compatibility-only tests | Pass | Host-Docker paths are removed from the five reworked suites, not kept beside the new ones. No `.skip` or `.only`: the gates are `describe.skipIf` on documented variables |
 | Coverage agrees with the investigation and execution evidence | Pass | CEL-01…13, RDC-01…03, PLC, CMP, CFA, DSK and MIG as in the execution report. Round 2's evidence (`evidence/api-e2e/CEL-r2/`) matches the assertions: CEL-11 `recordsWhenOffAnswered: []`; CEL-10 Remove at 784 ms, empty listing; CEL-13; CEL-12; CEL-04 exit 0 |
 | Callers and fixtures exercise an independently established scenario | Pass | Off, Update and Remove during a start come from SR-008. The migration's seeded data has the released 739/752 shape, the input an upgrade receives (AC-011) |
@@ -59,12 +59,13 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 
 ## Findings
 
-| Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
+| Finding ID | Test Path / Scenario | Round 1 | Round 2 status | Evidence |
 | --- | --- | --- | --- | --- |
-| TF-1 | `C/computer-engine-live.e2e.test.ts`, its header index (l.8-36) and the second `describe` title (l.356) | The index lists CEL-01…09 and CEL-11 only: CEL-10, CEL-12 and CEL-13 are missing. It says CEL-11 ends with "then Remove through the product", but since round 2 CEL-11's `finally` turns the engine On again and CEL-10 removes it (l.823-828, 868-875). The order line (l.13) and the `describe` title "CEL-02…CEL-09" don't show that the chain now runs to CEL-10, in the order 09 → 02 → … → 07 → 12 → 13 → 08 → 11 → 10. This suite's cases depend on their order; the index is where a maintainer learns it | Update the index: add CEL-10, 12 and 13 with their AC/DS, correct CEL-11's ending, give the run order, and retitle the `describe` (for example "CEL-02…CEL-13"). Comments only | `Local Fix`, `api_e2e_engineer` |
-| TF-2 | `C/computer-desktop-live.e2e.test.ts` header (l.4-6) | "the role's provider is a stand-in whose `start` answers its endpoint and whose `stop` leaves it running". The code instead mocks `ComputerEngineRole` itself (`vi.mock("…/computer-engine-role.js")`, l.73-82), so no provider or extension is involved, unlike the suites that install the stand-in from the catalog | Say what the suite does: the role is mocked in-process to answer the test engine, and the real role and provider are proven in `computer-engine-live` and the stand-in suites. Comment only | `Local Fix`, `api_e2e_engineer` |
+| TF-1 | `C/computer-engine-live.e2e.test.ts` index and `describe` title | Local Fix, API/E2E | Resolved | The index now lists CEL-10, CEL-12 and CEL-13, and CEL-04's C-15 check, each matching its case body (l.713+, 738+, 832+). It states the run order every case depends on (CEL-09 → 02 → … → 07 → 12 → 13 → 08 → 11 → 10). CEL-11 ends "then On again", and CEL-10 ends with the engine removed through the product. The gate text says CEL-02…13 and the 1.0.1/1.0.2/1.0.3 packs; the `describe` title says "CEL-02…CEL-13" |
+| TF-2 | `C/computer-desktop-live.e2e.test.ts` header | Local Fix, API/E2E | Resolved | The header and the inline comment say that `ComputerEngineRole` itself is mocked, with no provider or extension involved. They point to where the real role is proven: with the real provider (CEL), and with the catalog-installed stand-in (`computer-live`, `application-computers-live`) |
 
-- Rerun after the fix: no live suite needs to run again, because no code or assertion changes. A typecheck of the two files (or the server typecheck against its baseline) is enough, and the re-review is the two comments.
+- The optional point was taken. CEL-11's `finally` turns the engine On without asserting (`.catch(() => undefined)`), so it cannot hide the case's own failure. If the engine is not on, CEL-10 fails visibly at its labelled `until` ("the machine boots…"). No case assertion changed.
+- Check, reused from API/E2E: the server typecheck in a fresh clone at `a69d192b9c` matches its baseline (production 0; tests 871 in 284 files), with no error in either file. Both files skip cleanly without their gates. No live rerun was needed: only comments and a cleanup step changed.
 
 ## Follow-ups
 
@@ -73,8 +74,8 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 
 ## Latest Authoritative Result
 
-- Result: `Fail`, two comment-only `Local Fix` findings. No test logic, assertion or coverage finding.
-- Changed durable test paths reviewed: the 10 paths above.
-- Unresolved finding IDs: TF-1, TF-2
-- Recommended Recipient: `api_e2e_engineer`
-- Notes: the durable tests are sound. They enter through real triggers, assert product outcomes, share one helper module, and clean up by exact names. After the two comment fixes, a quick re-review passes this to delivery.
+- Result: `Pass` (round 2, CRR-006)
+- Changed durable test paths reviewed: the 10 paths above (round 1), and the two comment fixes (round 2)
+- Unresolved finding IDs: none
+- Recommended Recipient: `delivery_engineer`
+- Notes: the durable tests are sound. They enter through real triggers, assert product outcomes, share one helper module, and clean up by exact names. Their headers now match the cases.

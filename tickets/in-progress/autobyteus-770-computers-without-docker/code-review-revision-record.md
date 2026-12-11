@@ -11,6 +11,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, AC-007) | Pass (CRR-002) | FO-1 Design Impact; FO-2 Unclear | FO-1, FO-2 (C-4 confirmed); F-4 still open |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3 (IR-003, SR-008/009) | FO-1 Design Impact; FO-2 Unclear | Pass (10) | FO-1, FO-2, F-4 resolved; none new |
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review after API-REV-002 Pass (durable tests of both API/E2E rounds) | N/A (first test review) | Fail (two comment-only Local Fixes) | TF-1, TF-2 |
+| CRR-006 | `api-e2e-test-review-report.md` | Test-code re-review after API-REV-003 (TF-1, TF-2 fixes) | Fail | Pass | TF-1, TF-2 resolved |
 
 ## Revision Entries
 
@@ -149,3 +150,31 @@ None (first test review).
 - Material score or classification changes: N/A (no scorecard for this entry point)
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: C-15's millisecond window (not reachable through real use; named for delivery by API/E2E); AC-001 on a clean macOS account (user); AC-010 (T-2). Record note: the R-B follow-up my CRR-003 entry calls FU-770-05 is now FU-770-07, after API/E2E's renumbering.
+
+### CRR-006 — Test-code re-review: TF-1 and TF-2 resolved; Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: `git diff 6472f0cf1a a69d192b9c`: comments in `computer-engine-live.e2e.test.ts` and `computer-desktop-live.e2e.test.ts`, and CEL-11's `finally` cleanup
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-003), CRR-005 TF-1, TF-2
+- Relevant solution revision IDs: SR-008, SR-009
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-005)
+- Current authoritative result: Pass. Branch `codex/autobyteus-770-api-e2e`, test commit `a69d192b9c`, record `91a00d4ac9`.
+- What changed in the review result and why: the engine suite's index lists every case with its run order and matches the case bodies; the desktop suite's header says it mocks `ComputerEngineRole` and where the real role is proven; CEL-11's `finally` no longer asserts, so it cannot hide the case's own failure. Typecheck at baseline (API/E2E, fresh clone).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| TF-1 | Local Fix (API/E2E) | Resolved | `computer-engine-live.e2e.test.ts` l.13-48, 368 at `a69d192b9c` |
+| TF-2 | Local Fix (API/E2E) | Resolved | `computer-desktop-live.e2e.test.ts` l.4-9, 74 at `a69d192b9c` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as API-REV-002/003 record. C-15's millisecond window between the host agent's launch and its pid file; AC-001 on a clean macOS account (user); AC-010 (T-2); FU-770-06 (urgent, sent); FU-770-07 (R-B); the base is not merged.
