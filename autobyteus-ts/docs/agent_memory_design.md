@@ -156,6 +156,26 @@ disabled. The server composes native runs with the direct strategy. The generic
 LLM path always resolves request capacity; disabled runs skip automatic
 compaction, not provider capacity checks. No special compactor child exists.
 
+### Operating Premise: Compaction Keeps Every Request Inside The Budget
+
+- Compaction runs before every model request of a native turn (Request
+  Boundary below), and the trigger fires while about 20 % of the input budget is
+  still free. For a 1M-token Claude model the trigger is 697,395 tokens against
+  an input budget of 871,744: about 174,000 tokens of room.
+- Between two requests one step is added: a model reply, or a tool call and its
+  result. A step is small next to that room. `read_file`, for example, reads a
+  large file in parts with `start_line`/`end_line` and tells the model where to
+  continue.
+- So, when compaction works, no request reaches the provider's limit, and
+  `cannot_fit` does not occur in normal use. A provider "too long" refusal (8.2)
+  or a `cannot_fit` end means compaction did not run or did not succeed: treat
+  it as a compaction bug to find and fix, not as a case to design new handling
+  for. autobyteus-90 fixed two such bugs: compaction never ran inside a long
+  turn, and the size estimate counted about half of the provider's count.
+- The size-refusal recovery (8.2) and the `cannot_fit` end stay only as last
+  safety nets. They are not normal paths, and designs do not build features
+  around them.
+
 ### Trigger-Aligned Planning Budget
 
 Every observed request records the latest planning budget, and a pending
