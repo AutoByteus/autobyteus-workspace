@@ -157,3 +157,27 @@ None.
 - Score change: 10 → 9.6; category 2 at 8 (AR-014), category 11 at 8 (AR-015)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: the report's Residual Risks (journal hand-over line, native `seq`, Team snapshot tail reads)
+
+### ARCH-REV-007 — Re-review of SR-010
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 7; SR-010 (commits `ae0c32ffd9`, `7b45b05263`), answers to ARCH-REV-006
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-010.md`; AR-014, AR-015
+- Relevant solution revision IDs: SR-010
+- Prior authoritative decision: Fail (9.6)
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review result: AR-014 and AR-015 are resolved. New AR-016: the new backward JSONL reader would sit in the server and re-implement the line rule that autobyteus-ts `jsonl-log-file.ts` owns, where `readLastJsonlRecord` already reads backwards and the rule's helpers are private.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-014 | Open (Medium) | Resolved | SR-010 "The rules", "The backward read", the replay, walk rows | Each walk row checked against the rules. Also checked: the native next-input race (L = T2) and R-18 under T2 (a residual: refusal text only, needs a client left open across a restart) |
+| AR-015 | Open (Medium) | Resolved | SR-010 archive walk | `run-memory-file-store.ts:182-190` methods exist; the two-switch and late-after-switch rows hold |
+| AR-001..AR-013 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: AR-016 (Medium, new)
+- Material classification changes: none (`Large` / `High`)
+- Score change: 9.6 → 9.8; categories 2 and 11 back to 10; category 5 at 8 (AR-016)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: the report's Residual Risks (R-18 notice under a newer turn added)
