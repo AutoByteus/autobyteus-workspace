@@ -183,3 +183,5 @@
 - Project document: `docs/design-cases.md` Case 47
 - Approval: unchanged. Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer`
+
+- Note (2026-12-11, SR-013, no new revision): ARCH-REV-010 Pass (10/10) on SR-013, `design-review-report.md` at `0b40cd0be3`. The reviewer handed CR-007 (SR-013) and the Local Fix CR-006 to `/implementation_engineer`. Informational; no repeated handoff.
