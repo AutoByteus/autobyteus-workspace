@@ -1187,3 +1187,46 @@ Dependencies: `agent-collaboration/execution/services/failed-turn-continuation.t
 - `NoticePostOutcome` moves to `agent-collaboration/execution/domain/agent-runtime-switch-request.ts`, beside `AgentRuntimeSwitchOutcome`, the other result of a root's action. `live-agent-roots.ts`, `failed-turn-continuation.ts` and `live-agent-root-of.ts` import it from there.
 - The Team handler calls `admitForInput` once per input. `postToMember` admits once, uses the root for its mentions, and passes the same root to `memberCommand`'s `post_message` branch, which takes the admitted root and does not admit again.
 - `unitRootOf` returns `OrgUnitRoot | null` (above).
+
+## SR-015 revision: a contained unit's standing comes from its Org; the phone holds every listed run (answers to CRR-007 CR-010, CR-011; the Org's own row awaits DEC-021)
+
+### CR-010: an Org agent unit's in-place switch
+
+Verified:
+- An Org's direct agent unit is a `StandaloneAgentRunRoot`, so its switch is `StandaloneInPlaceRuntimeSwitch`.
+- `plan()` refuses without the run's agent-catalog row (`standalone-in-place-runtime-switch.ts:92-93`), and the commit treats no row as `not_found` (`agent-run-history-catalog-service.ts:214` → `agent-run-runtime-switch-commit.ts:57`).
+- A contained unit never has a row: `recordPreparedUnit` writes its file only, because "it is listed under its Org" (`agent-run-history-catalog-service.ts:150-161`; `agent-run-provisioning-service.ts:135-145`).
+
+So "Switch and continue" on a stopped or live Org agent unit is refused. Model Routing's switch of one has been refused since 646, although 646's DEC-003 covers "every run, Team and Org members included". The SR-014 walk row "switch on that unit root" was traced only to the root's method, not into `plan()` and the commit.
+
+**Decision: who answers "this run exists and is not archived".**
+- `AgentRunHistoryCatalogService` gains `standingOf(runId): Promise<"absent" | "present" | "archived">`, the one answer:
+  - a run with its own row: that row (as today);
+  - a run without one whose metadata has `containedIn`: its Org's catalog row (`AgentOrgRunHistoryCatalogService.getCatalogRow(containedIn.orgRunId)`, `archivedAt` for archived), because a unit is listed, archived and deleted with its Org;
+  - otherwise `absent`.
+  The Org catalog service is passed to it where both are built (same module, `run-history/services`).
+- `plan()` asks `standingOf` instead of `getCatalogRow`. `commitRunRuntimeSwitch` computes `cataloged` and `archived` from the same answer (`present` / `archived`) inside its queue.
+- `StandaloneStoppedRunSelectionUpdater` (a person's Settings save of a stopped run) keeps its own `getCatalogRow` check in its plan, so its behavior is unchanged. Only the shared commit's answer changes, and that plan never reaches the commit for a unit.
+- **Scope, my decision within the direction:** this turns on Model Routing's automatic switch for Org agent units. That is 646's approved scope (DEC-003); the refusal was a defect, not a decision, and REQ-009 needs the same path. A Team unit's members already switch (`TeamMemberRuntimeSwitch`). Model Routing still runs only when it is on.
+
+**The recurring cause.** CR-006, CR-007 and CR-010 are each a contained unit meeting a source that knows only top-level runs. The sources on the Continue, Switch and Status paths, and what each answers for a contained unit:
+
+| Path step | Source | Contained unit's answer | Where settled |
+| --- | --- | --- | --- |
+| Continue: restore and deliver | the message path's owner per root kind; the Org container's `unitRootOf` | the unit root itself | SR-014 |
+| Continue: the memory folder | `getStandaloneLocation` with the stored folder (agent unit); `memberMemoryDirOf` (Team unit) | the unit's own folder | SR-014 (AR-017) |
+| Switch: plan and commit | `standingOf` | the Org's catalog row | this revision |
+| Switch: Model Routing's lookup | `LiveAgentRoots.placeOf` | unit roots are roots of their own, so a live unit is found | 646, unchanged |
+| Status: live | `AgentOrgAgentStatuses` | the container's unit statuses | unchanged |
+| Status: stopped feed | `RunOwnAgentsReader.orgUnitAgentsOf` | the Org's own tree | SR-013 |
+| Status: the open failure | `turn-failure-records.ts` over the unit's traces | its own traces | SR-009..SR-012 |
+
+I read each in source. No other source on these paths reads a top-level-only record.
+
+### CR-011 (Local Fix, web): the phone holds each listed run's state
+
+The phone's collapsed Team row reads `runStateOf` → offline, because the phone holds run states only for unfolded trees (`useMobileRunTree.ts:59-67`). The desktop holds every listed row's run (`RunListRow.vue:183`, `useHeldRunStates`). The phone now holds each shown top-level entry's run by the same rule. Add a unit test that fails without it. MSP-83-2 passes unedited.
+
+### The Org's own row: DEC-021 (Needs user)
+
+The desktop's and the phone's Org row show a liveness dot only, Running or Stopped (`RunListRow.vue:39`, the phone's `topLevelRow`), never a status word. Neither REQ-004 nor the approved UI spec names the Org row: the spec mentions an Org only as where a unit lives. SR-013's sentence "the Org row reads Error" was wrong about the web. With no change, a collapsed Org whose unit failed reads Stopped, the user's own complaint, until it is unfolded. The choice is the user's (DEC-021). This section is completed with the answer before routing.
