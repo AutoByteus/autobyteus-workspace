@@ -9,6 +9,7 @@
 | SR-003 | Evidence | Founder 2026-12-11 "please have a full test for example the pairing"; probe P-1b | FU-770-02, FU-770-03 | Approved (macOS) | Approved (macOS); Linux pending P-2 | REQ-003, AC-002, UC-002, UC-006, UC-009, UC-010 | 739 live suites 19/19 on Lima |
 | SR-004 | Requirements | Founder 2026-12-11: computers only on the extension; build the whole ticket | N/A | Approved (macOS) | Approved (macOS); Linux pending P-2 | UC-003, UC-004 (Removed), UC-005 (Removed), UC-012, REQ-006, REQ-007, REQ-012, AC-005, AC-006, AC-011, DEC-004 (Superseded), DEC-009, DEC-010 | single engine; design starts |
 | SR-005 | Design (+ one requirements decision) | Architecture design; probe P-3; founder 2026-12-11 on the install card | P-3 findings 1–5; FU-770-04 | Approved (macOS); design not started | Requirements Approved (macOS); design Ready for architecture review (T-1) | design-spec.md (all); DEC-011 new; Out Of Scope line; ASM-002 Confirmed | contract C-1…C-4 validated 17/18 (18th explained); design complete for T-1 |
+| SR-006 | Design | Architecture review ARCH-REV-001 Fail (Design Impact) | AR-001…AR-008 | Ready for architecture review | Ready for architecture review (round 2) | design-spec C-3, C-4, DS-001, Ownership, Overlap, Dependency Rules, Interfaces, File Mapping, Design Walk, Risks; investigation-notes and requirements wording (AR-008); FU-770-04 | all findings addressed; no intended behavior changed |
 
 ## Revision Entries
 
@@ -67,3 +68,12 @@
 - Classification: Large, High risk → architecture review
 - Remaining gaps: T-2 (Linux) needs P-2 and a narrow design revision; P-2 waits for the PM's "approved" for ryan-ai-linux
 - Next action: architecture review of T-1
+
+### SR-006 — Design revision after ARCH-REV-001
+
+- Phase and classification: Design, Design Impact (from architecture review)
+- Trigger: ARCH-REV-001 (`design-review-report.md`), Fail, score 9.3
+- Findings: AR-001 (refusal without a catalog entry), AR-002 (interrupted Install, failed Update), AR-003 (planned dependency graph), AR-004 (`updateOf` third copy), AR-005 (walk row), AR-006 ("updating" message route), AR-007 (migration folder and prerequisite), AR-008 ("rootless" wording)
+- Changes: see design-spec "SR-006 changes". Two generic extension-framework rules are added for REQ-004: `stopAll` also stops a part that is installing, and the start sweeps installs that never finished.
+- Intended behavior changed: No. Every change carries approved requirements: REQ-004 (an interrupted Install leaves nothing behind), REQ-007/REQ-009 (the right refusal), REQ-008. Offline on a host without a build, the refusal says the list of extensions cannot be read rather than guessing the platform; REQ-007 is met when the list can be read.
+- Next action: architecture review round 2

@@ -149,7 +149,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | Dependency | Constraint | Evidence | Risk |
 | --- | --- | --- | --- |
 | Lima (Apache-2.0) | vz without root; host loopback as `host.lima.internal` | Lima docs | P-1 |
-| Docker Engine + CLI (Apache-2.0) | same CLI core uses | download.docker.com static | rootless limits (U-3) |
+| Docker Engine + CLI (Apache-2.0) | same CLI core uses | download.docker.com static | rootful inside the VM (design P-3 finding 1); limits enforced (U-3, P-3) |
 | Linux guest image (Ubuntu, redistributable) | pinned, SHA-256 | cloud-images.ubuntu.com | AutoByteus must rebuild it for security updates (R-2) |
 | Extension contract | new role → contract version 3 | extensions.md | older apps show "Needs a newer AutoByteus" |
 | `autobyteus-skills` | refusal table | SKILL.md:163 | separate PR |
