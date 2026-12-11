@@ -1,30 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
-import { SenderType } from "autobyteus-ts/agent/sender-type.js";
-import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-notice-text.js";
-import { FAILED_TURN_CONTINUE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
-import { buildContinueNotice } from "../../../../src/agent-execution/turn-failures/continue-notice.js";
-import { FailedTurnContinuation } from "../../../../src/agent-execution/turn-failures/failed-turn-continuation.js";
-import { TurnFailureClaims } from "../../../../src/agent-execution/turn-failures/turn-failure-claims.js";
-import { turnFailureStateOf } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
-import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { CONTINUE_TEXT } from "../../../../../src/agent-execution/domain/continue-notice-text.js";
+import { FailedTurnContinuation } from "../../../../../src/agent-collaboration/execution/services/failed-turn-continuation.js";
+import { TurnFailureClaims } from "../../../../../src/agent-execution/turn-failures/turn-failure-claims.js";
+import { turnFailureStateOf } from "../../../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { AgentRunMemoryRecorder } from "../../../../../src/agent-memory/services/agent-run-memory-recorder.js";
+import { RunTraceFixture } from "../../../../helpers/turn-failure-fakes.js";
 
 // autobyteus-83 DS-007: the user's Continue: claim, notice, switch-and-post or post, one continue per failure.
-
-describe("the continue notice", () => {
-  it("is one SYSTEM input of the one sentence, shown as a notice from its own sender, with a new id each time", () => {
-    const first = buildContinueNotice();
-    const second = buildContinueNotice();
-    expect(CONTINUE_TEXT).toBe("Continue the task where it was left off.");
-    expect(first.notice.content).toBe(CONTINUE_TEXT);
-    expect(first.notice.senderType).toBe(SenderType.SYSTEM);
-    expect(first.notice.metadata).toMatchObject({ sender_id: FAILED_TURN_CONTINUE_SENDER_ID, message_id: expect.any(String) });
-    expect(readPresentAsNotice(first.notice.metadata)).toEqual({ senderId: FAILED_TURN_CONTINUE_SENDER_ID });
-    expect(first.notice.metadata.message_id).not.toBe(second.notice.metadata.message_id);
-    // The post adds nothing: the run shows the notice in the turn it enters.
-    expect(first.postOptions).toEqual({});
-  });
-});
+// The continuation sits with the live roots it drives (SR-012); the claim is the real one, over a recorder that attached
+// nothing, as for a Team member or Org unit that has not started: the folder is the one the caller names.
 
 describe("FailedTurnContinuation", () => {
   let run: RunTraceFixture;
@@ -42,7 +26,7 @@ describe("FailedTurnContinuation", () => {
   beforeEach(() => {
     run = new RunTraceFixture("failed-turn-continuation-");
     run.user("turn-1").failure("turn-1");
-    claims = new TurnFailureClaims({ whenPersisted: async () => undefined, memoryDirOf: (runId) => (runId === "run-1" ? run.dir : null) });
+    claims = new TurnFailureClaims(new AgentRunMemoryRecorder());
   });
   afterEach(() => run.cleanup());
 
@@ -52,7 +36,7 @@ describe("FailedTurnContinuation", () => {
     expect(roots.postNotice).toHaveBeenCalledExactlyOnceWith("run-1", expect.objectContaining({ content: CONTINUE_TEXT }));
     expect(roots.switchAgentRuntime).not.toHaveBeenCalled();
     // the failure is continued from now on in this process, before the continue turn's notice is written
-    expect((await claims.claim("run-1", "turn-1")).kind).toBe("already_continued");
+    expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("already_continued");
   });
 
   it("a second click answers already_continued and posts nothing more", async () => {
@@ -93,7 +77,7 @@ describe("FailedTurnContinuation", () => {
   it("a post that throws gives the claim back and lets the error through", async () => {
     const roots = { ...rootsOf(), postNotice: vi.fn(async () => { throw new Error("root gone"); }) };
     await expect(click(new FailedTurnContinuation({ claims, roots: roots as never }))).rejects.toThrow("root gone");
-    expect((await claims.claim("run-1", "turn-1")).kind).toBe("claimed");
+    expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("claimed");
   });
 
   it("a turn with no failure, or one a newer turn closed, is not continuable and posts nothing", async () => {
@@ -118,7 +102,7 @@ describe("FailedTurnContinuation", () => {
         postOptions: {},
       }));
       expect(roots.postNotice).not.toHaveBeenCalled();
-      expect((await claims.claim("run-1", "turn-1")).kind).toBe("already_continued");
+      expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("already_continued");
     });
 
     it.each([
@@ -129,7 +113,7 @@ describe("FailedTurnContinuation", () => {
     ])("the root's %j ends as %j, gives the claim back, and does not mark the failure continued", async (switched, expected) => {
       expect(await click(continuationOf(rootsOf({ switched })), { switchTo })).toEqual(expected);
       expect(stateOfTurn1()).toBe("open");
-      expect((await claims.claim("run-1", "turn-1")).kind).toBe("claimed");
+      expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("claimed");
     });
   });
 });

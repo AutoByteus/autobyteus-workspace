@@ -1,8 +1,8 @@
-import type { LiveAgentRoots } from "../../agent-collaboration/execution/services/live-agent-roots.js";
-import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
-import { buildContinueNotice } from "./continue-notice.js";
-import { turnFailureOf, type TurnFailureRecord } from "./turn-failure-records.js";
-import type { TurnFailureClaims } from "./turn-failure-claims.js";
+import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+import { buildContinueNotice } from "../../../agent-execution/turn-failures/continue-notice.js";
+import { turnFailureOf } from "../../../agent-execution/turn-failures/turn-failure-records.js";
+import type { TurnFailureClaims } from "../../../agent-execution/turn-failures/turn-failure-claims.js";
+import type { LiveAgentRoots } from "./live-agent-roots.js";
 
 /** The model a user picked for "Switch and continue": the runtime and the model. */
 export type ContinueSwitchTo = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
@@ -38,19 +38,22 @@ export class FailedTurnContinuation {
   constructor(private readonly dependencies: Readonly<{
     claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
     roots: Pick<LiveAgentRoots, "switchAgentRuntime" | "postNotice">;
-    /** A run's failure by turn (default: the run's raw traces). */
-    failureOf?: (memoryDir: string, turnId: string) => TurnFailureRecord | null;
   }>) {}
 
   async continueTurn(input: Readonly<{
     agentRunId: string;
-    /** The run's memory directory: where its raw traces, and so its failed turns, are kept (from its restored run or member handle). */
+    /**
+     * The run's memory directory: where its raw traces, and so its failed turns, are kept. The one source along the
+     * continuation: the stream handler resolved it for the run it restored (a standalone run's config, a Team member's
+     * placement, an Org unit's stored tree), and the claim and the failure lookup both read it from here, so a member that has
+     * not started yet (no recorder attached) still continues.
+     */
     memoryDir: string;
     turnId: string;
     switchTo: ContinueSwitchTo | null;
   }>): Promise<ContinueOutcome> {
     const { claims } = this.dependencies;
-    const claimed = await claims.claim(input.agentRunId, input.turnId);
+    const claimed = await claims.claim(input.agentRunId, input.turnId, input.memoryDir);
     if (claimed.kind !== "claimed") return { outcome: claimed.kind };
     let continued = false;
     try {
@@ -72,7 +75,7 @@ export class FailedTurnContinuation {
       const posted = await roots.postNotice(input.agentRunId, notice);
       return posted.accepted ? { outcome: "accepted" } : { outcome: "not_accepted" };
     }
-    const failure = (this.dependencies.failureOf ?? turnFailureOf)(input.memoryDir, input.turnId);
+    const failure = turnFailureOf(input.memoryDir, input.turnId);
     if (!failure) return { outcome: "not_continuable" };
     const switched = await roots.switchAgentRuntime(input.agentRunId, {
       from: { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier },

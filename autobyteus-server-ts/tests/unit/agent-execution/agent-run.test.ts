@@ -1094,6 +1094,36 @@ describe("AgentRun input admission", () => {
   });
 });
 
+describe("AgentRun last_turn_failed (autobyteus-83 SR-012)", () => {
+  // The run's flag comes from its own lifecycle state (the failure it declared, or the one restored at attach from its
+  // traces), not from a read of its files: `agent-execution/domain` does not import the traces reader.
+  it("is false for a run with no open failure, live or offline", () => {
+    const harness = createHarness();
+    expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "idle", last_turn_failed: false });
+    harness.setSnapshot({ availability: "offline", phase: "idle", currentTurn: { kind: "NONE" } });
+    expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "offline", last_turn_failed: false });
+  });
+
+  it("a run restored with its latest failure open reads error with the flag, and keeps the flag when it goes offline", () => {
+    const harness = createHarness();
+    harness.run.restoreOpenTurnFailure("turn-9");
+    expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "error", last_turn_failed: true });
+    // offline keeps meaning "not live"; the flag still says the failure is open (the ending frame of a stopped run)
+    harness.setSnapshot({ availability: "offline", phase: "idle", currentTurn: { kind: "NONE" } });
+    expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "offline", last_turn_failed: true });
+  });
+
+  it("a failure the lifecycle declared is open until a newer turn starts, and then the flag is gone", async () => {
+    const harness = createHarness();
+    harness.run.restoreOpenTurnFailure("turn-9");
+    harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-10" } });
+    harness.getSourceListener()?.([event("agent-run-1", AgentRunEventType.TURN_STARTED, { turnId: "turn-10" })]);
+    await vi.waitFor(() => expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "running", last_turn_failed: false }));
+    harness.setSnapshot({ availability: "offline", phase: "idle", currentTurn: { kind: "NONE" } });
+    expect(harness.run.getStatusSnapshot()).toMatchObject({ status: "offline", last_turn_failed: false });
+  });
+});
+
 describe("AgentRun root shutdown attempts (SR-006, F-1–F-4)", () => {
   const busy: AgentRuntimeLifecycleSnapshot = { availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-busy" } };
   const idle: AgentRuntimeLifecycleSnapshot = { availability: "active", phase: "idle", currentTurn: { kind: "NONE" } };

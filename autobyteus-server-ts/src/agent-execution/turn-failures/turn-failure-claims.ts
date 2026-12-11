@@ -10,7 +10,7 @@ export type TurnFailureClaim =
 
 /**
  * The run's memory recorder, as the claims need it (`AgentRunMemoryRecorder`): when everything it was asked to write so far
- * is written, and where a run's traces are. A run that is not attached has no directory.
+ * is written, and where an attached run's traces are (a run that is not attached has no directory there).
  */
 export type TurnFailureRecords = Readonly<{
   whenPersisted(runId: string): Promise<void>;
@@ -33,14 +33,16 @@ export class TurnFailureClaims {
 
   constructor(private readonly records: TurnFailureRecords) {}
 
-  /** Claims the failure of `turnId` for one continue. */
-  async claim(runId: string, turnId: string): Promise<TurnFailureClaim> {
+  /**
+   * Claims the failure of `turnId` for one continue. The caller names the run's memory directory (the continuation's one
+   * source of it): a Team member or Org unit that has not started has no recorder attached, but the user's Continue still
+   * restores its root and reads its traces from the folder the handler resolved.
+   */
+  async claim(runId: string, turnId: string, memoryDir: string): Promise<TurnFailureClaim> {
     // A just-emitted failure is visible to the claim once its record is written. Everything after this wait is one
     // synchronous step, so two clicks never both pass the check below.
     await this.records.whenPersisted(runId);
     if (this.hasContinued(runId, turnId) || this.claims.get(runId) === turnId) return { kind: "already_continued" };
-    const memoryDir = this.records.memoryDirOf(runId);
-    if (!memoryDir) return { kind: "not_continuable" };
     const state = turnFailureStateOf(memoryDir, turnId);
     if (state.kind === "continued") return { kind: "already_continued" };
     if (state.kind !== "open") return { kind: "not_continuable" };
@@ -48,7 +50,10 @@ export class TurnFailureClaims {
     return { kind: "claimed", turnId };
   }
 
-  /** Claims the run's open failure, for a caller whose event names no turn (Model Routing's usage-limit event). */
+  /**
+   * Claims the run's open failure, for a caller whose event names no turn (Model Routing's usage-limit event). The event
+   * comes from a live agent, so its recorder is attached and names the run's traces.
+   */
   async claimOpen(runId: string): Promise<TurnFailureClaim> {
     await this.records.whenPersisted(runId);
     const memoryDir = this.records.memoryDirOf(runId);

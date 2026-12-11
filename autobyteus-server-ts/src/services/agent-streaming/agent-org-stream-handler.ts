@@ -15,7 +15,7 @@ import { createRootExecutionStreamEgress, type RootExecutionStreamEgress } from 
 import { OrgRunNotFoundError, OrgRunNotRestorableError, OrgViewSession, type OrgViewSources } from "./org-view-session.js";
 import { userInterruptOutcome } from "./user-interrupt-outcome.js";
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
-import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 /** A command for one agent of the Org (every client command but Retry). */

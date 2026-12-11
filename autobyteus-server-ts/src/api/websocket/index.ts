@@ -26,7 +26,7 @@ import { AgentSessionManager } from "../../services/agent-streaming/agent-sessio
 import type { AgentStreamHandler } from "../../services/agent-streaming/agent-stream-handler.js";
 import type { RemoteRunChannel } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { RunViewSources } from "../../compositions/run-view-composition.js";
-import type { FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import type { FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 
 export async function registerWebsocketRoutes(
   app: FastifyInstance,

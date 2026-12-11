@@ -25,11 +25,6 @@ export class AgentMemoryService {
     this.rawTraceFileSourceService = new RawTraceFileSourceService(store);
   }
 
-  /** The run's memory directory: where its traces, its failed turns (`turn_failure` records) among them, and its other per-run files are kept. */
-  getRunDir(runId: string): string {
-    return this.store.getRunDir(runId);
-  }
-
   getRunMemoryView(runId: string, options: AgentMemoryViewOptions = {}): AgentMemoryView {
     const {
       includeRawTraces = false,

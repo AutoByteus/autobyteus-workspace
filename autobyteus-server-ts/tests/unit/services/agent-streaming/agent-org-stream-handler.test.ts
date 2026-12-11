@@ -6,6 +6,8 @@ import type { AgentOrgRunEvent } from "../../../../src/agent-org-execution/domai
 import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { delegatedChild, followTestChildRows, testRegistrations } from "../../../helpers/child-rows-feed.js";
+import { continuationOverUnattachedRecorder, RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-notice-text.js";
 
 const orgRunId = "org-run-1";
 const agent = testOrgAgentNode("/director", "agent-run-1");
@@ -50,7 +52,7 @@ const connection = () => {
 };
 
 const harness = (snapshot = { tree, messages, statuses, inputStates: [] },
-  options: Readonly<{ stopped?: boolean }> = {}) => {
+  options: Readonly<{ stopped?: boolean; memberDir?: string; continuation?: { continueTurn: (input: never) => Promise<unknown> } }> = {}) => {
   // The run's one view stream (SR-062): the live run publishes into it, the feed and the stopped view's snapshot too.
   const feed = followTestChildRows();
   const publisher = feed.streams.streamOf<AgentOrgRunEvent>(createAgentOrgRootExecutionIdentity(orgRunId));
@@ -86,11 +88,11 @@ const harness = (snapshot = { tree, messages, statuses, inputStates: [] },
   const readStoredTree = vi.fn(async (id: string) => id === orgRunId ? snapshot.tree : null);
   // The user's Continue (autobyteus-83): the continuation, and where an Org's agent keeps its memory.
   const continueTurn = vi.fn(async (_input: unknown): Promise<{ outcome: string; reason?: string }> => ({ outcome: "accepted" }));
-  const memberMemoryDir = vi.fn(async (_orgRunId: string, agentRunId: string) => agentRunId === agent.agentRunId ? "/memory/org-agent" : null);
+  const memberMemoryDir = vi.fn(async (_orgRunId: string, agentRunId: string) => agentRunId === agent.agentRunId ? (options.memberDir ?? "/memory/org-agent") : null);
   return { continueTurn, memberMemoryDir, publisher, executeAgentCommand, executeAgentCommandWithExecutionKind, recordRunActivity, service, run, feed, registrations, readStoredTree,
     stop: () => { managed = false; registrations.unregister(identity); },
     handler: new AgentOrgStreamHandler(service as never,
-      { streams: feed.streams, rows: feed.rows, registrations, readStoredTree }, { continueTurn } as never, memberMemoryDir) };
+      { streams: feed.streams, rows: feed.rows, registrations, readStoredTree }, (options.continuation ?? { continueTurn }) as never, memberMemoryDir) };
 };
 
 describe("AgentOrgStreamHandler", () => {
@@ -207,6 +209,26 @@ describe("AgentOrgStreamHandler", () => {
       expect(test.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: agent.agentRunId, memoryDir: "/memory/org-agent", turnId: "turn-9", switchTo: null });
       expect(lastResult(client)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, command_id: "c-1",
         target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null } });
+    });
+
+    it("continues a stopped unit that has not started (no recorder attached) through the real claim, in the folder the Org resolved", async () => {
+      const traces = new RunTraceFixture("org-unit-continue-");
+      try {
+        traces.user("turn-9").failure("turn-9");
+        const real = continuationOverUnattachedRecorder();
+        expect(real.recorder.memoryDirOf(agent.agentRunId)).toBeNull();
+        const test = harness(undefined, { stopped: true, memberDir: traces.dir, continuation: real.continuation });
+        const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+        await test.handler.handleMessage(sessionId!, continueCommand());
+        expect(lastResult(client)?.payload).toMatchObject({ target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null });
+        expect(real.roots.postNotice).toHaveBeenCalledExactlyOnceWith(agent.agentRunId, expect.objectContaining({ content: CONTINUE_TEXT }));
+        expect(real.recorder.memoryDirOf(agent.agentRunId)).toBeNull();
+        await test.handler.handleMessage(sessionId!, continueCommand());
+        expect(lastResult(client)?.payload).toMatchObject({ outcome: "already_continued" });
+        expect(real.roots.postNotice).toHaveBeenCalledOnce();
+      } finally {
+        traces.cleanup();
+      }
     });
 
     it("passes the picked model and answers a refused switch with the node's words", async () => {

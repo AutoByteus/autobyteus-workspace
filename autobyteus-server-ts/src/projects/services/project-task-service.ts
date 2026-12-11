@@ -7,7 +7,7 @@ import type { TaskExecutionReference } from "../../agent-collaboration/execution
 import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type {
   AddProjectTaskCommentCommand, CreateProjectTaskCommand, CreateTaskWithLocalContextFilesCommand, DeleteProjectTaskCommand, ProjectTask, ProjectTaskStatus, ProjectTaskView,
-  TaskAcknowledgementView, TaskLocation, TaskRootLiveStatus, TaskRootStatus, TaskWithoutProjectView, TaskWorkerTaskResult, UpdateProjectTaskCommand, UpdateTaskByIdCommand,
+  TaskAcknowledgementView, TaskLocation, TaskRootLiveStatus, TaskWithoutProjectView, TaskWorkerTaskResult, UpdateProjectTaskCommand, UpdateTaskByIdCommand,
 } from "../domain/models.js";
 import { AD_HOC_TASK_ID_PREFIX, type AdHocTask } from "../domain/ad-hoc-task.js";
 import type { ProjectTaskContextFile } from "../domain/project-task-context.js";

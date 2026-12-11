@@ -26,7 +26,7 @@ import { toCollaboratorMentions } from "../../agent-collaboration/collaborators/
 import { TeamRunNotFoundError, TeamRunNotRestorableError, TeamViewSession, type TeamViewSources } from "./team-view-session.js";
 import { RUN_OWNED_BY_APPLICATION, type RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
-import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 export type WebSocketConnection = { send(data: string): void; close(code?: number): void };

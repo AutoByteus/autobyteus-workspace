@@ -1,4 +1,4 @@
-import type { ContinueOutcome } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 
 /** A Continue that has nothing to act on: its turn has no open failure here (a run of another node, a closed Task, a root that cannot be restored). */
 export const NOT_CONTINUABLE: ContinueOutcome = Object.freeze({ outcome: "not_continuable" });

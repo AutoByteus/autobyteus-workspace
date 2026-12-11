@@ -131,13 +131,16 @@ after a reload, and the person can continue it.
   turn's fields only; it never reopens it. History folds the records by turn id and replays one `TURN_FAILED` in the failed turn's group, so a live
   view and a reloaded one show the same card (`turn-failure-replay-placement.ts`).
 - **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a
-  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"` (restored at attach from the traces after a restart), one that is not live reads its traces, lazily
-  (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). **`status` itself is never changed: `offline` means
+  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"` (restored at attach from the traces after a restart), a not-live agent's carrier reads its traces, lazily
+  (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). A run's own status payload (`AgentRun`, in `agent-execution/domain`)
+  reads no file: its lifecycle state holds the open failure (declared by the failure, cleared by a newer turn, restored at attach), so `last_turn_failed` is that on `offline`
+  and `status === "error"` otherwise (`agent-execution/domain` does not import the reader). **`status` itself is never changed: `offline` means
   not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true.
 - **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
   before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
-- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-execution/turn-failures/failed-turn-continuation.ts`). It is
-  admitted and restores a stopped run as `SEND_MESSAGE` does, claims the failure, and posts one SYSTEM continue notice (`sender_id`
+- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`, beside the
+  `LiveAgentRoots` it drives). It is admitted and restores a stopped run as `SEND_MESSAGE` does, claims the failure (naming the run's memory folder, as the handler
+  resolved it for the run it restored: a Team member or Org unit that has not started has no recorder yet), and posts one SYSTEM continue notice (`sender_id`
   `system.failed_turn_continue`, shown as "Continued after an error") to the run's root (`LiveAgentRoots.postNotice`); with a picked model it has the
   root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a `CONTINUE_TURN_RESULT`
   to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`, `switch_refused`,

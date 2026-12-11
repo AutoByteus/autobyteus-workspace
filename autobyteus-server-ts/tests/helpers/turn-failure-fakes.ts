@@ -1,10 +1,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { vi } from "vitest";
 import { RawTraceItem } from "autobyteus-ts/memory/models/raw-trace-item.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
 import { TURN_FAILURE_TRACE_TYPE } from "autobyteus-ts/memory/turn-failure-trace.js";
+import { FailedTurnContinuation } from "../../src/agent-collaboration/execution/services/failed-turn-continuation.js";
 import { RUNTIME_SWITCH_MARKER_TURN_ID } from "../../src/agent-execution/domain/runtime-switch.js";
+import { TurnFailureClaims } from "../../src/agent-execution/turn-failures/turn-failure-claims.js";
+import { AgentRunMemoryRecorder } from "../../src/agent-memory/services/agent-run-memory-recorder.js";
 import {
   FAILED_TURN_CONTINUE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
@@ -119,3 +123,18 @@ export class RunTraceFixture {
     return this;
   }
 }
+
+/**
+ * The real continuation over the real claims and a real memory recorder that attached nothing: a Team member or Org unit that
+ * has not started has no recorder state, so the claim can only read the folder its caller names (autobyteus-83 CRR-001 CR-001).
+ * Only the live roots are fake: they record the notice or switch they were asked to post.
+ */
+export const continuationOverUnattachedRecorder = () => {
+  const recorder = new AgentRunMemoryRecorder();
+  const roots = {
+    postNotice: vi.fn(async () => ({ accepted: true as const, reason: "" })),
+    switchAgentRuntime: vi.fn(async () => ({ kind: "switched" }) as never),
+  };
+  const claims = new TurnFailureClaims(recorder);
+  return { recorder, roots, claims, continuation: new FailedTurnContinuation({ claims, roots: roots as never }) };
+};

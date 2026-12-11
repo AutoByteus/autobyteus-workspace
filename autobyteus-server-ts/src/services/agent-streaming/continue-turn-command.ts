@@ -1,4 +1,4 @@
-import type { FailedTurnContinuation } from "../../agent-execution/turn-failures/failed-turn-continuation.js";
+import type { FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { StandaloneRunCommandPort, StandaloneRunLifecyclePort } from "../../agent-execution/services/standalone-run-ports.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 import { ServerMessage, ServerMessageType } from "./models.js";

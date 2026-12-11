@@ -37,7 +37,6 @@ import {
   buildAgentStatusPayload, agentStatusHint,
   type AgentStatusPayload,
 } from "./agent-status-payload.js";
-import { turnFailedOf } from "../turn-failures/turn-failure-records.js";
 
 type AgentRunEventListener = (event: AgentRunEvent) => void;
 type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: number | null;
@@ -206,11 +205,18 @@ export class AgentRun {
   /** A run restored with its latest failure still open reads `error` until its next turn starts (autobyteus-83 DS-005); the resource manager calls it at attach. */
   restoreOpenTurnFailure(turnId: string): void { this.lifecycleState.restoreOpenTurnFailure(turnId); }
 
+  /**
+   * The status payload's `last_turn_failed` (autobyteus-83): on `error` the latest failure is open; on `offline` the run's own
+   * lifecycle state says whether it was (it holds the open failure: set by the failure, cleared by a newer turn, restored at
+   * attach from the traces); any other status is a turn in progress. The run reads no file; this domain does not import the reader.
+   */
+  private lastTurnFailedOf(status: string): boolean { return status === "offline" ? this.lifecycleState.openTurnFailureId !== null : status === "error"; }
+
   getStatusSnapshot(): AgentStatusPayload {
     this.lifecycleState.reconcileRuntimeSnapshot(this.backend.getLifecycleSnapshot());
     this.lifecycleState.observeBackgroundTasksRunning(this.runningBackgroundTaskCount());
     return buildAgentStatusPayload({ status: this.lifecycleState.status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
-      lastTurnFailed: turnFailedOf(this.lifecycleState.status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
+      lastTurnFailed: this.lastTurnFailedOf(this.lifecycleState.status), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock });
   }
 
   subscribeToEvents(listener: AgentRunEventListener): () => void {
@@ -508,7 +514,7 @@ export class AgentRun {
       eventType: AgentRunEventType.AGENT_STATUS,
       runId: this.runId,
       payload: buildAgentStatusPayload({ status, backgroundTasksRunning: this.lifecycleState.backgroundTasksRunning,
-        lastTurnFailed: turnFailedOf(status, this.config.memoryDir), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock }),
+        lastTurnFailed: this.lastTurnFailedOf(status), agentId: this.runId, recoverableBlock: this.lifecycleState.recoverableBlock }),
       statusHint: agentStatusHint(status),
     }, `listener failed for run '${this.runId}'`);
   }

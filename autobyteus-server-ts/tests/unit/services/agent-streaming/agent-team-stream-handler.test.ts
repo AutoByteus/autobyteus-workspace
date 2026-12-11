@@ -12,6 +12,8 @@ import { createTeamAgentExecutionBinding } from "../../../../src/agent-team-exec
 import { createTeamAgentStatusDetails } from "../../../../src/agent-team-execution/domain/team-agent-status.js";
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { delegatedChild, followTestChildRows, testRegistrations, openTasks } from "../../../helpers/child-rows-feed.js";
+import { continuationOverUnattachedRecorder, RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-notice-text.js";
 
 const scenarioDir = path.resolve(
   process.cwd(),
@@ -39,6 +41,10 @@ const createHarness = (input: {
   stopped?: boolean;
   /** The installed application that owns the team run (autobyteus-80 UC-021). */
   owner?: { applicationId: string; name: string };
+  /** The folder the nested member keeps its memory in (default: a path nothing reads). */
+  memberDir?: string;
+  /** The continuation the handler calls (default: a fake that accepts). */
+  continuation?: { continueTurn: (input: never) => Promise<unknown> };
 } = {}) => {
   const feed = followTestChildRows();
   // The run's one view stream (SR-062): row events reach the live view's subscription through it.
@@ -64,7 +70,7 @@ const createHarness = (input: {
     executeAgentCommand,
     getExecutionTreeSnapshot: () => tree,
     // Where a member keeps its memory, and so its failed turns (autobyteus-83).
-    memberMemoryDirOf: vi.fn((agentRunId: string) => agentRunId === "nested-task-agent-run-001" ? "/memory/nested-task-agent" : null),
+    memberMemoryDirOf: vi.fn((agentRunId: string) => agentRunId === "nested-task-agent-run-001" ? (input.memberDir ?? "/memory/nested-task-agent") : null),
     localChildren: { viewerAttached: () => undefined, viewerDetached: () => undefined },
   };
   // The run's registration (SR-046): managed (live) or stopped; a restore registers it, a stop unregisters it.
@@ -88,7 +94,7 @@ const createHarness = (input: {
     teamRunService as never,
     { streams: feed.streams, rows: feed.rows, registrations, closedTasks, restorability, readStoredTree },
     input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY,
-    { continueTurn } as never);
+    (input.continuation ?? { continueTurn }) as never);
   return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability, continueTurn,
     stop: () => { managed = false; registrations.unregister(team); },
     emit: (event: unknown) => eventListener?.(event) };
@@ -293,6 +299,27 @@ describe("AgentTeamStreamHandler current root stream", () => {
       await harness.handler.handleMessage(sessionId, continueMessage());
       expect(harness.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent", turnId: "turn-9", switchTo: null });
       expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
+    });
+
+    it("continues a stopped member that has not started (no recorder attached) through the real claim, in the folder the handler resolved", async () => {
+      const traces = new RunTraceFixture("team-member-continue-");
+      try {
+        traces.user("turn-9").failure("turn-9");
+        const real = continuationOverUnattachedRecorder();
+        expect(real.recorder.memoryDirOf("nested-task-agent-run-001")).toBeNull();
+        const { harness, sessionId } = await open({ stopped: true, memberDir: traces.dir, continuation: real.continuation });
+        await harness.handler.handleMessage(sessionId, continueMessage());
+        expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
+        expect(real.roots.postNotice).toHaveBeenCalledExactlyOnceWith("nested-task-agent-run-001", expect.objectContaining({ content: CONTINUE_TEXT }));
+        // The member is still not attached: nothing here started it on its failed runtime.
+        expect(real.recorder.memoryDirOf("nested-task-agent-run-001")).toBeNull();
+        // and a second click is answered from the one claim
+        await harness.handler.handleMessage(sessionId, continueMessage());
+        expect(lastResult(harness)?.payload).toMatchObject({ outcome: "already_continued" });
+        expect(real.roots.postNotice).toHaveBeenCalledOnce();
+      } finally {
+        traces.cleanup();
+      }
     });
 
     it("passes the picked model, and the node's words of a refused switch", async () => {

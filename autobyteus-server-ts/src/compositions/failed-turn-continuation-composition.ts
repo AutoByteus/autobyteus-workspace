@@ -1,6 +1,6 @@
 import { LiveAgentRoots } from "../agent-collaboration/execution/services/live-agent-roots.js";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import { FailedTurnContinuation } from "../agent-execution/turn-failures/failed-turn-continuation.js";
+import { FailedTurnContinuation } from "../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
 import type { StandaloneRunCommandPort, StandaloneRunLifecyclePort } from "../agent-execution/services/standalone-run-ports.js";
