@@ -201,3 +201,5 @@
   - `OrgUnitRoot`; `NoticePostOutcome` moves to the domain;
   - `admitForInput` runs once per input.
   Route: `/architecture_reviewer`
+
+- Note (2026-12-11, SR-014, no new revision): ARCH-REV-012 Pass (10/10) on SR-014 as amended (AR-017, AR-018 resolved; CRR-004 CR-008 resolved in design), `design-review-report.md` at `0049394a59`. Reviewer's note: the `OrgUnitRoot` import adds the depth-2 edge `services/agent-streaming → agent-org-execution/container`, inside an existing strongly connected component, no new pair. Implementation handoff delivered by the reviewer; informational, no repeated handoff.
