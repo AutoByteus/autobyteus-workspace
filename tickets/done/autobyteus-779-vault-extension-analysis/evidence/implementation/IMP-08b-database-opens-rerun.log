@@ -1,0 +1,9 @@
+# IMP-08b rerun of the one IMP-08 failure after its fix (application-database-opens exclusion entry)
+# command: (cd autobyteus-server-ts) pnpm exec vitest run tests/architecture/application-database-opens.test.ts --maxWorkers=2 --reporter=verbose
+# commit: 2f9cafffb8 + the test fix (working tree)
+# date: 2026-12-11T06:23:53Z; load { 29.89 28.40 38.02 }
+ ✓ tests/architecture/application-database-opens.test.ts > application database opens > application storage has no bare new DatabaseSync( outside openApplicationDatabase 6ms
+ ✓ tests/architecture/application-database-opens.test.ts > application database opens > every other bare open in the server is an explicitly excluded one 359ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+# exit 0

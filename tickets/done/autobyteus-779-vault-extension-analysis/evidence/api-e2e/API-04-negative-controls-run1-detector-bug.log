@@ -1,0 +1,25 @@
+# API-04 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-04 in api-e2e-execution-coverage-report.md
+# API-04 negative controls; commit 306b6dd4ca; 2026-12-11T07:02:32Z; env -i
+== NC-1: secret-management/test-vault/editable-test-vault.js broken; running TVE-03
+AssertionError: expected '' to contain 'SECRET_VAULT_READ_ONLY'
+      Tests  1 failed | 5 skipped (6)
+NC-1: NOT CAUGHT
+NC-1 restored (dist is untracked build output)
+== NC-2: server-runtime.js broken; running TVE-06
+AssertionError: expected 'Platform detection: Windows=false\nAp…' to contain 'Secret vault: test vault /private/var…'
+      Tests  1 failed | 5 skipped (6)
+NC-2: NOT CAUGHT
+NC-2 restored (dist is untracked build output)
+== NC-3: secret-management/secret-vault-runtime.js broken; running TVE-01
+AssertionError: expected 'Platform detection: Windows=false\nAp…' to contain 'Secret vault: test vault /private/var…'
+      Tests  1 failed | 5 skipped (6)
+NC-3: NOT CAUGHT
+NC-3 restored (dist is untracked build output)
+== NC-4: secret-management/test-vault/editable-test-vault.js broken; running TVE-04
+AssertionError: expected 'CONFIGURED' not to be 'CONFIGURED' // Object.is equality
+      Tests  1 failed | 5 skipped (6)
+NC-4: NOT CAUGHT
+NC-4 restored (dist is untracked build output)
+== final: all dist files restored?
+no backups left

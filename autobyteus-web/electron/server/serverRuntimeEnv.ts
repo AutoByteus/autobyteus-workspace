@@ -5,7 +5,7 @@ import isolatedBaseline from './isolatedBaselineEnv.json'
  *
  * - `inherit-caller`: the server receives the complete caller environment (production launches).
  * - `isolated-baseline`: the server receives only system-baseline variables from the caller
- *   (isolated `e2e` launches), plus the test-vault selector when the caller sets it. AutoByteus
+ *   (isolated `e2e` launches), plus the test-vault selector and edit setting when the caller sets them. AutoByteus
  *   settings then come from the isolated data root's own `.env`, never from a production
  *   environment the caller happened to inherit.
  */
@@ -28,6 +28,12 @@ export const ISOLATED_SERVER_BASELINE_ENV_NAMES: readonly string[] = Object.free
  */
 export const TEST_VAULT_SETTING_NAME: string = isolatedBaseline.testVaultSetting
 
+/**
+ * The test-vault edit setting: an isolated instance started with `pnpm isolated-app start --edit-test-vault` gets
+ * it from the launcher. Forwarded by name only; the server validates it and decides (autobyteus-779).
+ */
+export const TEST_VAULT_EDIT_SETTING_NAME: string = isolatedBaseline.testVaultEditSetting
+
 // Matched case-insensitively: Windows environment names are case-insensitive (`Path`, `SystemRoot`).
 const BASELINE_ENV_NAME_SET = new Set(ISOLATED_SERVER_BASELINE_ENV_NAMES.map((name) => name.toUpperCase()))
 
@@ -43,8 +49,10 @@ function pickBaselineEnv(callerEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
       picked[name] = value
     }
   }
-  const testVault = callerEnv[TEST_VAULT_SETTING_NAME]
-  if (typeof testVault === 'string' && testVault.trim()) picked[TEST_VAULT_SETTING_NAME] = testVault
+  for (const name of [TEST_VAULT_SETTING_NAME, TEST_VAULT_EDIT_SETTING_NAME]) {
+    const value = callerEnv[name]
+    if (typeof value === 'string' && value.trim()) picked[name] = value
+  }
   return picked
 }
 

@@ -1,0 +1,8 @@
+# IMP-13 negative controls for the SR-009 intake (IR-002): each control breaks one line, runs test-vault-edit-intake.test.ts, expects a failure, restores
+# script: IMP-13-intake-negative-controls.sh; 2026-12-11T06:08:01Z; load { 41.24 40.41 50.15 }
+intake-delete: caught (exit 1)
+intake-trim: caught (exit 1)
+intake-lazy: caught (exit 1)
+app-import-order: caught (exit 1)
+runtime-reads-env: caught (exit 1)
+source-reads-env: caught (exit 1)

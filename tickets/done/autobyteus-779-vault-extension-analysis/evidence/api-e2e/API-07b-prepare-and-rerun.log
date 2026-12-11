@@ -1,0 +1,1202 @@
+# API-07b | commit a924b02400 | clone /private/tmp/a779/repo | env -i fresh HOME | 2026-12-11 08:41:24
+# step 1: pnpm test:integration:prepare; step 2: vitest run the 5 files API-07 stopped at 'Brief Studio importable package missing' --maxWorkers=2
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-server-ts@0.1.1 test:integration:prepare /private/tmp/a779/repo/autobyteus-server-ts
+> node ./scripts/integration-test-prerequisites.mjs prepare
+
+
+[integration prerequisites] server build (with shared packages)
+
+> autobyteus-server-ts@0.1.1 prebuild /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 170ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+
+> autobyteus-server-ts@0.1.1 build /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/a779/repo/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:84256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+[integration prerequisites] application frontend SDK
+
+> @autobyteus/application-frontend-sdk@0.1.4 build /private/tmp/a779/repo/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] application devkit
+
+> @autobyteus/application-devkit@0.1.4 build /private/tmp/a779/repo/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /private/tmp/a779/repo/applications/brief-studio/dist/importable-package
+Generated application root at /private/tmp/a779/repo/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+prepare exit=0
+
+ RUN  v4.1.12 /private/tmp/a779/repo/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+(node:84702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /private/tmp/a779/repo/autobyteus-server-ts
+App data directory: /private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/.env
+◇ injected env (3) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/a779/repo/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/a779/repo/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 125 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Private network: caller socket not opened. The private network's caller socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[2026-12-11T07:42:04.081Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Agent Definition created successfully with ID: runtime-count-agent
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Created and registered workspace ID: agent_ws_629f2c55371972ab89f14fd292c0ca513981be566f55902fe22845db5aebbbdf
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Reusing registered workspace ID: agent_ws_629f2c55371972ab89f14fd292c0ca513981be566f55902fe22845db5aebbbdf
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/memory/agents/runtime_count_agent_f62da0878b8a410e972caf2d3ab3e8da/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Created and registered workspace ID: agent_ws_fe39644b55fadfae23808e4eed6a82732a73b753dd501358d36d24cb12673aeb
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_fe39644b55fadfae23808e4eed6a82732a73b753dd501358d36d24cb12673aeb
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/memory/agent_teams/brief_studio_team_0b094c4bedce452aae7d06d527632f56/brief_studio_researcher_860887c884e740c5aacae2545de4ffc3/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_629f2c55371972ab89f14fd292c0ca513981be566f55902fe22845db5aebbbdf
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/workspace.
+
+stdout | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_629f2c55371972ab89f14fd292c0ca513981be566f55902fe22845db5aebbbdf
+
+stderr | tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-nSu61E/data/memory/agents/runtime_count_agent_e33a13eb47ad46d5b25cd57f78ba5ed9/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11359ms
+     ✓ RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3)  1527ms
+     ✓ RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable  2370ms
+     ✓ RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)  2608ms
+     ✓ RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)  2731ms
+(node:91017) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /private/tmp/a779/repo/autobyteus-server-ts
+App data directory: /private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/.env
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/.env
+◇ injected env (3) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/a779/repo/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/a779/repo/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+[2026-12-11T07:42:18.632Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Discovering LM Studio models from host: http://127.0.0.1:65080
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Created and registered workspace ID: agent_ws_4d9d47a89da8670fe44aa7b8ebd052892e9f54df11dd8eb497d1a83aeefe1213
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Reusing registered workspace ID: agent_ws_4d9d47a89da8670fe44aa7b8ebd052892e9f54df11dd8eb497d1a83aeefe1213
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+MediaStorageService initialized. Media root: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/media
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentRuntimeState initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': LLM instance 'LMStudioLLM' and 10 tools prepared and stored in state.
+AgentContext composed for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' with config: 'Brief Studio Researcher'.
+AgentWorker initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'.
+Registered AgentContext for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Context registered.
+Agent facade initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' created and stored successfully.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' requesting runtime to start.
+AgentRuntime for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Starting worker.
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Starting...
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' asyncRun(): Starting.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Runtime init completed (event store initialized).
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Runtime init completed (status deriver initialized).
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Runtime init completed (AgentEventInbox initialized).
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' to become idle (timeout: 30s)...
+AgentEventStream (ID: add235c2-dd8d-402f-a0c7-9c988e42dcf8) initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Subscribed to notifier.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Bootstrapper starting direct lifecycle execution.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Executing SystemPromptProcessingStep.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': No configured skills. Skipping skill catalog.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Final processed system prompt configured and captured. Trace ID: rt_1796974943972_10e42c16-bb46-4726-862f-6d53e37b2428. Final length: 12428.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' has become idle.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentEventStream (ID: add235c2-dd8d-402f-a0c7-9c988e42dcf8) for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': close() called. Unsubscribing all listeners and signaling.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-startup-e2e-Wjgma4/data/memory/agent_teams/brief_studio_team_3556c500c48746f39c458f42fc443d35/brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentEventStream (ID: 2190cb53-b221-4447-a4f1-57520d535016) initialized for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Subscribed to notifier.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent run 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': UserInputContextBuildingProcessor completed. Final content length: 1052
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+Agent run 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs) > SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Removing agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'. Attempting graceful shutdown.
+Agent 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Stop requested.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentExternalEventNotifier (NotifierID: 70c5ed73-e7ba-4509-ba9f-12b30afd3970, AgentID: brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' asyncRun() loop has finished.
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Shutdown resource cleanup completed successfully.
+AgentWorker 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Unregistered AgentContext for agent_id 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e'.
+AgentRuntime for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': Context unregistered.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentRuntime for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e' stop() method completed.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentEventStream (ID: 2190cb53-b221-4447-a4f1-57520d535016) for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+AgentEventStream (ID: 2190cb53-b221-4447-a4f1-57520d535016) for 'brief_studio_researcher_39ec4a2076f64173b9bfbc07c23df03e': close() called. Unsubscribing all listeners and signaling.
+
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 6328ms
+     ✓ SU-01 started with Codex signed out, Brief Studio is available: its setup reads with the sign-in cause on each member (AC-001)  476ms
+     ✓ SU-02 its launches are refused while no slot can run, and no run is created (AC-004)  594ms
+     ✓ SU-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)  3071ms
+     ✓ SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)  710ms
+(node:96185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /private/tmp/a779/repo/autobyteus-server-ts
+App data directory: /private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/a779/repo/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/a779/repo/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 129 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Private network: caller socket not opened. The private network's caller socket path is 126 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+[2026-12-11T07:42:27.397Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-01 an ACTIVE application stays usable after a package reload (AC-001)
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keeps it ACTIVE (AC-002, AC-004)
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Created and registered workspace ID: agent_ws_ee5f10af921cbd88892e05773dc241a06caeccf85f58befd224e2dd3ad6f8ee8
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Reusing registered workspace ID: agent_ws_ee5f10af921cbd88892e05773dc241a06caeccf85f58befd224e2dd3ad6f8ee8
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/memory/agent_teams/brief_studio_team_32415851aa754779b2335b5b855abb42/brief_studio_researcher_e82e445c463849c9827c66289a3c2790/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs) > RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)
+[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-reload-repair-e2e-09TNR4/data/applications/brief-studio/workspace" pid=96425 code=null signal=SIGKILL holders=1 cause="Codex app server process closed unexpectedly (SIGKILL)."
+
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (6 tests) 11943ms
+     ✓ RE-01 an ACTIVE application stays usable after a package reload (AC-001)  2237ms
+     ✓ RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)  1063ms
+     ✓ RE-03 imported while Codex is signed out, it is available with its setup served; after sign-in a repair keeps it ACTIVE (AC-002, AC-004)  2024ms
+     ✓ RE-03b a package with a definition error is quarantined with its reason; fixing it and repairing returns it to ACTIVE (AC-010)  1563ms
+     ✓ RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)  1458ms
+     ✓ RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)  2151ms
+(node:3436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /private/tmp/a779/repo/autobyteus-server-ts
+App data directory: /private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/a779/repo/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/a779/repo/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 128 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Private network: caller socket not opened. The private network's caller socket path is 125 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+[2026-12-11T07:42:42.649Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-setup-import-e2e-uQ8ukH/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002)
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)
+Agent Definition created successfully with ID: own-lead
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)
+Agent Team Definition created successfully with ID: own-drafting-team
+
+stdout | tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs) > SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)
+Agent Team Definition with ID own-drafting-team deleted successfully.
+
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 7664ms
+     ✓ SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002)  1042ms
+     ✓ SI-02 a package reload while Codex is still signed out keeps it available (AC-002)  979ms
+     ✓ SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)  3149ms
+     ✓ SI-04 a saved team of the user's own that is deleted later never quarantines: the setup is served, launches are refused, Reset works (REQ-001, AC-028)  1390ms
+(node:9835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: /private/tmp/a779/repo/autobyteus-server-ts
+App data directory: /private/tmp/a779/repo/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/.env
+◇ injected env (2) from ../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/a779/repo/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/a779/repo/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 122 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stderr | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Private network: caller socket not opened. The private network's caller socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stderr | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+[2026-12-11T07:42:52.646Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Created and registered workspace ID: agent_ws_7e60342f3bef39474f73228cd0d0032524dba126bfd3bde428d0450e4e10b6af
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Reusing registered workspace ID: agent_ws_7e60342f3bef39474f73228cd0d0032524dba126bfd3bde428d0450e4e10b6af
+
+stderr | tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs) > IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)
+Memory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-app-codex-e2e-CnCPZ6/data/memory/agent_teams/brief_studio_team_fcdb90e09b9a4324a8f31e2d504eaf87/brief_studio_researcher_2abc07324e764e53868a1994f4024320/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 7534ms
+     ✓ IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)  1866ms
+     ✓ IC-02 a signed-out Codex blocks the imported application with today's reason, not a spawn failure (AC-002)  777ms
+     ✓ IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013)  4264ms
+
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+   Start at  08:41:52
+   Duration  67.43s (transform 8.28s, setup 309ms, import 21.35s, tests 44.83s, environment 0ms)
+
+rerun exit=0 end=2026-12-11 08:43:00

@@ -12,12 +12,16 @@ Commands:
   start     Start an isolated AutoByteus instance and wait until it is ready
             [--app <path>] [--from-worktree] [--build] [--control-port <n>]
             [--server-port <n>] [--data-root <path>] [--keep] [--test-update-feed <url>]
+            [--edit-test-vault]
             Control and server ports default to free ports; read them from the result.
             --test-update-feed checks a local test update feed (http://127.0.0.1:<port>)
             instead of keeping app updates disabled.
+            --edit-test-vault lets the instance's Settings save provider keys into the
+            test vault that AUTOBYTEUS_TEST_VAULT selects (required with it).
   list      List recorded isolated instances and whether they are running
   stop      Stop an instance [<instanceId>] [--keep]
   restart   Stop and start an instance again with the same settings [<instanceId>]
+            (an instance started with --edit-test-vault restarts editable)
 
 Output: one JSON value on stdout {schemaVersion, ok, command, result | error}.
 Exit codes: 0 ok, 2 usage, 3 environment, 4 instance not found, 5 operation failure.`
@@ -81,6 +85,9 @@ export function parseArgs(argv, env = process.env) {
       const raw = rest[++index]
       if (!raw) throw usageError('USAGE_ERROR', `${arg} requires a URL`)
       options.testUpdateFeedUrl = raw
+    } else if (arg === '--edit-test-vault') {
+      allowed(arg, ['start'])
+      options.editTestVault = true
     } else if (arg === '--keep') {
       allowed(arg, ['start', 'stop'])
       options.keep = true

@@ -1,0 +1,957 @@
+# API-02 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-02 in api-e2e-execution-coverage-report.md
+== commit 306b6dd4ca88e3d7eccda3009bfcdc787598774a
+== node v22.23.1 pnpm 10.28.2
+Fri Dec 11 07:54:21 CET 2026
+== built outputs before install:
+ls: autobyteus-server-ts/dist: No such file or directory
+ls: autobyteus-ts/dist: No such file or directory
+ls: autobyteus-web/.nuxt: No such file or directory
+ls: autobyteus-web/electron-dist: No such file or directory
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 1668, downloaded 0, added 35
+Progress: resolved 1672, reused 1668, downloaded 0, added 334
+Progress: resolved 1672, reused 1668, downloaded 0, added 622
+Progress: resolved 1672, reused 1668, downloaded 0, added 692
+Progress: resolved 1672, reused 1668, downloaded 0, added 922
+Progress: resolved 1672, reused 1668, downloaded 0, added 1407
+Progress: resolved 1672, reused 1668, downloaded 0, added 1639
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/a779/repo/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8.6s using pnpm v10.28.2
+== install done
+Fri Dec 11 07:54:30 CET 2026
+
+> autobyteus@1.5.16-beta.3 build:electron:mac /private/tmp/a779/repo/autobyteus-web
+> cross-env NODE_ENV=production pnpm guard:web-boundary && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm typecheck && pnpm prepare-server && pnpm generate:electron && pnpm transpile-electron && tsc -p build/tsconfig.json && node build/dist/build.js --mac -- --arm64
+
+
+> autobyteus@1.5.16-beta.3 guard:web-boundary /private/tmp/a779/repo/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.16-beta.3 guard:localization-boundary /private/tmp/a779/repo/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+> autobyteus@1.5.16-beta.3 audit:localization-literals /private/tmp/a779/repo/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:89772) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/a779/repo/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/a779/repo/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> autobyteus@1.5.16-beta.3 typecheck /private/tmp/a779/repo/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.16-beta.3 prepare:shared-types /private/tmp/a779/repo/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 148ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+> autobyteus@1.5.16-beta.3 prepare-server /private/tmp/a779/repo/autobyteus-web
+> node ./scripts/prepare-server-dispatch.mjs
+
+[0;32m=======================================[0m
+[0;32m   Preparing AutoByteus Server Files   [0m
+[0;32m=======================================[0m
+[0;32m✓[0m Created target directory: /private/tmp/a779/repo/autobyteus-web/resources/server
+
+[0;33mBuilding server and dependencies...[0m
+Scope: all 14 workspace projects
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/autobyteus-application-devkit/dist/cli.js'
+
+../autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+../autobyteus-ts postinstall: [node-pty-fix] ok: /private/tmp/a779/repo/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+../autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/a779/repo/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/a779/repo/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.3s using pnpm v10.28.1
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 123ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+
+> autobyteus-server-ts@0.1.1 prebuild /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 142ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 build /private/tmp/a779/repo/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/a779/repo/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:96811) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+[0;33mBuilding mobile web assets...[0m
+
+> autobyteus@1.5.16-beta.3 build:mobile-web /private/tmp/a779/repo/autobyteus-web
+> node ./scripts/build-mobile-web.mjs
+
+
+> autobyteus@1.5.16-beta.3 generate /private/tmp/a779/repo/autobyteus-web
+> nuxt generate
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+[log] isElectronBuild false
+[log] [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+│
+●  Nitro preset: static
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[info] Building client...
+[info] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[info] transforming...
+Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[info] [32m✓[39m 4905 modules transformed.
+[info] rendering chunks...
+[info] computing gzip size...
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size3-Regular.CTq5MqoE.woff                [39m[1m[2m    4.42 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.Dl5lxZxV.woff2               [39m[1m[2m    4.93 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.Dy4dx90m.woff2               [39m[1m[2m    5.21 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.mCD8mA8B.woff2               [39m[1m[2m    5.47 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.BF-4gkZK.woff                [39m[1m[2m    5.98 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.oD1tc_U0.woff                [39m[1m[2m    6.19 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.C195tn64.woff                [39m[1m[2m    6.50 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.Di6jR-x-.woff2         [39m[1m[2m    6.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.Dq_IR9rO.woff2            [39m[1m[2m    6.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size3-Regular.DgpXs0kz.ttf                 [39m[1m[2m    7.59 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.CTRA-rTL.woff          [39m[1m[2m    7.66 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.BEiXGLvX.woff             [39m[1m[2m    7.72 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.D3wIWfF6.woff2              [39m[1m[2m    9.64 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.DDBCnlJ7.woff2           [39m[1m[2m   10.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.DWFBv043.ttf                 [39m[1m[2m   10.36 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.D5yQViql.woff               [39m[1m[2m   10.59 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.CTYiF6lA.woff2             [39m[1m[2m   11.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.CL6g_b3V.woff2                [39m[1m[2m   11.35 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.B7gKUWhC.ttf                 [39m[1m[2m   11.51 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.C3H0VqGB.woff2            [39m[1m[2m   12.03 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.D1sUS0GD.woff2              [39m[1m[2m   12.22 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.Dbsnue_I.ttf                 [39m[1m[2m   12.23 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.CS6fqUqJ.woff            [39m[1m[2m   12.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.wX97UBjC.ttf           [39m[1m[2m   12.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.ATXxdsX0.ttf              [39m[1m[2m   12.37 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.Dxdc4cR9.woff              [39m[1m[2m   13.21 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.BsDP51OF.woff                 [39m[1m[2m   13.30 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.CO6r4hn1.woff2          [39m[1m[2m   13.57 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.DN2j7dab.woff             [39m[1m[2m   14.11 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.DbIhKOiC.woff               [39m[1m[2m   14.41 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.C0xS9mPB.woff           [39m[1m[2m   16.03 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.CZnvNsCZ.woff2             [39m[1m[2m   16.40 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.t53AETM-.woff2                 [39m[1m[2m   16.44 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.C5JkGWo-.ttf                [39m[1m[2m   16.65 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.DxDJ3AOS.woff2             [39m[1m[2m   16.78 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.NWA7e6Wa.woff2                 [39m[1m[2m   16.99 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.iY-2wyZ7.woff              [39m[1m[2m   18.67 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.DA0__PXp.woff                  [39m[1m[2m   18.75 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.SpSLRI95.woff              [39m[1m[2m   19.41 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.BNo7hRIc.ttf             [39m[1m[2m   19.44 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.CB_wures.ttf               [39m[1m[2m   19.57 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.BdnERNNW.ttf                  [39m[1m[2m   19.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.BMLOBm91.woff                  [39m[1m[2m   19.68 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.YYjJ1zSn.ttf              [39m[1m[2m   22.36 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.CFMepnvq.ttf                [39m[1m[2m   24.50 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.Cx986IdX.woff2                   [39m[1m[2m   25.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.B22Nviop.woff2                [39m[1m[2m   26.27 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.D3Ib7_Hf.ttf            [39m[1m[2m   27.56 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.BQhdFMY1.woff2                 [39m[1m[2m   28.08 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.Jm3AIy58.woff                    [39m[1m[2m   29.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.Dr94JaBh.woff                 [39m[1m[2m   30.77 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.B3XSjfu4.ttf               [39m[1m[2m   31.20 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.flOr_0UB.ttf                   [39m[1m[2m   31.31 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.DzxPMmG6.ttf               [39m[1m[2m   32.97 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.DMm9YOAa.woff                  [39m[1m[2m   33.52 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.3WenGoN9.ttf                   [39m[1m[2m   33.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.waoOVXN0.ttf                     [39m[1m[2m   51.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.ypZvNtVU.ttf                  [39m[1m[2m   53.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.DRggAlZN.ttf                   [39m[1m[2m   63.63 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[32mmanifest.json                                          [39m[1m[2m   94.61 kB[22m[1m[22m[2m │ gzip:     8.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mmedia.yjOJmL4q.css                               [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:     0.13 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mDefinitionLaunchPreferencesSection.B4uhkLvJ.css  [39m[1m[2m    0.28 kB[22m[1m[22m[2m │ gzip:     0.15 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mFullScreenImageModal.aod6xn15.css                [39m[1m[2m    0.35 kB[22m[1m[22m[2m │ gzip:     0.17 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mMobileRemoteAccessShell.bCaDxZpS.css             [39m[1m[2m    0.41 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mTempTaskBoard.BicCIJ-Q.css                       [39m[1m[2m    0.65 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mProjectTaskBoard.SVv-V06G.css                    [39m[1m[2m    0.74 kB[22m[1m[22m[2m │ gzip:     0.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mProjectTaskRow.BVBxR9uy.css                      [39m[1m[2m    0.95 kB[22m[1m[22m[2m │ gzip:     0.30 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mmemory.N5TvZETU.css                              [39m[1m[2m    2.51 kB[22m[1m[22m[2m │ gzip:     0.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mFileExplorerTabs.B9slUt0t.css                    [39m[1m[2m    3.30 kB[22m[1m[22m[2m │ gzip:     1.04 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mnodes.DoOLmweG.css                               [39m[1m[2m    3.86 kB[22m[1m[22m[2m │ gzip:     0.84 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35msettings.C02ZtbWs.css                            [39m[1m[2m    6.58 kB[22m[1m[22m[2m │ gzip:     1.83 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mdefault.CVlBB7mK.css                             [39m[1m[2m    6.94 kB[22m[1m[22m[2m │ gzip:     1.36 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mSystemInstructionActivityItem.GLNRNZI-.css       [39m[1m[2m    9.25 kB[22m[1m[22m[2m │ gzip:     2.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35museWorkspaceFileContentVisible.Dhhj_G-x.css      [39m[1m[2m   10.27 kB[22m[1m[22m[2m │ gzip:     2.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mskills.MJsGu0Fe.css                              [39m[1m[2m   13.94 kB[22m[1m[22m[2m │ gzip:     3.02 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35museWorkspaceFileExplorer.DELgGqgb.css            [39m[1m[2m   53.25 kB[22m[1m[22m[2m │ gzip:    13.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mentry.BYxrhqFY.css                               [39m[1m[2m  145.96 kB[22m[1m[22m[2m │ gzip:    23.10 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCOYIRYDB.js                                      [39m[1m[2m    0.10 kB[22m[1m[22m[2m │ gzip:     0.11 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36msipHY_yf.js                                      [39m[1m[2m    0.12 kB[22m[1m[22m[2m │ gzip:     0.11 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mGi6I4Gst.js                                      [39m[1m[2m    0.15 kB[22m[1m[22m[2m │ gzip:     0.13 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBou7f-IO.js                                      [39m[1m[2m    0.16 kB[22m[1m[22m[2m │ gzip:     0.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBGozkR0z.js                                      [39m[1m[2m    0.18 kB[22m[1m[22m[2m │ gzip:     0.16 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDeefKCUW.js                                      [39m[1m[2m    0.21 kB[22m[1m[22m[2m │ gzip:     0.16 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDpKSBPpY.js                                      [39m[1m[2m    0.22 kB[22m[1m[22m[2m │ gzip:     0.20 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD0Y-FNv6.js                                      [39m[1m[2m    0.26 kB[22m[1m[22m[2m │ gzip:     0.21 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC2ltrUTR.js                                      [39m[1m[2m    0.27 kB[22m[1m[22m[2m │ gzip:     0.19 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBIBmR_2w.js                                      [39m[1m[2m    0.32 kB[22m[1m[22m[2m │ gzip:     0.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDjZMrqvB.js                                      [39m[1m[2m    0.32 kB[22m[1m[22m[2m │ gzip:     0.21 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC3VXj_kp.js                                      [39m[1m[2m    0.35 kB[22m[1m[22m[2m │ gzip:     0.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCesQltGT.js                                      [39m[1m[2m    0.35 kB[22m[1m[22m[2m │ gzip:     0.26 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDIIYvT9H.js                                      [39m[1m[2m    0.36 kB[22m[1m[22m[2m │ gzip:     0.26 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mx1Uzobm1.js                                      [39m[1m[2m    0.38 kB[22m[1m[22m[2m │ gzip:     0.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCBteJhQL.js                                      [39m[1m[2m    0.39 kB[22m[1m[22m[2m │ gzip:     0.26 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mITh_EZcV.js                                      [39m[1m[2m    0.39 kB[22m[1m[22m[2m │ gzip:     0.26 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD_MAbMT6.js                                      [39m[1m[2m    0.43 kB[22m[1m[22m[2m │ gzip:     0.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mR_nYqlxW.js                                      [39m[1m[2m    0.43 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB6P8W3P5.js                                      [39m[1m[2m    0.46 kB[22m[1m[22m[2m │ gzip:     0.30 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDNXcOJ8r.js                                      [39m[1m[2m    0.48 kB[22m[1m[22m[2m │ gzip:     0.23 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC0j2iAyl.js                                      [39m[1m[2m    0.49 kB[22m[1m[22m[2m │ gzip:     0.33 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCrqKuMuL.js                                      [39m[1m[2m    0.49 kB[22m[1m[22m[2m │ gzip:     0.35 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDyvTilXE.js                                      [39m[1m[2m    0.52 kB[22m[1m[22m[2m │ gzip:     0.33 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDJBCHCYG.js                                      [39m[1m[2m    0.56 kB[22m[1m[22m[2m │ gzip:     0.38 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCdA5oumA.js                                      [39m[1m[2m    0.57 kB[22m[1m[22m[2m │ gzip:     0.36 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCp6JK_K0.js                                      [39m[1m[2m    0.63 kB[22m[1m[22m[2m │ gzip:     0.41 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mQu4jEtks.js                                      [39m[1m[2m    0.63 kB[22m[1m[22m[2m │ gzip:     0.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBr7tYngr.js                                      [39m[1m[2m    0.66 kB[22m[1m[22m[2m │ gzip:     0.40 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDeqpZhd8.js                                      [39m[1m[2m    0.92 kB[22m[1m[22m[2m │ gzip:     0.52 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB9_epByd.js                                      [39m[1m[2m    0.93 kB[22m[1m[22m[2m │ gzip:     0.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBqpl32Po.js                                      [39m[1m[2m    0.94 kB[22m[1m[22m[2m │ gzip:     0.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCpaIRG8z.js                                      [39m[1m[2m    1.00 kB[22m[1m[22m[2m │ gzip:     0.57 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBIdlbtns.js                                      [39m[1m[2m    1.10 kB[22m[1m[22m[2m │ gzip:     0.62 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDrJpAfad.js                                      [39m[1m[2m    1.13 kB[22m[1m[22m[2m │ gzip:     0.64 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCmKTTxBW.js                                      [39m[1m[2m    1.18 kB[22m[1m[22m[2m │ gzip:     0.57 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBt4Ygfa4.js                                      [39m[1m[2m    1.23 kB[22m[1m[22m[2m │ gzip:     0.66 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBhSEgLhW.js                                      [39m[1m[2m    1.29 kB[22m[1m[22m[2m │ gzip:     0.67 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBkojq3Dz.js                                      [39m[1m[2m    1.42 kB[22m[1m[22m[2m │ gzip:     0.63 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCBi2jJ0X.js                                      [39m[1m[2m    1.50 kB[22m[1m[22m[2m │ gzip:     0.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36m5d7-3y9m.js                                      [39m[1m[2m    1.56 kB[22m[1m[22m[2m │ gzip:     0.71 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD6NgGIUb.js                                      [39m[1m[2m    1.68 kB[22m[1m[22m[2m │ gzip:     0.91 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtn1yQJ_M.js                                      [39m[1m[2m    1.76 kB[22m[1m[22m[2m │ gzip:     0.85 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36meeY2tl_T.js                                      [39m[1m[2m    1.80 kB[22m[1m[22m[2m │ gzip:     0.87 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mSO0Bs67w.js                                      [39m[1m[2m    1.87 kB[22m[1m[22m[2m │ gzip:     0.82 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtcXVoThi.js                                      [39m[1m[2m    1.91 kB[22m[1m[22m[2m │ gzip:     0.88 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36md2C1arsm.js                                      [39m[1m[2m    1.95 kB[22m[1m[22m[2m │ gzip:     0.83 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mXGYTWvE8.js                                      [39m[1m[2m    1.98 kB[22m[1m[22m[2m │ gzip:     0.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mGyeBmMVQ.js                                      [39m[1m[2m    2.04 kB[22m[1m[22m[2m │ gzip:     0.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCqPaFrdj.js                                      [39m[1m[2m    2.25 kB[22m[1m[22m[2m │ gzip:     1.02 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDKIcstnh.js                                      [39m[1m[2m    2.29 kB[22m[1m[22m[2m │ gzip:     0.92 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBv4L8bhO.js                                      [39m[1m[2m    2.39 kB[22m[1m[22m[2m │ gzip:     1.01 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCdbM_eYI.js                                      [39m[1m[2m    2.51 kB[22m[1m[22m[2m │ gzip:     1.22 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mOO9YhgK7.js                                      [39m[1m[2m    2.60 kB[22m[1m[22m[2m │ gzip:     1.26 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDjkPhpJy.js                                      [39m[1m[2m    3.08 kB[22m[1m[22m[2m │ gzip:     1.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBvR4qiUG.js                                      [39m[1m[2m    3.23 kB[22m[1m[22m[2m │ gzip:     1.24 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCDk1Yl5x.js                                      [39m[1m[2m    3.23 kB[22m[1m[22m[2m │ gzip:     1.69 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mSh2z0R8L.js                                      [39m[1m[2m    3.41 kB[22m[1m[22m[2m │ gzip:     1.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC5ByLcGz.js                                      [39m[1m[2m    4.13 kB[22m[1m[22m[2m │ gzip:     1.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36muEA3jh5g.js                                      [39m[1m[2m    4.17 kB[22m[1m[22m[2m │ gzip:     1.80 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mKv_tWNKs.js                                      [39m[1m[2m    4.39 kB[22m[1m[22m[2m │ gzip:     1.78 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDIYVyTJg.js                                      [39m[1m[2m    4.44 kB[22m[1m[22m[2m │ gzip:     1.84 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mgoAs27L_.js                                      [39m[1m[2m    4.45 kB[22m[1m[22m[2m │ gzip:     1.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDX6XiGOO.js                                      [39m[1m[2m    4.69 kB[22m[1m[22m[2m │ gzip:     2.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDXC5IFVQ.js                                      [39m[1m[2m    4.92 kB[22m[1m[22m[2m │ gzip:     2.01 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBDW5oo7N.js                                      [39m[1m[2m    5.20 kB[22m[1m[22m[2m │ gzip:     1.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDWUX5tfc.js                                      [39m[1m[2m    5.35 kB[22m[1m[22m[2m │ gzip:     1.93 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC4QY82Z6.js                                      [39m[1m[2m    5.38 kB[22m[1m[22m[2m │ gzip:     2.07 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCQo-QRVg.js                                      [39m[1m[2m    5.61 kB[22m[1m[22m[2m │ gzip:     2.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBz4f9l72.js                                      [39m[1m[2m    5.63 kB[22m[1m[22m[2m │ gzip:     2.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDUHsOIoz.js                                      [39m[1m[2m    5.84 kB[22m[1m[22m[2m │ gzip:     2.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtOgZlHEm.js                                      [39m[1m[2m    5.92 kB[22m[1m[22m[2m │ gzip:     2.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBm6FmjVC.js                                      [39m[1m[2m    6.04 kB[22m[1m[22m[2m │ gzip:     2.59 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdzYjIgqt.js                                      [39m[1m[2m    6.24 kB[22m[1m[22m[2m │ gzip:     2.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36ms7MGJIbq.js                                      [39m[1m[2m    6.26 kB[22m[1m[22m[2m │ gzip:     2.35 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDaYfOBDJ.js                                      [39m[1m[2m    7.22 kB[22m[1m[22m[2m │ gzip:     1.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCZgTW6Ms.js                                      [39m[1m[2m    7.64 kB[22m[1m[22m[2m │ gzip:     2.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCFD_002h.js                                      [39m[1m[2m    7.64 kB[22m[1m[22m[2m │ gzip:     2.94 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDMYU9zeI.js                                      [39m[1m[2m    7.88 kB[22m[1m[22m[2m │ gzip:     2.81 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36meodnxeDS.js                                      [39m[1m[2m    7.91 kB[22m[1m[22m[2m │ gzip:     3.38 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBwCyL2Sf.js                                      [39m[1m[2m    8.11 kB[22m[1m[22m[2m │ gzip:     2.71 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC4lD6wZc.js                                      [39m[1m[2m    8.17 kB[22m[1m[22m[2m │ gzip:     3.63 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDcVDLZP0.js                                      [39m[1m[2m    8.29 kB[22m[1m[22m[2m │ gzip:     3.05 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBekSbs85.js                                      [39m[1m[2m    8.79 kB[22m[1m[22m[2m │ gzip:     3.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDRi_mlUT.js                                      [39m[1m[2m    8.91 kB[22m[1m[22m[2m │ gzip:     2.99 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mJ4D4BNa2.js                                      [39m[1m[2m    9.52 kB[22m[1m[22m[2m │ gzip:     3.79 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC2j_Bmab.js                                      [39m[1m[2m   10.06 kB[22m[1m[22m[2m │ gzip:     3.60 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36maCdpV8Yt.js                                      [39m[1m[2m   10.29 kB[22m[1m[22m[2m │ gzip:     3.57 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBTeffEQw.js                                      [39m[1m[2m   10.67 kB[22m[1m[22m[2m │ gzip:     4.02 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBnnpM8dP.js                                      [39m[1m[2m   10.68 kB[22m[1m[22m[2m │ gzip:     4.10 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD9k20P-B.js                                      [39m[1m[2m   10.79 kB[22m[1m[22m[2m │ gzip:     3.99 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcRGtuyAh.js                                      [39m[1m[2m   10.91 kB[22m[1m[22m[2m │ gzip:     3.39 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCL3QcxqP.js                                      [39m[1m[2m   12.47 kB[22m[1m[22m[2m │ gzip:     4.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBR8I0UKS.js                                      [39m[1m[2m   12.48 kB[22m[1m[22m[2m │ gzip:     2.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCotku7RC.js                                      [39m[1m[2m   13.23 kB[22m[1m[22m[2m │ gzip:     4.40 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBdN6S1Cb.js                                      [39m[1m[2m   14.16 kB[22m[1m[22m[2m │ gzip:     4.47 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBhRwMfgN.js                                      [39m[1m[2m   14.48 kB[22m[1m[22m[2m │ gzip:     4.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBjW1eYZ-.js                                      [39m[1m[2m   15.72 kB[22m[1m[22m[2m │ gzip:     4.39 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCPonjoy1.js                                      [39m[1m[2m   15.74 kB[22m[1m[22m[2m │ gzip:     4.75 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mzC7C6uRa.js                                      [39m[1m[2m   15.88 kB[22m[1m[22m[2m │ gzip:     5.63 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBCpfNXRt.js                                      [39m[1m[2m   16.78 kB[22m[1m[22m[2m │ gzip:     4.59 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mLj5u77s8.js                                      [39m[1m[2m   17.05 kB[22m[1m[22m[2m │ gzip:     5.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC2Dn9llp.js                                      [39m[1m[2m   17.47 kB[22m[1m[22m[2m │ gzip:     6.64 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBoXhaYdX.js                                      [39m[1m[2m   18.96 kB[22m[1m[22m[2m │ gzip:     6.64 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36m6ryB5c_6.js                                      [39m[1m[2m   20.28 kB[22m[1m[22m[2m │ gzip:     7.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mrTdyqJTq.js                                      [39m[1m[2m   23.19 kB[22m[1m[22m[2m │ gzip:     8.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCLAXoVdf.js                                      [39m[1m[2m   23.28 kB[22m[1m[22m[2m │ gzip:     8.36 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36m8WVn9luv.js                                      [39m[1m[2m   23.44 kB[22m[1m[22m[2m │ gzip:     7.90 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCnjTpC3q.js                                      [39m[1m[2m   23.53 kB[22m[1m[22m[2m │ gzip:     8.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDr5qPL8Q.js                                      [39m[1m[2m   25.47 kB[22m[1m[22m[2m │ gzip:     6.76 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCUgdd_C2.js                                      [39m[1m[2m   27.31 kB[22m[1m[22m[2m │ gzip:     7.79 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBlCf2abH.js                                      [39m[1m[2m   29.37 kB[22m[1m[22m[2m │ gzip:     8.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCV7ptqKG.js                                      [39m[1m[2m   30.74 kB[22m[1m[22m[2m │ gzip:    10.55 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mrXQ5dkmO.js                                      [39m[1m[2m   30.83 kB[22m[1m[22m[2m │ gzip:    10.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mhCBjGhqg.js                                      [39m[1m[2m   30.96 kB[22m[1m[22m[2m │ gzip:     9.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCT9A8a1J.js                                      [39m[1m[2m   31.26 kB[22m[1m[22m[2m │ gzip:     8.47 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCFiSt2t5.js                                      [39m[1m[2m   33.74 kB[22m[1m[22m[2m │ gzip:    10.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBygMKZSN.js                                      [39m[1m[2m   33.98 kB[22m[1m[22m[2m │ gzip:     9.94 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBcGqs6cG.js                                      [39m[1m[2m   34.09 kB[22m[1m[22m[2m │ gzip:    10.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDCyOQLVr.js                                      [39m[1m[2m   35.42 kB[22m[1m[22m[2m │ gzip:    12.74 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCIIkfdK6.js                                      [39m[1m[2m   38.03 kB[22m[1m[22m[2m │ gzip:    12.44 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDdvmiPC7.js                                      [39m[1m[2m   39.05 kB[22m[1m[22m[2m │ gzip:    12.01 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCakjn40S.js                                      [39m[1m[2m   40.32 kB[22m[1m[22m[2m │ gzip:    10.19 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mPTNrqVKf.js                                      [39m[1m[2m   41.73 kB[22m[1m[22m[2m │ gzip:    13.56 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD4iAGS0f.js                                      [39m[1m[2m   41.96 kB[22m[1m[22m[2m │ gzip:    15.69 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mTIr366rq.js                                      [39m[1m[2m   42.27 kB[22m[1m[22m[2m │ gzip:    10.41 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBXMl6PD8.js                                      [39m[1m[2m   44.44 kB[22m[1m[22m[2m │ gzip:    12.47 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDYqtJvpa.js                                      [39m[1m[2m   46.54 kB[22m[1m[22m[2m │ gzip:    15.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mC_UeO9ZE.js                                      [39m[1m[2m   49.11 kB[22m[1m[22m[2m │ gzip:    15.69 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mvlYxWQnX.js                                      [39m[1m[2m   51.75 kB[22m[1m[22m[2m │ gzip:    13.43 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB1Hq-64G.js                                      [39m[1m[2m   58.89 kB[22m[1m[22m[2m │ gzip:    15.12 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mJrgqbG8P.js                                      [39m[1m[2m   61.76 kB[22m[1m[22m[2m │ gzip:    19.81 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mo7Khb27g.js                                      [39m[1m[2m   65.45 kB[22m[1m[22m[2m │ gzip:    18.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB-EYcw_y.js                                      [39m[1m[2m   69.67 kB[22m[1m[22m[2m │ gzip:    23.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBYSmz2gz.js                                      [39m[1m[2m   70.01 kB[22m[1m[22m[2m │ gzip:    19.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCx3jzEsj.js                                      [39m[1m[2m   81.68 kB[22m[1m[22m[2m │ gzip:    22.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBasdv8Aa.js                                      [39m[1m[2m   87.85 kB[22m[1m[22m[2m │ gzip:    22.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCgkuNvH6.js                                      [39m[1m[2m  115.08 kB[22m[1m[22m[2m │ gzip:    30.24 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCf2wNLfX.js                                      [39m[1m[2m  115.79 kB[22m[1m[22m[2m │ gzip:    42.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mjIYsa_tq.js                                      [39m[1m[2m  116.93 kB[22m[1m[22m[2m │ gzip:    31.08 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mD4zX7P_K.js                                      [39m[1m[2m  128.60 kB[22m[1m[22m[2m │ gzip:    36.64 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB-Bo3ENV.js                                      [39m[1m[2m  151.78 kB[22m[1m[22m[2m │ gzip:    43.08 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mIrO04gGq.js                                      [39m[1m[2m  176.87 kB[22m[1m[22m[2m │ gzip:    43.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mhej5u6vj.js                                      [39m[1m[2m  251.72 kB[22m[1m[22m[2m │ gzip:    63.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCipKYPzm.js                                      [39m[1m[2m  341.85 kB[22m[1m[22m[2m │ gzip:   101.71 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDEqG3FRB.js                                      [39m[1m[2m  439.00 kB[22m[1m[22m[2m │ gzip:   100.13 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mBDkkwuE4.js                                      [39m[1m[2m  443.17 kB[22m[1m[22m[2m │ gzip:   141.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCYiQzmkm.js                                      [39m[1m[33m  529.88 kB[39m[22m[2m │ gzip:   135.55 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mCqGImW24.js                                      [39m[1m[33m  687.72 kB[39m[22m[2m │ gzip:   151.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB9ytECHW.js                                      [39m[1m[33m2,085.13 kB[39m[22m[2m │ gzip:   567.17 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mB1Q3pOC6.js                                      [39m[1m[33m3,449.79 kB[39m[22m[2m │ gzip: 1,038.32 kB[22m
+[warn] [33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[info] [32m✓ built in 23.52s[39m
+[success] Client built in 23532ms
+[info] Building server...
+[info] [36mvite v7.3.7 [32mbuilding ssr environment for production...[36m[39m
+[info] transforming...
+[info] [32m✓[39m 1 modules transformed.
+[info] rendering chunks...
+[info] [32m✓ built in 7ms[39m
+[success] Server built in 37ms
+[info] [nitro] Initializing prerenderer
+[info] [nitro] Prerendering 21 initial routes with crawler
+[log] [nitro]   ├─ /chat (53ms)
+[log] [nitro]   ├─ /media (53ms)
+[log] [nitro]   ├─ /nodes (53ms)
+[log] [nitro]   ├─ /tools (53ms)
+[log] [nitro]   ├─ /agents (52ms)
+[log] [nitro]   ├─ /memory (52ms)
+[log] [nitro]   ├─ /settings (54ms)
+[log] [nitro]   ├─ /skills (53ms)
+[log] [nitro]   ├─ /agent-orgs (54ms)
+[log] [nitro]   ├─ /workspace (54ms)
+[log] [nitro]   ├─ /integrations (54ms)
+[log] [nitro]   ├─ /agent-teams (54ms)
+[log] [nitro]   ├─ /projects (54ms)
+[log] [nitro]   ├─ /applications (54ms)
+[log] [nitro]   ├─ /projects/temp-tasks (55ms)
+[log] [nitro]   ├─ / (52ms)
+[log] [nitro]   ├─ /mobile (53ms)
+[log] [nitro]   ├─ /index.html (55ms)
+[log] [nitro]   ├─ /404.html (55ms)
+[log] [nitro]   ├─ /200.html (55ms)
+[log] [nitro]   ├─ /projects/new (54ms)
+[info] [nitro] Prerendered 21 routes in 0.691 seconds
+[success] [nitro] Generated public dist/public
+[success] [nitro] You can preview this build using `npx serve dist/public`
+[log] │
+▲  HTML content not prerendered because ssr: false was set.
+[log] │
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+[log] │
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/a779/repo/autobyteus-web/dist-mobile/public
+
+[0;33mDeploying server package into Electron resources...[0m
+ WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/normy/Library/pnpm/store/v10
+  Virtual store is at:             autobyteus-web/resources/server/node_modules/.pnpm
+Progress: resolved 1, reused 0, downloaded 0, added 0
+autobyteus-web                           |  WARN  deprecated crypto-js@4.2.0
+Progress: resolved 1010, reused 0, downloaded 0, added 0
+ WARN  24 deprecated subdependencies found: @babel/plugin-proposal-class-properties@7.18.6, @babel/plugin-proposal-object-rest-spread@7.20.7, @graphql-tools/prisma-loader@8.0.17, @npmcli/move-file@2.0.1, are-we-there-yet@3.0.1, gauge@4.0.4, glob@10.5.0, glob@7.2.3, glob@8.1.0, har-validator@5.1.5, inflight@1.0.6, lodash.get@4.4.2, lodash.isequal@4.5.0, mkdirp@0.5.1, node-domexception@1.0.0, npmlog@6.0.2, phin@3.7.1, request@2.88.2, rimraf@3.0.2, tar@6.2.1, tsconfck@3.1.6, unplugin-vue-router@0.19.2, uuid@3.4.0, whatwg-encoding@3.1.1
+Progress: resolved 1852, reused 0, downloaded 0, added 0, done
+ WARN  Issues with peer dependencies found
+autobyteus-web
+├─┬ nuxt 3.21.11
+│ └─┬ @nuxt/cli 3.37.0
+│   └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+└─┬ @nuxt/test-utils 3.23.0
+  └─┬ vitest-environment-nuxt 1.0.1
+    └─┬ @nuxt/test-utils 3.23.0
+      └─┬ vitest-environment-nuxt 1.0.1
+        └─┬ @nuxt/test-utils 3.23.0
+          └─┬ h3 2.0.7
+            └── ✕ unmet peer crossws@^0.4.12: found 0.3.5
+.                                        | +351 ++++++++++++++++++++++++++++++++
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0,                               │
+│   autobyteus-ts@file:autobyteus-ts.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[0;33mCleaning workspace symlinks in deployment...[0m
+Removed 1 external symlinks from /private/tmp/a779/repo/autobyteus-web/resources/server/node_modules/.pnpm/node_modules
+
+[0;33mRemoving non-runtime test fixtures from deployed dependencies...[0m
+
+[0;33mGenerating Prisma client (ensures engines are bundled)...[0m
+[0;32m✓[0m Using PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x
+Environment variables loaded from .env
+Prisma schema loaded from resources/server/prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 170ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want real-time updates to your database without manual polling? Discover how with Pulse: https://pris.ly/tip-0-pulse
+
+
+[0;33mPruning native prebuilds for host platform...[0m
+
+[0;33mPruning onnxruntime-web to its Node build and checking the embedding runtime...[0m
+Removed 127 MB of onnxruntime-web browser builds
+Embedding runtime validation passed
+
+[0;33mRemoving the Claude Agent SDK's platform binaries (Claude runs use the installed claude)...[0m
+Removed 217 MB of Claude Agent SDK platform binaries
+
+[0;33mRebuilding native modules for Electron...[0m
+Searching dependency tree
+Building modules: node-pty, node-pty
+✔ Rebuild Complete
+
+[0;33mNormalizing node-pty spawn-helper execute bits...[0m
+[0;32m✓[0m Normalized execute bits on 3 node-pty spawn-helper file(s)
+
+[0;33mRemoving symlinks that point outside the bundle...[0m
+Removed 0 external symlinks from /private/tmp/a779/repo/autobyteus-web/resources/server
+
+[0;32m=======================================[0m
+[0;32m   Server files prepared successfully!   [0m
+[0;32m=======================================[0m
+Target directory: [0;33m/private/tmp/a779/repo/autobyteus-web/resources/server[0m
+You can now build the Electron app with the server included
+
+> autobyteus@1.5.16-beta.3 generate:electron /private/tmp/a779/repo/autobyteus-web
+> cross-env NODE_ENV=production BUILD_TARGET=electron nuxt generate
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+[log] isElectronBuild true
+[log] [Electron Module] Initializing electron module
+[log] [Electron Module] Applying default Electron configurations
+[log] [Electron Module] Configuring for Electron build target
+[log] [Electron Module] Configuring production settings
+[log] [Electron Module] Electron module initialization completed
+│
+●  Nitro preset: static
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[log] [Electron Module] Extending Vite config
+[info] Building client...
+[Electron Module] Vite config resolved: { mode: 'production', base: './', buildTarget: 'electron' }
+[info] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[info] transforming...
+Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/a779/repo/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/a779/repo/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+[info] [32m✓[39m 4905 modules transformed.
+[info] rendering chunks...
+[info] computing gzip size...
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size3-Regular.CTq5MqoE.woff                   [39m[1m[2m    4.42 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.Dl5lxZxV.woff2                  [39m[1m[2m    4.93 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.Dy4dx90m.woff2                  [39m[1m[2m    5.21 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.mCD8mA8B.woff2                  [39m[1m[2m    5.47 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.BF-4gkZK.woff                   [39m[1m[2m    5.98 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.oD1tc_U0.woff                   [39m[1m[2m    6.19 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.C195tn64.woff                   [39m[1m[2m    6.50 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.Di6jR-x-.woff2            [39m[1m[2m    6.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.Dq_IR9rO.woff2               [39m[1m[2m    6.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size3-Regular.DgpXs0kz.ttf                    [39m[1m[2m    7.59 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.CTRA-rTL.woff             [39m[1m[2m    7.66 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.BEiXGLvX.woff                [39m[1m[2m    7.72 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.D3wIWfF6.woff2                 [39m[1m[2m    9.64 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.DDBCnlJ7.woff2              [39m[1m[2m   10.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size4-Regular.DWFBv043.ttf                    [39m[1m[2m   10.36 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.D5yQViql.woff                  [39m[1m[2m   10.59 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.CTYiF6lA.woff2                [39m[1m[2m   11.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.CL6g_b3V.woff2                   [39m[1m[2m   11.35 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size2-Regular.B7gKUWhC.ttf                    [39m[1m[2m   11.51 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.C3H0VqGB.woff2               [39m[1m[2m   12.03 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.D1sUS0GD.woff2                 [39m[1m[2m   12.22 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Size1-Regular.Dbsnue_I.ttf                    [39m[1m[2m   12.23 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.CS6fqUqJ.woff               [39m[1m[2m   12.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Regular.wX97UBjC.ttf              [39m[1m[2m   12.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Caligraphic-Bold.ATXxdsX0.ttf                 [39m[1m[2m   12.37 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.Dxdc4cR9.woff                 [39m[1m[2m   13.21 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.BsDP51OF.woff                    [39m[1m[2m   13.30 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.CO6r4hn1.woff2             [39m[1m[2m   13.57 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.DN2j7dab.woff                [39m[1m[2m   14.11 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.DbIhKOiC.woff                  [39m[1m[2m   14.41 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.C0xS9mPB.woff              [39m[1m[2m   16.03 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.CZnvNsCZ.woff2                [39m[1m[2m   16.40 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.t53AETM-.woff2                    [39m[1m[2m   16.44 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Script-Regular.C5JkGWo-.ttf                   [39m[1m[2m   16.65 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.DxDJ3AOS.woff2                [39m[1m[2m   16.78 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.NWA7e6Wa.woff2                    [39m[1m[2m   16.99 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.iY-2wyZ7.woff                 [39m[1m[2m   18.67 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.DA0__PXp.woff                     [39m[1m[2m   18.75 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.SpSLRI95.woff                 [39m[1m[2m   19.41 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Regular.BNo7hRIc.ttf                [39m[1m[2m   19.44 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Regular.CB_wures.ttf                  [39m[1m[2m   19.57 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Fraktur-Bold.BdnERNNW.ttf                     [39m[1m[2m   19.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.BMLOBm91.woff                     [39m[1m[2m   19.68 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Italic.YYjJ1zSn.ttf                 [39m[1m[2m   22.36 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_SansSerif-Bold.CFMepnvq.ttf                   [39m[1m[2m   24.50 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.Cx986IdX.woff2                      [39m[1m[2m   25.32 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.B22Nviop.woff2                   [39m[1m[2m   26.27 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Typewriter-Regular.D3Ib7_Hf.ttf               [39m[1m[2m   27.56 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.BQhdFMY1.woff2                    [39m[1m[2m   28.08 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.Jm3AIy58.woff                       [39m[1m[2m   29.91 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.Dr94JaBh.woff                    [39m[1m[2m   30.77 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-BoldItalic.B3XSjfu4.ttf                  [39m[1m[2m   31.20 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Math-Italic.flOr_0UB.ttf                      [39m[1m[2m   31.31 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-BoldItalic.DzxPMmG6.ttf                  [39m[1m[2m   32.97 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.DMm9YOAa.woff                     [39m[1m[2m   33.52 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Italic.3WenGoN9.ttf                      [39m[1m[2m   33.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Bold.waoOVXN0.ttf                        [39m[1m[2m   51.34 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_Main-Regular.ypZvNtVU.ttf                     [39m[1m[2m   53.58 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[32mKaTeX_AMS-Regular.DRggAlZN.ttf                      [39m[1m[2m   63.63 kB[22m[1m[22m
+[info] [2m.nuxt/dist/client/[22m[32mmanifest.json                                             [39m[1m[2m  111.78 kB[22m[1m[22m[2m │ gzip:     9.72 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mmedia.yjOJmL4q.css                                  [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:     0.13 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mDefinitionLaunchPreferencesSection.B4uhkLvJ.css     [39m[1m[2m    0.28 kB[22m[1m[22m[2m │ gzip:     0.15 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mFullScreenImageModal.aod6xn15.css                   [39m[1m[2m    0.35 kB[22m[1m[22m[2m │ gzip:     0.17 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mMobileRemoteAccessShell.bCaDxZpS.css                [39m[1m[2m    0.41 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mTempTaskBoard.BicCIJ-Q.css                          [39m[1m[2m    0.65 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mProjectTaskBoard.SVv-V06G.css                       [39m[1m[2m    0.74 kB[22m[1m[22m[2m │ gzip:     0.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mProjectTaskRow.BVBxR9uy.css                         [39m[1m[2m    0.95 kB[22m[1m[22m[2m │ gzip:     0.30 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mmemory.N5TvZETU.css                                 [39m[1m[2m    2.51 kB[22m[1m[22m[2m │ gzip:     0.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mFileExplorerTabs.B9slUt0t.css                       [39m[1m[2m    3.30 kB[22m[1m[22m[2m │ gzip:     1.04 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mnodes.DoOLmweG.css                                  [39m[1m[2m    3.86 kB[22m[1m[22m[2m │ gzip:     0.84 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35msettings.C02ZtbWs.css                               [39m[1m[2m    6.58 kB[22m[1m[22m[2m │ gzip:     1.83 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mdefault.CVlBB7mK.css                                [39m[1m[2m    6.94 kB[22m[1m[22m[2m │ gzip:     1.36 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mSystemInstructionActivityItem.GLNRNZI-.css          [39m[1m[2m    9.25 kB[22m[1m[22m[2m │ gzip:     2.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35museWorkspaceFileContentVisible.Dhhj_G-x.css         [39m[1m[2m   10.27 kB[22m[1m[22m[2m │ gzip:     2.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mskills.MJsGu0Fe.css                                 [39m[1m[2m   13.94 kB[22m[1m[22m[2m │ gzip:     3.02 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35museWorkspaceFileExplorer.DELgGqgb.css               [39m[1m[2m   53.25 kB[22m[1m[22m[2m │ gzip:    13.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[35mentry.BYxrhqFY.css                                  [39m[1m[2m  145.96 kB[22m[1m[22m[2m │ gzip:    23.10 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36membeddingMutations.sipHY_yf.js                      [39m[1m[2m    0.12 kB[22m[1m[22m[2m │ gzip:     0.11 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchannel.C-jDJ8M5.js                                 [39m[1m[2m    0.13 kB[22m[1m[22m[2m │ gzip:     0.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36minit.Gi6I4Gst.js                                    [39m[1m[2m    0.15 kB[22m[1m[22m[2m │ gzip:     0.13 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museProjectChangeFeed.C9H57RlL.js                    [39m[1m[2m    0.17 kB[22m[1m[22m[2m │ gzip:     0.16 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-2Q5K7J3B.CX0pPb4o.js                          [39m[1m[2m    0.21 kB[22m[1m[22m[2m │ gzip:     0.17 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-JWPE2WC7.Dnk2vbog.js                          [39m[1m[2m    0.24 kB[22m[1m[22m[2m │ gzip:     0.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-XXDRQBXY.BMDlOHPR.js                          [39m[1m[2m    0.24 kB[22m[1m[22m[2m │ gzip:     0.22 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mexternalLink.C2ltrUTR.js                            [39m[1m[2m    0.27 kB[22m[1m[22m[2m │ gzip:     0.19 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtools.iW2R0AUR.js                                   [39m[1m[2m    0.31 kB[22m[1m[22m[2m │ gzip:     0.24 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcontextFileFailureMessage.DjZMrqvB.js               [39m[1m[2m    0.32 kB[22m[1m[22m[2m │ gzip:     0.21 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museNativeFolderDialog.C3VXj_kp.js                   [39m[1m[2m    0.35 kB[22m[1m[22m[2m │ gzip:     0.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museDraftRunPromotionRouteSync.x1Uzobm1.js           [39m[1m[2m    0.38 kB[22m[1m[22m[2m │ gzip:     0.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-5VM5RSS4.l2kgtz44.js                          [39m[1m[2m    0.38 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mnew.cOp_Mb9E.js                                     [39m[1m[2m    0.41 kB[22m[1m[22m[2m │ gzip:     0.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museProjectNotice.R_nYqlxW.js                        [39m[1m[2m    0.43 kB[22m[1m[22m[2m │ gzip:     0.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mstateDiagram-v2-MP3YSRHH.CGGJYFoR.js                [39m[1m[2m    0.46 kB[22m[1m[22m[2m │ gzip:     0.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mappLayoutStore.DNXcOJ8r.js                          [39m[1m[2m    0.48 kB[22m[1m[22m[2m │ gzip:     0.23 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mfileUploadStore.C0j2iAyl.js                         [39m[1m[2m    0.49 kB[22m[1m[22m[2m │ gzip:     0.33 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mclassDiagram-ZZMXUADV.DI7sBDPf.js                   [39m[1m[2m    0.50 kB[22m[1m[22m[2m │ gzip:     0.34 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mclassDiagram-v2-VYDZK3BY.DI7sBDPf.js                [39m[1m[2m    0.50 kB[22m[1m[22m[2m │ gzip:     0.34 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-POPQ4Y6H.CnEw5szX.js                          [39m[1m[2m    0.52 kB[22m[1m[22m[2m │ gzip:     0.37 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36medit.C_YpkgDP.js                                    [39m[1m[2m    0.53 kB[22m[1m[22m[2m │ gzip:     0.36 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mswimlanesDiagram-VR7AAH4N.z2Qw2D5K.js               [39m[1m[2m    0.58 kB[22m[1m[22m[2m │ gzip:     0.39 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36minfoDiagram-27XIBGKW.CwnCw0oz.js                    [39m[1m[2m    0.62 kB[22m[1m[22m[2m │ gzip:     0.43 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtaskText.Cp6JK_K0.js                                [39m[1m[2m    0.63 kB[22m[1m[22m[2m │ gzip:     0.41 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mprojectErrorMessageKey.Qu4jEtks.js                  [39m[1m[2m    0.63 kB[22m[1m[22m[2m │ gzip:     0.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.eD6xJ0uS.js                                   [39m[1m[2m    0.74 kB[22m[1m[22m[2m │ gzip:     0.45 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mnew.pyAiBWbg.js                                     [39m[1m[2m    0.77 kB[22m[1m[22m[2m │ gzip:     0.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36medit.DkG45SZM.js                                    [39m[1m[2m    0.86 kB[22m[1m[22m[2m │ gzip:     0.50 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mStatusDot.vue.DePW-BSN.js                           [39m[1m[2m    0.93 kB[22m[1m[22m[2m │ gzip:     0.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36msizeCapture-INFHLROL.DzcF9H_Q.js                    [39m[1m[2m    0.97 kB[22m[1m[22m[2m │ gzip:     0.55 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museProjectTaskPage.cVrMFGwg.js                      [39m[1m[2m    0.99 kB[22m[1m[22m[2m │ gzip:     0.60 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mTaskRootSection.vue.DABL1HIq.js                     [39m[1m[2m    1.02 kB[22m[1m[22m[2m │ gzip:     0.59 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mTaskKey.vue.BIdlbtns.js                             [39m[1m[2m    1.10 kB[22m[1m[22m[2m │ gzip:     0.62 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mordinal.BYWQX77i.js                                 [39m[1m[2m    1.19 kB[22m[1m[22m[2m │ gzip:     0.57 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mApplicationRunningChip.vue.BROHYBCU.js              [39m[1m[2m    1.26 kB[22m[1m[22m[2m │ gzip:     0.67 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtaskPagePath.Bkojq3Dz.js                            [39m[1m[2m    1.42 kB[22m[1m[22m[2m │ gzip:     0.63 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mexplicitModelConfig.CBi2jJ0X.js                     [39m[1m[2m    1.50 kB[22m[1m[22m[2m │ gzip:     0.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mrailroadDiagram-O6MQD6OU.D8KNE8KI.js                [39m[1m[2m    1.64 kB[22m[1m[22m[2m │ gzip:     0.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.BnStrK4j.js                                   [39m[1m[2m    1.65 kB[22m[1m[22m[2m │ gzip:     0.94 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mexistingRunModelOptionsState.D6NgGIUb.js            [39m[1m[2m    1.68 kB[22m[1m[22m[2m │ gzip:     0.91 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museAvatarObjectUrl.eeY2tl_T.js                      [39m[1m[2m    1.80 kB[22m[1m[22m[2m │ gzip:     0.87 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mmobile.CK9keknP.js                                  [39m[1m[2m    1.81 kB[22m[1m[22m[2m │ gzip:     0.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mabnfDiagram-VCTEODGH.C1F5dZZG.js                    [39m[1m[2m    1.84 kB[22m[1m[22m[2m │ gzip:     0.91 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-F27PBJKO.fzuh30ZF.js                          [39m[1m[2m    1.90 kB[22m[1m[22m[2m │ gzip:     0.84 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mVoiceInputButton.vue.XGYTWvE8.js                    [39m[1m[2m    1.98 kB[22m[1m[22m[2m │ gzip:     0.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mpegDiagram-XKGWAZYB.CjEuptKd.js                     [39m[1m[2m    1.99 kB[22m[1m[22m[2m │ gzip:     0.94 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mebnfDiagram-PWID7BFC.BZsBnQfp.js                    [39m[1m[2m    2.04 kB[22m[1m[22m[2m │ gzip:     0.90 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtaskLocatorStore.BwEsW1S5.js                        [39m[1m[2m    2.07 kB[22m[1m[22m[2m │ gzip:     0.97 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mVoiceTargetStatus.vue.CqPaFrdj.js                   [39m[1m[2m    2.25 kB[22m[1m[22m[2m │ gzip:     1.02 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mworkspaceNavigationService.DKIcstnh.js              [39m[1m[2m    2.29 kB[22m[1m[22m[2m │ gzip:     0.92 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mfeaturedCatalogItems.Bv4L8bhO.js                    [39m[1m[2m    2.39 kB[22m[1m[22m[2m │ gzip:     1.01 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mmodelSelectionOptions.CdbM_eYI.js                   [39m[1m[2m    2.51 kB[22m[1m[22m[2m │ gzip:     1.22 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDefinitionAvatar.vue.ChcddPFp.js                    [39m[1m[2m    2.62 kB[22m[1m[22m[2m │ gzip:     1.27 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mruntimeAvailabilityStore.BvR4qiUG.js                [39m[1m[2m    3.23 kB[22m[1m[22m[2m │ gzip:     1.24 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mpersonProfileStore.CEgOahD0.js                      [39m[1m[2m    3.25 kB[22m[1m[22m[2m │ gzip:     1.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museEventMonitorFilePreview.DH2Nldsm.js              [39m[1m[2m    3.35 kB[22m[1m[22m[2m │ gzip:     1.48 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36marc.7o_cFQpe.js                                     [39m[1m[2m    3.44 kB[22m[1m[22m[2m │ gzip:     1.48 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mintegrationsStore.C5ByLcGz.js                       [39m[1m[2m    4.13 kB[22m[1m[22m[2m │ gzip:     1.53 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdiagram-Z3DM3KII.Q00xc-Wr.js                        [39m[1m[2m    4.24 kB[22m[1m[22m[2m │ gzip:     1.86 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museRunOpening.goAs27L_.js                           [39m[1m[2m    4.45 kB[22m[1m[22m[2m │ gzip:     1.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museRuntimeScopedModelSelection.CkauyocY.js          [39m[1m[2m    4.48 kB[22m[1m[22m[2m │ gzip:     1.86 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.BlU2Gyk8.js                                   [39m[1m[2m    4.55 kB[22m[1m[22m[2m │ gzip:     1.87 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdefaultLocale.DX6XiGOO.js                           [39m[1m[2m    4.69 kB[22m[1m[22m[2m │ gzip:     2.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mFullScreenImageModal.DXC5IFVQ.js                    [39m[1m[2m    4.92 kB[22m[1m[22m[2m │ gzip:     2.01 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36musePersonalSettingReset.BDW5oo7N.js                 [39m[1m[2m    5.20 kB[22m[1m[22m[2m │ gzip:     1.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mprojectStore.DWUX5tfc.js                            [39m[1m[2m    5.35 kB[22m[1m[22m[2m │ gzip:     1.93 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36m_id_.DJtubeQO.js                                    [39m[1m[2m    5.63 kB[22m[1m[22m[2m │ gzip:     2.21 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProjectTaskWorkers.vue.QGc1OUXC.js                  [39m[1m[2m    5.67 kB[22m[1m[22m[2m │ gzip:     2.35 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mlinear.DH3DApVt.js                                  [39m[1m[2m    5.67 kB[22m[1m[22m[2m │ gzip:     2.32 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mGitHubConnectionLine.vue.IgqyQEuY.js                [39m[1m[2m    5.85 kB[22m[1m[22m[2m │ gzip:     2.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mprojectTaskContextClient.tOgZlHEm.js                [39m[1m[2m    5.92 kB[22m[1m[22m[2m │ gzip:     2.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdiagram-UQ7AKVKN.BOOYd5s8.js                        [39m[1m[2m    6.11 kB[22m[1m[22m[2m │ gzip:     2.64 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.5S_wuaUj.js                                   [39m[1m[2m    6.31 kB[22m[1m[22m[2m │ gzip:     2.37 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mpieDiagram-E7YTZNPT.BVNXzQVI.js                     [39m[1m[2m    6.33 kB[22m[1m[22m[2m │ gzip:     2.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mserverSettings.DaYfOBDJ.js                          [39m[1m[2m    7.22 kB[22m[1m[22m[2m │ gzip:     1.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mprojectTaskStore.CYLQyw4a.js                        [39m[1m[2m    7.65 kB[22m[1m[22m[2m │ gzip:     2.94 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mSearchableGroupedSelect.vue.A9VkSGyD.js             [39m[1m[2m    7.66 kB[22m[1m[22m[2m │ gzip:     2.97 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProjectTaskRow.DcDvNnc9.js                          [39m[1m[2m    7.97 kB[22m[1m[22m[2m │ gzip:     2.85 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.QqI9Ty8C.js                                   [39m[1m[2m    8.18 kB[22m[1m[22m[2m │ gzip:     2.73 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdiagram-S7CK7UJ4.D8T3YFKY.js                        [39m[1m[2m    8.25 kB[22m[1m[22m[2m │ gzip:     3.70 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mTempTaskBoard.CMwrjsxD.js                           [39m[1m[2m    8.36 kB[22m[1m[22m[2m │ gzip:     3.08 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mworkspace.oSDbd91_.js                               [39m[1m[2m    8.70 kB[22m[1m[22m[2m │ gzip:     3.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mrunningApplicationsStore.BekSbs85.js                [39m[1m[2m    8.79 kB[22m[1m[22m[2m │ gzip:     3.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.1IIxn_8e.js                                   [39m[1m[2m    9.18 kB[22m[1m[22m[2m │ gzip:     3.11 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mprojectChangeFeed.CxJhfZNt.js                       [39m[1m[2m    9.55 kB[22m[1m[22m[2m │ gzip:     3.80 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcynefinDiagram-5FMLGOSQ.DnCewcn-.js                 [39m[1m[2m   10.13 kB[22m[1m[22m[2m │ gzip:     3.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mstateDiagram-D77RDMKH.BCnbzitC.js                   [39m[1m[2m   10.40 kB[22m[1m[22m[2m │ gzip:     3.65 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdagre-GXQ25YYZ.Bl-U91A4.js                          [39m[1m[2m   10.71 kB[22m[1m[22m[2m │ gzip:     4.05 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdiagram-VSXAHHWV.D17oS0YA.js                        [39m[1m[2m   10.75 kB[22m[1m[22m[2m │ gzip:     4.15 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProjectTaskBoard.CtIEvep_.js                        [39m[1m[2m   10.87 kB[22m[1m[22m[2m │ gzip:     4.03 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mTaskKeyChip.vue.CcgjGjCr.js                         [39m[1m[2m   10.96 kB[22m[1m[22m[2m │ gzip:     3.42 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtoolManagementStore.BR8I0UKS.js                     [39m[1m[2m   12.48 kB[22m[1m[22m[2m │ gzip:     2.46 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museRunHistorySectionLoad.DKfNaGND.js                [39m[1m[2m   12.50 kB[22m[1m[22m[2m │ gzip:     4.67 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mmedia.CSFzxM6D.js                                   [39m[1m[2m   13.25 kB[22m[1m[22m[2m │ gzip:     4.41 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mDefinitionLaunchPreferencesSection.vue.SBJxbJxT.js  [39m[1m[2m   14.27 kB[22m[1m[22m[2m │ gzip:     4.52 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mModelConfigSection.vue.BhRwMfgN.js                  [39m[1m[2m   14.48 kB[22m[1m[22m[2m │ gzip:     4.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-SVP7TREG.B-EV7nM9.js                          [39m[1m[2m   15.75 kB[22m[1m[22m[2m │ gzip:     4.41 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProjectEditor.vue.D9FfW7So.js                       [39m[1m[2m   15.82 kB[22m[1m[22m[2m │ gzip:     4.79 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdiagram-VX7I27RA.Dgnftugu.js                        [39m[1m[2m   15.99 kB[22m[1m[22m[2m │ gzip:     5.72 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mhandoffs.BCpfNXRt.js                                [39m[1m[2m   16.78 kB[22m[1m[22m[2m │ gzip:     4.59 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mindex.Bz5ziRmx.js                                   [39m[1m[2m   17.34 kB[22m[1m[22m[2m │ gzip:     5.44 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mishikawaDiagram-5VMMS53U.BKdRGdaz.js                [39m[1m[2m   17.50 kB[22m[1m[22m[2m │ gzip:     6.67 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museShellPrimaryNavigation.DH9v4h_r.js               [39m[1m[2m   19.01 kB[22m[1m[22m[2m │ gzip:     6.67 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mkanban-definition-UXKFOSKX.Cmz4rjU2.js              [39m[1m[2m   20.33 kB[22m[1m[22m[2m │ gzip:     7.23 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36msankeyDiagram-P5KCCOFB.C9BcofVn.js                  [39m[1m[2m   23.24 kB[22m[1m[22m[2m │ gzip:     8.57 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mmindmap-definition-YA3MSWOX.BgRfIfP7.js             [39m[1m[2m   23.51 kB[22m[1m[22m[2m │ gzip:     7.95 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mjourneyDiagram-3NMN7TZE.D6_I_Eal.js                 [39m[1m[2m   23.61 kB[22m[1m[22m[2m │ gzip:     8.37 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchat.M4x2xOL3.js                                    [39m[1m[2m   24.09 kB[22m[1m[22m[2m │ gzip:     8.75 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mwardleyDiagram-VM6X3IG4.Dg65hYkk.js                 [39m[1m[2m   25.54 kB[22m[1m[22m[2m │ gzip:     6.82 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProjectTaskEditor.vue.Bk5Iiena.js                   [39m[1m[2m   27.47 kB[22m[1m[22m[2m │ gzip:     7.86 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mgitGraphDiagram-WWUBYQGX.BWCT6bpi.js                [39m[1m[2m   29.45 kB[22m[1m[22m[2m │ gzip:     8.72 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36merDiagram-RLTQ6QDP.CXP16POS.js                      [39m[1m[2m   30.82 kB[22m[1m[22m[2m │ gzip:    10.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mtimeline-definition-24CTP7MA.B98q-BIf.js            [39m[1m[2m   30.87 kB[22m[1m[22m[2m │ gzip:    10.18 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mrequirementDiagram-BXWQKSXE.DsDXURbh.js             [39m[1m[2m   31.03 kB[22m[1m[22m[2m │ gzip:     9.76 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mChatModelOptionControl.vue.D8r3v2ZJ.js              [39m[1m[2m   31.33 kB[22m[1m[22m[2m │ gzip:     8.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mskills.ZbS6RC-K.js                                  [39m[1m[2m   33.86 kB[22m[1m[22m[2m │ gzip:    10.25 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mquadrantDiagram-AXDQQJYC.CWuuSawn.js                [39m[1m[2m   34.04 kB[22m[1m[22m[2m │ gzip:     9.99 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mFileExplorerTabs.vue.MBhHUk2X.js                    [39m[1m[2m   34.11 kB[22m[1m[22m[2m │ gzip:    10.51 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mlayout.Bn_BhMgL.js                                  [39m[1m[2m   35.45 kB[22m[1m[22m[2m │ gzip:    12.76 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-IMKFNOWR.Dd3GvOeN.js                          [39m[1m[2m   38.10 kB[22m[1m[22m[2m │ gzip:    12.50 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museRunStart.BNOdiEH3.js                             [39m[1m[2m   39.15 kB[22m[1m[22m[2m │ gzip:    12.06 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36magent-orgs.DWJK57Qn.js                              [39m[1m[2m   40.50 kB[22m[1m[22m[2m │ gzip:    10.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mblockDiagram-I7D4REHJ.DRkMETa5.js                   [39m[1m[2m   41.79 kB[22m[1m[22m[2m │ gzip:    13.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mvennDiagram-4TSXK5OY.Cx5Q8_rd.js                    [39m[1m[2m   42.00 kB[22m[1m[22m[2m │ gzip:    15.72 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mintegrations.CaA80u7P.js                            [39m[1m[2m   42.32 kB[22m[1m[22m[2m │ gzip:    10.44 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mxychartDiagram-S5SC5T6Z.DpFsRxb5.js                 [39m[1m[2m   44.52 kB[22m[1m[22m[2m │ gzip:    12.52 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mProviderSwitchDialog.vue.DYqtJvpa.js                [39m[1m[2m   46.54 kB[22m[1m[22m[2m │ gzip:    15.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mchunk-TICWLB2K.BP4Wp3bi.js                          [39m[1m[2m   49.19 kB[22m[1m[22m[2m │ gzip:    15.75 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36magent-teams.zuflx3Bi.js                             [39m[1m[2m   52.11 kB[22m[1m[22m[2m │ gzip:    13.61 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36magents.BZNmiDTJ.js                                  [39m[1m[2m   59.27 kB[22m[1m[22m[2m │ gzip:    15.31 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mflowDiagram-HODETNUW.Bc9EofiW.js                    [39m[1m[2m   61.85 kB[22m[1m[22m[2m │ gzip:    19.88 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mc4Diagram-7LVT6UL2.v2h2tfKo.js                      [39m[1m[2m   65.50 kB[22m[1m[22m[2m │ gzip:    18.81 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mganttDiagram-EL5Y4UJY.ft-9Z5k_.js                   [39m[1m[2m   69.73 kB[22m[1m[22m[2m │ gzip:    23.58 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mToolsManagementWorkspace.vue.CTZM4caC.js            [39m[1m[2m   70.03 kB[22m[1m[22m[2m │ gzip:    19.29 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcose-bilkent-JH36ORCC.hw-0pQ6K.js                   [39m[1m[2m   81.74 kB[22m[1m[22m[2m │ gzip:    22.50 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museApplicationAgentActivity.l1nt-tBw.js             [39m[1m[2m   88.00 kB[22m[1m[22m[2m │ gzip:    22.69 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mmemory.Dxk3cNOP.js                                  [39m[1m[2m  115.19 kB[22m[1m[22m[2m │ gzip:    30.28 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mswimlanes-42K2YHIH.CUOiNdec.js                      [39m[1m[2m  115.83 kB[22m[1m[22m[2m │ gzip:    42.54 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36msequenceDiagram-WJ2MYXX4.DHV7fjCU.js                [39m[1m[2m  117.00 kB[22m[1m[22m[2m │ gzip:    31.14 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mMobileRemoteAccessShell.oB7oaZma.js                 [39m[1m[2m  128.87 kB[22m[1m[22m[2m │ gzip:    36.79 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36marchitectureDiagram-5GKGNRK7.BGoJVD_H.js            [39m[1m[2m  151.86 kB[22m[1m[22m[2m │ gzip:    43.15 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mdefault.BfulZfg4.js                                 [39m[1m[2m  177.35 kB[22m[1m[22m[2m │ gzip:    43.96 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mnodes.Ckw3CxMg.js                                   [39m[1m[2m  251.75 kB[22m[1m[22m[2m │ gzip:    63.48 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mSystemInstructionActivityItem.vue.KUVw7Ycs.js       [39m[1m[2m  342.34 kB[22m[1m[22m[2m │ gzip:   101.84 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36msettings.DbqDAwGs.js                                [39m[1m[2m  439.38 kB[22m[1m[22m[2m │ gzip:   100.35 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcytoscape.esm.BDkkwuE4.js                           [39m[1m[2m  443.17 kB[22m[1m[22m[2m │ gzip:   141.98 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museWorkspaceFileContentVisible.DqbefKQP.js          [39m[1m[33m  530.37 kB[39m[22m[2m │ gzip:   135.80 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mcynefin-OW5HDTMX.CqGImW24.js                        [39m[1m[33m  687.72 kB[39m[22m[2m │ gzip:   151.77 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36mentry.D0fSyvgK.js                                   [39m[1m[33m2,086.86 kB[39m[22m[2m │ gzip:   567.74 kB[22m
+[info] [2m.nuxt/dist/client/[22m[2m_nuxt/[22m[36museWorkspaceFileExplorer.ClSZiXzy.js                [39m[1m[33m3,451.87 kB[39m[22m[2m │ gzip: 1,039.58 kB[22m
+[warn] [33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[info] [32m✓ built in 24.01s[39m
+[success] Client built in 24021ms
+[log] [Electron Module] Extending Vite config
+[info] Building server...
+[Electron Module] Vite config resolved: { mode: 'production', base: '/', buildTarget: 'electron' }
+[info] [36mvite v7.3.7 [32mbuilding ssr environment for production...[36m[39m
+[info] transforming...
+[info] [32m✓[39m 1 modules transformed.
+[info] rendering chunks...
+[info] [32m✓ built in 14ms[39m
+[log] [Electron Module] Processing build manifest
+[success] Server built in 221ms
+[log] [Electron Module] Build process completed
+[log] [Electron Module] Running production build steps
+[log] [Electron Module] Building entry: electron/main.ts
+[log] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[log] transforming...
+[log] [32m✓[39m 484 modules transformed.
+[log] rendering chunks...
+[log] computing gzip size...
+[log] [2mdist/electron/[22m[36mmain.js                          [39m[1m[2m  0.06 kB[22m[1m[22m[2m │ gzip:   0.08 kB[22m
+[log] [2mdist/electron/[22m[36mmain-C79hAFn3.js                 [39m[1m[2m 15.29 kB[22m[1m[22m[2m │ gzip:   5.78 kB[22m
+[log] [2mdist/electron/[22m[36melectronApplication-Spmlwgbo.js  [39m[1m[33m818.68 kB[39m[22m[2m │ gzip: 216.60 kB[22m
+[log] [32m✓ built in 1.51s[39m
+[log] [Electron Module] Building entry: electron/preload.ts
+[log] [36mvite v7.3.7 [32mbuilding client environment for production...[36m[39m
+[log] transforming...
+[log] [32m✓[39m 1 modules transformed.
+[log] rendering chunks...
+[log] computing gzip size...
+[log] [2mdist/electron/[22m[36mpreload.js  [39m[1m[2m4.11 kB[22m[1m[22m[2m │ gzip: 1.11 kB[22m
+[log] [32m✓ built in 7ms[39m
+[log] [Electron Module] Production build completed successfully
+[info] [nitro] Initializing prerenderer
+[info] [nitro] Prerendering 3 initial routes with crawler
+[log] [nitro]   ├─ /index.html (26ms)
+[log] [nitro]   ├─ /200.html (27ms)
+[log] [nitro]   ├─ /404.html (26ms)
+[info] [nitro] Prerendered 3 routes in 0.663 seconds
+[success] [nitro] Generated public dist/renderer
+[success] [nitro] You can preview this build using `npx serve dist/renderer`
+[log] │
+▲  HTML content not prerendered because ssr: false was set.
+[log] │
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+[log] │
+└  ✨ You can now deploy dist/renderer to any static hosting!
+
+> autobyteus@1.5.16-beta.3 transpile-electron /private/tmp/a779/repo/autobyteus-web
+> tsc -p electron/tsconfig.json
+
+Building with environment: production
+Using environment file: .env.production
+Resolved build flavor: personal
+Artifact base name: AutoByteus_personal
+Requested architecture: ARM64
+Updater publish config: [{"provider":"github","owner":"AutoByteus","repo":"autobyteus-workspace"}]
+Generating application icons...
+Generating 16x16 PNG icon...
+Generating 32x32 PNG icon...
+Generating 48x48 PNG icon...
+Generating 64x64 PNG icon...
+Generating 128x128 PNG icon...
+Generating 256x256 PNG icon...
+Generating 512x512 PNG icon...
+Generating 1024x1024 PNG icon...
+Generating Windows ICO icon...
+Generating macOS ICNS icon...
+Icon generation completed successfully
+Starting electron-builder...
+  • electron-builder  version=25.1.8 os=25.5.0
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • executing @electron/rebuild  electronVersion=42.11.16 arch=arm64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=arm64
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+
+Normalizing packaged terminal native resources...
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip.blockmap
+Build completed: [
+  '/private/tmp/a779/repo/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg.blockmap',
+  '/private/tmp/a779/repo/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.dmg',
+  '/private/tmp/a779/repo/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip.blockmap',
+  '/private/tmp/a779/repo/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.3.zip'
+]
+== build done
+Fri Dec 11 08:00:51 CET 2026
+== Verify bundled Prisma ARM64 engine target
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+== Verify packaged terminal runtime ARM64
+[terminal-runtime] node-pty root: /private/tmp/a779/repo/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a779/repo/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a779/repo/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+== marker in package:
+{
+  "isolatedLaunchContract": 2
+}
+== FRESH-START BUILD PASS
+Fri Dec 11 08:00:57 CET 2026
+exit=0

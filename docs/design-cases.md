@@ -620,7 +620,25 @@ Principle 11 (break 1: a module cycle; the misplaced piece).
 - **Notice it by:** a planned graph that allows `A → B` for some owners and `B → A` for others; an interface whose callers are in another module than its file; a file-level checker passing while the module graph has a loop (check the module graph too). The direct cycle is the change's to remove; longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up (752: FU-752-08).
 
 
-### Case 46: A Saving Rule Written For One Scope, Used By Three (autobyteus-774, ARCH-REV-001 AR-002)
+### Case 46: A Setting "Read From The Environment Only" That Startup Had Already Filled From The `.env` (autobyteus-779, IR-001 DI-001)
+
+Principles 1 and 3: trace each premise through the real dependency, not through the call you change.
+
+- **The design said:** the opt-in `AUTOBYTEUS_EDIT_TEST_VAULT` must not be turned on by the data folder's `.env`, which generic Settings writes. So server-runtime reads it from `process.env`, never `AppConfig.get`. The premise was checked against `AppConfig.get` (`process.env ?? .env data`), and stopped there.
+- **What the code does:** `app.ts` runs `AppConfig.initialize()` first, and its `dotenv.config` copies every unset `.env` name into `process.env`. By the time server-runtime reads `process.env`, a Settings-written line is already there. A probe showed it: a selector-only instance became editable after a Settings write, and a node without a selector failed every start.
+- **The fix:** a launch intake, an import-free module imported second in `app.ts` (precedent: `node-access/launch-credential-intake.ts`). It takes the value from the launch environment and deletes it before any configuration loads. Server-runtime reads the captured value.
+
+  ```text
+  ❌ app.ts → AppConfig.initialize (dotenv fills process.env) → server-runtime reads process.env
+  ✅ app.ts → test-vault-edit-intake (capture + delete) → AppConfig.initialize → server-runtime reads the captured value
+  ```
+
+- **Why it mattered:** the setting enables writes to the one store that holds the founder's test keys. An invariant the code does not enforce is worse than none, because the docs say it holds.
+- **Notice it by:** "read X only from the environment" in a process that loads a `.env` (dotenv, config loaders) at startup. Ask *when* the value is read and what has written the environment before then. A setting that must come only from whoever launched the process needs an intake that runs first.
+
+### Case 47: A Saving Rule Written For One Scope, Used By Three (autobyteus-774, ARCH-REV-001 AR-002)
+
+Cited as Case 46 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
 Principle 19 (walk the design against its use cases), applied to **every scope a rule edits**.
 
@@ -630,7 +648,9 @@ Principle 19 (walk the design against its use cases), applied to **every scope a
 - **Why it mattered:** the implementation would have had to choose between breaking the approved spec and reintroducing the bug the rule fixed.
 - **Notice it by:** a rule for "a profile" in a UI that edits nested profiles (agent, team, member; root, placed team, member). Name each scope's parent and walk the rule with the parent changing afterwards. Check a "same as X" basis by opening X's code.
 
-### Case 47: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+
+Cited as Case 47 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
 Principle 17 (no dead code), applied to **the layers between a route and its service**.
 
@@ -639,7 +659,9 @@ Principle 17 (no dead code), applied to **the layers between a route and its ser
 - **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
 - **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
 
-### Case 48: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005)
+### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005)
+
+Cited as Case 48 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
 Principle 14 (derived consumers) and Principle 19 (walk the design), applied to **a check whose input set grows**.
 
