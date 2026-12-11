@@ -27,6 +27,7 @@
       :title="$t('runSettings.members.title')"
       :nodes="memberNodes"
       :read-only="disabled"
+      narrow-full-width
       @change="onMemberChange"
       @reset="onMemberReset"
       @reset-all="onResetAllMembers"
@@ -44,6 +45,7 @@ import RunSettingsCard from '~/components/run-settings/RunSettingsCard.vue'
 import RunMembersSection from '~/components/run-settings/RunMembersSection.vue'
 import { useRunSettingsPresentation } from '~/components/run-settings/useRunSettingsPresentation'
 import ApplicationFolderRow from '~/components/applications/setup/ApplicationFolderRow.vue'
+import { useLocalization } from '~/composables/useLocalization'
 import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags, RunSettingsValues } from '~/types/runSettings/RunSettings'
 import { memberNode, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import {
@@ -92,6 +94,7 @@ const emit = defineEmits<{
 
 const LOCKED_ALL: RunSettingFlags = { model: true, thinking: true }
 const presentation = useRunSettingsPresentation()
+const { t: $t } = useLocalization()
 const treeDeps = {
   schemaFor: (runtimeKind: string, llmModelIdentifier: string) => presentation.schemaOf({ runtimeKind, llmModelIdentifier }),
   sameWorkspace: () => true,
@@ -204,7 +207,7 @@ watch(
   () => [props.draft, props.leaves, runtimeModelCatalogs.value, catalogReadError.value] as const,
   () => {
     if (catalogReadError.value) {
-      emit('readiness-change', { isReady: false, blockingReason: 'Current model descriptors could not be verified.' })
+      emit('readiness-change', { isReady: false, blockingReason: $t('applications.components.applications.ApplicationLaunchSetupPanel.modelsNotVerified') })
       return
     }
     const readiness = evaluateTeamLaunchProfileReadiness({

@@ -43,7 +43,7 @@ const RunSettingsCardStub = defineComponent({
 })
 const RunMembersSectionStub = defineComponent({
   name: 'RunMembersSection',
-  props: ['nodes', 'title', 'readOnly'],
+  props: { nodes: Array, title: String, readOnly: Boolean, narrowFullWidth: Boolean },
   emits: ['change', 'reset', 'reset-all'],
   template: '<div />',
 })
@@ -220,6 +220,21 @@ describe('ApplicationTeamLaunchProfileEditor', () => {
     const wrapper = mountEditor({ leaves: [leaf('/writer')], disabled: true })
     expect(wrapper.getComponent(RunSettingsCardStub).props('locked')).toEqual({ model: true, thinking: true })
     expect(wrapper.getComponent(RunMembersSectionStub).props('readOnly')).toBe(true)
+  })
+
+  it('asks the members list for full-width member rows below 640 px (CR-003; other run settings keep the indent)', () => {
+    const wrapper = mountEditor({ leaves: [leaf('/writer')] })
+    expect(wrapper.getComponent(RunMembersSectionStub).props('narrowFullWidth')).toBe(true)
+  })
+
+  it('says in the window\'s language that the models could not be checked when a runtime\'s model list cannot be read (CR-002)', async () => {
+    loadRuntimeProviderGroupsForSelectionMock.mockRejectedValueOnce(new Error('network down'))
+    const wrapper = mountEditor({ leaves: [leaf('/writer')] })
+    await flushPromises()
+    expect(lastReadiness(wrapper)).toEqual({
+      isReady: false,
+      blockingReason: 'applications.components.applications.ApplicationLaunchSetupPanel.modelsNotVerified',
+    })
   })
 
   it('is ready with members on different runtimes, reading each runtime\'s models', async () => {

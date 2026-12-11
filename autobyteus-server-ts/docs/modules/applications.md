@@ -296,8 +296,8 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 ## Always On
 
 - The Applications module is always available (autobyteus-774). There is no capability query, no switch and no
-  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is left untouched and
-  not read, and a write of it is refused.
+  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is removed at start
+  and never read, and a write of it is refused.
 
 ## Runtime Handoff
 

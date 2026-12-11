@@ -22,6 +22,7 @@ vi.mock('~/stores/applicationPackagesStore', () => ({ useApplicationPackagesStor
 vi.mock('~/stores/applicationStore', () => ({ useApplicationStore: () => catalog }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => access }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
+vi.mock('~/localization/runtime/localizationRuntime', () => ({ localizationRuntime: { translate: (key: string) => `t:${key}` } }))
 
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: null, publisher: null, version: '1.0.0', icon: null, translations: null,
@@ -119,6 +120,18 @@ describe('applicationsPageStore', () => {
       await store.confirmRemove()
       expect(store.failures.pkg).toBe('The application is running.')
       expect(store.pending).toEqual({})
+    })
+
+    it('says a failed reload or remove in the window\'s language when the node gave no reason (an owner refusal; CR-002)', async () => {
+      const store = useApplicationsPageStore()
+      packages.reloadApplicationPackage.mockRejectedValue(new Error('x'))
+      await store.reload('pkg')
+      expect(store.failures.pkg).toBe('t:applicationsPage.card.reloadFailed')
+
+      packages.removeApplicationPackage.mockRejectedValue(new Error('x'))
+      store.askRemove(app('Todo') as never, { sourceKind: 'FILE', displayName: 'todo' } as never, null)
+      await store.confirmRemove()
+      expect(store.failures.pkg).toBe('t:applicationsPage.card.removeFailed')
     })
 
     it('marks the new installs after a file or folder install, and the replaced one', async () => {

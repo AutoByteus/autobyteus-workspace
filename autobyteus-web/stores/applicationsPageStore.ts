@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '~/stores/applicationPackagesStore'
 import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
@@ -110,7 +111,7 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
         await packages.reloadApplicationPackage(packageId)
         this.mark(packageId, 'reloaded')
       } catch {
-        this.failures[packageId] = packages.error || 'The folder could not be reloaded.'
+        this.failures[packageId] = packages.error || localizationRuntime.translate('applicationsPage.card.reloadFailed')
       } finally {
         delete this.pending[packageId]
       }
@@ -144,7 +145,7 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
           await packages.removeApplicationPackage(target.packageId)
           await listing.read(false)
         } catch {
-          this.failures[target.packageId] = packages.error || 'The application could not be removed.'
+          this.failures[target.packageId] = packages.error || localizationRuntime.translate('applicationsPage.card.removeFailed')
         } finally {
           delete this.pending[target.packageId]
         }

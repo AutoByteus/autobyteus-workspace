@@ -31,6 +31,8 @@ const applicationsPageMessages = {
   'applicationsPage.card.notListed': 'No longer in the list. It stays installed until you remove it.',
   'applicationsPage.card.stillInstalled': 'Version {{version}} is still installed.',
   'applicationsPage.card.stillInstalledPlain': 'The installed version still works.',
+  'applicationsPage.card.reloadFailed': 'The folder could not be reloaded.',
+  'applicationsPage.card.removeFailed': 'The application could not be removed.',
   'applicationsPage.state.installing': 'Installing…',
   'applicationsPage.state.updating': 'Updating…',
   'applicationsPage.state.removing': 'Removing…',

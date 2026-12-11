@@ -41,6 +41,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.saveOrResetChangesBeforeEntry': '请先保存或取消你的更改。',
   'applications.components.applications.ApplicationLaunchSetupPanel.requiredModelBeforeEntry': '请先为 {{slot}} 选择模型。',
   'applications.components.applications.ApplicationLaunchSetupPanel.unavailableModelBeforeEntry': '已保存的模型“{{model}}”当前不可用。请使用相同名称重新创建其提供商，或在进入应用前选择其他模型。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.modelsNotVerified': '无法验证当前模型信息。',
   'applications.components.applications.ApplicationLaunchSetupPanel.save': '保存',
   'applications.components.applications.ApplicationLaunchSetupPanel.saving': '正在保存…',
   'applications.components.applications.ApplicationLaunchSetupPanel.reset': '重置更改',

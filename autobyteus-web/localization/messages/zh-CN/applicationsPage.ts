@@ -28,6 +28,8 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.card.notListed': '已不在列表中。移除之前它会保持已安装。',
   'applicationsPage.card.stillInstalled': '版本 {{version}} 仍已安装。',
   'applicationsPage.card.stillInstalledPlain': '已安装的版本仍可使用。',
+  'applicationsPage.card.reloadFailed': '无法重新加载该文件夹。',
+  'applicationsPage.card.removeFailed': '无法移除该应用。',
   'applicationsPage.state.installing': '正在安装…',
   'applicationsPage.state.updating': '正在更新…',
   'applicationsPage.state.removing': '正在移除…',

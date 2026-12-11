@@ -41,6 +41,7 @@ const applicationMessages = {
   'applications.components.applications.ApplicationLaunchSetupPanel.saveOrResetChangesBeforeEntry': 'Save or cancel your changes first.',
   'applications.components.applications.ApplicationLaunchSetupPanel.requiredModelBeforeEntry': 'Choose a model for {{slot}} first.',
   'applications.components.applications.ApplicationLaunchSetupPanel.unavailableModelBeforeEntry': 'The saved model “{{model}}” is unavailable. Recreate its provider with the same name or select another model before entering the application.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.modelsNotVerified': 'Current model descriptors could not be verified.',
   'applications.components.applications.ApplicationLaunchSetupPanel.save': 'Save',
   'applications.components.applications.ApplicationLaunchSetupPanel.saving': 'Saving…',
   'applications.components.applications.ApplicationLaunchSetupPanel.reset': 'Reset changes',
