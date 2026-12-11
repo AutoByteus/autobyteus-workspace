@@ -1,0 +1,19 @@
+CRR-005 module graph, base 5fb7eccc55 vs product source 2ea5768bcb
+#### depth 1
+pairs base 82 head 82
+NEW pairs []
+REMOVED pairs []
+SCC sizes base [ 88 ] head [ 88 ]
+entering cycle []
+leaving cycle []
+#### depth 2
+pairs base 114 head 114
+NEW pairs []
+REMOVED pairs []
+SCC sizes base [ 240 ] head [ 241 ]
+entering cycle [ 'agent-execution/turn-failures' ]
+leaving cycle []
+#### edges new since CRR-002 (r2h2 -> r4h2)
+NEW services/agent-streaming -> agent-org-execution/container services/agent-streaming/agent-org-stream-handler.ts -> agent-org-execution/container/live-agent-org-container.ts (type)
+#### services/agent-streaming -> compositions?
+[]

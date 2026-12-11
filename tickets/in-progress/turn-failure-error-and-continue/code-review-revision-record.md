@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review); implementation handoff `IR-003` (with `SR-012` / `ARCH-REV-009`) | `Fail` (CRR-001) | `Pass`, 10/10 | CR-001..CR-005 resolved |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review of `API-REV-001` (Fail) | `Pass` (CRR-002) | `Fail` — F-1 implementation defect plus a review gap (CR-006, Local Fix); F-2 Design Impact (CR-007); API-21 pre-existing (FU-007) | CR-006, CR-007 |
 | CRR-004 | `code-review-report.md` | Amendment of CRR-003 (failure-origin): the design-level root cause of the recurring Continue bugs | `Fail` (CRR-003) | `Fail` — Design Impact CR-007, CR-008; CR-006 resolved through CR-008 | CR-006, CR-008 |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit of the server change `ab42c4f080..2ea5768bcb`); implementation handoff `IR-004` (SR-013, SR-014) | `Fail` (CRR-004) | `Fail`, 9.8/10: CR-006, CR-007, CR-008 resolved; new CR-009 (Medium, cat 10, Local Fix) | CR-006, CR-007, CR-008, CR-009 |
 
 ## Revision Entries
 
@@ -145,3 +146,39 @@ None.
 - Material score or classification changes: category 4 now carries CR-008; CR-006 is no longer a separate implementation Local Fix
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: whether a stopped run's message path can carry a notice-only input with a claim and a switch first is for the Solution Designer to confirm; the message path's admission may refuse some cases Continue must accept.
+
+### CRR-005 — The redesign holds: one owner per kind of run for admit, restore and deliver; one leftover method
+
+- Canonical review report updated: `code-review-report.md` (rewritten for this round; the CRR-003/CRR-004 failure-origin analysis stays in this record)
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Full Re-Audit` of `ab42c4f080..2ea5768bcb` (server only). The change reshapes DS-007, changes `continueTurn`'s interface, touches the Team message path and the feed's Org census, and spreads beyond the prior findings' files. The web, autobyteus-ts and contracts are unchanged and carry.
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` / `implementation-revision-record.md` (`IR-004`), answering CR-006, CR-007 and CR-008
+- Relevant solution revision IDs: `SR-013`, `SR-014`
+- Relevant architecture-review revision IDs: `ARCH-REV-010`, `ARCH-REV-011`, `ARCH-REV-012`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-001` (its five failing cases now pass unedited in the implementer's IMP-52; API/E2E reruns them as its own result)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-004)
+- Current authoritative result: `Fail`, 9.8/10, one `Medium`
+- What changed in the review result and why:
+  - The structure CR-008 asked for is in place, checked per kind of run against the message path: the standalone manager's `postUserMessage`, the Team's `admitForInput`, the Org container's `rootOfUnit`.
+  - `FailedTurnContinuation` no longer uses `LiveAgentRoots`.
+  - The feed's Org census reads the Org tree's parts.
+  - Known Risks 1–3 and Deviations 18–22 were judged (C-17..C-21).
+  - New: `LiveAgentRoots.postNotice` / `LiveAgentRoot.postNotice` lost their only purpose and have no production caller (CR-009).
+- Supported product scenario / material-premise basis changes: SC-08 (SR-014 contract) and SC-09 added.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open (High, cat 1), to be resolved through CR-008 | Resolved | `SR-014`, `IR-004`, `2ea5768bcb` | `agent-org-stream-handler.ts`: `restoreForInput`, then `run.unitRootOf(target, { restore: true })`, then `unitInputTarget`, then `continueTurn({ target })`. `LiveAgentOrgContainer.rootOfUnit` is shared with the `post_message` command and the mentions. Handler tests for a stopped Org's agent unit and Team unit through the real binder; TFC-04/04d/04e/04f pass (IMP-52) |
+| CR-007 | Open (High, cat 1, Design Impact) | Resolved | `SR-013`, `ARCH-REV-010`, `IR-004` | `createRunStatusAgentsOf` lists `RunOwnAgentsReader.orgUnitAgentsOf` (the tree rows' parts) for `agent_org`, with folders per unit root; `run-status-agents.test.ts` over real stores and a real `RunStatusService`; TFC-04b passes (IMP-52) |
+| CR-008 | Open (Medium, cat 4, Design Impact) | Resolved | `SR-014`, `ARCH-REV-012`, `IR-004` | The three hand-copied restores are gone. Admit/restore per kind: `resolveRoot` (the same as `postUserMessage`), `admitForInput` (message, mentions and Continue), `unitRootOf` (command, mention and Continue). Delivery goes through the restored root (`AgentInputTarget`). `LiveAgentRoots` is used only by Model Routing (`run-events-composition.ts:121-139`) |
+| CR-001..CR-005 | Resolved | Resolved (unaffected) | — | — |
+
+- New or remaining finding IDs: CR-009 (Medium, cat 10, Local Fix, implementation)
+- Material score or classification changes: categories 1 and 4 back to 10; category 10 = 8; overall 9.8
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: see the report's Residual Risks
+- Evidence: `evidence/code-review/CRR-005-module-graph-result.txt`
