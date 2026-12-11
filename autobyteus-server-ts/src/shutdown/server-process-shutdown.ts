@@ -6,6 +6,7 @@ export const SHUTDOWN_WIRE = {
   failed: 'autobyteus.embedded-server.shutdown.v1:failed',
 } as const;
 export const SERVER_SHUTDOWN_TIMEOUT_MS = 10_000;
+const IPC_FLUSH_MS = 250;
 export class StartupCancelled extends Error {}
 type ShutdownTimers = Readonly<{
   setTimeout: (callback: () => void, ms: number) => unknown;
@@ -43,8 +44,10 @@ export class ServerProcessShutdown {
     this.sweep = options.sweep ?? (() => terminateServerProcessTree());
     this.timers = options.timers ?? defaultTimers;
     runtime.on('SIGINT', this.signal); runtime.on('SIGTERM', this.signal); runtime.on('message', this.message);
-    if (runtime.send) this.transportReady = this.send(SHUTDOWN_WIRE.ready).catch(() => {
-      this.transportFailed = true; void this.request();
+    // No time limit here: start-up blocks synchronously next (migrations), so a timer armed now is overdue at the first
+    // event-loop turn and, on Windows, fires before the pipe's confirmation. Only a send error fails the transport.
+    if (runtime.send) this.transportReady = this.deliver(SHUTDOWN_WIRE.ready).catch((error: unknown) => {
+      console.error(`Shutdown IPC readiness failed: ${String(error)}`); this.transportFailed = true; void this.request();
     });
   }
   setCleanup(cleanup: () => Promise<void>): void { this.cleanup = cleanup; }
@@ -60,7 +63,8 @@ export class ServerProcessShutdown {
       await this.startupSettled;
       let code = 0;
       try {
-        if (await this.cleanupWithinBound() === 'expired') {
+        // The cut cleanup keeps running beside the sweep.
+        if (await this.withinBound(this.cleanupOnce(), this.cleanupTimeoutMs) === 'expired') {
           code = 1; console.error(`Server shutdown exceeded ${this.cleanupTimeoutMs / 1000}s; forcing exit`);
         }
       } catch (error) { code = 1; console.error('Backend shutdown incomplete', error); }
@@ -70,7 +74,9 @@ export class ServerProcessShutdown {
       if (sweep.outcome === 'unconfirmed') {
         code = 1; console.error(`Server process-tree sweep unconfirmed (${sweep.targets} target(s)): ${sweep.reason}`);
       }
-      await this.transportReady;
+      if (await this.withinBound(this.transportReady, IPC_FLUSH_MS) === 'expired') {
+        code = 1; console.error(`Shutdown IPC readiness unconfirmed after ${IPC_FLUSH_MS}ms`);
+      }
       if (this.transportFailed) code = 1;
       if (this.runtime.send) {
         try { await this.send(code ? SHUTDOWN_WIRE.failed : SHUTDOWN_WIRE.complete); }
@@ -79,20 +85,20 @@ export class ServerProcessShutdown {
       this.dispose(); this.runtime.exit(code);
     })();
   }
-  /** Resolves 'expired' when cleanup is still running at the bound; the cut cleanup keeps running beside the sweep. */
-  private cleanupWithinBound(): Promise<'done' | 'expired'> {
+  /** Resolves 'expired' when the work is still running at the bound; a rejection of the work passes through. */
+  private withinBound(work: Promise<void>, ms: number): Promise<'done' | 'expired'> {
     return new Promise((resolve, reject) => {
-      const timer = this.timers.setTimeout(() => resolve('expired'), this.cleanupTimeoutMs);
-      this.cleanupOnce().then(() => { this.timers.clearTimeout(timer); resolve('done'); },
+      const timer = this.timers.setTimeout(() => resolve('expired'), ms);
+      work.then(() => { this.timers.clearTimeout(timer); resolve('done'); },
         error => { this.timers.clearTimeout(timer); reject(error); });
     });
   }
-  private send(value: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const timer = this.timers.setTimeout(() => reject(new Error('Shutdown IPC flush timed out')), 250);
-      try { this.runtime.send!(value, error => { this.timers.clearTimeout(timer); error ? reject(error) : resolve(); }); }
-      catch (error) { this.timers.clearTimeout(timer); reject(error); }
-    });
+  private async send(value: string): Promise<void> {
+    if (await this.withinBound(this.deliver(value), IPC_FLUSH_MS) === 'expired') throw new Error('Shutdown IPC flush timed out');
+  }
+  /** Settles on the send's callback; a synchronous throw (a closed channel) rejects too. */
+  private deliver(value: string): Promise<void> {
+    return new Promise((resolve, reject) => { this.runtime.send!(value, error => { error ? reject(error) : resolve(); }); });
   }
   dispose(): void {
     this.runtime.off('SIGINT', this.signal); this.runtime.off('SIGTERM', this.signal); this.runtime.off('message', this.message);

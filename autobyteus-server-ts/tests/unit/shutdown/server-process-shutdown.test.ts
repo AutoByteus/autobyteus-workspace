@@ -1,5 +1,6 @@
 import { it, expect, vi, afterEach } from 'vitest';
 import { EventEmitter } from 'node:events';
+import { stat } from 'node:fs';
 import { ServerProcessShutdown, StartupCancelled, SHUTDOWN_WIRE } from '../../../src/shutdown/server-process-shutdown.js';
 import { terminateServerProcessTree, type ProcessTreeSweepResult } from '../../../src/shutdown/server-process-tree-sweep.js';
 import { SHUTDOWN_WIRE as DESKTOP_WIRE } from '../../../../autobyteus-web/electron/server/managedBackendShutdownClient.js';
@@ -10,6 +11,33 @@ function runtime() { return Object.assign(new EventEmitter(), {
 /** Every case injects the sweep, so no test ever reads the real process table or signals anything. */
 const clean = () => vi.fn(async (): Promise<ProcessTreeSweepResult> => ({ outcome: 'confirmed', targets: 0 }));
 it('pairs the separately packaged exact shutdown literals', () => expect(SHUTDOWN_WIRE).toEqual(DESKTOP_WIRE));
+// autobyteus-790: on Windows the pipe confirms the ready send as an I/O completion, after the timers that fell due while
+// start-up blocked synchronously (the Prisma migrations). Real timers: fake timers cannot show the timers-vs-poll order.
+it('keeps starting when the ready confirmation arrives as an I/O completion after a long synchronous block', async () => {
+  const proc = runtime();
+  vi.mocked(proc.send!).mockImplementation(((_m: string, cb: (e: Error | null) => void) => {
+    stat('.', () => cb(null)); return true;
+  }) as never);
+  const owner = new ServerProcessShutdown(proc, { sweep: clean() });
+  const until = Date.now() + 400; while (Date.now() < until) { /* synchronous start-up work */ }
+  await new Promise(resolve => setTimeout(resolve, 50));
+  expect(owner.requested).toBe(false); expect(proc.exit).not.toHaveBeenCalled();
+  owner.dispose();
+});
+it.each([
+  ['calls back with an error', (_m: string, cb: (e: Error) => void) => { cb(new Error('channel closed')); return true; }],
+  ['throws', () => { throw new Error('channel closed'); }],
+])('names the readiness failure in one error line and exits 1 when the ready send %s', async (_case, send) => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const proc = runtime(); vi.mocked(proc.send!).mockImplementationOnce(send as never);
+  const owner = new ServerProcessShutdown(proc, { sweep: clean() }); await Promise.resolve();
+  expect(owner.requested).toBe(true); expect(() => owner.checkpoint()).toThrow(StartupCancelled);
+  owner.settleStartup(); await owner.request();
+  expect(error).toHaveBeenCalledExactlyOnceWith('Shutdown IPC readiness failed: Error: channel closed');
+  expect(proc.send).toHaveBeenLastCalledWith(SHUTDOWN_WIRE.failed, expect.any(Function));
+  expect(proc.exit).toHaveBeenCalledExactlyOnceWith(1);
+  error.mockRestore();
+});
 it('latches shutdown during startup, transfers authority and closes once after the barrier', async () => {
   const proc = runtime(), owner = new ServerProcessShutdown(proc, { sweep: clean() });
   const prereq = vi.fn(async () => {}), app = vi.fn(async () => {});
