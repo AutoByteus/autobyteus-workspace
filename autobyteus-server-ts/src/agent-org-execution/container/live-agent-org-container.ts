@@ -97,6 +97,20 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
     return { result: await this.commandAgentUnit(root, unit.orgAddress, command), executionKind: "agent" };
   }
 
+  /**
+   * The root of the unit that holds one of the Org's agents, restored when it is not live, as a message to the agent
+   * restores it (DEC-006). A Continue on a failed turn (autobyteus-83) needs it before it posts: the live roots find
+   * an agent only in a live unit root. `false` when the agent is not in the Org or its unit root cannot be restored.
+   */
+  async restoreUnitRootOf(agentRunId: string): Promise<boolean> {
+    const unit = await this.input.directory.unitOfAgent(this.orgRunId, agentRunId);
+    return unit !== null && await this.unitRoot(unit.run, true) !== null;
+  }
+
+  private unitRoot(run: Readonly<{ rootSubjectKind: string; rootRunId: string }>, restore: boolean): Promise<RootTeamRun | StandaloneAgentRunRoot | null> {
+    return run.rootSubjectKind === "agent_team" ? this.input.roots.team(run.rootRunId, restore) : this.input.roots.agent(run.rootRunId, restore);
+  }
+
   /** The Org's catalog facts (the candidates query), from its composed tree, as the Org's were. */
   collaboratorPort(): CollaboratorRootPort { return agentOrgCollaboratorPortFor(this.getExecutionTreeSnapshot()); }
 
@@ -113,8 +127,7 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
   /** `@` from the Org view, answered by the focused agent's unit root (restored: a message follows, DEC-006). */
   async resolveCollaboratorMentions(input: Readonly<{ focusedAgentRunId: string; mentions: readonly CollaboratorMention[] }>): Promise<RootCollaboratorAdmissionResult> {
     const unit = await this.input.directory.unitOfAgent(this.orgRunId, input.focusedAgentRunId);
-    const root = !unit ? null : unit.run.rootSubjectKind === "agent_team"
-      ? await this.input.roots.team(unit.run.rootRunId, true) : await this.input.roots.agent(unit.run.rootRunId, true);
+    const root = unit ? await this.unitRoot(unit.run, true) : null;
     if (!root) return { admitted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${input.focusedAgentRunId}' is not in AgentOrg '${this.orgRunId}'.` };
     return root.resolveCollaboratorMentions(input);
   }

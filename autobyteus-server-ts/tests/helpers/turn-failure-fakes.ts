@@ -130,11 +130,16 @@ export class RunTraceFixture {
  * Only the live roots are fake: they record the notice or switch they were asked to post.
  */
 export const continuationOverUnattachedRecorder = () => {
-  const recorder = new AgentRunMemoryRecorder();
   const roots = {
     postNotice: vi.fn(async () => ({ accepted: true as const, reason: "" })),
     switchAgentRuntime: vi.fn(async () => ({ kind: "switched" }) as never),
   };
+  return { roots, ...continuationOverRoots(roots as never) };
+};
+
+/** The same, over the roots the test gives (autobyteus-83 CR-006: a test that wants the real `LiveAgentRoots` over a stopped Org). */
+export const continuationOverRoots = (roots: ConstructorParameters<typeof FailedTurnContinuation>[0]["roots"]) => {
+  const recorder = new AgentRunMemoryRecorder();
   const claims = new TurnFailureClaims(recorder);
-  return { recorder, roots, claims, continuation: new FailedTurnContinuation({ claims, roots: roots as never }) };
+  return { recorder, claims, continuation: new FailedTurnContinuation({ claims, roots }) };
 };

@@ -236,8 +236,8 @@ export class AgentOrgStreamHandler {
 
   /**
    * The user's Continue on one of the Org's own agents' failed turn (autobyteus-83): the admission and restore of a
-   * message to it (a peer row's is refused, DEC-014; a restore the Org's admission refuses ends it), then the continuation,
-   * answered to the client that asked.
+   * message to it (a peer row's is refused, DEC-014; a restore the Org's admission refuses ends it; the Org, then the
+   * agent's unit root, are restored), then the continuation, answered to the client that asked.
    */
   private async handleContinueTurn(
     session: { egress: RootExecutionStreamEgress; view: OrgViewSession },
@@ -249,6 +249,8 @@ export class AgentOrgStreamHandler {
     if (this.sources.rows.peerRunOf(target)) return answer(NOT_CONTINUABLE);
     const run = this.service.getActive(orgRunId) ?? await this.service.restoreForInput(orgRunId);
     if ("accepted" in run) return answer(NOT_CONTINUABLE);
+    // The live roots find an agent only in a live unit root: restore the target's, as a message to it does (CR-006).
+    if (!await run.restoreUnitRootOf(target)) return answer(NOT_CONTINUABLE);
     const memoryDir = await this.memberMemoryDir(orgRunId, target);
     if (!memoryDir) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({

@@ -6,7 +6,9 @@ import type { AgentOrgRunEvent } from "../../../../src/agent-org-execution/domai
 import { createAgentOrgRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { delegatedChild, followTestChildRows, testRegistrations } from "../../../helpers/child-rows-feed.js";
-import { continuationOverUnattachedRecorder, RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { continuationOverRoots, continuationOverUnattachedRecorder, RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { LiveAgentRoots } from "../../../../src/agent-collaboration/execution/services/live-agent-roots.js";
+import { LiveAgentOrgContainer } from "../../../../src/agent-org-execution/container/live-agent-org-container.js";
 import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-notice-text.js";
 
 const orgRunId = "org-run-1";
@@ -73,6 +75,8 @@ const harness = (snapshot = { tree, messages, statuses, inputStates: [] },
       publisher.openSnapshotConnection(() => { const rows = atBase(); return read(snapshot, rows); }),
     executeAgentCommand,
     executeAgentCommandWithExecutionKind,
+    // The unit root of an agent, restored for a Continue (autobyteus-83 CR-006): held by the unit root a message restores.
+    restoreUnitRootOf: vi.fn(async (_agentRunId: string) => true),
   };
   // The run's registration (SR-046): managed (live) or stopped; a restore registers it, a stop unregisters it.
   let managed = !options.stopped;
@@ -206,6 +210,7 @@ describe("AgentOrgStreamHandler", () => {
     it("continues the agent's failed turn in its own folder, answering the client that asked with the outcome", async () => {
       const test = harness(); const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
       await test.handler.handleMessage(sessionId!, continueCommand());
+      expect(test.run.restoreUnitRootOf).toHaveBeenCalledExactlyOnceWith(agent.agentRunId);
       expect(test.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: agent.agentRunId, memoryDir: "/memory/org-agent", turnId: "turn-9", switchTo: null });
       expect(lastResult(client)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, command_id: "c-1",
         target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null } });
@@ -229,6 +234,80 @@ describe("AgentOrgStreamHandler", () => {
       } finally {
         traces.cleanup();
       }
+    });
+
+    /**
+     * CR-006: a stopped Org's unit root is not live, and the live roots find an agent only in a live root. The real
+     * container restores the unit's root as a message does; the real `LiveAgentRoots` then finds it (the notice goes through
+     * its root only after the restore), over the real claims and the real continuation: only the unit roots are fakes.
+     */
+    describe("the unit root of a stopped Org's agent is restored before the continuation (CR-006)", () => {
+      const unitOf = (rootSubjectKind: "agent" | "agent_team", rootRunId: string) => async (_orgRunId: string, agentRunId: string) =>
+        agentRunId === agent.agentRunId ? { run: { rootSubjectKind, rootRunId }, orgAddress: agent.address } : null;
+      const stoppedOrg = (unit: { rootSubjectKind: "agent" | "agent_team"; rootRunId: string }, traces: RunTraceFixture, restorable = true) => {
+        const live = new Set<string>();
+        const postNotice = vi.fn(async (_agentRunId: string, _notice: unknown) => ({ accepted: true as const }));
+        const rootOf = (rootRunId: string, restore: boolean) => {
+          if (restore && restorable) live.add(rootRunId);
+          return Promise.resolve(live.has(rootRunId) ? {} as never : null);
+        };
+        const unitRoots = { team: vi.fn(rootOf), agent: vi.fn(rootOf) };
+        const roots = new LiveAgentRoots({
+          roots: { placeOf: (agentRunId: string) => agentRunId === agent.agentRunId && live.has(unit.rootRunId)
+            ? { root: { rootSubjectKind: unit.rootSubjectKind, rootRunId: unit.rootRunId } } as never : null },
+          liveRoot: (root) => live.has(root.rootRunId) ? { postNotice, switchAgentRuntime: vi.fn() } as never : null,
+        });
+        const container = new LiveAgentOrgContainer({ container: { orgRunId } as never, composition: {} as never, stream: {} as never,
+          directory: { unitOfAgent: unitOf(unit.rootSubjectKind, unit.rootRunId) } as never, roots: unitRoots as never });
+        const real = continuationOverRoots(roots);
+        const test = harness(undefined, { stopped: true, memberDir: traces.dir, continuation: real.continuation });
+        test.run.restoreUnitRootOf.mockImplementation((agentRunId) => container.restoreUnitRootOf(agentRunId));
+        return { test, unitRoots, postNotice, live };
+      };
+
+      it.each([
+        ["an agent unit's own root", { rootSubjectKind: "agent" as const, rootRunId: agent.agentRunId }, "agent" as const],
+        ["a Team unit's root", { rootSubjectKind: "agent_team" as const, rootRunId: "unit-team-1" }, "team" as const],
+      ])("continues a stopped %s: restored first, then the notice reaches the agent through the live roots, once", async (_name, unit, restoredBy) => {
+        const traces = new RunTraceFixture("org-unit-root-");
+        try {
+          traces.user("turn-9").failure("turn-9");
+          const { test, unitRoots, postNotice } = stoppedOrg(unit, traces);
+          const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+          await test.handler.handleMessage(sessionId!, continueCommand());
+          expect(unitRoots[restoredBy]).toHaveBeenCalledExactlyOnceWith(unit.rootRunId, true);
+          expect(lastResult(client)?.payload).toMatchObject({ target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null });
+          expect(postNotice).toHaveBeenCalledExactlyOnceWith(agent.agentRunId, expect.objectContaining({ content: CONTINUE_TEXT }));
+          await test.handler.handleMessage(sessionId!, continueCommand());
+          expect(lastResult(client)?.payload).toMatchObject({ outcome: "already_continued" });
+          expect(postNotice).toHaveBeenCalledOnce();
+        } finally {
+          traces.cleanup();
+        }
+      });
+
+      it("a unit root that cannot be restored, or an agent no unit holds, is not continuable: nothing is posted and the failure is not claimed", async () => {
+        const traces = new RunTraceFixture("org-unit-root-refused-");
+        try {
+          traces.user("turn-9").failure("turn-9");
+          const unit = { rootSubjectKind: "agent" as const, rootRunId: agent.agentRunId };
+          const { test, postNotice } = stoppedOrg(unit, traces, false);
+          const client = connection(); const sessionId = await test.handler.connect(client.socket, orgRunId);
+          await test.handler.handleMessage(sessionId!, continueCommand());
+          expect(lastResult(client)?.payload).toMatchObject({ outcome: "not_continuable" });
+          await test.handler.handleMessage(sessionId!, continueCommand({ target_agent_run_id: "not-in-this-org" }));
+          expect(lastResult(client)?.payload).toMatchObject({ target_agent_run_id: "not-in-this-org", outcome: "not_continuable" });
+          expect(postNotice).not.toHaveBeenCalled();
+
+          // The same failure is still claimable once the unit's root can be restored: the refusal took no claim.
+          const restorable = stoppedOrg(unit, traces);
+          const again = connection(); const againSession = await restorable.test.handler.connect(again.socket, orgRunId);
+          await restorable.test.handler.handleMessage(againSession!, continueCommand());
+          expect(lastResult(again)?.payload).toMatchObject({ outcome: "accepted" });
+        } finally {
+          traces.cleanup();
+        }
+      });
     });
 
     it("passes the picked model and answers a refused switch with the node's words", async () => {

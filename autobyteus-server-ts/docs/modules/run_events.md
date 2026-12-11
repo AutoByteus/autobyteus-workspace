@@ -135,11 +135,14 @@ after a reload, and the person can continue it.
   (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). A run's own status payload (`AgentRun`, in `agent-execution/domain`)
   reads no file: its lifecycle state holds the open failure (declared by the failure, cleared by a newer turn, restored at attach), so `last_turn_failed` is that on `offline`
   and `status === "error"` otherwise (`agent-execution/domain` does not import the reader). **`status` itself is never changed: `offline` means
-  not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true.
+  not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true. A stopped Org's rows read it from the run status
+  feed, whose offline list of an Org run is its tree's agents (`RunOwnAgentsReader.orgUnitAgentsOf`: a direct agent in its own unit run, a Team unit's members in
+  the Team run, each with the folder that unit run's listing gives; `compositions/run-status-agents.ts`). The delegation census lists none for an Org container
+  (its units' agents belong to their own runs), so the feed does not take its list from there.
 - **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
   before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
 - **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`, beside the
-  `LiveAgentRoots` it drives). It is admitted and restores a stopped run as `SEND_MESSAGE` does, claims the failure (naming the run's memory folder, as the handler
+  `LiveAgentRoots` it drives). It is admitted and restores a stopped run as `SEND_MESSAGE` does (an Org's stream restores the Org, then the target's unit root, `LiveAgentOrgContainer.restoreUnitRootOf`: the live roots find an agent only in a live unit root), claims the failure (naming the run's memory folder, as the handler
   resolved it for the run it restored: a Team member or Org unit that has not started has no recorder yet), and posts one SYSTEM continue notice (`sender_id`
   `system.failed_turn_continue`, shown as "Continued after an error") to the run's root (`LiveAgentRoots.postNotice`); with a picked model it has the
   root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a `CONTINUE_TURN_RESULT`

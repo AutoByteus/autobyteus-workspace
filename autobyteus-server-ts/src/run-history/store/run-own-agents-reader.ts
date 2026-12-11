@@ -29,6 +29,10 @@ export type RunListingFacts =
 const localDelegation = (from: DelegatedFrom | undefined): RunDelegatedFrom | null => from && from.nodeId === undefined && from.delegatorAgentRunId
   ? { delegatingRun: { rootSubjectKind: from.delegatingRun.kind, rootRunId: from.delegatingRun.runId }, delegatorAgentRunId: from.delegatorAgentRunId } : null;
 
+/** An agent the Org's tree rows show, with the unit root that holds it (autobyteus-83 SR-013): its own run, or its Team unit's. */
+export type OrgUnitAgent = Readonly<{ agentRunId: string; unitRoot: RootExecutionIdentity }>;
+type OrgOwnTree = Extract<RunOwnTree, { kind: "agent_org" }>;
+
 type MemberNode = Readonly<{ address?: string; agentRunId?: string; agentDefinitionId?: string; coordinatorAddress?: string; members?: readonly MemberNode[] }>;
 const agentsOfMembers = (members: readonly MemberNode[]): RunAgent[] => members.flatMap((member) => member.agentRunId
   ? [{ agentRunId: member.agentRunId, address: member.address ?? null, agentDefinitionId: member.agentDefinitionId ?? null }]
@@ -95,9 +99,8 @@ export class RunOwnAgentsReader implements RunFilesReader {
    * An Org container's parts as its tree shows them: each unit at its Org address, a Team unit's members at `P/x`; then
    * each unit leaving the Org (removed while working, REQ-009), tagged leaving, unless a current unit took its address.
    */
-  private async containerTreeOf(file: AgentOrgContainerFile): Promise<RunOwnTree> {
-    type Part = Extract<RunOwnTree, { kind: "agent_org" }>["parts"][number];
-    const parts: Part[] = [];
+  private async containerTreeOf(file: AgentOrgContainerFile): Promise<OrgOwnTree> {
+    const parts: OrgOwnTree["parts"][number][] = [];
     const current = new Set(file.rootOrg.units.map((unit) => unit.address as string));
     const leaving = file.rootOrg.formerUnits.filter((unit) => unit.leaving && !current.has(unit.address));
     for (const unit of [...file.rootOrg.units, ...leaving]) {
@@ -141,6 +144,20 @@ export class RunOwnAgentsReader implements RunFilesReader {
         return container ? this.containerTreeOf(container) : null;
       }
     }
+  }
+
+  /**
+   * The agents an Org's rows show, from the same parts its tree rows come from (`containerTreeOf`, leaving units as the rows
+   * show them), each with its unit root: a direct agent in its own run, a Team unit's member in its Team run (autobyteus-83
+   * SR-013: the run status feed's offline list of an Org). Not the delegation census (`partsOf`: an Org container hosts no
+   * agent there, each unit's agents belong to their own runs). `[]` for an Org that is not a container.
+   */
+  async orgUnitAgentsOf(orgRunId: string): Promise<readonly OrgUnitAgent[]> {
+    const container = await this.containerOf(orgRunId);
+    if (!container) return [];
+    return (await this.containerTreeOf(container)).parts.flatMap((part): OrgUnitAgent[] => part.kind === "agent"
+      ? [{ agentRunId: part.agentRunId, unitRoot: { rootSubjectKind: "agent", rootRunId: part.agentRunId } }]
+      : part.members.map((member) => ({ agentRunId: member.agentRunId, unitRoot: { rootSubjectKind: "agent_team", rootRunId: part.teamRunId } })));
   }
 
   /** The run's own record of its delegation (SR-072 F-24); `null` when its file is absent or it records no local delegator. */

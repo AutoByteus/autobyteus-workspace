@@ -86,6 +86,7 @@ import { RunTreeView } from "../agent-collaboration/delegation/run-tree-view.js"
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeProjectRunLinks } from "./project-run-links-composition.js";
 import { createRunViewSources, type RunViewSources } from "./run-view-composition.js";
+import { createRunStatusAgentsOf } from "./run-status-agents.js";
 import { createPeerRunOf } from "../agent-collaboration/execution/remote/peer-runs.js";
 import { bindProcessRunningAgentsListing } from "../agent-collaboration/running/running-agents-listing.js";
 import { followApplicationRunStatus } from "../services/agent-streaming/agent-run-follower.js";
@@ -334,11 +335,7 @@ export const composeCollaboration = async (input: Readonly<{
     // node's answer is kept with its status (SR-086 G-B2), asked when it is held, on Retry and after an unasked end.
     const runStatus = new RunStatusService({ agents: (kind) => kind === "agent_org" ? orgAgents : liveAgents(kind), registrations: input.activeRoots,
       // Each local agent with where it keeps its memory: an offline agent's open failure is read there (autobyteus-83).
-      agentsOf: async (run) => {
-        const dirs = await memoryLocations.listRootAgentMemoryDirs({ kind: run.rootSubjectKind as "agent" | "agent_team" | "agent_org", runId: run.rootRunId })
-          .catch((error: unknown) => { console.warn(`Run '${run.rootRunId}': its agents' folders could not be read: ${String(error)}`); return new Map<string, string>(); });
-        return (await tree.agentsOf(run)).map((agent) => ({ agentRunId: agent.agentRunId, memoryDir: dirs.get(agent.agentRunId) ?? null }));
-      }, peerRunOf,
+      agentsOf: createRunStatusAgentsOf({ tree, ownFiles, memoryLocations }), peerRunOf,
       peerNodeName: async (nodeId) => (await peerNodeNames([nodeId], input.remoteChannel())).get(nodeId) ?? nodeId,
       peerSummary: async (peer) => {
         const summary = (await peerStatuses([peer.link], input.remoteChannel))[0] ?? null;

@@ -10,6 +10,7 @@ import { resetRootRunPackageReadinessIndex } from "../../../../src/run-history/s
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 import { writeStoredOrgContainer } from "../../../helpers/stored-org-container.js";
 import { AgentRunMetadataStore } from "../../../../src/run-history/store/agent-run-metadata-store.js";
+import { AgentOrgContainerStore } from "../../../../src/run-history/store/agent-org-container-store.js";
 import { testAgentOrgExecutionTree, testOrgAgentNode, testOrgTeamNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
 
 /** autobyteus-461 contract §2.6 (V-14, AR-014): a run's agents from its own parts, for `DelegationIndex.runOfAgent`. */
@@ -81,6 +82,34 @@ describe("RunOwnAgentsReader", () => {
       { kind: "agent", agentRunId: "ceo-d", definitionId: "ceo-def" },
       { kind: "team", teamRunId: "dev-d", definitionId: "dev-team-def", members: [{ agentRunId: "lead-d", definitionId: "lead-def" }] },
     ] });
+  });
+
+  // autobyteus-83 SR-013: the run status feed lists a stopped Org's rows' agents; the delegation census (partsOf) still lists none.
+  it("orgUnitAgentsOf: the agents the Org's rows show, each with its unit root (a direct agent's own run, a Team unit's Team run), leaving units too; [] for a run that is not a container", async () => {
+    const memory = await fs.mkdtemp(path.join(os.tmpdir(), "run-org-unit-agents-"));
+    roots.push(memory);
+    await writeStoredOrgContainer(memory, { orgRunId: "org-u", units: [
+      { kind: "agent", address: "/ceo", runId: "ceo-u" },
+      { kind: "agent_team", address: "/dev", runId: "dev-u", coordinatorAddress: "/lead",
+        members: [{ address: "/lead", agentRunId: "lead-u" }, { address: "/writer", agentRunId: "writer-u" }] },
+      { kind: "agent", address: "/old", runId: "old-u" },
+    ] });
+    // The last unit was removed while it was working: it is a former unit that is still leaving (REQ-009), as the rows show it.
+    const store = new AgentOrgContainerStore();
+    const dir = new AgentMemoryLayout(memory).getOrgDirPath("org-u");
+    const file = (await store.read(dir, "org-u"))!;
+    const [ceo, dev, old] = file.rootOrg.units;
+    await store.write(dir, { ...file, rootOrg: { ...file.rootOrg, units: [ceo!, dev!], formerUnits: [{ ...old!, leaving: true }] } });
+    const reader = new RunOwnAgentsReader(memory);
+    expect(await reader.orgUnitAgentsOf("org-u")).toEqual([
+      { agentRunId: "ceo-u", unitRoot: { rootSubjectKind: "agent", rootRunId: "ceo-u" } },
+      { agentRunId: "lead-u", unitRoot: { rootSubjectKind: "agent_team", rootRunId: "dev-u" } },
+      { agentRunId: "writer-u", unitRoot: { rootSubjectKind: "agent_team", rootRunId: "dev-u" } },
+      { agentRunId: "old-u", unitRoot: { rootSubjectKind: "agent", rootRunId: "old-u" } },
+    ]);
+    // The census is unchanged: an Org container hosts no agent there, each unit's agents belong to their own runs.
+    expect(await reader.partsOf({ rootSubjectKind: "agent_org", rootRunId: "org-u" })).toMatchObject({ agents: [] });
+    expect(await reader.orgUnitAgentsOf("gone")).toEqual([]);
   });
 
   it("partsOf (contract §2.3, model.py standing): an agent run's stored address, or none before it collaborates; an org's agents, mounted members and mounted teams", async () => {
