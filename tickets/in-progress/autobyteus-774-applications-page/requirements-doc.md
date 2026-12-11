@@ -154,6 +154,7 @@ As the template: blocking findings cite a UC/REQ/AC; new behavior is a Requireme
 | --- | --- | --- | --- | --- |
 | QR-001 | REQ-008 | Operability | No new start-up work; the listing is fetched only when an owner opens the page and at Install/Update (bounded 10 s, shared) | Probe |
 | QR-002 | REQ-005 | Security | Owner-only operations unchanged (server `requireOwner`) | Existing server tests |
+| QR-003 | all | Test safety (TESTING Rule 2; PM 2026-12-11, FU-003 → autobyteus-783) | Every probe or self-check node of this ticket starts with the inherited `AUTOBYTEUS_*`, `DB_NAME`, `ENABLE_*` and provider-key variables removed and a probe-owned `HOME`; no probe runs against the founder's live nodes | The handoffs of implementation, API/E2E and delivery state how each run's environment was built |
 
 ## Data Continuity And Acceptable Loss
 

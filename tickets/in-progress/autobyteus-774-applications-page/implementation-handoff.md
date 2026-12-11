@@ -7,7 +7,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applic
 ## Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: architecture review selected (Large / High); ARCH-REV-002 Pass on SR-006; the Pass is the design approval (founder's rule). No release without the founder's word.
-- Requirements doc: `tickets/in-progress/autobyteus-774-applications-page/requirements-doc.md` (approved at SR-004)
+- Requirements doc: `tickets/in-progress/autobyteus-774-applications-page/requirements-doc.md` (approved at SR-004; QR-003 added 2026-12-11 as a verification constraint, solution revision record addendum, FU-003 → autobyteus-783)
 - Investigation notes: `tickets/in-progress/autobyteus-774-applications-page/investigation-notes.md`
 - Solution revision record: `tickets/in-progress/autobyteus-774-applications-page/solution-revision-record.md`
 - Design spec: `tickets/in-progress/autobyteus-774-applications-page/design-spec.md` (SR-006)
@@ -153,6 +153,20 @@ Evidence folder: `tickets/in-progress/autobyteus-774-applications-page/evidence/
 Reuse after the last runs: `2b1e2aa870` removes one prop binding in a template (the binding's value is still used for readiness) and changes its spec; IMP-13 reruns what it reaches. The web typecheck, guards and literal audit were not rerun for it: it adds no text, no import and no type. `19d767ec23` changes only two probe scripts, which no suite runs.
 
 Not run (owned downstream or not reached): server E2E `pnpm test:e2e` (API/E2E, TESTING.md › Whole suites); browser probes and `test:e2e:mobile-shell` (API/E2E); `test:electron` (no `autobyteus-web/electron/` change); `pnpm test:conversation-order` (no conversation, streaming or run-history code changed); `test:engine-config` and `application-sdk:verify-packed` (the devkit's config engine and packing unchanged; only the validator's entry reading and texts changed, covered by IMP-11).
+
+### How each run's environment was built (QR-003)
+
+All runs were started from the agent shell, which carries the user's AutoByteus environment (`DB_NAME`, `AUTOBYTEUS_*` package and skill roots, `AUTOBYTEUS_API_KEY`, `ENABLE_APPLICATIONS`, ...). No run used the user's data folder or reached one of the founder's live nodes.
+
+| Runs | Node started? | Environment |
+| --- | --- | --- |
+| IMP-10 rendered self-check: probe server | Yes, the only node of this ticket | `preview.mjs` `cleanEnv()`: the inherited `AUTOBYTEUS_*`, `DB_NAME`, `DATABASE_URL`, `ENABLE_*`, `APP_ENV` and provider-key variables (`CLAUDE_`, `CODEX_`, `OPENAI_`, `ANTHROPIC_`, `GEMINI_`, `GOOGLE_`) removed; then only the probe's own values set (`facts.json` `backendEnvKeys`); `HOME` = a folder inside the probe-owned root; `--data-dir` = the probe-owned root's `server-data`; loopback ports; the root removed at the end (`facts.json` `cleanup`). The first attempt, before `cleanEnv()`, inherited the variables (above, and FU-003); its output was deleted. |
+| IMP-10: Nuxt dev server and headless Chrome | No (a renderer pointed at the probe server) | Nuxt: `cleanEnv()` with the user's `HOME` (it serves files and reads the pnpm store, no AutoByteus data). Chrome: Playwright's own temporary profile. |
+| IMP-09 `test:integration` (and its prepare), IMP-11 devkit | No | Started with `env -u` for every inherited `AUTOBYTEUS_*`, `DB_NAME`, `DATABASE_URL`, `ENABLE_*`, `APP_ENV` and provider-key variable; `HOME` kept (pnpm store). Integration files run in process; the suite's database was `autobyteus-server-ts/tests/.tmp/server-data/db/test.db` (log). Devkit engine tests use fakes and temporary folders. |
+| IMP-05 server unit, IMP-08 narrow integration | No | Inherited shell; the server test setup (`tests/setup/test-environment-isolation.ts`) removes every variable outside its allowlist before a unit or integration file loads (so `DB_NAME`, `AUTOBYTEUS_*`, `ENABLE_*` and `*_API_KEY` are gone) and points Prisma at the test database (`prisma-env.ts`). |
+| IMP-01..04, IMP-06, IMP-07, IMP-12, IMP-13 (typechecks, web specs in jsdom, guards, contract checks, a text search) | No | Inherited shell; none starts a node or opens a database. |
+
+Noticed, for autobyteus-783: outside `tests/unit`, `tests/integration` and `tests/app-data-migrations`, the server test setup removes only `DATABASE_URL`, `DB_TYPE`, `APP_ENV`, `ENABLE_*` and `AUTOBYTEUS_*`, not `DB_NAME`. The server's `src` never reads `DB_NAME` (it uses its data folder's own database), so this exposes nothing today.
 
 ## Frontend Rendered-Result Check
 
