@@ -1,0 +1,64 @@
+{
+  "readyStop": {
+    "status": 200,
+    "state": "stopped",
+    "lastFailure": null,
+    "containerGone": true,
+    "pageQueryWhileStopped": {
+      "status": 409,
+      "code": "APPLICATION_STOPPED"
+    },
+    "pageListWhileStopped": {
+      "status": 200,
+      "body": {
+        "computers": []
+      }
+    },
+    "entered": 200,
+    "events": [
+      {
+        "eventId": "b1577edf-c714-425d-bf16-222b46b8bf3c",
+        "family": "COMPUTER_READY",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d622d41796f3353692532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "0551f4e7-c2bf-4d3a-8625-f9ae05010038",
+        "producer": {
+          "agentRunId": "computer_agent_5faee74cbf0a4f6596f5356b31a1a0cf",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_9ae20d71ce",
+          "kind": "plain"
+        },
+        "publishedAt": "2026-12-11T23:36:41.121Z",
+        "deliveredAt": "2026-12-11T23:36:41.130Z"
+      },
+      {
+        "eventId": "17d0337f-f54b-491a-a703-798f699ab38d",
+        "family": "COMPUTER_REMOVED",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d622d41796f3353692532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "0551f4e7-c2bf-4d3a-8625-f9ae05010038",
+        "producer": {
+          "agentRunId": "computer_agent_5faee74cbf0a4f6596f5356b31a1a0cf",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_9ae20d71ce",
+          "kind": "plain",
+          "reason": "application_stopped"
+        },
+        "publishedAt": "2026-12-11T23:36:44.912Z",
+        "deliveredAt": "2026-12-11T23:36:45.092Z"
+      }
+    ]
+  },
+  "startingStop": {
+    "stateAtStop": "starting",
+    "status": 200,
+    "lastFailure": null,
+    "createResult": "not logged (the run ended first)",
+    "serverLogNamesRefusal": false,
+    "containerGone": true,
+    "entered": 200,
+    "events": []
+  }
+}
