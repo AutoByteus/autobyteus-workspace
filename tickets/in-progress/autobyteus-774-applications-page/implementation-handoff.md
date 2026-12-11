@@ -18,12 +18,12 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applic
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Rework` (round 2)
+- Implementation cycle: `Local Fix` (round 3)
 - Implementation revision record: `tickets/in-progress/autobyteus-774-applications-page/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002`
+- Current implementation revision ID: `IR-003`
 - Related solution revision IDs: SR-009 (SR-008, SR-006; requirements SR-004, QR-003 addendum)
 - Related architecture-review revision IDs: ARCH-REV-004 (ARCH-REV-003 findings AR-006 resolved upstream; ARCH-REV-002)
-- Related code-review / API/E2E / delivery revision IDs: CRR-001 Pass with Low CR-001..CR-004 (all fixed in IR-002, `a8db055ba1`); CRR-002 Design Impact CR-005 (built in IR-002, `030d00ebc7`); API-REV-001 Fail API-06 (the cause of CR-005); CRR-003 Pass on IR-002 (10/10, CR-001..CR-005 resolved), routed to API/E2E
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 Pass with Low CR-001..CR-004 (all fixed in IR-002, `a8db055ba1`); CRR-002 Design Impact CR-005 (built in IR-002, `030d00ebc7`); API-REV-001 Fail API-06 (the cause of CR-005); CRR-003 Pass on IR-002 (10/10, CR-001..CR-005 resolved), routed to API/E2E; API/E2E round 2 findings F-1, F-2 (application-listing-probe P08, Low; sent directly at the founder's request), fixed in IR-003 (`2183723713`)
 - Triggering finding IDs: CR-005 (via SR-008/SR-009, ARCH-REV-004); CR-001..CR-004 fixed in the same round. IR-001: AR-005 fixed in passing, below
 
 Commits (on top of `f527ea0a18`):
@@ -41,7 +41,9 @@ Commits (on top of `f527ea0a18`):
 | `0ea17e3b9c`, `01d0276b97`, `1c103abba1` | IR-001 ticket documents and evidence; QR-003; the CRR-001 Pass recorded |
 | `030d00ebc7` | IR-002: launch readiness reads Antigravity and Grok sign-in (SR-008: adapter `runtime_sign_in`; SR-009: validator reports a signed-out availability as a sign-in); runtime docs |
 | `a8db055ba1` | IR-002: CR-001 dead parameter; CR-002 localized failure and readiness lines; CR-003 `narrowFullWidth` prop; CR-004 server doc |
-| last commit on the branch | IR-002 ticket documents and evidence (`docs(ticket): autobyteus-774 …`) |
+| `bfa2dfe0d6`, `11080024f2` | IR-002 ticket documents and evidence; the CRR-003 Pass recorded |
+| `2183723713` | IR-003: F-1 Replace marks the replaced package (by the install answer's `packageId`, not by name); F-2 focus returns to the install dialog when its file part swaps content, so Esc closes it |
+| last commit on the branch | IR-003 ticket documents and evidence (`docs(ticket): autobyteus-774 …`) |
 
 ## Routing Classification (Mandatory)
 
@@ -161,7 +163,10 @@ Evidence folder: `tickets/in-progress/autobyteus-774-applications-page/evidence/
 | IMP-16 | IR-002 server typecheck | same | Server `src` and tests | Pass: production 0; tests 869 in 283 files = baseline | `IMP-16-ir002-server-typecheck.log` | `[typecheck] PASS` |
 | IMP-17 | IR-002 web specs `components/run-settings`, `components/applications`, the page store spec, `localization` | same | CR-002 and CR-003 code, every run settings and application component, catalog checks | Pass 279/279 (48 files), plus `ExistingRunConfigEditor.savedSnapshot.spec.ts` 13/13 (it renders the member rows); a first run failed 1 new case (an untyped stub prop), fixed in the spec | `IMP-17-ir002-web-specs.log` | `Tests 279 passed` |
 | IMP-18 | IR-002 web typecheck, `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | same | Web app; the three new message keys | Pass (production 0, tests 85 in 35 = baseline; guards and audit exit 0) | `IMP-18-ir002-web-typecheck-and-guards.log` | `[typecheck] PASS`, `exit=0` |
+| IMP-19 | IR-003 specs of the two changed files: `ApplicationInstallDialog.spec.ts`, `applicationsPageStore.spec.ts` | `11080024f2` + IR-003 tree (code = `2183723713`) | Install dialog (file warning, Replace question, refusal, folder), page store marks | Pass 19/19. Guard: with the two source files set back, the 4 new or changed cases fail | `IMP-19-ir003-install-dialog-specs.log` | `Tests 19 passed`, then `4 failed` |
 | IMP-13 | Setup specs after `2b1e2aa870` | `19d767ec23` (code `2b1e2aa870`) | `components/applications/setup` | Pass 48/48 | `IMP-13-agent-editor-rerun.log` | `Tests 48 passed` |
+
+IR-003 reuse (as API/E2E asked): only the two changed files' specs (IMP-19). No type, text or import changed (`markNewInstalls` keeps its signature; its third argument is now a package id), so the typechecks, guards and literal audit are not reached. API/E2E reruns its Applications page probe (API-02) on `2183723713`.
 
 IR-002 reuse: the change reaches server launch readiness (adapter, validator), the bundle provider's validation step, two run settings components, the page store, the team editor and message catalogs. IMP-14..IMP-18 rerun exactly those, at a 1-minute load of 78–99 (narrow runs, one worker for server tests); the whole server unit and integration suites (IMP-05, IMP-09) and the whole web suite (IMP-03) were not rerun: every test file that names the changed modules ran in IMP-14/IMP-15/IMP-17 (search over the server `tests/`, `test-support/` and the web specs; the two files outside the folders were added to IMP-14 and IMP-17). The rendered check (IMP-10) was not rerun: the application team Configure renders the same classes as in IMP-10 (`narrowFullWidth` set), other run settings return to the base classes (IMP-17 case), and the readiness change is server-side with an unchanged web notice. Devkit, contracts and R-004 (IMP-07, IMP-11, IMP-12) are not reached.
 

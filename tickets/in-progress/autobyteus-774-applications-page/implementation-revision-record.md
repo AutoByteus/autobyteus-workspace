@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md` round 2 (ARCH-REV-002, Pass) | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented; to code review |
+| IR-003 | API/E2E Engineer, round 2 message (application-listing-probe P08; founder's request to send it directly) | F-1, F-2 | `Local Fix` | API/E2E round 2, CRR-003 | Implemented; to API/E2E (API-02 rerun), then code review with the round |
 | IR-002 | Architecture Reviewer, `design-review-report.md` (ARCH-REV-004, Pass on SR-009), after CRR-002 (CR-005) | CR-005; CR-001..CR-004 | `Design Impact` rework (CR-005) + `Local Fix` (CR-001..CR-004) | SR-008, SR-009, ARCH-REV-004, CRR-001, CRR-002, API-REV-001 | Implemented; to code review |
 
 ## Revision Entries
@@ -59,3 +60,27 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: IMP-14..IMP-18 pass (`implementation-handoff.md` › Checks Run, with the IR-002 reuse note). With the two readiness source files set back, 13 of the 56 cases in the changed server test files fail.
 - Next recipient or routing: Code Reviewer (Large / High route).
 - Remaining limitations or risks: R-006 and R-007 as accepted by the design; the E2E fixtures' scripted Antigravity must answer `agy models` as signed in under QR-003's clean HOME (API/E2E).
+
+### IR-003 — Replace marks its card; Esc still closes the install dialog after a swap
+
+- Triggering role, report path, and round: API/E2E Engineer, round 2, by message (evidence `/private/tmp/api774/ev-r2/API-02/result.json`, `P08-after-replace-mark.png`, `P08-file-refused.png`), found by `autobyteus-web/tests/e2e/application-listing-probe.mjs` case P08 on a built node. Sent straight to implementation at the founder's request.
+- Triggering finding IDs: F-1, F-2 (Low).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-002, code review Pass (CRR-003).
+- Current authoritative result: both fixed; the two spec files pass (IMP-19).
+- Related solution revision IDs: SR-009 (unchanged)
+- Related architecture-review revision IDs: ARCH-REV-004 (unchanged)
+- Related code-review revision IDs: CRR-003 (the fix goes to code review with API/E2E's round result)
+- Related API/E2E revision IDs: API/E2E round 2 (F-1, F-2)
+- Related delivery revision IDs: N/A
+- Why this change is recorded: after a file Replace the card showed "Installed" instead of "Replaced" (UI spec TR-007 / UXJ-003, AC-005); after a refused file, Esc did not close the dialog (UI spec: Dialogs).
+- Approved behavior or requirement IDs affected: AC-005, UC-005; the UI spec's dialog rule.
+- Implementation delta (`2183723713`):
+  1. F-1: `applicationsPageStore.markNewInstalls(before, mark, replacedPackageId)` marks the row whose `packageId` the node's install answer names (`InstalledApplicationFile.packageId`); `ApplicationInstallDialog.vue` passes it. A file install's `displayName` is its folder's base name, never the application's name, so the old name match could not hit.
+  2. F-2: `ApplicationInstallDialog.vue` watches the file part's state (`chosen`, `replaceFor`) after render; when focus is no longer inside the dialog, it focuses the panel, which holds the Esc handler. Covers the refusal, the Replace question and Cancel.
+  3. Specs: fixtures use an application name ("File Probe") that differs from the display name ("file-probe"); the refusal and Replace cases press a focused button and send Esc where the focus is.
+- Changed files or areas: `autobyteus-web/components/applications/ApplicationInstallDialog.vue`, `autobyteus-web/stores/applicationsPageStore.ts` and their two spec files.
+- Local validation and result: IMP-19 pass 19/19; with the two source files set back, the 4 new or changed cases fail.
+- Next recipient or routing: API/E2E (reruns API-02 on `2183723713`), who sends the round's result with this fix to code review.
+- Remaining limitations or risks: none new.
+

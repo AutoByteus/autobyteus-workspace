@@ -1,0 +1,20 @@
+# IMP-19 (IR-003) the two spec files of the changed files (API/E2E round 2 F-1, F-2)
+# Command: (autobyteus-web) npx vitest run components/applications/__tests__/ApplicationInstallDialog.spec.ts stores/__tests__/applicationsPageStore.spec.ts --maxWorkers=2
+# Commit: 11080024f2 + IR-003 working tree (committed next); 1-minute load 14 at start
+# Env: inherited shell; jsdom specs, no node, no database
+## With the fix
+ ✓ stores/__tests__/applicationsPageStore.spec.ts (11 tests) 14ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (8 tests) 76ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+exit=0
+## Guard check: the two source files set back to HEAD (specs kept)
+   × applicationsPageStore > owner window > marks the new installs after a file or folder install, and the replaced one by its package 4ms
+   × ApplicationInstallDialog > from a file > asks before replacing the same application from a file, then marks its package Replaced 13ms
+   × ApplicationInstallDialog > from a file > keeps the focus in the dialog when the Replace question takes the warning's place, so Esc still closes it 9ms
+   × ApplicationInstallDialog > from a file > shows the node's reason and stays open 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  4 failed | 15 passed (19)
+## Restored
+ 2 files changed, 14 insertions(+), 5 deletions(-)
