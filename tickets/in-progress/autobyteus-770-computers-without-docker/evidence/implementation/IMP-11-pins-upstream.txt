@@ -1,0 +1,13 @@
+# IMP-11 pinned files against upstream checksums
+# Commands: curl SHA256SUMS (Lima v2.3.1, Ubuntu resolute release-20261129); curl <docker static> | shasum -a 256 (streamed, nothing saved)
+# Package commit: autobyteus-extensions b6a52ca (computer-engine/server/index.mjs PINS); macOS 26 arm64; 2026-12-11
+
+Lima SHA256SUMS line:
+79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1  lima-2.3.1-Darwin-arm64.tar.gz
+Ubuntu SHA256SUMS line:
+acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89 *ubuntu-26.04-server-cloudimg-arm64.img
+Docker static, hashed while streaming:
+99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f  https://download.docker.com/linux/static/stable/aarch64/docker-29.10.2.tgz
+d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6  https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz
+
+All four equal PINS.lima/image/engine/cli.sha256.
