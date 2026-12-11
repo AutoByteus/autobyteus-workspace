@@ -22,6 +22,15 @@ const render = () => {
 }
 type Wrapper = ReturnType<typeof render>['wrapper']
 const byId = (wrapper: Wrapper, id: string) => wrapper.find(`[data-testid="${id}"]`)
+/** Presses a button as the owner does: it has the focus when it is clicked. */
+const press = async (wrapper: Wrapper, id: string) => {
+  const button = wrapper.get(`[data-testid="${id}"]`)
+  ;(button.element as HTMLElement).focus()
+  await button.trigger('click')
+  await flushPromises()
+}
+/** Esc where the focus is, as the keyboard sends it. */
+const escape = () => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 const choose = async (wrapper: Wrapper) => {
   const input = wrapper.get('[data-testid="application-file-input"]')
   Object.defineProperty(input.element, 'files', { configurable: true, value: [archive] })
@@ -57,20 +66,32 @@ describe('ApplicationInstallDialog', () => {
       wrapper.unmount()
     })
 
-    it('asks before replacing the same application from a file, then marks it Replaced', async () => {
+    it('asks before replacing the same application from a file, then marks its package Replaced', async () => {
       const { packages, markNewInstalls, wrapper } = render()
+      // The application's name differs from the install's display name (its folder): the mark goes by package.
       const install = vi.spyOn(packages, 'installFile')
-        .mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_ALREADY_INSTALLED', 'already', 'Todo'))
-        .mockResolvedValueOnce({ packageId: 'application-file:todo', applicationName: 'Todo', replaced: true })
+        .mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_ALREADY_INSTALLED', 'already', 'File Probe'))
+        .mockResolvedValueOnce({ packageId: 'application-file:file-probe', applicationName: 'File Probe', replaced: true })
       await choose(wrapper)
-      await wrapper.get('[data-testid="application-file-install"]').trigger('click')
-      await flushPromises()
-      expect(byId(wrapper, 'application-file-replace').text()).toContain('Todo')
+      await press(wrapper, 'application-file-install')
+      expect(byId(wrapper, 'application-file-replace').text()).toContain('File Probe')
       expect(wrapper.emitted('close')).toBeUndefined()
-      await wrapper.get('[data-testid="application-file-replace-confirm"]').trigger('click')
-      await flushPromises()
+      await press(wrapper, 'application-file-replace-confirm')
       expect(install).toHaveBeenLastCalledWith(archive, true)
-      expect(markNewInstalls).toHaveBeenCalledWith(expect.any(Set), 'replaced', 'Todo')
+      expect(markNewInstalls).toHaveBeenCalledWith(expect.any(Set), 'replaced', 'application-file:file-probe')
+      expect(wrapper.emitted('close')).toHaveLength(1)
+      wrapper.unmount()
+    })
+
+    it('keeps the focus in the dialog when the Replace question takes the warning\'s place, so Esc still closes it', async () => {
+      const { packages, wrapper } = render()
+      vi.spyOn(packages, 'installFile')
+        .mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_ALREADY_INSTALLED', 'already', 'File Probe'))
+      await choose(wrapper)
+      await press(wrapper, 'application-file-install')
+      expect(byId(wrapper, 'application-file-replace').exists()).toBe(true)
+      expect(wrapper.get('[data-testid="application-install-dialog"]').element.contains(document.activeElement)).toBe(true)
+      escape()
       expect(wrapper.emitted('close')).toHaveLength(1)
       wrapper.unmount()
     })
@@ -79,11 +100,14 @@ describe('ApplicationInstallDialog', () => {
       const { packages, wrapper } = render()
       vi.spyOn(packages, 'installFile').mockRejectedValue(new ApplicationPackageFileError('INVALID_PACKAGE', 'The file is not an application package.'))
       await choose(wrapper)
-      await wrapper.get('[data-testid="application-file-install"]').trigger('click')
-      await flushPromises()
+      await press(wrapper, 'application-file-install')
       expect(wrapper.get('[data-testid="application-install-error"]').text()).toBe('The file is not an application package.')
       expect(byId(wrapper, 'application-file-choose').exists()).toBe(true)
       expect(wrapper.emitted('close')).toBeUndefined()
+      // The pressed Install went with the warning: the focus is back on the dialog, and Esc closes it (UI spec: Dialogs).
+      expect(document.activeElement).toBe(wrapper.get('[data-testid="application-install-dialog"]').element)
+      escape()
+      expect(wrapper.emitted('close')).toHaveLength(1)
       wrapper.unmount()
     })
   })

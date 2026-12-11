@@ -134,15 +134,16 @@ describe('applicationsPageStore', () => {
       expect(store.failures.pkg).toBe('t:applicationsPage.card.removeFailed')
     })
 
-    it('marks the new installs after a file or folder install, and the replaced one', async () => {
+    it('marks the new installs after a file or folder install, and the replaced one by its package', async () => {
       const store = useApplicationsPageStore()
+      // A file install's display name is its folder ('file-probe'), not the application's name ('File Probe').
       packages.applicationPackages = [
-        { packageId: 'old', displayName: 'old', sourceKind: 'FILE' },
+        { packageId: 'old', displayName: 'File Probe', sourceKind: 'FILE' },
         { packageId: 'new', displayName: 'new', sourceKind: 'FILE' },
-        { packageId: 'same', displayName: 'todo', sourceKind: 'FILE' },
+        { packageId: 'application-file:file-probe', displayName: 'file-probe', sourceKind: 'FILE' },
       ]
-      await store.markNewInstalls(new Set(['old', 'same']), 'replaced', 'todo')
-      expect(store.marks).toEqual({ new: 'replaced', same: 'replaced' })
+      await store.markNewInstalls(new Set(['old', 'application-file:file-probe']), 'replaced', 'application-file:file-probe')
+      expect(store.marks).toEqual({ new: 'replaced', 'application-file:file-probe': 'replaced' })
     })
   })
 

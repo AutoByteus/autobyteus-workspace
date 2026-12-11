@@ -139,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { pickFolderPath } from '~/composables/useNativeFolderDialog'
@@ -196,7 +196,7 @@ const installChosen = async (replace: boolean): Promise<void> => {
   const before = packageIds()
   try {
     const installed = await packages.installFile(file, replace)
-    await page.markNewInstalls(before, installed.replaced ? 'replaced' : 'installed', installed.replaced ? installed.applicationName : null)
+    await page.markNewInstalls(before, installed.replaced ? 'replaced' : 'installed', installed.replaced ? installed.packageId : null)
     working.value = false
     emit('close')
   } catch (error) {
@@ -238,6 +238,12 @@ async function browse(): Promise<void> {
     folderInput.value?.focus()
   }
 }
+
+// The file part swaps its content (the warning, the Replace question, a refusal): a pressed button that goes with it
+// leaves focus on the page, where Esc no longer reaches the dialog. Focus goes back to the dialog then.
+watch([chosen, replaceFor], () => {
+  if (panel.value && !panel.value.contains(document.activeElement)) panel.value.focus()
+}, { flush: 'post' })
 
 let returnFocus: HTMLElement | null = null
 onMounted(async () => {
