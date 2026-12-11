@@ -291,8 +291,8 @@ try {
   await context.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
   await context.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
   // The node's running-applications feed, open in every window since autobyteus-774 (Applications always on): it sends
-  // the whole list on connect; this node runs none.
-  await context.routeWebSocket(/\/ws\/applications\/running(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: [] } })));
+  // the whole list on connect, with the node's instance ID (autobyteus-781); this node runs none.
+  await context.routeWebSocket(/\/ws\/applications\/running(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: [], nodeInstanceId: 'probe-node' } })));
   page = await context.newPage();
   page.setDefaultTimeout(timeoutMs);
   page.on('console', (message) => evidence.browserEvents.push({

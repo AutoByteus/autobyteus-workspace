@@ -69,15 +69,15 @@ const mountSetup = async () => {
 beforeEach(() => { fetchMock.mockReset() })
 
 describe('useApplicationLaunchSetup', () => {
-  it('reads the saved setup once and builds its readiness from the views it loaded (AR-016: no second fetch)', async () => {
+  it('reads the saved setup once and gates entry from the views it loaded', async () => {
     fetchMock.mockImplementation(async (url: string) => (url.endsWith('/configuration')
       ? json(configurationView(null))
       : json(launchView([agentView('writer')]))))
     const setup = await mountSetup()
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(setup.readiness?.isLaunchReady).toBe(false)
-    expect(setup.readiness?.requiredSecretMissing).toBe(false)
-    expect(setup.readiness?.blockingReason).toBeTruthy()
+    expect(setup.gateState.phase).toBe('ready')
+    expect(setup.gateState.isLaunchReady).toBe(false)
+    expect(setup.gateState.blockingReason).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 

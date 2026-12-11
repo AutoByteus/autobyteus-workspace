@@ -7,7 +7,6 @@ import type {
 import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { buildApplicationLaunchReadinessReading, type ApplicationLaunchReadinessReading } from '~/utils/application/applicationLaunchReadiness'
 import {
   adoptCheckedLaunchView,
   buildDraftFromView,
@@ -92,19 +91,6 @@ export const useApplicationLaunchSetup = (input: {
     notRunnableReason: notice.value?.entryReason ?? null,
     t,
   }))
-
-  /** The saved setup's reading (AR-016): the shared core over the views already loaded, never a second fetch. */
-  const readiness = computed<ApplicationLaunchReadinessReading | null>(() => (
-    configuration.view && launchReadiness.value
-      ? buildApplicationLaunchReadinessReading({
-        configurationView: configuration.view,
-        launchView: { slots: configurationViews.value, readiness: launchReadiness.value },
-        appName: input.appName.value,
-        nodeName: input.nodeName?.value ?? null,
-        t,
-      })
-      : null
-  ))
 
   const load = async (): Promise<void> => {
     if (!applicationId.value) {
@@ -246,8 +232,8 @@ export const useApplicationLaunchSetup = (input: {
   watch(applicationId, () => { void load() }, { immediate: true })
 
   return reactive({
-    configuration, loading, loadError, configurationViews, launchReadiness, defaultWorkspaceRootPath, drafts,
-    slotReadinessByKey, savingSlotKeys, saveMessages, saveErrors, notice, gateState, readiness, checking, checkFailed,
+    configuration, loading, loadError, configurationViews, defaultWorkspaceRootPath, drafts,
+    slotReadinessByKey, saveMessages, saveErrors, notice, gateState, checking, checkFailed,
     load, checkAgain, updateDraft, updateSlotReadiness, resetDraft, isSaving, isSlotDirty, saveSlot, resetPackageDefaults, saveAll,
   })
 }

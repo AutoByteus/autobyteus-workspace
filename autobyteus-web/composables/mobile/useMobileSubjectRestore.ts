@@ -8,10 +8,10 @@ import { useMobileRunOpeningStore } from '~/stores/mobileRunOpeningStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { agentRunIdOfRowKey } from '~/utils/runListProjection';
 
-/** A delegated row of an agent run, `agent:<runId>/<rowKey>`: its row exists once the host's view is published. */
 /** Screens with no run on them: nothing to reopen at page start. */
 const SCREENS_WITHOUT_RUN: ReadonlySet<string> = new Set(['list', 'new', 'applications', 'app']);
 
+/** A delegated row of an agent run, `agent:<runId>/<rowKey>`: its row exists once the host's view is published. */
 const treeRunOf = (key: string): string | null => {
   const slash = key.indexOf('/');
   return slash > 0 ? agentRunIdOfRowKey(key.slice(0, slash)) : null;

@@ -46,7 +46,13 @@ export const withTeamDefaults = (
   })),
 })
 
-const teamScopeOf = (view: ApplicationLaunchSlotView) => {
+/** An application agent's own values: its package baseline's one leaf (the desktop's agent editor and the phone). */
+export const applicationAgentBaseline = (view: ApplicationLaunchSlotView): ApplicationResolvedLaunchBaselineLeaf | null => (
+  view.packageBaseline?.leaves[0] ?? null
+)
+
+/** An application team's own values: the root team's baseline scope (the desktop's team editor and the phone). */
+export const applicationTeamBaseline = (view: ApplicationLaunchSlotView) => {
   const baseline = view.packageBaseline
   if (baseline?.resourceKind !== 'AGENT_TEAM') return null
   return baseline.teamScopes.find((scope) => scope.teamAddress === '/') ?? baseline.teamScopes[0] ?? null
@@ -62,10 +68,10 @@ export const applicationSlotScope = (view: ApplicationLaunchSlotView, draft: App
   folder: string
 } => {
   if (draft.kind === 'AGENT') {
-    const parent = baselineValues(view.packageBaseline?.leaves[0] ?? null)
+    const parent = baselineValues(applicationAgentBaseline(view))
     return { parent, values: profileValues(draft, parent), folder: draft.workspaceRootPath }
   }
-  const parent = baselineValues(teamScopeOf(view))
+  const parent = baselineValues(applicationTeamBaseline(view))
   return { parent, values: profileValues(draft.defaults, parent), folder: draft.defaults.workspaceRootPath }
 }
 

@@ -101,8 +101,10 @@ route). So its requests carry `Origin: null`, and the desktop still attaches the
   or, for `OPTIONS`, when its path is under `/rest/application-pages/` or `/ws/application-pages/` (a preflight is answered
   before a specific route runs, and never runs a handler). Every page route then checks the token in its own hook: a wrong
   token is 404 `APPLICATION_PAGE_NOT_FOUND` before any handler runs, and a WebSocket is not upgraded. An upgrade the gate
-  already refused keeps the gate's close code. Everything served for a page also says `Referrer-Policy: no-referrer`, so
-  a request the page makes elsewhere does not send its path (token or pass) on (NA-8).
+  already refused keeps the gate's close code. The page's `ui/` files (its document, scripts and other assets under
+  `…/assets/`, and the catalog's copies under `/rest/application-bundles/`) are sent with `Referrer-Policy: no-referrer`
+  (`sendApplicationUiAsset`), so a request the page's document makes elsewhere does not send its path (token or pass) on
+  (NA-8). The page's backend answers (`…/backend/*`) are data, not documents, and carry no such header.
 - **Left as accepted:** the page can still cause no-cors GET loads or navigations to node URLs, which carry the owner
   credential and no Origin. It cannot read the answers, as with a previewed HTML file (NAS-17).
 

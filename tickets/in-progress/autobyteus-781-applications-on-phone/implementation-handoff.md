@@ -12,7 +12,7 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-781-
 - Supplemental task artifacts: the approved UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/applications-on-phone-781/ui-ux-spec.md` (normative); `follow-ups.md`; `founder-answer.md`; `architecture-handoff.md`
 - Design review report: `design-review-report.md` (ARCH-REV-001 Fail, ARCH-REV-002 Fail, ARCH-REV-003 Pass)
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: N/A (initial round)
+- Triggering rework report, revision record, or evidence: `code-review-report.md` and `code-review-revision-record.md` (CRR-001)
 
 ## Current Implementation Summary
 
@@ -20,15 +20,15 @@ A paired phone opens a node's installed applications full screen. Its page runs 
 
 On the web, the phone's Applications screens reuse the desktop's owners: `ApplicationSurface` (new `phone` presentation), `applicationHostStore`, `applicationLinksStore`, `runningApplicationsStore` and the extracted setup sequence `useApplicationLaunchSetup`.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002 after CRR-001; the initial round was IR-001)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-014 (revises SR-012, SR-013)
 - Related architecture-review revision IDs: ARCH-REV-003
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001 (Fail, Local Fix)
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004, CR-005 (`code-review-report.md`)
 
 ## Routing Classification (Mandatory)
 
@@ -60,6 +60,16 @@ On the web, the phone's Applications screens reuse the desktop's owners: `Applic
 
 - Review residuals: AR-016 and AR-017 are implemented as described in SR-014. The `MobileApplicationHost` feed-retention component test was added: the feed stays retained from the list into an app and back, and is released on the run list when nothing is kept.
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
+
+### CRR-001 Resolution (IR-002)
+
+| Finding | Fix | Where | Check |
+| --- | --- | --- | --- |
+| CR-001 tests pinned the reversed rules | NAS-09 no longer lists the page WebSockets as refused. NAS-05 now shows the route rule admits a phone credential on the three page WebSockets and the page hook answers a made-up page path 404 `APPLICATION_PAGE_NOT_FOUND` (asserted log lines, token redacted). OA-01 is rewritten to NAS-63 and NAS-75: stop, reload and link settings are refused 403 `NODE_ROUTE_NOT_PERMITTED`; a save that writes or clears a secret, alone or beside a value, is refused 403 `APPLICATION_SECRET_OWNER_ONLY` and changes nothing; then the phone saves a value, saves and resets an execution-resource configuration and starts the app (ensure-ready `ready`), and the key's state stays as it was. New OA-02 (NAS-72, NAS-73, NAS-74, NAS-76) on the built server: the phone's descriptor carries `pp.<deviceId>.<mac>`; the pass alone loads the page document with `Referrer-Policy: no-referrer` and opens the notifications WebSocket; a tampered pass and the pass on another application's path get 401 `NODE_CREDENTIAL_REQUIRED`; the pass beside a header credential gets 401 `NODE_CREDENTIAL_INVALID`; the phone's running feed's first frame carries `nodeInstanceId`; revoking the phone closes the page socket and the feed with 4403 `REMOTE_ACCESS_DEVICE_REVOKED`, and the pass then gets 403. The web probe's feed frame carries `nodeInstanceId`. The test harness's credential attachment (`test-support/node-access/owner-credential-attachment.mjs`) now treats a phone page pass in an application page path as the request's credential, as it already treats `access_token`; otherwise it added the owner's Bearer and made two credential forms. | `autobyteus-server-ts/tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts`, `autobyteus-server-ts/tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts`, `autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs`, `test-support/node-access/owner-credential-attachment.mjs` | IMP-09, IMP-10, IMP-11 |
+| CR-002 dead members | Removed `useApplicationLaunchSetup.readiness`, its import, and `launchReadiness` and `savingSlotKeys` from the returned object; both stay internal, feeding `gateState`. The spec's first test now checks the gate built from the views loaded once (two requests). Design note for the Solution Designer: the design spec's interface line (`design-spec.md`, Interface Boundary Mapping: "`useApplicationLaunchSetup(applicationId)`: … `readiness`, `checkAgain()`") names a `readiness` member that nothing reads; the list rows and DS-009 read `readApplicationLaunchReadiness` directly, and Configure uses `notice` and `gateState`. | `autobyteus-web/composables/useApplicationLaunchSetup.ts`, `autobyteus-web/composables/__tests__/useApplicationLaunchSetup.spec.ts` | IMP-12 |
+| CR-003 one rule written twice | `applicationSlotScope.ts` exports `applicationAgentBaseline(view)` (the agent's one leaf) and `applicationTeamBaseline(view)` (the root team scope, else the first). `applicationSlotScope` and `ApplicationExecutionResourceSlotEditor.vue` both use them; no other copy of the rule remains in the web (`teamAddress === '/'` appears once). | `autobyteus-web/utils/application/applicationSlotScope.ts`, `autobyteus-web/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue` | IMP-12 |
+| CR-004 misplaced comment | `SCREENS_WITHOUT_RUN` moved above `treeRunOf`'s doc comment. | `autobyteus-web/composables/mobile/useMobileSubjectRestore.ts` | IMP-12 |
+| CR-005 doc overstated the code | The NA-8 paragraph now says only the page's `ui/` files (document, scripts and assets, and the catalog copies) are sent with `no-referrer` by `sendApplicationUiAsset`, and the backend answers carry no such header. | `autobyteus-server-ts/docs/design/node_access_model.md` | — |
 
 ## Key Files Or Areas
 
@@ -151,7 +161,7 @@ These are pieces and choices the design or the UI spec doesn't name. They are fo
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`. Removed: the `applicationIframe` gate and all its readers, `ApplicationSurface`'s mobile-unavailable branch and its locale keys, the mobile Applications gate in primary navigation, the dead `slotReadinessByKey` gate input, and `followTeamModelChange`, replaced by the shared slot-scope helpers.
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes`
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (IR-002 also removed `useApplicationLaunchSetup`'s unread `readiness`, `launchReadiness` and `savingSlotKeys` members, CR-002)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes`. `ApplicationLaunchReadinessReading` is its own type (AR-016). The phone's state view is a closed union.
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -179,9 +189,11 @@ These are pieces and choices the design or the UI spec doesn't name. They are fo
 
 ## Checks Run
 
-All checks ran on the working tree over `origin/personal@0444abdec0`, committed unchanged as the IR-001 commit on `codex/autobyteus-781-applications-on-phone`. Evidence: `tickets/in-progress/autobyteus-781-applications-on-phone/evidence/implementation/`.
+IMP-01..IMP-08 ran on the working tree over `origin/personal@0444abdec0` that was committed unchanged as the IR-001 commit `fd8707c8c4`. IMP-09..IMP-14 ran on the IR-002 working tree, committed unchanged as the IR-002 commit on `codex/autobyteus-781-applications-on-phone` (the commit after `1406aa6120`). Evidence: `tickets/in-progress/autobyteus-781-applications-on-phone/evidence/implementation/`.
 
-The server tree is unchanged since IMP-01, IMP-03 and IMP-04 ran. Every later change was web-only, and the web rows below were run after the last change.
+What IR-002 reached, and what stands:
+- **Server source:** unchanged by IR-002; only its e2e tests, the shared test harness file `test-support/node-access/owner-credential-attachment.mjs` and one doc paragraph changed. IMP-03 and IMP-04 stand. The attachment change only affects loopback requests whose path holds `/application-pages/<id>/pp.`, which no unit or integration test sends; the two e2e files that send them ran (IMP-09, IMP-10). IMP-01 was rerun as IMP-14 because the e2e test files are typechecked.
+- **Web:** IR-002 changed `useApplicationLaunchSetup.ts` and its spec, `applicationSlotScope.ts`, `ApplicationExecutionResourceSlotEditor.vue` and `useMobileSubjectRestore.ts`. The specs of every folder that holds or imports them reran (IMP-12), and the web typecheck reran (IMP-13). IMP-05's full run stands for the rest; IMP-06..IMP-08 are untouched (no icon, locale or rendered change).
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -192,13 +204,19 @@ The server tree is unchanged since IMP-01, IMP-03 and IMP-04 ran. Every later ch
 | IMP-05 | `autobyteus-web: pnpm test:nuxt run --maxWorkers=2` | IR-001 tree (final) | macOS, Node, happy-dom | whole web suite incl. phone Applications, navigation, stores, setup, surface, kept page | AC-001, AC-006, AC-008..AC-011 (unit level) | Pass | `web-test-nuxt.log` | `Test Files  874 passed | 1 skipped (875)`; `Tests  6908 passed | 3 skipped (6911)` (load 10 at start) |
 | IMP-06 | `pnpm icons:build` then `pnpm icons:check` (web) | IR-001 tree | macOS | `assets/icons/phone-icon-bundle.json` | — | Pass | `icons-build.log`, `icons-check.log` | 179 icons; "the bundle is current" |
 | IMP-07 | `pnpm guard:web-boundary`, `pnpm guard:localization-boundary`, `pnpm audit:localization-literals` (web) | IR-001 tree | macOS | web imports, locale use, literals | — | Pass | `guard:web-boundary.log`, `guard:localization-boundary.log`, `audit:localization-literals.log` | "Passed"; "Passed with zero unresolved findings" |
+| IMP-09 | `autobyteus-server-ts: pnpm exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts --no-watch --maxWorkers=1` (CR-001) | IR-002 tree | macOS, Node, in-process studio server | gate, route permissions, page hook, refusal logging | AC-004, AC-005 (NAS-05, NAS-09, NAS-29, NAS-10) | Pass | `server-e2e-phone-routes.log` | `Tests  11 passed (11)` (CRR-001 saw 2 failed, 9 passed) |
+| IMP-10 | `pnpm -C autobyteus-server-ts build`, then `env -i PATH="$PATH" HOME="<fresh temp>" TMPDIR="$TMPDIR" APPLICATION_OWNER_ACTIONS_EVIDENCE_DIR=<evidence>/oa-receipt pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts --no-watch` (CR-001) | IR-002 tree | macOS, built `dist/app.js` as a child process, test-owned runtime root, configuration fixture package; no model, no key | phone permissions, secret refusal, page pass on assets and WebSocket, running feed, revocation | AC-003, AC-004, AC-005, AC-011 (NAS-63, NAS-72..NAS-76) | Pass | `server-build.log`, `server-e2e-owner-actions.log`, `oa-receipt/owner-actions-and-link-trust-receipt.json` | `Tests  5 passed (5)`; receipt `OA-02.passRefusals` 401 REQUIRED, REQUIRED, INVALID; `OA-02.revocationCloses` 4403 `REMOTE_ACCESS_DEVICE_REVOKED` for page and feed |
+| IMP-11 | `node --check autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs` (CR-001; the probe itself is API/E2E's and needs its browser setup) | IR-002 tree | macOS, Node | the probe's feed frame | — | Pass | — (command output `probe-syntax-ok`) | syntax only; frame now has `nodeInstanceId: 'probe-node'` |
+| IMP-12 | `autobyteus-web: NUXT_TEST=true pnpm exec vitest run composables/__tests__/useApplicationLaunchSetup.spec.ts utils/application components/applications components/mobile composables/mobile --maxWorkers=2` (CR-002..CR-004) | IR-002 tree | macOS, Node, happy-dom; load 62 at start (over the rule; the machine was shared) | setup composable, slot scope, slot editor, desktop setup panel and team editor, every phone component and composable | AC-010, AC-011 (unit level) | Pass | `web-ir002-targeted.log` | `Test Files  68 passed (68)`; `Tests  616 passed (616)` |
+| IMP-13 | `autobyteus-web: pnpm typecheck` | IR-002 tree | macOS, Node | whole web | all | Pass | `web-typecheck-ir002.log` | `[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `[typecheck] PASS` (load 19 at start) |
+| IMP-14 | `autobyteus-server-ts: pnpm typecheck` | IR-002 tree | macOS, Node | whole server incl. the changed e2e tests | all | Pass | `server-typecheck-ir002.log` | `[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)`; `[typecheck] PASS` |
 | IMP-08 | Rendered self-check: `node evidence/implementation/preview/phone-preview.mjs autobyteus-web`. Installs a preview page under `pages/` for the run only, starts `nuxi dev`, fakes the node's REST in Playwright (Chrome), and screenshots 15 states at 390×844, DPR 2 | IR-001 tree (final) | macOS, Chrome headless, Nuxt dev | phone Applications screens over the real stores | UC-001, UC-003, UC-006, UC-011, UC-012 visuals | Pass (inspected) | `preview/shots/*.png`, `preview/phone-preview-results.json`, `preview/nuxt.log` | 15 cases; console errors are only refused connections to the absent node and GraphQL fetch failures, plus the intentional 409 |
 
 - Earlier run, superseded by IMP-05: the first full web run had 3 failures in 2 files: the capabilities spec still expected Applications hidden on mobile, and the icon bundle wasn't rebuilt. Both were fixed (`web-rerun-failed.log`: 2 files, 6 tests passed) before the final full run.
 - Base merged this round: `No`
 - Not run, and why:
   - The phone bundle probe `test:e2e:mobile-shell` (MSP-781-*): API/E2E's.
-  - Server E2E suites and the real-node runs for AC-002, AC-003 and AC-004: API/E2E.
+  - The other server E2E suites (only the two files CRR-001 named ran, IMP-09 and IMP-10), and the phone-app runs for AC-002, AC-003 and AC-004: API/E2E.
   - The iOS Simulator and Android emulator runs (AC-002, AC-006..AC-011, and AC-007 links): API/E2E, isolated nodes only.
   - The iPad split layout: no iPad surface in the preview.
   - A real application page: the open state, the ⋮ menu, Reload page, and the link sheet over a live page.
@@ -242,6 +260,6 @@ The server tree is unchanged since IMP-01, IMP-03 and IMP-04 ran. Every later ch
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 - The phone probes MSP-781-* and `test:e2e:mobile-shell`, on the iOS Simulator and the Android emulator with isolated nodes only. Never the founder's live nodes, paired phone or data.
-- Server E2E for the pass, revocation and the secret refusal against a real node.
+- The pass, revocation and the secret refusal now have built-server coverage (OA-01, OA-02, IMP-10); what remains is the same from the real phone apps, with a real application page and its live WebSockets.
 - AC-001..AC-011 end to end, including AC-007 in both real apps and AC-011's next run using the new choice.
 - Real provider keys only through `AUTOBYTEUS_TEST_VAULT`, and only if a run needs them.
