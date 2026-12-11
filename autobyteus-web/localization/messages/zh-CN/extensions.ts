@@ -25,7 +25,7 @@ const extensionsMessages = {
   'extensions.state.notReady': '未就绪',
   'extensions.state.on': '已开启',
   'extensions.card.updateAvailable': '{{version}} 可用',
-  'extensions.card.notAvailableContainer': '此节点运行在 Docker 中，看不到这台电脑的 VPN。“你的 VPN”适用于直接运行在电脑上的 AutoByteus。',
+  'extensions.card.notAvailableContainer': '此节点运行在 Docker 中；“{{name}}”适用于直接运行在电脑上的 AutoByteus。',
   'extensions.card.notAvailable': '没有适用于本电脑 {{platform}} 的版本。支持：{{platforms}}。',
   'extensions.card.install': '安装',
   'extensions.card.installAgain': '重新安装',

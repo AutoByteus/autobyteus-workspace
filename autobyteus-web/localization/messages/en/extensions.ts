@@ -25,7 +25,7 @@ const extensionsMessages = {
   'extensions.state.notReady': 'Not ready',
   'extensions.state.on': 'On',
   'extensions.card.updateAvailable': '{{version}} available',
-  'extensions.card.notAvailableContainer': 'This node runs in Docker and can’t see this computer’s VPN. Your VPN works for AutoByteus running directly on a computer.',
+  'extensions.card.notAvailableContainer': 'This node runs in Docker; {{name}} works for AutoByteus running directly on a computer.',
   'extensions.card.notAvailable': 'There is no build for this computer, {{platform}}. Offered for {{platforms}}.',
   'extensions.card.install': 'Install',
   'extensions.card.installAgain': 'Install again',
