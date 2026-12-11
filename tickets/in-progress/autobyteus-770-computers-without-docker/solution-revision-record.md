@@ -12,6 +12,7 @@
 | SR-006 | Design | Architecture review ARCH-REV-001 Fail (Design Impact) | AR-001…AR-008 | Ready for architecture review | Ready for architecture review (round 2) | design-spec C-3, C-4, DS-001, Ownership, Overlap, Dependency Rules, Interfaces, File Mapping, Design Walk, Risks; investigation-notes and requirements wording (AR-008); FU-770-04 | all findings addressed; no intended behavior changed |
 | SR-007 | Design | Implementation Design Impact (CRR-001 F-1): Lima's socket paths exceed 104 bytes inside `ctx.dir` | CRR-001 F-1, F-2 | Architecture review Pass (ARCH-REV-002) | Ready for architecture review (round 3) | design-spec C-1, C-2 (`ctx.shortDir`), DS-001, Ownership Map, File Mapping, Design Walk | short folder per extension in the app data; account names up to 34 characters |
 | SR-008 | Design | Code review CRR-003 (failure origin of API/E2E round 1): FO-1 Design Impact, FO-2 Unclear | FO-1, FO-2 | Architecture review Pass (ARCH-REV-003) | Ready for architecture review (round 4) | design-spec C-2 (stop cancels a start), DS-004, UC table, Ownership, Interfaces, File Mapping, Design Walk | core lets go of the engine before its provider stops; Remove/Update only after a finished stop |
+| SR-009 | Design | Architecture review ARCH-REV-004 Fail (narrow) | AR-009, AR-010, AR-011 | Ready for architecture review (round 4) | Ready for architecture review (round 5) | design-spec C-2, DS-004 step 3, Interfaces, Tests row, Design Walk, implementation notes | the listener never waits on the engine queue; the lifecycle stop never waits behind an action |
 
 ## Revision Entries
 
@@ -96,3 +97,11 @@
 - Decision: listeners before the stop, awaited and bounded; `release()` at once with an epoch; the package's stop cancels a start; Remove and Update only after a finished stop. FO-2's authority question: Off, Update and Remove during a computer's start or the VM's boot are supported workflows (AC-007; the user may click them at any time).
 - Intended behavior changed: No (AC-007 now holds in these cases)
 - Next action: architecture review round 4; then implementation, source review, API/E2E reruns CEL-11 and makes CEL-10 durable
+
+### SR-009 — Narrow revision of SR-008 after ARCH-REV-004
+
+- Phase and classification: Design, Design Impact (architecture review)
+- Findings: AR-009 (the listener's removals waited in the engine queue behind the start they end, so every Off/Update/Remove during a boot hit the 5 s bound), AR-010 (the lifecycle stop queued behind a `stop` action, so Remove/Update could fail with a spurious `EXTENSION_STOP_FAILED`), AR-011 (stale names)
+- Changes: see design-spec "SR-009 changes"; SR-008's direction unchanged
+- Intended behavior changed: No
+- Next action: architecture review round 5
