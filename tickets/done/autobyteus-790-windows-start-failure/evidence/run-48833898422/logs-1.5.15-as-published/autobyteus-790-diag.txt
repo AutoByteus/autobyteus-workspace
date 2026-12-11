@@ -1,0 +1,10 @@
+[2026-12-11T17:17:50.179Z] hook loaded pid=8608 node=v24.19.0 electron=42.11.16
+[2026-12-11T17:17:53.203Z] send("autobyteus.embedded-server.shutdown.v1:ready") called
+[2026-12-11T17:17:57.416Z] a 250 ms timer fired after 4213 ms
+[2026-12-11T17:17:57.417Z] send callback after 4214 ms error=none
+[2026-12-11T17:17:57.428Z] send("autobyteus.embedded-server.shutdown.v1:failed") called
+[2026-12-11T17:17:57.428Z] send callback after 0 ms error=none
+[2026-12-11T17:17:57.429Z] process.exit(1) called from Error: stack
+    at process.exit (file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/diag-hook-790.mjs:30:47)
+    at file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/shutdown/server-process-shutdown.js:94:26
+[2026-12-11T17:17:57.431Z] exit event code=1

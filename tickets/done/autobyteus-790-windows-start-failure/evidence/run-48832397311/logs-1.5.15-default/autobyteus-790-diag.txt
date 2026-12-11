@@ -1,0 +1,5 @@
+[2026-12-11T17:11:12.961Z] hook loaded pid=7140 node=v24.19.0 electron=42.11.16
+[2026-12-11T17:11:22.118Z] process.exit(1) called from Error: stack
+    at process.exit (file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/diag-hook-790.mjs:30:47)
+    at file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/shutdown/server-process-shutdown.js:94:26
+[2026-12-11T17:11:22.118Z] exit event code=1

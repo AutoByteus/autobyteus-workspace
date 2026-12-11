@@ -1,0 +1,57 @@
+MACHINE Microsoft Windows Server 2025 Datacenter 10.0.26100 build=26100 arch=64-bit user=runnervm97w80\runneradmin
+MACHINE data_root_exists=False
+FIXED installer=AutoByteus_personal_windows-1.5.16-beta.4.exe size=274987015 sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 run=48838638682
+INSTALL[a-fresh-hook-fixed] installer_sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 exit=0 installed_version=1.5.16.0 app_processes_after_install=0
+DATA[a-fresh-hook-after-fixed-install] C:\Users\runneradmin\.autobyteus\server-data
+  (absent)
+HOOK installed: import "./diag-hook-790.mjs";
+FIXED module: readiness rule present=True
+START[a-fresh-hook-start-1] outcome=listening after 18s main_pid=4276
+  app.log: [2026-12-11T18:06:14.785Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+  app.log: [2026-12-11T18:06:18.175Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+  app.log: [2026-12-11T18:06:18.255Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+  app.log: [2026-12-11T18:06:22.806Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+  app.log: [2026-12-11T18:06:22.842Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+  app.log: [2026-12-11T18:06:30.742Z] [INFO] [electron.embedded-server.stdout] [2026-12-11T18:06:30.742Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+  app.log: [2026-12-11T18:06:31.879Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.879Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:31.880Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.880Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.881Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.881Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.928Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:32.073Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:42.236Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:42.237Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:42.269Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:47.090Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:47.097Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T18:06:30.742Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[a-fresh-hook-quit-1] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 4276.
+QUIT[a-fresh-hook-quit-1] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T18:06:48.096Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+DATA[a-fresh-hook-after-start-1] C:\Users\runneradmin\.autobyteus\server-data
+  agent-orgs                          <dir> 2026-12-11T18:06:30.2015823Z
+  agent-teams                         <dir> 2026-12-11T18:06:30.2015823Z
+  agents                              <dir> 2026-12-11T18:06:30.4915137Z
+  application-packages                <dir> 2026-12-11T18:06:30.2085802Z
+  applications                        <dir> 2026-12-11T18:06:30.0251168Z
+  db                                  <dir> 2026-12-11T18:06:30.1765500Z
+  download                            <dir> 2026-12-11T18:06:14.6497300Z
+  llm                                 <dir> 2026-12-11T18:06:25.8954319Z
+  logs                                <dir> 2026-12-11T18:06:25.8964353Z
+  memory                              <dir> 2026-12-11T18:06:30.4875055Z
+  memory-search                       <dir> 2026-12-11T18:06:31.5758335Z
+  remote-access                       <dir> 2026-12-11T18:06:30.4955262Z
+  skills                              <dir> 2026-12-11T18:06:30.2477143Z
+  temp_workspace                      <dir> 2026-12-11T18:06:30.2597997Z
+  .env                                   80 2026-12-11T18:06:14.7866834Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = eb37cd0107bdc7ad7579ecbbd35bd5d7bb92a9c9521662836f771f4e8eb63912 (270336 bytes)
+START[a-fresh-hook-start-2] outcome=timeout after 180s main_pid=5364
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T18:06:57.133Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[a-fresh-hook-quit-2] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 5364.
+QUIT[a-fresh-hook-quit-2] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T18:10:09.477Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0

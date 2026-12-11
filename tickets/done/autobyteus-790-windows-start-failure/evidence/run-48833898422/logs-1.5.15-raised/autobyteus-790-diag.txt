@@ -1,0 +1,3 @@
+[2026-12-11T17:16:44.189Z] hook loaded pid=5224 node=v24.19.0 electron=42.11.16
+[2026-12-11T17:16:46.240Z] send("autobyteus.embedded-server.shutdown.v1:ready") called
+[2026-12-11T17:16:50.714Z] send callback after 4474 ms error=none

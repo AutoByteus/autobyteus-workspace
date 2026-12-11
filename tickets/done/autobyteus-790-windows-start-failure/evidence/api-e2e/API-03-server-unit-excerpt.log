@@ -1,0 +1,7 @@
+# API-03-server-unit; commit 6dc0a3e379; 2026-12-11T17:47:27Z; 18:47  up 10 days,  1:11, 9 users, load averages: 55.13 58.20 56.06
+# cmd: pnpm -C autobyteus-server-ts exec vitest run tests/unit --no-watch
+# excerpt (full log      684 lines, not committed: /private/tmp/api790/logs/API-03-server-unit.log)
+ Test Files  1099 passed | 4 skipped (1103)
+      Tests  9243 passed | 7 skipped (9250)
+   Duration  809.87s (transform 23.51s, setup 44.17s, import 373.82s, tests 284.24s, environment 910ms)
+unit suite ended at 2026-12-11T18:01:01Z
