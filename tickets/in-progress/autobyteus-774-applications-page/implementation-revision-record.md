@@ -70,7 +70,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Current authoritative result: both fixed; the two spec files pass (IMP-19).
 - Related solution revision IDs: SR-009 (unchanged)
 - Related architecture-review revision IDs: ARCH-REV-004 (unchanged)
-- Related code-review revision IDs: CRR-003 (the fix goes to code review with API/E2E's round result)
+- Related code-review revision IDs: CRR-003; CRR-004 Pass on IR-003 (informational to implementation; the package went to delivery)
 - Related API/E2E revision IDs: API/E2E round 2 (F-1, F-2)
 - Related delivery revision IDs: N/A
 - Why this change is recorded: after a file Replace the card showed "Installed" instead of "Replaced" (UI spec TR-007 / UXJ-003, AC-005); after a refused file, Esc did not close the dialog (UI spec: Dialogs).
