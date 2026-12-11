@@ -139,10 +139,13 @@ const refusalText = computed(() => props.segment.refusal
 
 const onContinue = () => { void active.continueFailedTurnOf(props.segment, null); };
 
-/** "Switch model": the picker below the buttons; its pick is sent as one Switch and continue, and the form closes when the node answers. */
+/**
+ * "Switch model": the picker below the buttons; its pick is sent as one Switch and continue. The form closes with the buttons,
+ * when the node accepts (the card is continued) or Cancel is clicked; a refused switch keeps it open, so the user can pick
+ * another model (TR-008, UXJ-005).
+ */
 const pickerOpen = ref(false);
 const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
 const onSwitch = (launch: FailedLaunch) => { void active.continueFailedTurnOf(props.segment, launch); };
-watch(() => props.segment.pending, (pending, previous) => { if (previous === 'switch' && pending === null) pickerOpen.value = false; });
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
 </script>

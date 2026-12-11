@@ -12,6 +12,7 @@
 import { agentPresentationPayloadSchemas, agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agentStreaming/protocol/messageParser';
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
+import { DEMO_UNAVAILABLE_MODEL, demoModel } from './world/content/models';
 import { replyFor, words } from './world/content/replies';
 import { DEMO_HANDOVER_PREFACE } from './world/content/runs';
 import { conversationOf } from './world/conversations';
@@ -183,10 +184,15 @@ export class DemoRuntime {
    * The user's Continue on the agent's failed turn (`CONTINUE_TURN`, autobyteus-83): the failure is taken (one continue per
    * failure), a stopped run starts, the continue notice shows as its own row (no message of the person's), and the scripted
    * turn follows. With `switchTo` (Switch and continue) the agent's launch changes first and the switch's marker row
-   * comes before the continue notice. A failure that is not open is not continuable.
+   * comes before the continue notice. A failure that is not open is not continuable. The node refuses a switch to the
+   * model it does not offer now (`DEMO_UNAVAILABLE_MODEL`), in its words, before anything changes (TR-008).
    */
-  continueFailed(agent: DemoAgent, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null = null): 'accepted' | 'not_continuable' {
-    if (!agent.failure) return 'not_continuable';
+  continueFailed(agent: DemoAgent, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null = null):
+    { outcome: 'accepted' | 'not_continuable'; reason: null } | { outcome: 'switch_refused'; reason: string } {
+    if (!agent.failure) return { outcome: 'not_continuable', reason: null };
+    if (switchTo?.llmModelIdentifier === DEMO_UNAVAILABLE_MODEL) {
+      return { outcome: 'switch_refused', reason: `${demoModel(switchTo.runtimeKind, switchTo.llmModelIdentifier)?.name ?? switchTo.llmModelIdentifier} is not available on this node right now.` };
+    }
     agent.failure = null;
     if (this.world.statusOf(agent.run) === 'offline') this.start(agent.run);
     const content = 'Continue the task where it was left off.';
@@ -196,7 +202,7 @@ export class DemoRuntime {
     const preface = marker ? DEMO_HANDOVER_PREFACE : undefined;
     conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.failed_turn_continue', content, messageId, preface, ts: Math.floor(Date.now() / 1000) });
     this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId, preface }, ...(marker ? { marker } : {}) });
-    return 'accepted';
+    return { outcome: 'accepted', reason: null };
   }
 
   /** The agent's launch becomes the picked one; the marker row says so as the node's does (a model change within one runtime, or a runtime change). */

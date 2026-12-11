@@ -83,7 +83,7 @@ export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent, op
       } else if (message.type === 'CONTINUE_TURN') {
         // The user's Continue (autobyteus-83): the answer goes to this socket only, as the node's does.
         send({ type: 'CONTINUE_TURN_RESULT', payload: {
-          agent_run_id: agent.agentRunId, turn_id: String(payload.turn_id ?? ''), outcome: runtime.continueFailed(agent, switchToOf(payload.switch_to)), reason: null,
+          agent_run_id: agent.agentRunId, turn_id: String(payload.turn_id ?? ''), ...runtime.continueFailed(agent, switchToOf(payload.switch_to)),
         } });
       } else if (message.type === 'INTERRUPT_GENERATION') {
         send({ type: 'AGENT_COMMAND_ACK', payload: {

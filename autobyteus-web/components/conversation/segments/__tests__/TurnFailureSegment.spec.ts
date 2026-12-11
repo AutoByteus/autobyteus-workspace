@@ -144,7 +144,7 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
   });
 
-  it('while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal closes the form and is one line on the card', async () => {
+  it('while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal is one line on the card and the form stays open (TR-008)', async () => {
     const card = segment();
     const wrapper = mountCard(card);
     await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
@@ -157,8 +157,38 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     card.pending = null;
     card.refusal = { outcome: 'switch_refused', reason: 'the model is not available.' };
     await flushPromises();
-    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="turn-failure-refusal"]').text()).toBe('Couldn’t switch: the model is not available. Nothing changed.');
+    // the user can pick another model, Cancel, or Continue: both card buttons are enabled again, and the form's submit says what it does
+    expect(wrapper.get('[data-testid="turn-failure-continue"]').attributes('disabled')).toBeUndefined();
+    expect(wrapper.get('[data-testid="turn-failure-switch"]').attributes('disabled')).toBeUndefined();
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').text()).not.toBe('Switching…');
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(active.continueFailedTurnOf).toHaveBeenCalledOnce();
+  });
+
+  it('a refused switch keeps the form until Cancel, and an accepted one closes it with the buttons', async () => {
+    const card = segment();
+    const wrapper = mountCard(card);
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    card.pending = 'switch';
+    await flushPromises();
+    card.pending = null;
+    card.refusal = { outcome: 'switch_refused', reason: 'the model is not available.' };
+    await flushPromises();
+    await wrapper.get('[data-testid="turn-failure-picker-cancel"]').trigger('click');
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    card.pending = 'switch';
+    await flushPromises();
+    card.pending = null;
+    card.refusal = null;
+    card.continued = true;
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="turn-failure-actions"]').exists()).toBe(false);
   });
 
   it('the form goes with the buttons: once the failure is continued (here or elsewhere) it is closed', async () => {

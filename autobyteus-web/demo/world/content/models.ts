@@ -35,6 +35,9 @@ export const DEMO_MODELS: readonly DemoModel[] = [
   { runtimeKind: 'claude_agent_sdk', identifier: 'demo/sample-claude-model', name: 'Sample Claude model', description: SAMPLE, configSchema: null, recommended: true },
 ];
 
+/** The one model the demo node lists but refuses to switch to ("Switch and continue" answers `switch_refused`, TR-008). */
+export const DEMO_UNAVAILABLE_MODEL = 'demo/sample-codex-fast';
+
 export const demoModelsOf = (runtimeKind: string): DemoModel[] => DEMO_MODELS.filter((model) => model.runtimeKind === runtimeKind);
 
 export const demoModel = (runtimeKind: string, identifier: string): DemoModel | null =>

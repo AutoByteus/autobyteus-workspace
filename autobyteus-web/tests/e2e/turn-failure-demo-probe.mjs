@@ -126,6 +126,23 @@ await runDemoProbe('turn-failure-switch-demo', async (tools) => {
   record.log.push({ where: 'Codex models offered', codexModels });
   expect('the failed, blocked model is not offered', !codexModels.some((text) => /Sample Codex model/.test(text)) && codexModels.some((text) => /Sample Codex mini/.test(text)), `Codex offers ${JSON.stringify(codexModels)}`);
   await shot('model-menu-codex-models');
+  // The node refuses the first pick ("Sample Codex fast"): one line on the card, nothing changed, the form stays open (TR-008, VIS-014).
+  await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: /Sample Codex fast/ }).click();
+  await sleep(300);
+  await picker.locator('[data-testid="turn-failure-picker-submit"]').click();
+  const refusal = card.locator('[data-testid="turn-failure-refusal"]');
+  await refusal.waitFor({ timeout: 10_000 });
+  const refusalText = (await refusal.innerText()).replace(/\s+/g, ' ').trim();
+  record.log.push({ where: 'refused switch', refusalText });
+  expect('the refusal is one line in the node\'s words', refusalText === 'Couldn\u2019t switch: Sample Codex fast is not available on this node right now. Nothing changed.', `the card reads "${refusalText}"`);
+  expect('the form stays open after a refused switch', (await card.locator('[data-testid="turn-failure-picker"]').count()) === 1, 'the picker is still there');
+  expect('Continue and Switch model work again', !(await card.locator('[data-testid="turn-failure-continue"]').isDisabled()) && !(await switchButton.isDisabled()), 'both buttons are enabled');
+  expect('no marker or continue row was added', !(await page.locator('[data-testid="mobile-run-conversation"]').innerText()).includes('Model changed from'), 'the conversation has no switch marker');
+  await shot('switch-refused-form-open');
+  await picker.locator('[data-test="chat-model-trigger"]').click();
+  await page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 5_000 });
+  await page.locator('[data-test="chat-runtime-codex_app_server"]').click();
+  await sleep(400);
   await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: /Sample Codex mini/ }).click();
   await sleep(300);
   expect('the pill shows only on the suggested model', (await picker.locator('[data-testid="turn-failure-suggested-chip"]').count()) === 0, 'no pill on a picked model');

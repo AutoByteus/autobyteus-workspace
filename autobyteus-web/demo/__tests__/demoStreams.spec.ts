@@ -122,6 +122,23 @@ describe('the demo streams', () => {
     expect(marker!.payload.content).toBe('Model changed from demo/sample-codex-model to demo/sample-codex-mini.');
   });
 
+  it('/ws/agent: a switch to the model the node does not offer is refused in its words, and nothing changes (TR-008)', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-fast' } } });
+    playOut();
+    const frames = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(frames.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toMatchObject({ outcome: 'switch_refused', reason: 'Sample Codex fast is not available on this node right now.' });
+    expect(frames.some((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION')).toBe(false);
+    // the failure stays open: a second pick continues
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-mini' } } });
+    playOut();
+    expect(stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .filter((frame) => frame.type === 'CONTINUE_TURN_RESULT').map((frame) => frame.payload.outcome)).toEqual(['switch_refused', 'accepted']);
+  });
+
   it('the default demo has no failed turn: no run reads Error and no history holds a failure', () => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     const stream = open(world, `/ws/agent/${world.allRuns().find((item) => item.key === 'codex-1')!.runId}`);
