@@ -1,0 +1,18 @@
+CRR-002 module graph, base 5fb7eccc55 (b1/b2) vs HEAD 2ce75157db (product source at e95b0a074d)
+#### depth 1
+pairs base 82 head 82
+NEW pairs []
+REMOVED pairs []
+SCC sizes base [ 88 ] head [ 88 ]
+entering cycle []
+leaving cycle []
+#### depth 2
+pairs base 114 head 114
+NEW pairs []
+REMOVED pairs []
+SCC sizes base [ 240 ] head [ 241 ]
+entering cycle [ 'agent-execution/turn-failures' ]
+leaving cycle []
+#### edges out of agent-execution/turn-failures at depth 2
+agent-execution/turn-failures -> agent-execution/domain agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/continue-notice-text.ts; agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/system-task-notification-senders.ts; agent-execution/turn-failures/turn-failure-records.ts -> agent-execution/domain/agent-run-error-kind.ts
+agent-execution/turn-failures -> agent-execution/input agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/agent-run-input-contract.ts (type); agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/post-as-notice.ts
