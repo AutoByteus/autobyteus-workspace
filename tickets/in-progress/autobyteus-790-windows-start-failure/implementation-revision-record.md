@@ -4,7 +4,7 @@
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Solution Designer, `handoff-to-implementation.md`, round 1 | N/A | `Initial Baseline` | SR-001; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | Implemented; local checks pass; to API/E2E |
+| IR-001 | Solution Designer, `handoff-to-implementation.md`, round 1 | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | Implemented; local checks pass; to API/E2E |
 
 ## Revision Entries
 
@@ -15,7 +15,7 @@
 - Classification: `Initial Baseline`
 - Prior authoritative result: `N/A`
 - Current authoritative result: implemented in commit `1232d78433`; IMP-01 red on base, IMP-02 to IMP-06 pass
-- Related solution revision IDs: `SR-001`
+- Related solution revision IDs: `SR-001`; `SR-002` arrived during the round (requirements only, no code impact)
 - Related architecture-review revision IDs: `N/A`
 - Related code-review revision IDs: `N/A`
 - Related API/E2E revision IDs: `N/A`

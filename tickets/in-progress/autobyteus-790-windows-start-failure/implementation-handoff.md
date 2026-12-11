@@ -4,9 +4,9 @@
 
 - Upstream review applicability and handoff-rule result: architecture review not selected (Small / Low); Solution
   Designer's `get_handoff_rules` → `/implementation_engineer` (handoff-to-implementation.md, Route record)
-- Requirements doc: `requirements-doc.md` (SR-001, Approved)
+- Requirements doc: `requirements-doc.md` (SR-002, Approved; SR-002 extends AC-002 with the user's upgrade path (b) and adds delivery items; product behavior and design unchanged)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-001)
+- Solution revision record: `solution-revision-record.md` (SR-001, SR-002)
 - Design spec (required on every route): `design-spec.md` (SR-001, Ready)
 - Supplemental task artifacts: `evidence/probe/windows-ipc-ordering-probe.mjs` (PRB-1),
   `evidence/diag-windows-desktop-start.yml`, `evidence/diag-hook.mjs` (for AC-002)
@@ -30,14 +30,14 @@ its 250 ms limit (`IPC_FLUSH_MS`). Wire literals, start-up order, exit-code rule
 - Implementation cycle: `Initial`
 - Implementation revision record: `implementation-revision-record.md`
 - Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001`
+- Related solution revision IDs: `SR-001` (design), `SR-002` (requirements: AC-002 (b), DEC-003/004, CLN-001; no code impact)
 - Related architecture-review revision IDs: `N/A`
 - Related code-review revision IDs: `N/A`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
 - Triggering finding IDs: `N/A`
-- Code commit: `1232d78433` on `codex/autobyteus-790-windows-start-failure` (on top of the designer's docs commit
-  `2e4ceafb69`, base `origin/personal` `de5fcf8d3b`). Evidence and these documents: the commit after it (see the
+- Code commit: `1232d78433` on `codex/autobyteus-790-windows-start-failure` (on top of the designer's docs commits
+  `2e4ceafb69`, `6caf1a0b67`, `96a29fbbad` (SR-002), base `origin/personal` `de5fcf8d3b`). Evidence and these documents: the commit after it (see the
   handoff message).
 
 ## Routing Classification (Mandatory)
@@ -167,10 +167,12 @@ byte-identical (only the doc paragraph was edited after the runs).
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- AC-002: build this branch with `pnpm release:test --ref codex/autobyteus-790-windows-start-failure` (RELEASE.md),
+- AC-002 (a): build this branch with `pnpm release:test --ref codex/autobyteus-790-windows-start-failure` (RELEASE.md),
   install and start it on a Windows runner with `evidence/diag-windows-desktop-start.yml`: fresh data folder, then a
   second start on that data. Look for `Server listening on` in `server.log` both times, and no
   `Shutdown IPC readiness` line.
+- AC-002 (b), added by SR-002: published 1.5.15 installed and started (fails), then the fixed build installed over it
+  with the same data folder and started: `Server listening on`, data folder used as is.
 - On the same runner, quit the app after it runs (UC-002 on Windows, now through the readiness wait): the shell should
   log a `complete` result and the server exit 0; a `Shutdown IPC readiness unconfirmed` line there would mean the
   confirmation never arrived (escalation trigger in the design spec).
@@ -178,6 +180,6 @@ byte-identical (only the doc paragraph was edited after the runs).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-- AC-002 on Windows (the only proof on the affected platform).
+- AC-002 (a) and (b) on Windows (the only proof on the affected platform).
 - Whole server unit suite and `test:integration` when the load allows, if API/E2E's plan calls for them (not run
   here; see Not run).
