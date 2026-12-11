@@ -9,6 +9,7 @@ and later deltas.
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-003 (Pass 10/10), round 1 | SR-007, ARCH-REV-003/004, IR-003, CRR-003 | N/A | Pass / 95.5% |
 | API-REV-002 | Code Reviewer, `api-e2e-test-review-report.md` CRR-004 (Fail, Local Fix TR-001), round 2 | CRR-004 | Pass / 95.5% | Pass / 95.5% |
+| API-REV-003 | Code Reviewer, `code-review-report.md` CRR-006 (Pass 10/10), round 3 | DR-001, ESC-001, IR-004, CRR-006 | Pass / 95.5% | Pass / 95.5% |
 
 ## Revision Entries
 
@@ -73,3 +74,32 @@ None.
 - New or remaining failure IDs: None
 - Recommended owner: — (next `/code_reviewer`, proportional test review)
 - Remaining risks, blocked evidence, or untested scope: unchanged from API-REV-001
+
+### API-REV-003 — Round 3: merged base and the ESC-001 fix (unique raw-trace ids)
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` (CRR-006), round 3, HEAD `17ae9a5cfc`
+- Triggering finding or case IDs: delivery's ESC-001 (DR-001); fix `a3afdbeb06`
+- Related revision IDs: DR-001, IR-004, CRR-006
+- Why this revision was recorded: the merged code and the fix change what every native run stores, and the user's
+  in-turn message had no server-level case
+- Coverage decisions or durable test paths changed: `autobyteus-native-long-turn-live-built-server.e2e.test.ts`
+  (`7fd36e1016`): LT90-E2E-004 added (the user's message and a teammate's note in one tool call, QR-001); LT90-E2E-002
+  and -004 check unique stored trace ids; a shared `startTeam` helper
+- Cases added, changed, removed, or rechecked: API-09 (LT90 001..004 at `17ae9a5cfc`), API-10 (OLR-E2E-007), API-11
+  (whole server E2E). The rest stands by the investigation's Round 3 Rerun Plan and delivery's DR-001 plan.
+- Commands, environment, fixture, or broader-validation delta: rebuilt `dist/` at `17ae9a5cfc`; same environments
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| ESC-001 (delivery DR-001 step 07; not an API/E2E failure) | Local Fix (implementation) | fixed in `a3afdbeb06`; stored trace ids unique on the built server | API-09 (LT90-E2E-002, -004), IMP-35..IMP-37 |
+
+- Canonical artifacts and sections updated: investigation (meta, Round 3 Rerun Plan); report (Round, Deviations, Cases
+  API-09..API-11, Acceptance-Criteria Proof, Durable Coverage, Result); this record; progress log
+- Prior result and confidence: Pass, 95.5%
+- Current result and confidence: Pass, 95.5%
+- New or remaining failure IDs: None in scope (API-11's 4 failures are FU-006)
+- Recommended owner: — (next `/code_reviewer`, proportional test review of `7fd36e1016`)
+- Remaining risks, blocked evidence, or untested scope: as API-REV-001; plus QR-001's approved cost (an input waiting
+  behind another may start the next turn)

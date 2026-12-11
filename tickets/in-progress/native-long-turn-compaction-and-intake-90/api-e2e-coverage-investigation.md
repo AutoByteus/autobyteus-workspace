@@ -19,10 +19,10 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001` (written when this round completes)
-- Current Investigation Round: 1
-- Trigger: CRR-003 Pass from `/code_reviewer`, HEAD `c13e437d99` (last code commit `cad6c0be93`)
-- Prior Investigation Reviewed: None (first round)
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3 (round 1 `API-REV-001` at `c13e437d99`; round 2 `API-REV-002` comments only)
+- Trigger: CRR-006 Pass (10/10) from `/code_reviewer` at HEAD `17ae9a5cfc`: delivery merged `origin/personal` `526161cb80` (`479c19d9c0`, DR-001) and found ESC-001 (duplicate raw-trace IDs for inputs written in one millisecond); the fix `a3afdbeb06` (`createRawTraceId()` = `rt_<ms>_<uuid>`) passed review
+- Prior Investigation Reviewed: this file, round 1
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -204,6 +204,36 @@ None.
 | --- | --- | --- | --- | --- |
 | Live mid-turn shapes on OpenAI, Gemini, DeepSeek, Mistral … (QR-003) | no keys in the test vault | provider-specific refusal of the shape | No | DEC-009 accepts converter tests for them; recorded as residual risk |
 | A real provider refusal "prompt is too long" at 1M tokens | needs ~1M input tokens per attempt | the live wording drifting | No | classifier test uses the recorded wording (screenshot 2) |
+
+## Round 3 Rerun Plan (merge `479c19d9c0` plus fix `a3afdbeb06`)
+
+- Merge: delivery recorded the plan and ran it (`release-deployment-report.md`, DR-001 steps 01-17), including this
+  ticket's built-server suite on the merged state (step 12, 3/3). It stands for every file the fix does not touch.
+- Fix `a3afdbeb06` (`raw-trace-item.ts`, `raw-trace-ingestion.ts`, `memory-manager.ts`, `run-memory-file-store.ts`):
+  the id of every user, assistant, notice and system-instruction trace a native run writes. No code parses the id
+  (searched `autobyteus-ts/src`, `autobyteus-server-ts/src`, `autobyteus-web`). Ids are not sent to providers.
+  - Reaches: every native run. Rerun: the LT90 built-server suite (API-09), extended with the user's message and a
+    teammate's note during one tool call (LT90-E2E-004) and a stored-trace-id check (ESC-001); OLR-E2E-007 (API-10,
+    the size-refusal resend path delivery's defect sat in); the whole server E2E suite (API-11, TESTING.md places it
+    for an `autobyteus-ts` source change).
+  - Stands: API-04 (CCR live cases) asserts request bodies, cache shares and compaction status, none of which carries
+    a trace id; the mid-turn compaction on the bundle is rerun in LT90-E2E-001. API-08 (fresh start): the fix changes
+    no build input. Implementation reran the ts and server unit/integration files that read traces (IMP-35..IMP-39).
+- Finding while extending LT90-E2E-002 (exploration, `evidence/API-09-long-turn-suite-r3/exploration-*`): with the
+  user's message and note 1 sent during one tool call, the next request carried only the user's message; note 1 came
+  one request later, and note 2 (sent during the next model stream) then started a new turn. Cause: the native
+  backend's append resolves when the turn takes the input (`autobyteus-agent-run-backend.ts:255-261`) and admission
+  holds one claim at a time (`agent-run-input-admission-state.ts:163`). This is the approved behaviour (QR-001: "When
+  several arrive in one step, the server offers them one at a time: each later message is in the request after the
+  one that took the message before it"; DEC-011; `design-spec.md:539`). AC-008's "both in the next request" is the
+  native-intake (scripted) shape. A strict assertion written first was wrong and is kept only as evidence
+  (`strict-attempt/`); LT90-E2E-004 asserts QR-001, and LT90-E2E-002 keeps its AC-009 shape.
+
+| Case ID | Use Case And Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-09 | UC-001, UC-007..UC-010; AC-002, AC-008 (server, QR-001), AC-009, CR-004; ESC-001 | built server at `17ae9a5cfc` | Durable (updated) | LT90 file, all four cases, live Haiku 5.5 | The fix reaches every native trace; LT90-E2E-004 is new |
+| API-10 | UC-006; REQ-003 | in-process live harness | Existing Test | OLR-E2E-007 alone | The size-refusal resend path |
+| API-11 | UC-013..UC-016; AC-011 | whole server E2E suite | Existing Test | `env -i … pnpm test:e2e` | TESTING.md for an `autobyteus-ts` source change |
 
 ## Pre-Existing Problems Found (follow-ups, not this ticket's)
 

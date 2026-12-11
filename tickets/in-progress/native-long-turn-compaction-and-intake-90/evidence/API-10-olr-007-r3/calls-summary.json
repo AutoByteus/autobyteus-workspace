@@ -1,0 +1,236 @@
+[
+  {
+    "index": 0,
+    "phase": "OLR-E2E-007-T1",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 4,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 9362,
+      "cacheRead": 0,
+      "cacheWrite": 9358,
+      "output": 4
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 1,
+    "phase": "OLR-E2E-007-T2",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 4,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 13741,
+      "cacheRead": 9358,
+      "cacheWrite": 4379,
+      "output": 4
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 2,
+    "phase": "OLR-E2E-007-T3",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 4,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 18120,
+      "cacheRead": 13737,
+      "cacheWrite": 4379,
+      "output": 4
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 3,
+    "phase": "OLR-E2E-007-T4",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 4,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 22499,
+      "cacheRead": 18116,
+      "cacheWrite": 4379,
+      "output": 4
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 4,
+    "phase": "OLR-E2E-007",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": true,
+    "status": 200,
+    "stopSignals": [
+      "model_context_window_exceeded"
+    ],
+    "maxReportedOutputTokens": 194,
+    "responseHasToolCall": true,
+    "responseHasVisibleText": false,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 22526,
+      "cacheRead": 22495,
+      "cacheWrite": 27,
+      "output": 194
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 5,
+    "phase": "OLR-E2E-007",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 6788
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 1310,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 14515,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "output": 1310
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 6,
+    "phase": "OLR-E2E-007",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "tool_use"
+    ],
+    "maxReportedOutputTokens": 288,
+    "responseHasToolCall": true,
+    "responseHasVisibleText": false,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 10431,
+      "cacheRead": 5055,
+      "cacheWrite": 5372,
+      "output": 288
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 7,
+    "phase": "OLR-E2E-007",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 3,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 10762,
+      "cacheRead": 10427,
+      "cacheWrite": 333,
+      "output": 3
+    },
+    "strictInjected": false
+  },
+  {
+    "index": 8,
+    "phase": "OLR-E2E-007-next",
+    "host": "api.anthropic.com",
+    "pathname": "/v1/messages",
+    "stream": true,
+    "limits": {
+      "max_tokens": 1024
+    },
+    "rewritten": false,
+    "status": 200,
+    "stopSignals": [
+      "end_turn"
+    ],
+    "maxReportedOutputTokens": 4,
+    "responseHasToolCall": false,
+    "responseHasVisibleText": true,
+    "errorBody": null,
+    "usage": {
+      "inputTotal": 10779,
+      "cacheRead": 10760,
+      "cacheWrite": 15,
+      "output": 4
+    },
+    "strictInjected": false
+  }
+]

@@ -33,3 +33,14 @@
 | 2026-12-11T01:21:36Z | API-08 | Note | - | correction: 13 steps (no submodules), all exit 0 |
 | 2026-12-11T01:22:54Z | ROUND | Completed | Pass | reports written; committing docs and evidence; handoff to /code_reviewer |
 | 2026-12-11T01:27:03Z | TR-001 | Completed | Pass | CRR-004 Local Fix: cache-reuse header and settings comment reworded (no target_unattainable); LT90-E2E-001 turn-completed check simplified; comments/assertion message only, no rerun |
+| 2026-12-11T02:08:59Z | ROUND3 | Started | - | CRR-006 Pass at 17ae9a5cfc (fix a3afdbeb06 unique raw-trace ids, merge 479c19d9c0 covered by delivery DR-001 plan); plan: build, LT90 (+2 inputs at one boundary, trace-id check), OLR-007, whole server E2E |
+| 2026-12-11T02:08:59Z | API-09 | Started | - | server build at 17ae9a5cfc |
+| 2026-12-11T02:13:19Z | API-09 | Checkpoint | Fail | exploration: user msg + NOTE-1 during one tool call -> R2 has only the user msg; NOTE-1 at R3; NOTE-2 starts a new turn. Cause: backend append awaits 'taken' + admission single activeClaim. Strict AC-008 assertions added |
+| 2026-12-11T02:13:19Z | API-09 | Started | - | LT90 file at 17ae9a5cfc (built), strict 002 |
+| 2026-12-11T02:18:15Z | API-09 | Checkpoint | - | strict AC-008-in-one-request assertion was wrong: QR-001 approves one-at-a-time offers (later message in the request after the one that took the earlier); run kept as exploration evidence. 002 restored to AC-009 shape + trace-id check; new LT90-E2E-004 per QR-001 |
+| 2026-12-11T02:18:15Z | API-09 | Started | - | LT90 file 001-004 at 17ae9a5cfc |
+| 2026-12-11T02:20:23Z | API-09 | Completed | Pass | LT90 001-004 4/4 at 17ae9a5cfc (103.6 s); 004 counts [0,0],[1,0],[1,1] one turn; trace ids unique |
+| 2026-12-11T02:20:23Z | API-10 | Started | - | OLR-E2E-007 rerun at 17ae9a5cfc (fix reaches size-refusal resend path) |
+| 2026-12-11T02:21:07Z | API-10 | Completed | Pass | OLR-E2E-007 at 17ae9a5cfc: stop 22,526 -> transcript summary -> resend 10,431 accepted, hello |
+| 2026-12-11T02:21:08Z | API-11 | Started | - | whole server E2E suite at 7fd36e1016: env -i pnpm test:e2e |
+| 2026-12-11T03:01:37Z | API-11 | Completed | Pass | 149 passed | 195 skipped | 3 failed files = the same 4 FU-006 machine failures; 2388 s |
