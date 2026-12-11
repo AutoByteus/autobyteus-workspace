@@ -1,0 +1,23 @@
+{
+  "model": "sonnet",
+  "toolsUsed": [
+    "Skill",
+    "create_computer",
+    "Bash",
+    "run_in_computer",
+    "destroy_computer"
+  ],
+  "loginShownBeforeAsking": true,
+  "firstTurnAsksToSignIn": true,
+  "signedInByUserTyping": true,
+  "secretReported": true,
+  "destroyed": true,
+  "siteHits": [
+    "GET /",
+    "GET /favicon.ico",
+    "POST /login",
+    "GET /",
+    "GET /favicon.ico"
+  ],
+  "browserRouteUsed": true
+}

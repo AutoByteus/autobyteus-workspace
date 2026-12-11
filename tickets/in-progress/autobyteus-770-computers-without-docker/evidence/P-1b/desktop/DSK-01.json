@@ -1,0 +1,24 @@
+{
+  "readyMs": 2422,
+  "result": {
+    "computerId": "cmp_0d1ecd4ac4",
+    "workspaceFolder": "/private/tmp/ab770t/computer-desktop-live-home-vhTaPJ/data-y60Vdd/computers/cmp_0d1ecd4ac4/workspace"
+  },
+  "ownList": {
+    "status": 200,
+    "body": {
+      "computers": [
+        {
+          "computerId": "cmp_0d1ecd4ac4",
+          "state": "ready"
+        }
+      ]
+    }
+  },
+  "otherRunList": {
+    "status": 200,
+    "body": {
+      "computers": []
+    }
+  }
+}
