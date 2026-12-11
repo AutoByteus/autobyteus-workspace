@@ -1,0 +1,43 @@
+# API-S0 (autobyteus-781 SR-017 API/E2E, 2026-12-12): the release failure reproduced from a fresh clone of the tag commit 7a2d6fab58 (v1.5.16-beta.5)
+# macOS 26 arm64, Xcode 26.1.1 (runner: Xcode 27.2), my own simulator 'api781rel iPhone 17' (iOS 26.1) via IOS_SIMULATOR_NAME
+# steps: git clone --no-local; pnpm install --frozen-lockfile; pnpm --dir autobyteus-web ios-icon:check; autobyteus-ios/scripts/prepare-demo-web.sh --build; ios-release-contract-check.py; generate-project.sh; ios-simulator-smoke.sh <dir>
+# step log:
+#   == 00:32:27 clone
+#   7a2d6fab58 chore(release): bump workspace release version to 1.5.16-beta.5
+#   == 00:33:48 install
+#   == 00:33:57 icon-check
+#   == 00:33:58 demo-build
+#   == 00:34:31 contract-check
+#   contract-check exit 0
+#   == 00:34:33 guard-prototype-broken
+#   guard exit 1
+#   == 00:34:33 generate
+#   == 00:34:33 smoke-broken
+#   smoke-broken exit 2
+#   == 00:40:44 apply-fix
+# smoke log, lines with skips, totals, result:
+autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications]' skipped (0.220 seconds).
+autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar]' skipped (0.128 seconds).
+autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt]' skipped (0.063 seconds).
+autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari]' skipped (0.064 seconds).
+	 Executed 4 tests, with 4 tests skipped and 0 failures (0 unexpected) in 0.474 (0.479) seconds
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (28.016 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (37.283 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 65.299 (65.301) seconds
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (35.594 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.254 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (8.716 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (24.568 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (23.782 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.307 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (18.519 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 123.741 (123.746) seconds
+	 Executed 13 tests, with 4 tests skipped and 0 failures (0 unexpected) in 189.514 (189.528) seconds
+	 Executed 13 tests, with 4 tests skipped and 0 failures (0 unexpected) in 189.514 (189.529) seconds
+** TEST SUCCEEDED **
+Simulator smoke failed: UI smoke tests were skipped.
+exit 2 (from the step log: smoke-broken exit 2)
