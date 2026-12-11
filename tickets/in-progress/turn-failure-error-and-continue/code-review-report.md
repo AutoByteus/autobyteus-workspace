@@ -12,13 +12,14 @@
 - Design Review Report Reviewed As Context: `design-review-report.md` (`ARCH-REV-010` Pass on SR-013; `ARCH-REV-011` Fail, then `ARCH-REV-012` Pass 10/10 on SR-014 as amended)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: `ARCH-REV-001`..`ARCH-REV-012`
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-004, Deviations 18..22, Checks Run IMP-46..IMP-55)
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-004 and IR-005, Deviations 18..22, Checks Run IMP-46..IMP-62)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-004)
-- Relevant Implementation Revision IDs: `IR-001`..`IR-004`
+- Relevant Implementation Revision IDs: `IR-001`..`IR-005`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: `5` (implementation review; CRR-003 and CRR-004 were the failure-origin round and its amendment)
-- Review Scope: `Full Re-Audit` of the server change since the code API/E2E tested (`ab42c4f080..2ea5768bcb`)
+- Current Code Review Revision ID: `CRR-006` (Targeted Delta Review of CR-009 over CRR-005's Full Re-Audit; the sections below are CRR-005's, updated where CR-009's fix changes them)
+- Current Review Round: `6` (implementation review; CRR-003 and CRR-004 were the failure-origin round and its amendment)
+- Review Scope: `Targeted Delta Review` of `2ea5768bcb..5515538c62` (CR-009's fix), over CRR-005's `Full Re-Audit` of `ab42c4f080..2ea5768bcb`
+- CRR-006 scope evidence: `git diff --stat 2ea5768bcb 5515538c62` touches only `live-agent-roots.ts`, `live-agent-root-of.ts` and `live-agent-root-of.test.ts`, the files of CR-009. No shared interface or data shape changed: `LiveAgentRoot` loses a member that nothing in production called. The e2e tests are unchanged since `7b60c7b3c4`.
 - Review Scope Evidence (round >1):
   - The change reshapes DS-007's spine:
     - `FailedTurnContinuation` now acts on an `AgentInputTarget`.
@@ -28,9 +29,9 @@
   - It spreads to files beyond the prior findings: `live-agent-org-container.ts`, `run-own-agents-reader.ts`, `run-status-agents.ts`, `collaboration-composition.ts`, `api/websocket/index.ts`.
   - So every structural check was rerun on these server files.
   - The web, autobyteus-ts and the contract packages are unchanged since `ab42c4f080` (`git diff ab42c4f080..2ea5768bcb` touches only `autobyteus-server-ts` and `docs`). Their CRR-001/CRR-002 results carry, and the 13 built-server cases that passed in API-REV-001 exercised them.
-- Trigger: implementation handoff `IR-004` from `/implementation_engineer`, answering CRR-003/CRR-004 (CR-006, CR-007, CR-008). HEAD `3c3886402b`; product source `2ea5768bcb`; base `origin/personal` `5fb7eccc55`.
-- Prior Review Round Reviewed: CRR-004 (failure-origin, Fail) and CRR-002 (last implementation review, Pass)
-- Latest Authoritative Round: `5`
+- Trigger: CRR-005 reviewed implementation handoff `IR-004` (answering CR-006, CR-007, CR-008; product source `2ea5768bcb`). CRR-006 reviews `IR-005` (answering CR-009): HEAD `db5d6c7a56`, product source `5515538c62`, base `origin/personal` `5fb7eccc55`.
+- Prior Review Round Reviewed: CRR-005 (Fail, CR-009)
+- Latest Authoritative Round: `6`
 - Coverage Investigation / Execution Coverage / API/E2E Revision Record: read as context for CR-006/CR-007 (API-REV-001); not a failure-origin round
 - Failing Case IDs / Exact Failing Commands / Failure Evidence Paths: N/A
 
@@ -99,7 +100,7 @@
 | SC-06 | REQ-005, REQ-009, AC-012, AC-013 | User | the user | continue, or switch and continue, a stopped Org's agent unit or Team unit, with or without a restart | card, Org view | Normal | path 3 | accepted | REQ-005, REQ-009; API-13 | Supported Normal Scenario | Use (passes) |
 | SC-07 | REQ-004, AC-002, AC-003 | User | the user | a stopped Org's failed unit reads Error in the tree | run tree | Normal | path 4 | Error | REQ-004; API-13b | Supported Normal Scenario | Use (passes) |
 | SC-08 | SR-014 ("one owner per root kind for admit, restore and deliver"), CR-008 | Contract | — | the Continue goes through the message path's own root | — | — | paths 1–3 | no second lookup, no hand-copied restore | design-spec SR-014 | Contract | Use (passes) |
-| SC-09 | DESIGN.md rule 11, Principle 17 | Contract | — | no dead code in touched files | — | — | — | — | DESIGN.md | Contract | Use (fails: CR-009) |
+| SC-09 | DESIGN.md rule 11, Principle 17 | Contract | — | no dead code in touched files | — | — | — | — | DESIGN.md | Contract | Use (passes since CRR-006; CR-009 resolved) |
 
 ### Candidate Finding And Mechanism Gate
 
@@ -110,6 +111,7 @@
 | C-18 | Continue no longer calls `resolveRootAndEnsureAgent` (the agent is readied by the root's post, and the inherited launch is not reset from metadata); SR-014's table says `resolveRootAndEnsureAgent` (Known Risk 2, Deviation 22) | SC-08 | — | The message path (`postUserMessage`) uses `resolveRoot` + the root's post, and SR-014's own rule is "the message path's". The design's table wording was inaccurate; the implementation follows the rule | `standalone-agent-run-root-manager.ts` `postUserMessage` vs `resolveRootAndEnsureAgent` | Reject | — | Deviation recorded, reason holds |
 | C-19 | The Org's Continue restores the unit root before the claim can answer `already_continued` (Known Risk 3) | — | a second click after a continue | The unit is restored as a message to it would be; no extra turn, the claim refuses | code | Reject | — | Same as a message's restore; no harm |
 | C-20 | New depth-2 edge `services/agent-streaming → agent-org-execution/container` (type import of `OrgUnitRoot`) | SC-08 / Principle 11 | — | Inside the existing component; no new two-way pair at depth 1 (82/82) or depth 2 (114/114); `services/agent-streaming` imports nothing from `compositions` | `evidence/code-review/CRR-005-module-graph-result.txt` | Reject | — | Deviation 20 recorded, reason holds: moving the type would only move the edge |
+| C-22 | IR-005 drops the standalone post's "it is not this run's agent" guard | SC-08 | — | `agentInputTargetOf` binds an agent root only to `id === resolved.root.agentRunId` (`live-agent-root-of.ts:67-68`), and the post closure passes that `id`. So the guard could never fire | the code; the test "binds no other agent" | Reject | — | Removing an unreachable guard is correct (Principle 17) |
 | C-21 | A stopped Org's feed answer is now `ok` with offline agents instead of `not_found` | SC-07 | — | Intended by SR-013. No web consumer branches on a run's `not_found` | grep `autobyteus-web` | Reject | — | Intended |
 
 ## Structural / Design Checks
@@ -141,8 +143,8 @@
 | Patch-on-patch | 9 | Pass | CR-006 was fixed by reshaping ownership, not by a fourth restore copy | — |
 | Test scenarios clear and requirement-aligned | 11 | Pass | handler tests through the real binder, claims and continuation for all four stopped cases (the fake `postNotice` that hid CR-001/CR-006 is gone); IMP-55 mutations M16..M26 caught | — |
 | Test fixtures reusable / coherent | 11 | Pass | `turn-failure-fakes.ts` | — |
-| No stale / compat-only tests | 11 | Pass, except that `live-agent-root-of.test.ts:17-25` exercises `liveAgentRootOf(...).postNotice`, which goes with CR-009 | CR-009 |
-| API/E2E readiness | 11 | Pass after CR-009 | — | — |
+| No stale / compat-only tests | 11 | Pass (CRR-006): the post cases moved onto `agentInputTargetOf` (`live-agent-root-of.test.ts:43-106`). `liveAgentRootOf` is tested only for the switch, and `LiveAgentRoots.switchAgentRuntime` now has its own tests (`:108-125`). IMP-62's mutations M27..M29 are caught | — |
+| API/E2E readiness | 11 | Pass | IMP-60: the unedited built-server suite passes 18 of 18 on `5515538c62` | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -157,7 +159,7 @@ Non-empty lines; changed server source files since `ab42c4f080`. None is near 50
 | `run-history/store/run-own-agents-reader.ts` | 215 | 230 | Pass | Pass | Pass | Pass | — | — |
 | `agent-org-execution/container/live-agent-org-container.ts` | 147 | 162 | Pass | Pass | Pass | Pass | — | — |
 | `agent-collaboration/execution/services/failed-turn-continuation.ts` | 90 | 106 | Pass | Pass | Pass | Pass | — | — |
-| `compositions/live-agent-root-of.ts` | 36 | 60 | Pass | Pass | Pass | Pass | — | — |
+| `compositions/live-agent-root-of.ts` | 36 | 68 (CRR-006) | Pass | Pass | Pass | Pass | — | — |
 | `compositions/run-status-agents.ts` | 0 | 31 | Pass | Pass | Pass | Pass | — | — |
 | others (5 files) | ≤ 90 | ≤ 90 | Pass | Pass | Pass | Pass | — | — |
 
@@ -167,13 +169,11 @@ Non-empty lines; changed server source files since `ab42c4f080`. None is near 50
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | — |
 | No legacy old-behavior retention in changed scope | Pass | the IR-003 Continue paths (hand-copied restores, `orgMemberMemoryDir`, `rootResolver` input) are removed |
-| Dead code removed in the touched files and modules | Fail | CR-009 |
+| Dead code removed in the touched files and modules | Pass (CRR-006) | CR-009 resolved: `grep -rn postNotice src` leaves only `AgentInputTarget` (`failed-turn-continuation.ts:20, 92`) and the private per-kind actions of `live-agent-root-of.ts` |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `LiveAgentRoots.postNotice` (`autobyteus-server-ts/src/agent-collaboration/execution/services/live-agent-roots.ts:38-45`) and the `postNotice` member of the `LiveAgentRoot` type (`:15`) | DeadCode | No production caller. Model Routing uses only `switchAgentRuntime` (`run-events-composition.ts:136-137`), and Continue no longer uses `LiveAgentRoots`. Added by this ticket for Continue (`5e99aae56d`) | DESIGN.md rule 11 / Principle 17: only tests call this member. It also suggests a second delivery path for Continue, the overlap CR-008 removed | Remove both. `liveAgentRootOf` returns only Model Routing's switch. Keep the per-kind actions that `agentInputTargetOf` uses (e.g. as a private per-kind type in `live-agent-root-of.ts`). Move the `live-agent-root-of.test.ts:17-25` post cases onto `agentInputTargetOf` (or the shared actions), so the post translation stays tested |
+None. CR-009's item (`LiveAgentRoots.postNotice` and the `LiveAgentRoot.postNotice` member) was removed in `5515538c62` and verified in CRR-006.
 
 ## Docs-Impact Verdict
 
@@ -201,30 +201,25 @@ None new.
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 8 | CR-009 (Medium) |
-| 11 | Tests And API/E2E Readiness | 10 | — (the test move is part of CR-009) |
+| 10 | Cleanup Completeness | 10 | — (CR-009 resolved, CRR-006) |
+| 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 9.8 / 10 (108 / 11). The review fails on one `Medium` (the bar allows no open `Medium`).
+Overall: 10 / 10. No open finding.
 
 ## Findings
 
-### CR-009 — Continue's old delivery method is left on Model Routing's lookup
+### CR-009 — Continue's old delivery method is left on Model Routing's lookup (Resolved, CRR-006)
 
-- Severity / category: `Medium`, category 10.
-- Protects: DESIGN.md rule 11, Principle 17; SR-014 ("`LiveAgentRoots` stays Model Routing's alone"); candidate C-16.
-- Problem:
-  - `LiveAgentRoots.postNotice` (`live-agent-roots.ts:38-45`) and `LiveAgentRoot.postNotice` (`:15`) were added by this ticket for Continue. After SR-014, nothing in production calls them: Model Routing only switches (`run-events-composition.ts:136-137`).
-  - Left in place, they keep a second way to post to an agent through a global lookup of live runs. CR-008 showed that a lookup of live runs fails for a stopped run, and a future caller could start using this path again.
-  - Only `live-agent-root-of.test.ts:17-25` exercises the post through `liveAgentRootOf`.
-- Required action:
-  - Remove the method and the member, and keep the shared per-kind post/switch actions private to `live-agent-root-of.ts` for `agentInputTargetOf`.
-  - Retarget those test cases to `agentInputTargetOf`.
-  - Proportionate: a few lines and one test move, no behavior change.
-- Classification / owner: `Local Fix`, implementation.
+- Raised in CRR-005 as `Medium`, category 10, Local Fix.
+- Fixed in `5515538c62`:
+  - The method and the `LiveAgentRoot` member are removed.
+  - The per-kind actions are private to `live-agent-root-of.ts`, and `liveAgentRootOf` returns only the switch.
+  - The post tests moved onto `agentInputTargetOf`.
+- No behavior change; the dropped guard was unreachable (C-22).
 
 ### Prior findings
 
-CR-006, CR-007 and CR-008 are resolved; CR-001..CR-005 stay resolved. The per-finding evidence is in the CRR-005 entry of `code-review-revision-record.md`.
+CR-006, CR-007, CR-008 (CRR-005) and CR-009 (CRR-006) are resolved; CR-001..CR-005 stay resolved. The per-finding evidence is in the CRR-005 entry of `code-review-revision-record.md`.
 
 ## Follow-ups
 
@@ -233,13 +228,11 @@ CR-006, CR-007 and CR-008 are resolved; CR-001..CR-005 stay resolved. The per-fi
 
 ## Classification
 
-- `Local Fix`, implementation-owned (CR-009).
+- None: `Pass`.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`.
-
-Routing note: after the fix comes a Targeted Delta Review of CR-009, then the API/E2E rerun. CR-009 changes no product behavior, so API/E2E can test the fixed commit directly.
+- `/api_e2e_engineer`, for the rerun of API-REV-001's cases and the rest of its plan on `db5d6c7a56`. `/implementation_engineer` gets an informational notice.
 
 ## Residual Risks
 
@@ -254,14 +247,13 @@ Routing note: after the fix comes a Targeted Delta Review of CR-009, then the AP
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.8/10`; category 10 = 8 (CR-009); every other category 10.
+- Score: overall `10/10`; every category 10. No `Low` findings.
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: `/api_e2e_engineer`
 - Notes:
-  - The redesign does what CR-008 asked. Each kind of run has one owner for admitting, restoring and delivering an input, and Continue goes through the root its handler restored.
-  - CR-006 and CR-007 are fixed, and API/E2E's five failing cases pass unedited.
-  - The one finding is the post method the redesign left unused.
+  - CR-006..CR-009 are resolved. Each kind of run has one owner for admitting, restoring and delivering an input. Continue goes through the root its handler restored, and `LiveAgentRoots` is now only Model Routing's switch.
+  - IMP-56..IMP-62 were run on `5515538c62`; I did not rerun them. The unedited built-server suite passes 18 of 18 there (IMP-60). The usage-limit suite passes 15, with 1 skipped (IMP-59).

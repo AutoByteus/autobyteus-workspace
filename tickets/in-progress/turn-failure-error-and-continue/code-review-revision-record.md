@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review of `API-REV-001` (Fail) | `Pass` (CRR-002) | `Fail` — F-1 implementation defect plus a review gap (CR-006, Local Fix); F-2 Design Impact (CR-007); API-21 pre-existing (FU-007) | CR-006, CR-007 |
 | CRR-004 | `code-review-report.md` | Amendment of CRR-003 (failure-origin): the design-level root cause of the recurring Continue bugs | `Fail` (CRR-003) | `Fail` — Design Impact CR-007, CR-008; CR-006 resolved through CR-008 | CR-006, CR-008 |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit of the server change `ab42c4f080..2ea5768bcb`); implementation handoff `IR-004` (SR-013, SR-014) | `Fail` (CRR-004) | `Fail`, 9.8/10: CR-006, CR-007, CR-008 resolved; new CR-009 (Medium, cat 10, Local Fix) | CR-006, CR-007, CR-008, CR-009 |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Targeted Delta Review of `2ea5768bcb..5515538c62`); implementation handoff `IR-005` | `Fail` (CRR-005) | `Pass`, 10/10 | CR-009 |
 
 ## Revision Entries
 
@@ -182,3 +183,30 @@ None.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: see the report's Residual Risks
 - Evidence: `evidence/code-review/CRR-005-module-graph-result.txt`
+
+### CRR-006 — CR-009 fixed; Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review`. `2ea5768bcb..5515538c62` touches only the three files of CR-009 and changes no shared interface or behavior. CRR-005's Full Re-Audit carries for everything else.
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` / `implementation-revision-record.md` (`IR-005`), answering CR-009
+- Relevant solution revision IDs: N/A (no design change)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: N/A (next: the rerun of API-REV-001)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail`, 9.8 (CRR-005)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: CR-009 is resolved. Category 10 goes back to 10.
+- Supported product scenario / material-premise basis changes: SC-09 now passes; C-22 (the dropped guard) is rejected because the guard was unreachable.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-009 | Open (Medium, cat 10) | Resolved | `IR-005`, `5515538c62` | `LiveAgentRoots.postNotice` and the `LiveAgentRoot.postNotice` member are gone. `grep -rn postNotice src` leaves only `AgentInputTarget` and the private per-kind actions in `live-agent-root-of.ts`. `liveAgentRootOf` returns a root that only switches. The post tests moved onto `agentInputTargetOf`, and `LiveAgentRoots.switchAgentRuntime` gained direct tests. IMP-62 M27..M29 are caught; IMP-60 passes 18/18 unedited |
+| CR-001..CR-008 | Resolved | Resolved (unaffected) | — | — |
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: see the report's Residual Risks
