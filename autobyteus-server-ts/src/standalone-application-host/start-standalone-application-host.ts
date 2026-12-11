@@ -77,7 +77,7 @@ import { AgentRunPlatformNotices } from "../agent-execution/domain/agent-run-pla
 import { readPendingRuntimeHandover } from "../agent-memory/services/runtime-handover-reader.js";
 import { RuntimeSwitchRecorder } from "../agent-memory/services/runtime-switch-recorder.js";
 import { RuntimeHandoverNoticeService } from "../runtime-handover-notices/services/runtime-handover-notice-service.js";
-import { TurnFailureStore } from "../agent-execution/turn-failures/turn-failure-store.js";
+import { AgentRunMemoryRecorder } from "../agent-memory/services/agent-run-memory-recorder.js";
 
 const logger = createServerLogger("standalone.application-host");
 
@@ -238,8 +238,8 @@ export const startStandaloneApplicationHost = async (
     processRunSupervisor =
       createProcessRunSupervisor({
         memoryDir: processResources.appConfig.getMemoryDir(),
-        // Application runs store their failed turns too; nothing continues them here (autobyteus-83).
-        turnFailureStore: new TurnFailureStore(),
+        // Application runs record their failed turns too; nothing continues them here (autobyteus-83).
+        memoryRecorder: new AgentRunMemoryRecorder(),
         contextFilePathEnvironment,
         agentDefinitionService: hostDefinitionServices.agentDefinitionService,
         agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,

@@ -2,12 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { RuntimeKind } from '../../autobyteus-server-ts/src/runtime-management/runtime-kind-enum';
-import { AgentRunEventType, type AgentRunEvent } from '../../autobyteus-server-ts/src/agent-execution/domain/agent-run-event';
+import { AgentRunEventType } from '../../autobyteus-server-ts/src/agent-execution/domain/agent-run-event';
 import { ExternalRuntimeMemoryWriter } from '../../autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer';
 import { RuntimeMemoryEventAccumulator } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator';
 import { RuntimeSwitchRecorder } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-switch-recorder';
-import { TurnFailureRecorder } from '../../autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-recorder';
-import { TurnFailureStore } from '../../autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-store';
 import { LocalMemoryRunViewProjectionProvider } from '../../autobyteus-server-ts/src/run-history/projection/providers/local-memory-run-view-projection-provider';
 import { AgentStreamSequence, readStoredTurnIds } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-sequence';
 import { getAgentRunEventMessageMapper, isClientRunEvent } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper';
@@ -97,9 +95,6 @@ export class SyntheticNode {
   private writer!: ExternalRuntimeMemoryWriter;
   private accumulator!: RuntimeMemoryEventAccumulator;
   private readonly switches = new RuntimeSwitchRecorder();
-  /** The run's failure resource (autobyteus-83): the real recorder and store, fed the run's events as its run publishes them. */
-  private readonly failures = new TurnFailureRecorder(new TurnFailureStore());
-  private readonly failureListeners = new Set<(event: AgentRunEvent) => void>();
 
   private constructor(private readonly root: string, readonly runId: string) {
     this.memoryDir = path.join(root, runId);
@@ -110,14 +105,14 @@ export class SyntheticNode {
     const node = new SyntheticNode(root, runId);
     await fs.mkdir(node.memoryDir, { recursive: true });
     node.activate();
-    node.failures.attachToRun({ runId, config: { memoryDir: node.memoryDir },
-      subscribeToEvents: (listener: (event: AgentRunEvent) => void) => { node.failureListeners.add(listener); return () => node.failureListeners.delete(listener); },
-    } as never);
     return node;
   }
 
-  /** Resolves once every failure line asked so far is written: what the stream sequence waits for at a turn's end. */
-  whenPersisted = (): Promise<void> => this.failures.whenPersisted(this.runId);
+  /**
+   * What the stream sequence waits for at a turn's end: everything the memory recorder was asked to write. The node's recorder
+   * writes each event when it is recorded (a failed turn's `turn_failure` record included, autobyteus-83), so nothing is pending.
+   */
+  whenPersisted = (): Promise<void> => Promise.resolve();
 
   /** The run's resources at an activation (start or runtime switch): the recorder reads the file's tool lifecycle. */
   private activate(): void {
@@ -130,7 +125,6 @@ export class SyntheticNode {
   record(step: HistoryStep): void {
     if (step.kind === 'event') {
       this.accumulator.recordRunEvent(step.event);
-      this.failureListeners.forEach((listener) => listener(step.event));
       return;
     }
     // The input's forwarded fact: its user trace comes from its row event, which follows its turn's start (C-3).

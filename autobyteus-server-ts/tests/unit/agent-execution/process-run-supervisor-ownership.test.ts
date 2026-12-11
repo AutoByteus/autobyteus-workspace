@@ -33,7 +33,7 @@ import {
 } from "../../../src/services/run-file-changes/run-file-change-service.js";
 import { NO_FILES_RECEIVED, NO_PEER_CHANNEL, OFFERED_MODEL_EXECUTION_FACTORY, OFFERED_STORED_MODEL_OFFER, OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 import { noInputPreface, noLifecycleObserver } from "../../fixtures/agent-run-execution-profile-fixtures.js";
-import { TurnFailureStore } from "../../../src/agent-execution/turn-failures/turn-failure-store.js";
+import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
 
 /** The RunFileChangeService instance the supervisor wired into run activation (it records FILE_CHANGE events). */
 const wiredRunFileChangeService = (supervisor: ProcessRunSupervisor): unknown => (
@@ -65,7 +65,7 @@ const createSupervisorInput = () => {
     remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     peerDiscovery: OFF_DISCOVERY,
     memoryDir: "/tmp/process-run-supervisor",
-    turnFailureStore: new TurnFailureStore(),
+    memoryRecorder: new AgentRunMemoryRecorder(),
     contextFilePathEnvironment: {
       appDataDir: "/tmp/process-run-supervisor/app-data",
       baseUrl: "http://localhost:8000",
@@ -216,7 +216,7 @@ describe("ProcessRunSupervisor ownership", () => {
 
   it("rejects each required construction input before manager mutation", () => {
     for (const property of [
-      "memoryDir", "turnFailureStore", "contextFilePathEnvironment", "agentDefinitionService", "agentTeamDefinitionService",
+      "memoryDir", "memoryRecorder", "contextFilePathEnvironment", "agentDefinitionService", "agentTeamDefinitionService",
       "agentOrgDefinitionService", "definitionAdmissionService", "workspaceManager", "agentProviderFactoryBuilder",
       "agentToolMcpSessionAuthorities", "integrationRunAccess", "providerRelayAccess", "runPasses", "modelSelectionValidator",
       "episodicCatalog", "definitionChanges", "teamChangeNotices", "platformInputNotices", "runtimeSwitching", "applicationHost",

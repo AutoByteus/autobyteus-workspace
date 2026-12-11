@@ -420,6 +420,18 @@ rewritten). Whole-file replacements of the active log, archive segments, the
 manifest and the snapshots go through `replaceFileDurably` (temp write, file
 sync, rename, folder sync). Individual appends are not synced.
 
+The same rule has a backward scan (`scanJsonlRecordsFromEnd`, exposed by `RunMemoryFileStore` as
+`scanActiveRawTracesFromEnd` and `scanCompleteArchiveSegmentFromEnd`): read-only, in 64 KiB chunks from the end,
+visiting complete records last first until the visitor stops it; a line split across a chunk edge is joined before
+it is parsed, a damaged end is skipped as `readLastJsonlRecord` does, and damage before it ends the scan. A reader that
+needs only a file's newest facts (the server's failed-turn reader) uses it instead of reading the whole file.
+
+A failed turn is a raw trace of type `turn_failure` (`src/memory/turn-failure-trace.ts`; autobyteus-83): the error
+message as content, plus `error_code`, `error_kind`, `runtime_kind` and `llm_model_identifier` that only this trace
+type carries. The server's memory recorder writes it after the turn's own records, and a later usage-limit
+classification appends a second record of the same turn. The native request builder never reads it: a working-context
+message comes from inputs and answers, not from raw trace types.
+
 Provider-native assistant-turn metadata (`provider_native_assistant_turn`, for
 example Anthropic's ordered text/thinking/redacted-thinking/`tool_use` blocks)
 remains private working context. Memory stores it as an opaque provider-tagged

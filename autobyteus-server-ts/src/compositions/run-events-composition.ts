@@ -28,7 +28,7 @@ import { TeamRunHistoryIndexStore } from "../run-history/store/team-run-history-
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { liveAgentRootOf } from "./live-agent-root-of.js";
-import type { TurnFailureStore } from "../agent-execution/turn-failures/turn-failure-store.js";
+import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 
 /** How long a switch waits for a run still in its turn to become idle before it is recorded as failed. */
 const NEXT_IDLE_WAIT_MS = 2 * 60 * 1000;
@@ -108,7 +108,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   const startSwitching = (wiring: Readonly<{
     appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver;
     /** The one claim per failed turn, shared with the user's Continue (autobyteus-83 DEC-016). */
-    turnFailures: Pick<TurnFailureStore, "claimOpen" | "markContinued" | "release">;
+    turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     agentDefinitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
   }>): FallbackChooser => {
     const switchRecords = new SwitchRecordLog({ dir: switchRecordLogDir(wiring.appDataDir) });

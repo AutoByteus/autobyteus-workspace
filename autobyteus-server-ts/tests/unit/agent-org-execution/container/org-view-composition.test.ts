@@ -10,7 +10,7 @@ import { validateAgentOrgContainerPayload } from "../../../../src/run-history/st
 import { validateTeamRunExecutionTreePayload } from "../../../../src/run-history/store/team-run-execution-tree-schema.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
 import os from "node:os";
-import { turnFailuresFilePath } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 /**
  * Design DS-004, R-3, R-3'' (org-teams-follow-definition): an Org container's view is its units' views composed into
@@ -114,8 +114,7 @@ describe("OrgViewComposition (R-3, R-3'')", () => {
   it("a member's open failure (autobyteus-83): a live agent's own flag passes through; an offline one reads its folder", async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "org-view-failure-"));
     try {
-      fs.writeFileSync(turnFailuresFilePath(folder), `${JSON.stringify({ record: "failure", turnId: "turn-1", occurredAt: "2026-12-09T13:05:25.120Z",
-        code: "RUNTIME_ERROR", message: "limit", errorKind: null, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" })}\n`);
+      new RunTraceFixture("org-view-failure-traces-", folder).user("turn-1").failure("turn-1", { errorKind: null });
       const h = harness((unit, agentRunId) => agentRunId === "architecture_reviewer_1" ? folder : `/no-such-run-directory/${unit.runId}/${agentRunId}`);
       h.agent.failed = true;
       await h.composition.start();

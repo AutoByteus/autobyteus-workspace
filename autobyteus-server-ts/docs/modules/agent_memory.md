@@ -8,12 +8,15 @@ This module is intentionally separate from run-history projection: agent-memory 
 
 ## Failed Turns (autobyteus-83)
 
-`turn_failures.jsonl` in a run's folder holds its failed turns: one `failure` line per turn (the runtime's message, the code, whether it is a usage
-limit, the runtime and model it failed on, when), then a `closed` line when a newer turn started and a `continued` line when the person's Continue was
-taken. It is written by `TurnFailureRecorder`, read by `readTurnFailures` (a damaged line is skipped with a warning naming the file) and absent from a
-run that never failed. It is not part of the raw traces, so no raw-trace reader, archive or rotation changes. A continue is recorded as a SYSTEM
-notice from `system.failed_turn_continue` ("Continue the task where it was left off.") that memory records as a notice, never as a user message.
-See [Run events](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83).
+A failed turn is a `turn_failure` raw trace of the run (autobyteus-83 SR-009..SR-011): the runtime's message as its content, `error_code`, `error_kind`
+(`usage_limit` or null), `runtime_kind` and `llm_model_identifier`. `AgentRunMemoryRecorder` is its only writer, in the run's own queue: for Codex and
+Claude `RuntimeMemoryEventAccumulator` flushes the turn's segments and then appends the record through `ExternalRuntimeMemoryWriter.appendTurnFailure`; for
+a native run the recorder subscribes only for `TURN_FAILED` and appends the record to the native file after the native runtime's own records. A usage-limit
+classification found later is a second record of the same turn. `AgentRunMemoryRecorder.memoryDirOf` names an attached run's directory for the readers.
+The reader (`agent-execution/turn-failures/turn-failure-records.ts`) and the history replay take the latest record of a turn. A run stored before this
+record existed has none and has no failures. A continue is recorded as a SYSTEM notice from `system.failed_turn_continue` ("Continue the task where it
+was left off.") that memory records as a notice, never as a user message. See
+[Run events](run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83).
 
 A `user` or `system_task_notification` raw trace may carry an optional `preface` (autobyteus-83 REQ-011): the runtime hand-over text the
 agent read in front of that input, when the hand-over is not its own row. `RuntimeMemoryEventAccumulator` writes it from the input's

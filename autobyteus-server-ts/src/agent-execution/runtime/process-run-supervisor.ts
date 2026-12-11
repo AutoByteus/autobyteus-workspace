@@ -11,7 +11,6 @@ import { AgentConversationActivityInspector } from "../../agent-memory/services/
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { AgentRunIdentityAllocator } from "../services/agent-run-identity-allocator.js";
 import { AgentRunManager } from "../services/agent-run-manager.js";
-import { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
 import { getAgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import { WorkJournalRunUpdater } from "../../agent-work-journal/services/work-journal-run-updater.js";
 import { getWorkJournalService } from "../../agent-work-journal/services/work-journal-service.js";
@@ -83,7 +82,6 @@ import { TeamDefinitionChangeListener } from "../../agent-team-execution/members
 import { OrgDefinitionChangeListener } from "../../agent-org-execution/membership/org-definition-change-listener.js";
 import { OrgMembershipPlanner } from "../../agent-org-execution/membership/org-membership-planner.js";
 import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
-import { TurnFailureRecorder } from "../turn-failures/turn-failure-recorder.js";
 
 export class ProcessRunSupervisor {
   readonly agentRunService: AgentRunService;
@@ -162,11 +160,10 @@ export class ProcessRunSupervisor {
           baseUrl: input.contextFilePathEnvironment.baseUrl,
         }),
       );
-      const memoryRecorder = new AgentRunMemoryRecorder();
+      const { memoryRecorder } = input;
       const resourceManager = new AgentRunResourceManager({
         runFileChangeService,
         memoryRecorder,
-        turnFailureRecorder: new TurnFailureRecorder(input.turnFailureStore),
         streamSequences: getAgentStreamSequences(),
         workJournalUpdater: new WorkJournalRunUpdater({ memoryRecorder, journalService: getWorkJournalService() }),
         mcpServerInstances: McpServerInstanceManager.getInstance(),

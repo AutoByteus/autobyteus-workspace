@@ -90,3 +90,17 @@ it('retains normalized optional accepted keys only for user traces', () => {
     expect(event).not.toHaveProperty('messageId'); expect(event).not.toHaveProperty('dedupeKey');
   }
 });
+
+it('retains the failure fields only on a turn_failure trace (autobyteus-83 SR-009)', () => {
+  const failure = { ...base, trace_type: 'turn_failure', content: 'limit', error_code: 'RUNTIME_ERROR', error_kind: 'usage_limit', runtime_kind: 'codex_app_server', llm_model_identifier: 'gpt-5.5' };
+  expect(toMemoryTraceEvent(failure)).toMatchObject({
+    traceType: 'turn_failure', content: 'limit', errorCode: 'RUNTIME_ERROR', errorKind: 'usage_limit', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5',
+  });
+  // no kind: the failure has none (null), not a missing field
+  expect(toMemoryTraceEvent({ ...failure, error_kind: null })).toMatchObject({ errorKind: null });
+  // a trace of another type never carries them, whatever the line holds
+  for (const trace_type of ['user', 'assistant', 'tool_call', 'system_task_notification']) {
+    const event = toMemoryTraceEvent({ ...failure, trace_type });
+    for (const field of ['errorCode', 'errorKind', 'runtimeKind', 'llmModelIdentifier']) expect(event).not.toHaveProperty(field);
+  }
+});

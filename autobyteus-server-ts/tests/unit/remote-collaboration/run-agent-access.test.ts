@@ -9,7 +9,7 @@ import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-te
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { turnFailuresFilePath } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { RunTraceFixture } from "../../helpers/turn-failure-fakes.js";
 
 /** autobyteus-278 AR-401: each root kind's own source of a peer-started run's output, commands and readiness. */
 
@@ -140,8 +140,7 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
   it("sends its members' output only, and follows the root across a quiet shutdown (each member then offline, CR-461-061) and a restore", async () => {
     // `lead-run` failed its turn before the quiet shutdown and was not continued: its folder says so (autobyteus-83).
     const leadFolder = fs.mkdtempSync(path.join(os.tmpdir(), "remote-team-access-"));
-    fs.writeFileSync(turnFailuresFilePath(leadFolder), `${JSON.stringify({ record: "failure", turnId: "turn-1", occurredAt: "2026-12-09T13:05:25.120Z",
-      code: "RUNTIME_ERROR", message: "limit", errorKind: null, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" })}\n`);
+    new RunTraceFixture("remote-team-access-traces-", leadFolder).user("turn-1").failure("turn-1", { errorKind: null });
     let managed: ReturnType<typeof teamRoot> | null = teamRoot(["lead-run", "writer-run"], { "lead-run": leadFolder, "writer-run": path.join(leadFolder, "no-such-member") });
     const lifecycle = new Set<(snapshot: { isActive: boolean; ending: string | null }) => void>();
     const access = new TeamRunAgentAccess({

@@ -7,6 +7,7 @@ import type { MemoryTraceEvent, MemoryTurnTraceEvent } from "../../../agent-memo
 import { RUNTIME_HANDOVER_NOTICE_SENDER_ID } from "../../../agent-execution/domain/system-task-notification-senders.js";
 import { isInterruptedToolResult } from "../../../agent-memory/domain/tool-result-interruption.js";
 import type { HistoricalReplayEvent, HistoricalReplayToolEvent } from "../historical-replay-event-types.js";
+import { TurnFailureReplayPlacement } from "./turn-failure-replay-placement.js";
 import {
   buildReplayTurnGroupId,
   buildToolReplayEventId,
@@ -204,9 +205,11 @@ export const buildHistoricalReplayEvents = (
   const emittedToolIdentities = new Set<string>();
   const events: HistoricalReplayEvent[] = [];
   const nextLegacyOccurrence = createLegacyOccurrenceAllocator();
+  const failedTurns = new TurnFailureReplayPlacement();
 
   for (const trace of orderPrefaceNoticesAfterTheirInput(rawTraces)) {
     if (isStoredNativeHandoverPreface(trace)) continue;
+    failedTurns.see(trace, events.length);
     if (trace.scope === "run") {
       events.push({
         eventId: trace.id,
@@ -305,5 +308,5 @@ export const buildHistoricalReplayEvents = (
       turnGroupId: buildReplayTurnGroupId(identity.turnId, eventId),
     }));
   }
-  return events;
+  return failedTurns.placeInto(events);
 };

@@ -1,6 +1,7 @@
 import { normalizeAcceptedInputIdentity } from "@autobyteus/agent-presentation-contracts";
 import type { AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
+import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 import type { ExternalRuntimeMemoryWriter } from "../store/external-runtime-memory-writer.js";
 import type { ToolTraceLifecycleGroup } from "autobyteus-ts/memory/tool-trace-lifecycle-index.js";
 import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
@@ -128,6 +129,9 @@ export class RuntimeMemoryEventAccumulator {
       case AgentRunEventType.SEGMENT_END:
         this.endSegment(event);
         return;
+      case AgentRunEventType.TURN_FAILED:
+        this.recordTurnFailure(event);
+        return;
       case AgentRunEventType.TURN_COMPLETED:
         this.completeTurn(event);
         return;
@@ -200,14 +204,32 @@ export class RuntimeMemoryEventAccumulator {
     if (turnId && id) this.flushSegment(this.segmentKey(turnId, id), event.eventType);
   }
 
+  /**
+   * A failed turn (autobyteus-83 SR-009): the turn's open segments are written first, then its `turn_failure` record, so the
+   * record follows every assistant and reasoning record of its turn (the open-failure reader relies on that order). A second
+   * event of the same turn (the usage-limit classification found afterwards) appends a second record; a reader takes the
+   * latest of a turn.
+   */
+  private recordTurnFailure(event: AgentRunEvent): void {
+    const failure = readTurnFailedPayload(event);
+    if (!failure) {
+      console.warn(`[RuntimeMemoryEventAccumulator] run '${this.input.runId}' published an invalid TURN_FAILED event; it is not stored.`);
+      return;
+    }
+    this.flushTurnSegments(failure.turn_id, AgentRunEventType.TURN_COMPLETED);
+    this.input.writer.appendTurnFailure(failure, event.occurredAt);
+  }
+
+  private flushTurnSegments(turnId: string, sourceEvent: string): void {
+    for (const segment of [...this.segments.values()]) {
+      if (segment.turnId === turnId) this.flushSegment(segment.id, sourceEvent);
+    }
+  }
+
   private completeTurn(event: AgentRunEvent): void {
     const turnId = extractTurnId(event.payload);
     if (!turnId) return;
-    for (const segment of [...this.segments.values()]) {
-      if (segment.turnId === turnId) {
-        this.flushSegment(segment.id, event.eventType);
-      }
-    }
+    this.flushTurnSegments(turnId, event.eventType);
     this.toolTraceSequencer.completeTurn(turnId);
     if (this.activeTurnId === turnId) this.activeTurnId = null;
   }

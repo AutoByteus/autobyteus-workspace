@@ -124,7 +124,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   hasOpenExecutionWork(): boolean {
     return ["initializing", "running", "error"].includes(this.getStatusSnapshot().details.status);
   }
-  /** This member's memory directory: where its traces and its failed turns (`turn_failures.jsonl`) are kept. */
+  /** This member's memory directory: where its raw traces, its failed turns (`turn_failure` records) among them, are kept. */
   private memoryDir(): string {
     return (this.options.memoryLocator ?? new AgentRunMemoryLocator())
       .getMemoryDir(this.options.memoryPlacement, this.identity.agentRunId);

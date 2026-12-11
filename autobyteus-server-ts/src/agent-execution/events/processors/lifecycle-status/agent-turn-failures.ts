@@ -45,7 +45,8 @@ const remember = <T>(map: Map<string, T>, turnId: string, value: T): void => {
  *   and takes the message of that turn's last diagnostic `ERROR`, else the answer's own content;
  * - a later classification (`ERROR_CLASSIFIED`, or a terminal `ERROR` that carries it) of a failed turn whose kind is
  *   still unknown: the same failure again with `usage_limit`.
- * It decides nothing about status (`AgentTurnLifecycleState`) and stores nothing (`TurnFailureRecorder`).
+ * It decides nothing about status (`AgentTurnLifecycleState`) and stores nothing (the run's memory recorder writes a
+ * failed turn's `turn_failure` record).
  */
 export class AgentTurnFailures {
   private readonly diagnostics = new Map<string, Diagnostic>();

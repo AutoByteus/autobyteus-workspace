@@ -5,6 +5,7 @@ import {
 } from "autobyteus-ts";
 import type { MemoryTraceEvent, MemoryTurnTraceEvent } from "../domain/models.js";
 import type { RawTraceMedia } from "autobyteus-ts/memory/models/raw-trace-item.js";
+import { TURN_FAILURE_TRACE_TYPE } from "autobyteus-ts/memory/turn-failure-trace.js";
 
 import { parseRawTraceFileAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
 
@@ -80,6 +81,15 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent 
   if (peerOwnerNode) event.peerOwnerNode = peerOwnerNode;
   const preface = event.traceType === 'user' || event.traceType === 'system_task_notification' ? asString(trace["preface"]) : null;
   if (preface) event.preface = preface;
+  if (event.traceType === TURN_FAILURE_TRACE_TYPE) {
+    const errorCode = asString(trace["error_code"]);
+    const runtimeKind = asString(trace["runtime_kind"]);
+    const llmModelIdentifier = asString(trace["llm_model_identifier"]);
+    if (errorCode) event.errorCode = errorCode;
+    event.errorKind = asString(trace["error_kind"]);
+    if (runtimeKind) event.runtimeKind = runtimeKind;
+    if (llmModelIdentifier) event.llmModelIdentifier = llmModelIdentifier;
+  }
   // A notice's one id (autobyteus-526): the conversation shows it once beside its live copy.
   const noticeId = event.traceType === "system_task_notification" ? asString(trace.message_id) : null;
   if (noticeId) event.messageId = noticeId;

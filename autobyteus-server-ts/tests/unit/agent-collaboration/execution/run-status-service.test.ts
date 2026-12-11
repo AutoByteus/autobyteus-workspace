@@ -5,7 +5,7 @@ import type { RootExecutionIdentity } from "../../../../src/agent-collaboration/
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { turnFailuresFilePath } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 /**
  * autobyteus-461 SR-082, SR-083 (FU-026, AC-017): each run's statuses by run ID, from the run itself; one connection serves
@@ -306,9 +306,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
   });
 
   describe("an offline agent's open failure (autobyteus-83)", () => {
-    const failureIn = (dir: string) => fs.writeFileSync(turnFailuresFilePath(dir), `${JSON.stringify({ record: "failure", turnId: "turn-1",
-      occurredAt: "2026-12-09T13:05:25.120Z", code: "RUNTIME_ERROR", message: "limit", errorKind: "usage_limit", runtimeKind: "codex_app_server",
-      llmModelIdentifier: "gpt-5.5" })}\n`);
+    const failureIn = (dir: string) => new RunTraceFixture("run-status-failure-traces-", dir).user("turn-1").failure("turn-1");
     let dirs: string[] = [];
     const runDir = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "run-status-failure-")); dirs.push(dir); return dir; };
     afterEach(() => { for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true }); dirs = []; });

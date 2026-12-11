@@ -1,10 +1,7 @@
-import type { RuntimeSwitch } from "../../agent-execution/domain/runtime-switch.js";
+import { RUNTIME_SWITCH_MARKER_TURN_ID, type RuntimeSwitch } from "../../agent-execution/domain/runtime-switch.js";
 import type { RuntimeSwitchMemory, RuntimeSwitchTicket } from "../../agent-execution/domain/runtime-switch-memory-port.js";
 import { RUNTIME_HANDOVER_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import { ExternalRuntimeMemoryWriter } from "../store/external-runtime-memory-writer.js";
-
-/** The turn of the marker record: it belongs to no turn of either agent runtime. */
-const MARKER_TURN_ID = "runtime_switch";
 
 /**
  * Writes an agent runtime switch into a run's raw traces. `begin` takes the watermark: the last record the previous agent wrote
@@ -27,7 +24,7 @@ export class RuntimeSwitchRecorder implements RuntimeSwitchMemory {
       marker: writer.buildRawTrace({
         id: runtimeSwitch.markerTraceId,
         traceType: "system_task_notification",
-        turnId: MARKER_TURN_ID,
+        turnId: RUNTIME_SWITCH_MARKER_TURN_ID,
         content: runtimeSwitch.markerText,
         senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID,
         correlationId: runtimeSwitch.key,

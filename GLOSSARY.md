@@ -262,8 +262,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   It is not a global knowledge base.
 - **Failed turn** (autobyteus-83): a turn that ended with an error and without
   an answer. It is one failure (the runtime's message, whether it is a usage
-  limit, the runtime and model it ran on), kept in the run's own
-  `turn_failures.jsonl`, shown as one card at the turn, live and after a reload.
+  limit, the runtime and model it ran on), kept as a `turn_failure` record in the
+  run's own raw traces, shown as one card at the turn, live and after a reload.
   The run's **Error** status shows for it while the failure is open, also on a
   stopped run (`last_turn_failed` beside `status`; `status: offline` still means
   not live). **Continue** on the card posts the notice "Continue the task where

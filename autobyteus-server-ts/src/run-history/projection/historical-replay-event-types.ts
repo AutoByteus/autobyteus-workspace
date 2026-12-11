@@ -100,7 +100,7 @@ export interface HistoricalReplaySystemTaskNotificationEvent {
 }
 
 /**
- * A turn that ended with an error and without an answer (autobyteus-83): from the run's `turn_failures.jsonl`, placed in
+ * A turn that ended with an error and without an answer (autobyteus-83): from the run's `turn_failure` raw trace, placed in
  * its turn's group at the end of the turn. `ts` is when it happened, in seconds like the traces' `ts`.
  */
 export interface HistoricalReplayTurnFailureEvent {

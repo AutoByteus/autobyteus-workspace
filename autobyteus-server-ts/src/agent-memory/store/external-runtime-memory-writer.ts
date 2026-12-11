@@ -5,6 +5,8 @@ import {
   buildToolTraceLifecycleIndex,
   type ToolTraceLifecycleGroup,
 } from "autobyteus-ts/memory/tool-trace-lifecycle-index.js";
+import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
+import type { TurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 import type { RuntimeMemoryTraceInput } from "../domain/memory-recording-models.js";
 
 const toTimestampSeconds = (value?: number | null): number => {
@@ -31,6 +33,24 @@ export class ExternalRuntimeMemoryWriter {
     const trace = this.buildRawTrace(input);
     this.store.appendRawTrace(trace);
     return trace;
+  }
+
+  /**
+   * A failed turn's record (autobyteus-83 SR-009): the one place its shape is built, for the external runtimes' accumulator
+   * and for a native run's failure-only listener. The caller has written the turn's own records first.
+   */
+  appendTurnFailure(failure: TurnFailedPayload, occurredAt: number | null | undefined): RawTraceItem {
+    return this.appendRawTrace({
+      traceType: "turn_failure",
+      turnId: failure.turn_id,
+      content: failure.message,
+      sourceEvent: AgentRunEventType.TURN_FAILED,
+      ts: occurredAt ?? null,
+      errorCode: failure.code,
+      errorKind: failure.error_kind,
+      runtimeKind: failure.runtime_kind,
+      llmModelIdentifier: failure.llm_model_identifier,
+    });
   }
 
   /** The record `appendRawTrace` would write, with its sequence number taken but nothing written. `id` is the caller's own. */
@@ -62,6 +82,11 @@ export class ExternalRuntimeMemoryWriter {
       options.correlationId = input.correlationId;
       options.messageId = input.messageId;
       options.preface = input.preface;
+    } else if (input.traceType === "turn_failure") {
+      options.errorCode = input.errorCode;
+      options.errorKind = input.errorKind;
+      options.runtimeKind = input.runtimeKind;
+      options.llmModelIdentifier = input.llmModelIdentifier;
     } else if (input.traceType === "provider_compaction_boundary") {
       if (input.toolResult !== undefined) options.toolResult = input.toolResult;
       options.correlationId = input.correlationId;

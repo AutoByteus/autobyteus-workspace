@@ -22,8 +22,7 @@ opening a conversation fitting partial copies of the history together differentl
   - **H-mixed:** a preface notice with its input, a standalone notice, an inter-agent message and a compaction.
   - **H-failed** (autobyteus-83): three turns that end in a usage-limit failure (one holds a provider compaction), with a
     normal turn after the first. Each failure is one card at its turn in every view and none reads as completed. The node's
-    failure recorder and store are the real ones (`turn_failures.jsonl`); a stored read waits for the failure lines, as the
-    node confirms a turn only after they are written.
+    memory recorder writes each failure as a `turn_failure` record of the run's raw traces, after the turn's own records.
 - **The node** is real: the external runtime's memory recorder (`RuntimeMemoryEventAccumulator`,
   `ExternalRuntimeMemoryWriter`, `RuntimeSwitchRecorder`) writes a temporary memory folder; the stored window
   (`LocalMemoryRunViewProjectionProvider`), the run's stream sequence and snapshot (`AgentStreamSequence`,

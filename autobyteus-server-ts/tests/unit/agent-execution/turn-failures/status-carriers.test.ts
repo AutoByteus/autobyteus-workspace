@@ -6,16 +6,16 @@ import { AgentMemoryLocationService } from "../../../../src/agent-memory/service
 import { AgentRunMemoryLocator } from "../../../../src/agent-collaboration/execution/services/agent-run-memory-locator.js";
 import { AgentRunStatusProjectionService } from "../../../../src/agent-execution/services/agent-run-status-projection-service.js";
 import { buildAgentStatusPayload } from "../../../../src/agent-execution/domain/agent-status-payload.js";
-import { turnFailuresFilePath } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
 import { TeamExecutionIndex } from "../../../../src/agent-team-execution/services/team-execution-index.js";
 import { storedTeamPackageSnapshot } from "../../../../src/services/agent-streaming/stored-team-package-snapshot.js";
 import { validateTeamRunExecutionTreePayload } from "../../../../src/run-history/store/team-run-execution-tree-schema.js";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 // autobyteus-83 REQ-004 / SR-006: a status of an agent that is not live says, beside `offline`, whether its latest failure
-// is still open in its folder. These are the producers that read the folder.
+// is still open in its raw traces (SR-009). These are the producers that read the folder.
 
-const OPEN_FAILURE = `${JSON.stringify({ record: "failure", turnId: "turn-1", occurredAt: "2026-12-09T13:05:25.120Z", code: "RUNTIME_ERROR",
-  message: "limit", errorKind: null, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" })}\n`;
+/** A failed first turn in the folder's traces: the run's latest turn failed. */
+const writeOpenFailure = (dir: string) => new RunTraceFixture("status-carriers-run-", dir).user("turn-1").failure("turn-1", { errorKind: null });
 
 describe("status carriers that read a run's folder", () => {
   const roots: string[] = [];
@@ -23,7 +23,7 @@ describe("status carriers that read a run's folder", () => {
   afterEach(() => { for (const dir of roots.splice(0)) fs.rmSync(dir, { recursive: true, force: true }); });
   const folderWithFailure = (open: boolean) => {
     const dir = tempRoot();
-    if (open) fs.writeFileSync(turnFailuresFilePath(dir), OPEN_FAILURE);
+    if (open) writeOpenFailure(dir);
     return dir;
   };
 
@@ -64,7 +64,7 @@ describe("status carriers that read a run's folder", () => {
       const [first, second] = index.listAgentExecutions();
       const firstDir = locator.getMemoryDir(index.getMemoryPlacementForAgent(first!.agentRunId), first!.agentRunId);
       fs.mkdirSync(firstDir, { recursive: true });
-      fs.writeFileSync(turnFailuresFilePath(firstDir), OPEN_FAILURE);
+      writeOpenFailure(firstDir);
 
       const { statuses } = storedTeamPackageSnapshot(tree, locator);
       expect(statuses.map((status) => [status.execution.agentRunId, status.details.status, status.details.lastTurnFailed])).toEqual([

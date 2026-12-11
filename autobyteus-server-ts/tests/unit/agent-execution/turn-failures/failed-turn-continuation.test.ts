@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
@@ -8,8 +5,9 @@ import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-n
 import { FAILED_TURN_CONTINUE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { buildContinueNotice } from "../../../../src/agent-execution/turn-failures/continue-notice.js";
 import { FailedTurnContinuation } from "../../../../src/agent-execution/turn-failures/failed-turn-continuation.js";
-import { readTurnFailures } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
-import { TurnFailureStore } from "../../../../src/agent-execution/turn-failures/turn-failure-store.js";
+import { TurnFailureClaims } from "../../../../src/agent-execution/turn-failures/turn-failure-claims.js";
+import { turnFailureStateOf } from "../../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 // autobyteus-83 DS-007: the user's Continue: claim, notice, switch-and-post or post, one continue per failure.
 
@@ -29,32 +27,32 @@ describe("the continue notice", () => {
 });
 
 describe("FailedTurnContinuation", () => {
-  let dir = "";
-  let store: TurnFailureStore;
-  const failure = (turnId: string) => ({ turn_id: turnId, code: "RUNTIME_ERROR", message: "limit", error_kind: "usage_limit" as const,
-    runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5" });
+  let run: RunTraceFixture;
+  let claims: TurnFailureClaims;
+  /** Whether the failure of turn-1 is still open in the run's traces (the continue's own notice is written by the agent, not here). */
+  const stateOfTurn1 = () => turnFailureStateOf(run.dir, "turn-1").kind;
   const rootsOf = (input: { post?: { accepted: boolean }; switched?: unknown } = {}) => ({
     postNotice: vi.fn(async () => input.post ?? { accepted: true as const, reason: "" }),
     switchAgentRuntime: vi.fn(async () => (input.switched ?? { kind: "switched" }) as never),
   });
-  const continuationOf = (roots: ReturnType<typeof rootsOf>) => new FailedTurnContinuation({ store, roots: roots as never });
+  const continuationOf = (roots: ReturnType<typeof rootsOf>) => new FailedTurnContinuation({ claims, roots: roots as never });
   const click = (continuation: FailedTurnContinuation, extra: Record<string, unknown> = {}) =>
-    continuation.continueTurn({ agentRunId: "run-1", memoryDir: dir, turnId: "turn-1", switchTo: null, ...extra } as never);
+    continuation.continueTurn({ agentRunId: "run-1", memoryDir: run.dir, turnId: "turn-1", switchTo: null, ...extra } as never);
 
-  beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "failed-turn-continuation-"));
-    store = new TurnFailureStore();
-    store.bind("run-1", dir);
-    await store.appendFailure("run-1", failure("turn-1"), Date.now());
+  beforeEach(() => {
+    run = new RunTraceFixture("failed-turn-continuation-");
+    run.user("turn-1").failure("turn-1");
+    claims = new TurnFailureClaims({ whenPersisted: async () => undefined, memoryDirOf: (runId) => (runId === "run-1" ? run.dir : null) });
   });
-  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+  afterEach(() => run.cleanup());
 
   it("Continue posts the notice, and an accepted post marks the failure continued", async () => {
     const roots = rootsOf();
     expect(await click(continuationOf(roots))).toEqual({ outcome: "accepted" });
     expect(roots.postNotice).toHaveBeenCalledExactlyOnceWith("run-1", expect.objectContaining({ content: CONTINUE_TEXT }));
     expect(roots.switchAgentRuntime).not.toHaveBeenCalled();
-    expect(readTurnFailures(dir)[0]).toMatchObject({ continued: true });
+    // the failure is continued from now on in this process, before the continue turn's notice is written
+    expect((await claims.claim("run-1", "turn-1")).kind).toBe("already_continued");
   });
 
   it("a second click answers already_continued and posts nothing more", async () => {
@@ -65,10 +63,17 @@ describe("FailedTurnContinuation", () => {
     expect(roots.postNotice).toHaveBeenCalledOnce();
   });
 
+  it("after a restart a failure whose next turn began with a continue notice answers already_continued and posts nothing", async () => {
+    run.continueNotice("turn-2").assistant("turn-2");
+    const roots = rootsOf();
+    expect(await click(continuationOf(roots))).toEqual({ outcome: "already_continued" });
+    expect(roots.postNotice).not.toHaveBeenCalled();
+  });
+
   it("two clicks at once, from two clients, post one notice (the claim is taken before anything is posted)", async () => {
     let release: (value: { accepted: true }) => void = () => undefined;
     const roots = { ...rootsOf(), postNotice: vi.fn(() => new Promise<{ accepted: true }>((resolve) => { release = resolve; })) };
-    const continuation = new FailedTurnContinuation({ store, roots: roots as never });
+    const continuation = new FailedTurnContinuation({ claims, roots: roots as never });
     const first = click(continuation);
     const second = click(continuation);
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -80,21 +85,21 @@ describe("FailedTurnContinuation", () => {
   it("a notice the agent did not take gives the claim back: nothing changed, and Continue works again", async () => {
     const roots = rootsOf({ post: { accepted: false } });
     expect(await click(continuationOf(roots))).toEqual({ outcome: "not_accepted" });
-    expect(readTurnFailures(dir)[0]).toMatchObject({ continued: false });
+    expect(stateOfTurn1()).toBe("open");
     const again = rootsOf();
     expect(await click(continuationOf(again))).toEqual({ outcome: "accepted" });
   });
 
   it("a post that throws gives the claim back and lets the error through", async () => {
     const roots = { ...rootsOf(), postNotice: vi.fn(async () => { throw new Error("root gone"); }) };
-    await expect(click(new FailedTurnContinuation({ store, roots: roots as never }))).rejects.toThrow("root gone");
-    expect((await store.claim("run-1", "turn-1")).kind).toBe("claimed");
+    await expect(click(new FailedTurnContinuation({ claims, roots: roots as never }))).rejects.toThrow("root gone");
+    expect((await claims.claim("run-1", "turn-1")).kind).toBe("claimed");
   });
 
   it("a turn with no failure, or one a newer turn closed, is not continuable and posts nothing", async () => {
     const roots = rootsOf();
     expect(await click(continuationOf(roots), { turnId: "turn-9" })).toEqual({ outcome: "not_continuable" });
-    await store.appendClosed("run-1", "turn-1");
+    run.user("turn-2").assistant("turn-2");
     expect(await click(continuationOf(roots))).toEqual({ outcome: "not_continuable" });
     expect(roots.postNotice).not.toHaveBeenCalled();
   });
@@ -113,7 +118,7 @@ describe("FailedTurnContinuation", () => {
         postOptions: {},
       }));
       expect(roots.postNotice).not.toHaveBeenCalled();
-      expect(readTurnFailures(dir)[0]).toMatchObject({ continued: true });
+      expect((await claims.claim("run-1", "turn-1")).kind).toBe("already_continued");
     });
 
     it.each([
@@ -123,8 +128,8 @@ describe("FailedTurnContinuation", () => {
       [{ kind: "switched_not_posted", reason: "the continue message was not taken (busy)" }, { outcome: "switched_not_continued" }],
     ])("the root's %j ends as %j, gives the claim back, and does not mark the failure continued", async (switched, expected) => {
       expect(await click(continuationOf(rootsOf({ switched })), { switchTo })).toEqual(expected);
-      expect(readTurnFailures(dir)[0]).toMatchObject({ continued: false });
-      expect((await store.claim("run-1", "turn-1")).kind).toBe("claimed");
+      expect(stateOfTurn1()).toBe("open");
+      expect((await claims.claim("run-1", "turn-1")).kind).toBe("claimed");
     });
   });
 });

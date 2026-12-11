@@ -9,7 +9,7 @@ import { resetTimeText } from "../../agent-execution/domain/runtime-switch.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
 import { presentAsNoticePostOptions } from "../../agent-execution/input/post-as-notice.js";
-import type { TurnFailureStore } from "../../agent-execution/turn-failures/turn-failure-store.js";
+import type { TurnFailureClaims } from "../../agent-execution/turn-failures/turn-failure-claims.js";
 import type { RunEvent, UsageLimitReachedData } from "../run-event-types.js";
 import type { ExhaustedModel } from "./runtime-exhaustion-view.js";
 
@@ -81,7 +81,7 @@ export class UsageLimitSwitchListener {
     chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null; why: UsageLimitReachedData }>): Promise<SwitchChoice> }>;
     switcher: Readonly<{ switchAgentRuntime(agentRunId: string, action: SwitchAction): Promise<SwitchActionOutcome> }>;
     /** The run's open failed turn's one claim, shared with the user's Continue (autobyteus-83 DEC-016). */
-    claims: Pick<TurnFailureStore, "claimOpen" | "markContinued" | "release">;
+    claims: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     /** Resolves true at the run's next idle status, false when it does not come in time. */
     nextIdle(agentRunId: string): Promise<boolean>;
     exhaustion: Readonly<{ exhaustedNow(): readonly ExhaustedModel[] }>;
@@ -114,7 +114,7 @@ export class UsageLimitSwitchListener {
       switched = await this.chooseAndSwitch(event);
     } finally {
       if (turnId !== null) {
-        if (switched) await this.dependencies.claims.markContinued(agentRunId, turnId);
+        if (switched) this.dependencies.claims.markContinued(agentRunId, turnId);
         else this.dependencies.claims.release(agentRunId, turnId);
       }
     }

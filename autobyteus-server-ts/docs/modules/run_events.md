@@ -117,15 +117,24 @@ after a reload, and the person can continue it.
   before the `ERROR` that ends the turn (Codex sends three errors for one turn: the turn's one failure, then the errors). It carries the runtime's
   message (redacted as for `ERROR`), the code, `error_kind` (`usage_limit` or null; a limit classified later updates the same failure), and the
   runtime and model the turn ran on. `status` is unchanged by it: a live agent in `error` is as before.
-- **Its own file.** `TurnFailureRecorder` (`agent-execution/turn-failures/`) writes `turn_failures.jsonl` in the run's memory folder, beside the raw
-  traces and not in them: one `failure` line per failed turn, then `closed` (a newer turn started) or `continued` (the continue was taken). A run
-  with no failures has no file. History reads it (`readTurnFailures`) and replays `TURN_FAILED` before the turn's end, so a live view and a
-  reloaded one show the same card.
+- **A record of the run's raw traces** (SR-009..SR-011). A failed turn is a `turn_failure` raw trace (`autobyteus-ts/memory/turn-failure-trace.ts`):
+  the message, the code, `error_kind`, and the runtime and model the turn ran on, with the event's time. It is written only by
+  `AgentRunMemoryRecorder`, in the run's own queue: for Codex and Claude the accumulator first writes the turn's segments and then the record
+  (`ExternalRuntimeMemoryWriter.appendTurnFailure`, the one place the shape is built); for a native run a failure-only listener appends it to the
+  native file after the records the native runtime wrote. A later classification (`usage_limit`) appends a second record for the same turn; a reader
+  takes the latest. Nothing is stored beside the traces: there is no `turn_failures.jsonl`, no separate recorder or store.
+- **Facts by turn id, read from the end.** `turn-failure-records.ts` is the one reader and holds no state. Through `RunMemoryFileStore`'s backward
+  scans only (the active file, then the complete archive segments newest to oldest, no size cap) it answers: the *latest turn* is the turn of the last
+  record that is not a `turn_failure`, a runtime-switch marker (turn id `runtime_switch`) or a `system_instruction`; the *open failure* is that turn's
+  latest `turn_failure`; a failed turn is *continued* when the turn after it has a continue sender's notice (`system.failed_turn_continue` or
+  `system.usage_limit`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
+  turn's fields only; it never reopens it. History folds the records by turn id and replays one `TURN_FAILED` in the failed turn's group, so a live
+  view and a reloaded one show the same card (`turn-failure-replay-placement.ts`).
 - **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a
-  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"`, one that is not live reads its file, lazily
+  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"` (restored at attach from the traces after a restart), one that is not live reads its traces, lazily
   (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). **`status` itself is never changed: `offline` means
   not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true.
-- **One claim per failure** (`TurnFailureStore.claim`, DEC-016). The person's Continue and Model Routing's usage-limit listener claim the open failure
+- **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
   before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
 - **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-execution/turn-failures/failed-turn-continuation.ts`). It is
   admitted and restores a stopped run as `SEND_MESSAGE` does, claims the failure, and posts one SYSTEM continue notice (`sender_id`

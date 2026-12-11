@@ -1,5 +1,6 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
-import { TurnFailureStore } from "../agent-execution/turn-failures/turn-failure-store.js";
+import { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
+import { AgentRunMemoryRecorder } from "../agent-memory/services/agent-run-memory-recorder.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
 import { setProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
@@ -224,9 +225,10 @@ export const buildStudioServer = async (input: {
     // autobyteus-448: the pending restart reminders, for the notice slot now and the restart resumer below.
     const restartReminders = new RestartReminderService({ recordPath: restartReminderRecordPath(input.appConfig.getAppDataDir()) });
     // autobyteus-646: the run event hub, its exhaustion view and the usage-limit detector (a run-lifecycle observer).
-    // The one writer of the runs' failed turns (autobyteus-83): the run resources store through it, and the continuation and
-    // Model Routing claim through it, so a failure is continued at most once.
-    const turnFailureStore = new TurnFailureStore();
+    // The process's memory recorder records the runs' traces and their failed turns (autobyteus-83 SR-009); the continuation and
+    // Model Routing claim through one claims object over it, so a failure is continued at most once.
+    const memoryRecorder = new AgentRunMemoryRecorder();
+    const turnFailureClaims = new TurnFailureClaims(memoryRecorder);
     const runEvents = await composeRunEvents({ appDataDir: input.appConfig.getAppDataDir() });
     releaseRunEvents = runEvents.close;
     const runtimeHandoverNotices = new RuntimeHandoverNoticeService({
@@ -235,7 +237,7 @@ export const buildStudioServer = async (input: {
     });
     processRunSupervisor = createProcessRunSupervisor({
       memoryDir: input.appConfig.getMemoryDir(),
-      turnFailureStore,
+      memoryRecorder,
       contextFilePathEnvironment,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
@@ -338,7 +340,7 @@ export const buildStudioServer = async (input: {
     releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
     // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
     runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
-      turnFailures: turnFailureStore, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+      turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
@@ -387,7 +389,7 @@ export const buildStudioServer = async (input: {
         { prefix: "/rest" },
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
-      const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), store: turnFailureStore, rootResolver,
+      const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims, rootResolver,
         standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,

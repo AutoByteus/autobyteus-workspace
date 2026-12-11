@@ -41,7 +41,7 @@ const sourceOf = (memoryDir: string | null = null) => ({
   platformRunId: null, metadata: createMetadata({ memoryDir: memoryDir as never, platformAgentRunId: null }),
 });
 const SUBJECT = { agentRunId: "server-run-1", root: null };
-/** A run directory that holds no `turn_failures.jsonl`: these cases read traces only (autobyteus-83). */
+/** A run directory that does not exist: these cases read the traces they are given only (autobyteus-83). */
 const NO_RUN_DIR = () => path.join(os.tmpdir(), "no-such-run-directory");
 const snapshotOf = (rawTraces: unknown[]) => ({ rawTraces, records: [], device: "1", inode: "2", manifestGeneration: "3:boundary" });
 

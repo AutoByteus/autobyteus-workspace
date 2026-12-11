@@ -121,10 +121,18 @@ const gql = async (query, variables) => {
   return body.data;
 };
 const turnsOf = async () => (existsSync(turnLog) ? (await fs.readFile(turnLog, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)) : []);
-const failuresLines = async runId => {
-  const file = path.join(dataDir, 'memory', 'agents', runId, 'turn_failures.jsonl');
-  return existsSync(file) ? (await fs.readFile(file, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
+/** The run's raw traces, archived segments first and the active file last: failed turns and continues are records of them. */
+const traceRecords = async runId => {
+  const runDir = path.join(dataDir, 'memory', 'agents', runId);
+  const archiveDir = path.join(runDir, 'raw_traces_archive');
+  const files = existsSync(archiveDir) ? (await fs.readdir(archiveDir)).filter(name => name.endsWith('.jsonl')).sort().map(name => path.join(archiveDir, name)) : [];
+  files.push(path.join(runDir, 'raw_traces_active.jsonl'));
+  const records = [];
+  for (const file of files) if (existsSync(file)) records.push(...(await fs.readFile(file, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)));
+  return records;
 };
+const failureRecords = async runId => (await traceRecords(runId)).filter(record => record.trace_type === 'turn_failure');
+const continueNotices = async runId => (await traceRecords(runId)).filter(record => record.trace_type === 'system_task_notification' && record.sender_id === 'system.failed_turn_continue');
 /** The person's message to the run on a second socket, until the turn ends (a failure or an answer). */
 const say = async (runId, content, endType) => {
   const socket = new WebSocket(ownerSocketUrl(`${baseUrl.replace('http', 'ws')}/ws/agent/${runId}`));
@@ -256,7 +264,8 @@ try {
     const turns = await turnsOf();
     const text = await conversationText();
     const facts = await cardFacts();
-    const lines = await failuresLines(runId);
+    const failures = await failureRecords(runId);
+    const notices = await continueNotices(runId);
     await shot('TF-D-03-after-continue');
     assert(turns.length === turnsBefore + 1 && turns.at(-1).text.includes(CONTINUE_TEXT), 'exactly one new turn with the continue text', turns.slice(-2));
     assert(text.includes('Continued after an error'), 'the notice row', text.slice(0, 800));
@@ -265,9 +274,9 @@ try {
     assert(await page.locator('[data-testid="turn-failure-continue"]').count() === 0, 'no Continue offered after it');
     await waitFor('the run leaves Error', async () => await headerStatus() !== 'error', 30_000);
     assert(!/red/.test((await dotOf()) ?? ''), 'the list dot leaves red');
-    assert(lines.filter(line => line.record === 'failure').length === 1 && lines.filter(line => line.record === 'continued').length === 1,
-      'the failure store holds the failure once and its one continue', lines);
-    return { turns: turns.length, headerStatus: await headerStatus(), failureLines: lines.map(line => line.record) };
+    assert(failures.length >= 1 && new Set(failures.map(record => record.turn_id)).size === 1 && notices.length === 1,
+      "the run's traces hold the one failed turn's failure record(s) and its one continue notice", { failures, notices });
+    return { turns: turns.length, headerStatus: await headerStatus(), failureRecords: failures.length, continueNotices: notices.length };
   });
 
   await runCase('TF-D-04', async () => {
@@ -359,8 +368,9 @@ try {
     assert((await turnsOf()).length === turnsBefore, 'no turn on Codex for the continue', await turnsOf());
     assert(metadata.runtimeKind === 'antigravity_cli', "the run's launch is the picked runtime", metadata);
     assert(facts.length === 2 && facts.every(card => !card.continueButton) && (await page.locator('[data-testid="turn-failure-picker"]').count()) === 0, 'no buttons and no form left', facts);
-    const lines = await failuresLines(runId);
-    assert(lines.filter(line => line.record === 'continued').length === 2, 'two failures, each continued once', lines);
+    const notices = await continueNotices(runId);
+    const failedTurns = new Set((await failureRecords(runId)).map(record => record.turn_id));
+    assert(notices.length === 2 && failedTurns.size === 2, 'two failed turns, each continued once: two continue notices in the run\'s traces', { failedTurns: [...failedTurns], notices });
     // REQ-011: the continue row after the switch carries the hand-over the agent read, collapsed under "Show the full message"
     // (the first, plain Continue has none): live, as stored in the run's trace, and after a reload.
     const fullMessage = async () => {
