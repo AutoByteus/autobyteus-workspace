@@ -1,0 +1,37 @@
+# Solution Revision Record — autobyteus-770
+
+## Revision Index
+
+| Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | Requirements | Initial baseline from the Task and investigation | N/A | N/A | Ready for Approval | UC-001…UC-010, REQ-001…REQ-010, AC-001…AC-009, DEC-001…DEC-007 | presented to the founder 2026-12-10 |
+| SR-002 | Mixed (requirements + evidence) | Founder's answers 2026-12-11; probe P-1 | N/A | Ready for Approval | Approved (macOS); Linux feasibility pending P-2 | DEC-001…DEC-008, UC-008, UC-011, REQ-001, REQ-009, REQ-011, AC-001, AC-008, AC-010, QR-002…QR-005 | approved; Mac measured |
+
+## Revision Entries
+
+### SR-001 — Recommendation and requirements baseline
+
+- Phase and classification: Requirements, Initial Baseline
+- Trigger: Task autobyteus-770; founder 2026-12-10 "please continue"
+- Prior status: N/A
+- Current status: Ready for Approval; design not started
+- Affected IDs: all listed above
+- Why: first coherent baseline for the founder's approval
+- Canonical sections: requirements-doc.md (all), investigation-notes.md (all)
+- Intended behavior changed: N/A (baseline)
+- Approval: pending the founder's own words; DEC-001, DEC-002, DEC-003, DEC-006, DEC-007 need him
+- Remaining gaps: P-1 measurements (U-1…U-4), QR-002's bound
+- Next action: founder's answers; run P-1 if he says yes; then record approval
+
+### SR-002 — Founder's decisions, Linux added, Intel dropped, Mac measured
+
+- Phase and classification: Mixed, Refinement
+- Trigger: founder 2026-12-11: Intel dropped ("We don't have to consider Intel…"), Linux added ("many people have Linux machine as well … Linux part on Linux machine"), Windows later ("Windows I'm not sure, because our product currently do not even support Powershell"), then "I trust your technical understanding and recommendation" after the Lima/Podman and microVM comparisons; PM 2026-12-11 on the Linux machine
+- Prior status: Ready for Approval (SR-001)
+- Current status: Approved for macOS; REQ-011/AC-010 (Linux) approved in intent, feasibility pending P-2
+- Affected IDs: DEC-001…DEC-003, DEC-006, DEC-007 Decided; DEC-008 new; UC-011, REQ-011, AC-010 new; UC-008, REQ-009, AC-001, AC-008 changed (Intel, Linux); QR-002 bound set (≤ 30 s), QR-003 updated, QR-005 new; U-1…U-4 resolved
+- Evidence: P-1 on the founder's Mac (investigation-notes Runtime findings; evidence/P-1/)
+- Intended behavior changed: Yes (hosts), approved by the founder
+- Approval: the founder, quotes above, in the Solution Designer's conversation
+- Remaining gaps: P-2 on Linux (waits for the founder's yes via the PM); the pairing exchange on the engine (network proven, exchange unchanged code) for the build's validation
+- Next action: P-2 when approved; then hand the result to the PM
