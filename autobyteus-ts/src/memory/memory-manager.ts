@@ -9,7 +9,7 @@ import { ToolInvocation } from '../agent/tool-invocation.js';
 import { toModelToolName } from '../agent/tool-search/call-tool.js';
 
 import type { ContextFileReference } from '../agent/message/context-file-reference.js';
-import { RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
+import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
 import { toolCallIdentityKey } from './models/tool-call-identity.js';
 import { MemoryStore } from './store/base-store.js';
 import type { SystemInstructionCaptureResult } from './models/system-instruction-trace.js';
@@ -421,7 +421,7 @@ export class MemoryManager {
       ? input
       : new RawTraceItem({
           ...input,
-          id: input.id ?? `rt_${Date.now()}_${input.turnId}_${input.traceType}`,
+          id: input.id ?? createRawTraceId(),
           ts: input.ts ?? Date.now() / 1000,
           seq: input.seq ?? this.nextSeq(input.turnId)
         });

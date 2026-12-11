@@ -570,9 +570,8 @@ describe('agent loop golden event sequences', () => {
       expect(await waitForCondition(() => weatherCalls.includes('Slowtown'), 10_000)).toBe(true);
       return turnIdOf(h);
     };
-    /** A seeded turn that refuses, compacts and resends takes longer under a loaded test run: pass a longer wait. */
-    const turnEnded = (h: Harness, turns: number, timeoutMs = 10_000) =>
-      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, timeoutMs);
+    const turnEnded = (h: Harness, turns: number) =>
+      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, 10_000);
     const occurrences = (h: Harness, text: string) => requestsOf(h)
       .map((request) => request.messages.filter((message) => String(message.content).includes(text)).length);
     const traceContents = (h: Harness) => h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
@@ -790,19 +789,24 @@ describe('agent loop golden event sequences', () => {
         });
         return { release: () => release(), holding: () => holding };
       };
-      /** `priorTurns` completed turns come first (seeds that make the refused size realistic). */
-      const run = async (h: Harness, priorTurns = 0) => {
+      /**
+       * `priorTurns` completed turns come first (seeds that make the refused size realistic). `beforeRelease` runs
+       * just before the held turn input is let through to the boundary, which then takes both inputs.
+       */
+      const run = async (h: Harness, priorTurns = 0, beforeRelease?: () => void) => {
         const held = holdTurnInput(h);
         await h.agent.postUserMessage(new AgentInputUserMessage('TURN INPUT: describe the screen.', SenderType.USER, image('screen')));
         expect(await waitForCondition(() => held.holding() && h.agent.context.state.activeTurn !== null, 5_000)).toBe(true);
         const turnId = turnIdOf(h);
         const offered = h.agent.appendToActiveTurn(turnId, new AgentInputUserMessage(
           'PEER: compare with this.', SenderType.AGENT, image('peer'), { sender_agent_id: 'peer_agent' }));
+        beforeRelease?.();
         held.release();
-        expect(await turnEnded(h, priorTurns + 1, priorTurns ? 20_000 : 10_000)).toBe(true);
+        expect(await turnEnded(h, priorTurns + 1)).toBe(true);
         await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
         expect(requestsOf(h)[priorTurns]!.messages.map((message) => String(message.content)).join('\n'))
           .toMatch(/TURN INPUT[\s\S]*PEER: compare with this\./);
+        return turnId;
       };
       const inputsInContext = (h: Harness) => h.agent.context.state.memoryManager!.getWorkingContextMessages()
         .filter(({ role, content }) => role === 'user' && /TURN INPUT|PEER: compare/.test(String(content)));
@@ -832,6 +836,29 @@ describe('agent loop golden event sequences', () => {
         expect(inputsInContext(h).flatMap(({ image_urls }) => image_urls).sort())
           .toEqual(['/tmp/ac012/peer.png', '/tmp/ac012/screen.png']);
       }, 30_000);
+
+      it('both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)', async () => {
+        const realNow = Date.now.bind(Date);
+        let frozenAt: number | null = null;
+        vi.spyOn(Date, 'now').mockImplementation(() => frozenAt ?? realNow());
+        const h = await startAgent([
+          answer(200), answer(200), answer(200),
+          async function* () { frozenAt = null; throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); },
+          answer(20),
+        ], { compaction: true, model: compactionModel, config: compactionConfig() });
+        for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
+        // The clock stands still from the boundary that takes both inputs until the refused request.
+        const turnId = await run(h, 3, () => { frozenAt = realNow(); });
+
+        const userTraceIds = h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
+          .filter((trace) => trace.traceType === 'user' && trace.turnId === turnId)
+          .map((trace) => trace.id);
+        expect(userTraceIds).toHaveLength(2);
+        expect(new Set(userTraceIds).size).toBe(2);
+        expect(compactionStatuses(h).map((status) => status.phase)).toEqual(['requested', 'started', 'completed']);
+        expect(requestsOf(h)).toHaveLength(5);
+        expect(h.agent.context.state.compactionRecovery?.snapshot() ?? null).toBeNull();
+      }, 30_000);
     });
 
     it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {
@@ -845,7 +872,7 @@ describe('agent loop golden event sequences', () => {
       const turnId = await inSlowTool(h);
       const peer = h.agent.appendToActiveTurn(turnId, fromPeer('PEER: resend me once.'));
       slowTool.release();
-      expect(await turnEnded(h, 4, 20_000)).toBe(true);
+      expect(await turnEnded(h, 4)).toBe(true);
 
       await expect(peer).resolves.toEqual({ kind: 'taken', turnId });
       expect(occurrences(h, 'PEER: resend me once.')).toEqual([0, 0, 0, 0, 1, 1]);
