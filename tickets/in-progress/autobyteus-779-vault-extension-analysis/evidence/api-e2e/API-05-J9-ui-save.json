@@ -1,0 +1,8 @@
+{
+ "providerLabel": "Mistral",
+ "statusBefore": "Not Configured",
+ "statusAfter": "Configured",
+ "refusal": [],
+ "valueVisibleInPage": false
+}
+[{"consumer":"llm:MISTRAL","status":"CONFIGURED","matchesExpected":true}]

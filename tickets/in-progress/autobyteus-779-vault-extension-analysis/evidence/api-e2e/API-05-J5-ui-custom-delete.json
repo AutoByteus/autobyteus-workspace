@@ -1,0 +1,11 @@
+{
+ "mode": "delete",
+ "providerRows": [],
+ "notes": [
+  "Configured"
+ ],
+ "valueVisibleInPage": false
+}
+## after delete
+[{"consumer":"llm:provider_fake_779_journey","status":"MISSING","matchesExpected":null}]
+provider.deepseek.api-key provider.lmstudio.api-key provider.openai.api-key search.serper.api-key

@@ -1,0 +1,2 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md

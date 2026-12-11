@@ -1,0 +1,6 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+Secret vault: test vault /private/tmp/a779/vault-journey (editable: provider keys)
+Secret vault: test vault /private/tmp/a779/vault-journey (editable: provider keys)
+140:[2026-12-11T07:03:53.243Z] [INFO] [electron.embedded-ser
+373:[2026-12-11T07:08:54.663Z] [INFO] [electron.embedded-ser

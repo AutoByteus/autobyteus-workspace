@@ -1,0 +1,43 @@
+# API-07 excerpt: summary, the 5 failed files and their one cause, the two vault files; full log API-07-server-e2e.log; rerun API-07b-prepare-and-rerun.log
+commit=a924b02400 start=2026-12-11 08:12:53
+ ❯ tests/e2e/runtime/application-reload-repair.e2e.test.ts (6 tests | 6 skipped) 6ms
+ ✓ tests/e2e/secret-management/test-vault-editing.e2e.test.ts (6 tests) 19688ms
+ ❯ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts (4 tests | 4 skipped) 509ms
+ ❯ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests | 3 skipped) 5ms
+ ✓ tests/e2e/secret-management/test-vault-selection.e2e.test.ts (5 tests) 16169ms
+ ❯ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests | 4 skipped) 6ms
+ ❯ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts (4 tests | 4 skipped) 5ms
+ FAIL  tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/private/tmp/a779/repo/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts:67:5
+ FAIL  tests/e2e/runtime/application-import-codex-launch.e2e.test.ts > Codex-default application imported while the server runs (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/private/tmp/a779/repo/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts:87:5
+ FAIL  tests/e2e/runtime/application-reload-repair.e2e.test.ts > Application reload and repair (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/private/tmp/a779/repo/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/application-reload-repair.e2e.test.ts:126:5
+ FAIL  tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts > Application imported and reloaded with a signed-out Codex default (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/private/tmp/a779/repo/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts:61:5
+ FAIL  tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts > Application with a signed-out Codex default at startup (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/private/tmp/a779/repo/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts:83:5
+ Test Files  5 failed | 148 passed | 195 skipped (348)
+      Tests  675 passed | 954 skipped (1629)
+   Duration  1686.04s (transform 22.61s, setup 12.30s, import 488.56s, tests 1153.36s, environment 18ms)
+exit=1 end=2026-12-11 08:41:06
+## API-07b
+prepare exit=0
+ ✓ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11359ms
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 6328ms
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (6 tests) 11943ms
+ ✓ tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 7664ms
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 7534ms
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+rerun exit=0 end=2026-12-11 08:43:00
