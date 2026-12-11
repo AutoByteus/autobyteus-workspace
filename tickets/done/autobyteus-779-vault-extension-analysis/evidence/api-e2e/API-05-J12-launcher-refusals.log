@@ -1,0 +1,50 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J12 launcher refusals. commit 306b6dd4ca; 2026-12-11T07:00:57Z; env -i, HOME=/private/tmp/a779/home
+## 1. start --edit-test-vault --from-worktree, no AUTOBYTEUS_TEST_VAULT
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "start",
+  "error": {
+    "code": "USAGE_ERROR",
+    "message": "--edit-test-vault needs AUTOBYTEUS_TEST_VAULT"
+  }
+}
+exit=2
+## 2. restart --edit-test-vault (option is start-only)
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "restart",
+  "error": {
+    "code": "USAGE_ERROR",
+    "message": "--edit-test-vault is not valid for restart"
+  }
+}
+exit=2
+## 3. start --edit-test-vault --app /Applications/AutoByteus.app (installed marker: {"isolatedLaunchContract":1})
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "start",
+  "error": {
+    "code": "APP_TEST_VAULT_EDIT_UNSUPPORTED",
+    "message": "/Applications/AutoByteus.app/Contents/MacOS/AutoByteus predates test-vault editing (isolated-launch contract 1; --edit-test-vault needs 2). Use --from-worktree --build, or an app release with contract 2.",
+    "details": {
+      "executablePath": "/Applications/AutoByteus.app/Contents/MacOS/AutoByteus"
+    }
+  }
+}
+exit=3
+## after: isolated-app list (records in this HOME/TMPDIR)
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "list",
+  "result": {
+    "instances": []
+  }
+}
+exit=0

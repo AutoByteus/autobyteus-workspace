@@ -35,8 +35,8 @@ export const makeHarness = () => {
   const manager = new MemoryManager({ store, agentId: 'agent', workingContextSnapshotStore: snapshotStore,
     workingContext: new WorkingContextFinalizer().finalize({ messages }) });
   manager.persistWorkingContextSnapshot();
-  const request = () => manager.requestCompaction({ requestedTurnId: 'turn-request', requestKind: 'threshold_crossing',
-    planningBudget: resolveCompactionPlanningBudget({ inputBudget: 10000, triggerThresholdTokens: 8000 }, 0) });
+  const request = () => manager.requestHardCapCompaction({ requestedTurnId: 'turn-request',
+    planningBudget: resolveCompactionPlanningBudget({ inputBudget: 10000, triggerThresholdTokens: 8000 }, 0, { messageEstimateTokens: 0, requestOverheadTokens: 0 }) });
   const operationId = request();
   // Summary production is CompactionSummarizer's concern (own tests); here it returns the body.
   const summarize = vi.fn(async (_input: CompactionSummaryInput) => summary);
@@ -45,7 +45,7 @@ export const makeHarness = () => {
     summaryPort: unusedSummaryPort, summarizer: { summarize } as unknown as CompactionSummarizer, reporter: { emitStatus } as any,
   });
   const controller = new AbortController();
-  const input = { executionSite: 'before_parent_request' as const, turnId: 'execute-1', signal: controller.signal };
+  const input = { site: 'before_parent_request' as const, turnId: 'execute-1', signal: controller.signal, projectedNextRequestTokens: 0 };
   return { dir, store, snapshotStore, manager, executor, summarize, emitStatus, input, controller, operationId, request,
     dispose: () => fs.rmSync(dir, { recursive: true, force: true }) };
 };

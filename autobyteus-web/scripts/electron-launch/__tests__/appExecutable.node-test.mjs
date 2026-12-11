@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import {
+  assertTestVaultEditSupported,
   discoverWorktreeExecutable,
   isPackedAppImage,
   readIsolatedLaunchContract,
@@ -11,6 +12,7 @@ import {
   resolveExplicitExecutable,
   resolveInstalledExecutable,
   resourcesDirForExecutable,
+  TEST_VAULT_EDIT_LAUNCH_CONTRACT,
 } from '../appExecutable.mjs'
 
 function tempDir() {
@@ -154,4 +156,15 @@ test('an extracted AppImage layout goes through the normal marker gate', async (
   fs.mkdirSync(path.join(root, 'squashfs-root', 'resources'))
   fs.writeFileSync(path.join(root, 'squashfs-root', 'resources', 'isolated-launch.json'), '{"isolatedLaunchContract": 1}')
   assert.equal(await readIsolatedLaunchContract(executable), 1)
+})
+
+test('--edit-test-vault needs isolated-launch contract 2; contract 1 is refused with the way forward (autobyteus-779)', () => {
+  assert.equal(TEST_VAULT_EDIT_LAUNCH_CONTRACT, 2)
+  assert.doesNotThrow(() => assertTestVaultEditSupported('/apps/AutoByteus', 2))
+  assert.doesNotThrow(() => assertTestVaultEditSupported('/apps/AutoByteus', 3))
+  assert.throws(() => assertTestVaultEditSupported('/apps/AutoByteus', 1), (error) => (
+    error.code === 'APP_TEST_VAULT_EDIT_UNSUPPORTED'
+    && error.message.includes('/apps/AutoByteus predates test-vault editing')
+    && error.message.includes('--from-worktree --build')
+  ))
 })

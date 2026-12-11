@@ -1,0 +1,691 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:46026) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7
+Updated config file path to /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/.env
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39m[2026-12-11T02:20:41.355Z] [INFO] [secret-management.vault] Secret vault: test vault /root/.autobyteus-test/vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mLoading environment from: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/.env
+◇ injected env (2) from ../../../../../../../tmp/output-limit-recovery-e2e-appdata-RcOeQ7/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7
+DB DIRECTORY: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/db
+LOGS DIRECTORY: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/logs
+DOWNLOAD DIRECTORY: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/download
+MEMORY DIRECTORY: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39m[2026-12-11T02:20:41.461Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mCreating temp workspace at: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/temp_workspace.
+Initialized TempWorkspace at /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition created successfully with ID: output-limit-recovery-chat-05dba1ab
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition created successfully with ID: output-limit-recovery-writer-680a783e
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition created successfully with ID: output-limit-recovery-reader-writer-f2ec279d
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_TRIGGER_RATIO' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mCreating new workspace for rootPath: /tmp/output-limit-recovery-e2e-ws-enBAN9
+Created metadata-only FileSystemWorkspace at /tmp/output-limit-recovery-e2e-ws-enBAN9.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mCreated and registered workspace ID: agent_ws_3520513bf831669565d002bd8249296430c0e4c84db073880b59d5ed72d8c216
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mCreating new workspace for rootPath: /tmp/output-limit-recovery-e2e-ws-enBAN9
+Created metadata-only FileSystemWorkspace at /tmp/output-limit-recovery-e2e-ws-enBAN9.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mReusing registered workspace ID: agent_ws_3520513bf831669565d002bd8249296430c0e4c84db073880b59d5ed72d8c216
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mMediaStorageService initialized. Media root: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentRuntimeState initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': LLM instance 'AnthropicLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' with config: 'output-limit-recovery-writer-680a783e'.
+AgentWorker initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'.
+Registered AgentContext for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Context registered.
+Agent facade initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' created and stored successfully.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' requesting runtime to start.
+AgentRuntime for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Starting worker.
+AgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Starting...
+AgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' asyncRun(): Starting.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Runtime init completed (event store initialized).
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Runtime init completed (status deriver initialized).
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Runtime init completed (AgentEventInbox initialized).
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' to become idle (timeout: 30s)...
+AgentEventStream (ID: 641847f8-c151-4135-8027-2c666f9deee6) initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Subscribed to notifier.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Bootstrapper starting direct lifecycle execution.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Executing SystemPromptProcessingStep.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': No configured skills. Skipping skill catalog.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Final processed system prompt configured and captured. Trace ID: rt_1796955641906_3499c2ea-5fc4-4979-921e-457eb624b0f7. Final length: 5306.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentEventStream (ID: 641847f8-c151-4135-8027-2c666f9deee6) for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mMemory file missing: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/memory/agents/output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentEventStream (ID: 2ac8628b-fdbd-4cf5-8ea7-3fb9d381dd5e) initialized for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent websocket attached for run output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mCreated agent session 9bbc09db-7838-4821-a128-0060627b10f9 for run output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e
+Agent WebSocket connected: session=9bbc09db-7838-4821-a128-0060627b10f9, run=output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mMemory file missing: /tmp/output-limit-recovery-e2e-appdata-RcOeQ7/memory/agents/output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 8844
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 9217
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 9217
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 9217
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_TRIGGER_RATIO' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 67
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mcompaction_requested {
+  agent_id: [32m'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'[39m,
+  phase: [32m'requested'[39m,
+  turn_id: [32m'turn_0005'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxiczvco_1'[39m,
+  requested_turn_id: [32m'turn_0005'[39m,
+  execution_turn_id: [1mnull[22m,
+  selected_block_count: [1mnull[22m,
+  compacted_block_count: [1mnull[22m,
+  raw_trace_count: [1mnull[22m
+}
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'[39m,
+  turn_id: [32m'turn_0005'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxiczvco_1'[39m,
+  requested_turn_id: [32m'turn_0005'[39m,
+  execution_turn_id: [32m'turn_0005'[39m,
+  selected_block_count: [33m6[39m,
+  raw_trace_count: [33m6[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mcompaction_completed {
+  agent_id: [32m'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'[39m,
+  turn_id: [32m'turn_0005'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxiczvco_1'[39m,
+  requested_turn_id: [32m'turn_0005'[39m,
+  execution_turn_id: [32m'turn_0005'[39m,
+  selected_block_count: [33m6[39m,
+  raw_trace_count: [33m6[39m,
+  compaction_model_identifier: [32m'claude-haiku-5-5'[39m,
+  summarizer_provider: [32m'ANTHROPIC'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_mxiczvco_1_1'[39m,
+  completion_status: [32m'complete'[39m,
+  completion_reason: [32m'end_turn'[39m,
+  summary_char_count: [33m2373[39m,
+  summary_token_count: [33m607[39m,
+  phase: [32m'completed'[39m,
+  compacted_block_count: [33m6[39m
+}
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 48
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': UserInputContextBuildingProcessor completed. Final content length: 32
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgent run 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mRemoving agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'. Attempting graceful shutdown.
+Agent 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentExternalEventNotifier (NotifierID: f0f1b96f-829b-491b-9ec2-8c8f5747ff54, AgentID: output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' asyncRun() loop has finished.
+AgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Shutdown resource cleanup completed successfully.
+AgentWorker 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mUnregistered AgentContext for agent_id 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e'.
+AgentRuntime for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentRuntime for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentEventStream (ID: 2ac8628b-fdbd-4cf5-8ea7-3fb9d381dd5e) for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mAgentEventStream (ID: 2ac8628b-fdbd-4cf5-8ea7-3fb9d381dd5e) for 'output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mClosed agent session 9bbc09db-7838-4821-a128-0060627b10f9
+Agent WebSocket disconnected: 9bbc09db-7838-4821-a128-0060627b10f9
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)[2m > [22m[2mOLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_TRIGGER_RATIO' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition with ID output-limit-recovery-chat-05dba1ab deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition with ID output-limit-recovery-writer-680a783e deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts[2m > [22m[2mAutoByteus native runtime output-limit recovery (live)
+[22m[39mAgent Definition with ID output-limit-recovery-reader-writer-f2ec279d deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts [2m([22m[2m15 tests[22m[2m | [22m[33m14 skipped[39m[2m)[22m[33m 18520[2mms[22m[39m
+     [33m[2m✓[22m[39m OLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes [33m 14966[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m14 skipped[39m[90m (15)[39m
+[2m   Start at [22m 02:20:24
+[2m   Duration [22m 35.58s[2m (transform 12.21s, setup 208ms, import 16.11s, tests 18.52s, environment 0ms)[22m
+

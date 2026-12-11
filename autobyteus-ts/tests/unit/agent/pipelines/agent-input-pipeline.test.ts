@@ -104,8 +104,8 @@ describe('AgentInputPipeline', () => {
     const pipeline = new AgentInputPipeline();
     const event = new UserMessageReceivedEvent(new AgentInputUserMessage('tool', SenderType.TOOL));
 
-    await expect(pipeline.processForLlm(event, context, turn, { startsNewTurn: true })).rejects.toThrow(
-      /cannot start a new turn/
+    await expect(pipeline.processForLlm(event, context, turn, { origin: 'turn_start' })).rejects.toThrow(
+      /cannot take SenderType.TOOL input as an external input/
     );
   });
 
@@ -122,7 +122,7 @@ describe('AgentInputPipeline', () => {
     );
 
     const result = await pipeline.processForLlm(event, context, turn, {
-      startsNewTurn: true,
+      origin: 'turn_start',
       notifier: notifier as any
     });
 
@@ -157,7 +157,7 @@ describe('AgentInputPipeline', () => {
     );
 
     const result = await pipeline.processForLlm(event, context, turn, {
-      startsNewTurn: true,
+      origin: 'turn_start',
       notifier: notifier as any
     });
 

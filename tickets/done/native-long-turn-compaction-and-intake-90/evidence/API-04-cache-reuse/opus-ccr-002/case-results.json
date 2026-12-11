@@ -1,0 +1,164 @@
+[
+  {
+    "case": "CCR-E2E-002",
+    "name": "CCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)",
+    "state": "pass",
+    "errors": [],
+    "details": {
+      "settingMessage": "Server setting 'DEFAULT_IMAGE_GENERATION_MODEL' has been updated successfully.",
+      "thinkingBlocksInLastRequestBefore": 20,
+      "summaryCalls": [
+        {
+          "index": 23,
+          "phase": "CCR2-T3",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 128000
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "end_turn"
+          ],
+          "maxReportedOutputTokens": 3162,
+          "responseHasToolCall": false,
+          "responseHasVisibleText": true,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 30212,
+            "cacheRead": 28291,
+            "cacheWrite": 1917,
+            "output": 3162
+          },
+          "strictInjected": true,
+          "thinkingBlocks": 20,
+          "cacheShare": 0.9364159936449094
+        }
+      ],
+      "toolsChanged": false,
+      "compactionFrames": [
+        {
+          "type": "COMPACTION_STATUS",
+          "phase": "requested",
+          "turn_id": "turn_0003",
+          "compaction_operation_id": "compaction_operation_mxi91m8n_1",
+          "requested_turn_id": "turn_0003",
+          "occurred_at": "2026-12-11T00:30:10.453Z"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "turn_id": "turn_0003",
+          "compaction_operation_id": "compaction_operation_mxi91m8n_1",
+          "requested_turn_id": "turn_0003",
+          "execution_turn_id": "turn_0003",
+          "selected_block_count": 12,
+          "raw_trace_count": 34,
+          "phase": "started",
+          "occurred_at": "2026-12-11T00:30:10.454Z"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "turn_id": "turn_0003",
+          "compaction_operation_id": "compaction_operation_mxi91m8n_1",
+          "requested_turn_id": "turn_0003",
+          "execution_turn_id": "turn_0003",
+          "selected_block_count": 12,
+          "raw_trace_count": 34,
+          "compaction_model_identifier": "claude-opus-5-5",
+          "summarizer_provider": "ANTHROPIC",
+          "compaction_invocation_id": "compaction_compaction_operation_mxi91m8n_1_1",
+          "completion_status": "complete",
+          "completion_reason": "end_turn",
+          "summary_char_count": 4308,
+          "summary_token_count": 1091,
+          "phase": "completed",
+          "compacted_block_count": 12,
+          "occurred_at": "2026-12-11T00:30:36.774Z"
+        }
+      ],
+      "agentCalls": [
+        {
+          "index": 22,
+          "phase": "CCR2-T3",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 128000
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "tool_use"
+          ],
+          "maxReportedOutputTokens": 80,
+          "responseHasToolCall": true,
+          "responseHasVisibleText": false,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 28295,
+            "cacheRead": 28003,
+            "cacheWrite": 288,
+            "output": 80
+          },
+          "strictInjected": true
+        },
+        {
+          "index": 24,
+          "phase": "CCR2-T3",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 128000
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "tool_use"
+          ],
+          "maxReportedOutputTokens": 124,
+          "responseHasToolCall": true,
+          "responseHasVisibleText": false,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 16658,
+            "cacheRead": 5112,
+            "cacheWrite": 11544,
+            "output": 124
+          },
+          "strictInjected": true
+        },
+        {
+          "index": 25,
+          "phase": "CCR2-T3",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 128000
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "end_turn"
+          ],
+          "maxReportedOutputTokens": 713,
+          "responseHasToolCall": false,
+          "responseHasVisibleText": true,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 17493,
+            "cacheRead": 16656,
+            "cacheWrite": 835,
+            "output": 713
+          },
+          "strictInjected": true
+        }
+      ]
+    },
+    "at": "2026-12-11T00:30:44.956Z"
+  }
+]

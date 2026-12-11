@@ -7,7 +7,7 @@ It demonstrates:
 - one provider-neutral `startApplication(...)` entry for Studio and standalone
 - one app-owned GraphQL brief API hosted under the platform backend mount
 - one app-owned `briefId` business identity
-- one required manifest `executionResourceSlots[]` team slot resolved through the host-managed setup-first launch gate
+- one manifest `executionResourceSlots[]` entry naming the application's own team, resolved through the host-managed setup-first launch gate
 - pending `launchRequestId` handoff before each direct draft-run launch
 - many bound runs over time for one brief record
 - host-managed saved team `launchProfile` before entry: shared runtime/model/workspace defaults plus per-member runtime/model overrides

@@ -1,0 +1,19 @@
+# IMP-03 — shell shutdown and server-manager specs
+# Command: pnpm -C autobyteus-web exec vitest run --config ./electron/vitest.config.ts --maxWorkers=2 electron/server/__tests__/ManagedBackendShutdown.spec.ts electron/server/__tests__/WindowsServerManagerShutdown.spec.ts electron/server/__tests__/BaseServerManager.spec.ts
+# Commit tested: 1232d78433 (working tree before the commit; identical)
+# Environment: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1, under env -i PATH HOME=<temp> TMPDIR; 1-minute load at start 26.59
+# Date: 2026-12-11
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-790-windows-start-failure/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (2 tests) 6ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 69ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 9ms
+
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  18:32:20
+   Duration  475ms (transform 111ms, setup 0ms, collect 234ms, tests 83ms, environment 0ms, prepare 136ms)
+

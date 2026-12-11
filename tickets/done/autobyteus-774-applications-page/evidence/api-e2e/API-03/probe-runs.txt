@@ -1,0 +1,7 @@
+application-setup-without-default-runtime-probe.mjs, round 2. Raw: /private/tmp/api774/ev-r2/API-03-run1..run3, API-03.
+run 1  S01 stop: "no chooser" counted the Folder rows' Default/Custom radiogroups, which the spec keeps. Probe error →
+       excludes Folder rows and configuration fields.
+run 2  S01, S02 Pass; S03 stop: packageId read off the import's answer, which is a list. Probe error → from listApplications.
+run 3  S01–S04 Pass; S05: the Antigravity notice was right, but no entry reason: the app was Running from S02–S04 and a
+       running app is entered as it is (REQ-006). Probe error → S05 stops the app (Stop + confirm) first.
+run 4  S01–S05 Pass, no browser errors → result-r2.json.

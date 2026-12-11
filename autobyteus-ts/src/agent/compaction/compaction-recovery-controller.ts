@@ -14,19 +14,13 @@ export class CompactionRecoveryController {
 
   authorize(input: CompactionRetryRequest): 'accepted' | 'stale' {
     const block = this.snapshot();
-    if (block?.position.kind === 'held_turn' && this.context.state.activeTurn?.turnId !== block.position.turnId) return 'stale';
+    if (block && this.context.state.activeTurn?.turnId !== block.heldTurnId) return 'stale';
     const result = this.context.state.memoryManager?.authorizeCompactionRetry(input) ?? 'stale';
     if (result === 'accepted') {
       this.publish();
       for (const wake of [...this.waiters]) wake();
       this.context.state.agentEventInbox?.wakeAvailability();
     }
-    return result;
-  }
-
-  revokeUnused(input: CompactionRetryRequest): 'revoked' | 'stale' | 'in_use' {
-    const result = this.context.state.memoryManager?.revokeUnusedCompactionRetry(input) ?? 'stale';
-    if (result === 'revoked') this.publish();
     return result;
   }
 
@@ -51,11 +45,6 @@ export class CompactionRecoveryController {
 
   retireTurn(turnId: string): void {
     this.context.state.memoryManager?.retireCompactionTurn(turnId);
-    this.publish();
-  }
-
-  revoke(): void {
-    this.context.state.memoryManager?.revokeCompactionRetry();
     this.publish();
   }
 

@@ -100,7 +100,7 @@ const stop = async child => {
   return `terminated:${child.pid}`;
 };
 
-// A fresh node must not inherit feature flags from the developer's shell (e.g. ENABLE_APPLICATIONS).
+// A fresh node must not inherit feature flags from the developer's shell (`ENABLE_*`).
 const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ENABLE_')));
 
 // ---------------------------------------------------------------- backend nodes
@@ -148,7 +148,8 @@ const api = {
   // projects-always-on: settings are written through the ordinary server-settings API (Advanced).
   setSetting: async (node, key, value) => (await gql(node, 'mutation($k: String!, $v: String!) { updateServerSetting(key: $k, value: $v) }', { k: key, v: value })).updateServerSetting,
   settings: async node => (await gql(node, '{ getServerSettings { key value isDeletable } }')).getServerSettings,
-  others: async node => gql(node, '{ applicationsCapability { enabled source } }'),
+  // The node's other settings (autobyteus-774 removed the last capability query): a change of the retired Projects key leaves them as they were.
+  others: async node => Object.fromEntries((await api.settings(node)).filter(s => s.key !== 'ENABLE_PROJECTS').map(s => [s.key, s.value])),
   projects: async node => (await gql(node, `{ projects { ${PROJECT_FIELDS} } }`)).projects,
   project: async (node, projectId) => (await gql(node, `query($id: String!) { project(projectId: $id) { ${PROJECT_FIELDS} } }`, { id: projectId })).project,
   createProject: async (node, name, description = '') => (await gql(node, `mutation($i: CreateProjectInput!) { createProject(input: $i) { ${PROJECT_FIELDS} } }`, { i: { name, description } })).createProject,
@@ -630,13 +631,14 @@ try {
     assert(stored?.value === 'false' && stored.isDeletable, 'Stored retired key is an ordinary, deletable setting', stored);
     await goto('/'); await page.locator('nav').getByRole('button', { name: 'Projects', exact: true }).click(); await page.getByTestId(`project-card-${id}`).click(); await row(t.taskId).waitFor();
     await page.getByRole('button', { name: 'Settings', exact: true }).click(); await page.getByTestId('settings-nav-server-settings').click(); await page.getByTestId('settings-nav-server-settings-quick').click();
-    await page.getByTestId('applications-feature-toggle').waitFor(); // Basics rendered (the shared toggle card uses `<prefix>-feature-toggle`)
+    await page.getByTestId('application-runs-card').waitFor(); // Basics rendered (its Show application runs card; autobyteus-774 removed the Applications switch)
     assert(await page.locator('[data-testid^="projects-feature-toggle"]').count() === 0, 'No Projects switch in Basics');
     await page.getByTestId('settings-nav-server-settings-advanced').click(); const value = page.getByTestId('server-setting-value-ENABLE_PROJECTS'); await value.waitFor();
     await page.getByTestId('server-setting-remove-ENABLE_PROJECTS').click(); await waitFor('Retired key deleted', async () => await value.count() === 0);
     assert(!(await api.settings(nodeA)).some(s => s.key === 'ENABLE_PROJECTS'), 'Key gone from the node');
     await page.getByTestId('settings-nav-back').click(); await page.locator('nav').getByRole('button', { name: 'Projects', exact: true }).click(); await page.getByTestId(`project-card-${id}`).waitFor();
-    assert(Object.entries(await api.others(nodeA)).every(([key, v]) => v.enabled === othersBefore[key].enabled), 'Other capabilities unchanged'); obs.deleted = true;
+    const othersAfter = await api.others(nodeA);
+    assert(JSON.stringify(othersAfter) === JSON.stringify(othersBefore), 'Other settings unchanged', { othersBefore, othersAfter }); obs.deleted = true;
     await api.deleteProject(nodeA, id);
   });
   await runCase('PT-E2E-016', 'zh-CN ordinary Project/Task forms/board/detail contain localized controls and no raw Project keys', async obs => {

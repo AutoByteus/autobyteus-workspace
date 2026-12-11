@@ -1,0 +1,9 @@
+# IMP-39
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run --no-watch <delivery step-10 list: 13 own files> tests/unit/agent-memory tests/unit/run-history tests/agent-work-journal
+# Commit: a3afdbeb06
+# Environment: Linux arm64 container (root), Node 22 via pnpm 10.28.2, no provider keys
+# Date: 2026-12-11
+# The server code that reads native raw traces (memory, run history, work journal), with the ticket's own server files.
+
+ Test Files  120 passed | 1 skipped (121)
+      Tests  925 passed | 4 skipped (929)

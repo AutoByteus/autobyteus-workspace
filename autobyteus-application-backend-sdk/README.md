@@ -129,7 +129,7 @@ await context.agentExecution.sendInput({
 - Exposed handlers must not exceed the bundle manifest’s `supportedExposures` flags.
 - Optional `webSocketRoutes` require the bundle manifest's `webSockets` exposure flag and remain separate from standard agent communication.
 - `backend/bundle.json` declares the backend entry module plus optional migrations/assets directories.
-- `application.json` may declare `executionResourceSlots[]`; app backends should resolve launch resources through `context.agentResources.getConfigured(slotKey)` instead of hardcoded runtime targets.
+- `application.json` may declare `executionResourceSlots[]` (`{ slotKey, defaultExecutionResourceRef }`, the default naming the application's own agent or team); app backends should resolve launch resources through `context.agentResources.getConfigured(slotKey)` instead of hardcoded runtime targets. The configured resource is always that own agent or team, with the run settings the user saved.
 - App code and manifests use `executionResourceRef` / `source` together with the `agentResources` capability.
 - Launch-profile helpers carry no skill setting. The selected agent or team member always uses the skills of its agent definition (`skillScope` / `skillNames`); configure skills there.
 - `buildConfiguredTeamRunLaunch(...)` accepts optional transport-neutral `llmConfig`, clones it independently into the produced preset or member configs, and leaves host-saved runtime/model selection precedence unchanged.

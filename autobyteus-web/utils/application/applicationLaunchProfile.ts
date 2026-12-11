@@ -1,15 +1,19 @@
 import type {
   ApplicationAgentLaunchOverride,
   ApplicationLaunchOverride,
+  ApplicationLaunchSlotView,
+  ApplicationResolvedLaunchBaselineLeaf,
   ApplicationTeamLaunchOverride,
   ApplicationTeamMemberLaunchOverride,
-  ApplicationLaunchSlotView,
-  ApplicationExecutionResourceSlotDeclaration,
-  ApplicationExecutionResourceRef,
-  ApplicationExecutionResourceSummary,
 } from '@autobyteus/application-sdk-contracts'
 import { toRaw } from 'vue'
+import { hasOwnRunFields } from '~/utils/application/applicationRunSettings'
 
+/**
+ * The Configure panel's draft of one application agent or team (autobyteus-774): its saved run settings as editable
+ * fields. The agent or team is always the application's own (REQ-014), so the draft has no resource choice.
+ * Blank strings and an absent `llmConfig` mean "the parent's" (`applicationRunSettings.ts`).
+ */
 export type ApplicationAgentLaunchProfileDraft = {
   kind: 'AGENT'
   runtimeKind: string
@@ -35,23 +39,15 @@ export type ApplicationTeamLaunchProfileDraft = {
     llmConfig?: Record<string, unknown> | null
     workspaceRootPath: string
   }
+  /** One entry per member of the team as it is now, in the team's order; only members with an own field are saved (W6). */
   memberProfiles: ApplicationTeamMemberProfileDraft[]
 }
 
-export type ApplicationLaunchProfileDraft =
-  | ApplicationAgentLaunchProfileDraft
-  | ApplicationTeamLaunchProfileDraft
-  | null
-
-export type ApplicationSlotDraft = {
-  selection: string
-  launchProfile: ApplicationLaunchProfileDraft
-}
+export type ApplicationSlotDraft = ApplicationAgentLaunchProfileDraft | ApplicationTeamLaunchProfileDraft
 
 export type ApplicationSlotEditorReadiness = {
   isReady: boolean
   blockingReason: string | null
-  hasEffectiveResource: boolean
 }
 
 export type ApplicationLaunchSetupTranslate = (
@@ -59,14 +55,7 @@ export type ApplicationLaunchSetupTranslate = (
   params?: Record<string, string | number>,
 ) => string
 
-export const MANIFEST_DEFAULT_SELECTION = '__manifest_default__'
-
-const normalizeOptionalString = (value: unknown): string => {
-  if (typeof value !== 'string') {
-    return ''
-  }
-  return value.trim()
-}
+const trimmed = (value: unknown): string => (typeof value === 'string' ? value.trim() : '')
 
 const hasOwn = (value: object | null | undefined, key: string): boolean => (
   Boolean(value) && Object.prototype.hasOwnProperty.call(value, key)
@@ -76,278 +65,125 @@ const cloneLlmConfig = (
   value: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> | null => value ? structuredClone(toRaw(value)) : null
 
-export const isSameResourceRef = (
-  left: ApplicationExecutionResourceRef | null | undefined,
-  right: ApplicationExecutionResourceRef | null | undefined,
-): boolean => {
-  if (!left || !right) {
-    return left === right
-  }
-  if (left.source !== right.source || left.kind !== right.kind) {
-    return false
-  }
-  if (left.source === 'bundle' && right.source === 'bundle') {
-    return left.localId === right.localId
-  }
-  if (left.source === 'shared' && right.source === 'shared') {
-    return left.definitionId === right.definitionId
-  }
-  return false
-}
-
-export const buildResourceRefKey = (executionResourceRef: ApplicationExecutionResourceRef): string => (
-  executionResourceRef.source === 'bundle'
-    ? `bundle:${executionResourceRef.kind}:${executionResourceRef.localId}`
-    : `shared:${executionResourceRef.kind}:${executionResourceRef.definitionId}`
+/** The scope's own `llmConfig`, kept only when the saved row (or the draft) has one. */
+const ownConfig = (source: object | null | undefined): { llmConfig?: Record<string, unknown> | null } => (
+  hasOwn(source, 'llmConfig')
+    ? { llmConfig: cloneLlmConfig((source as { llmConfig?: Record<string, unknown> | null }).llmConfig) }
+    : {}
 )
 
-export const summaryToResourceRef = (resource: ApplicationExecutionResourceSummary): ApplicationExecutionResourceRef => (
-  resource.source === 'bundle'
-    ? {
-        source: 'bundle',
-        kind: resource.kind,
-        localId: resource.localId ?? resource.definitionId,
-      }
-    : {
-        source: 'shared',
-        kind: resource.kind,
-        definitionId: resource.definitionId,
-      }
-)
-
-export const resourcesForSlot = (
-  slot: ApplicationExecutionResourceSlotDeclaration,
-  availableResources: ApplicationExecutionResourceSummary[],
-): ApplicationExecutionResourceSummary[] => {
-  const allowedSources = slot.allowedExecutionResourceSources ?? ['bundle', 'shared']
-  return availableResources.filter((resource) => (
-    slot.allowedExecutionResourceKinds.includes(resource.kind)
-    && allowedSources.includes(resource.source)
-  ))
-}
-
-export const resolveSelectedResourceRef = (
-  selection: string,
-  availableResources: ApplicationExecutionResourceSummary[],
-): ApplicationExecutionResourceRef | null => {
-  if (!selection || selection === MANIFEST_DEFAULT_SELECTION) {
-    return null
-  }
-  const matchedResource = availableResources.find(
-    (resource) => buildResourceRefKey(summaryToResourceRef(resource)) === selection,
-  )
-  return matchedResource ? summaryToResourceRef(matchedResource) : null
-}
-
-export const resolveEffectiveResourceRef = (
-  view: ApplicationLaunchSlotView,
-  draft: ApplicationSlotDraft | null | undefined,
-  availableResources: ApplicationExecutionResourceSummary[],
-): ApplicationExecutionResourceRef | null => {
-  if (!draft) {
-    return null
-  }
-  if (draft.selection === MANIFEST_DEFAULT_SELECTION) {
-    return view.slot.defaultExecutionResourceRef ?? null
-  }
-  if (
-    view.savedOverride
-    && buildResourceRefKey(view.savedOverride.executionResourceRef) === draft.selection
-  ) {
-    const saved = view.savedOverride.executionResourceRef
-    return saved.source === 'bundle'
-      ? { source: saved.source, kind: saved.kind, localId: saved.localId }
-      : { source: saved.source, kind: saved.kind, definitionId: saved.definitionId }
-  }
-  return resolveSelectedResourceRef(draft.selection, availableResources)
-}
-
-const buildAgentLaunchProfileDraft = (
-  launchProfile: ApplicationAgentLaunchOverride | null | undefined,
-): ApplicationAgentLaunchProfileDraft => ({
+const buildAgentDraft = (saved: ApplicationAgentLaunchOverride | null): ApplicationAgentLaunchProfileDraft => ({
   kind: 'AGENT',
-  runtimeKind: normalizeOptionalString(launchProfile?.runtimeKind),
-  llmModelIdentifier: normalizeOptionalString(launchProfile?.llmModelIdentifier),
-  ...(hasOwn(launchProfile, 'llmConfig')
-    ? { llmConfig: cloneLlmConfig(launchProfile?.llmConfig) }
-    : {}),
-  workspaceRootPath: normalizeOptionalString(launchProfile?.workspaceRootPath),
+  runtimeKind: trimmed(saved?.runtimeKind),
+  llmModelIdentifier: trimmed(saved?.llmModelIdentifier),
+  ...ownConfig(saved),
+  workspaceRootPath: trimmed(saved?.workspaceRootPath),
 })
 
-const buildTeamMemberProfileDraft = (
-  memberProfile: ApplicationTeamMemberLaunchOverride,
+const buildMemberDraft = (
+  leaf: Pick<ApplicationResolvedLaunchBaselineLeaf, 'memberAddress' | 'displayName' | 'agentDefinitionId'>,
+  saved: ApplicationTeamMemberLaunchOverride | undefined,
 ): ApplicationTeamMemberProfileDraft => ({
-  memberAddress: memberProfile.memberAddress,
-  displayName: memberProfile.displayName,
-  agentDefinitionId: memberProfile.agentDefinitionId,
-  runtimeKind: normalizeOptionalString(memberProfile.runtimeKind),
-  llmModelIdentifier: normalizeOptionalString(memberProfile.llmModelIdentifier),
-  ...(hasOwn(memberProfile, 'llmConfig')
-    ? { llmConfig: cloneLlmConfig(memberProfile.llmConfig) }
-    : {}),
+  memberAddress: leaf.memberAddress ?? '/',
+  displayName: leaf.displayName,
+  agentDefinitionId: leaf.agentDefinitionId,
+  runtimeKind: trimmed(saved?.runtimeKind),
+  llmModelIdentifier: trimmed(saved?.llmModelIdentifier),
+  ...ownConfig(saved),
 })
 
-const buildTeamLaunchProfileDraft = (
-  launchProfile: ApplicationTeamLaunchOverride | null | undefined,
-): ApplicationTeamLaunchProfileDraft => ({
-  kind: 'AGENT_TEAM',
-  defaults: {
-    runtimeKind: normalizeOptionalString(launchProfile?.defaults?.runtimeKind),
-    llmModelIdentifier: normalizeOptionalString(launchProfile?.defaults?.llmModelIdentifier),
-    ...(hasOwn(launchProfile?.defaults, 'llmConfig')
-      ? { llmConfig: cloneLlmConfig(launchProfile?.defaults?.llmConfig) }
-      : {}),
-    workspaceRootPath: normalizeOptionalString(launchProfile?.defaults?.workspaceRootPath),
-  },
-  memberProfiles: [...(launchProfile?.memberProfiles ?? [])]
-    .map((memberProfile) => buildTeamMemberProfileDraft(memberProfile))
-    .sort((left, right) => left.memberAddress.localeCompare(right.memberAddress)),
-})
-
-const buildLaunchProfileDraft = (
-  launchProfile: ApplicationLaunchOverride | null | undefined,
-): ApplicationLaunchProfileDraft => {
-  if (!launchProfile) {
-    return null
-  }
-  return launchProfile.kind === 'AGENT'
-    ? buildAgentLaunchProfileDraft(launchProfile)
-    : buildTeamLaunchProfileDraft(launchProfile)
-}
-
-export const buildEmptyLaunchProfileDraft = (
-  resourceKind: ApplicationExecutionResourceRef['kind'],
-): ApplicationLaunchProfileDraft => (
-  resourceKind === 'AGENT'
-    ? buildAgentLaunchProfileDraft(null)
-    : buildTeamLaunchProfileDraft(null)
-)
-
-export const buildDraftFromView = (
-  view: ApplicationLaunchSlotView,
-): ApplicationSlotDraft => {
-  const currentResourceRef = view.savedOverride?.executionResourceRef
-    ?? view.selectedResourceBaseline?.executionResourceRef
-    ?? null
-  const usingManifestDefault = Boolean(
-    view.slot.defaultExecutionResourceRef
-    && currentResourceRef
-    && isSameResourceRef(currentResourceRef, view.slot.defaultExecutionResourceRef)
-  )
-
-  const launchProfile = view.savedOverride?.launchOverride
-    ? buildLaunchProfileDraft(view.savedOverride.launchOverride)
-    : view.selectedResourceBaseline?.resourceKind === 'AGENT_TEAM'
-      ? {
-          ...buildTeamLaunchProfileDraft(null),
-          memberProfiles: view.selectedResourceBaseline.leaves.map((leaf) => ({
-            memberAddress: leaf.memberAddress ?? '/',
-            displayName: leaf.displayName,
-            agentDefinitionId: leaf.agentDefinitionId,
-            runtimeKind: '',
-            llmModelIdentifier: '',
-          })) ?? [],
-        }
-      : view.selectedResourceBaseline?.resourceKind === 'AGENT'
-        ? buildAgentLaunchProfileDraft(null)
-        // A saved choice with no baseline (its agent or team is gone): the empty draft the editors set themselves, so it is not "changed".
-        : currentResourceRef ? buildEmptyLaunchProfileDraft(currentResourceRef.kind) : null
-
+/** The team's members as they are now, each with its saved values when the saved row names it (by address and agent). */
+const buildTeamDraft = (
+  saved: ApplicationTeamLaunchOverride | null,
+  leaves: readonly ApplicationResolvedLaunchBaselineLeaf[] | null,
+): ApplicationTeamLaunchProfileDraft => {
+  const savedMembers = saved?.memberProfiles ?? []
+  const savedFor = (leaf: Pick<ApplicationResolvedLaunchBaselineLeaf, 'memberAddress' | 'agentDefinitionId'>) =>
+    savedMembers.find((member) => member.memberAddress === (leaf.memberAddress ?? '/') && member.agentDefinitionId === leaf.agentDefinitionId)
   return {
-    selection: usingManifestDefault
-      ? MANIFEST_DEFAULT_SELECTION
-      : currentResourceRef
-        ? buildResourceRefKey(currentResourceRef)
-        : '',
-    launchProfile,
+    kind: 'AGENT_TEAM',
+    defaults: {
+      runtimeKind: trimmed(saved?.defaults?.runtimeKind),
+      llmModelIdentifier: trimmed(saved?.defaults?.llmModelIdentifier),
+      ...ownConfig(saved?.defaults),
+      workspaceRootPath: trimmed(saved?.defaults?.workspaceRootPath),
+    },
+    // Without the team's members (it cannot be read now), the saved members are kept as they are.
+    memberProfiles: (leaves ?? savedMembers).map((leaf) => buildMemberDraft(leaf, savedFor(leaf))),
   }
 }
 
-const buildAgentLaunchProfile = (
-  draft: ApplicationAgentLaunchProfileDraft,
-): ApplicationAgentLaunchOverride | null => {
-  const llmModelIdentifier = normalizeOptionalString(draft.llmModelIdentifier)
-  const runtimeKind = normalizeOptionalString(draft.runtimeKind)
-  const workspaceRootPath = normalizeOptionalString(draft.workspaceRootPath)
-  const llmConfigExplicit = hasOwn(draft, 'llmConfig')
+/** The draft of what is saved now: the saved values, or none, of the application's own agent or team. */
+export const buildDraftFromView = (view: ApplicationLaunchSlotView): ApplicationSlotDraft => {
+  const saved = view.savedOverride?.launchOverride ?? null
+  if (view.slot.defaultExecutionResourceRef.kind === 'AGENT') {
+    return buildAgentDraft(saved?.kind === 'AGENT' ? saved : null)
+  }
+  return buildTeamDraft(saved?.kind === 'AGENT_TEAM' ? saved : null, view.packageBaseline?.leaves ?? null)
+}
 
-  if (!llmModelIdentifier && !runtimeKind && !workspaceRootPath && !llmConfigExplicit) {
+const buildAgentLaunchProfile = (draft: ApplicationAgentLaunchProfileDraft): ApplicationAgentLaunchOverride | null => {
+  const llmModelIdentifier = trimmed(draft.llmModelIdentifier)
+  const runtimeKind = trimmed(draft.runtimeKind)
+  const workspaceRootPath = trimmed(draft.workspaceRootPath)
+  if (!llmModelIdentifier && !runtimeKind && !workspaceRootPath && !hasOwn(draft, 'llmConfig')) {
     return null
   }
-
   return {
     kind: 'AGENT',
     ...(llmModelIdentifier ? { llmModelIdentifier } : {}),
     ...(runtimeKind ? { runtimeKind } : {}),
-    ...(llmConfigExplicit ? { llmConfig: cloneLlmConfig(draft.llmConfig) } : {}),
+    ...ownConfig(draft),
     ...(workspaceRootPath ? { workspaceRootPath } : {}),
   }
 }
 
-const buildTeamLaunchProfile = (
-  draft: ApplicationTeamLaunchProfileDraft,
-): ApplicationTeamLaunchOverride => {
-  const defaults = {
-    llmModelIdentifier: normalizeOptionalString(draft.defaults.llmModelIdentifier),
-    runtimeKind: normalizeOptionalString(draft.defaults.runtimeKind),
-    workspaceRootPath: normalizeOptionalString(draft.defaults.workspaceRootPath),
-  }
-  const defaultLlmConfigExplicit = hasOwn(draft.defaults, 'llmConfig')
-
-  return {
-    kind: 'AGENT_TEAM',
-    defaults: defaults.llmModelIdentifier
-      || defaults.runtimeKind
-      || defaults.workspaceRootPath
-      || defaultLlmConfigExplicit
-      ? {
-          ...(defaults.llmModelIdentifier ? { llmModelIdentifier: defaults.llmModelIdentifier } : {}),
-          ...(defaults.runtimeKind ? { runtimeKind: defaults.runtimeKind } : {}),
-          ...(defaultLlmConfigExplicit
-            ? { llmConfig: cloneLlmConfig(draft.defaults.llmConfig) }
-            : {}),
-          ...(defaults.workspaceRootPath ? { workspaceRootPath: defaults.workspaceRootPath } : {}),
-        }
-      : null,
-    memberProfiles: [...draft.memberProfiles]
-      .map((memberProfile) => ({
-        memberAddress: memberProfile.memberAddress,
-        displayName: memberProfile.displayName,
-        agentDefinitionId: memberProfile.agentDefinitionId,
-        ...(normalizeOptionalString(memberProfile.llmModelIdentifier)
-          ? { llmModelIdentifier: normalizeOptionalString(memberProfile.llmModelIdentifier) }
-          : {}),
-        ...(normalizeOptionalString(memberProfile.runtimeKind)
-          ? { runtimeKind: normalizeOptionalString(memberProfile.runtimeKind) }
-          : {}),
-        ...(hasOwn(memberProfile, 'llmConfig')
-          ? { llmConfig: cloneLlmConfig(memberProfile.llmConfig) }
-          : {}),
-      }))
-      .sort((left, right) => left.memberAddress.localeCompare(right.memberAddress)),
-  }
-}
-
-export const buildLaunchProfile = (
-  draft: ApplicationLaunchProfileDraft,
-): ApplicationLaunchOverride | null => {
-  if (!draft) {
+const buildTeamLaunchProfile = (draft: ApplicationTeamLaunchProfileDraft): ApplicationTeamLaunchOverride | null => {
+  const llmModelIdentifier = trimmed(draft.defaults.llmModelIdentifier)
+  const runtimeKind = trimmed(draft.defaults.runtimeKind)
+  const workspaceRootPath = trimmed(draft.defaults.workspaceRootPath)
+  const setsDefaults = Boolean(llmModelIdentifier || runtimeKind || workspaceRootPath || hasOwn(draft.defaults, 'llmConfig'))
+  const memberProfiles = draft.memberProfiles
+    .filter((member) => hasOwnRunFields(member))
+    .map((member): ApplicationTeamMemberLaunchOverride => ({
+      memberAddress: member.memberAddress,
+      displayName: member.displayName,
+      agentDefinitionId: member.agentDefinitionId,
+      ...(trimmed(member.llmModelIdentifier) ? { llmModelIdentifier: trimmed(member.llmModelIdentifier) } : {}),
+      ...(trimmed(member.runtimeKind) ? { runtimeKind: trimmed(member.runtimeKind) } : {}),
+      ...ownConfig(member),
+    }))
+    .sort((left, right) => left.memberAddress.localeCompare(right.memberAddress))
+  if (!setsDefaults && memberProfiles.length === 0) {
     return null
   }
-  return draft.kind === 'AGENT'
-    ? buildAgentLaunchProfile(draft)
-    : buildTeamLaunchProfile(draft)
+  return {
+    kind: 'AGENT_TEAM',
+    defaults: setsDefaults
+      ? {
+          ...(llmModelIdentifier ? { llmModelIdentifier } : {}),
+          ...(runtimeKind ? { runtimeKind } : {}),
+          ...ownConfig(draft.defaults),
+          ...(workspaceRootPath ? { workspaceRootPath } : {}),
+        }
+      : null,
+    memberProfiles,
+  }
 }
 
-const normalizeDraft = (
-  draft: ApplicationSlotDraft,
-): ApplicationSlotDraft => ({
-  selection: draft.selection,
-  launchProfile: draft.launchProfile
-    ? buildLaunchProfileDraft(buildLaunchProfile(draft.launchProfile))
-    : null,
-})
+/** The PUT body's `launchOverride`: only what the owner sets (W6); `null` when the owner sets nothing. */
+export const buildLaunchProfile = (draft: ApplicationSlotDraft): ApplicationLaunchOverride | null => (
+  draft.kind === 'AGENT' ? buildAgentLaunchProfile(draft) : buildTeamLaunchProfile(draft)
+)
 
+/** JSON with sorted object keys, so two equal model settings compare equal whatever order their keys were set in. */
+const stableJson = (value: unknown): string => JSON.stringify(value, (_key, entry: unknown) => (
+  entry && typeof entry === 'object' && !Array.isArray(entry)
+    ? Object.fromEntries(Object.entries(entry as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right)))
+    : entry
+))
+
+/** Whether the draft would save something other than what is saved now. */
 export const hasUnsavedDraftChanges = (
   view: ApplicationLaunchSlotView,
   draft: ApplicationSlotDraft | null | undefined,
@@ -355,14 +191,14 @@ export const hasUnsavedDraftChanges = (
   if (!draft) {
     return false
   }
-  return JSON.stringify(normalizeDraft(draft)) !== JSON.stringify(normalizeDraft(buildDraftFromView(view)))
+  return stableJson(buildLaunchProfile(draft)) !== stableJson(buildLaunchProfile(buildDraftFromView(view)))
 }
 
 /**
- * What the page keeps when it re-reads the agents' setup ("Check again", autobyteus-55): a slot the user has not changed takes
- * the new view and a draft built from it (`refreshedSlotKeys`, whose selection previews are stale now); a slot with unsaved
- * changes keeps its view and draft, so the edit and its Save stay as they were; a slot new in the response is added and one
- * gone from it is dropped. The response's slot order wins.
+ * What the page keeps when it re-reads the agents' setup ("Check again", autobyteus-55): an entry the user has not
+ * changed takes the new view and a draft built from it; an entry with unsaved changes keeps its view and draft, so the
+ * edit and its Save stay as they were; an entry new in the response is added and one gone from it is dropped. The
+ * response's order wins.
  */
 export const adoptCheckedLaunchView = (input: {
   views: readonly ApplicationLaunchSlotView[]
@@ -371,11 +207,9 @@ export const adoptCheckedLaunchView = (input: {
 }): {
   views: ApplicationLaunchSlotView[]
   drafts: Record<string, ApplicationSlotDraft>
-  refreshedSlotKeys: string[]
 } => {
   const views: ApplicationLaunchSlotView[] = []
   const drafts: Record<string, ApplicationSlotDraft> = {}
-  const refreshedSlotKeys: string[] = []
   for (const nextView of input.next) {
     const slotKey = nextView.slot.slotKey
     const currentView = input.views.find((view) => view.slot.slotKey === slotKey)
@@ -386,35 +220,7 @@ export const adoptCheckedLaunchView = (input: {
     } else {
       views.push(nextView)
       drafts[slotKey] = buildDraftFromView(nextView)
-      refreshedSlotKeys.push(slotKey)
     }
   }
-  return { views, drafts, refreshedSlotKeys }
-}
-
-const describeResourceSummary = (
-  resource: ApplicationExecutionResourceSummary,
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  const sourceLabel = resource.source === 'bundle'
-    ? t('applications.components.applications.ApplicationLaunchSetupPanel.bundleResource')
-    : t('applications.components.applications.ApplicationLaunchSetupPanel.sharedResource')
-  const kindLabel = resource.kind === 'AGENT_TEAM'
-    ? t('applications.shared.agentTeam')
-    : t('applications.shared.singleAgent')
-  return `${resource.name} · ${sourceLabel} · ${kindLabel}`
-}
-
-export const describeResourceRef = (
-  executionResourceRef: ApplicationExecutionResourceRef,
-  availableResources: ApplicationExecutionResourceSummary[],
-  t: ApplicationLaunchSetupTranslate,
-): string => {
-  const matched = availableResources.find((resource) => isSameResourceRef(summaryToResourceRef(resource), executionResourceRef))
-  if (matched) {
-    return describeResourceSummary(matched, t)
-  }
-
-  const identifier = executionResourceRef.source === 'bundle' ? executionResourceRef.localId : executionResourceRef.definitionId
-  return `${executionResourceRef.kind} · ${executionResourceRef.source} · ${identifier}`
+  return { views, drafts }
 }

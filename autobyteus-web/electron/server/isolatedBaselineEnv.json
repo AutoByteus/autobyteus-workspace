@@ -1,5 +1,5 @@
 {
-  "$comment": "The isolated baseline (autobyteus-623): the caller variables an isolated (e2e) desktop's Electron main and its embedded server may inherit, matched case-insensitively, plus every name starting with a prefix, and the test-vault selector. Read by electron/server/serverRuntimeEnv.ts and scripts/electron-launch/launchEnvironment.mjs; this file is the only list.",
+  "$comment": "The isolated baseline (autobyteus-623): the caller variables an isolated (e2e) desktop's Electron main and its embedded server may inherit, matched case-insensitively, plus every name starting with a prefix, the test-vault selector and the test-vault edit setting (set only by `pnpm isolated-app start --edit-test-vault`). Read by electron/server/serverRuntimeEnv.ts and scripts/electron-launch/launchEnvironment.mjs; this file is the only list.",
   "names": [
     "HOME",
     "USER",
@@ -51,5 +51,6 @@
   "prefixes": [
     "LC_"
   ],
-  "testVaultSetting": "AUTOBYTEUS_TEST_VAULT"
+  "testVaultSetting": "AUTOBYTEUS_TEST_VAULT",
+  "testVaultEditSetting": "AUTOBYTEUS_EDIT_TEST_VAULT"
 }

@@ -58,6 +58,7 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
           { applicationId: "d-app", state: "STOPPING", workingAgentCount: 0, agentActivityRevision: 0 },
         ],
         stoppedApplicationIds: [],
+        nodeInstanceId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       },
     });
   });
@@ -76,12 +77,13 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
     unsubscribe();
     setStatus(status("app", "ready"));
 
+    const nodeInstanceId = received[0]!.payload.nodeInstanceId;
     expect(received.map((message) => message.payload)).toEqual([
-      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
-      { applications: [], stoppedApplicationIds: [] },
-      { applications: [], stoppedApplicationIds: ["app"] },
+      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
+      { applications: [], stoppedApplicationIds: [], nodeInstanceId },
+      { applications: [], stoppedApplicationIds: ["app"], nodeInstanceId },
     ]);
   });
 
@@ -102,7 +104,7 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
     markStopped("other-app");
     holdStorage();
 
-    expect(feed.current().payload).toEqual({ applications: [], stoppedApplicationIds: ["other-app"] });
+    expect(feed.current().payload).toMatchObject({ applications: [], stoppedApplicationIds: ["other-app"] });
   });
 
   it("keeps sending to the other connections when one listener throws", () => {
@@ -114,5 +116,15 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
     setStatus(status("app", "ready"));
 
     expect(received).toEqual(["STARTING", "RUNNING"]);
+  });
+
+  it("autobyteus-781 sends one node instance ID for the feed's life; a feed built at a later start has another", () => {
+    const first = harness([status("app", "ready")]);
+    const received: string[] = [];
+    first.feed.subscribe((message) => received.push(message.payload.nodeInstanceId));
+    first.setStatus(status("app", "stopping"));
+    expect(received).toHaveLength(2);
+    expect(new Set(received).size).toBe(1);
+    expect(harness([]).feed.current().payload.nodeInstanceId).not.toBe(received[0]);
   });
 });

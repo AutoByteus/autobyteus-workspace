@@ -1,11 +1,11 @@
 import type {
+  ApplicationConfigurationView,
   ApplicationLaunchReadiness,
   ApplicationLaunchSlotView,
 } from '@autobyteus/application-sdk-contracts'
 import type {
   ApplicationLaunchSetupTranslate,
   ApplicationSlotDraft,
-  ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
 import { hasUnsavedDraftChanges } from '~/utils/application/applicationLaunchProfile'
 
@@ -21,6 +21,11 @@ export type ApplicationConfigurationGateInput = {
   blockingReason: string | null
 }
 
+/** The entry gate's reason from the saved configuration: its first readiness issue, while it is incomplete. */
+export const configurationBlockingReason = (view: ApplicationConfigurationView | null): string | null => (
+  view?.readiness.status === 'INCOMPLETE' ? view.readiness.issues[0]?.message ?? null : null
+)
+
 export type ApplicationLaunchSetupGateState = {
   phase: 'loading' | 'error' | 'ready'
   isLaunchReady: boolean
@@ -33,7 +38,6 @@ export const buildLaunchSetupGateState = (input: {
   configurationViews: ApplicationLaunchSlotView[]
   launchReadiness: ApplicationLaunchReadiness | null
   drafts: Record<string, ApplicationSlotDraft>
-  slotReadinessByKey: Record<string, ApplicationSlotEditorReadiness>
   savingSlotKeys: string[]
   saveErrors: Record<string, string | null>
   /** The application's own configuration (autobyteus-37); empty and ready for an application without fields. */

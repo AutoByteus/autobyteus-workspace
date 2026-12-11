@@ -1,0 +1,579 @@
+{
+  "at": "2026-12-11T11:11:31.070Z",
+  "LS-01.view": {
+    "slot": {
+      "slotKey": "probeTeam",
+      "defaultExecutionResourceRef": {
+        "source": "bundle",
+        "kind": "AGENT_TEAM",
+        "localId": "probe-team"
+      }
+    },
+    "resourceName": "Probe Team",
+    "readiness": {
+      "status": "RUNNABLE",
+      "issues": []
+    },
+    "issues": []
+  },
+  "LS-01.defaults.launched": {
+    "teamRunId": "probe_team_81966a41adeb4afe9fdda9153c958be0",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-01.saved": {
+    "slotKey": "probeTeam",
+    "launchOverride": {
+      "kind": "AGENT_TEAM",
+      "defaults": {
+        "llmModelIdentifier": "gpt-774-m2",
+        "runtimeKind": "codex_app_server",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "memberProfiles": []
+    }
+  },
+  "LS-01.saved.launched": {
+    "teamRunId": "probe_team_bcc66b530d3e4a0bbe1498b114b54032",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      }
+    }
+  },
+  "LS-01.reset.launched": {
+    "teamRunId": "probe_team_d49f910924be4082b6b4d30ef8f71907",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-02.leavesAfterThinking": {
+    "reviewer": {
+      "memberAddress": "/reviewer",
+      "displayName": "reviewer",
+      "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:reviewer",
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-5.6-luna",
+      "llmConfig": null,
+      "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+      "provenance": {
+        "runtimeKind": {
+          "kind": "PACKAGE_TEAM_DEFAULT",
+          "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+        },
+        "llmModelIdentifier": {
+          "kind": "PACKAGE_TEAM_DEFAULT",
+          "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+        },
+        "llmConfig": null,
+        "workspaceRootPath": "APPLICATION_RUNTIME"
+      }
+    },
+    "writer": {
+      "memberAddress": "/writer",
+      "displayName": "writer",
+      "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer",
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-5.6-luna",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      },
+      "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+      "provenance": {
+        "runtimeKind": {
+          "kind": "HOST_MEMBER_OVERRIDE",
+          "memberAddress": "/writer"
+        },
+        "llmModelIdentifier": {
+          "kind": "HOST_MEMBER_OVERRIDE",
+          "memberAddress": "/writer"
+        },
+        "llmConfig": {
+          "kind": "HOST_MEMBER_OVERRIDE",
+          "memberAddress": "/writer"
+        },
+        "workspaceRootPath": "APPLICATION_RUNTIME"
+      }
+    }
+  },
+  "LS-02.thinking.launched": {
+    "teamRunId": "probe_team_6cef3fb0a15f44228240c66f6fdab7c9",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-02.teamModel.launched": {
+    "teamRunId": "probe_team_1d5fad92db7b49d780f64f86c7276261",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-03.view": {
+    "leaves": {
+      "reviewer": {
+        "memberAddress": "/reviewer",
+        "displayName": "reviewer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:reviewer",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmModelIdentifier": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      },
+      "writer": {
+        "memberAddress": "/writer",
+        "displayName": "writer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        },
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/writer"
+          },
+          "llmModelIdentifier": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/writer"
+          },
+          "llmConfig": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/writer"
+          },
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      }
+    },
+    "issues": [],
+    "readiness": {
+      "status": "RUNNABLE",
+      "issues": []
+    }
+  },
+  "LS-03.afterUpdate.launched": {
+    "teamRunId": "probe_team_921d1a0587c34c42b729880da5dc82a2",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "reviewer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-04.realigned": {
+    "savedMembers": [
+      {
+        "memberAddress": "/writer",
+        "displayName": "writer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer",
+        "llmModelIdentifier": "gpt-774-m2",
+        "runtimeKind": "codex_app_server"
+      }
+    ],
+    "leaves": {
+      "editor": {
+        "memberAddress": "/editor",
+        "displayName": "editor",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:editor",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmModelIdentifier": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      },
+      "writer": {
+        "memberAddress": "/writer",
+        "displayName": "writer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/writer"
+          },
+          "llmModelIdentifier": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/writer"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      }
+    },
+    "issues": [],
+    "savedOverrideState": "VALID",
+    "readiness": {
+      "status": "RUNNABLE",
+      "issues": []
+    }
+  },
+  "LS-04.realigned.launched": {
+    "teamRunId": "probe_team_a320d4cb48564cd2b00de22aaec40a1c",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null
+      },
+      "editor": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-04.agentChanged": {
+    "savedOverride": {
+      "slotKey": "probeTeam",
+      "launchOverride": {
+        "kind": "AGENT_TEAM",
+        "defaults": null,
+        "memberProfiles": []
+      }
+    },
+    "leaves": {
+      "editor": {
+        "memberAddress": "/editor",
+        "displayName": "editor",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:editor",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmModelIdentifier": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      },
+      "writer": {
+        "memberAddress": "/writer",
+        "displayName": "writer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer-v2",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmModelIdentifier": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      }
+    },
+    "issues": []
+  },
+  "LS-04.agentChanged.launched": {
+    "teamRunId": "probe_team_275ec535e5bf4314a05bef9d17438aa0",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null
+      },
+      "editor": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m3",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-05.storedRow": {
+    "resource_ref_json": "{\"source\":\"shared\",\"kind\":\"AGENT_TEAM\",\"definitionId\":\"t-9\"}",
+    "launch_profile_json": "{\"kind\":\"AGENT_TEAM\",\"defaults\":{\"runtimeKind\":\"codex_app_server\",\"llmModelIdentifier\":\"gpt-774-m2\"},\"memberProfiles\":[{\"memberAddress\":\"/x\",\"displayName\":\"X\",\"agentDefinitionId\":\"a-x\",\"llmModelIdentifier\":\"gpt-5.6-luna\"},{\"memberAddress\":\"/editor\",\"displayName\":\"editor\",\"agentDefinitionId\":\"team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:editor\",\"runtimeKind\":\"codex_app_server\",\"llmModelIdentifier\":\"gpt-5.6-luna\"}]}"
+  },
+  "LS-05.view": {
+    "resourceName": "Probe Team",
+    "savedOverride": {
+      "slotKey": "probeTeam",
+      "launchOverride": {
+        "kind": "AGENT_TEAM",
+        "defaults": {
+          "llmModelIdentifier": "gpt-774-m2",
+          "runtimeKind": "codex_app_server"
+        },
+        "memberProfiles": [
+          {
+            "memberAddress": "/editor",
+            "displayName": "editor",
+            "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:editor",
+            "llmModelIdentifier": "gpt-5.6-luna",
+            "runtimeKind": "codex_app_server"
+          }
+        ]
+      }
+    },
+    "savedOverrideState": "VALID",
+    "issues": [],
+    "leaves": {
+      "editor": {
+        "memberAddress": "/editor",
+        "displayName": "editor",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:editor",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/editor"
+          },
+          "llmModelIdentifier": {
+            "kind": "HOST_MEMBER_OVERRIDE",
+            "memberAddress": "/editor"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      },
+      "writer": {
+        "memberAddress": "/writer",
+        "displayName": "writer",
+        "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e25324654253246616c732d706b672d664a69726a642532467061636b616765__6c61756e63682d73657474696e67732d70726f6265__70726f62652d7465616d:writer-v2",
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null,
+        "workspaceRootPath": "/private/tmp/api774/wt/autobyteus-server-ts/tests/.tmp/app-launch-settings-27992-1796987433968-4e2b0b/applications/launch-settings-probe/workspace",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "HOST_SLOT_OVERRIDE"
+          },
+          "llmModelIdentifier": {
+            "kind": "HOST_SLOT_OVERRIDE"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      }
+    }
+  },
+  "LS-05.releasedRow.launched": {
+    "teamRunId": "probe_team_c754629a9a294301b1fe02bdd47ed7a8",
+    "members": {
+      "writer": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-774-m2",
+        "llmConfig": null
+      },
+      "editor": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-5.6-luna",
+        "llmConfig": null
+      }
+    }
+  },
+  "LS-06.antigravity_cli.signedIn": {
+    "readiness": {
+      "status": "RUNNABLE",
+      "issues": []
+    },
+    "issues": []
+  },
+  "LS-06.antigravity_cli.signedOut": {
+    "readiness": {
+      "status": "HOST_REQUIREMENT_MISSING",
+      "issues": [
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/",
+          "message": "Not signed in on this node. Run `agy` to sign in.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "antigravity_cli"
+          }
+        },
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/editor",
+          "message": "Not signed in on this node. Run `agy` to sign in.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "antigravity_cli"
+          }
+        },
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/writer",
+          "message": "Not signed in on this node. Run `agy` to sign in.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "antigravity_cli"
+          }
+        }
+      ]
+    }
+  },
+  "LS-06.antigravity_cli.launchSignedOut": {
+    "status": 500,
+    "body": {
+      "detail": "Not signed in on this node. Run `agy` to sign in.; Not signed in on this node. Run `agy` to sign in.; Not signed in on this node. Run `agy` to sign in."
+    }
+  },
+  "LS-06.grok_build.signedIn": {
+    "readiness": {
+      "status": "RUNNABLE",
+      "issues": []
+    },
+    "issues": []
+  },
+  "LS-06.grok_build.signedOut": {
+    "readiness": {
+      "status": "HOST_REQUIREMENT_MISSING",
+      "issues": [
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/",
+          "message": "Grok Build authentication is unavailable: You are not authenticated.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "grok_build"
+          }
+        },
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/editor",
+          "message": "Grok Build authentication is unavailable: You are not authenticated.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "grok_build"
+          }
+        },
+        {
+          "severity": "blocking",
+          "scope": "HOST_CAPABILITY",
+          "code": "RUNTIME_AUTHENTICATION_UNAVAILABLE",
+          "slotKey": "probeTeam",
+          "memberAddress": "/writer",
+          "message": "Grok Build authentication is unavailable: You are not authenticated.",
+          "cause": {
+            "kind": "SIGN_IN_REQUIRED",
+            "runtimeKind": "grok_build"
+          }
+        }
+      ]
+    }
+  },
+  "LS-06.grok_build.launchSignedOut": {
+    "status": 500,
+    "body": {
+      "detail": "Grok Build authentication is unavailable: You are not authenticated.; Grok Build authentication is unavailable: You are not authenticated.; Grok Build authentication is unavailable: You are not authenticated."
+    }
+  }
+}

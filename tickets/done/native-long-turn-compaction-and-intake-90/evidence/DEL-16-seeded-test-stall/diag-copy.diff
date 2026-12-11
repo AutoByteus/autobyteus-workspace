@@ -1,0 +1,57 @@
+--- autobyteus-ts/tests/integration/agent/agent-loop-event-sequence.test.ts	2026-12-10 23:27:21.111783240 +0000
++++ autobyteus-ts/tests/integration/agent/zz-del90-diag.test.ts	2026-12-11 01:46:43.846805592 +0000
+@@ -571,8 +571,17 @@
+       return turnIdOf(h);
+     };
+     /** A seeded turn that refuses, compacts and resends takes longer under a loaded test run: pass a longer wait. */
+-    const turnEnded = (h: Harness, turns: number, timeoutMs = 10_000) =>
+-      waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, timeoutMs);
++    const turnEnded = async (h: Harness, turns: number, timeoutMs = 10_000) => {
++      const t0 = Date.now();
++      const ok = await waitForCondition(() => completedTurns(h.log) >= turns && h.agent.context.state.activeTurn === null, timeoutMs);
++      const fs2 = await import('node:fs');
++      const dump = { ok, waitedMs: Date.now() - t0, status: h.agent.currentStatus, activeTurn: h.agent.context.state.activeTurn?.turnId ?? null,
++        completed: completedTurns(h.log), summaryCalls: h.llm.summaryCalls, callIndex: h.llm.callIndex,
++        recovery: (() => { try { return JSON.stringify((h.agent.context.state as any).compactionRecovery?.snapshot?.() ?? null); } catch (e) { return String(e); } })(),
++        tail: h.log.slice(-60).map((e: any) => ({ kind: e.kind, ...(e.kind.startsWith('event.') ? { data: JSON.stringify(e).slice(0, 400) } : {}), ...(e.kind === 'llm.request' ? { call: e.call, n: e.messages?.length } : {}), ...(e.kind === 'llm.summary_request' ? { attempt: e.attempt } : {}) })) };
++      fs2.appendFileSync(process.env.DIAG_OUT ?? '/tmp/ab90-del/diag/dump.jsonl', JSON.stringify({ test: expect.getState().currentTestName, ...dump }) + '\n');
++      return ok;
++    };
+     const occurrences = (h: Harness, text: string) => requestsOf(h)
+       .map((request) => request.messages.filter((message) => String(message.content).includes(text)).length);
+     const traceContents = (h: Harness) => h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
+@@ -832,6 +841,34 @@
+         expect(inputsInContext(h).flatMap(({ image_urls }) => image_urls).sort())
+           .toEqual(['/tmp/ac012/peer.png', '/tmp/ac012/screen.png']);
+       }, 30_000);
++
++      it('DEL-90 deterministic: turn input and taken message ingested in the same millisecond', async () => {
++        const realNow = Date.now.bind(Date);
++        let frozen: number | null = null;
++        vi.spyOn(Date, 'now').mockImplementation(() => frozen ?? realNow());
++        const h = await startAgent([
++          answer(200), answer(200), answer(200),
++          async function* () { frozen = null; throw new Error('prompt is too long: 13000 tokens > 12000 maximum'); },
++          answer(20),
++        ], { compaction: true, model: compactionModel, config: compactionConfig() });
++        for (let i = 1; i <= 3; i += 1) await send(h, `Seed ${i}: ${'context '.repeat(1100)}`, i);
++        const held = holdTurnInput(h);
++        await h.agent.postUserMessage(new AgentInputUserMessage('TURN INPUT: describe the screen.', SenderType.USER, image('screen')));
++        expect(await waitForCondition(() => held.holding() && h.agent.context.state.activeTurn !== null, 5_000)).toBe(true);
++        const turnId = turnIdOf(h);
++        const offered = h.agent.appendToActiveTurn(turnId, new AgentInputUserMessage(
++          'PEER: compare with this.', SenderType.AGENT, image('peer'), { sender_agent_id: 'peer_agent' }));
++        frozen = realNow();   // both inputs are ingested at the boundary while the clock reads one millisecond
++        held.release();
++        const ok = await turnEnded(h, 4, 8_000);
++        frozen = null;
++        const userTraceIds = h.agent.context.state.memoryManager!.listTurnRawTracesOrdered()
++          .filter((t: any) => t.traceType === 'user' && t.turnId === turnId).map((t: any) => t.id);
++        fs.appendFileSync('/tmp/ab90-del/diag/deterministic.txt', JSON.stringify({ ok, userTraceIds, recovery: h.agent.context.state.compactionRecovery?.snapshot() ?? null,
++          errors: h.log.filter((e: any) => e.kind === 'event.agent_error_output_generation').map((e: any) => e.payload?.message) }) + '\n');
++        expect(ok).toBe(true);
++        await expect(offered).resolves.toEqual({ kind: 'taken', turnId });
++      }, 30_000);
+     });
+ 
+     it('a message taken into a call refused as too long is sent again with it, once (DS-005)', async () => {

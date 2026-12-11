@@ -1,0 +1,162 @@
+[
+  {
+    "case": "OLR-E2E-007",
+    "name": "OLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes",
+    "state": "fail",
+    "errors": [
+      "ERROR: {\"code\":\"LLM_COMPACTION_CANNOT_FIT\",\"message\":\"The conversation cannot fit this model's input budget, even after compaction: one message in it (a user message) alone needs about 21,394 tokens, too many to summarize within the budget of 25,775 tokens. Start a new run, or use a model with a larger context window.\",\"error_scope\":\"turn\",\"error_effect\":\"diagnostic\",\"turn_id\":\"turn_0002\",\"occurred_at\":\"2026-12-11T00:31:15.957Z\"}: expected { type: 'ERROR', payload: { …(6) } } to be null"
+    ],
+    "details": {
+      "observedPrompt": 22413,
+      "settings": {
+        "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "27055",
+        "AUTOBYTEUS_COMPACTION_TRIGGER_RATIO": "0.95"
+      },
+      "runLimit": 1024,
+      "error": {
+        "code": "LLM_COMPACTION_CANNOT_FIT",
+        "message": "The conversation cannot fit this model's input budget, even after compaction: one message in it (a user message) alone needs about 21,394 tokens, too many to summarize within the budget of 25,775 tokens. Start a new run, or use a model with a larger context window.",
+        "error_scope": "turn",
+        "error_effect": "diagnostic",
+        "turn_id": "turn_0002",
+        "occurred_at": "2026-12-11T00:31:15.957Z"
+      },
+      "calls": [
+        {
+          "index": 1,
+          "phase": "OLR-E2E-007",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 1024
+          },
+          "rewritten": true,
+          "status": 200,
+          "stopSignals": [
+            "model_context_window_exceeded"
+          ],
+          "maxReportedOutputTokens": 212,
+          "responseHasToolCall": true,
+          "responseHasVisibleText": false,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 22440,
+            "cacheRead": 22409,
+            "cacheWrite": 27,
+            "output": 212
+          },
+          "strictInjected": false,
+          "summaryMode": null
+        }
+      ],
+      "frames": [
+        {
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "status": {
+            "status": "initializing",
+            "background_tasks_running": 0,
+            "recoverableBlock": null,
+            "agent_id": "output_limit_recovery_writer_65d23d18_e87f90f59e0d4a61a18f983ccfc5f189"
+          },
+          "state": "accepted"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "running"
+        },
+        {
+          "type": "TURN_STARTED"
+        },
+        {
+          "type": "USER_MESSAGE"
+        },
+        {
+          "type": "SEGMENT_START",
+          "segment_type": "write_file"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "SEGMENT_END",
+          "failed": true,
+          "error": "The response stopped: the request exceeded the model's context window (provider reason: model_context_window_exceeded)."
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "pending"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "phase": "requested"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "phase": "failed"
+        },
+        {
+          "type": "ERROR",
+          "code": "LLM_COMPACTION_CANNOT_FIT",
+          "message": "The conversation cannot fit this model's input budget, even after compaction: one message in it (a user message) alone needs about 21,394 tokens, too many to summarize within the budget of 25,775 tokens. Start a new run, or use a model with a larger context window."
+        },
+        {
+          "type": "ASSISTANT_COMPLETE"
+        },
+        {
+          "type": "TURN_COMPLETED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        }
+      ],
+      "compactionFrames": [
+        {
+          "phase": "requested",
+          "turn_id": "turn_0002",
+          "compaction_operation_id": "compaction_operation_mxi930t9_1",
+          "requested_turn_id": "turn_0002",
+          "occurred_at": "2026-12-11T00:31:15.956Z"
+        },
+        {
+          "turn_id": "turn_0002",
+          "compaction_operation_id": "compaction_operation_mxi930t9_1",
+          "requested_turn_id": "turn_0002",
+          "execution_turn_id": "turn_0002",
+          "phase": "failed",
+          "error_message": "Memory compaction cannot fit [cannot_fit]: One history message (a user message) needs 21394 tokens, more than a summary request within the input budget of 25775 tokens can carry.",
+          "occurred_at": "2026-12-11T00:31:15.957Z"
+        }
+      ],
+      "fileText": null,
+      "resendMessages": null,
+      "nextError": {
+        "code": "LLM_COMPACTION_CANNOT_FIT",
+        "message": "The conversation cannot fit this model's input budget, even after compaction: one message in it (a user message) alone needs about 21,394 tokens, too many to summarize within the budget of 25,775 tokens. Start a new run, or use a model with a larger context window.",
+        "error_scope": "turn",
+        "error_effect": "diagnostic",
+        "turn_id": "turn_0003",
+        "occurred_at": "2026-12-11T00:31:16.088Z"
+      }
+    },
+    "at": "2026-12-11T00:31:16.396Z"
+  }
+]

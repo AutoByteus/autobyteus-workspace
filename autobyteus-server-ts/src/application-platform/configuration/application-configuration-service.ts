@@ -33,6 +33,16 @@ export class ApplicationConfigurationChangeError extends Error {
   }
 }
 
+/** A phone asked to set or clear a secret field: secrets change on the owner's computer only (autobyteus-781). */
+export class ApplicationSecretOwnerOnlyError extends Error {
+  readonly code = "APPLICATION_SECRET_OWNER_ONLY";
+
+  constructor() {
+    super("Keys change in AutoByteus on the computer.");
+    this.name = "ApplicationSecretOwnerOnlyError";
+  }
+}
+
 export class ApplicationConfigurationApplicationNotFoundError extends Error {
   constructor(applicationId: string) {
     super(`Application '${applicationId}' was not found.`);
@@ -109,6 +119,22 @@ export class ApplicationConfigurationService {
     }
     await this.dependencies.secrets.remove(replaced);
     return this.buildView(fields, await this.rowsByKey(applicationId));
+  }
+
+  /**
+   * A paired phone's save (autobyteus-781): the same save, refused whole when it sets a secret or clears a secret field,
+   * so a phone never writes a secret and nothing of a refused save is written.
+   */
+  async saveNonSecretChanges(
+    applicationId: string,
+    changes: readonly ApplicationConfigurationChange[],
+  ): Promise<ApplicationConfigurationView> {
+    const secretKeys = new Set((await this.requireFields(applicationId))
+      .filter((field) => field.kind === "secret").map((field) => field.key));
+    if (changes.some((change) => change.action === "SET_SECRET" || (change.action === "CLEAR" && secretKeys.has(change.key)))) {
+      throw new ApplicationSecretOwnerOnlyError();
+    }
+    return this.saveChanges(applicationId, changes);
   }
 
   /** The values (null: no valid value) and secret states the application's backend sees. */

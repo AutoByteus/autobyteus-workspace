@@ -102,15 +102,28 @@ always agent-origin; `UserMessageReceivedEvent` uses its `SenderType.USER`,
 external turn-start origin. `AgentTurn` retains the resolved origin through LLM
 request assembly and compaction attempt authorization.
 
-When compaction exhausts its bounded direct-generation attempts, it retains the
-pending operation with a fresh failure epoch. A later accepted user-origin input
-may grant one exact retry permit; agent/system input, stale/duplicate permits and
-input queued before failure cannot. At a pre-parent gate input A remains held
-with its identity/content/attachments. After B grants recovery, success resumes A
-before B once each. Exhaustion retains the gate; B is not future retry credit.
-After-visible-final-response failure gates the next turn rather than replaying
-completed work. This is in-memory admission, not a durable deferred-message
-store or same-ID workflow across backend restart. See
+Input offered while a turn runs does not wait in the inbox for the next turn.
+`Agent.appendToActiveTurn(turnId, message)` (`AgentRuntime.appendToActiveTurn`)
+offers it to that turn's `TurnInputIntake`; the turn's next model request takes
+it, after any compaction at that boundary, and it is `taken` or `refused`
+exactly once. A refused input (no running turn, the turn ended first, the
+runtime stopped) was never recorded or sent, and the caller starts the next turn
+with it. See
+[Memory Design](./agent_memory_design.md#input-offered-to-a-running-turn).
+
+When compaction exhausts its bounded direct-generation attempts, the turn goes
+on whenever it can: before a request that still fits the input budget, and after
+a final answer, the failure is a diagnostic, the operation is cleared and the
+next turn is not blocked. Only a request that cannot be sent without compaction
+holds its turn (the block names `heldTurnId`, with a fresh failure epoch). A
+later accepted user-origin input may grant one exact retry permit; agent/system
+input, stale/duplicate permits and input queued before failure cannot. At the
+held boundary input A remains held with its identity/content/attachments. After
+B grants recovery, success resumes A before B once each. Exhaustion retains the
+block; B is not future retry credit. When no plan can fit the request
+(`cannot_fit`), the turn ends with an error and nothing waits. This is in-memory
+admission, not a durable deferred-message store or same-ID workflow across
+backend restart. See
 [Memory Design](./agent_memory_design.md#4-failure-held-input-and-retry-permission).
 
 `AgentRuntime.submitEvent(...)` rejects unsupported operational events instead
@@ -140,8 +153,14 @@ its outcome through one plain `switch` to a named handler:
 - `output_limited` → `handleOutputLimited(...)`: the consecutive-stop counter,
   the hidden recovery note, `AgentTurn.beginContinuation()`, a runner-built
   continuation input, or the exhaustion error after the last recovery;
-- `compaction_blocked` → `waitForCompactionRetry()`: waits for the user's
-  compaction retry and reruns the same prepared input;
+- `size_refused` → the provider refused the request as too long: when a
+  hard-cap compaction was requested, the runner sends again once, and the next
+  call's boundary compacts first; with no compaction to request, or on a second
+  refusal in a row, the turn ends with the size message
+  ([Memory Design § 8.2](./agent_memory_design.md#82-provider-size-refusal));
+- `compaction_blocked` → `waitForCompactionRetry()`: a request that cannot be
+  sent without compaction is held; waits for the user's compaction retry and
+  reruns the same prepared input;
 - `final` → `completeWithFinalResponse(...)`;
 - `tool_invocations` → `runToolStep(...)`: starts the tool batch, publishes the
   pending statuses, runs `ToolPhase`, processes the results, clears the batch,
@@ -178,8 +197,12 @@ The runner uses these collaborators:
   - returns the `tool_invocations` outcome with the invocations the collector
     parsed; it does not start, clear or read tool batches;
   - assembles memory-backed LLM requests;
-  - executes an authorized pending compaction before parent dispatch; pre-parent
-    input remains held rather than being silently consumed on final failure;
+  - compacts at the request boundary, before every model request of the turn
+    (the first one and every tool continuation), then takes the inputs waiting
+    in the turn's `TurnInputIntake` and appends them after the turn's input
+    ([Memory Design § 3](./agent_memory_design.md#request-boundary)); input of a
+    held request stays held rather than being silently consumed on final
+    failure;
   - constructs and validates provider-safe compaction input before generation;
     `input_construction_failure` makes no summary call, blocks parent dispatch
     and retains the user-authorized recovery gate;

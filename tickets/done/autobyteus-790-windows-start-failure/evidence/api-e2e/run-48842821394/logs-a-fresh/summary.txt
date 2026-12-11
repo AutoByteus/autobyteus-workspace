@@ -1,0 +1,75 @@
+MACHINE Microsoft Windows Server 2025 Datacenter 10.0.26100 build=26100 arch=64-bit user=runnervm97w80\runneradmin
+MACHINE data_root_exists=False
+FIXED installer=AutoByteus_personal_windows-1.5.16-beta.4.exe size=274987015 sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 run=48838638682
+INSTALL[a-fresh-fixed] installer_sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 exit=0 installed_version=1.5.16.0 app_processes_after_install=0
+DATA[a-fresh-after-fixed-install] C:\Users\runneradmin\.autobyteus\server-data
+  (absent)
+START[a-fresh-start-1] outcome=listening after 22s main_pid=1488
+  app.log: [2026-12-11T18:06:10.282Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+  app.log: [2026-12-11T18:06:14.229Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+  app.log: [2026-12-11T18:06:14.270Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+  app.log: [2026-12-11T18:06:23.095Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+  app.log: [2026-12-11T18:06:23.132Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+  app.log: [2026-12-11T18:06:30.881Z] [INFO] [electron.embedded-server.stdout] [2026-12-11T18:06:30.882Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+  app.log: [2026-12-11T18:06:31.356Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:06:31.357Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:31.397Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:31.447Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:31.579Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:36.585Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:36.591Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:41.584Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:41.591Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:46.586Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:06:46.592Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T18:06:30.882Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[a-fresh-quit-1] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 1488.
+QUIT[a-fresh-quit-1] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T18:06:47.284Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+DATA[a-fresh-after-start-1] C:\Users\runneradmin\.autobyteus\server-data
+  agent-orgs                          <dir> 2026-12-11T18:06:30.4290274Z
+  agent-teams                         <dir> 2026-12-11T18:06:30.4285726Z
+  agents                              <dir> 2026-12-11T18:06:30.7534261Z
+  application-packages                <dir> 2026-12-11T18:06:30.4380629Z
+  applications                        <dir> 2026-12-11T18:06:30.1898493Z
+  db                                  <dir> 2026-12-11T18:06:30.3937074Z
+  download                            <dir> 2026-12-11T18:06:10.1230932Z
+  llm                                 <dir> 2026-12-11T18:06:25.7975781Z
+  logs                                <dir> 2026-12-11T18:06:25.7975781Z
+  memory                              <dir> 2026-12-11T18:06:30.7514124Z
+  memory-search                       <dir> 2026-12-11T18:06:31.2273802Z
+  remote-access                       <dir> 2026-12-11T18:06:30.7620865Z
+  skills                              <dir> 2026-12-11T18:06:30.4842274Z
+  temp_workspace                      <dir> 2026-12-11T18:06:30.4969002Z
+  .env                                   80 2026-12-11T18:06:10.2849583Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = a125bb695a6c229240fe9d49836193684a57d846c4962723b1fafef423a8e517 (270336 bytes)
+START[a-fresh-start-2] outcome=timeout after 180s main_pid=3456
+  app.log: [2026-12-11T18:09:18.037Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:18.043Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:23.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:23.041Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:28.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:28.041Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:33.036Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:33.042Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:38.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:38.041Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:43.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:43.042Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:48.037Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:48.043Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:53.043Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:53.049Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:58.039Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:58.045Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:10:03.034Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:10:03.040Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:10:08.035Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:10:08.041Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T18:06:57.479Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[a-fresh-quit-2] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 3456.
+QUIT[a-fresh-quit-2] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T18:10:09.012Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0

@@ -375,7 +375,7 @@ describe("AppConfig", () => {
     const kept = [
       "# server",
       "AUTOBYTEUS_SERVER_HOST=http://localhost:8000",
-      "ENABLE_APPLICATIONS=true",
+      "ENABLE_REMOTE_COLLABORATION=true",
       "UNRELATED_SETTING=preserved value",
       "ENABLE_SKILL_IMPROVEMENT_NOTES=a different key",
     ];
@@ -404,6 +404,26 @@ describe("AppConfig", () => {
 
     await fsPromises.rm(configDir, { recursive: true, force: true });
   });
+
+  it.each(["true", "false"])(
+    "discards the removed Applications switch (ENABLE_APPLICATIONS=%s) and refuses to write it (autobyteus-774 AC-008)",
+    async (stored) => {
+      const kept = ["AUTOBYTEUS_SERVER_HOST=http://localhost:8000", "AUTOBYTEUS_SHOW_APPLICATION_RUNS=true"];
+      const configDir = await createTempConfigDir([kept[0], `ENABLE_APPLICATIONS=${stored}`, kept[1], ""].join("\n"));
+      const config = new AppConfig({ appDataDir: configDir });
+
+      config.initialize();
+
+      expect(await fsPromises.readFile(path.join(configDir, ".env"), "utf-8")).toBe(`${kept.join("\n")}\n`);
+      expect(config.get("ENABLE_APPLICATIONS")).toBeUndefined();
+      expect(process.env.ENABLE_APPLICATIONS).toBeUndefined();
+      expect(config.get("AUTOBYTEUS_SHOW_APPLICATION_RUNS")).toBe("true");
+      expect(() => config.set("ENABLE_APPLICATIONS", "true"))
+        .toThrow("Server setting 'ENABLE_APPLICATIONS' has been retired and cannot be set.");
+
+      await fsPromises.rm(configDir, { recursive: true, force: true });
+    },
+  );
 
   it("rejects the exact retired key through normal and durable writes", async () => {
     const configDir = await createTempConfigDir("AUTOBYTEUS_SERVER_HOST=http://localhost:8000\n");

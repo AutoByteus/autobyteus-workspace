@@ -1,0 +1,9 @@
+application-header-and-links (head, run twice, alone): HL-01 and HL-02 pass; HL-03 "Timed out waiting for full screen"
+(waits for document.fullscreenElement === document.documentElement after the row menu's Full screen).
+
+Plain-page check, same browser and flags (/private/tmp/api774/scripts/fs-check.mjs: headless system Chrome, a button whose
+click calls document.documentElement.requestFullscreen()):
+{"version":"158.0.8127.108","result":"refused: not granted","full":false}
+
+So headless Chrome 158 refuses full screen on any page and any commit; HL-03 onwards can't run headless here. The probe
+avoids a headed window on purpose (DEC-005: it would take over the display). Follow-up FU-006.

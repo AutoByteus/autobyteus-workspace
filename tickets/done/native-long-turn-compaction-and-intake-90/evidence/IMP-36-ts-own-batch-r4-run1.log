@@ -1,0 +1,9 @@
+# IMP-36-run1
+# Command: cd autobyteus-ts && ./node_modules/.bin/vitest run --no-watch <delivery step-07 list: the 44 own spec files + 3 incoming> tests/unit/memory/raw-trace-id.test.ts
+# Commit: a3afdbeb06
+# Environment: Linux arm64 container (root), Node 22 via pnpm 10.28.2, no provider keys
+# Date: 2026-12-11
+# Delivery's step 07 batch on the fix, run 1 of 2. memory-llm-flow / memory-tool-call-flow (LM Studio) time out in a batch and pass alone (IMP-23b, DEL-07c).
+
+ Test Files  47 passed | 1 skipped (48)
+      Tests  451 passed | 6 skipped (457)

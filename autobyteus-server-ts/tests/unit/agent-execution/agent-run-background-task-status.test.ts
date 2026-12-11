@@ -175,7 +175,7 @@ nativeSuite("the native backend with its real process manager (event-stream: run
     const context = contextOf("agent-native", RuntimeKind.AUTOBYTEUS);
     const backend = new AutoByteusAgentRunBackend(context, {
       agentId: "agent-native", getCompactionRecovery: () => null, authorizeCompactionRetry: () => "stale",
-      revokeUnusedCompactionRetry: () => "stale", currentStatus: "idle", context: agentContext as never,
+      currentStatus: "idle", context: agentContext as never,
     }, { isActive: () => true, removeAgent: vi.fn().mockResolvedValue(true), tools: stubAutoByteusRunTools() });
     const { run, shown } = runOver(context, backend);
     expect(run.getStatusSnapshot()).toMatchObject({ status: "idle", background_tasks_running: 0 });

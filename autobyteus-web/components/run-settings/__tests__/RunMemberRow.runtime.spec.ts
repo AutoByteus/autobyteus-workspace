@@ -56,3 +56,22 @@ describe('RunMemberRow: a member whose saved model is no longer offered (autobyt
     expect(noteOf(null)).toBe('false')
   })
 })
+
+describe('RunMemberRow: the opened member\'s indent below 640 px (autobyteus-774 CR-003, design R-005)', () => {
+  const detailClassOf = (props: Record<string, unknown>) => mount(RunMemberRow, {
+    props: { expandedKeys: new Set<string>(['/lead@lead-run']), node: node(), ...props },
+    global: { stubs: { RunSettingsCard: cardStub, RemoteNodeChip: true, Icon: true } },
+  }).get('[data-test="run-member-detail"]').classes()
+
+  it('keeps the avatar indent at every width by default (every run\'s member rows)', () => {
+    const classes = detailClassOf({})
+    expect(classes).toContain('pl-[3.25rem]')
+    expect(classes).not.toContain('pl-3')
+  })
+
+  it('drops the indent below 640 px only when asked (an application\'s Configure)', () => {
+    const classes = detailClassOf({ narrowFullWidth: true })
+    expect(classes).toEqual(expect.arrayContaining(['pl-3', 'sm:pl-[3.25rem]']))
+    expect(classes).not.toContain('pl-[3.25rem]')
+  })
+})

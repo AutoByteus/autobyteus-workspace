@@ -34,7 +34,7 @@ describe('zh-CN glossary consistency', () => {
   it('keeps shared agent and team terminology aligned with the approved glossary', () => {
     expect(zhCnShellMessages['shell.navigation.agents']).toBe('智能体');
     expect(zhCnShellMessages['shell.navigation.agentTeams']).toBe('智能体团队');
-    expect(zhCnSettingsMessages['settings.page.sections.applications']).toBe('应用程序');
+    expect(zhCnShellMessages['shell.navigation.applications']).toBe('应用程序');
     expect(zhCnSettingsMessages['settings.page.sections.agentPackages']).toBe('智能体包');
     expect(zhCnSettingsGeneratedMessages['settings.components.settings.AgentPackagesManager.agent_packages']).toBe('智能体包');
     expect(zhCnAgentsMessages['agents.pages.agents.go_to_agents']).toBe('前往智能体');

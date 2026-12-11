@@ -1,0 +1,10 @@
+# IMP-11
+# Command: pnpm -C autobyteus-agent-presentation-contracts test && pnpm check:contract-dist
+# Commit: 12516feb7f
+# Environment: Linux 6.12 (container, root), pnpm 10.28.2
+# Date: 2026-12-10
+
+# tests 24
+# pass 24
+# fail 0
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

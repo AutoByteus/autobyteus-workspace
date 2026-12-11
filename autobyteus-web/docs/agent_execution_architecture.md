@@ -2342,11 +2342,14 @@ A key architectural pattern is the **Sidecar Store Pattern** for runtime data. I
   the existing bounded 100-item window. This is not durable native cold replay.
   Cold readers must not synthesize a native compaction event from Offline.
 - Failure uses backend recovery facts to display `Compaction failed — send a
-  message to retry`. Accepted A held before parent dispatch keeps its content,
-  identity and attachments. Later user B can permit the exact failed epoch;
-  successful recovery dispatches A then B once each. Stale permits, agent/system
-  input and input queued before failure are not retry authority. A failure after
-  visible final output gates the next turn, without replaying consumed work.
+  message to retry`. The backend holds a turn (the block names `heldTurnId`)
+  only when its next model request cannot be sent without compaction; a failure
+  before a request that still fits, or after visible final output, is a
+  diagnostic: the turn goes on and the next turn is not blocked. Accepted A held
+  before parent dispatch keeps its content, identity and attachments. Later user
+  B can permit the exact failed epoch; successful recovery dispatches A then B
+  once each. Stale permits, agent/system input and input queued before failure
+  are not retry authority.
 - Queue ownership is live-runtime only; no same-ID replay across backend restart,
   universal model success or immediate preparation/shutdown latency is promised.
   Detailed budget figures remain runtime diagnostics, not a live debug panel.

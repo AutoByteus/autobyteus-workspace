@@ -1,0 +1,13 @@
+# IMP-06 — designer probe PRB-1 on the fixed source
+# Command: esbuild --bundle --platform=node --format=esm src/shutdown/server-process-shutdown.ts -> <temp>/server-process-shutdown.js; node evidence/probe/windows-ipc-ordering-probe.mjs <bundle> 100|400|1500
+# Commit tested: 1232d78433 (working tree before the commit; identical)
+# Environment: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1, under env -i PATH HOME=<temp> TMPDIR; 1-minute load at start ~36
+# Date: 2026-12-11
+
+# probe on the fixed source (HEAD 2e4ceafb69 + working tree, esbuild bundle of src/shutdown/server-process-shutdown.ts)
+after a 100 ms synchronous block: shutdown requested=false
+start-up continues (expected after the fix)
+after a 400 ms synchronous block: shutdown requested=false
+start-up continues (expected after the fix)
+after a 1500 ms synchronous block: shutdown requested=false
+start-up continues (expected after the fix)

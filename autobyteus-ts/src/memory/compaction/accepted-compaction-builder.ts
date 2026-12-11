@@ -4,7 +4,7 @@ import { messageWithoutPrefixBoundReasoning } from '../../llm/provider-native/pr
 import { createCompactedMemoryUserMessage, WorkingContextFinalizer } from '../working-context-finalizer.js';
 import type { WorkingContext } from '../working-context.js';
 import type { AcceptedWorkingContextCompaction, WorkingContextCompactionProposal } from './working-context-compaction-proposal.js';
-import { estimateMessagesTokens } from './message-budget-strategy.js';
+import { calibratedMessagesTokens } from './message-budget-strategy.js';
 
 export const workingContextFingerprint = (context: WorkingContext): string =>
   createHash('sha256').update(JSON.stringify(context.buildMessages().map((message) => message.toDict())), 'utf8').digest('hex');
@@ -28,7 +28,7 @@ export class AcceptedCompactionBuilder {
       compactionId, baselineFingerprint: workingContextFingerprint(input.baseline),
       selectedNewRawTraceIds: [...selected], finalizedContext,
       budgetAssessment: { ...proposal.budgetAssessment,
-        estimatedFinalizedContextTokens: estimateMessagesTokens(finalizedContext.buildMessages()) },
+        estimatedFinalizedContextTokens: calibratedMessagesTokens(finalizedContext.buildMessages(), proposal.budgetAssessment.planningBudget) },
     };
   }
 }

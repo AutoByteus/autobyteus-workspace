@@ -150,9 +150,6 @@ let terminationDelayMs = 0;
 const graphQlData = (operationName, query) => {
   if (operationName === 'GetAgentDefinitions' || query.includes('agentDefinitions')) return { agentDefinitions: [] };
   if (operationName === 'GetAgentTeamDefinitions' || query.includes('agentTeamDefinitions')) return { agentTeamDefinitions: [] };
-  if (operationName === 'GetApplicationsCapability' || query.includes('applicationsCapability')) {
-    return { applicationsCapability: { enabled: false, scope: 'BOUND_NODE', settingKey: 'ENABLE_APPLICATIONS', source: 'INITIALIZED_EMPTY_CATALOG' } };
-  }
   if (operationName === 'GetAllWorkspaces' || query.includes('workspaces')) return { workspaces: [] };
   if (operationName === 'GetServerSettings' || query.includes('serverSettings')) return { serverSettings: [] };
   return {};
@@ -293,6 +290,9 @@ try {
   // update-notifications), which the window opens since autobyteus-210 and the definitions feed; answer them here.
   await context.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
   await context.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
+  // The node's running-applications feed, open in every window since autobyteus-774 (Applications always on): it sends
+  // the whole list on connect, with the node's instance ID (autobyteus-781); this node runs none.
+  await context.routeWebSocket(/\/ws\/applications\/running(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: [], nodeInstanceId: 'probe-node' } })));
   page = await context.newPage();
   page.setDefaultTimeout(timeoutMs);
   page.on('console', (message) => evidence.browserEvents.push({

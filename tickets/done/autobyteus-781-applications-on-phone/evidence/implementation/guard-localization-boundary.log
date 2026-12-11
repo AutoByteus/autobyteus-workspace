@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.16-beta.4 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-781-applications-on-phone/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.

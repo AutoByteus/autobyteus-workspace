@@ -19,6 +19,9 @@ import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from '../..
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
+import { resolveCompactionPlanningBudget } from '../../../../src/memory/compaction/compaction-planning-budget.js';
+import { UNCALIBRATED_BUDGET } from '../../../helpers/uncalibrated-planning-budget.js';
 
 const mockCreate = vi.hoisted(() => vi.fn());
 vi.mock('@anthropic-ai/sdk', () => {
@@ -33,7 +36,7 @@ const capacity = (inputBudget = 100_000): LlmRequestCapacity => ({
   effectiveContextCapacity: 200_000, contextDerivedInputCapTokens: 190_000, providerInputCapTokens: null,
   effectiveInputCapacity: 190_000, reservedOutputTokens: 10_000, safetyMarginTokens: 256, inputBudget, overrideActive: false,
 });
-const identity = (attempt = 1) => ({ operationId: 'op_12', executionTurnId: 'turn_0007', attempt });
+const identity = (attempt = 1) => ({ operationId: 'op_12', executionTurnId: 'turn_0007', attempt, budget: UNCALIBRATED_BUDGET });
 const notifier = () => ({ notifyAgentTokenUsageUpdated: vi.fn() });
 
 async function* anthropicStream(text: string) {
@@ -76,8 +79,8 @@ describe('LlmPhaseSummaryPort', () => {
     mockCreate.mockImplementation(async () => anthropicStream('Working on it.'));
 
     // The agent's normal conversation request, exactly as LlmPhase sends it.
-    const request = await new LLMRequestAssembler(memory).prepareRequest(new LLMUserMessage({ content: 'Inspect /repo.' }),
-      { turnId: 'turn_0007', requestId: 'turn_0007:llm:1', signal }, 'You are a careful agent.', tools);
+    const request = await assembleTestRequest(new LLMRequestAssembler(memory), new LLMUserMessage({ content: 'Inspect /repo.' }),
+      { turnId: 'turn_0007', requestId: 'turn_0007:llm:1' }, 'You are a careful agent.', tools);
     for await (const _ of llm.streamMessages(request.outboundMessages, conversationRequestKwargs(request.tools),
       conversationRequestOptions({ signal, turnId: 'turn_0007' }))) { /* drain */ }
     const normal = structuredClone(mockCreate.mock.calls.at(-1)![0]);
@@ -166,11 +169,21 @@ describe('LlmPhaseSummaryPort', () => {
     const messages = [new Message(MessageRole.USER, { content: 'x'.repeat(400) })];
     const fits = (inputBudget: number | null, schemas = tools) => new LlmPhaseSummaryPort({
       agentId: AGENT_ID, llm, tools: schemas, requestCapacity: inputBudget === null ? null : capacity(inputBudget), notifier: null,
-    }).fitsInputBudget(messages, 'instruction');
+    }).fitsInputBudget(messages, 'instruction', UNCALIBRATED_BUDGET);
     expect(fits(100_000)).toBe(true);
     expect(fits(null)).toBe(false);
     const withoutTools = 130;
     expect(fits(withoutTools, [])).toBe(true);
     expect(fits(withoutTools)).toBe(false);
+  });
+
+  it('calibrates the cached request by the latest observation (REQ-004)', () => {
+    const messages = [new Message(MessageRole.USER, { content: 'x'.repeat(400) })];
+    const port = new LlmPhaseSummaryPort({ agentId: AGENT_ID, llm: new ScriptedLLM(), tools: [], requestCapacity: capacity(200), notifier: null });
+    // Observed 2,000 tokens for a request estimated at 1,000: every estimated token costs 2.
+    const scaleTwo = resolveCompactionPlanningBudget({ inputBudget: 200, triggerThresholdTokens: 150 }, 2_000,
+      { messageEstimateTokens: 1_000, requestOverheadTokens: 0 });
+    expect(port.fitsInputBudget(messages, 'instruction', UNCALIBRATED_BUDGET)).toBe(true);
+    expect(port.fitsInputBudget(messages, 'instruction', scaleTwo)).toBe(false);
   });
 });

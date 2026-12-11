@@ -1,0 +1,66 @@
+MACHINE Microsoft Windows Server 2025 Datacenter 10.0.26100 build=26100 arch=64-bit user=runnervm97w80\runneradmin
+MACHINE data_root_exists=False
+FIXED installer=AutoByteus_personal_windows-1.5.16-beta.4.exe size=274987015 sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 run=48838638682
+INSTALL[b-1.5.15] installer_sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e exit=0 installed_version=1.5.15.0 app_processes_after_install=0
+START[b-1.5.15] outcome=exited after 8s main_pid=8260
+  app.log: [2026-12-11T18:05:30.376Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+  app.log: [2026-12-11T18:05:32.875Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+  app.log: [2026-12-11T18:05:32.934Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+  app.log: [2026-12-11T18:05:37.890Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+  app.log: [2026-12-11T18:05:37.915Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+  app.log: [2026-12-11T18:05:37.948Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+  app.log: [2026-12-11T18:05:37.950Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T18:05:37.951Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T18:05:37.951Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T18:05:37.951Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+  server.log: Database migrations completed successfully.
+QUIT[b-1.5.15] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 8260.
+QUIT[b-1.5.15] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=none
+DATA[b-after-1.5.15] C:\Users\runneradmin\.autobyteus\server-data
+  db                                  <dir> 2026-12-11T18:05:32.9379309Z
+  download                            <dir> 2026-12-11T18:05:30.2659173Z
+  logs                                <dir> 2026-12-11T18:05:30.2659173Z
+  memory                              <dir> 2026-12-11T18:05:30.4735746Z
+  .env                                   80 2026-12-11T18:05:30.3785239Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = 5a7e16434c6dc9c15a95ac36767c5151cac55c216f175e46066918011041aa26 (262144 bytes)
+INSTALL[b-upgrade-fixed] installer_sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 exit=0 installed_version=1.5.16.0 app_processes_after_install=0
+DATA[b-upgrade-after-fixed-install] C:\Users\runneradmin\.autobyteus\server-data
+  db                                  <dir> 2026-12-11T18:05:32.9379309Z
+  download                            <dir> 2026-12-11T18:05:30.2659173Z
+  logs                                <dir> 2026-12-11T18:05:30.2659173Z
+  memory                              <dir> 2026-12-11T18:05:30.4735746Z
+  .env                                   80 2026-12-11T18:05:30.3785239Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = 5a7e16434c6dc9c15a95ac36767c5151cac55c216f175e46066918011041aa26 (262144 bytes)
+START[b-upgrade-start-1] outcome=listening after 12s main_pid=7840
+  app.log: [2026-12-11T18:09:25.402Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:09:25.402Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:25.403Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:09:25.403Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+  app.log: [2026-12-11T18:09:25.429Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:25.476Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T18:09:25.567Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T18:09:24.617Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[b-upgrade-quit-1] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 7840.
+QUIT[b-upgrade-quit-1] mode=graceful main_exited_after=14s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T18:09:53.828Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+DATA[b-upgrade-after-start-1] C:\Users\runneradmin\.autobyteus\server-data
+  agent-orgs                          <dir> 2026-12-11T18:09:24.0650805Z
+  agent-teams                         <dir> 2026-12-11T18:09:24.0650805Z
+  agents                              <dir> 2026-12-11T18:09:24.3877933Z
+  application-packages                <dir> 2026-12-11T18:09:24.0715820Z
+  applications                        <dir> 2026-12-11T18:09:23.8736713Z
+  db                                  <dir> 2026-12-11T18:09:24.0401111Z
+  download                            <dir> 2026-12-11T18:05:30.2659173Z
+  llm                                 <dir> 2026-12-11T18:09:19.6823411Z
+  logs                                <dir> 2026-12-11T18:09:19.6836673Z
+  memory                              <dir> 2026-12-11T18:09:24.3833109Z
+  memory-search                       <dir> 2026-12-11T18:09:25.1825291Z
+  remote-access                       <dir> 2026-12-11T18:09:24.3877933Z
+  skills                              <dir> 2026-12-11T18:09:24.1006253Z
+  temp_workspace                      <dir> 2026-12-11T18:09:24.1247554Z
+  .env                                   80 2026-12-11T18:05:30.3785239Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = d11548832e8b31053d672bb7355bbea4f92ab411d98709f44a2e519108aaa4ab (270336 bytes)

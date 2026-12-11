@@ -185,6 +185,50 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
   });
 });
 
+describe("AgentRunInputAdmissionState undelivered input under a root shutdown (autobyteus-90 AR-002)", () => {
+  const undelivered = { forwarded: false, code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT", message: "ended",
+    turnId: null, undeliveredRetryAsStart: true as const };
+
+  it("cancels an append the turn refused after the fence: no next turn starts with it", async () => {
+    const { state, admit, startTurn, facts } = createState();
+    startTurn("A", "turn-A");
+    admit("B");
+    const claimB = state.claimNext({ activeTurn: turn("turn-A"), hasPendingTurnStart: false, capabilities: SUPPORTED })!;
+    state.fenceForRootShutdown();
+    state.observeTurnTerminal({ kind: "interrupted", turnId: "turn-A" });
+
+    expect(state.applyDispatchResult(claimB, undelivered)).toEqual({ forwarded: false });
+    expect(facts.get("B")!.at(-1)).toEqual({ kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
+    expect(state.queuedEntryCount).toBe(0);
+    expect(state.isQuiescentNow).toBe(true);
+    await expect(state.waitForQuiescence()).resolves.toBeUndefined();
+  });
+
+  it("cancels an undelivered start_turn after the fence too", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
+    state.fenceForRootShutdown();
+
+    state.applyDispatchResult(claim, undelivered);
+
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
+    expect(state.isQuiescentNow).toBe(true);
+  });
+
+  it("without the fence (graceful quiesce) the refused append is requeued, so it is still delivered", () => {
+    const { state, admit, startTurn, kinds } = createState();
+    startTurn("A", "turn-A");
+    admit("B");
+    const claimB = state.claimNext({ activeTurn: turn("turn-A"), hasPendingTurnStart: false, capabilities: SUPPORTED })!;
+
+    state.applyDispatchResult(claimB, undelivered);
+
+    expect(kinds("B")).toEqual(["admitted"]);
+    expect(state.queuedEntryCount).toBe(1);
+  });
+});
+
 /**
  * autobyteus-695: a turn the runtime started on its own is no message's turn (REQ-001); a start the message caused must
  * still match (REQ-002, AC-004); a refused start is requeued only when the claim saw no start of its own (R-1).

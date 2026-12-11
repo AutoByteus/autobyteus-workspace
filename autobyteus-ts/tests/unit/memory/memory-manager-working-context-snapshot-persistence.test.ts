@@ -70,15 +70,15 @@ describe('MemoryManager working context snapshot persistence', () => {
         [new ToolInvocation('search', { query: 'current' }, 'call-1', turnId)],
         turnId,
       );
-      manager.ingestToolResult(
-        new ToolResultEvent(
+      manager.ingestToolResults(
+        [new ToolResultEvent(
           'search',
           { matches: ['current'] },
           'call-1',
           undefined,
           { query: 'current' },
           turnId,
-        ),
+        )],
         turnId,
       );
 

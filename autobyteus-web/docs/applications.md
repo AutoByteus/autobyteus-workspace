@@ -2,18 +2,24 @@
 
 ## Scope
 
-Shows Applications as a first-class top-level module, resolves whether the module is available from a backend-owned per-node runtime capability, launches the generic application shell without creating a platform-owned execution, hosts bundled application UIs inside the iframe surface, and lets each application backend own its own runtime orchestration.
+Shows Applications as a first-class top-level module (always on since autobyteus-774: there is no switch), installs and manages the node's applications on the Applications page, launches the generic application shell without creating a platform-owned execution, hosts bundled application UIs inside the iframe surface, and lets each application backend own its own runtime orchestration.
 
 ## Main Files
 
 - `pages/applications/index.vue`
 - `pages/applications/[id].vue`
-- `stores/applicationsCapabilityStore.ts`
-- `stores/capabilities/createBoundNodeCapabilityStore.ts`
 - `stores/applicationStore.ts`
+- `stores/applicationsPageStore.ts`
+- `stores/applicationListingStore.ts`
+- `stores/applicationPackagesStore.ts`
 - `stores/applicationHostStore.ts`
-- `middleware/feature-flags.global.ts`
 - `components/applications/ApplicationCard.vue`
+- `components/applications/ApplicationAvailableCard.vue`
+- `components/applications/ApplicationCardMenu.vue`
+- `components/applications/ApplicationInfoDialog.vue`
+- `components/applications/ApplicationInstallDialog.vue`
+- `components/applications/ApplicationRemoveDialog.vue`
+- `components/settings/ApplicationRunsCard.vue`
 - `components/applications/ApplicationShell.vue`
 - `components/applications/ApplicationSurface.vue`
 - `components/applications/ApplicationIframeHost.vue`
@@ -39,6 +45,7 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/setup/ApplicationExecutionResourceSlotEditor.vue`
 - `components/applications/setup/ApplicationAgentLaunchProfileEditor.vue`
 - `components/applications/setup/ApplicationTeamLaunchProfileEditor.vue`
+- `components/applications/setup/ApplicationFolderRow.vue`
 - `components/applications/setup/ApplicationWorkspaceRootSelector.vue`
 - `components/applications/setup/ApplicationConfigurationSection.vue`
 - `components/applications/setup/ApplicationConfigurationFieldInput.vue`
@@ -52,22 +59,23 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `utils/application/applicationHostTransport.ts`
 - `utils/application/applicationLaunchDescriptor.ts`
 - `utils/application/applicationLaunchProfile.ts`
+- `utils/application/applicationRunSettings.ts`
 - `utils/application/applicationSetupGate.ts`
 - `utils/teamLaunchReadinessCore.ts`
 - `docs/application-bundle-iframe-contract.md`
 - `../../autobyteus-application-sdk-contracts/src/application-iframe-contract.ts`
 
-## Runtime Availability And Gating
+## Always On (autobyteus-774)
 
-Applications availability is resolved from a backend-owned per-node capability.
+Applications are always on: the navigation always shows Applications (the phone has its own entry since autobyteus-781, below), `/applications`
+is never redirected, and `applicationStore` reads the catalog whenever it is asked. The per-node capability
+(`applicationsCapabilityStore`, `middleware/feature-flags.global.ts`, the GraphQL `applicationsCapability` query and
+`setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
 
-- `applicationsCapabilityStore` resolves whether Applications are enabled for the currently bound node. It is a thin instance of the shared `createBoundNodeCapabilityStore` factory (store id `applicationsCapability`, public API unchanged); resolution, binding-revision invalidation, and set-with-restore-on-failure live in that factory. See `settings.md` › Server Settings: Feature Capability Toggles.
-- navigation surfaces show or hide the Applications module from that store.
-- `middleware/feature-flags.global.ts` redirects away from `/applications` when the bound node says Applications is unavailable. The middleware is table-driven (`CAPABILITY_GATED_ROUTES`); the same table gates `/projects` (see `projects.md`).
-- Settings › Server Settings › Basics renders `ApplicationsFeatureToggleCard`, a thin wrapper over the shared `FeatureCapabilityToggleCard`. Inside it, the "Show application runs" switch writes the server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (off by default; only while Applications are on) and refreshes the run history, which the server filters (autobyteus-732, DEC-013). An Advanced-table edit of `ENABLE_APPLICATIONS` refreshes this store through the `CAPABILITY_STORE_BY_SETTING_KEY` table in `stores/serverSettings.ts`.
-- `applicationStore` clears cached catalog state when capability resolution changes or the bound node changes.
-
-This means two windows bound to different nodes can legitimately show different Applications visibility at the same time.
+- Settings › Server Settings › Basics keeps `ApplicationRunsCard.vue`: only the "Show application runs" switch, always
+  usable. It writes the server setting `AUTOBYTEUS_SHOW_APPLICATION_RUNS` (off by default) and refreshes the run history,
+  which the server filters (autobyteus-732, DEC-013).
+- `applicationStore` clears cached catalog state when the bound node changes.
 
 ## Catalog Model
 
@@ -76,10 +84,9 @@ This means two windows bound to different nodes can legitimately show different 
 Each catalog entry carries only:
 
 - stable application id
-- the `packageId` of the package it came from (Settings → Applications finds an installed package's application by it; it is not rendered there)
+- the `packageId` of the package it came from (the Applications page joins an application with its install and its list entry by it; it is not rendered)
 - name and description
 - transport-neutral `iconAssetPath`
-- manifest-declared setup requirements exposed as `executionResourceSlots[]`
 
 The detail fetch extends that catalog record with `technicalDetails`, which contains:
 
@@ -90,8 +97,6 @@ The detail fetch extends that catalog record with `technicalDetails`, which cont
 That split is intentional: internal bootstrap/package identifiers remain available for iframe bootstrap and diagnostics, but the normal catalog/setup path should not casually render them.
 
 The generic host no longer treats one singular bundle resource as the required launch-time runtime target. The catalog exposes what the bundle contains; application backends decide if and when to use those resources.
-
-`ApplicationCard.vue` uses the same authoritative `executionResourceSlots[]` contract to summarize host-managed setup requirements on the primary `/applications` surface. The catalog should describe required setup work in business-facing language (for example, required setup-item counts) instead of leaking raw execution-resource ids as the primary card message.
 
 The store also owns stale-response protection for node switches: late catalog or detail responses from the old bound node are discarded instead of repopulating stale application state after `bindingRevision` changes.
 
@@ -118,7 +123,7 @@ Ownership:
   `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
   "couldn't start" with Try again.
 - `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
-  Applications are on (owner windows only; the phone runtime does not keep it). A kept page is never unmounted while kept:
+  Applications are on (every window, the phone's runtime included since autobyteus-781). A kept page is never unmounted while kept:
   a hidden page is `invisible`, `inert` and `aria-hidden`, so its iframe and its state survive leaving. The route only
   chooses which page is shown. **A route alone never enters:** for `?view=app` without a kept page the host waits for the
   feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Enter. When
@@ -178,16 +183,16 @@ Reload page does.
 
 That gate:
 
-- loads the application's declared `executionResourceSlots[]` contract,
-  bundle-owned package baselines, and any current Studio overrides,
-- lets the user save required execution-resource and launch-profile selections before entry,
+- loads the application's launch view: per slot, the agent or team the app's package names, its package baseline and
+  the saved run settings,
+- lets the user save run settings and the folder before entry,
 - keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or not runnable on the
   bound node, with the plain reason under it, and
 - only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
 
 The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
 its running chip, Enter (and Stop while it runs), the plain reason Enter is off, the agents the app started (Agent
-activity, when there are any) and its sections: "Agents" for its slots and "Settings" for its fields. It renders nothing
+activity, when there are any) and its sections: "Agents" for its agents and teams and "Settings" for its fields. It renders nothing
 while its application is entered (`?view=app`): the layout's host draws the app.
 
 Studio consumes `ApplicationLaunchConfigurationService` through the host API
@@ -196,34 +201,33 @@ applications. The browser does not traverse definitions or start agent/team
 runs while loading setup; a run begins only when application business behavior
 requests execution after entry.
 
-`ApplicationLaunchSetupPanel.vue` owns the overall setup orchestration UI. It
-keeps `packageBaseline`, no-write `selectedResourceBaseline`, sparse
-`savedOverride`, and `effectiveConfiguration` distinct and owns
-preview/save/reset actions. It shows only the choices a user makes: the agent
-or team the app uses (a line, not a chooser, when the app names one; "your
-earlier choice" with a way back for an older saved choice; an on/off switch for
-an optional slot), runtime, model and folder, and the app's settings. Save and
-Cancel appear only with unsaved changes; Reset to defaults only when the saved
-choice differs. While a part (an agent card, or Settings) has unsaved changes,
-its Save/Cancel row stays at the bottom of the view (CSS sticky inside that
-part, on the page and in the Configure panel). Why the application cannot run
-shows in one plain notice (below). The developer parts (the pill and header
-sentence, Refresh setup, readiness codes, the baseline / override / effective
-grid, "Required/Optional", technical details) are gone.
+`ApplicationLaunchSetupPanel.vue` owns the overall setup orchestration UI (autobyteus-774). It reads the launch view
+with one `GET`, keeps one draft per slot (`buildDraftFromView`), saves a slot with `PUT { launchOverride }` and resets it
+with `DELETE`. The section is named by its `aria-label` ("Agents"); it shows no heading of its own and no slot names.
+Save and Cancel appear only with unsaved changes; Reset to defaults only when saved settings exist. While a part (an agent
+card, or Settings) has unsaved changes, its Save/Cancel row stays at the bottom of the view (CSS sticky inside that part,
+on the page and in the Configure panel). Why the application cannot run shows in one plain notice (below).
 
-`ApplicationExecutionResourceSlotEditor.vue` owns the slot-local editor choice:
+The agent or team is the one the app's package names (`slot.defaultExecutionResourceRef`); there is no chooser, no
+"use another agent" and no preview. `ApplicationExecutionResourceSlotEditor.vue` shows its name with its initials, then:
 
-- `ApplicationAgentLaunchProfileEditor.vue` edits the agent-shaped override fields (`runtimeKind`, `llmModelIdentifier`, `workspaceRootPath`) only when the selected slot declares them under `supportedLaunchConfig.AGENT`.
-- `ApplicationTeamLaunchProfileEditor.vue` edits the team-shaped override: shared defaults plus the current member override rows for runtime/model when the slot declares them under `supportedLaunchConfig.AGENT_TEAM`.
+- `ApplicationAgentLaunchProfileEditor.vue`: the run settings card (`RunSettingsCard`, Model and Thinking with the
+  model's other settings; no Tool approval) and the folder row (`ApplicationFolderRow.vue`).
+- `ApplicationTeamLaunchProfileEditor.vue`: the team's card, the folder row, and the members (`RunMembersSection`), each
+  member on the same card, with the run settings' "customized" marks and Reset.
 - `ApplicationWorkspaceRootSelector.vue` is the folder choice of both editors: "Default folder" (the application
   workspace folder, `applications/<app>/workspace`, taken from the slot's effective configuration where it is not set to a
   custom folder) or "Custom folder" (must exist on the node; "Use the default folder" goes back).
 
-Editor writes use a sparse `launchOverride`, not a copied full launch profile.
-Changing the selected resource requests a no-write preview before save. A saved
-override that becomes invalid stays visible and cannot launch; the server does
-not silently repair or delete it. Explicit reset deletes only the Studio
-override, revealing the package baseline again.
+`utils/application/applicationRunSettings.ts` turns card edits into what a scope (the agent, the team or one member)
+saves, read as the node's overlay reads it: a blank runtime and model and no `llmConfig` mean "the parent's". A Model
+choice saves the runtime and model and starts from the model's defaults; a Thinking change saves the config with the
+scope's runtime and model, so it stays with its model after an application update; Reset follows the parent again (for
+Thinking or one setting, it takes the parent's value); a scope whose values equal its parent's follows it. A team model
+change takes along the members that followed the team's previous model; a member on a model of its own keeps it. Only
+members with a field of their own are saved. Editor writes are a sparse `launchOverride`, not a copied full profile. A
+saved setup the node cannot read stays visible and cannot launch; the server does not repair or delete it. Reset deletes
+only the saved setup, revealing the package baseline again.
 
 ### When an application cannot run yet (autobyteus-55)
 
@@ -249,12 +253,14 @@ only launching is refused (see `../../autobyteus-server-ts/docs/modules/applicat
   so; a save or reset that answers meanwhile wins.
 - **Under Enter:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
   reasons (loading, saving, unsaved changes, settings).
-- **A choice that cannot be used** shows plain words on its agent line (a deleted one is named "Your earlier choice";
-  one that exists but cannot be used, or that the preview refused, gets its own sentence), and a team that cannot be
-  used shows no "loading members" line.
+- **An agent or team the app's package names but the node cannot read** shows its name and no editor; the notice
+  says why, and a saved setup the node cannot read offers Reset to defaults.
 
 `tests/e2e/application-setup-without-default-runtime-probe.mjs`
-(`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server.
+(`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server. The
+node's half, what a saved setup actually launches (a changed team, a model's Thinking, an older saved choice, a signed-out
+Antigravity or Grok), is
+`autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
 ### Application settings (autobyteus-37)
 
@@ -385,7 +391,7 @@ App UIs use `applicationClient.backend` for backend request/response and optiona
 The generic host owns:
 
 - catalog fetch
-- capability gating
+- installs, updates and removals (owner window)
 - app-backend ensure-ready
 - iframe bootstrap delivery
 - host launch retries
@@ -394,46 +400,96 @@ The application backend owns:
 
 - business identifiers and pending launch requests
 - when to start runs
-- which configured execution resource slot to use after the host saves setup
+- when to use each configured slot after the host saves its run settings
 - how runtime outputs project into app-owned state
 
 This separation is the core architectural change: the Applications page launches applications, not platform-owned application executions.
 
-## Settings → Applications
+## The Applications Page (autobyteus-774)
 
-`components/settings/ApplicationsManager.vue` (Settings → **Applications**, `pages/settings.vue` section `applications`;
-autobyteus-46) is where the owner of a node installs applications. It replaces the old Application Packages box: there is
-no GitHub link field any more. Server side: [`application_listing.md`](../../autobyteus-server-ts/docs/modules/application_listing.md).
+`pages/applications/index.vue` is where the owner of a node installs, updates and removes applications; Settings →
+Applications is gone (`/settings?section=applications` opens Settings' first section). There is no GitHub link field.
+Server side: [`application_listing.md`](../../autobyteus-server-ts/docs/modules/application_listing.md).
+`stores/applicationsPageStore.ts` joins the installed applications (`applicationStore`), the signed list
+(`applicationListingStore`) and the installs (`applicationPackagesStore`) by package ID, and keeps what only the page
+shows: Reload and Remove of a file or folder install in progress or failed, and the "Installed", "Replaced", "Reloaded"
+mark of a card this window just changed.
 
-- **Cards of the signed listing** (`applications/ApplicationListingCard.vue`): icon, name, version, publisher and
-  description in the app's language (`types/applicationListing.ts`, `applicationListingTextOf`: the listing's
-  translation for the resolved locale, else the entry's own text), a state pill and the actions of that state:
-  *Not installed* → **Install**; *Installed* → **Open** and **Remove**; *Update available* (`1.1.0 available`) →
-  **Update to 1.1.0** beside **Open** (a narrow window shows the Update button under the description); *Needs a newer
-  AutoByteus* → no action and a sentence. **Open** goes to `/applications/<id>` of the application the installed package
-  holds (`applicationStore.applicationIdOfPackage`), also while the listing cannot be reached or no longer holds it; it
-  waits while the card works or the catalog does not hold the application yet, and the section reads the catalog when it
-  opens, so an install made in another window shows;
-  working (*Installing…*, *Updating…*, *Removing…*, or *Working…* when the node says another window holds the application);
-  *Failed* → the node's reason beside the card, and for an installed application that the installed version still works.
-- **Banners:** a listing that cannot be reached, or does not verify, shows a banner with **Try again**, no Install and
-  no Update; the installed applications stay with their Remove. An empty verified listing says there is nothing to offer yet.
-- **Install it yourself** (`applications/ApplicationSelfInstallPanel.vue`): *From a folder* (a path on the node; rows of a
-  folder install have **Reload** and **Remove**; the folder is never changed) and *From a file* (a `.tar.gz` chosen on the
-  computer; a warning that AutoByteus has not checked it, then Install; a second file of the same application asks to
-  **Replace**; the node's reason is shown when a file is refused). The file goes to the node whatever node the window uses:
-  `services/applications/applicationPackageFileClient.ts` posts it to `POST /rest/application-package-files`.
-- **Remove** always asks (`applications/ApplicationRemoveDialog.vue`): the secrets saved for the application are removed,
-  its data is kept (and a folder install says its folder is not changed).
-- **Owner only.** When the window's node still needs connecting, the section sends nothing and shows the owner note
-  ("This AutoByteus does not control this node yet. Connect this node in Nodes…"); a node that refuses a request as
-  not-owner (`utils/ownerRefusal.ts` recognises `NODE_ROUTE_NOT_PERMITTED`) gets the same note. When Applications is off
-  on the node, a note says so and its link opens Server Settings → Basics.
-- **State:** `stores/applicationListingStore.ts` (the listing view, per-card pending action and failure reason; it polls
-  the listing once a second while a card is busy) and `stores/applicationPackagesStore.ts` (the packages of the node; folder
-  and file installs, reload, remove). Text: `localization/messages/{en,zh-CN}/applicationsSettings.ts`.
-- **Browser probe:** `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder>` drives every state
-  above on a probe-owned node, a loopback signed listing and real package files.
+- **Installed** (`ApplicationCard.vue`): the node's applications, shown at once, with Open (or Running with Stop and
+  Enter). An owner window also sees where a folder or file install came from (a list application shows its version),
+  **Update** to the list's version in the footer, a ⋯ (`ApplicationCardMenu.vue`) with Info for a list application
+  (`ApplicationInfoDialog.vue`: Version and Publisher), Reload for a folder install and Remove…, the busy state
+  (*Installing…*, *Updating…*, *Removing…*, *Reloading…*, or *Working…* when another window holds the application),
+  the node's reason after a failure (and, after a failed update, that the installed version still works), and the lines
+  for an update that needs a newer AutoByteus and an application no longer in a verified list.
+- **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
+  installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
+  `applicationListingTextOf`), and Install, or "Needs a newer AutoByteus". The list is fetched when the page opens. A
+  list that cannot be reached or does not verify shows a line with **Try again**; the section also says when the list is
+  empty or everything in it is installed. An install moves the card to Installed with "✓ Installed" and a filled Open.
+- **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): *From a file*
+  (a `.tar.gz` chosen on the computer; a warning that AutoByteus has not checked it, then Install; a second file of the
+  same application asks to **Replace**) and *From a folder* (a path on the node, or Browse… in the desktop app; the
+  folder is used where it is and never changed). The file goes to the node whatever node the window uses:
+  `services/applications/applicationPackageFileClient.ts` posts it to `POST /rest/application-package-files`. On
+  success the dialog closes and the new card is marked; the node's reason keeps it open.
+- **Remove** always asks (`ApplicationRemoveDialog.vue`): the secrets saved for the application are removed, its data is
+  kept; a folder install says its folder is not changed, and a folder of several applications names them.
+- **Owner only.** When the window's node still needs connecting, the page reads only the installed applications and shows
+  the note naming the node with a link to Nodes; a node that refuses a request as not-owner (`utils/ownerRefusal.ts`
+  recognises `NODE_ROUTE_NOT_PERMITTED`) gets the same note. Such a window shows no install, update, ⋯ or Available
+  section, and sends no owner-only request.
+- **State:** `applicationListingStore` (the list view, per-card pending action and failure reason; it polls the list once
+  a second while a card is busy) and `applicationPackagesStore` (the node's installs; folder and file installs, reload,
+  remove). Text: `localization/messages/{en,zh-CN}/applicationsPage.ts`.
+
+`tests/e2e/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
+built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
+(warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
+needs connecting, zh-CN, and a restart.
+
+## Applications On The Phone (autobyteus-781)
+
+A paired phone lists the node's installed applications, opens one full screen (on an iPad beside the run list), starts a
+stopped one with the tap, reloads its page, follows its outside links through the phone's own browser after a question, and
+configures it. The `applicationIframe` mobile gate is gone: the phone runtime no longer redirects Applications to an
+unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the desktop's `/applications` address to the phone's
+`?screen=applications`. Server side: [Node Access Model](../../autobyteus-server-ts/docs/design/node_access_model.md)
+(NAS-72..NAS-76), [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md).
+
+- **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
+  `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by the Applications button in the run
+  list's bar; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
+  nothing to install, update, remove or stop), `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
+  session and hidden while another screen shows, so its one kept page stays as it was left; ← "Applications" and ⋮ with
+  Configure and Reload page), `MobileApplicationState` (the area's states: starting, not set up, couldn't start, couldn't
+  open, "<node> restarted", "<app> was stopped"), `MobileApplicationLinkConfirm` (the question "Open <host> in your
+  browser?", Cancel focused first) and `MobileApplicationConfigure` with `MobileApplicationSettingRow` (`&configure=1`).
+- **It reuses the desktop's owners, with a second client kind.** The page is `ApplicationSurface` with
+  `presentation: 'phone'` (the phone host draws the launch states itself); entering, the kept launch and the page reload are
+  `applicationHostStore`; links are `applicationLinksStore`; the running list is `runningApplicationsStore`; the setup
+  sequence is `composables/useApplicationLaunchSetup.ts`, extracted from `ApplicationLaunchSetupPanel.vue` (the desktop's
+  panel and the phone's Configure both run it). The phone's own sequence is `composables/mobile/useMobileApplicationOpening.ts`:
+  one kept page at a time, and an application that is not running is read for whether it can run, and started only when it can.
+- **The page's address carries the phone's pass.** The descriptor `GET /rest/applications/:applicationId/page` gives a paired
+  phone a `pagePath` with its phone page pass (`pp.<deviceId>.<mac>`) in the page token's place, because a page's iframe cannot
+  send the phone's header; `applicationHostTransport.ts` treats the path as opaque. The page's three WebSockets and the
+  running list open for the phone with the pass or its `access_token`. Revoking the phone, or turning Phone Access off,
+  closes them at once.
+- **Not set up** (AC-010, DEC-016, DEC-017): a missing runtime or model shows the desktop's notice text and Configure;
+  a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
+  a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
+  New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
+  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`).
+- **Node restart and stop from the computer.** The running list's frame carries `nodeInstanceId`; a new value means the node
+  restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
+  stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
+  page. The desktop ignores `nodeInstanceId` (FU-781-02).
+- **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
+  loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
+- **Tests:** web specs next to the components; `tests/e2e/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
+  `pnpm test:e2e:mobile-shell`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
+  journey in the real app against a node started by a script.
 
 ## Package Refresh Behavior
 
@@ -445,7 +501,6 @@ no GitHub link field any more. Server side: [`application_listing.md`](../../aut
 - `agent_management.md`
 - `agent_teams.md`
 - `settings.md`
-- `../../autobyteus-server-ts/docs/modules/application_capability.md`
 - `../../autobyteus-server-ts/docs/modules/applications.md`
 - `../../autobyteus-server-ts/docs/modules/application_listing.md`
 - `../../autobyteus-server-ts/docs/modules/application_backend_api_gateway.md`

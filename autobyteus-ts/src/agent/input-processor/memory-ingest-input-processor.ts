@@ -93,13 +93,15 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
           video_urls: llmUserMessage.video_urls,
         })));
       }
-      if (traceIds.length > 0) context.state.activeTurn?.recordInputRawTraceIds(traceIds);
+      if (traceIds.length > 0) context.state.activeTurn?.recordInputRawTraceIds(triggeringEvent, traceIds);
       console.debug(`MemoryIngestInputProcessor stored a platform notice and its input with turnId ${turnId}`);
       return message;
     }
 
     const traceId = recordInput(llmUserMessage.content, llmUserMessage);
-    if (presentAsNotice) context.state.activeTurn?.recordInputRawTraceIds([traceId]);
+    // Recorded against this input's event: its working-context entry links to it, and an input
+    // taken into a running turn is the turn's once this is recorded (DS-006).
+    context.state.activeTurn?.recordInputRawTraceIds(triggeringEvent, [traceId]);
     console.debug(`MemoryIngestInputProcessor stored processed user input with turnId ${turnId}`);
     return message;
   }

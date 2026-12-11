@@ -1,0 +1,9 @@
+# IMP-35
+# Command: python3 /tmp/ab90-r4/mut.py
+# Commit: a3afdbeb06
+# Environment: Linux arm64 container (root), Node 22 via pnpm 10.28.2, no provider keys
+# Date: 2026-12-11
+# ESC-001: each mutation puts back one same-millisecond duplicate id; the new tests must fail.
+
+== M21 user trace id without a unique part: exit=1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+== M22 appendRawTrace default id per turn and type only: exit=1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯

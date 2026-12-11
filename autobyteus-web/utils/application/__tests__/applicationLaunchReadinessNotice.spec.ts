@@ -3,12 +3,10 @@ import type { ApplicationLaunchIssue, ApplicationLaunchReadiness, ApplicationLau
 import { buildLaunchReadinessNotice } from '../applicationLaunchReadinessNotice'
 import { tEn } from '~/test-support/applicationSetupFixtures'
 
-const slotView = (slotKey: string, name: string, choosable = true): ApplicationLaunchSlotView => ({
-  slot: {
-    slotKey, name, description: '', required: true,
-    allowedExecutionResourceKinds: ['AGENT_TEAM'],
-    supportedLaunchConfig: choosable ? { AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true } } : {},
-  },
+/** An entry of the application: its own team, named by the team's own name (autobyteus-774 REQ-016). */
+const slotView = (slotKey: string, name: string): ApplicationLaunchSlotView => ({
+  slot: { slotKey, defaultExecutionResourceRef: { source: 'bundle', kind: 'AGENT_TEAM', localId: `${slotKey}-team` } },
+  resourceName: name,
 } as unknown as ApplicationLaunchSlotView)
 
 const issue = (overrides: Partial<ApplicationLaunchIssue>): ApplicationLaunchIssue => ({
@@ -57,9 +55,9 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
     ])
   })
 
-  it('names the slot in the choose fix only when the application has two or more (the page shows slot names then)', () => {
-    const views = [slotView('lead', 'Lead finder'), slotView('writer', 'Brief writer'), slotView('fixed', 'Fixed part', false)]
-    const result = notice([signedOut('codex_app_server'), issue({ slotKey: 'writer', cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' } }), issue({ slotKey: 'fixed', cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' } })], views)!
+  it('names the agents and teams in the choose fix, by their own names, only when the application has two or more', () => {
+    const views = [slotView('lead', 'Lead finder'), slotView('writer', 'Brief writer')]
+    const result = notice([issue({ slotKey: 'writer', cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' } })], views)!
     expect(result.fixes[0]).toEqual({
       kind: 'CHOOSE',
       text: 'Choose another runtime or model for Brief writer below (for example Claude, a model with an API key, or a local model), then press Save.',
@@ -72,11 +70,6 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
     const result = notice([signedOut('claude_agent_sdk')])!
     expect(result.fixes.at(-1)).toEqual({ kind: 'SIGN_IN', runtimeKind: 'claude_agent_sdk', runtimeName: 'Claude Agent SDK', command: 'claude auth login' })
     expect(result.problems[0]!.text).toContain('Claude Agent SDK')
-  })
-
-  it('offers no "choose another" fix when the slot lets the user choose nothing', () => {
-    const result = notice([signedOut('codex_app_server')], [slotView('team', 'Brief Studio team', false)])!
-    expect(result.fixes.map((fix) => fix.kind)).toEqual(['SIGN_IN'])
   })
 
   it('names the provider whose key is missing and links to API Keys', () => {
@@ -108,18 +101,18 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, REQ-005)', () => {
     expect(result.fixes.map((fix) => fix.kind)).toEqual(['CHOOSE'])
   })
 
-  it('reads a stale saved choice from its code, with the Reset fix, and names the slot', () => {
-    const result = notice([issue({ scope: 'HOST_OVERRIDE', code: 'SAVED_MEMBER_TOPOLOGY_STALE', cause: undefined })])!
+  it('reads a saved choice that cannot be read from its code, with the Reset fix, and names the team', () => {
+    const result = notice([issue({ scope: 'HOST_OVERRIDE', code: 'SAVED_OVERRIDE_MALFORMED', cause: undefined })])!
     expect(result.problems).toEqual([{ kind: 'SAVED', text: 'Your saved choice for Brief Studio team no longer works with this version of Brief Studio.' }])
     expect(result.entryReason).toBe("Can't run yet: the saved choice no longer works.")
-    // Only its own fix: "choose another runtime or model" is for a slot whose runtime or model cannot run (CR-006).
+    // Only its own fix: "choose another runtime or model" is for an agent or team whose runtime or model cannot run (CR-006).
     expect(result.fixes).toEqual([{ kind: 'SAVED', text: 'Press Reset to defaults, or choose again and press Save.' }])
   })
 
-  it('names only the slot that cannot run in the choose fix, not the one whose saved choice is stale (CR-006)', () => {
+  it('names only the team that cannot run in the choose fix, not the one whose saved choice is unreadable (CR-006)', () => {
     const views = [slotView('lead', 'Lead finder'), slotView('writer', 'Brief writer')]
     const result = notice([
-      issue({ slotKey: 'lead', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE' }),
+      issue({ slotKey: 'lead', scope: 'HOST_OVERRIDE', code: 'SAVED_OVERRIDE_MALFORMED' }),
       issue({ slotKey: 'writer', cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind: 'codex_app_server' } }),
     ], views)!
     expect(result.fixes.map((fix) => fix.kind)).toEqual(['CHOOSE', 'SAVED', 'SIGN_IN'])

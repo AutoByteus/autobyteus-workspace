@@ -21,6 +21,19 @@ const FORBIDDEN_SERVER_MODULES = [
   'autobyteus-server-ts/src/startup/migrations.ts',
 ];
 
+/*
+ * The only vault modules the live-test policy may load: provider-key naming (autobyteus-779 REQ-004, a refusal names
+ * the key to replace) and the two import-free leaves it uses. No store, opener, SQLite or key-file code.
+ */
+const VAULT_NAMING_LEAVES = [
+  'autobyteus-ts/src/secrets/vault/provider-secret-id.ts',
+  'autobyteus-ts/src/secrets/vault/secret-id.ts',
+  'autobyteus-ts/src/secrets/vault/secret-vault-types.ts',
+];
+
+const vaultModulesBeyondNaming = (graph: ModuleGraph): string[] =>
+  relative(graph.files).filter((file) => file.includes('/secrets/vault/') && !VAULT_NAMING_LEAVES.includes(file));
+
 const assertPrismaFree = (graph: ModuleGraph): void => {
   const files = relative(graph.files);
   for (const forbidden of FORBIDDEN_SERVER_MODULES) expect(files).not.toContain(forbidden);
@@ -43,6 +56,13 @@ describe('test-vault module graph', () => {
     ));
   });
 
+  it('keeps the server editable test-vault entry free of Prisma, the runtime, migrations and the importer (autobyteus-779)', () => {
+    assertPrismaFree(moduleGraph(
+      path.join(serverSource, 'secret-management', 'test-vault', 'editable-test-vault.ts'),
+      { followDynamic: true },
+    ));
+  });
+
   it('keeps the autobyteus-ts vault (format and read side) free of server and test-support code', () => {
     const graph = moduleGraph(
       path.join(workspaceRoot, 'autobyteus-ts', 'src', 'secrets', 'vault', 'test-vault-provider-api-key-resolver.ts'),
@@ -51,16 +71,18 @@ describe('test-vault module graph', () => {
     expect(relative(graph.files).filter((file) => !file.startsWith('autobyteus-ts/src/'))).toEqual([]);
   });
 
-  it('keeps the policy facade that live test files import free of server and vault code', () => {
+  it('keeps the policy facade that live test files import free of server and vault code (naming only)', () => {
     const graph = moduleGraph(path.join(workspaceRoot, 'test-support', 'test-vault', 'test-vault.ts'), { followDynamic: true });
     expect(relative(graph.files).filter((file) => file.startsWith('autobyteus-server-ts/'))).toEqual([]);
-    expect(relative(graph.files).filter((file) => file.includes('/secrets/vault/'))).toEqual([]);
+    expect(vaultModulesBeyondNaming(graph)).toEqual([]);
+    expect([...graph.packages]).not.toContain('node:sqlite');
   });
 
-  it('loads no server or vault code from autobyteus-ts test setup', () => {
+  it('loads no server or vault code from autobyteus-ts test setup (naming only)', () => {
     const graph = moduleGraph(path.join(workspaceRoot, 'autobyteus-ts', 'tests', 'setup.ts'), { followDynamic: true });
     expect(relative(graph.files).filter((file) => file.startsWith('autobyteus-server-ts/'))).toEqual([]);
-    expect(relative(graph.files).filter((file) => file.includes('/secrets/vault/'))).toEqual([]);
+    expect(vaultModulesBeyondNaming(graph)).toEqual([]);
+    expect([...graph.packages]).not.toContain('node:sqlite');
   });
 
   it('keeps one owner of the vault format: no crypto, key-file or provider-key naming left in the server', () => {

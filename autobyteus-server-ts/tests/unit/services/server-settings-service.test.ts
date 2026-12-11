@@ -603,8 +603,8 @@ describe("ServerSettingsService", () => {
     const service = new ServerSettingsService();
 
     mockConfig.get.mockReturnValueOnce(' true ');
-    expect(service.getBooleanSetting('ENABLE_APPLICATIONS')).toBe(true);
-    expect(mockConfig.get).toHaveBeenLastCalledWith('ENABLE_APPLICATIONS');
+    expect(service.getBooleanSetting('ENABLE_REMOTE_COLLABORATION')).toBe(true);
+    expect(mockConfig.get).toHaveBeenLastCalledWith('ENABLE_REMOTE_COLLABORATION');
 
     mockConfig.get.mockReturnValueOnce('false');
     expect(service.getBooleanSetting('ENABLE_EXAMPLE_FEATURE')).toBe(false);
@@ -614,16 +614,16 @@ describe("ServerSettingsService", () => {
     expect(service.getBooleanSetting('ENABLE_EXAMPLE_FEATURE')).toBeNull();
 
     mockConfig.get.mockReturnValueOnce(undefined);
-    expect(service.getBooleanSetting('ENABLE_APPLICATIONS')).toBeNull();
+    expect(service.getBooleanSetting('ENABLE_REMOTE_COLLABORATION')).toBeNull();
   });
 
   it("persists a boolean setting as normalized strings for the requested key", () => {
     const service = new ServerSettingsService();
 
-    service.setBooleanSetting('ENABLE_APPLICATIONS', true);
+    service.setBooleanSetting('ENABLE_REMOTE_COLLABORATION', true);
     service.setBooleanSetting('ENABLE_EXAMPLE_FEATURE', false);
 
-    expect(mockConfig.set).toHaveBeenNthCalledWith(1, 'ENABLE_APPLICATIONS', 'true');
+    expect(mockConfig.set).toHaveBeenNthCalledWith(1, 'ENABLE_REMOTE_COLLABORATION', 'true');
     expect(mockConfig.set).toHaveBeenNthCalledWith(2, 'ENABLE_EXAMPLE_FEATURE', 'false');
   });
 

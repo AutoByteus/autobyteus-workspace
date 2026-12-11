@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { getApolloClient } from '~/utils/apolloClient'
 import { GetApplicationById, ListApplications } from '~/graphql/queries/applicationQueries'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 
 export type ApplicationExecutionResourceKind = 'AGENT' | 'AGENT_TEAM'
 
@@ -13,20 +12,14 @@ export interface ApplicationBundleResource {
   definitionId: string
 }
 
-export interface ApplicationExecutionResourceSlotSummary {
-  slotKey: string
-  required: boolean
-}
-
 export interface ApplicationCatalogEntry {
   __typename?: 'Application'
   id: string
-  /** The package the application came from: Settings → Applications finds an installed package's application by it. */
+  /** The package the application came from: the Applications page finds an installed package's application by it. */
   packageId: string
   name: string
   description?: string | null
   iconAssetPath?: string | null
-  executionResourceSlots: ApplicationExecutionResourceSlotSummary[]
 }
 
 export interface ApplicationTechnicalDetails {
@@ -64,10 +57,6 @@ const toCatalogEntry = (
   name: application.name,
   description: application.description ?? null,
   iconAssetPath: application.iconAssetPath ?? null,
-  executionResourceSlots: [...(application.executionResourceSlots ?? [])].map((slot) => ({
-    slotKey: slot.slotKey,
-    required: slot.required,
-  })),
 })
 
 const toDetailRecord = (
@@ -124,10 +113,6 @@ export const useApplicationStore = defineStore('application', () => {
       applications.value.find((application) => application.packageId === packageId)?.id ?? null,
   )
 
-  const isApplicationsEnabled = (): boolean => {
-    return useApplicationsCapabilityStore().isEnabled
-  }
-
   const ensureBackendReady = async (): Promise<void> => {
     const isReady = await windowNodeContextStore.waitForBoundBackendReady()
     if (!isReady) {
@@ -141,21 +126,6 @@ export const useApplicationStore = defineStore('application', () => {
 
   const fetchApplications = async (force = false): Promise<ApplicationCatalogEntry[]> => {
     const bindingRevisionAtStart = windowNodeContextStore.bindingRevision
-    const applicationsCapabilityStore = useApplicationsCapabilityStore()
-    await applicationsCapabilityStore.ensureResolved()
-
-    if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
-      return []
-    }
-
-    if (!applicationsCapabilityStore.isEnabled) {
-      applications.value = []
-      applicationDetails.value = {}
-      loading.value = false
-      error.value = null
-      hasFetched.value = false
-      return []
-    }
 
     if (hasFetched.value && !force) {
       return applications.value
@@ -217,17 +187,6 @@ export const useApplicationStore = defineStore('application', () => {
     }
 
     const bindingRevisionAtStart = windowNodeContextStore.bindingRevision
-    const applicationsCapabilityStore = useApplicationsCapabilityStore()
-    await applicationsCapabilityStore.ensureResolved()
-
-    if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
-      return null
-    }
-
-    if (!applicationsCapabilityStore.isEnabled) {
-      invalidateApplications()
-      return null
-    }
 
     if (!force) {
       const existing = getApplicationById.value(normalizedApplicationId)
@@ -305,24 +264,12 @@ export const useApplicationStore = defineStore('application', () => {
       return
     }
 
-    const applicationsCapabilityStore = useApplicationsCapabilityStore()
-
     watch(
       () => windowNodeContextStore.bindingRevision,
       () => {
         invalidateApplications()
       },
       { flush: 'sync' },
-    )
-
-    watch(
-      () => [applicationsCapabilityStore.status, applicationsCapabilityStore.isEnabled] as const,
-      ([statusValue, isEnabledValue]) => {
-        if (statusValue !== 'resolved' || !isEnabledValue) {
-          invalidateApplications()
-        }
-      },
-      { immediate: true, flush: 'sync' },
     )
 
     watcherRegistered = true
@@ -339,7 +286,6 @@ export const useApplicationStore = defineStore('application', () => {
     getApplicationById,
     getCatalogEntryById,
     applicationIdOfPackage,
-    isApplicationsEnabled,
     fetchApplications,
     fetchApplicationById,
     clearError,

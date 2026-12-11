@@ -9,12 +9,10 @@ const logger = console;
 
 /**
  * Only external inputs (user, agent, task and application messages) carry a platform notice.
- * Never the compaction-recovery dispatch, a tool continuation, or a message that already is or
- * carries a platform notice.
+ * Never a tool continuation, or a message that already is or carries a platform notice.
  */
-export const canCarryPreface = (isRecoveryDispatch: boolean, message: AgentInputUserMessage): boolean =>
-  !isRecoveryDispatch
-  && message.senderType !== SenderType.TOOL
+export const canCarryPreface = (message: AgentInputUserMessage): boolean =>
+  message.senderType !== SenderType.TOOL
   && readPlatformInputPreface(message.metadata) === null;
 
 /** One provider message: the delimited notice first, then the input unchanged (sender, files, metadata). */

@@ -12,7 +12,6 @@ const gate = (configuration: Partial<ApplicationConfigurationGateInput>, overrid
     configurationViews: [],
     launchReadiness: { status: 'RUNNABLE', issues: [] },
     drafts: {},
-    slotReadinessByKey: {},
     savingSlotKeys: [],
     saveErrors: {},
     configuration: { ...idle, ...configuration },
@@ -75,10 +74,10 @@ describe('buildLaunchSetupGateState when the application cannot run (autobyteus-
 
   it('keeps 732\'s reasons first: unsaved agent changes, unsaved settings, then the settings reason, before the plain reason', () => {
     const reason = { ...notRunnable, notRunnableReason: "Can't run yet: x." }
-    const views = [{ slot: { slotKey: 'a' }, savedOverride: null, savedOverrideState: 'NONE', selectedResourceBaseline: null, effectiveConfiguration: null, issues: [], canResetToPackageDefaults: false, updatedAt: null }]
+    const views = [{ slot: { slotKey: 'a', defaultExecutionResourceRef: { source: 'bundle', kind: 'AGENT', localId: 'a' } }, resourceName: 'A', packageBaseline: null, savedOverride: null, savedOverrideState: 'ABSENT', effectiveConfiguration: null, issues: [], canResetToPackageDefaults: false, updatedAt: null }]
     expect(gate({ dirty: true }, reason).blockingReason).toContain('saveOrResetBeforeEntry')
     expect(gate({ blockingReason: 'Your name is required.' }, reason).blockingReason).toBe('Your name is required.')
-    expect(gate({}, { ...reason, configurationViews: views, drafts: { a: { selection: 'bundle:AGENT:other', launchProfile: null } } }).blockingReason)
+    expect(gate({}, { ...reason, configurationViews: views, drafts: { a: { kind: 'AGENT', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'claude-sonnet', workspaceRootPath: '' } } }).blockingReason)
       .toContain('saveOrResetChangesBeforeEntry')
   })
 

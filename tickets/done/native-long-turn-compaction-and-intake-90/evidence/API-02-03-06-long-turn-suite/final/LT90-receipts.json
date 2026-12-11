@@ -1,0 +1,1507 @@
+{
+  "LT90_E2E_001": {
+    "model": "claude-haiku-5-5",
+    "warmPrompt": 5289,
+    "trigger": 16289,
+    "settings": {
+      "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "193412",
+      "AUTOBYTEUS_COMPACTION_TRIGGER_RATIO": "0.25"
+    },
+    "turnId": "turn_0002",
+    "crossing": {
+      "index": 4,
+      "prompt": 17336,
+      "hadThinking": true,
+      "toolUseIds": [
+        "toolu_01GsKaLgyBhMoLkGL3oci1ef"
+      ]
+    },
+    "summary": {
+      "index": 5,
+      "at": 1796948141441,
+      "headersAt": 1796948142110,
+      "endAt": 1796948151225,
+      "status": 200,
+      "stopReasons": [
+        "end_turn"
+      ],
+      "toolUse": false,
+      "usage": {
+        "input": 4,
+        "cacheRead": 17332,
+        "cacheWrite": 5083,
+        "output": 2275
+      },
+      "summaryMode": "cached",
+      "shape": [
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "thinking",
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        }
+      ],
+      "thinking": {
+        "type": "adaptive"
+      },
+      "outputConfig": {
+        "effort": "high"
+      },
+      "errorBody": null
+    },
+    "after": {
+      "index": 6,
+      "at": 1796948151250,
+      "headersAt": 1796948151707,
+      "endAt": 1796948153248,
+      "status": 200,
+      "stopReasons": [
+        "end_turn"
+      ],
+      "toolUse": false,
+      "usage": {
+        "input": 4,
+        "cacheRead": 5203,
+        "cacheWrite": 5736,
+        "output": 370
+      },
+      "summaryMode": null,
+      "shape": [
+        {
+          "role": "user",
+          "blocks": [
+            "text"
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            "text",
+            "tool_use"
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            "tool_result",
+            "text"
+          ]
+        }
+      ],
+      "thinking": {
+        "type": "adaptive"
+      },
+      "outputConfig": {
+        "effort": "high"
+      },
+      "errorBody": null,
+      "prompt": 10943
+    },
+    "calls": [
+      {
+        "index": 1,
+        "at": 1796948135997,
+        "headersAt": 1796948136383,
+        "endAt": 1796948137305,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 5285,
+          "cacheWrite": 101,
+          "output": 256
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 2,
+        "at": 1796948137371,
+        "headersAt": 1796948137837,
+        "endAt": 1796948138756,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 2,
+          "cacheRead": 5386,
+          "cacheWrite": 3947,
+          "output": 247
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 3,
+        "at": 1796948138818,
+        "headersAt": 1796948139333,
+        "endAt": 1796948140131,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 9333,
+          "cacheWrite": 3993,
+          "output": 272
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 4,
+        "at": 1796948140185,
+        "headersAt": 1796948140654,
+        "endAt": 1796948141384,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 13326,
+          "cacheWrite": 4006,
+          "output": 226
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 5,
+        "at": 1796948141441,
+        "headersAt": 1796948142110,
+        "endAt": 1796948151225,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 17332,
+          "cacheWrite": 5083,
+          "output": 2275
+        },
+        "summaryMode": "cached",
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      },
+      {
+        "index": 6,
+        "at": 1796948151250,
+        "headersAt": 1796948151707,
+        "endAt": 1796948153248,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 5203,
+          "cacheWrite": 5736,
+          "output": 370
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          }
+        ],
+        "thinking": {
+          "type": "adaptive"
+        },
+        "outputConfig": {
+          "effort": "high"
+        },
+        "errorBody": null
+      }
+    ],
+    "frames": [
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948135990,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948135990
+      },
+      {
+        "type": "AGENT_COMMAND_ACK",
+        "at": 1796948135990,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "lt90_reader_1796948134759_86002ac0d7aa43bb8056a47644c1491e"
+        }
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948135991
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948135991,
+        "status": "running"
+      },
+      {
+        "type": "TURN_STARTED",
+        "at": 1796948136000,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "USER_MESSAGE",
+        "at": 1796948136000,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948136000
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948136895,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948137330,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948137343,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948137343,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948137344,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948137374,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948137374,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948137374,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948138070,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948138381,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948138779,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948138779,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948138792,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948138792,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948138792,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948138820,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948138820,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948138820,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948139578,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948139745,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948140145,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948140145,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948140157,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948140158,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948140158,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948140187,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948140187,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948140187,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948140744,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948140915,
+        "turn_id": "turn_0002",
+        "segment_type": "tool_call"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948141397,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948141397,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948141410,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948141410,
+        "turn_id": "turn_0002",
+        "phase": "requested",
+        "compaction_operation_id": "compaction_operation_mxi8izpq_1"
+      },
+      {
+        "type": "TOOL_EXECUTION_STARTED",
+        "at": 1796948141411,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948141411,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948141444,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_EXECUTION_SUCCEEDED",
+        "at": 1796948141444,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "TOOL_LOG",
+        "at": 1796948141444,
+        "turn_id": "turn_0002",
+        "tool_name": "run_bash"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948141444,
+        "turn_id": "turn_0002",
+        "phase": "started",
+        "compaction_operation_id": "compaction_operation_mxi8izpq_1"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948151267,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "COMPACTION_STATUS",
+        "at": 1796948151267,
+        "turn_id": "turn_0002",
+        "phase": "completed",
+        "compaction_operation_id": "compaction_operation_mxi8izpq_1"
+      },
+      {
+        "type": "SEGMENT_START",
+        "at": 1796948153149,
+        "turn_id": "turn_0002",
+        "segment_type": "text"
+      },
+      {
+        "type": "SEGMENT_END",
+        "at": 1796948153260,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948153278,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "ASSISTANT_COMPLETE",
+        "at": 1796948153279
+      },
+      {
+        "type": "TURN_COMPLETED",
+        "at": 1796948153279,
+        "turn_id": "turn_0002"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948153279,
+        "status": "idle"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948153280
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948153282,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948153282,
+        "status": "idle"
+      }
+    ],
+    "historyFrameTypes": [
+      "TURN_STARTED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TOOL_EXECUTION_STARTED",
+      "TOOL_EXECUTION_SUCCEEDED",
+      "SEGMENT_START",
+      "SEGMENT_CONTENT",
+      "SEGMENT_END",
+      "TURN_COMPLETED"
+    ],
+    "finalText": " its rows are all nominal too. Last is part 4.{\"command\": \"cat part-4.txt\", \"cwd\": \"<test-runtime-root>/native-long-turn-56007-1796948129751/lt90-001-workspace\"}LT90-P1-37 LT90-P2-74 LT90-P3-10 LT90-P4-47"
+  },
+  "LT90_E2E_002": {
+    "lead": "lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf",
+    "worker": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8",
+    "gateAt": [
+      1796948154674,
+      1796948175392,
+      1796948187351
+    ],
+    "arrivals": [
+      1796948154838,
+      1796948175463,
+      1796948187384
+    ],
+    "calls": [
+      {
+        "index": 7,
+        "at": 1796948153875,
+        "headersAt": 1796948154489,
+        "endAt": 1796948154594,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 0,
+          "cacheWrite": 6073,
+          "output": 52
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": null,
+        "outputConfig": null,
+        "errorBody": null
+      },
+      {
+        "index": 8,
+        "at": 1796948174659,
+        "headersAt": 1796948175280,
+        "endAt": 1796948180510,
+        "status": 200,
+        "stopReasons": [
+          "tool_use"
+        ],
+        "toolUse": true,
+        "usage": {
+          "input": 4,
+          "cacheRead": 6073,
+          "cacheWrite": 256,
+          "output": 919
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": null,
+        "outputConfig": null,
+        "errorBody": null
+      },
+      {
+        "index": 9,
+        "at": 1796948186582,
+        "headersAt": 1796948187328,
+        "endAt": 1796948189534,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 6329,
+          "cacheWrite": 1921,
+          "output": 497
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": null,
+        "outputConfig": null,
+        "errorBody": null
+      },
+      {
+        "index": 10,
+        "at": 1796948189595,
+        "headersAt": 1796948190525,
+        "endAt": 1796948192128,
+        "status": 200,
+        "stopReasons": [
+          "end_turn"
+        ],
+        "toolUse": false,
+        "usage": {
+          "input": 4,
+          "cacheRead": 8250,
+          "cacheWrite": 419,
+          "output": 436
+        },
+        "summaryMode": null,
+        "shape": [
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "thinking",
+              "text",
+              "tool_use"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "tool_result",
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "assistant",
+            "blocks": [
+              "text"
+            ]
+          },
+          {
+            "role": "user",
+            "blocks": [
+              "text"
+            ]
+          }
+        ],
+        "thinking": null,
+        "outputConfig": null,
+        "errorBody": null
+      }
+    ],
+    "noteCounts": [
+      {
+        "index": 7,
+        "counts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 8,
+        "counts": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 9,
+        "counts": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "index": 10,
+        "counts": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "noteMessages": [
+      {
+        "note": 1,
+        "call": 8,
+        "text": "You received a message from the agent with sender address \"/lead\" and sender run id \"lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf\".\nmessage:\nLT90-NOTE-1: a short status note from the lead, number 1. No reply needed."
+      },
+      {
+        "note": 2,
+        "call": 9,
+        "text": "You received a message from the agent with sender address \"/lead\" and sender run id \"lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf\".\nmessage:\nLT90-NOTE-2: a short status note from the lead, number 2. No reply needed."
+      },
+      {
+        "note": 3,
+        "call": 10,
+        "text": "You received a message from the agent with sender address \"/lead\" and sender run id \"lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf\".\nmessage:\nLT90-NOTE-3: a short status note from the lead, number 3. No reply needed."
+      }
+    ],
+    "usageTurns": [
+      "turn_0001",
+      "turn_0001",
+      "turn_0001",
+      "turn_0002"
+    ],
+    "history": [
+      {
+        "kind": "message",
+        "role": "user",
+        "turnId": "turn_0001",
+        "content": "Do these steps in order.\nStep 1: run `sleep 20` with run_bash.\nStep 2: in one response, first write an essay of about 400 words on the history of river navigati"
+      },
+      {
+        "kind": "tool_call",
+        "role": null,
+        "turnId": "turn_0001",
+        "content": ""
+      },
+      {
+        "kind": "inter_agent_message",
+        "role": "user",
+        "turnId": null,
+        "content": "LT90-NOTE-1: a short status note from the lead, number 1. No reply needed."
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "turnId": "turn_0001",
+        "content": "Step 1 is done. The lead's note (LT90-NOTE-1) arrived, and I'm continuing with step 2.\n\n**The History of River Navigation**\n\nPeople have travelled along rivers "
+      },
+      {
+        "kind": "tool_call",
+        "role": null,
+        "turnId": "turn_0001",
+        "content": ""
+      },
+      {
+        "kind": "inter_agent_message",
+        "role": "user",
+        "turnId": null,
+        "content": "LT90-NOTE-2: a short status note from the lead, number 2. No reply needed."
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "turnId": "turn_0001",
+        "content": "I ran `sleep 20` and it completed with exit code 0. In step 2 I wrote the roughly 400-word plain-text essay \"The History of River Navigation,\" covering early re"
+      },
+      {
+        "kind": "inter_agent_message",
+        "role": "user",
+        "turnId": null,
+        "content": "LT90-NOTE-3: a short status note from the lead, number 3. No reply needed."
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "turnId": "turn_0002",
+        "content": "I ran `sleep 20` (exit code 0). I then wrote a roughly 400-word plain-text essay, \"The History of River Navigation,\" covering reed boats and rafts, Egyptian sai"
+      }
+    ],
+    "teamFrames": [
+      {
+        "type": "CONNECTED",
+        "at": 1796948153430
+      },
+      {
+        "type": "TEAM_EXECUTION_VIEW_SNAPSHOT",
+        "at": 1796948153432
+      },
+      {
+        "type": "RUN_TREE_SNAPSHOT",
+        "at": 1796948153433
+      },
+      {
+        "type": "TEAM_RUN_LIFECYCLE",
+        "at": 1796948153433
+      },
+      {
+        "type": "MEMBER_INPUT_MESSAGE",
+        "at": 1796948153742
+      },
+      {
+        "type": "MEMBER_INPUT_MESSAGE",
+        "at": 1796948153865
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948154626,
+        "turn_id": "turn_0001",
+        "agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8"
+      },
+      {
+        "type": "TEAM_COMMUNICATION_MESSAGE",
+        "at": 1796948154838,
+        "message": {
+          "message_id": "collabmsg_-cSYyTcm3zdE_4Flgkjd9On457fTFbbf",
+          "sender_agent_run_id": "lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf",
+          "receiver_agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8",
+          "content": "LT90-NOTE-1: a short status note from the lead, number 1. No reply needed.",
+          "message_type": "agent_message",
+          "reference_files": [],
+          "created_at": "2026-12-11T00:15:54.834Z"
+        }
+      },
+      {
+        "type": "MEMBER_INPUT_MESSAGE",
+        "at": 1796948154838
+      },
+      {
+        "type": "TEAM_COMMUNICATION_MESSAGE",
+        "at": 1796948175463,
+        "message": {
+          "message_id": "collabmsg_JMjxyf9jtV_-jsoO_1t4HK2d6tOJV9j6",
+          "sender_agent_run_id": "lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf",
+          "receiver_agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8",
+          "content": "LT90-NOTE-2: a short status note from the lead, number 2. No reply needed.",
+          "message_type": "agent_message",
+          "reference_files": [],
+          "created_at": "2026-12-11T00:16:15.458Z"
+        }
+      },
+      {
+        "type": "MEMBER_INPUT_MESSAGE",
+        "at": 1796948175463
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948180554,
+        "turn_id": "turn_0001",
+        "agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8"
+      },
+      {
+        "type": "TEAM_COMMUNICATION_MESSAGE",
+        "at": 1796948187384,
+        "message": {
+          "message_id": "collabmsg_BCQJNq6rTb7dhmMvcvXEq9_49F16Cz94",
+          "sender_agent_run_id": "lt90_lead_1796948153336_fb98e550d786472cb3ce42bf7e994fdf",
+          "receiver_agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8",
+          "content": "LT90-NOTE-3: a short status note from the lead, number 3. No reply needed.",
+          "message_type": "agent_message",
+          "reference_files": [],
+          "created_at": "2026-12-11T00:16:27.379Z"
+        }
+      },
+      {
+        "type": "MEMBER_INPUT_MESSAGE",
+        "at": 1796948187384
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948189581,
+        "turn_id": "turn_0001",
+        "agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8"
+      },
+      {
+        "type": "TOKEN_USAGE_UPDATED",
+        "at": 1796948192164,
+        "turn_id": "turn_0002",
+        "agent_run_id": "lt90_worker_1796948153319_ed9142eb2b9e426891b4dcbb05235ff8"
+      }
+    ]
+  },
+  "LT90_E2E_003": {
+    "provider": "provider_lt90_endpoint_1796948197812",
+    "model": {
+      "modelIdentifier": "openai-compatible:provider_lt90_endpoint_1796948197812:lt90-unlisted-model",
+      "value": "lt90-unlisted-model",
+      "maxContextTokens": null
+    },
+    "refusedRequests": 1,
+    "requestPaths": [
+      "/v1/chat/completions",
+      "/v1/chat/completions"
+    ],
+    "requestsTotal": 2,
+    "refusedFrames": [
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948198076,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948198079
+      },
+      {
+        "type": "AGENT_COMMAND_ACK",
+        "at": 1796948198080,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "lt90_size_1796948197878_e5796c5017ab4d0f8c397c703021ea3b"
+        }
+      },
+      {
+        "type": "SYSTEM_INSTRUCTIONS_SUPPLIED",
+        "at": 1796948198081
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948198085
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948198085,
+        "status": "running"
+      },
+      {
+        "type": "TURN_STARTED",
+        "at": 1796948198098,
+        "turn_id": "turn_0001"
+      },
+      {
+        "type": "USER_MESSAGE",
+        "at": 1796948198098,
+        "turn_id": "turn_0001"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948198098
+      },
+      {
+        "type": "ERROR",
+        "at": 1796948198122,
+        "turn_id": "turn_0001",
+        "code": "LLM_CONTEXT_WINDOW_EXCEEDED",
+        "message": "The conversation is too long for this model (5,000 tokens > 4,096). Compacting it did not free enough room. Send a message to try again, or start a new run with a model that has a larger context windo"
+      },
+      {
+        "type": "ASSISTANT_COMPLETE",
+        "at": 1796948198123
+      },
+      {
+        "type": "TURN_COMPLETED",
+        "at": 1796948198123,
+        "turn_id": "turn_0001"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948198123,
+        "status": "idle"
+      },
+      {
+        "type": "AGENT_INPUT_STATE",
+        "at": 1796948198123
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948198125,
+        "status": "initializing"
+      },
+      {
+        "type": "AGENT_STATUS",
+        "at": 1796948198125,
+        "status": "idle"
+      }
+    ],
+    "errors": [
+      {
+        "code": "LLM_CONTEXT_WINDOW_EXCEEDED",
+        "message": "The conversation is too long for this model (5,000 tokens > 4,096). Compacting it did not free enough room. Send a message to try again, or start a new run with a model that has a larger context window.",
+        "error_scope": "turn",
+        "error_effect": "diagnostic",
+        "turn_id": "turn_0001",
+        "occurred_at": "2026-12-11T00:16:38.121Z"
+      }
+    ],
+    "nextRequestUserTexts": [
+      "LT90-OVERSIZE: please read this long report and summarize it.\n\nThe user's current message is:\n\nReply with OK."
+    ]
+  }
+}

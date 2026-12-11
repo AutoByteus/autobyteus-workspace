@@ -186,7 +186,7 @@ describe("Run file changes API integration", () => {
     studioServices = configureStudioApplicationApiServices(Object.fromEntries([
       "agentDefinitionService", "agentTeamDefinitionService", "agentOrgDefinitionService", "agentRunService",
       "teamRunService", "agentOrgRunService", "definitionAdmissionService", "collaborationRootHistoryService",
-      "runModelConfigService", "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService", "capabilityService",
+      "runModelConfigService", "runViewChildren", "delegatedRunAgents", "runTree", "runViewStreams", "bundleService",
       "packageQueries", "packageCommands", "applicationListing", "applicationAgentActivity",
     ].map((name) => [name, {}])) as never);
 

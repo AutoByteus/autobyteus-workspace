@@ -186,7 +186,7 @@ merges reuse their results by impact (above).
 | anything | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
 | server source | the whole server unit suite and `test:integration` (implementation); the whole server E2E suite, `pnpm test:e2e` under `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR"` (API/E2E) |
 | `autobyteus-ts` source | `pnpm -C autobyteus-ts test` (implementation), and the server suites above |
-| a contract package's source | that package's `pnpm -C <package> test`, and the server suites above |
+| a contract package's source | that package's `pnpm -C <package> test` and the suite of every contract package that depends on it (presentation → collaboration-stream → team-stream), and the server suites above |
 | web source | `test:nuxt`; `test:electron` when `autobyteus-web/electron/` changed; `pnpm test:conversation-order` when conversation, streaming, run-history or hydration code changed; the whole phone probe, `pnpm -C autobyteus-web test:e2e:mobile-shell`, when renderer code the phone bundle includes changed (API/E2E) |
 
 A whole suite runs again only when a later change alters how its layer runs (step 5
@@ -524,7 +524,9 @@ or because Gradle's cache already holds a dependency the runner must download.
   Exception: the three contract packages (`autobyteus-agent-presentation-contracts`,
   `autobyteus-team-stream-contracts`, `autobyteus-collaboration-stream-contracts`) track
   their `dist/`, which their consumers import. After changing any contract package's source,
-  run that package's own suite (`pnpm -C <package> test`) and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
+  run that package's own suite (`pnpm -C <package> test`), the suites of the contract packages
+  that depend on it (collaboration-stream imports presentation; team-stream imports both: their
+  tests parse fixtures against the changed schemas), and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
   the files, when a tracked `dist/` differs from the build. Commit the `dist/` changes of
   every package it names (a dependent package's declarations can change too), then run it
   again until it passes.
@@ -551,6 +553,15 @@ environment variables: test setups delete inherited `*_API_KEY` variables.
   `SECRET_VAULT_READ_ONLY`. A selected vault that is missing or unusable stops the server
   (`TEST_VAULT_NOT_FOUND`, `TEST_VAULT_UNAVAILABLE`); a server on the real
   `~/.autobyteus/server-data` ignores the variable.
+- **Except an editable test instance.** An isolated instance started with `--edit-test-vault`
+  (command below) saves provider keys from its Settings into the test vault; every worktree,
+  live suite and isolated instance uses them at its next start. It is how a key that ran out of
+  credits or stopped working is replaced. Deleting a custom provider in such an instance removes
+  that provider's key for every worktree. Other secrets stay refused, and secrets without a
+  Settings screen (the Claude login token, the GitHub test token) still go through
+  `test-vault setup`. Test setups and built test servers drop an inherited value; only
+  `autobyteus-server-ts/tests/e2e/secret-management/test-vault-editing.e2e.test.ts` sets it, for servers it
+  starts itself on a throwaway vault.
 - **Scripts need only the variable.** autobyteus-ts reads it itself: in a script run with
   `node` or `tsx`, `new XLLM(model, config)` and `LLMFactory.createLLM(id)` get keys without a
   resolver or setup code (Gemini still takes its mode explicitly).
@@ -561,7 +572,8 @@ environment variables: test setups delete inherited `*_API_KEY` variables.
   `pnpm -C autobyteus-ts test` keep their own vaults even with the variable exported.
 - **A missing key is never a pass.** It is reported as a skip with its reason
   (`missing capability <secret id> (test vault <dir>)`), as is a classified provider refusal;
-  `AUTOBYTEUS_LIVE_STRICT=1` turns them into failures.
+  `AUTOBYTEUS_LIVE_STRICT=1` turns them into failures. A refusal for credentials or credits
+  names the test-vault key to replace (`replace test-vault key <secret id> …`).
 - **Set it on the command or in a live-testing shell, not in your shell profile.** Other tools
   started from that shell (web probes, manual servers) would read the test vault too.
 
@@ -570,6 +582,7 @@ AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 pnpm -C
 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test:e2e:real:preflight
 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_<GATE>=1 pnpm -C autobyteus-server-ts exec vitest run <gated e2e file> --no-watch
 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --build
+AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm --silent isolated-app start --edit-test-vault --build
 ```
 
 Gated suites name their keys and gate in the file header. See

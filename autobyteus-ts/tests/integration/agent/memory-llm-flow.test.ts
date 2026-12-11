@@ -7,6 +7,7 @@ import { LLMUserMessage } from '../../../src/llm/user-message.js';
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
 import { createLmstudioLLM, hasLmstudioConfig } from '../helpers/lmstudio-llm-helper.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 const runIntegration = hasLmstudioConfig() ? describe : describe.skip;
 
@@ -27,7 +28,7 @@ runIntegration('Memory assembler with LM Studio', () => {
       memoryManager.ingestUserMessage(userMessage, turnId, 'LLMUserMessageReadyEvent', []);
 
       const assembler = new LLMRequestAssembler(memoryManager);
-      const request = await assembler.prepareRequest(
+      const request = await assembleTestRequest(assembler, 
         userMessage,
         { turnId, requestId: `${turnId}:llm:1` } as any,
         llm.config.systemMessage,

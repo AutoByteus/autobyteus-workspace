@@ -1,0 +1,181 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { defineComponent, h, reactive, ref } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { parseApplicationConfigurationFields } from '@autobyteus/application-sdk-contracts';
+
+const mocks = vi.hoisted(() => ({
+  setup: null as unknown as Record<string, any>,
+  workspaces: null as unknown as Record<string, any>,
+}));
+
+vi.mock('~/composables/useApplicationLaunchSetup', () => ({ useApplicationLaunchSetup: () => mocks.setup }));
+vi.mock('~/composables/mobile/useMobileLaunchWorkspaces', () => ({ useMobileLaunchWorkspaces: () => mocks.workspaces }));
+vi.mock('~/composables/useLocalization', () => ({
+  useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
+}));
+
+import MobileApplicationConfigure from '../MobileApplicationConfigure.vue';
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
+
+const agentRef = { source: 'bundle', kind: 'AGENT', localId: 'writer' } as const;
+const writerView = {
+  slot: { slotKey: 'writer', defaultExecutionResourceRef: agentRef },
+  resourceName: 'Week Writer',
+  packageBaseline: {
+    slotKey: 'writer', executionResourceRef: agentRef, resourceDefinitionId: 'bundle-writer', resourceKind: 'AGENT',
+    leaves: [{ memberAddress: null, displayName: 'Week Writer', agentDefinitionId: 'bundle-writer', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.6-luna', llmConfig: null, provenance: { runtimeKind: null, llmModelIdentifier: null, llmConfig: null } }],
+    teamScopes: [],
+  },
+  savedOverride: null, savedOverrideState: 'ABSENT', effectiveConfiguration: null, issues: [], canResetToPackageDefaults: false, updatedAt: null,
+};
+const fields = parseApplicationConfigurationFields([
+  { key: 'disclosureName', label: 'Your name', kind: 'text' },
+  { key: 'apiKey', label: 'API key', kind: 'secret' },
+]);
+
+/** New run's rows, as their events: the test drives them. */
+const rowEvents: Array<{ props: Record<string, unknown>; emit: (event: string, value: unknown) => void }> = [];
+const RowsStub = defineComponent({
+  name: 'MobileRuntimeModelRows',
+  props: ['runtimeKind', 'llmModelIdentifier', 'seedModelIdentifier', 'llmConfig', 'disabled'],
+  emits: ['update:runtimeKind', 'update:llmModelIdentifier', 'update:llmConfig'],
+  setup(props, { emit }) {
+    rowEvents.push({ props, emit: emit as never });
+    return () => h('div', { 'data-testid': 'rows', 'data-runtime': props.runtimeKind, 'data-model': props.llmModelIdentifier });
+  },
+});
+const SheetStub = defineComponent({
+  name: 'MobileChoiceSheet',
+  props: ['modelValue', 'label', 'items', 'disabled', 'selectedLabel', 'testId', 'itemNoun'],
+  emits: ['update:modelValue', 'open'],
+  setup(props, { slots }) {
+    return () => h('div', { 'data-testid': props.testId, 'data-value': props.modelValue, 'data-label': props.selectedLabel }, slots.footer?.());
+  },
+});
+
+const mountConfigure = () => mount(MobileApplicationConfigure, {
+  props: { applicationId: 'week', appName: 'Week Planner', nodeName: 'Office Mac' },
+  global: { stubs: { MobileRuntimeModelRows: RowsStub, MobileChoiceSheet: SheetStub } },
+});
+
+beforeEach(() => {
+  setActivePinia(createPinia());
+  rowEvents.length = 0;
+  mocks.setup = reactive({
+    loading: false,
+    loadError: null,
+    configurationViews: [writerView],
+    drafts: { writer: { kind: 'AGENT', runtimeKind: '', llmModelIdentifier: '', workspaceRootPath: '' } },
+    defaultWorkspaceRootPath: '/data/applications/week/workspace',
+    saveErrors: {} as Record<string, string | null>,
+    notice: null as unknown,
+    checking: false,
+    configuration: reactive({
+      view: { fields: [{ field: fields[0], state: { kind: 'VALUE', source: 'SAVED', value: 'Ryan', issue: null } }, { field: fields[1], state: { kind: 'SECRET', secretState: 'UNAVAILABLE' } }] },
+      drafts: { disclosureName: { kind: 'text', value: 'Ryan' }, apiKey: { kind: 'secret', mode: 'keep', value: '' } },
+      dirty: false,
+      saveError: null,
+      fieldIssues: {},
+      loadError: null,
+      updateDraft: vi.fn(),
+    }),
+    isSlotDirty: vi.fn(() => false),
+    updateDraft: vi.fn((key: string, draft: unknown) => { mocks.setup.drafts[key] = draft; }),
+    checkAgain: vi.fn(),
+    saveAll: vi.fn(async () => true),
+  });
+  mocks.workspaces = {
+    workspaceItems: ref([{ id: 'ws-1', label: 'notes', detail: '/Users/you/notes' }]),
+    isLoadingPath: ref(false),
+    error: ref<string | null>(null),
+    refresh: vi.fn(async () => undefined),
+    loadByPath: vi.fn(async (path: string) => ({ workspaceId: 'ws-2', rootPath: path })),
+  };
+});
+
+describe('MobileApplicationConfigure', () => {
+  it('shows each agent by name with Runtime, Model and Folder, then the settings; keys show their state only', async () => {
+    const wrapper = mountConfigure();
+    await flushPromises();
+    const heading = wrapper.get('[data-testid="mobile-application-slot-writer"] h2');
+    expect(heading.get('[aria-hidden="true"]').text()).toBe('WW');
+    expect(heading.text()).toContain('Week Writer');
+    expect(wrapper.get('[data-testid="rows"]').attributes()).toMatchObject({ 'data-runtime': 'codex_app_server', 'data-model': 'gpt-5.6-luna' });
+    expect(wrapper.get('[data-testid="mobile-application-folder-writer"]').attributes('data-label')).toBe('Default folder');
+    expect(wrapper.get('[data-testid="mobile-application-key-state-apiKey"]').text()).toBe('Can’t be saved right now');
+    expect(wrapper.find('[data-testid="mobile-application-setting-apiKey"] input').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="mobile-application-configure-computer-note"]').text()).toBe('Keys change in AutoByteus on your computer.');
+    expect(wrapper.get('[data-testid="mobile-application-configure-save"]').attributes('disabled')).toBeDefined();
+    expect(mocks.workspaces.refresh).toHaveBeenCalled();
+  });
+
+  it('a runtime waits for its model; the model choice changes the draft by the desktop rules', async () => {
+    const wrapper = mountConfigure();
+    await flushPromises();
+    rowEvents[0]!.emit('update:runtimeKind', 'claude_agent_sdk');
+    rowEvents[0]!.emit('update:llmModelIdentifier', '');
+    rowEvents[0]!.emit('update:llmConfig', null);
+    await flushPromises();
+    expect(mocks.setup.updateDraft).not.toHaveBeenCalled();
+    expect(wrapper.get('[data-testid="rows"]').attributes()).toMatchObject({ 'data-runtime': 'claude_agent_sdk', 'data-model': '' });
+    rowEvents[0]!.emit('update:llmModelIdentifier', 'claude-sonnet-5');
+    rowEvents[0]!.emit('update:llmConfig', null);
+    await flushPromises();
+    expect(mocks.setup.updateDraft).toHaveBeenCalledTimes(1);
+    expect(mocks.setup.drafts.writer).toEqual({ kind: 'AGENT', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'claude-sonnet-5', workspaceRootPath: '' });
+  });
+
+  it('opens a folder by path through the node and chooses it; the node\'s refusal shows under the field', async () => {
+    const wrapper = mountConfigure();
+    await flushPromises();
+    await wrapper.get('[data-testid="mobile-application-folder-path-writer"]').setValue('/Users/you/plans');
+    await wrapper.get('[data-testid="mobile-application-folder-open-writer"]').trigger('click');
+    await flushPromises();
+    expect(mocks.workspaces.loadByPath).toHaveBeenCalledWith('/Users/you/plans');
+    expect(mocks.setup.drafts.writer.workspaceRootPath).toBe('/Users/you/plans');
+
+    mocks.workspaces.loadByPath = vi.fn(async () => { mocks.workspaces.error.value = 'No folder at this path.'; throw new Error('refused'); });
+    await wrapper.get('[data-testid="mobile-application-folder-path-writer"]').setValue('/missing');
+    await wrapper.get('[data-testid="mobile-application-folder-open-writer"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-folder-error-writer"]').text()).toBe('No folder at this path.');
+  });
+
+  it('the readiness notice: title, problems, effect, the "choose another" fix and Check again (no sign-in fix)', async () => {
+    mocks.setup.notice = {
+      title: 'Week Planner can’t run yet',
+      problems: [{ kind: 'SIGN_IN', text: 'Week Planner is set to use Codex, which isn’t signed in on Office Mac.' }],
+      effect: 'Until this is fixed, Week Planner can’t start its agents, so you can’t enter it yet.',
+      fixes: [{ kind: 'SIGN_IN', runtimeKind: 'codex_app_server', runtimeName: 'Codex', command: 'codex login' }, { kind: 'CHOOSE', text: 'Choose another runtime or model below, then press Save.' }],
+      entryReason: '',
+    };
+    const wrapper = mountConfigure();
+    await flushPromises();
+    const notice = wrapper.get('[data-testid="mobile-application-readiness-notice"]');
+    expect(notice.text()).toContain('isn’t signed in on Office Mac.');
+    expect(notice.text()).toContain('Choose another runtime or model below, then press Save.');
+    expect(notice.text()).not.toContain('codex login');
+    await wrapper.get('[data-testid="mobile-application-readiness-check"]').trigger('click');
+    expect(mocks.setup.checkAgain).toHaveBeenCalled();
+  });
+
+  it('Save sends every changed part; all saved closes it, a refused part shows its reason there and Save stays on', async () => {
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    mocks.setup.configuration.dirty = true;
+    const wrapper = mountConfigure();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-configure-running-note"]').text()).toBe('applications.fullMode.changesApplyNote:Week Planner');
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+
+    mocks.setup.saveAll = vi.fn(async () => { mocks.setup.saveErrors.writer = 'That model is not offered here.'; mocks.setup.configuration.saveError = 'Your name is too long.'; return false; });
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.get('[data-testid="mobile-application-slot-error-writer"]').text()).toBe('That model is not offered here.');
+    expect(wrapper.get('[data-testid="mobile-application-settings-error"]').text()).toBe('Your name is too long.');
+    expect(wrapper.get('[data-testid="mobile-application-configure-save"]').attributes('disabled')).toBeUndefined();
+  });
+});

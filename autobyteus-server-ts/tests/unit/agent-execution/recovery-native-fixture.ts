@@ -9,7 +9,6 @@ import { buildLlmTokenUsageObservation } from 'autobyteus-ts/llm/utils/llm-token
 import { createEnabledMemoryCompactionConfiguration } from 'autobyteus-ts/memory/compaction/memory-compaction-configuration.js';
 import { CompactionPolicy } from 'autobyteus-ts/memory/policies/compaction-policy.js';
 import { COMPACTION_SUMMARY_HEADINGS } from 'autobyteus-ts/memory/compaction/compaction-summary-parser.js';
-import { resolveCompactionPlanningBudget } from 'autobyteus-ts/memory/compaction/compaction-planning-budget.js';
 import { AgentRun } from '../../../src/agent-execution/domain/agent-run.js';
 import { AgentRunContext } from '../../../src/agent-execution/domain/agent-run-context.js';
 import { AgentRunConfig } from '../../../src/agent-execution/domain/agent-run-config.js';
@@ -22,6 +21,11 @@ import { CompactionAttempts } from "../../helpers/compaction-summary-request.js"
 import type { LLMInvocationOptions } from 'autobyteus-ts/llm/base.js';
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
 
+/**
+ * An input whose next request, with the seeded history, reaches the input budget: its request boundary compacts
+ * first, and a retryable failure there holds its turn for the user's retry (DS-004).
+ */
+export const ORIGINAL_A = `ORIGINAL A MUST STAY ${'z'.repeat(21_000)}`;
 export const summary = COMPACTION_SUMMARY_HEADINGS.map(h => `## ${h}\n- Preserve the approved scope; do not deploy.`).join('\n\n');
 export async function eventually(check: () => unknown) {
   // A failed compaction operation includes the summarizer's transcript backoff (1 s + 2 s).
@@ -84,6 +88,5 @@ export async function createRecoveryFixture(postResponse = false) {
     await eventually(()=>parent.requests.length===i+1 && native.context.state.activeTurn===null && run.getInputStateSnapshot().entries.length===0);
   }
   return {native,run,backend,parent,compress,normalizer,rows,registry,coordinator,submit,
-    request:()=>native.context.state.memoryManager!.requestCompaction({requestKind:'hard_input_cap',requestedTurnId:'request',planningBudget:resolveCompactionPlanningBudget({inputBudget:11800,triggerThresholdTokens:5900},7000)}),
     close:async()=>{if(native.isRunning)await native.stop(2);fs.rmSync(dir,{recursive:true,force:true});} };
 }

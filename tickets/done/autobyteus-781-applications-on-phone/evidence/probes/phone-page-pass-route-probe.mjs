@@ -1,0 +1,15 @@
+import Fastify from "fastify";
+import { createHmac, randomBytes } from "node:crypto";
+const secret = randomBytes(32);
+const deviceId = `device_${randomBytes(16).toString("hex")}`;
+const appId = "lead-radar";
+const mac = createHmac("sha256", secret).update(`phone-page-pass\0${appId}\0${deviceId}`, "utf8").digest("base64url");
+const pass = `pp.${deviceId}.${mac}`;
+const app = Fastify();
+let seen = null;
+app.addHook("onRequest", async (req) => { seen = { route: req.routeOptions.url, params: req.params }; });
+app.get("/rest/application-pages/:applicationId/:pageToken/assets/*", async (req) => ({ ok: true, params: req.params }));
+const res = await app.inject({ method: "GET", url: `/rest/application-pages/${appId}/${pass}/assets/index.html` });
+const owner = createHmac("sha256", secret).update(appId, "utf8").digest("base64url");
+console.log(JSON.stringify({ status: res.statusCode, passLen: pass.length, hookParamsHavePass: seen?.params?.pageToken === pass, hookRoute: seen?.route, encodeNeeded: encodeURIComponent(pass) !== pass, ownerHasDot: owner.includes(".") }));
+await app.close();

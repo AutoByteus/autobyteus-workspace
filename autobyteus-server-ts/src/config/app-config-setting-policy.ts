@@ -16,6 +16,8 @@ export const retiredSettingNames = new Set<string>([
   "ENABLE_SKILL_IMPROVEMENT",
   "AUTOBYTEUS_RETROSPECTIVE_SKILL_IMPROVER_AGENT_DEFINITION_ID",
   "ENABLE_SELF_EVOLUTION",
+  // The removed Applications on/off switch (autobyteus-774): Applications are always on.
+  "ENABLE_APPLICATIONS",
 ]);
 
 /**

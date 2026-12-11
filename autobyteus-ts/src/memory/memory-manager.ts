@@ -1,4 +1,4 @@
-import type { CompactionRecoveryBlock, CompactionRetryRequest, CompactionExecutionSite } from './compaction/compaction-recovery.js';
+import type { CompactionRecoveryBlock, CompactionRetryRequest } from './compaction/compaction-recovery.js';
 import { LLMUserMessage } from '../llm/user-message.js';
 import { Message, MessageRole, ToolCallPayload, ToolResultPayload, type MessageMetadata } from '../llm/utils/messages.js';
 import { CompleteResponse } from '../llm/utils/response-types.js';
@@ -9,7 +9,7 @@ import { ToolInvocation } from '../agent/tool-invocation.js';
 import { toModelToolName } from '../agent/tool-search/call-tool.js';
 
 import type { ContextFileReference } from '../agent/message/context-file-reference.js';
-import { RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
+import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
 import { toolCallIdentityKey } from './models/tool-call-identity.js';
 import { MemoryStore } from './store/base-store.js';
 import type { SystemInstructionCaptureResult } from './models/system-instruction-trace.js';
@@ -25,15 +25,16 @@ import type {
 import {
   MemoryManagerCompactionCoordinator,
   type BeginPendingCompactionAttemptResult,
+  type CompactionFailureOutcome,
   type CompactionObservationDecision,
   type CompactionOperationId,
-  type CompactionRequestKind,
   type MemoryManagerCompactionBaseline,
   type PendingCompactionGate,
-  type PendingCompactionRequest,
 } from './memory-manager-compaction-coordinator.js';
 export type {
   BeginPendingCompactionAttemptResult,
+  CompactionFailureClass,
+  CompactionFailureOutcome,
   CompactionObservationDecision,
   CompactionOperationId,
   CompactionRequestKind,
@@ -56,17 +57,17 @@ import {
 import { ToolTraceLifecycleState } from './tool-trace-lifecycle-state.js';
 import { findRecentRawTraceIds } from './recent-raw-trace-selector.js';
 import { requireAgentTurnScopeId, type MemoryProjectionScope } from './memory-projection-scope.js';
-import { getOperationBoundaryNoteContent, OPERATION_BOUNDARY_TRACE_TYPE } from './operation-boundary-trace.js';
+import { getOperationBoundaryNoteContent } from './operation-boundary-trace.js';
 import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from './output-limit-recovery-trace.js';
 import {
   LlmRequestRecoveryBoundary,
   type LlmRequestRecoveryInput,
-  type LlmRequestRecoveryProvenance,
+  type LlmRequestRestoreOptions,
   type LlmRequestRecoverySnapshot,
 } from './llm-request-recovery.js';
 export type {
   LlmRequestRecoveryInput,
-  LlmRequestRecoveryProvenance,
+  LlmRequestRestoreOptions,
   LlmRequestRecoverySnapshot,
 } from './llm-request-recovery.js';
 
@@ -162,17 +163,14 @@ export class MemoryManager {
 
   getAutomaticCompactionConfiguration(): MemoryCompactionConfiguration { return this.automaticCompactionConfiguration; }
 
-  requestCompaction(input: {
-    requestedTurnId?: string | null;
-    requestKind: CompactionRequestKind;
-    planningBudget: CompactionPlanningBudget;
-  }): CompactionOperationId {
-    return this.compactionCoordinator.request(input);
+  /** The next request would not fit: request (or raise to) a hard-cap compaction. */
+  requestHardCapCompaction(input: { requestedTurnId: string; planningBudget: CompactionPlanningBudget }): CompactionOperationId {
+    return this.compactionCoordinator.requestHardCap(input);
   }
 
-  hasPendingCompaction(): boolean { return this.compactionCoordinator.hasPending(); }
+  latestCompactionBudget(): CompactionPlanningBudget | null { return this.compactionCoordinator.getLatestBudget(); }
 
-  getPendingCompactionRequest(): PendingCompactionRequest | null { return this.compactionCoordinator.getPending(); }
+  hasPendingCompaction(): boolean { return this.compactionCoordinator.hasPending(); }
 
   getPendingCompactionGate(): PendingCompactionGate { return this.compactionCoordinator.getPendingGate(); }
 
@@ -181,18 +179,16 @@ export class MemoryManager {
     turnId: string;
   }): BeginPendingCompactionAttemptResult { return this.compactionCoordinator.beginPendingAttempt(input); }
 
-  retainCompactionFailure(operationId: string, executionTurnId: string, errorKind: string, site: CompactionExecutionSite): void {
-    this.compactionCoordinator.retainFailure(operationId, executionTurnId, errorKind, site);
+  settleFailedCompactionAttempt(input: Parameters<MemoryManagerCompactionCoordinator['settleFailedAttempt']>[0]): CompactionFailureOutcome {
+    return this.compactionCoordinator.settleFailedAttempt(input);
   }
+
+  abandonCompactionAttempt(operationId: string): void { this.compactionCoordinator.abandonAttempt(operationId); }
 
   getCompactionRecovery(): CompactionRecoveryBlock | null { return this.compactionCoordinator.getRecovery(); }
   authorizeCompactionRetry(input: CompactionRetryRequest) { return this.compactionCoordinator.authorizeRetry(input); }
-  canStartCompactionTurn(): boolean { return this.compactionCoordinator.canStartTurn(); }
-  bindCompactionRetryTurn(turnId: string): boolean { return this.compactionCoordinator.bindRetryTurn(turnId); }
   isCompactionRetryAuthorizedForTurn(turnId: string): boolean { return this.compactionCoordinator.isRetryAuthorizedForTurn(turnId); }
-  revokeUnusedCompactionRetry(input: CompactionRetryRequest) { return this.compactionCoordinator.revokeUnusedRetry(input); }
   retireCompactionTurn(turnId: string): void { this.compactionCoordinator.retireTurn(turnId); }
-  revokeCompactionRetry(): void { this.compactionCoordinator.revokeRetry(); }
 
   private nextSeq(turnId: string): number {
     const current = (this.seqByTurn.get(turnId) ?? 0) + 1;
@@ -253,10 +249,6 @@ export class MemoryManager {
     );
   }
 
-  ingestToolIntent(toolInvocation: ToolInvocation, turnId?: string, options?: ToolIntentIngestionOptions): void {
-    this.ingestToolIntents([toolInvocation], turnId, options);
-  }
-
   ingestToolIntents(toolInvocations: ToolInvocation[], turnId?: string, options?: ToolIntentIngestionOptions): void {
     if (!toolInvocations.length) return;
     this.persistNormalizedToolIntents(normalizeNativeToolCallBatch(toolInvocations, turnId), options);
@@ -312,10 +304,6 @@ export class MemoryManager {
       assistantContent: response.content ?? null,
       assistantReasoning: response.reasoning ?? null,
     }, responseTraces.map((trace) => trace.id), nativeMetadata);
-  }
-
-  ingestToolResult(event: ToolResultEvent, turnId?: string): void {
-    this.ingestToolResults([event], turnId);
   }
 
   ingestToolResults(events: ToolResultEvent[], turnId?: string, options?: ToolResultIngestionOptions): void {
@@ -433,7 +421,7 @@ export class MemoryManager {
       ? input
       : new RawTraceItem({
           ...input,
-          id: input.id ?? `rt_${Date.now()}_${input.turnId}_${input.traceType}`,
+          id: input.id ?? createRawTraceId(),
           ts: input.ts ?? Date.now() / 1000,
           seq: input.seq ?? this.nextSeq(input.turnId)
         });
@@ -524,7 +512,7 @@ export class MemoryManager {
 
   captureLlmRequestRecoverySnapshot(input: LlmRequestRecoveryInput): LlmRequestRecoverySnapshot { return this.llmRequestRecovery.capture(input); }
 
-  restoreLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot, provenance: LlmRequestRecoveryProvenance): void { this.llmRequestRecovery.restore(snapshot, provenance); }
+  restoreLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot, options: LlmRequestRestoreOptions): void { this.llmRequestRecovery.restore(snapshot, options); }
 
   commitLlmRequestRecoverySnapshot(snapshot: LlmRequestRecoverySnapshot): void { this.llmRequestRecovery.commit(snapshot); }
 
@@ -533,8 +521,6 @@ export class MemoryManager {
   }
 
   installWorkingContextWithoutSnapshot(workingContext: WorkingContext): void { this.workingContextController.install(workingContext); }
-
-
 
   captureCompactionBaseline(): MemoryManagerCompactionBaseline { return this.compactionCoordinator.captureBaseline(); }
 

@@ -1,0 +1,8 @@
+# IMP-12
+# Command: npx vitest run tests/unit/memory tests/unit/agent/loop tests/integration/agent/agent-loop-event-sequence.test.ts tests/integration/agent/runtime/agent-runtime-compaction.test.ts
+# Commit: 12516feb7f
+# Environment: Linux 6.12 (container, root), pnpm 10.28.2, scripted LLMs
+# Date: 2026-12-10
+
+ Test Files  60 passed (60)
+      Tests  469 passed (469)

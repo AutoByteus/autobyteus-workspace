@@ -8,9 +8,6 @@ const APP = 'bundle-app__pkg__signal-desk'
 vi.mock('~/composables/useLocalization', () => ({
   useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params ? `${key}(${Object.values(params).join(',')})` : key) }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,
@@ -30,7 +27,7 @@ import { installFullScreenDouble, type FullScreenDouble } from '~/utils/applicat
 const application = { id: APP, name: 'Signal Desk', iconAssetPath: null } as never
 const feed = (state: 'STARTING' | 'RUNNING' | 'STOPPING', workingAgentCount = 0) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state, workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: APP, state, workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
 })
 const menuItems = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
   .map((item) => item.getAttribute('data-testid')!.replace('application-controls-', ''))

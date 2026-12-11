@@ -1,0 +1,13 @@
+2026-12-11T09:06:24.180Z node up
+2026-12-11T09:06:25.239Z install autobyteus/proofline ok
+2026-12-11T09:06:25.797Z install autobyteus/lead-radar ok
+2026-12-11T09:06:25.802Z apps Lead Radar, Proofline
+2026-12-11T09:06:36.772Z Lead Radar webkit iPhone 15 (393x852) {"ready":true,"overflow":false}
+2026-12-11T09:06:46.063Z Proofline webkit iPhone 15 (393x852) {"ready":true,"overflow":false}
+2026-12-11T09:06:55.295Z Lead Radar webkit iPhone SE (375x667) {"ready":true,"overflow":false}
+2026-12-11T09:07:04.543Z Proofline webkit iPhone SE (375x667) {"ready":true,"overflow":false}
+2026-12-11T09:07:15.181Z Lead Radar chromium Pixel 7 (412x915) {"ready":true,"overflow":false}
+2026-12-11T09:07:24.401Z Proofline chromium Pixel 7 (412x915) {"ready":true,"overflow":false}
+2026-12-11T09:07:33.763Z Lead Radar chromium narrow Android (360x780) {"ready":true,"overflow":false}
+2026-12-11T09:07:43.229Z Proofline chromium narrow Android (360x780) {"ready":true,"overflow":false}
+2026-12-11T09:07:43.423Z done; results in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-781-applications-on-phone/tickets/in-progress/autobyteus-781-applications-on-phone/evidence/probes/probe02-results.json

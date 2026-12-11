@@ -60,7 +60,7 @@ describe('Server settings Compaction failure journey', () => {
       stubs: {
         Icon: true,
         ServerSettingsEndpointCards: true,
-        ApplicationsFeatureToggleCard: true,
+        ApplicationRunsCard: true,
         MediaDefaultModelsCard: true,
         CodexFullAccessCard: true,
         LiveResponseStreamingCard: true,

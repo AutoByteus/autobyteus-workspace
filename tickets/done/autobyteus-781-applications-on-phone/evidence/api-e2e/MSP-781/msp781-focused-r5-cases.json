@@ -1,0 +1,374 @@
+{
+ "header": {
+  "command": "cd autobyteus-web && env -i PATH=\"$PATH\" HOME=<own> TMPDIR=<own> node tests/e2e/mobile-shell-probe.mjs --output-dir=<own> --cases=MSP-781-1,…,MSP-781-8",
+  "commit": "7100a85c0d + API/E2E case module (uncommitted at run time; committed with this evidence)",
+  "environment": "macOS 26 (Darwin 25.5), Node v22.23.1, headless Chrome (system), node apps781 from this worktree dist, production phone bundle",
+  "date": "2026-12-11",
+  "run": "r5 (focused, all eight; MSP-781-7 then failed on the phone pairing step, see r7)"
+ },
+ "cases": {
+  "MSP-781-1": {
+   "result": "Pass",
+   "seconds": 2.4,
+   "rows": {
+    "phone-probe": {
+     "text": "PPPhone ProbePhone Probe: a test application of the phone probe (autobyteus-781).",
+     "running": false,
+     "runningText": null,
+     "notSetUp": false
+    },
+    "phone-second": {
+     "text": "PSPhone Second RunningPhone Second: a test application of the phone probe (autobyteus-781).",
+     "running": true,
+     "runningText": "Running",
+     "notSetUp": false
+    },
+    "phone-model": {
+     "text": "PMPhone ModelNot set upPhone Model: a test application of the phone probe (autobyteus-781).",
+     "running": false,
+     "runningText": null,
+     "notSetUp": true
+    },
+    "phone-key": {
+     "text": "PKPhone KeyNot set upPhone Key: a test application of the phone probe (autobyteus-781).",
+     "running": false,
+     "runningText": null,
+     "notSetUp": true
+    }
+   },
+   "controls": [
+    "PKPhone KeyNot set upPhone Key: a test application of the phone probe (autobyteus-781).",
+    "PMPhone ModelNot set upPhone Model: a test application of the phone probe (autobyteus-781).",
+    "PPPhone ProbePhone Probe: a test application of the phone probe (autobyteus-781).",
+    "PSPhone Second RunningPhone Second: a test application of the phone probe (autobyteus-781)."
+   ],
+   "widths": {
+    "360": {
+     "scrollWidth": 360,
+     "clientWidth": 360
+    },
+    "390": {
+     "scrollWidth": 390,
+     "clientWidth": 390
+    }
+   },
+   "routed": {
+    "url": "?screen=applications",
+    "shown": {
+     "app": false,
+     "list": true,
+     "runs": false,
+     "configure": false,
+     "sheet": false
+    },
+    "unsupported": 0
+   }
+  },
+  "MSP-781-2": {
+   "result": "Pass",
+   "seconds": 2.9,
+   "runningBefore": [
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+   ],
+   "states": [
+    {
+     "state": "busy",
+     "busy": "Opening Phone Probe…"
+    },
+    {
+     "state": "busy",
+     "busy": "Starting Phone Probe…"
+    },
+    {
+     "state": "open",
+     "busy": null
+    }
+   ],
+   "first": {
+    "pass": true,
+    "loadId": "oelp7xbvho",
+    "origin": "null"
+   },
+   "pageState": {
+    "loadId": "oelp7xbvho",
+    "notifications": 1,
+    "ping": {
+     "pong": true,
+     "echo": "from the phone",
+     "pid": 36196
+    },
+    "echo": "echo:hello-781",
+    "echoClose": null,
+    "errors": []
+   },
+   "frameRequests": 4,
+   "frameRequestsWithAuthorization": [],
+   "frameRequestsFromFrame": 4,
+   "pageSockets": [
+    "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+    "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo"
+   ],
+   "runningAfterOpen": [
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+   ],
+   "rowAfterBack": {
+    "text": "PPPhone Probe RunningPhone Probe: a test application of the phone probe (autobyteus-781).",
+    "running": true,
+    "runningText": "Running",
+    "notSetUp": false
+   },
+   "again": {
+    "pass": true,
+    "loadId": "oelp7xbvho",
+    "origin": "null"
+   },
+   "menu": "Configure Reload page",
+   "reloaded": {
+    "pass": true,
+    "loadId": "01yybaw7bm6y",
+    "origin": "null"
+   },
+   "pingAfterReload": {
+    "pong": true,
+    "echo": "from the phone",
+    "pid": 36196
+   },
+   "reloadRequests": [
+    "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/page",
+    "GET /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/index.html",
+    "GET /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/assets/ui/app.js",
+    "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d6d6f64656c__70686f6e652d6d6f64656c/execution-resource-configurations",
+    "GET /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d6b6579__70686f6e652d6b6579/execution-resource-configurations",
+    "POST /rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/queries/ping"
+   ],
+   "runningAfterReload": [
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265",
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+   ],
+   "probeFramesWhileSecond": 0,
+   "keptWhileSecond": [
+    "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d7365636f6e64__70686f6e652d7365636f6e64"
+   ],
+   "reopened": {
+    "pass": true,
+    "loadId": "ihk0k84z0rq",
+    "origin": "null"
+   },
+   "secondFramesAfter": 0,
+   "sinceOpen": 111
+  },
+  "MSP-781-3": {
+   "result": "Pass",
+   "seconds": 7.4,
+   "modelScreen": {
+    "state": "not_set_up",
+    "title": "Phone Model isn’t set up yet",
+    "text": "Can't run yet: the model isn't offered.",
+    "configure": 1,
+    "tryAgain": 0,
+    "running": false
+   },
+   "configureBefore": {
+    "runtime": "Antigravity CLI",
+    "model": "gemini-retired-781",
+    "notice": "Phone Model can't run yetPhone Model is set to use a model that Antigravity CLI doesn't offer on Apps Test Node.Until this is fixed, Phone Model can't start its agents, so you can't enter it yet.Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save.Check again",
+    "keyState": "Not set",
+    "keyInput": false,
+    "settings": [
+     "mobile-application-setting-greeting",
+     "mobile-application-setting-apiKey"
+    ],
+    "saveDisabled": true
+   },
+   "modelRows": [
+    "Gemini test"
+   ],
+   "chosen": "Gemini test",
+   "readinessAfterSave": "RUNNABLE",
+   "afterSave": {
+    "state": "open",
+    "configureOpen": 0
+   },
+   "savedGreeting": {
+    "kind": "VALUE",
+    "source": "SAVED",
+    "value": "hi from the phone",
+    "issue": null
+   },
+   "savedModel": [
+    "\"llmModelIdentifier\":\"gemini-3.8-flash-low\""
+   ],
+   "runningModel": true,
+   "keyScreen": {
+    "state": "not_set_up",
+    "title": "Phone Key isn’t set up yet",
+    "text": "Finish setting it up in AutoByteus on your computer.",
+    "configure": 0,
+    "tryAgain": 1
+   },
+   "afterTryAgain": {
+    "state": "not_set_up",
+    "running": false
+   },
+   "keySet": 200,
+   "keyOpened": {
+    "state": "open",
+    "running": true
+   }
+  },
+  "MSP-781-4": {
+   "result": "Pass",
+   "seconds": 1.2,
+   "stop": 200,
+   "stopped": {
+    "state": "stopped",
+    "title": "Phone Key was stopped",
+    "text": "Stopped from your computer.",
+    "actions": [
+     "Try again"
+    ]
+   },
+   "row": {
+    "text": "PKPhone KeyPhone Key: a test application of the phone probe (autobyteus-781).",
+    "running": false,
+    "runningText": null,
+    "notSetUp": false
+   },
+   "newLoad": true,
+   "running": true
+  },
+  "MSP-781-5": {
+   "result": "Pass",
+   "seconds": 17.4,
+   "restartsBefore": 0,
+   "restarted": {
+    "state": "restarted",
+    "title": "Apps Test Node restarted",
+    "text": "Phone Probe stopped.",
+    "restarts": 1
+   },
+   "oldPassAnswer": {
+    "status": 401,
+    "code": "NODE_CREDENTIAL_REQUIRED"
+   },
+   "reopened": {
+    "pass": true,
+    "newPass": true,
+    "newLoad": true
+   },
+   "restartsB": 1,
+   "restartsSeen": 2,
+   "afterKept": {
+    "state": "open",
+    "newPass": true,
+    "newLoad": true
+   }
+  },
+  "MSP-781-6": {
+   "result": "Pass",
+   "seconds": 5.4,
+   "sheet": {
+    "title": "Open links.example.test:58944 in your browser?",
+    "focused": "mobile-application-link-cancel"
+   },
+   "afterCancel": {
+    "sheet": 0,
+    "popups": 0,
+    "hits": 0
+   },
+   "quiet": 0,
+   "opened": {
+    "popups": [],
+    "hits": [
+     "/781-link/lead?q=phone"
+    ],
+    "sheet": 0
+   },
+   "linkSettings": 0
+  },
+  "MSP-781-8": {
+   "result": "Pass",
+   "seconds": 1.9,
+   "split": {
+    "runs": {
+     "x": 0,
+     "w": 380,
+     "visible": true
+    },
+    "pane": {
+     "x": 380,
+     "w": 800,
+     "visible": true
+    },
+    "list": {
+     "x": 380,
+     "w": 800,
+     "visible": true
+    },
+    "back": "none"
+   },
+   "appPane": {
+    "runs": {
+     "x": 0,
+     "w": 380
+    },
+    "page": {
+     "x": 380,
+     "w": 800
+    },
+    "back": {
+     "x": 384,
+     "w": 152
+    }
+   }
+  },
+  "MSP-781-7": {
+   "result": "Fail",
+   "seconds": 40.5,
+   "error": "TR-014 the phone shows its pairing screen (by itself or at the next step), its session gone",
+   "details": {
+    "revoke": 200,
+    "openBefore": [
+     "/ws/agent-package-definitions",
+     "/ws/applications/running",
+     "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+     "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo"
+    ],
+    "stillOpen": [],
+    "closedWithin": [
+     {
+      "path": "/ws/agent-package-definitions",
+      "ms": 0
+     },
+     {
+      "path": "/ws/applications/running",
+      "ms": 0
+     },
+     {
+      "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+      "ms": 0
+     },
+     {
+      "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d6e3548673679253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo",
+      "ms": 0
+     }
+    ],
+    "pageSaw": {
+     "code": 4403,
+     "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+    },
+    "reopenedAfter": [],
+    "pairingByItself": 0,
+    "pairingShown": 0,
+    "sessionLeft": true,
+    "oldAnswer": {
+     "status": 403,
+     "code": "REMOTE_ACCESS_DEVICE_REVOKED"
+    }
+   }
+  }
+ },
+ "browserErrorsUnknown": [],
+ "browserErrorsKnownCount": 39
+}

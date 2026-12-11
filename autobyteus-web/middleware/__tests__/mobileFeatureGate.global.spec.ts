@@ -74,6 +74,14 @@ describe('mobileFeatureGate.global middleware', () => {
     });
   });
 
+  it('autobyteus-781 opens the phone Applications screen for the Applications address', async () => {
+    for (const path of ['/applications', '/mobile/applications/app-1']) {
+      navigateToMock.mockReset();
+      await runMiddleware(path);
+      expect(navigateToMock, path).toHaveBeenCalledWith({ path: '/', query: { screen: 'applications' } });
+    }
+  });
+
   it('uses the standalone /mobile page as home outside the mobile static build', async () => {
     mobileRuntimeState.homePath = '/mobile';
 

@@ -1,19 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { applicationsCapabilityStoreMock, runtime } = vi.hoisted(() => ({
-  applicationsCapabilityStoreMock: {
-    isEnabled: false,
-    ensureResolved: vi.fn().mockResolvedValue(null),
-  },
+const { runtime } = vi.hoisted(() => ({
   runtime: { mobile: false },
 }));
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({ path: '/agents', query: {} }),
-}));
-
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => applicationsCapabilityStoreMock,
 }));
 
 vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({
@@ -29,39 +21,29 @@ import {
 
 const navKeys = () => useShellPrimaryNavigation().primaryNavItems.value.map((item) => item.key);
 
-describe('useShellPrimaryNavigation capability gating', () => {
+describe('useShellPrimaryNavigation', () => {
   beforeEach(() => {
-    applicationsCapabilityStoreMock.isEnabled = false;
     runtime.mobile = false;
-    vi.clearAllMocks();
   });
 
-  // projects-always-on (AC-001): Projects needs no capability; it is always shown on desktop.
-  it.each<{ applicationsEnabled: boolean; expectedKeys: string[] }>([
-    { applicationsEnabled: false, expectedKeys: ['chat', 'agents', 'agentTeams', 'agentOrgs', 'projects', 'skills', 'memory', 'nodes', 'integrations'] },
-    { applicationsEnabled: true, expectedKeys: ['chat', 'agents', 'agentTeams', 'agentOrgs', 'projects', 'applications', 'skills', 'memory', 'nodes', 'integrations'] },
-  ])('always shows Projects immediately after Agent Orgs on desktop (Applications enabled: $applicationsEnabled)', ({ applicationsEnabled, expectedKeys }) => {
-    applicationsCapabilityStoreMock.isEnabled = applicationsEnabled;
-
-    expect(navKeys()).toEqual(expectedKeys);
+  // projects-always-on (AC-001) and autobyteus-774 (REQ-001): Projects and Applications need no setting; both are always
+  // shown on desktop, Projects directly after Agent Orgs and Applications after Projects.
+  it('always shows Projects and Applications on desktop', () => {
+    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'projects', 'applications', 'skills', 'memory', 'nodes', 'integrations']);
   });
 
-  it('keeps Projects hidden in the mobile remote-access runtime (AC-004)', () => {
+  // autobyteus-781: Applications is no longer gated; the phone's `/applications` opens its own Applications screen.
+  it('keeps Projects hidden in the mobile remote-access runtime (AC-004); Applications stays', () => {
     runtime.mobile = true;
 
-    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'skills', 'memory']);
+    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'applications', 'skills', 'memory']);
   });
 
-  it('resolves only the Applications capability when navigation readiness is requested, tolerating failures', async () => {
-    applicationsCapabilityStoreMock.ensureResolved.mockRejectedValueOnce(new Error('boom'));
-
-    await expect(useShellPrimaryNavigation().ensurePrimaryNavigationReady()).resolves.toBeDefined();
-    expect(applicationsCapabilityStoreMock.ensureResolved).toHaveBeenCalledOnce();
-  });
-
-  it('routes and matches the Projects destination', () => {
+  it('routes and matches the Projects and Applications destinations', () => {
     expect(resolveShellPrimaryRoute('projects')).toBe('/projects');
+    expect(resolveShellPrimaryRoute('applications')).toBe('/applications');
     expect(isShellPrimaryRouteActive('projects', { path: '/projects/project_1', query: {} })).toBe(true);
     expect(isShellPrimaryRouteActive('projects', { path: '/applications', query: {} })).toBe(false);
+    expect(isShellPrimaryRouteActive('applications', { path: '/applications/brief-studio', query: {} })).toBe(true);
   });
 });

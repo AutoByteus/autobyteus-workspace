@@ -1,0 +1,11 @@
+# DEL-07c: the two LM Studio memory flows of DEL-07, alone on 479c19d9c0 (as IMP-23b)
+# command: ./node_modules/.bin/vitest run --no-watch tests/integration/agent/memory-llm-flow.test.ts tests/integration/agent/memory-tool-call-flow.test.ts
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  01:47:35
+   Duration  5.31s (transform 1.37s, setup 130ms, import 4.03s, tests 5.28s, environment 0ms)
+

@@ -11,7 +11,7 @@ import {
 } from '@autobyteus/application-sdk-contracts'
 import { useLocalization } from '~/composables/useLocalization'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
-import type { ApplicationConfigurationGateInput } from '~/utils/application/applicationSetupGate'
+import { configurationBlockingReason, type ApplicationConfigurationGateInput } from '~/utils/application/applicationSetupGate'
 
 /** What the user is editing for one field. A typed secret lives only here, until save or cancel. */
 export type ApplicationConfigurationDraft =
@@ -178,9 +178,7 @@ export const useApplicationConfiguration = (input: {
     saving: saving.value,
     saveError: saveError.value,
     dirty: dirty.value,
-    blockingReason: view.value?.readiness.status === 'INCOMPLETE'
-      ? view.value.readiness.issues[0]?.message ?? null
-      : null,
+    blockingReason: configurationBlockingReason(view.value),
   }))
 
   return reactive({

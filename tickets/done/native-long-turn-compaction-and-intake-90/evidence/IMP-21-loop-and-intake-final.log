@@ -1,0 +1,50 @@
+# IMP-21
+# Command: npx vitest run tests/integration/agent/agent-loop-event-sequence.test.ts tests/unit/agent/turn-input-intake.test.ts (autobyteus-ts)
+# Commit: 651551827b
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: the loop file with every new AC test (SR-005, AC-012, AC-003, AC-008, AC-010); the only file changed after IMP-13.
+
+ ✓ tests/unit/agent/turn-input-intake.test.ts > TurnInputIntake > keeps offers pending in arrival order; peek does not take them 2ms
+ ✓ tests/unit/agent/turn-input-intake.test.ts > TurnInputIntake > settles a claimed offer as taken when its trace was recorded, else refused 1ms
+ ✓ tests/unit/agent/turn-input-intake.test.ts > TurnInputIntake > close refuses pending and later offers but leaves claimed ones to their settlement 0ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning 127ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle 114ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success 122ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed 124ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries 123ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream 123ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a provider error keeps the turn input in the context as text, without its media (AC-012) 152ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > accepted inputs on a failed call (REQ-013) > a Stop during the call keeps the turn input with its media 117ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3) 118ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream 122ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error 120ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues 118ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed 230ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn 3273ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a compaction requested mid-turn runs before the next request of the same turn (AC-001) 198ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 3302ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005) 146ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > messages offered during a tool call are in the next request, in arrival order, once each (AC-008) 94ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > when a compaction is due at that boundary, the request has the summary, then the messages (AC-008, REQ-010) 175ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > waiting messages count toward the boundary projection: their size alone makes the compaction due (REQ-010) 176ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message is settled even when the request assembly then fails 101ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message offered during the final answer is refused when the turn ends, never entering it (AC-010) 90ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a message waits refuses it; it never enters the turn (AC-010, UC-012) 65ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010) 189ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > stopping the agent with a message waiting refuses it as runtime_stopped 69ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > offers to another turn or with no turn running are refused as turn_not_active 64ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a taken message memory could not record is refused and not sent (DS-006) 85ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a Stop while a taken message is processed: it is still appended and taken; the turn stops before sending 96ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a provider error keeps both as text, without their images 84ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend 98ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken into a call refused as too long is sent again with it, once (DS-005) 101ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > is compacted and sent again once, with the input's media, and then succeeds 217ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > refused again, ends the turn with the size message; the compaction request stays for the next turn 192ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its count (AR-009) 197ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of its limit + 1 without a count (AR-009) 219ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the context window + 1 without numbers (AR-009) 198ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > a provider size refusal (REQ-003, AC-003) > records the refusal as an observation of the latest calibration when that projects more (AR-009) 212ms
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005) 188ms
+ Test Files  2 passed (2)
+      Tests  41 passed (41)

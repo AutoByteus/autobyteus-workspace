@@ -1,0 +1,6 @@
+# DEL-21-hygiene-after-archive (DR-002), 2026-12-11T03:09:05Z
+# command: python3 scripts/check_repository_artifact_hygiene.py (after git mv to tickets/done, at dc2c2d17ea)
+Repository artifact hygiene check passed.
+Tracked files scanned: 116161
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

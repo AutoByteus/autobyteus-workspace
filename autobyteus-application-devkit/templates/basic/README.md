@@ -28,4 +28,4 @@ pnpm start      # runs an existing build in your AutoByteus installation's engin
 
 `validate`, `dev` and `start` need an AutoByteus installation: the desktop app, found at its standard location, or given with `--autobyteus <path>` or the `AUTOBYTEUS_INSTALLATION` environment variable (Linux: an AppImage extracted with `--appimage-extract`, then `squashfs-root`). `pnpm validate --target package` (npm: `npm run validate -- --target package`) runs only the devkit's checks and needs none.
 
-Do not import this source repository root into AutoByteus. Import `dist/importable-package` after packing: Settings → Application Packages → Import Package.
+Do not import this source repository root into AutoByteus. Install `dist/importable-package` after packing: Applications page → Install from file or folder → From a folder.

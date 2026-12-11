@@ -2,7 +2,6 @@ import { LLMUserMessage } from '../llm/user-message.js';
 import { Message, MessageRole, leadingSystemMessages } from '../llm/utils/messages.js';
 import { computeLlmRequestPrefixDigest } from './llm-request-prefix-digest.js';
 import { MemoryManager } from '../memory/memory-manager.js';
-import { PendingCompactionExecutor } from '../memory/compaction/pending-compaction-executor.js';
 import {
   UNKNOWN_MULTIMODAL_CAPABILITIES,
   type MultimodalCapabilities,
@@ -12,18 +11,20 @@ import {
   type MediaInputDiagnostic,
 } from '../llm/utils/media-input-sanitizer.js';
 import type { LlmRequestRecoverySnapshot } from '../memory/llm-request-recovery.js';
+import { acceptedInputsStart, type AcceptedInputsStart } from '../memory/accepted-input-media.js';
 
 export type LlmRequestAssemblyIdentity = Readonly<{
   turnId: string;
   requestId: string;
-  /** Not the turn's first LLM call (a tool-result or recovery continuation): no pre-request compaction. */
-  isTurnContinuation?: boolean;
-  /**
-   * The raw traces of this turn's input, when memory recorded them explicitly (an input carrying
-   * a platform notice). Without it, the working-context entry is linked by matching content.
-   */
-  inputRawTraceIds?: readonly string[] | null;
-  signal: AbortSignal;
+}>;
+
+/**
+ * One input a request carries: the turn's input, or an input taken into the running turn. Its
+ * working-context entry links to `rawTraceIds` (null: found by matching content).
+ */
+export type AcceptedRequestInput = Readonly<{
+  message: LLMUserMessage;
+  rawTraceIds: readonly string[] | null;
 }>;
 
 export type RequestPackage = {
@@ -32,61 +33,75 @@ export type RequestPackage = {
   /** The exact tool schemas to send; they are part of the prefix the request is bound to. */
   tools: ReadonlyArray<Record<string, unknown>>;
   mediaDiagnostics: MediaInputDiagnostic[];
-  didCompact: boolean;
   recoverySnapshot: LlmRequestRecoverySnapshot;
 };
 
+/** The working-context message an accepted input becomes. */
+export const toWorkingContextUserMessage = (userMessage: LLMUserMessage): Message =>
+  new Message(MessageRole.USER, {
+    content: userMessage.content,
+    image_urls: userMessage.image_urls,
+    audio_urls: userMessage.audio_urls,
+    video_urls: userMessage.video_urls,
+  });
+
+/**
+ * The working-context steps of one request boundary (owner of the order: `LlmPhase`).
+ * `prepareForRequest` settles the context a compaction would see; `assembleRequest` appends the
+ * accepted inputs and renders the request.
+ */
 export class LLMRequestAssembler {
   constructor(
     private readonly memoryManager: MemoryManager,
-    private readonly pendingCompactionExecutor: PendingCompactionExecutor | null = null,
     private readonly multimodalCapabilities: MultimodalCapabilities = UNKNOWN_MULTIMODAL_CAPABILITIES,
   ) {}
 
-  async prepareRequest(
-    additionalUserMessage: LLMUserMessage | null,
-    identity: LlmRequestAssemblyIdentity,
-    systemPrompt: string | null | undefined,
-    requestTools: ReadonlyArray<Record<string, unknown>>,
-  ): Promise<RequestPackage> {
+  /**
+   * System prompt, a protocol-safe context, and the request prefix bound. A compaction's cached
+   * summary request replays the history under the current prefix, so reasoning bound to a
+   * changed prefix is removed first.
+   */
+  prepareForRequest(requestTools: ReadonlyArray<Record<string, unknown>>, systemPrompt: string | null | undefined): void {
     this.ensureSystemPrompt(systemPrompt ?? undefined);
     this.memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm({
       recoverySourceEvent: 'LLMRequestAssembler.preCompaction',
     });
-
-    // Compaction runs only on a turn's first LLM call. Its cached summary request replays the
-    // history under the current prefix, so reasoning bound to a changed prefix is removed first.
-    const compactionExecutor = identity.isTurnContinuation ? null : this.pendingCompactionExecutor;
-    if (compactionExecutor) this.bindRequestPrefix(requestTools);
-    const didCompact = compactionExecutor
-      ? await compactionExecutor.executeIfAuthorized({
-          executionSite: 'before_parent_request',
-          turnId: identity.turnId,
-          signal: identity.signal,
-        })
-      : false;
-    // Compaction can change the leading system run, so bind again before the checkpoint.
     this.bindRequestPrefix(requestTools);
+  }
 
-    const recoverySnapshot = this.captureRecoverySnapshot(identity);
+  /**
+   * Appends and persists each accepted input, in order, before the recovery snapshot, so a failed
+   * call keeps them (REQ-013): the restore removes their media unless told to keep it.
+   */
+  async assembleRequest(
+    inputs: readonly AcceptedRequestInput[],
+    identity: LlmRequestAssemblyIdentity,
+    requestTools: ReadonlyArray<Record<string, unknown>>,
+  ): Promise<RequestPackage> {
+    // A compaction can change the leading system run, so bind again before the checkpoint.
+    this.bindRequestPrefix(requestTools);
+    const inputsStart: AcceptedInputsStart | null = inputs.length
+      ? acceptedInputsStart(this.memoryManager.getWorkingContextMessages())
+      : null;
+    for (const input of inputs) {
+      this.memoryManager.appendWorkingContextUserMessage(
+        toWorkingContextUserMessage(input.message),
+        input.rawTraceIds
+          ? { turnId: identity.turnId, rawTraceIds: [...input.rawTraceIds] }
+          : { turnId: identity.turnId }
+      );
+    }
+    const recoverySnapshot = this.captureRecoverySnapshot(identity, inputsStart);
     try {
-      if (additionalUserMessage) {
-        this.memoryManager.appendWorkingContextUserMessage(
-          this.buildUserMessage(additionalUserMessage),
-          identity.inputRawTraceIds
-            ? { turnId: identity.turnId, rawTraceIds: [...identity.inputRawTraceIds] }
-            : { turnId: identity.turnId }
-        );
-      }
       this.memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm({
         recoverySourceEvent: 'LLMRequestAssembler.preRender',
       });
       const finalMessages = this.memoryManager.getWorkingContextMessages();
-      return await this.buildRequestPackage(finalMessages, requestTools, didCompact, recoverySnapshot);
+      return await this.buildRequestPackage(finalMessages, requestTools, recoverySnapshot);
     } catch (error) {
       this.memoryManager.restoreLlmRequestRecoverySnapshot(recoverySnapshot, {
         reason: 'request assembly failed after the stable-base checkpoint',
-        sourceEvent: 'LLMRequestAssembler.prepareRequest',
+        sourceEvent: 'LLMRequestAssembler.assembleRequest',
       });
       throw error;
     }
@@ -107,7 +122,6 @@ export class LLMRequestAssembler {
   private async buildRequestPackage(
     canonicalMessages: Message[],
     tools: ReadonlyArray<Record<string, unknown>>,
-    didCompact: boolean,
     recoverySnapshot: LlmRequestRecoverySnapshot,
   ): Promise<RequestPackage> {
     const sanitized = await sanitizeMediaInputMessages(canonicalMessages, this.multimodalCapabilities);
@@ -119,26 +133,18 @@ export class LLMRequestAssembler {
       outboundMessages: sanitized.outboundMessages,
       tools,
       mediaDiagnostics: sanitized.diagnostics,
-      didCompact,
       recoverySnapshot,
     };
   }
 
   private captureRecoverySnapshot(
     identity: LlmRequestAssemblyIdentity,
+    inputsStart: AcceptedInputsStart | null,
   ): LlmRequestRecoverySnapshot {
     return this.memoryManager.captureLlmRequestRecoverySnapshot({
       turnId: identity.turnId,
       requestId: identity.requestId,
-    });
-  }
-
-  private buildUserMessage(userMessage: LLMUserMessage): Message {
-    return new Message(MessageRole.USER, {
-      content: userMessage.content,
-      image_urls: userMessage.image_urls,
-      audio_urls: userMessage.audio_urls,
-      video_urls: userMessage.video_urls
+      acceptedInputsStart: inputsStart,
     });
   }
 

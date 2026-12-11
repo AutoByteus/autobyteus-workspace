@@ -1,0 +1,329 @@
+[
+  {
+    "case": "OLR-E2E-007",
+    "name": "OLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes",
+    "state": "pass",
+    "errors": [],
+    "details": {
+      "observedPrompt": 22499,
+      "settings": {
+        "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "27154",
+        "AUTOBYTEUS_COMPACTION_TRIGGER_RATIO": "0.95"
+      },
+      "runLimit": 1024,
+      "error": null,
+      "calls": [
+        {
+          "index": 4,
+          "phase": "OLR-E2E-007",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 1024
+          },
+          "rewritten": true,
+          "status": 200,
+          "stopSignals": [
+            "model_context_window_exceeded"
+          ],
+          "maxReportedOutputTokens": 194,
+          "responseHasToolCall": true,
+          "responseHasVisibleText": false,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 22526,
+            "cacheRead": 22495,
+            "cacheWrite": 27,
+            "output": 194
+          },
+          "strictInjected": false,
+          "summaryMode": null
+        },
+        {
+          "index": 5,
+          "phase": "OLR-E2E-007",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 6788
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "end_turn"
+          ],
+          "maxReportedOutputTokens": 1310,
+          "responseHasToolCall": false,
+          "responseHasVisibleText": true,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 14515,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "output": 1310
+          },
+          "strictInjected": false,
+          "summaryMode": "transcript"
+        },
+        {
+          "index": 6,
+          "phase": "OLR-E2E-007",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 1024
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "tool_use"
+          ],
+          "maxReportedOutputTokens": 288,
+          "responseHasToolCall": true,
+          "responseHasVisibleText": false,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 10431,
+            "cacheRead": 5055,
+            "cacheWrite": 5372,
+            "output": 288
+          },
+          "strictInjected": false,
+          "summaryMode": null
+        },
+        {
+          "index": 7,
+          "phase": "OLR-E2E-007",
+          "host": "api.anthropic.com",
+          "pathname": "/v1/messages",
+          "stream": true,
+          "limits": {
+            "max_tokens": 1024
+          },
+          "rewritten": false,
+          "status": 200,
+          "stopSignals": [
+            "end_turn"
+          ],
+          "maxReportedOutputTokens": 3,
+          "responseHasToolCall": false,
+          "responseHasVisibleText": true,
+          "errorBody": null,
+          "usage": {
+            "inputTotal": 10762,
+            "cacheRead": 10427,
+            "cacheWrite": 333,
+            "output": 3
+          },
+          "strictInjected": false,
+          "summaryMode": null
+        }
+      ],
+      "frames": [
+        {
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "type": "AGENT_COMMAND_ACK",
+          "status": {
+            "status": "initializing",
+            "background_tasks_running": 0,
+            "recoverableBlock": null,
+            "agent_id": "output_limit_recovery_writer_680a783e_b1fb6257502e410098fd52628eea285e"
+          },
+          "state": "accepted"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "running"
+        },
+        {
+          "type": "TURN_STARTED"
+        },
+        {
+          "type": "USER_MESSAGE"
+        },
+        {
+          "type": "SEGMENT_START",
+          "segment_type": "write_file"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "SEGMENT_END",
+          "failed": true,
+          "error": "The response stopped: the request exceeded the model's context window (provider reason: model_context_window_exceeded)."
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "pending"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "phase": "requested"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "phase": "started"
+        },
+        {
+          "type": "TOKEN_USAGE_UPDATED"
+        },
+        {
+          "type": "COMPACTION_STATUS",
+          "completion_status": "complete",
+          "completion_reason": "end_turn",
+          "phase": "completed"
+        },
+        {
+          "type": "SEGMENT_START",
+          "segment_type": "write_file"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "streaming"
+        },
+        {
+          "type": "SEGMENT_END"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "pending"
+        },
+        {
+          "type": "TOKEN_USAGE_UPDATED"
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "tool_name": "write_file"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "pending"
+        },
+        {
+          "type": "TOOL_LOG",
+          "tool_name": "write_file"
+        },
+        {
+          "type": "TOOL_LOG",
+          "tool_name": "write_file"
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "tool_name": "write_file"
+        },
+        {
+          "type": "FILE_CHANGE",
+          "status": "available"
+        },
+        {
+          "type": "TOOL_LOG",
+          "tool_name": "write_file"
+        },
+        {
+          "type": "SEGMENT_START",
+          "segment_type": "text"
+        },
+        {
+          "type": "SEGMENT_END"
+        },
+        {
+          "type": "TOKEN_USAGE_UPDATED"
+        },
+        {
+          "type": "ASSISTANT_COMPLETE"
+        },
+        {
+          "type": "TURN_COMPLETED"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "initializing"
+        },
+        {
+          "type": "AGENT_STATUS",
+          "status": "idle"
+        }
+      ],
+      "compactionFrames": [
+        {
+          "phase": "requested",
+          "turn_id": "turn_0005",
+          "compaction_operation_id": "compaction_operation_mxiczvco_1",
+          "requested_turn_id": "turn_0005",
+          "occurred_at": "2026-12-11T02:20:47.374Z"
+        },
+        {
+          "turn_id": "turn_0005",
+          "compaction_operation_id": "compaction_operation_mxiczvco_1",
+          "requested_turn_id": "turn_0005",
+          "execution_turn_id": "turn_0005",
+          "selected_block_count": 6,
+          "raw_trace_count": 6,
+          "phase": "started",
+          "occurred_at": "2026-12-11T02:20:47.375Z"
+        },
+        {
+          "turn_id": "turn_0005",
+          "compaction_operation_id": "compaction_operation_mxiczvco_1",
+          "requested_turn_id": "turn_0005",
+          "execution_turn_id": "turn_0005",
+          "selected_block_count": 6,
+          "raw_trace_count": 6,
+          "compaction_model_identifier": "claude-haiku-5-5",
+          "summarizer_provider": "ANTHROPIC",
+          "compaction_invocation_id": "compaction_compaction_operation_mxiczvco_1_1",
+          "completion_status": "complete",
+          "completion_reason": "end_turn",
+          "summary_char_count": 2373,
+          "summary_token_count": 607,
+          "phase": "completed",
+          "compacted_block_count": 6,
+          "occurred_at": "2026-12-11T02:20:53.740Z"
+        }
+      ],
+      "fileText": "hello",
+      "resendMessages": [
+        {
+          "role": "user",
+          "text": "## Task and constraints\n- The user supplied 450 warehouse inventory notes (Note 1 through Note 450) in three batches of 150 and asked the assistant to keep them for later.\n- Each batch ended with \"Keep these warehouse notes for later. Reply with only the word ok.\" The assistant replied only \"ok\" eac",
+          "toolUses": 0,
+          "toolResults": []
+        },
+        {
+          "role": "assistant",
+          "text": "ok",
+          "toolUses": 0,
+          "toolResults": []
+        },
+        {
+          "role": "user",
+          "text": "Create hello.txt with write_file containing exactly the text: hello",
+          "toolUses": 0,
+          "toolResults": []
+        }
+      ],
+      "nextError": null
+    },
+    "at": "2026-12-11T02:20:56.825Z"
+  }
+]

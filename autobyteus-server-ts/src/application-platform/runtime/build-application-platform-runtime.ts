@@ -310,10 +310,6 @@ export const buildApplicationPlatformRuntime = (
         executionResources: Object.freeze({
           getApplicationLaunchConfigurationView: services.orchestrationHostService
             .getApplicationLaunchConfigurationView.bind(services.orchestrationHostService),
-          previewSelectedApplicationResource: services.orchestrationHostService
-            .previewSelectedApplicationResource.bind(services.orchestrationHostService),
-          listAvailableExecutionResources: services.orchestrationHostService
-            .listAvailableExecutionResources.bind(services.orchestrationHostService),
           upsertApplicationLaunchOverride: services.orchestrationHostService
             .upsertApplicationLaunchOverride.bind(services.orchestrationHostService),
           removeApplicationLaunchOverride: services.orchestrationHostService
@@ -322,6 +318,7 @@ export const buildApplicationPlatformRuntime = (
         configuration: Object.freeze({
           getView: applicationConfiguration.getView.bind(applicationConfiguration),
           saveChanges: applicationConfiguration.saveChanges.bind(applicationConfiguration),
+          saveNonSecretChanges: applicationConfiguration.saveNonSecretChanges.bind(applicationConfiguration),
         }),
         linkSettings: Object.freeze({
           getLinkSettings: linkTrust.getLinkSettings.bind(linkTrust),

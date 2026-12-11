@@ -17,6 +17,7 @@ import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
 import { providerApiKeyResolver } from '../../../unit/provider-api-key-resolver-test-helpers.js';
 import { liveProviderTest } from '../../../../../test-support/test-vault/test-vault.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 
 const live = liveProviderTest('DeepSeek');
 
@@ -174,20 +175,20 @@ describe('DeepSeekLLM reasoning continuation payloads', () => {
         assistantContent: 'I will look up the weather first.',
         assistantReasoning: 'The user asks for current weather data, so I need the weather tool.'
       });
-      manager.ingestToolResult(
-        new ToolResultEvent(
+      manager.ingestToolResults(
+        [new ToolResultEvent(
           'get_weather',
           { location: 'Hangzhou', date: 'tomorrow', forecast: 'sunny' },
           'call_weather_1',
           undefined,
           { location: 'Hangzhou', date: 'tomorrow' },
           turnId
-        ),
+        )],
         turnId
       );
 
       const assembler = new LLMRequestAssembler(manager);
-      const request = await assembler.prepareRequest(null, {
+      const request = await assembleTestRequest(assembler, null, {
         turnId,
         requestId: 'request_deepseek_reasoning_continuation'
       } as any, undefined, [WEATHER_TOOL_SCHEMA]);

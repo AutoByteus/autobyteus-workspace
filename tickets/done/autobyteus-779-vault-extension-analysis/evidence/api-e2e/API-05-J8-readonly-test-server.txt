@@ -1,0 +1,18 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J8 read-only built test server beside the running editable instance. 2026-12-11T07:08:41Z; env -i
+{
+ "vaultLine": "Secret vault: test vault /private/tmp/a779/vault-journey (read-only)",
+ "configured": {
+  "DEEPSEEK": true,
+  "LMSTUDIO": true,
+  "OPENAI": true
+ },
+ "saveErrors": [
+  "SECRET_VAULT_READ_ONLY"
+ ],
+ "saveData": null
+}
+{"syntheticValueInServerOutput":false}
+## instance still running:
+yes

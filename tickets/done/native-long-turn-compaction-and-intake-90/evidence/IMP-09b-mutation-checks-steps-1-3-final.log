@@ -1,0 +1,27 @@
+# IMP-09b
+# Command: python3 /tmp/ab90-mut/run.py (the Steps 1-3 mutations M1..M6, rerun at the final head)
+# Commit: 651551827b
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+
+== M1 planner never reports cannot_fit: exit=1 Tests  2 failed | 53 passed (55)
+    × a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005) 10072ms
+    × fails with cannot_fit, naming the numbers, when even the no-recent plan exceeds the input budget 5ms
+== M2 every boundary failure holds (no failed_continue): exit=1 Tests  8 failed | 60 passed (68)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 10161ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 5ms
+    × a failure whose next request still fits continues the turn: no block, the operation is cleared (DS-004) 37ms
+    × does not infer stopped from a provider error string or emit it after a failed call has ended 32ms
+    × rejects malformed independent body without host re-invocation:  31ms
+    × rejects malformed independent body without host re-invocation: ## Task and constraints
+== M3 no compaction at the request boundary: exit=1 Tests  3 failed | 13 passed (38)
+== M4 no calibration (scale 1): exit=1 Tests  2 failed | 15 passed (17)
+    × plans the designer-shaped context under the target at observed 697395 (AC-004) 59ms
+    × plans the designer-shaped context under the target at observed 800000 (AC-004) 27ms
+== M5 failed_continue keeps no growth gate: exit=1 Tests  3 failed | 47 passed (50)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 6277ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 8ms
+    × after a final answer a retryable failure never holds (DS-004) 3ms
+== M6 server dispatches while a block holds the turn: exit=1 Tests  2 failed | 11 passed (13)
+    × dispatches nothing and takes no notice while a compaction block holds the turn 28ms
+    × keeps held A and queued B; standalone admission authorizes once, duplicate B does not replay; reconnect is exact 3254ms

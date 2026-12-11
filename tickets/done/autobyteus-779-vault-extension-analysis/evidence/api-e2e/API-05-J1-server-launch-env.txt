@@ -1,0 +1,14 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J1 embedded server launch environment (ps -wwE -p 30427), only the two test-vault settings are extracted; other variables (including the launch credential) are not printed. 2026-12-11T07:04:03Z
+AUTOBYTEUS_TEST_VAULT=/private/tmp/a779/vault-journey
+AUTOBYTEUS_EDIT_TEST_VAULT=true
+# names of all AUTOBYTEUS_* variables present:
+AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL=
+AUTOBYTEUS_BROWSER_BRIDGE_TOKEN=
+AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=
+AUTOBYTEUS_EDIT_TEST_VAULT=
+AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL=
+AUTOBYTEUS_RELEASE_VERSION=
+AUTOBYTEUS_SERVER_HOST=
+AUTOBYTEUS_TEST_VAULT=

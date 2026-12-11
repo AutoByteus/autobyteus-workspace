@@ -1,0 +1,29 @@
+# IMP-09
+# Command: python3 /tmp/ab90-mut/run.py (each mutation applied, its tests run, file restored)
+# Commit: 12516feb7f
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+
+== M1 planner never reports cannot_fit: exit=1 Tests  3 failed | 25 passed (28)
+    × a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005) 10080ms
+    × fails closed (cannot_fit) when the trigger-derived target is zero and the reserve exceeds the input budget 5ms
+    × fails with cannot_fit, naming the numbers, when even the no-recent plan exceeds the input budget 1ms
+== M2 every boundary failure holds (no failed_continue): exit=1 Tests  8 failed | 36 passed (44)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 10146ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 5ms
+    × a failure whose next request still fits continues the turn: no block, the operation is cleared (DS-004) 38ms
+    × does not infer stopped from a provider error string or emit it after a failed call has ended 29ms
+    × rejects malformed independent body without host re-invocation:  29ms
+    × rejects malformed independent body without host re-invocation: ## Task and constraints
+
+# (run interrupted after M2; M3-M6 rerun:)
+== M3 no compaction at the request boundary: exit=1 Tests  3 failed | 11 passed (15)
+== M4 no calibration (scale 1): exit=1 Tests  2 failed | 11 passed (13)
+    × plans the designer-shaped context under the target at observed 697395 (AC-004) 70ms
+    × plans the designer-shaped context under the target at observed 800000 (AC-004) 28ms
+== M5 failed_continue keeps no growth gate: exit=1 Tests  3 failed | 24 passed (27)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 6256ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 15ms
+    × after a final answer a retryable failure never holds (DS-004) 1ms
+== M6 server dispatches while a block holds the turn: exit=1 Tests  1 failed | 12 passed (13)
+    × dispatches nothing and takes no notice while a compaction block holds the turn 29ms

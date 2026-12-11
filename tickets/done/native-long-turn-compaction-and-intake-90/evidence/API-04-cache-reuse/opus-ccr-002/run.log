@@ -1,0 +1,1223 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+(node:57260) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/compaction-cache-e2e-appdata-P2H8BP
+Updated config file path to /tmp/compaction-cache-e2e-appdata-P2H8BP/.env
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39m[2026-12-11T00:28:46.170Z] [INFO] [secret-management.vault] Secret vault: test vault /root/.autobyteus-test/vault (read-only)
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mLoading environment from: /tmp/compaction-cache-e2e-appdata-P2H8BP/.env
+◇ injected env (2) from ../../../../../../../tmp/compaction-cache-e2e-appdata-P2H8BP/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/compaction-cache-e2e-appdata-P2H8BP
+DB DIRECTORY: /tmp/compaction-cache-e2e-appdata-P2H8BP/db
+LOGS DIRECTORY: /tmp/compaction-cache-e2e-appdata-P2H8BP/logs
+DOWNLOAD DIRECTORY: /tmp/compaction-cache-e2e-appdata-P2H8BP/download
+MEMORY DIRECTORY: /tmp/compaction-cache-e2e-appdata-P2H8BP/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39m[2026-12-11T00:28:46.272Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mCreating temp workspace at: /tmp/compaction-cache-e2e-appdata-P2H8BP/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/compaction-cache-e2e-appdata-P2H8BP/temp_workspace.
+Initialized TempWorkspace at /tmp/compaction-cache-e2e-appdata-P2H8BP/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mAgent Definition created successfully with ID: compaction-cache-auditor-cf8b56a7
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mAgent Definition created successfully with ID: compaction-cache-chat-5b7c33e1
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_TRIGGER_RATIO' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mCreating new workspace for rootPath: /tmp/compaction-cache-e2e-ws-8uJFLN
+Created metadata-only FileSystemWorkspace at /tmp/compaction-cache-e2e-ws-8uJFLN.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mCreated and registered workspace ID: agent_ws_0a740cfcb502683f805575cca11e113969002e44fabea365cd6de4c74e130fee
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mCreating new workspace for rootPath: /tmp/compaction-cache-e2e-ws-8uJFLN
+Created metadata-only FileSystemWorkspace at /tmp/compaction-cache-e2e-ws-8uJFLN.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mReusing registered workspace ID: agent_ws_0a740cfcb502683f805575cca11e113969002e44fabea365cd6de4c74e130fee
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mMediaStorageService initialized. Media root: /tmp/compaction-cache-e2e-appdata-P2H8BP/media
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentRuntimeState initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': LLM instance 'AnthropicLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' with config: 'compaction-cache-auditor-cf8b56a7'.
+AgentWorker initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'.
+Registered AgentContext for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Context registered.
+Agent facade initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' created and stored successfully.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' requesting runtime to start.
+AgentRuntime for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Starting worker.
+AgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Starting...
+AgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' asyncRun(): Starting.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Runtime init completed (event store initialized).
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Runtime init completed (status deriver initialized).
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Runtime init completed (AgentEventInbox initialized).
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' to become idle (timeout: 30s)...
+AgentEventStream (ID: 277fdc14-6b49-4fe8-9032-6717dc6a219b) initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Subscribed to notifier.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Starting direct runtime bootstrap lifecycle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Bootstrapper starting direct lifecycle execution.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Executing McpServerPrewarmingStep.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Executing SystemPromptProcessingStep.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': No configured skills. Skipping skill catalog.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Final processed system prompt configured and captured. Trace ID: rt_1796948926617_2c4f21a1-eb1f-4154-b23a-60fbd313e69f. Final length: 5489.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' initialized successfully. Entering main event scheduler loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' has become idle.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentEventStream (ID: 277fdc14-6b49-4fe8-9032-6717dc6a219b) for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mMemory file missing: /tmp/compaction-cache-e2e-appdata-P2H8BP/memory/agents/compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentEventStream (ID: b7dbb7dc-3305-4f2f-b406-6d83430cb7b2) initialized for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Subscribed to notifier.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent websocket attached for run compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mCreated agent session 2ea42b0a-3e8f-41f6-8082-c9a29d931e96 for run compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f
+Agent WebSocket connected: session=2ea42b0a-3e8f-41f6-8082-c9a29d931e96, run=compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f
+
+[90mstderr[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mMemory file missing: /tmp/compaction-cache-e2e-appdata-P2H8BP/memory/agents/compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 317
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 339
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mServer setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mServer setting 'AUTOBYTEUS_COMPACTION_TRIGGER_RATIO' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mServer setting 'DEFAULT_IMAGE_GENERATION_MODEL' updated
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 325
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: [32m'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'[39m,
+  phase: [32m'requested'[39m,
+  turn_id: [32m'turn_0003'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxi91m8n_1'[39m,
+  requested_turn_id: [32m'turn_0003'[39m,
+  execution_turn_id: [1mnull[22m,
+  selected_block_count: [1mnull[22m,
+  compacted_block_count: [1mnull[22m,
+  raw_trace_count: [1mnull[22m
+}
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'[39m,
+  turn_id: [32m'turn_0003'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxi91m8n_1'[39m,
+  requested_turn_id: [32m'turn_0003'[39m,
+  execution_turn_id: [32m'turn_0003'[39m,
+  selected_block_count: [33m12[39m,
+  raw_trace_count: [33m34[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mcompaction_completed {
+  agent_id: [32m'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'[39m,
+  turn_id: [32m'turn_0003'[39m,
+  compaction_operation_id: [32m'compaction_operation_mxi91m8n_1'[39m,
+  requested_turn_id: [32m'turn_0003'[39m,
+  execution_turn_id: [32m'turn_0003'[39m,
+  selected_block_count: [33m12[39m,
+  raw_trace_count: [33m34[39m,
+  compaction_model_identifier: [32m'claude-opus-5-5'[39m,
+  summarizer_provider: [32m'ANTHROPIC'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_mxi91m8n_1_1'[39m,
+  completion_status: [32m'complete'[39m,
+  completion_reason: [32m'end_turn'[39m,
+  summary_char_count: [33m4308[39m,
+  summary_token_count: [33m1091[39m,
+  phase: [32m'completed'[39m,
+  compacted_block_count: [33m12[39m
+}
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mLlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': UserInputContextBuildingProcessor completed. Final content length: 47
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgent run 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mRemoving agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'. Attempting graceful shutdown.
+Agent 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' requesting runtime to stop (timeout: 10s).
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Stop requested.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentExternalEventNotifier (NotifierID: 74890688-6979-48cb-93de-a220d3df67e9, AgentID: compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' asyncRun() loop has finished.
+AgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Running shutdown sequence on worker loop.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Shutdown resource cleanup completed successfully.
+AgentWorker 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Shutdown sequence completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mUnregistered AgentContext for agent_id 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f'.
+AgentRuntime for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': Context unregistered.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentRuntime for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f' stop() method completed.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentEventStream (ID: b7dbb7dc-3305-4f2f-b406-6d83430cb7b2) for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mAgentEventStream (ID: b7dbb7dc-3305-4f2f-b406-6d83430cb7b2) for 'compaction_cache_auditor_cf8b56a7_670144320e824bdc93849f5c8d19601f': close() called. Unsubscribing all listeners and signaling.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)[2m > [22m[2mCCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)
+[22m[39mClosed agent session 2ea42b0a-3e8f-41f6-8082-c9a29d931e96
+Agent WebSocket disconnected: 2ea42b0a-3e8f-41f6-8082-c9a29d931e96
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mAgent Definition with ID compaction-cache-auditor-cf8b56a7 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts[2m > [22m[2mAutoByteus native compaction on the agent's own model with a cached summary request (live)
+[22m[39mAgent Definition with ID compaction-cache-chat-5b7c33e1 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 121848[2mms[22m[39m
+     [33m[2m✓[22m[39m CCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict) [33m 118395[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 00:28:30
+[2m   Duration [22m 137.33s[2m (transform 10.89s, setup 191ms, import 14.63s, tests 121.85s, environment 0ms)[22m
+

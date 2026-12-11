@@ -1,0 +1,480 @@
+1.5.15 / default	UNKNOWN STEP	﻿2026-12-11T16:56:33.6929893Z Current runner version: '2.338.2'
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6948701Z ##[group]Runner Image Provisioner
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6949413Z Hosted Compute Agent
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6949769Z Version: 20261207.648
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6950109Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6950510Z Build Date: 2026-12-07T12:11:09Z
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6950911Z Worker ID: {b45e409f-de48-442b-bbcd-6a6ad0657bd0}
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6951304Z Region: centralus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6951606Z Cloud: Azure
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6951931Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6952686Z ##[group]Operating System
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6953039Z Microsoft Windows Server 2025
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6953375Z 10.0.26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6953657Z Datacenter
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6953980Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6954273Z ##[group]Runner Image
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6954599Z Image: windows-2025-vs2026
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6954926Z Version: 20261207.335.1
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6956265Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6957247Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6957806Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6958441Z ##[group]GITHUB_TOKEN Permissions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6959835Z Contents: read
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6960143Z Metadata: read
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6960442Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6961842Z Secret source: Actions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6962302Z Cache mode: write
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.6962726Z Prepare workflow directory
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.7185487Z Prepare all required actions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:33.7240027Z Getting action download info
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.1005378Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.3641374Z Complete job name: 1.5.15 / default
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.4702794Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.4703736Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.4704437Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.4705042Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.4705851Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.5404916Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.5405507Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8709169Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8767748Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8768596Z [32;1mVersion        : [0m10.0.26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8769092Z [32;1mBuildNumber    : [0m26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8769589Z [32;1mOSArchitecture : [0m64-bit
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.8769868Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:34.9363369Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1560396Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1571655Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1572814Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1573608Z C    C:\                                      132101828608  28837789696
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1574231Z D    D:\                                         117772288 236087599104
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1574975Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 132101828608  28837789696
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:35.1575487Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:38.9814771Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:38.9836214Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:38.9839552Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:38.9839971Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0784787Z ##[group]Run $v = "1.5.15"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0785587Z [36;1m$v = "1.5.15"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0787150Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0788944Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0790254Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0791313Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0792466Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0794086Z [36;1mif ($hash -ne "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e") { throw "SHA-256 mismatch" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0842748Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:39.0843695Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5066534Z size=275147667 sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5716189Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5716621Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5716872Z [36;1mif ("default" -eq "d-drive") {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5717114Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5717438Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5717724Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5718027Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -Wait -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5718290Z [36;1m} else {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5718477Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5718765Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -Wait -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5719018Z [36;1m}[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5719217Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5719671Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5720197Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5773248Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:56:42.5773546Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.3939866Z installer exit=0
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4318822Z ##[group]Run $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4319240Z [36;1m$appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4319601Z [36;1m$serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4320021Z [36;1m$app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4320293Z [36;1m$outcome = "timeout"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4320498Z [36;1mfor ($i = 0; $i -lt 120; $i++) {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4320702Z [36;1m  Start-Sleep -Seconds 1[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4320954Z [36;1m  $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4321277Z [36;1m  $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4321598Z [36;1m  if ($s -match "Server listening on") { $outcome = "listening"; break }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4321975Z [36;1m  if ($a -match "Server process exited") { $outcome = "exited"; break }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4322217Z [36;1m}[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4322374Z [36;1mStart-Sleep -Seconds 3[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4322578Z [36;1mWrite-Host "OUTCOME=$outcome after ${i}s"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4322861Z [36;1m"OUTCOME=$outcome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4323774Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4372083Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4372331Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4372542Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4372802Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.4736925Z ##[error]The operation was canceled.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6054948Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6055304Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6055578Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6055882Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6056116Z [36;1mif (Test-Path $base) {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6056379Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6056650Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6056897Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6057210Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6057506Z [36;1m  }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6057684Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6130190Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6131601Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6132174Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:54.6132553Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.2228260Z no C:\Users\runneradmin\.autobyteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4107641Z ##[group]Run actions/upload-artifact@v4
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4107941Z with:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4108127Z   name: logs-1.5.15-default
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4108328Z   path: D:\a\_temp/logs
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4108556Z   if-no-files-found: warn
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4108747Z   compression-level: 6
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4108918Z   overwrite: false
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4109092Z   include-hidden-files: false
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4109266Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4109489Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.4109784Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.7786891Z (node:1268) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.7787542Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.7838700Z ##[warning]No files were found with the provided path: D:\a\_temp/logs. No artifacts will be uploaded.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.8121580Z Cleaning up orphan processes
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:58:55.8321744Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	﻿2026-12-11T16:56:33.7528190Z Current runner version: '2.338.2'
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7563940Z ##[group]Runner Image Provisioner
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7565166Z Hosted Compute Agent
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7566105Z Version: 20261207.648
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7567120Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7568327Z Build Date: 2026-12-07T12:11:09Z
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7569519Z Worker ID: {7371d916-5a75-4059-9e93-04c9a0876327}
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7570649Z Region: eastus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7571776Z Cloud: Azure
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7572363Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7573908Z ##[group]Operating System
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7574556Z Microsoft Windows Server 2025
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7575116Z 10.0.26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7575590Z Datacenter
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7576064Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7576545Z ##[group]Runner Image
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7577107Z Image: windows-2025-vs2026
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7577640Z Version: 20261207.335.1
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7579239Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7580847Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7581764Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7582773Z ##[group]GITHUB_TOKEN Permissions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7585372Z Contents: read
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7586302Z Metadata: read
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7587165Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7590112Z Secret source: Actions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7591581Z Cache mode: write
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7593116Z Prepare workflow directory
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.7969849Z Prepare all required actions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.8040199Z Getting action download info
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.0848816Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.4183179Z Complete job name: 1.5.16-beta.4 / d-drive
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.5657923Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.5659485Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.5660720Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.5661774Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.5663152Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.6209591Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.6210631Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1493496Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1570218Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1572253Z [32;1mVersion        : [0m10.0.26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1573643Z [32;1mBuildNumber    : [0m26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1574845Z [32;1mOSArchitecture : [0m64-bit
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.1575600Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2227929Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4488613Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4516981Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4520172Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4522257Z C    C:\                                      129018396672  31921221632
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4523938Z D    D:\                                        3203735552 157855436800
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4525895Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 129018396672  31921221632
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.4527302Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.2516630Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.2540945Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.2544090Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.2544345Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3683064Z ##[group]Run $v = "1.5.16-beta.4"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3683503Z [36;1m$v = "1.5.16-beta.4"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3684138Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3684861Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3685286Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3685702Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3686177Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3686835Z [36;1mif ($hash -ne "fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e") { throw "SHA-256 mismatch" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3758096Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:41.3758501Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.2279667Z size=274980417 sha256=fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3054066Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3054720Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3055125Z [36;1mif ("d-drive" -eq "d-drive") {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3055544Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3056089Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3056593Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3057108Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -Wait -PassThru[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3057572Z [36;1m} else {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3057877Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3058800Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -Wait -PassThru[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3059269Z [36;1m}[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3059565Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3060342Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3061209Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3132573Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:56:47.3132986Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.3272347Z ##[error]The operation was canceled.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5492081Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5492878Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5493921Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5495242Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5497483Z [36;1mif (Test-Path $base) {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5516111Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5516834Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5517458Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5518604Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5519274Z [36;1m  }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5519680Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5649386Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:03.5650150Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.3703660Z no C:\Users\runneradmin\.autobyteus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6461286Z ##[group]Run actions/upload-artifact@v4
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6461912Z with:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6462255Z   name: logs-1.5.16-beta.4-d-drive
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6463633Z   path: D:\a\_temp/logs
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6464082Z   if-no-files-found: warn
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6464518Z   compression-level: 6
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6464922Z   overwrite: false
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6465343Z   include-hidden-files: false
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:04.6465711Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.2009206Z (node:7528) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.2010774Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.2091674Z ##[warning]No files were found with the provided path: D:\a\_temp/logs. No artifacts will be uploaded.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.2587799Z Cleaning up orphan processes
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.2895655Z Terminate orphan process: pid (6064) (AutoByteus-setup)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:05.3165125Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.15 / d-drive	UNKNOWN STEP	﻿2026-12-11T16:56:33.9755553Z Current runner version: '2.338.2'
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9777201Z ##[group]Runner Image Provisioner
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9777899Z Hosted Compute Agent
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9778379Z Version: 20261207.648
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9778897Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9779465Z Build Date: 2026-12-07T12:11:09Z
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9779995Z Worker ID: {5ad59935-be1d-4bdd-b6d1-30cd60b7f14f}
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9780563Z Region: centralus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9780988Z Cloud: Azure
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9781401Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9782373Z ##[group]Operating System
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9782853Z Microsoft Windows Server 2025
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9783795Z 10.0.26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9784252Z Datacenter
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9784669Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9785090Z ##[group]Runner Image
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9785666Z Image: windows-2025-vs2026
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9786331Z Version: 20261207.335.1
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9787644Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9789005Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9789765Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9790700Z ##[group]GITHUB_TOKEN Permissions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9792411Z Contents: read
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9792924Z Metadata: read
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9793347Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9794994Z Secret source: Actions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9795710Z Cache mode: write
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:33.9796246Z Prepare workflow directory
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.0148915Z Prepare all required actions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.0236120Z Getting action download info
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.3894906Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.6539252Z Complete job name: 1.5.15 / d-drive
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.7938135Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.7939965Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.7941261Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.7942704Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.7944119Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.8496797Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:34.8497876Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2758982Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2833933Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2835334Z [32;1mVersion        : [0m10.0.26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2836633Z [32;1mBuildNumber    : [0m26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2837648Z [32;1mOSArchitecture : [0m64-bit
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.2838108Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.3175594Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5166807Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5184410Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5186735Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5188496Z C    C:\                                      132107194368  28832423936
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5189891Z D    D:\                                         117772288 236087599104
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5191481Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 132107194368  28832423936
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:35.5192468Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.6840127Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.7221879Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.7226196Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.7226769Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8354382Z ##[group]Run $v = "1.5.15"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8354942Z [36;1m$v = "1.5.15"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8355708Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8356479Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8356978Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8357462Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8358003Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8358676Z [36;1mif ($hash -ne "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e") { throw "SHA-256 mismatch" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8422096Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:39.8422657Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.4685128Z size=275147667 sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5335726Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5336303Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5336721Z [36;1mif ("d-drive" -eq "d-drive") {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5337112Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5337636Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5338068Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5338513Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -Wait -PassThru[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5338928Z [36;1m} else {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5339232Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5339698Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -Wait -PassThru[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5340092Z [36;1m}[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5340470Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5341105Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5341819Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5398675Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:56:44.5399188Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.5944563Z ##[error]The operation was canceled.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8906820Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8909417Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8910177Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8910842Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8911539Z [36;1mif (Test-Path $base) {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8915131Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8915744Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8916274Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8917062Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8917847Z [36;1m  }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.8918188Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.9019114Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:54.9019663Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.4641773Z no C:\Users\runneradmin\.autobyteus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6741239Z ##[group]Run actions/upload-artifact@v4
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6742007Z with:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6742388Z   name: logs-1.5.15-d-drive
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6743618Z   path: D:\a\_temp/logs
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6744049Z   if-no-files-found: warn
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6744457Z   compression-level: 6
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6744868Z   overwrite: false
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6745275Z   include-hidden-files: false
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:55.6745727Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.0625374Z (node:7976) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.0626473Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.0750659Z ##[warning]No files were found with the provided path: D:\a\_temp/logs. No artifacts will be uploaded.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.1424644Z Cleaning up orphan processes
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.1824844Z Terminate orphan process: pid (8172) (AutoByteus-setup)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:58:56.2156344Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.16-beta.4 / default	UNKNOWN STEP	﻿2026-12-11T16:56:33.7515819Z Current runner version: '2.338.2'
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7552180Z ##[group]Runner Image Provisioner
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7553363Z Hosted Compute Agent
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7554248Z Version: 20261207.648
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7555194Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7556349Z Build Date: 2026-12-07T12:11:09Z
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7557451Z Worker ID: {0ccd489e-10e1-4173-998a-ec7be343ebe5}
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7558587Z Region: eastus
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7559375Z Cloud: Azure
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7560198Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7562252Z ##[group]Operating System
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7563749Z Microsoft Windows Server 2025
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7564733Z 10.0.26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7565529Z Datacenter
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7566421Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7567235Z ##[group]Runner Image
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7568152Z Image: windows-2025-vs2026
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7569159Z Version: 20261207.335.1
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7572011Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7575090Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7576865Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7579350Z ##[group]GITHUB_TOKEN Permissions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7582619Z Contents: read
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7583551Z Metadata: read
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7584411Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7587357Z Secret source: Actions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7588768Z Cache mode: write
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7589786Z Prepare workflow directory
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.7986372Z Prepare all required actions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:33.8057113Z Getting action download info
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.1289980Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.5062594Z Complete job name: 1.5.16-beta.4 / default
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.7778014Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.7781496Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.7784049Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.7786357Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.7788056Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.8692716Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:34.8693961Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4374232Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4450136Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4451970Z [32;1mVersion        : [0m10.0.26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4452874Z [32;1mBuildNumber    : [0m26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4453708Z [32;1mOSArchitecture : [0m64-bit
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4454668Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.4932394Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7376130Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7396439Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7399360Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7400834Z C    C:\                                      129027334144  31912284160
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7401916Z D    D:\                                        3203739648 157855432704
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7403224Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 129027334144  31912284160
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:35.7404170Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:47.8544081Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:47.8569618Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:47.8575168Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:47.8575619Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0509648Z ##[group]Run $v = "1.5.16-beta.4"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0510103Z [36;1m$v = "1.5.16-beta.4"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0510821Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0511540Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0511967Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0512380Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0512825Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0513473Z [36;1mif ($hash -ne "fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e") { throw "SHA-256 mismatch" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0588482Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:48.0588913Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.3617715Z size=274980417 sha256=fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4480965Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4481547Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4481977Z [36;1mif ("default" -eq "d-drive") {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4482342Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4482839Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4483285Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4483924Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -Wait -PassThru[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4484593Z [36;1m} else {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4484855Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4485345Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -Wait -PassThru[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4485736Z [36;1m}[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4485986Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4486707Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4487518Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4558710Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:56:51.4559071Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.0068846Z ##[error]The operation was canceled.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2097796Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2098531Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2099198Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2099912Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2100444Z [36;1mif (Test-Path $base) {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2101029Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2101674Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2102230Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2102998Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2103669Z [36;1m  }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2103989Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2273812Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.2274487Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:55.9753219Z no C:\Users\runneradmin\.autobyteus
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2434227Z ##[group]Run actions/upload-artifact@v4
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2434570Z with:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2434770Z   name: logs-1.5.16-beta.4-default
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2435713Z   path: D:\a\_temp/logs
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2435938Z   if-no-files-found: warn
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2436156Z   compression-level: 6
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2436365Z   overwrite: false
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2436573Z   include-hidden-files: false
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.2436835Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.8094810Z (node:8328) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.8096047Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.8180999Z ##[warning]No files were found with the provided path: D:\a\_temp/logs. No artifacts will be uploaded.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.8664218Z Cleaning up orphan processes
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.9013774Z Terminate orphan process: pid (8292) (AutoByteus-setup)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:58:56.9283515Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

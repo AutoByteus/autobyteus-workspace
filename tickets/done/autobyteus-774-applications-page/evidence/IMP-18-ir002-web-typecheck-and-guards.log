@@ -1,0 +1,17 @@
+# IMP-18 (IR-002) web typecheck, guards and literal audit
+# Commands: (autobyteus-web) node ./scripts/typecheck.mjs; pnpm -s guard:web-boundary; guard:localization-boundary; audit:localization-literals
+# Commit: b710b3f65c + IR-002 working tree (committed next); 1-minute load 99 at start (single processes)
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+## guard:web-boundary
+[guard:web-boundary] Passed.
+exit=0
+## guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit=0
+## audit:localization-literals
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0

@@ -25,7 +25,6 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Agent Tools MCP Server | [agent_tools_mcp_server.md](./agent_tools_mcp_server.md) |
 | Application Backend API Gateway | [application_backend_api_gateway.md](./application_backend_api_gateway.md) |
 | Application Communication Model | [application_communication_model.md](./application_communication_model.md) |
-| Application Capability | [application_capability.md](./application_capability.md) |
 | Application Engine | [application_engine.md](./application_engine.md) |
 | Application Listing | [application_listing.md](./application_listing.md) |
 | Application Orchestration | [application_orchestration.md](./application_orchestration.md) |

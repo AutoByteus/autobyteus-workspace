@@ -20,7 +20,8 @@ describe('mobile feature gates', () => {
   it('maps mobile desktop routes to unsupported feature ids', () => {
     expect(mobileFeatureForRouteLocation({ path: '/settings', query: {} })).toBe('desktopSettings');
     expect(mobileFeatureForRouteLocation({ path: '/mobile/settings', query: { section: 'updates' } })).toBe('desktopUpdates');
-    expect(mobileFeatureForRouteLocation({ path: '/applications/app-1', query: {} })).toBe('applicationIframe');
+    // autobyteus-781: Applications are on the phone (the middleware opens the phone's Applications screen).
+    expect(mobileFeatureForRouteLocation({ path: '/applications/app-1', query: {} })).toBeNull();
     expect(mobileFeatureForRouteLocation({ path: '/mobile/workspace', query: {} })).toBe('desktopWorkspace');
   });
 
@@ -33,8 +34,8 @@ describe('mobile feature gates', () => {
   });
 
   it('keeps desktop-only controls available outside mobile but blocked in mobile', () => {
-    expect(isFeatureAvailableInRuntime('applicationIframe', false)).toBe(true);
-    expect(isFeatureAvailableInRuntime('applicationIframe', true)).toBe(false);
+    expect(isFeatureAvailableInRuntime('desktopSettings', false)).toBe(true);
+    expect(isFeatureAvailableInRuntime('desktopSettings', true)).toBe(false);
     expect(canUseLocalFolderPicker({
       isEmbeddedWindow: true,
       hasElectronFolderDialog: true,

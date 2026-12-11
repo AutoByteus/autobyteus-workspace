@@ -68,13 +68,7 @@ export declare const teamExecutionViewSnapshotPayloadSchema: z.ZodObject<{
         recoverableBlock: z.ZodNullable<z.ZodObject<{
             operationId: z.ZodString;
             failureEpoch: z.ZodNumber;
-            position: z.ZodDiscriminatedUnion<[z.ZodObject<{
-                kind: z.ZodLiteral<"held_turn">;
-                turnId: z.ZodString;
-            }, z.core.$strict>, z.ZodObject<{
-                kind: z.ZodLiteral<"next_turn">;
-                failedTurnId: z.ZodString;
-            }, z.core.$strict>], "kind">;
+            heldTurnId: z.ZodString;
             state: z.ZodEnum<{
                 awaiting_user: "awaiting_user";
                 authorized: "authorized";
@@ -116,13 +110,7 @@ export declare const teamExecutionViewSnapshotPayloadSchema: z.ZodObject<{
             recoverableBlock: z.ZodNullable<z.ZodObject<{
                 operationId: z.ZodString;
                 failureEpoch: z.ZodNumber;
-                position: z.ZodDiscriminatedUnion<[z.ZodObject<{
-                    kind: z.ZodLiteral<"held_turn">;
-                    turnId: z.ZodString;
-                }, z.core.$strict>, z.ZodObject<{
-                    kind: z.ZodLiteral<"next_turn">;
-                    failedTurnId: z.ZodString;
-                }, z.core.$strict>], "kind">;
+                heldTurnId: z.ZodString;
                 state: z.ZodEnum<{
                     awaiting_user: "awaiting_user";
                     authorized: "authorized";
@@ -446,13 +434,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
         recoverableBlock: z.ZodNullable<z.ZodObject<{
             operationId: z.ZodString;
             failureEpoch: z.ZodNumber;
-            position: z.ZodDiscriminatedUnion<[z.ZodObject<{
-                kind: z.ZodLiteral<"held_turn">;
-                turnId: z.ZodString;
-            }, z.core.$strict>, z.ZodObject<{
-                kind: z.ZodLiteral<"next_turn">;
-                failedTurnId: z.ZodString;
-            }, z.core.$strict>], "kind">;
+            heldTurnId: z.ZodString;
             state: z.ZodEnum<{
                 awaiting_user: "awaiting_user";
                 authorized: "authorized";
@@ -775,13 +757,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
             recoverableBlock: z.ZodNullable<z.ZodObject<{
                 operationId: z.ZodString;
                 failureEpoch: z.ZodNumber;
-                position: z.ZodDiscriminatedUnion<[z.ZodObject<{
-                    kind: z.ZodLiteral<"held_turn">;
-                    turnId: z.ZodString;
-                }, z.core.$strict>, z.ZodObject<{
-                    kind: z.ZodLiteral<"next_turn">;
-                    failedTurnId: z.ZodString;
-                }, z.core.$strict>], "kind">;
+                heldTurnId: z.ZodString;
                 state: z.ZodEnum<{
                     awaiting_user: "awaiting_user";
                     authorized: "authorized";
@@ -823,13 +799,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
                 recoverableBlock: z.ZodNullable<z.ZodObject<{
                     operationId: z.ZodString;
                     failureEpoch: z.ZodNumber;
-                    position: z.ZodDiscriminatedUnion<[z.ZodObject<{
-                        kind: z.ZodLiteral<"held_turn">;
-                        turnId: z.ZodString;
-                    }, z.core.$strict>, z.ZodObject<{
-                        kind: z.ZodLiteral<"next_turn">;
-                        failedTurnId: z.ZodString;
-                    }, z.core.$strict>], "kind">;
+                    heldTurnId: z.ZodString;
                     state: z.ZodEnum<{
                         awaiting_user: "awaiting_user";
                         authorized: "authorized";

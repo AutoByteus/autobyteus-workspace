@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { RawTraceItem } from '../models/raw-trace-item.js';
+import { createRawTraceId, RawTraceItem } from '../models/raw-trace-item.js';
 import {
   parseSystemInstructionTraceRecord,
   SYSTEM_INSTRUCTION_TRACE_TYPE,
@@ -132,7 +132,7 @@ export class RunMemoryFileStore {
     }
 
     const trace: SystemInstructionTraceRecord = {
-      id: `rt_${Math.trunc(suppliedAt * 1000)}_${crypto.randomUUID()}`,
+      id: createRawTraceId(Math.trunc(suppliedAt * 1000)),
       ts: suppliedAt,
       trace_type: SYSTEM_INSTRUCTION_TRACE_TYPE,
       content,

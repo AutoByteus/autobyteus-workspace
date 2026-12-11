@@ -115,7 +115,14 @@
       </button>
     </div>
 
-    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-[3.25rem] pr-3 pt-1.5" data-test="run-member-detail">
+    <!-- autobyteus-774: with `narrowFullWidth` (an application's Configure), below 640 px the opened member's rows use the
+         full width (no avatar indent), so the model stays readable; other run settings keep the indent. -->
+    <div
+      v-if="expanded"
+      class="border-t border-gray-100 pb-2.5 pr-3 pt-1.5"
+      :class="narrowFullWidth ? 'pl-3 sm:pl-[3.25rem]' : 'pl-[3.25rem]'"
+      data-test="run-member-detail"
+    >
       <!-- A copy Team: its own (Team-level) notes once, then its agents. -->
       <p
         v-for="(note, index) in notesInDetail ? noteTexts : []"
@@ -164,6 +171,7 @@
             :locked-models-for="lockedModelsFor"
             :model-unavailable-for="modelUnavailableFor"
             :read-only="readOnly"
+            :narrow-full-width="narrowFullWidth"
             @toggle="emit('toggle', $event)"
             @change="(key, change) => emit('change', key, change)"
             @reset="(key, reset) => emit('reset', key, reset)"
@@ -208,7 +216,9 @@ const props = withDefaults(defineProps<{
   modelUnavailableFor?: ((key: string) => boolean) | null
   /** Saved runs show what a member sets itself but offer no reset. */
   readOnly?: boolean
-}>(), { locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, modelUnavailableFor: null, readOnly: false })
+  /** autobyteus-774: below 640 px an opened member's rows drop the avatar indent (an application's Configure). */
+  narrowFullWidth?: boolean
+}>(), { locked: () => ({}), runtimeLocked: false, lockedModelsFor: null, modelUnavailableFor: null, readOnly: false, narrowFullWidth: false })
 
 const emit = defineEmits<{
   (event: 'toggle', key: string): void
@@ -243,7 +253,8 @@ const summary = computed(() => {
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
   if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
   parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
-  parts.push(presentation.approvalLabel(values))
+  // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
+  if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)
   if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')

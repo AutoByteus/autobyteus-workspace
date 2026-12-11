@@ -1,0 +1,20 @@
+# IMP-03 full web suite
+# Command: (autobyteus-web) pnpm -s test:nuxt --maxWorkers=2
+# Commit: d37a35a84a (code = ff42dd316c); during the run the AC-011 texts commit 5a756b9532 changed the server and web descriptions of AUTOBYTEUS_SHOW_APPLICATION_RUNS, and the one failing file read them between the two edits
+# Env: macOS Darwin 25.5.0 arm64, Node v22.23.1
+# Date: 2026-12-11
+
+## Summary of the full run
+ ❯ tests/integration/server-setting-descriptions-catalog.integration.test.ts (2 tests | 1 failed) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+ ❯ tests/integration/server-setting-descriptions-catalog.integration.test.ts:21:8
+ Test Files  1 failed | 865 passed | 1 skipped (867)
+      Tests  1 failed | 6866 passed | 3 skipped (6870)
+   Duration  935.95s (transform 24.91s, setup 1339.55s, collect 111.17s, tests 89.40s, environment 129.53s, prepare 81.12s)
+
+## Rerun of the failing file on 5a756b9532
+# Command: (autobyteus-web) NUXT_TEST=true npx vitest run tests/integration/server-setting-descriptions-catalog.integration.test.ts --maxWorkers=2
+ ✓ tests/integration/server-setting-descriptions-catalog.integration.test.ts (2 tests) 3ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

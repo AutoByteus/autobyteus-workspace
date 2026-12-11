@@ -1,0 +1,100 @@
+# IMP-30
+# Command: python3 /tmp/ab90-mut2/run.py (M7..M20, S1..S3) and python3 /tmp/ab90-mut/run.py (M1..M6)
+# Commit: 5a76876c70
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Round 2: every mutation of IMP-09b and IMP-20 rerun, plus M18 runner resends without a requested compaction, M19 refusal claims a compaction without a token budget, M20 projection ignores the calibration.
+
+== M1 planner never reports cannot_fit: exit=1 Tests  2 failed | 55 passed (57)
+    × a tool step no compaction can make fit ends the turn with the cannot-fit message, without a hold (AC-005) 10071ms
+    × fails with cannot_fit, naming the numbers, when even the no-recent plan exceeds the input budget 5ms
+== M2 every boundary failure holds (no failed_continue): exit=1 Tests  8 failed | 62 passed (70)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 10169ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 7ms
+    × a failure whose next request still fits continues the turn: no block, the operation is cleared (DS-004) 44ms
+    × does not infer stopped from a provider error string or emit it after a failed call has ended 51ms
+    × rejects malformed independent body without host re-invocation:  32ms
+    × rejects malformed independent body without host re-invocation: ## Task and constraints
+== M3 no compaction at the request boundary: exit=1 Tests  3 failed | 13 passed (40)
+== M4 no calibration (scale 1): exit=1 Tests  2 failed | 15 passed (17)
+    × plans the designer-shaped context under the target at observed 697395 (AC-004) 54ms
+    × plans the designer-shaped context under the target at observed 800000 (AC-004) 25ms
+== M5 failed_continue keeps no growth gate: exit=1 Tests  3 failed | 49 passed (52)
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 6224ms
+    × a failure whose next request fits continues: operation cleared, next attempt only after QR-002 growth (AC-006) 13ms
+    × after a final answer a retryable failure never holds (DS-004) 1ms
+== M6 server dispatches while a block holds the turn: exit=1 Tests  2 failed | 11 passed (13)
+    × dispatches nothing and takes no notice while a compaction block holds the turn 29ms
+    × keeps held A and queued B; standalone admission authorizes once, duplicate B does not replay; reconnect is exact 3210ms
+== M15 SR-005 partial plan disabled: exit=1 Tests  12 failed | 45 passed (57)
+    × a message taken into a call refused as too long is sent again with it, once (DS-005) 20184ms
+    × a size refusal keeps both with their images for the resend 20207ms
+    × at the hard cap, a history larger than one summary request can carry is compacted from its oldest part and the turn goes on (SR-005) 10141ms
+    × compacts only the oldest units that fit and keeps the newer ones unchanged and in order 7ms
+    × is cannot_fit, naming a user message, when the oldest unit alone is larger than a summary request can carry 1ms
+    × is cannot_fit, naming the call and result of tool 'read_file', when the oldest unit alone is larger than a summary request can carry 1ms
+== M16 4a restore keeps accepted-input media: exit=1 Tests  5 failed | 46 passed (51)
+    × a failed request keeps the input as text without its media 11ms
+    × a provider error keeps both as text, without their images 85ms
+    × a provider error keeps the turn input in the context as text, without its media (AC-012) 133ms
+    × an assembly failure after the snapshot keeps the input without its media 2ms
+    × an input merged into an earlier user message loses only its own media 3ms
+== M17 4a checkpoint before the inputs are appended: exit=1 Tests  3 failed | 48 passed (51)
+    × content_filter stop error 116ms
+    × provider error mid-stream 121ms
+    × takes no snapshot and leaves the post-compaction context unchanged when appending the input fails 6ms
+== M7 size refusal not classified: exit=1 Tests  10 failed | 43 passed (53)
+    × a message taken into a call refused as too long is sent again with it, once (DS-005) 173ms
+    × a size refusal keeps both with their images for the resend 178ms
+    × is compacted and sent again once, with the input's media, and then succeeds 185ms
+    × records the refusal as an observation of its count (AR-009) 201ms
+    × records the refusal as an observation of its limit + 1 without a count (AR-009) 201ms
+    × records the refusal as an observation of the context window + 1 without numbers (AR-009) 190ms
+== M8 size refusal drops media: exit=1 Tests  4 failed | 36 passed (40)
+    × a size refusal keeps both with their images for the resend 181ms
+    × is compacted and sent again once, with the input's media, and then succeeds 206ms
+    × refused again, ends the turn with the size message; the compaction request stays for the next turn 198ms
+    × with no compaction configured, ends the turn at once with the size message: the same request is not sent again (REQ-003) 112ms
+== M9 resend limit raised to 3: exit=1 Tests  5 failed | 35 passed (46)
+    × records the refusal as an observation of its count (AR-009) 208ms
+    × records the refusal as an observation of its limit + 1 without a count (AR-009) 189ms
+    × records the refusal as an observation of the context window + 1 without numbers (AR-009) 191ms
+    × records the refusal as an observation of the latest calibration when that projects more (AR-009) 211ms
+    × refused again, ends the turn with the size message; the compaction request stays for the next turn 239ms
+== M10 every claimed offer settles taken: exit=1 Tests  2 failed | 41 passed (43)
+    × a taken message memory could not record is refused and not sent (DS-006) 86ms
+    × settles a claimed offer as taken when its trace was recorded, else refused 6ms
+== M11 waiting inputs not projected: exit=1 Tests  1 failed | 39 passed (40)
+    × waiting messages count toward the boundary projection: their size alone makes the compaction due (REQ-010) 210ms
+== M12 unrecorded in-turn input sent: exit=1 Tests  1 failed | 39 passed (40)
+    × a taken message memory could not record is refused and not sent (DS-006) 87ms
+== M13 offers settled only on success: exit=1 Tests  1 failed | 39 passed (40)
+    × a taken message is settled even when the request assembly then fails 20029ms
+== M14 inputs taken before the compaction step: exit=1 Tests  28 failed | 12 passed (40)
+    × a Stop during the boundary compaction with a message waiting: nothing applied, the message refused (AC-010) 10146ms
+    × a Stop during the call keeps the turn input with its media 119ms
+    × a compaction requested mid-turn runs before the next request of the same turn (AC-001) 207ms
+    × a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006) 10142ms
+    × a message taken into a call refused as too long is sent again with it, once (DS-005) 20176ms
+    × a provider error keeps both as text, without their images 89ms
+== S1 no AR-002 cancel under the fence: exit=1 Tests  3 failed | 19 passed (22)
+    × a root shutdown with a message offered cancels it; no next turn starts (AR-002, UC-016) 5024ms
+    × cancels an append the turn refused after the fence: no next turn starts with it 6ms
+    × cancels an undelivered start_turn after the fence too 1ms
+== S2 native backend declares append unsupported: exit=1 Tests  2 failed | 24 passed (26)
+    × a message posted while the turn waits on a tool is taken into that turn's next request (AC-008) 82ms
+    × appends into the running turn: a taken message is forwarded into that turn (DS-006) 6ms
+== S3 refused append not marked undelivered: exit=1 Tests  5 failed | 21 passed (26)
+    × a message the turn refused (runtime_stopped) is reported undelivered, so AgentRun starts the next turn with it 1ms
+    × a message the turn refused (turn_ended) is reported undelivered, so AgentRun starts the next turn with it 1ms
+    × a message the turn refused (turn_not_active) is reported undelivered, so AgentRun starts the next turn with it 6ms
+    × a message the turn refused because a Stop ended it starts the next turn (AC-010) 5011ms
+    × a root shutdown with a message offered cancels it; no next turn starts (AR-002, UC-016) 5020ms
+== M18 runner resends without a requested compaction: exit=1 Tests  3 failed | 47 passed (56)
+    × a context_window_exceeded finish is a size refusal: with no compaction to request, the size message at once, no tool run (DS-005) 56ms
+    × with compaction on but the model's context window unknown (no token budget), ends the turn at once (REQ-003, CR-MP-01) 110ms
+    × with no compaction configured, ends the turn at once with the size message: the same request is not sent again (REQ-003) 118ms
+== M19 refusal claims a compaction without a token budget: exit=1 Tests  1 failed | 49 passed (50)
+    × with compaction on but the model's context window unknown (no token budget), ends the turn at once (REQ-003, CR-MP-01) 125ms
+== M20 projection ignores the calibration: exit=1 Tests  1 failed | 59 passed (60)
+    × calibrates the messages, not the overhead, by the latest observation 4ms

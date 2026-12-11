@@ -619,3 +619,54 @@ Principle 11 (break 1: a module cycle; the misplaced piece).
 - **Why it mattered:** the two modules formed a cycle that this change created: each later change in either module had to read both, and a refactor that moved one file could have turned it into a file-level cycle that breaks loading order.
 - **Notice it by:** a planned graph that allows `A → B` for some owners and `B → A` for others; an interface whose callers are in another module than its file; a file-level checker passing while the module graph has a loop (check the module graph too). The direct cycle is the change's to remove; longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up (752: FU-752-08).
 
+
+### Case 46: A Setting "Read From The Environment Only" That Startup Had Already Filled From The `.env` (autobyteus-779, IR-001 DI-001)
+
+Principles 1 and 3: trace each premise through the real dependency, not through the call you change.
+
+- **The design said:** the opt-in `AUTOBYTEUS_EDIT_TEST_VAULT` must not be turned on by the data folder's `.env`, which generic Settings writes. So server-runtime reads it from `process.env`, never `AppConfig.get`. The premise was checked against `AppConfig.get` (`process.env ?? .env data`), and stopped there.
+- **What the code does:** `app.ts` runs `AppConfig.initialize()` first, and its `dotenv.config` copies every unset `.env` name into `process.env`. By the time server-runtime reads `process.env`, a Settings-written line is already there. A probe showed it: a selector-only instance became editable after a Settings write, and a node without a selector failed every start.
+- **The fix:** a launch intake, an import-free module imported second in `app.ts` (precedent: `node-access/launch-credential-intake.ts`). It takes the value from the launch environment and deletes it before any configuration loads. Server-runtime reads the captured value.
+
+  ```text
+  ❌ app.ts → AppConfig.initialize (dotenv fills process.env) → server-runtime reads process.env
+  ✅ app.ts → test-vault-edit-intake (capture + delete) → AppConfig.initialize → server-runtime reads the captured value
+  ```
+
+- **Why it mattered:** the setting enables writes to the one store that holds the founder's test keys. An invariant the code does not enforce is worse than none, because the docs say it holds.
+- **Notice it by:** "read X only from the environment" in a process that loads a `.env` (dotenv, config loaders) at startup. Ask *when* the value is read and what has written the environment before then. A setting that must come only from whoever launched the process needs an intake that runs first.
+
+### Case 47: A Saving Rule Written For One Scope, Used By Three (autobyteus-774, ARCH-REV-001 AR-002)
+
+Cited as Case 46 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
+
+Principle 19 (walk the design against its use cases), applied to **every scope a rule edits**.
+
+- **The design said (SR-005):** in an app's Configure panel, "a Thinking change stores `llmConfig` together with the current runtime and model", so that an app update cannot apply the settings to a model they were not chosen for. The rule was written and walked for one profile (an agent or a team).
+- **What the code does:** the same card edits three scopes: the agent, the team, and each team member. A member's model comes from the team. Applied to a member, the rule pinned it to the team's current model, so a later team Model change no longer reached it, against the approved spec ("Members follow the team when it changes"). Without the rule, the overlay applies the member's settings to the new model (`application-launch-override-overlay.ts:129-131`). The design also justified the rule by "normal runs pin", which `memberOverrides.ts` does not do. Normal runs save a member's Thinking alone, because a run draft is used once.
+- **The fix (SR-006, W1–W6):** the rule is stated for every scope with its parent. A scope whose model equals its parent's reads as following, and when the team's model changes, members whose model equals the team's previous model follow and drop their settings. Three walks are added (change in one session, after reopening, after an app update).
+- **Why it mattered:** the implementation would have had to choose between breaking the approved spec and reintroducing the bug the rule fixed.
+- **Notice it by:** a rule for "a profile" in a UI that edits nested profiles (agent, team, member; root, placed team, member). Name each scope's parent and walk the rule with the parent changing afterwards. Check a "same as X" basis by opening X's code.
+
+### Case 48: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+
+Cited as Case 47 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
+
+Principle 17 (no dead code), applied to **the layers between a route and its service**.
+
+- **The design said (SR-005):** remove the REST routes `selection-preview` and `available-execution-resources`. It kept the host service's `listAvailableExecutionResources` for app backends, and cited `build-application-platform-runtime.ts:315` as that app-backend use.
+- **What the code does:** `:315` is the REST binding. The routes reach the host service through `ApplicationExecutionResourceRestContract` (`application-platform-runtime-contracts.ts:43-49`) and that binding. App backends use another path (`application-engine-context-capability-handler.ts:61`). Following the design would have left a contract entry and a binding that nothing reads. The compiler forces only the removal of the preview, whose service method goes away.
+- **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
+- **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
+
+### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005)
+
+Cited as Case 48 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
+
+Principle 14 (derived consumers) and Principle 19 (walk the design), applied to **a check whose input set grows**.
+
+- **The design said (SR-005):** every agent or team entry of an app now counts toward launch readiness (the `required` filter goes). It also said the owner may choose any runtime (REQ-013), and it kept the credential readiness adapter unchanged.
+- **What the code does:** the adapter answered `unsupported` (never configured) for Antigravity and Grok. Before, the check reached only `required: true` entries, so a test fixture with optional Antigravity entries never met it. After the change, every app agent or team on these runtimes was refused, even when signed in. The whole server E2E failed at API/E2E. The one owner of runtime sign-in (`AgentRuntimeSignInReader`, used by Settings › Agent Runtimes) already read both runtimes.
+- **The fix (SR-008):** readiness reads their sign-in through that reader, the way it reads Claude's.
+- **Why it mattered:** the design kept a promise (any runtime) that the check it widened could not keep for two runtimes.
+- **Notice it by:** a design that removes a filter in front of a check, or widens the values a check receives (here, every entry and every runtime). Walk the check's **whole sequence** for each newly reached value, not only the step you plan to change. Here that is the validator's steps for each `RuntimeKind`: registered, availability (including `signedOut`), catalog, credential. The first revision walked only the adapter's `switch`, and a signed-out Antigravity never reached it: availability stopped it first and reported "unavailable" (ARCH-REV-003 AR-006, fixed in SR-009). Look for `unsupported`, `default`, `throw` or early `continue` branches that were unreachable before. Check the answer against existing rules for the same subject elsewhere (here, the normal launch check: "a signed-out runtime is never unavailable").

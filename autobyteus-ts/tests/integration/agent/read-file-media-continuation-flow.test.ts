@@ -19,6 +19,7 @@ import { MessageRole } from '../../../src/llm/utils/messages.js';
 import { supportedModelDefinitions } from '../../../src/llm/supported-model-definitions.js';
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 const SMALL_AUDIO_BYTES = Buffer.from('small-audio-fixture');
 const SMALL_VIDEO_BYTES = Buffer.from('small-video-fixture');
@@ -98,11 +99,10 @@ describe('read_file media continuation flow (integration)', () => {
     );
     expect(geminiDefinition).toBeDefined();
 
-    const request = await new LLMRequestAssembler(
+    const request = await assembleTestRequest(new LLMRequestAssembler(
       memoryManager,
-      null,
       geminiDefinition!.staticMetadata.multimodalCapabilities,
-    ).prepareRequest(
+    ), 
       pipelineResult.llmUserMessage,
       { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1` } as any,
       'System prompt',

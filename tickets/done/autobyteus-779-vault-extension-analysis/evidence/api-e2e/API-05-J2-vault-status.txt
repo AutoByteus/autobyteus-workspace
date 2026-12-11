@@ -1,0 +1,26 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J2 after the UI save of DeepSeek in the editable instance (running). 2026-12-11T07:04:44Z
+## test-vault-cli status
+TEST_VAULT /private/tmp/a779/vault-journey
+STATE READY
+CONFIGURED provider.deepseek.api-key
+CONFIGURED provider.lmstudio.api-key
+CONFIGURED provider.openai.api-key
+MISSING provider.anthropic.api-key
+MISSING provider.anthropic.login-token
+MISSING provider.glm.api-key
+MISSING provider.google.ai-studio.api-key
+MISSING provider.google.vertex-express.api-key
+MISSING provider.grok.api-key
+MISSING provider.kimi.api-key
+MISSING provider.minimax.api-key
+MISSING provider.mistral.api-key
+MISSING provider.qwen.api-key
+MISSING search.serpapi.api-key
+MISSING search.serper.api-key
+MISSING search.vertex-ai.api-key
+MISSING test.github.token
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+## read-only reader
+[{"consumer":"llm:DEEPSEEK","status":"CONFIGURED","matchesExpected":true},{"consumer":"llm:OPENAI","status":"CONFIGURED","matchesExpected":true}]

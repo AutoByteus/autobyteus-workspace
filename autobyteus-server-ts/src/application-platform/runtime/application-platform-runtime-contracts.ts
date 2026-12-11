@@ -43,15 +43,13 @@ export type ApplicationLinkSettingsRestContract = Pick<ApplicationLinkTrustServi
 export type ApplicationExecutionResourceRestContract = Pick<
   ApplicationOrchestrationHostService,
   | "getApplicationLaunchConfigurationView"
-  | "previewSelectedApplicationResource"
-  | "listAvailableExecutionResources"
   | "upsertApplicationLaunchOverride"
   | "removeApplicationLaunchOverride"
 >;
 
 export type ApplicationConfigurationRestContract = Pick<
   ApplicationConfigurationService,
-  "getView" | "saveChanges"
+  "getView" | "saveChanges" | "saveNonSecretChanges"
 >;
 
 /** An application's `ui/` files, and the entry file its page starts from (`entryHtmlRelativePath`; null: no such application). */

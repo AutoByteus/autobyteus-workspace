@@ -211,7 +211,7 @@ class InterruptingPartialRecoveryLLM extends BaseLLM {
 const makePhaseInput = (turnId: string, content: string) => ({
   llmUserMessage: new LLMUserMessage({ content }),
   turnId,
-  sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
+  inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(content)),
 });
 
 describe('LlmPhase unified streaming setup', () => {
@@ -259,7 +259,7 @@ describe('LlmPhase single request builder', () => {
   it('sends the assembled messages and exactly the tools the assembler bound, without pre-rendering', async () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-phase-request-tools-'));
     const registrySnapshot = defaultToolRegistry.snapshot();
-    const prepareRequest = vi.spyOn(LLMRequestAssembler.prototype, 'prepareRequest');
+    const assembleRequest = vi.spyOn(LLMRequestAssembler.prototype, 'assembleRequest');
     try {
       registerToolClass(RequestRecoveryTestTool);
       const llm = new CapturingResumeLLM();
@@ -276,9 +276,9 @@ describe('LlmPhase single request builder', () => {
 
       await new LlmPhase().run(makePhaseInput(turn.turnId, 'use the tool'), context, turn, null);
 
-      expect(prepareRequest).toHaveBeenCalledTimes(1);
-      const sentTools = prepareRequest.mock.calls[0]![3];
-      const request = await prepareRequest.mock.results[0]!.value;
+      expect(assembleRequest).toHaveBeenCalledTimes(1);
+      const sentTools = assembleRequest.mock.calls[0]![2];
+      const request = await assembleRequest.mock.results[0]!.value;
       expect(sentTools.map((schema: any) => schema.function?.name ?? schema.name)).toEqual([RECOVERY_TOOL_NAME]);
       expect(request.tools).toBe(sentTools);
       expect(llm.streamCaptures).toHaveLength(1);
@@ -288,7 +288,7 @@ describe('LlmPhase single request builder', () => {
       expect(llm.streamCaptures[0].options).toMatchObject({ promptCacheScope: 'conversation', turnId: turn.turnId });
       expect(request).not.toHaveProperty('renderedPayload');
     } finally {
-      prepareRequest.mockRestore();
+      assembleRequest.mockRestore();
       defaultToolRegistry.restore(registrySnapshot);
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -494,7 +494,7 @@ describe('LlmPhase incomplete native tool-call resume recovery', () => {
       const outcome = await new LlmPhase().run({
         llmUserMessage: new LLMUserMessage({ content: 'please continue there was a shutdown' }),
         turnId: turn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('please continue there was a shutdown')
         ),
       }, context, turn, null);
@@ -527,7 +527,7 @@ describe('LlmPhase incomplete native tool-call resume recovery', () => {
 });
 
 describe('LlmPhase unknown-capability provider recovery', () => {
-  it('rolls back one failed image request and accepts the next text-only turn without retrying', async () => {
+  it('keeps a failed image request\'s input as text without the image and accepts the next text-only turn without retrying (REQ-013)', async () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-phase-provider-recovery-'));
     try {
       const store = new FileMemoryStore(tempDir, 'agent_provider_recovery');
@@ -555,7 +555,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
           image_urls: ['data:image/png;base64,aW1hZ2U='],
         }),
         turnId: failedTurn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('inspect this image')
         ),
       }, context, failedTurn, null);
@@ -571,10 +571,13 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('baseline context');
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('The user\'s current message is:');
       expect(llm.streamCaptures[0].at(-1)?.content).toContain('inspect this image');
+      // The input merged into the baseline user message: it stays as text, and only its image goes.
       expect(memoryManager.getWorkingContextMessages()).toEqual([
         expect.objectContaining({ role: MessageRole.SYSTEM, content: 'System prompt' }),
-        expect.objectContaining({ role: MessageRole.USER, content: 'baseline context' }),
+        expect.objectContaining({ role: MessageRole.USER, image_urls: [] }),
       ]);
+      expect(memoryManager.getWorkingContextMessages()[1]?.content).toContain('baseline context');
+      expect(memoryManager.getWorkingContextMessages()[1]?.content).toContain('inspect this image');
       expect(captureRecovery).toHaveBeenCalledTimes(1);
       expect(restoreRecovery).toHaveBeenCalledTimes(1);
       expect(commitRecovery).not.toHaveBeenCalled();
@@ -583,7 +586,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       const recoveryOutcome = await new LlmPhase().run({
         llmUserMessage: new LLMUserMessage({ content: 'continue with text only' }),
         turnId: recoveryTurn.turnId,
-        sourceEvent: new UserMessageReceivedEvent(
+        inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(
           new AgentInputUserMessage('continue with text only')
         ),
       }, context, recoveryTurn, null);
@@ -594,6 +597,7 @@ describe('LlmPhase unknown-capability provider recovery', () => {
       expect(llm.streamCaptures[1].at(-1)).toMatchObject({ role: MessageRole.USER, image_urls: [] });
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('baseline context');
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('The user\'s current message is:');
+      expect(llm.streamCaptures[1].at(-1)?.content).toContain('inspect this image');
       expect(llm.streamCaptures[1].at(-1)?.content).toContain('continue with text only');
       expect(llm.streamCaptures[1].some((message) => message.image_urls.length > 0)).toBe(false);
       expect(memoryManager.getWorkingContextMessages().some((message) =>

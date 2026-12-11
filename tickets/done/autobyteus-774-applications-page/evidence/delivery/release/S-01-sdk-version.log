@@ -1,0 +1,8 @@
+# application-sdk:version 0.2.0 Fri Dec 11 14:27:52 CET 2026
+base: 0444abdec0b651c2e37783b2c18db21ab79b17e4
+
+> autobyteus-workspace@ application-sdk:version /private/tmp/del774/finalize
+> node scripts/application-sdk/application-sdk-release.mjs version 0.2.0
+
+The four packages and the starter's ranges are at 0.2.0; the minimum AutoByteus version is 1.5.16-beta.4.
+exit=0

@@ -32,7 +32,7 @@ Owns the platform-facing transport boundary for application backends: engine sta
 
 ### REST
 
-Starting, stopping, reloading and configuring an application are owner actions (autobyteus-749; [Node Access Model](../design/node_access_model.md)): `ensure-ready`, `stop`, `reload`, `PUT …/configuration`, `PUT` and `DELETE …/execution-resource-configurations/:slotKey`, and `GET` and `PUT …/link-settings` ([Applications](applications.md#outside-links-autobyteus-749)) answer a paired phone `403 NODE_ROUTE_NOT_PERMITTED`. The other application reads and the selection preview stay open to owners and phones.
+Stopping and reloading an application and its link settings are owner actions (autobyteus-749; [Node Access Model](../design/node_access_model.md), NAS-63): `stop`, `reload`, and `GET` and `PUT …/link-settings` ([Applications](applications.md#outside-links-autobyteus-749)) answer a paired phone `403 NODE_ROUTE_NOT_PERMITTED`. Since autobyteus-781 a paired phone may start an application (`ensure-ready`) and save its configuration (`PUT …/configuration`, `PUT` and `DELETE …/execution-resource-configurations/:slotKey`), except a secret: a save that sets a secret or clears a secret field is refused whole with `403 APPLICATION_SECRET_OWNER_ONLY` (NAS-75). The other application reads and the selection preview stay open to owners and phones.
 
 - `GET /rest/applications/:applicationId/backend/status`
   - reads current engine status without forcing startup.
@@ -63,17 +63,15 @@ Queries, commands, and GraphQL accept `{ applicationId }` request context in the
 
 The same REST module also exposes the host launch-setup surfaces outside the backend subpath:
 
-- `GET /rest/applications/:applicationId/available-execution-resources`
 - `GET /rest/applications/:applicationId/execution-resource-configurations`
-- `POST /rest/applications/:applicationId/execution-resource-configurations/:slotKey/selection-preview`
 - `PUT /rest/applications/:applicationId/execution-resource-configurations/:slotKey`
 - `DELETE /rest/applications/:applicationId/execution-resource-configurations/:slotKey`
 
 Those setup routes feed the authoritative pre-entry setup gate on
 `/applications/:id` before the iframe host is allowed to enter the
-application. Reads keep `packageBaseline`, `selectedResourceBaseline`,
-`savedOverride`, and `effectiveConfiguration` distinct. Selection preview does
-not write state, `PUT` stores a validated sparse Studio override, and `DELETE`
+application. Reads name the resource (`resourceName`) and keep
+`packageBaseline`, `savedOverride`, and `effectiveConfiguration` distinct. `PUT`
+stores a validated sparse Studio override of run settings (`{ launchOverride }`), and `DELETE`
 resets that override so the bundle-owned package baseline becomes effective.
 
 ### Internal Agent Tools route is separate

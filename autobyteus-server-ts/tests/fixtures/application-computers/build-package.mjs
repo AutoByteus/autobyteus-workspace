@@ -120,18 +120,11 @@ export const buildComputerProbePackage = (options) => {
     backend: { bundleManifest: "backend/bundle.json" },
     executionResourceSlots: [
       {
-        slotKey: "deskAgent", name: "Desk Agent", description: "Creates computers.", allowedExecutionResourceKinds: ["AGENT"],
-        allowedExecutionResourceSources: ["bundle"], required: false,
-        supportedLaunchConfig: { AGENT: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true } },
+        slotKey: "deskAgent",
         defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "computer-agent" },
       },
       {
-        slotKey: "deskTeam", name: "Desk Team", description: "A team whose member creates computers.", allowedExecutionResourceKinds: ["AGENT_TEAM"],
-        allowedExecutionResourceSources: ["bundle"], required: false,
-        supportedLaunchConfig: {
-          AGENT_TEAM: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true, workspaceRootPath: true,
-            memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: true } },
-        },
+        slotKey: "deskTeam",
         defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "computer-team" },
       },
     ],

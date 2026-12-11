@@ -1,6 +1,9 @@
 // First: takes the launch credential and removes it from this process's environment before any other module loads
 // (node access model NA-15).
 import "./node-access/launch-credential-intake.js";
+// Second: takes the test-vault edit setting from the launch environment before AppConfig copies the data folder's
+// `.env` into process.env, and removes it (autobyteus-779 DI-001).
+import "./secret-management/test-vault/test-vault-edit-intake.js";
 import "reflect-metadata";
 import { pathToFileURL } from "node:url";
 import { appConfigProvider } from "./config/app-config-provider.js";

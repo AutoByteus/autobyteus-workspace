@@ -1,0 +1,17 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 value scan: every synthetic journey value, searched as plain text (grep -rIl, binary files included via -a) in every product output. 2026-12-11T07:11:13Z
+## scanned roots: iso-e (editable data root), iso-r (read-only data root), both instance logs, the vault dir (encrypted at rest), fake endpoint log, the J-step outputs in logs/
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+<synthetic-779-value> files=0
+## total files in scanned data roots: 291
+## positive control: the synthetic source file the vault was seeded from (must match): 1 file

@@ -10,9 +10,6 @@ vi.mock('~/composables/useLocalization', () => ({
     t: (key: string, params?: Record<string, unknown>) => (params ? `${key}(${Object.values(params).join(',')})` : key),
   }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,
@@ -31,7 +28,7 @@ import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
 const setWorking = (workingAgentCount: number) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
 })
 const dialog = () => document.body.querySelector('[role="dialog"]')
 const body = () => document.body.querySelector('[data-testid="application-stop-body"]')?.textContent?.trim()

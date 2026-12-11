@@ -17,6 +17,8 @@ export class AppExecutableNotFoundError extends Error {
 export const ISOLATED_LAUNCH_MARKER_FILE = 'isolated-launch.json'
 /** Minimum isolated-launch contract (e2e server env policy + disabled update state) an app must honor. */
 export const REQUIRED_ISOLATED_LAUNCH_CONTRACT = 1
+/** Contract that adds forwarding of the test-vault edit setting (`--edit-test-vault`, autobyteus-779). */
+export const TEST_VAULT_EDIT_LAUNCH_CONTRACT = 2
 
 export class AppIsolationUnsupportedError extends Error {
   constructor(message) {
@@ -24,6 +26,27 @@ export class AppIsolationUnsupportedError extends Error {
     this.name = 'AppIsolationUnsupportedError'
     this.code = 'APP_ISOLATION_UNSUPPORTED'
   }
+}
+
+export class AppTestVaultEditUnsupportedError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'AppTestVaultEditUnsupportedError'
+    this.code = 'APP_TEST_VAULT_EDIT_UNSUPPORTED'
+  }
+}
+
+/**
+ * Gate for `--edit-test-vault`: an app below TEST_VAULT_EDIT_LAUNCH_CONTRACT would not pass the edit setting to its
+ * server, so its Settings saves would fail as read-only. `contract` is what `readIsolatedLaunchContract` returned.
+ */
+export function assertTestVaultEditSupported(executablePath, contract) {
+  if (contract >= TEST_VAULT_EDIT_LAUNCH_CONTRACT) return
+  throw new AppTestVaultEditUnsupportedError(
+    `${executablePath} predates test-vault editing (isolated-launch contract ${contract}; --edit-test-vault needs `
+    + `${TEST_VAULT_EDIT_LAUNCH_CONTRACT}). Use --from-worktree --build, or an app release with contract `
+    + `${TEST_VAULT_EDIT_LAUNCH_CONTRACT}.`,
+  )
 }
 
 export class AppImageExtractionRequiredError extends Error {

@@ -1,0 +1,85 @@
+# IMP-03 web launcher node tests
+# command: (cd autobyteus-web) node --test scripts/electron-launch/__tests__/*.node-test.mjs scripts/electron-e2e/__tests__/*.node-test.mjs scripts/isolated-app/__tests__/*.node-test.mjs
+# commit: 2816a4f7e2 + IR-002 working tree
+# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T06:07:35Z; load { 36.96 39.68 50.20 }
+ok 1 - direct adapter spawns the exact artifact in a controllable process tree
+ok 2 - direct launch failure preserves its primary error and retains the root when tree completion fails
+ok 3 - maps each host platform to its own build script, never the all-platform one
+ok 4 - refuses a platform without a build script and names it
+ok 5 - every mapped script exists in package.json
+ok 6 - builds with the script of the requested platform before preparing the launch
+ok 7 - skips the build when build is false
+ok 8 - refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+ok 9 - session disposes its owned root only after affirmative whole-tree completion
+ok 10 - session retains the root and fails when whole-tree completion is unconfirmed
+ok 11 - session rejects a non-affirmative controller result without disposing the root
+ok 12 - foreign port occupancy is diagnostic and cannot veto owned-root disposal
+ok 13 - Playwright adapter lets Playwright own launch and exposes its application
+ok 14 - verified Playwright launch rejection disposes an owned root and preserves the primary error
+ok 15 - Playwright rejection retains caller-owned roots
+ok 16 - Playwright rejection never replaces its primary error with disposal failure
+ok 17 - explicit executable file and macOS .app bundle both resolve to the binary
+ok 18 - explicit application errors carry APP_NOT_FOUND
+ok 19 - installed application has no default location on Linux
+ok 20 - installed application resolves from ~/Applications on macOS when present
+ok 21 - worktree discovery requires exactly one packaged executable
+ok 22 - resources directory follows the macOS bundle and Linux unpacked layouts
+ok 23 - isolated-launch gate accepts the required contract and newer ones
+ok 24 - isolated-launch gate refuses missing, malformed, non-integer and lower contracts
+ok 25 - packed AppImages are detected by magic or suffix without being executed
+ok 26 - an extracted AppImage layout goes through the normal marker gate
+ok 27 - --edit-test-vault needs isolated-launch contract 2; contract 1 is refused with the way forward (autobyteus-779)
+ok 28 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)
+ok 29 - the test update feed reaches the app only through an explicit launch opt-in
+ok 30 - the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)
+ok 31 - the shared list names the edit setting outside the AUTOBYTEUS_TEST_ knob prefix (autobyteus-779)
+ok 32 - a loopback-only listener makes the port unavailable
+ok 33 - selectListenerPort rejects the production port and honours exclusions
+ok 34 - whole-tree controller waits for a delayed descendant after the root has exited
+ok 35 - whole-tree controller force-escalates the same owned tree when a descendant ignores graceful close
+ok 36 - whole-tree controller fails when absence cannot be confirmed
+ok 37 - POSIX process-group controller closes a detached group owned by an earlier invocation
+ok 38 - Windows cleanup fails closed when a late child remains after the root exits
+ok 39 - Windows cleanup never targets a reused root PID with another creation identity
+ok 40 - Windows cleanup accepts root absence only after targeting the captured creation identity
+ok 41 - relative paths resolve against INIT_CWD and are rejected without it
+ok 42 - options are validated per command
+ok 43 - --edit-test-vault is a start option only; restart replays the record (autobyteus-779)
+ok 44 - start has no default control port in the parser or usage text
+ok 45 - runCli prints one schema-v1 JSON value and maps error categories to exit codes
+ok 46 - start launches detached with the isolated overlay, records the instance and reports its facts
+ok 47 - start without --control-port skips a busy candidate and uses the next free port
+ok 48 - start without --control-port fails cleanly when no free candidate is found
+ok 49 - parallel default starts get distinct control ports
+ok 50 - start without --control-port never picks an explicitly requested server port
+ok 51 - start honors an explicit --control-port
+ok 52 - start refuses a busy explicit control port and names the owning instance
+ok 53 - readiness failure closes the group, removes the owned root and record, and reports the log tail
+ok 54 - usage and environment errors happen before anything is launched
+ok 55 - Linux has no default installed app
+ok 56 - stop ends the group, deletes an owned root and removes the record
+ok 57 - stop of an instance whose app already quit sends no signal and still applies root disposal
+ok 58 - caller-provided roots are never deleted and --keep retains owned roots
+ok 59 - restart keeps id, ports, data root and ownership flags
+ok 60 - list reports liveness per record
+ok 61 - --build builds the worktree before resolving its executable
+ok 62 - start refuses an app without isolated-launch support before any port, root or spawn work
+ok 63 - start refuses a packed AppImage with extraction guidance as a usage error
+ok 64 - restart re-checks isolated-launch support and leaves the instance running when refused
+ok 65 - --from-worktree launches the worktree build when it carries the marker
+ok 66 - --edit-test-vault without the test-vault selector is a usage error before any build or launch
+ok 67 - --edit-test-vault refuses an app with isolated-launch contract 1; a plain launch of it still starts
+ok 68 - an editable start launches with the edit setting, records it, and restart replays it
+ok 69 - a plain start is never editable, even when the caller exports the edit setting; restart keeps it read-only
+ok 70 - restart of a record written before --edit-test-vault existed replays it read-only
+ok 71 - restart of an editable instance re-checks the selector and contract 2 and leaves it running when refused
+ok 72 - instance args carry the control port, occlusion switches and identity marker
+ok 73 - identity guard: absent group, reused pid, marked leader and leaderless live group
+ok 74 - readiness waits for backend health and the renderer main page
+ok 75 - readiness reports an early exit and a timeout
+ok 76 - records round-trip atomically and ignore unrelated or invalid files
+ok 77 - ids encode the control port and are unique
+ok 78 - default id resolution requires exactly one record
+# tests 78
+# pass 78
+# fail 0

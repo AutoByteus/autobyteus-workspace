@@ -1,7 +1,7 @@
 # Application Listing
 
-The **application listing** is the signed list of applications AutoByteus offers in **Settings → Applications**
-(autobyteus-46). An owner installs an application from a card in one step, updates it, and removes it. The list comes
+The **application listing** is the signed list of applications AutoByteus offers on the **Applications** page
+(autobyteus-46; the page since autobyteus-774). An owner installs an application from a card in one step, updates it, and removes it. The list comes
 from AutoByteus; every application is released by its publisher in its own repository, and the list points to the
 released file. A node needs no GitHub account, no URL typed by the owner, and installs only what AutoByteus signed.
 
@@ -123,7 +123,7 @@ is two installs, each with its own card or row.
 
 ### Behavior worth knowing
 
-- **Fetches** (each bounded at 10 s, shared while one runs): when Settings → Applications opens, and at the start of
+- **Fetches** (each bounded at 10 s, shared while one runs): when the Applications page opens, and at the start of
   Install and Update. Every other read uses the copy in memory. Installed applications work whatever the listing's state.
   Nothing is fetched at start.
 - **Install from a file** has no signature: the node runs the package checks only (no checksum), after the owner's

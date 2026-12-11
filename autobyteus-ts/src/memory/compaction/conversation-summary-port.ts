@@ -1,5 +1,6 @@
 import type { Message } from '../../llm/utils/messages.js';
 import type { CompactionExecutionMetadata } from './compaction-execution.js';
+import type { CompactionPlanningBudget } from './compaction-planning-budget.js';
 
 /** Identity of one summary attempt; also names its isolated provider conversation and usage event. */
 export type SummaryRequestIdentity = Readonly<{
@@ -7,6 +8,8 @@ export type SummaryRequestIdentity = Readonly<{
   executionTurnId: string;
   /** 1-based and unique across all attempts of one compaction operation. */
   attempt: number;
+  /** The attempt's planning budget: request sizes are estimated with its calibration. */
+  budget: CompactionPlanningBudget;
 }>;
 
 export type SummaryAttemptResult = Readonly<{
@@ -30,6 +33,6 @@ export interface ConversationSummaryPort {
   /** A one-shot request on the agent's model: `systemPrompt` plus `content`, without tools or caching. */
   requestTranscriptSummary(systemPrompt: string, content: string,
     identity: SummaryRequestIdentity, signal: AbortSignal): Promise<SummaryAttemptResult>;
-  /** Whether the cached request (`messages` + an appended `extraText` user message) fits the model's input budget. */
-  fitsInputBudget(messages: readonly Message[], extraText: string): boolean;
+  /** Whether the cached request (`messages` + an appended `extraText` user message), calibrated by `budget`, fits the model's input budget. */
+  fitsInputBudget(messages: readonly Message[], extraText: string, budget: CompactionPlanningBudget): boolean;
 }

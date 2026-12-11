@@ -149,7 +149,7 @@ describe('AgentUserInputTextArea', () => {
 
   it('shows explicit compaction retry guidance, allows a new send, and restores interrupt while recovering', async () => {
     const c=activeContextStoreMock.activeAgentContext;
-    c.state.recoverableBlock={operationId:'op',failureEpoch:1,position:{kind:'held_turn',turnId:'A'},state:'awaiting_user',code:'failed',message:'failed'};
+    c.state.recoverableBlock={operationId:'op',failureEpoch:1,heldTurnId:'A',state:'awaiting_user',code:'failed',message:'failed'};
     c.requirement='Please retry';activeContextStoreMock.currentRequirement=c.requirement;
     activeContextStoreMock.currentStatus=AgentStatus.Error;
     const wrapper=mount(withActiveComposerTarget(AgentUserInputTextArea));await nextTick();

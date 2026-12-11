@@ -405,6 +405,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Application page token:** the unguessable path segment of an application page path,
   `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
   other `Origin: null` content. It is not a credential: the owner credential is still required.
+- **Phone page pass** (autobyteus-781): the page path segment a paired phone's application page uses in the token's place,
+  `pp.<deviceId>.<mac>`, new at each node start. Unlike the page token it is a credential form: it identifies that phone
+  on that one application's page routes, because the page's iframe cannot send the phone's credential header. Revoking
+  the phone or turning Phone Access off ends it at once.
 - **Entered application** (autobyteus-732): an application whose page this window shows, or keeps alive while the user
   is elsewhere in Studio. Per window: entering opens the app beside the navigation; leaving keeps it entered; only Stop
   ends it. In code: a kept page of `applicationHostStore` (`launches`, `keptApplicationIds`).
@@ -423,6 +427,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Running application:** an application whose backend is starting, ready or stopping on the node; node-wide, the same
   for every window. The node's running list (`/ws/applications/running`, `RunningApplicationsFeed`) is the only source:
   the web never infers "running" from its own pages.
+- **Node instance ID** (autobyteus-781): a random ID the node makes when it starts and states in each running list
+  (`nodeInstanceId`); a different value than the last one means the node restarted. The phone closes a kept application
+  page on it. Not the node ID, which never changes.
 - **Stopped by the user:** an application the user stopped (Stop); until Enter nothing starts it, and its events wait.
   Stored as a stop mark (`__autobyteus_user_stopped_applications`). Not the same as a stopped or failed backend.
 - **Working:** a run an application started that is doing work now; a team is working when any of its members is. The
@@ -446,7 +453,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   page shows). Not the application listing.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
   signed with AutoByteus's applications listing key and published on the release `listing` of
-  `AutoByteus/autobyteus-applications`; shown in Settings → Applications as the available applications.
+  `AutoByteus/autobyteus-applications`; shown on the Applications page as the applications available to install.
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain

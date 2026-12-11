@@ -1,0 +1,43 @@
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend
+Registered AgentContext for agent_id 'golden_tester_7448'. Total registered contexts: 1
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend
+Unregistered AgentContext for agent_id 'golden_tester_7448'.
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/zz-del90-diag.test.ts (40 tests | 1 failed | 28 skipped) 23696ms
+         × a size refusal keeps both with their images for the resend 20394ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ run tests/integration/agent/zz-del90-diag.test.ts:811:82
+    809|           'PEER: compare with this.', SenderType.AGENT, image('peer'),…
+    810|         held.release();
+    811|         expect(await turnEnded(h, priorTurns + 1, priorTurns ? 20_000 …
+       |                                                                                  ^
+    812|         await expect(offered).resolves.toEqual({ kind: 'taken', turnId…
+    813|         expect(requestsOf(h)[priorTurns]!.messages.map((message) => St…
+ ❯ tests/integration/agent/zz-del90-diag.test.ts:836:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed | 28 skipped (40)
+   Start at  01:43:21
+   Duration  29.69s (transform 3.49s, setup 360ms, import 4.85s, tests 23.70s, environment 0ms)
+
