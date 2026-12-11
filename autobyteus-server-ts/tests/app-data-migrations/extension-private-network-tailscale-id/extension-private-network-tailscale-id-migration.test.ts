@@ -118,7 +118,8 @@ afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }
 describe("ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id)", () => {
   it("is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back", () => {
     const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
-    expect(ids.slice(-3)).toEqual([EXTENSION_PRIVATE_NETWORK_TAILSCALE_ID_MIGRATION_ID, "20261206_peer_private_network_provider", "20261207_sandboxes_to_computers"]);
+    expect(ids.slice(-4)).toEqual([EXTENSION_PRIVATE_NETWORK_TAILSCALE_ID_MIGRATION_ID, "20261206_peer_private_network_provider", "20261207_sandboxes_to_computers",
+      "20261211_remove_docker_desktop_computers"]);
     const migration = new ExtensionPrivateNetworkTailscaleIdMigration("/unused");
     expect(migration).toMatchObject({ requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
     expect((migration as { holdsBackCapabilities?: unknown }).holdsBackCapabilities).toBeUndefined();

@@ -52,10 +52,10 @@ beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "a
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
 describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider)", () => {
-  it("is registered after every released migration (only 739's sandboxes_to_computers follows it), runs at startup only and holds nothing back", () => {
+  it("is registered after every released migration (only 739's sandboxes_to_computers and 770's remove_docker_desktop_computers follow it), runs at startup only and holds nothing back", () => {
     const definitions = new AppDataMigrationRegistry().listDefinitions();
-    expect(definitions.at(-2)).toBeInstanceOf(PeerPrivateNetworkProviderMigration);
-    expect(definitions.at(-1)?.id).toBe("20261207_sandboxes_to_computers");
+    expect(definitions.at(-3)).toBeInstanceOf(PeerPrivateNetworkProviderMigration);
+    expect(definitions.slice(-2).map((definition) => definition.id)).toEqual(["20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
     const migration = new PeerPrivateNetworkProviderMigration("/unused");
     expect(migration).toMatchObject({ id: PEER_PRIVATE_NETWORK_PROVIDER_MIGRATION_ID, requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
     expect((migration as { holdsBackCapabilities?: unknown }).holdsBackCapabilities).toBeUndefined();
