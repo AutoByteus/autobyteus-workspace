@@ -2,14 +2,14 @@
 
 ## Release / Publication / Deployment Scope
 
-Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`), `task_size` `Large`, `architectural_risk` `High`, reviewed route. Delivery round `DR-001`: base refresh, rerun plan, verification from the evidence, docs sync. **Result: `Blocked`**. The rerun plan found a defect of this ticket (ESC-001, Local Fix, sent to `/implementation_engineer`), so the ticket is not archived or finalized this round. No release, publication or deployment.
+Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`), `task_size` `Large`, `architectural_risk` `High`, reviewed route. Delivery rounds: `DR-001` (base refresh, rerun plan, docs sync; `Blocked` by ESC-001, a defect of this ticket that the rerun found) and `DR-002` (ESC-001 fixed in IR-004 and revalidated; verification, archive and finalization into `personal`). No release, publication or deployment.
 
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` on `origin/personal` `526161cb80` (last changed in `f40cb87d18`, 2026-12-07)
 - Deviations from the guide and why:
   - The guide names the main checkout as `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`; on this node it is `/home/autobyteus/workspace/autobyteus-workspace` (`git worktree list` shows it first). Finalization will run from the ticket worktree, as the guide says.
-  - The raw request-body dumps API/E2E kept uncommitted (`evidence/API-04-cache-reuse/calls-full.json` 7.3 MB, `evidence/API-04-cache-reuse/opus-ccr-002/calls-full.json` 1.7 MB, `evidence/API-07-server-e2e-suite/API-07-run.log` 1.8 MB) stay out of git, as the execution report says. Removing the worktree would delete them, so before that cleanup delivery copies them to `/home/autobyteus/workspace/.codex/delivery-packages/native-long-turn-compaction-and-intake-90-raw-evidence/`. They stay in place this round.
+  - The raw request-body dumps API/E2E kept uncommitted (`evidence/API-04-cache-reuse/calls-full.json` 7.3 MB, `evidence/API-04-cache-reuse/opus-ccr-002/calls-full.json` 1.7 MB, `evidence/API-07-server-e2e-suite/API-07-run.log` 1.8 MB, and from round 3 `evidence/API-11-server-e2e-suite-r3/API-11-run.log` 1.8 MB) stay out of git, as the execution report says. Removing the worktree would delete them, so in DR-002 delivery copied all four, keeping their paths under `evidence/`, to `/home/autobyteus/workspace/.codex/delivery-packages/native-long-turn-compaction-and-intake-90-raw-evidence/` (sizes checked equal).
 - Proposed guide fixes, and whether the user agreed: `None`
 
 ## Handoff Summary
@@ -17,8 +17,8 @@ Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`
 - Handoff summary artifact: `handoff-summary.md` (this folder)
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
-- Notes: written after the integrated state was checked.
+- Current delivery revision ID: `DR-002`
+- Notes: written after the integrated state was checked; updated in DR-002 after the fix.
 
 ## Initial Delivery Integration Refresh
 
@@ -58,10 +58,18 @@ Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`
 - Handoff state current with latest tracked remote base: `Yes` at `479c19d9c0` (`origin/personal` `526161cb80`); the next round refreshes again
 - Blocker (if applicable): None
 
+### DR-002 refresh (after the ESC-001 fix)
+
+- Latest tracked remote base checked: `origin/personal` `526161cb80` (fetched again at the start of DR-002), unchanged since the DR-001 merge `479c19d9c0`. No new base commits, so no new merge and no new rerun plan.
+- What changed since DR-001 (`git diff --name-only 479c19d9c0 9f523c80e8`, tickets excluded): the fix `a3afdbeb06` (`autobyteus-ts/src/memory/models/raw-trace-item.ts` with the new `createRawTraceId()`, `raw-trace-ingestion.ts`, `memory-manager.ts`, `store/run-memory-file-store.ts`); tests `autobyteus-ts/tests/unit/memory/raw-trace-id.test.ts` (new), `tests/integration/agent/agent-loop-event-sequence.test.ts` (the ESC-001 case; the seeded waits back to 10 s) and the LT90 E2E file (LT90-E2E-004, stored-trace-ID checks); plus my two doc edits.
+- Reran for the fix by implementation and API/E2E: IMP-35 (mutations M21/M22 caught), IMP-36 (the step-07 batch, `Tests 451 passed | 6 skipped (457)` twice), IMP-37 (loop file 5×, `41 passed` each at 10 s waits), IMP-38 (typechecks), IMP-39 (server readers of native traces, `925 passed`), API-09 (LT90 4/4 live on a rebuilt `dist/`), API-10 (OLR-E2E-007), API-11 (whole server E2E, `4 failed | 680 passed`, the same FU-006 machine failures).
+- Reran by delivery: step 18, the whole server architecture folder (some of its tests read `autobyteus-ts` source, which the fix changed): `17 passed (17)` files, `86 passed (86)` tests (`DEL-18-architecture-r2.log`); licensing (`DEL-19`) and hygiene (`DEL-20`) before the archive.
+- What stands from DR-001: steps 01-06 (the fix touches no contract package and no web file; IMP-38 reran both typechecks), 08-10 (superseded by IMP-36/IMP-39 and API-09's rebuild), 12 (superseded by API-09), 13 (the AJT file ran in API-11's whole suite), 14 (native tool search: the fix changes only how trace IDs are built, which NAT does not assert; its gate keeps it out of API-11), 15 (`scripts/tests`: no file the fix touches).
+
 ## Verification
 
-- Evidence judged: the upstream evidence proves every criterion as written (table below), but this delivery's rerun on the merged state found a defect those cases did not reach (step 07 (a), steps 16-17): two inputs ingested at one boundary in the same millisecond get the same raw-trace ID, after which every compaction that selects them fails and the turn is held. It reaches AC-008, AC-010 and AC-012 (several inputs at one boundary) and REQ-006/REQ-007 (no stuck agent). Verification stays open until the fix and its durable test return.
-- Evidence relied on: `api-e2e-execution-coverage-report.md` (API-REV-002; Acceptance-Criteria Proof, Cases API-01..API-08, final confidence 95.5 %, no category under 94 %), the implementation handoff's Checks Run for the reused cases (IMP-21, IMP-28, IMP-30, IMP-31, IMP-34), the code review CRR-003/CRR-005, and this delivery's rerun plan on the merged state.
+- Evidence judged: `Sufficient` (DR-002). In DR-001 the upstream evidence proved every criterion as written, but the rerun on the merged state found ESC-001 (step 07 (a), steps 16-17): two inputs ingested at one boundary in the same millisecond got the same raw-trace ID, and every later compaction failed. IR-004 fixed it, and its evidence (row ESC-001 below) proves the fix: a deterministic test with a frozen clock, mutations caught, the batch that stalled passing twice, the loop file five times at normal waits, and live stored traces with unique IDs.
+- Evidence relied on: `api-e2e-execution-coverage-report.md` (API-REV-003 in DR-002; API-REV-002 before; Acceptance-Criteria Proof, Cases API-01..API-08, final confidence 95.5 %, no category under 94 %), the implementation handoff's Checks Run for the reused cases (IMP-21, IMP-28, IMP-30, IMP-31, IMP-34), the code review CRR-003/CRR-005, and this delivery's rerun plan on the merged state.
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
@@ -77,12 +85,13 @@ Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`
 | AC-010 (late message, Stop) | API-01 (IMP-21, IMP-28); IMP-30 S1; API-03 (note 3 during the final answer starts `turn_0002`) | as above | Proven |
 | AC-011 (preserved behavior) | API-01 (IMP-23, IMP-27, IMP-28), API-07 | API-07 `Tests 4 failed \| 673 passed \| 938 skipped`: the 4 failures are machine causes in files the ticket does not touch (FU-006) | Proven |
 | AC-012 (inputs kept on failure) | API-01 (IMP-21, IMP-31); IMP-30 M8, M16, M17; API-06 | M8/M16/M17 `exit=1`; `LT90_E2E_003` next request keeps the refused text | Proven |
+| ESC-001 fix (AC-008, AC-012, REQ-006/REQ-007), DR-002 | `a3afdbeb06` diff; `IMP-35-mutation-checks-r4.log`; `IMP-36-ts-own-batch-r4-run1.log`/`-run2.log`; `IMP-37-loop-file-5x-r4.log`; new test "both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)" (frozen `Date.now`); `raw-trace-id.test.ts` (3 cases); API-09 `API-09-long-turn-suite-r3/run.log`, `LT90-receipts.json` | one builder `createRawTraceId()` = `rt_<ms>_<uuid>` used by the user trace and by `appendRawTrace`'s default; `== M21 … exit=1`, `== M22 … exit=1`; `Tests 451 passed \| 6 skipped (457)` twice; `run 1..5: Tests 41 passed (41)`; `Tests 4 passed (4)` with LT90-E2E-004; every stored trace ID in `LT90_E2E_002`/`_004` is `rt_<ms>_<uuid>` or a tool-call ID | Proven |
 
 - Accepted unverified risk: **DEC-009** (requirements Decisions): live checks only on Anthropic (the test vault's only key); every other native provider is covered by deterministic converter tests. The report's Dependencies table lists the other providers' live mid-turn shapes as "Not run … Residual risk accepted by DEC-009". The decision covers exactly what was not run.
 - More evidence requested (from whom, what, result): `None`
 - User check needed: `No`. Every criterion is proven by the evidence; nothing needs the user's accounts or nodes.
 - User check reference, when needed: N/A
-- Re-verification after later re-integration: Not reached (blocked before finalization)
+- Re-verification after later re-integration: none needed in DR-002 (`origin/personal` did not move after the DR-001 merge); the final pre-push check is in Repository Finalization
 
 ## Release Decision
 
@@ -98,8 +107,8 @@ Ticket `native-long-turn-compaction-and-intake-90` (Project Task `autobyteus-90`
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No` (blocked; the ticket stays in `tickets/in-progress/`)
-- Archived ticket path: N/A
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes` (DR-002)
+- Archived ticket path: `tickets/done/native-long-turn-compaction-and-intake-90/`
 
 ## Version / Tag / Release Commit
 
@@ -109,18 +118,18 @@ None (no release).
 
 - Bootstrap context source: the hand-off from `/code_reviewer` (worktree, branch `codex/compaction-target-unattainable-recovery`, base `3c3c1dc497`) and RELEASE.md "Finalization Target"
 - Ticket branch: `codex/compaction-target-unattainable-recovery`
-- Ticket branch commit result: Delivery records, docs edits and `DEL-*` evidence committed locally on the ticket branch (the records commit after `479c19d9c0`; the hand-off message gives its SHA); not pushed
-- Ticket branch push result: Not done (blocked; the Secret Gate runs before the first push in the next round)
+- Ticket branch commit result: @@BRANCH_COMMIT@@
+- Ticket branch push result: @@BRANCH_PUSH@@
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: Not reached
-- Delivery-owned edits protected before re-integration: `Not needed` (delivery edits are committed on the ticket branch)
-- Re-integration before final merge result: Not reached
-- Target branch update result: Not reached
-- Merge into target result: Not done
-- Push target branch result: Not done
-- User's checkout of the target branch (path): not touched this round (nothing finalized); `/home/autobyteus/workspace/autobyteus-workspace` is on `personal` at `526161cb80` = `origin/personal`, no `.git/index.lock`
-- Repository finalization status: `Blocked`
+- Target advanced after verification / acceptance: @@TARGET_ADVANCED@@
+- Delivery-owned edits protected before re-integration: `Not needed` (committed on the ticket branch)
+- Re-integration before final merge result: @@REINTEGRATION@@
+- Target branch update result: @@TARGET_UPDATE@@
+- Merge into target result: @@MERGE@@
+- Push target branch result: @@PUSH@@
+- User's checkout of the target branch (path): `/home/autobyteus/workspace/autobyteus-workspace`; the terminal message gives the result (this report is committed before that step)
+- Repository finalization status: @@FINAL_STATUS@@
 - Blocker (if applicable): None
 
 ## Release / Publication / Deployment
@@ -128,7 +137,7 @@ None (no release).
 - Applicable: `No`
 - Method: N/A
 - Method reference / command: N/A
-- Pipelines triggered and their results: None (nothing pushed)
+- Pipelines triggered and their results: @@PIPELINES@@
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
@@ -142,12 +151,14 @@ None (no release).
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery`
-- Worktree cleanup result, prune, local and remote branch cleanup: `Not required` yet (the ticket continues in this worktree)
+- Worktree cleanup result, prune, local and remote branch cleanup: after the record commit; the terminal message gives the results (raw dumps already copied, see Project Release Guide)
 - Blocker (if applicable): None
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
 ### ESC-001: native user-message raw traces of one turn can share an ID; every later compaction then fails and the turn is held
+
+- **Status: resolved** (DR-002): IR-004 `a3afdbeb06`, CRR-006 Pass 10/10, API-REV-003 Pass, CRR-007 Pass. New follow-ups from the fix's review: FU-007 (the server's external-runtime writer keeps its own copy of the ID format) and FU-008 (an unused parameter in `tool-phase.ts:350` that came in from `personal`); neither is urgent.
 
 - Classification: `Local Fix` (code of this ticket's behavior; no requirement or design change)
 - Recommended recipient: `/implementation_engineer` (handoff rule: "a code or packaging Local Fix that must be corrected by implementation before finalization can continue")
@@ -178,7 +189,7 @@ None.
 
 ## Verification Checks
 
-Before the merge into `personal`: the rerun plan above (including the standing pre-merge checks: the whole `autobyteus-server-ts/tests/architecture` folder and the `scripts/tests` Python family), the Secret Gate on the ticket branch and on the merged state, `check_licensing.py` and `check_repository_artifact_hygiene.py`: architecture folder and `scripts/tests` ran (steps 11, 15); the Secret Gate, licensing and hygiene checks run in the finalizing round.
+Before the merge into `personal`: the rerun plan above (including the standing pre-merge checks: the whole `autobyteus-server-ts/tests/architecture` folder and the `scripts/tests` Python family), the Secret Gate on the ticket branch and on the merged state, `check_licensing.py` and `check_repository_artifact_hygiene.py`: architecture folder (steps 11 and 18), `scripts/tests` (step 15), licensing (`DEL-19`), hygiene (`DEL-20`, and again after the archive move: @@HYGIENE2@@), Secret Gate on the ticket branch (@@GATE1@@) and on the merged state (@@GATE2@@).
 
 ## Rollback Criteria
 
@@ -186,11 +197,11 @@ Revert the merge commit on `personal` (`git revert -m 1 <merge>`) if native runs
 
 ## Final Status
 
-- Verification complete (from the evidence): `No` (blocked by the Local Fix)
-- Repository finalization complete: `No`
+- Verification complete (from the evidence): `Yes` (DR-002)
+- Repository finalization complete: @@FINAL_DONE@@
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `Not required` yet
-- Unresolved blocker: Local Fix ESC-001 (duplicate raw-trace ID of native user traces), sent to `/implementation_engineer`
-- Successful terminal package eligible for return: `No`
-- Terminal package sent to the Solution Designer: `No` (not eligible)
-- Terminal message/reference: N/A; the Local Fix went to `/implementation_engineer`
+- Applicable safe cleanup complete or not required: the terminal message gives the result
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: @@ELIGIBLE@@
+- Terminal package sent to the Solution Designer: the terminal message itself
+- Terminal message/reference: `send_message_to` `/solution_designer` after the record commit

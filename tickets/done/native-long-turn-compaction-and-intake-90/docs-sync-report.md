@@ -57,5 +57,6 @@
 ## Delivery Continuation
 
 - Result: `Pass` (the docs match the code on `479c19d9c0`)
-- Next delivery action: delivery is blocked by ESC-001 (`release-deployment-report.md`). After the fix returns, recheck these docs against it. The fix should change only trace IDs, which no doc describes. Then archive the ticket and finalize into `personal`, with no release (RELEASE.md default; no release was asked).
+- Next delivery action (DR-002): archive the ticket and finalize into `personal`, with no release (RELEASE.md default; no release was asked).
+- DR-002 recheck after the ESC-001 fix (IR-004, `a3afdbeb06`): the fix changes only how raw-trace IDs are built (`createRawTraceId()`, `rt_<ms>_<uuid>`). `git grep` of the docs finds no description of the ID shape. The one `rt_<ms>` mention, `autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/fixtures/README.md`, describes old stored fixture data and stays true. No further doc change.
 - Notes: both delivery edits are Markdown only. No test reads these files (`git grep` over `*.ts`, `*.mjs`, `*.py`, `*.js` finds them only in older tickets' evidence scripts), so the rerun plan's results stand for the final tree.
