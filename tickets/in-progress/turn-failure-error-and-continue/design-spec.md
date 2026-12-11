@@ -1188,7 +1188,7 @@ Dependencies: `agent-collaboration/execution/services/failed-turn-continuation.t
 - The Team handler calls `admitForInput` once per input. `postToMember` admits once, uses the root for its mentions, and passes the same root to `memberCommand`'s `post_message` branch, which takes the admitted root and does not admit again.
 - `unitRootOf` returns `OrgUnitRoot | null` (above).
 
-## SR-015 revision: a contained unit's standing comes from its Org; the phone holds every listed run (answers to CRR-007 CR-010, CR-011; the Org's own row awaits DEC-021)
+## SR-015 revision: a contained unit's standing comes from its Org; the phone holds every listed run; the Org row shows Error (answers to CRR-007 CR-010, CR-011; DEC-021)
 
 ### CR-010: an Org agent unit's in-place switch
 
@@ -1229,4 +1229,39 @@ The phone's collapsed Team row reads `runStateOf` → offline, because the phone
 
 ### The Org's own row: DEC-021 (Needs user)
 
-The desktop's and the phone's Org row show a liveness dot only, Running or Stopped (`RunListRow.vue:39`, the phone's `topLevelRow`), never a status word. Neither REQ-004 nor the approved UI spec names the Org row: the spec mentions an Org only as where a unit lives. SR-013's sentence "the Org row reads Error" was wrong about the web. With no change, a collapsed Org whose unit failed reads Stopped, the user's own complaint, until it is unfolded. The choice is the user's (DEC-021). This section is completed with the answer before routing.
+The desktop's and the phone's Org row show a liveness dot only, Running or Stopped (`RunListRow.vue:39`, the phone's `topLevelRow`), never a status word. Neither REQ-004 nor the approved UI spec names the Org row: the spec mentions an Org only as where a unit lives. SR-013's sentence "the Org row reads Error" was wrong about the web. With no change, a collapsed Org whose unit failed reads Stopped, the user's own complaint, until it is unfolded. DEC-021 was first marked for the user. On 2026-12-11 the user gave the decision back to the Solution Designer ("you are the solution designer right? ... you can propose reasonable solution"), which decided **(B)**.
+
+**DEC-021 (B): the Org row shows Error while a unit's failure is open.**
+- Rule: the Org row's shown state is `displayedTeamStatus(state.status, state.lastTurnFailed)` over the Org run's feed `RunState`. When that is `error`, the row shows the error dot and the word "Error"; otherwise it shows Running or Stopped from `isActive`, as today. The fold is the existing Team rule (busy > background > error > idle > offline, SR-008): a working unit keeps the row Running; a failed unit with nothing working makes it Error, live or stopped.
+- The feed already answers it: the live Org's `status` is the fold of its units' statuses (a live failed unit is `error`), and the stopped Org's `lastTurnFailed` comes from `orgUnitAgentsOf` (SR-013). No server change.
+- Desktop: `RunListRow.vue:39`, the Org branch; its run state is held already (`useHeldRunStates`).
+- Phone: the `topLevelRow` Org branch in `utils/mobile/mobileRunListRows.ts`; its run state is held by CR-011's rule.
+- The aria-label reads "Error" when shown, with an i18n key beside `workspace.agentOrg.history.running`/`stopped`.
+- Tests: a unit test per row (desktop, phone): a stopped Org with a unit's open failure reads Error; with a working unit, Running; with none, Stopped. API/E2E: MSP-83-3 asserts the Org row (it was recorded as ambiguous).
+
+### Walk (SR-015)
+
+| Case | Path | Result |
+| --- | --- | --- |
+| TFC-04h: stopped Org, agent unit, Switch and continue | `unitRootOf` → the unit's root → `switchAgentRuntime` → `plan()`: `standingOf` → the Org's row (present) → commit (`present`) → post | `accepted` |
+| TFC-04k: the same, Org live | the same; the live agent is stopped quietly first | `accepted` |
+| An archived Org's unit | `standingOf` → `archived` | refused, "the run was archived", as for any archived run |
+| A Team unit's member | `TeamMemberRuntimeSwitch` (unchanged) | as before |
+| Model Routing on, an Org agent unit hits its limit | `LiveAgentRoots` → the unit root → the same switch | switched (646 DEC-003, now working) |
+| Settings save of a stopped run | `StandaloneStoppedRunSelectionUpdater`, its own `getCatalogRow` plan | unchanged |
+| MSP-83-2: phone, collapsed Team with a failed member | the entry's run is held → `teamRunStatus` | Error |
+| MSP-83-3: phone and desktop, collapsed Org with a failed unit | the Org run is held → `displayedTeamStatus(status, lastTurnFailed)` | Error |
+| A live Org with one unit working and another failed | the fold → running | Running |
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts` | `standingOf`; `commitRunRuntimeSwitch` uses it; the Org catalog service injected |
+| its construction site(s) | pass `AgentOrgRunHistoryCatalogService` |
+| `autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts` | `plan()` asks `standingOf` |
+| `autobyteus-web/composables/mobile/useMobileRunTree.ts` (or where the phone's list holds runs) | hold each shown top-level entry's run (CR-011) |
+| `autobyteus-web/components/runList/RunListRow.vue`, `autobyteus-web/utils/mobile/mobileRunListRows.ts` | the Org row's Error (DEC-021) |
+| tests | the switch traced into `plan()` and the commit for an Org agent unit, with no double of the root's switch; the phone hold; the Org row |
+
+Classification: unchanged, `Large` / `High`.

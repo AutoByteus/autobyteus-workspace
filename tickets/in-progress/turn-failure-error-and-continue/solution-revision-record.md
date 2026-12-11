@@ -203,3 +203,16 @@
   Route: `/architecture_reviewer`
 
 - Note (2026-12-11, SR-014, no new revision): ARCH-REV-012 Pass (10/10) on SR-014 as amended (AR-017, AR-018 resolved; CRR-004 CR-008 resolved in design), `design-review-report.md` at `0049394a59`. Reviewer's note: the `OrgUnitRoot` import adds the depth-2 edge `services/agent-streaming → agent-org-execution/container`, inside an existing strongly connected component, no new pair. Implementation handoff delivered by the reviewer; informational, no repeated handoff.
+
+### SR-015 — A contained unit's standing comes from its Org; the phone holds every listed run; the Org row shows Error (CRR-007)
+
+- Phase: Design (Design Impact CR-010, from the API/E2E round-2 failure-origin review) with a Local Fix (CR-011) and a decision on intended display (DEC-021)
+- Triggering evidence: `code-review-report.md` CRR-007 (CR-010 High, CR-011 High), verified (`standalone-in-place-runtime-switch.ts:92-93`, `agent-run-runtime-switch-commit.ts:57`, `agent-run-history-catalog-service.ts:150-161,214`, `useMobileRunTree.ts:59-67`, `RunListRow.vue:39,183`); API-13 TFC-04h/04k, API-30 MSP-83-2/83-3
+- Change:
+  - `AgentRunHistoryCatalogService.standingOf`: a contained unit's standing comes from its Org's row, for the switch's plan and commit;
+  - Model Routing for Org agent units starts working (646 DEC-003; decided within the direction);
+  - the list of contained-unit sources on the Continue, Switch and Status paths;
+  - the phone holds each listed run (CR-011);
+  - the Org row shows Error by the Team rule (DEC-021 (B)).
+- Requirements: DEC-021 added. It clarifies where REQ-004's "everywhere the status shows" applies (the Org row); REQ and AC text unchanged. The user handed the decision to the Solution Designer on 2026-12-11
+- Classification: `Large` / `High`. Handoff: `/architecture_reviewer`
