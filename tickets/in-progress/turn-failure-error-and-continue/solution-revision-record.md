@@ -216,3 +216,4 @@
   - the Org row shows Error by the Team rule (DEC-021 (B)).
 - Requirements: DEC-021 added. It clarifies where REQ-004's "everywhere the status shows" applies (the Org row); REQ and AC text unchanged. The user handed the decision to the Solution Designer on 2026-12-11
 - Classification: `Large` / `High`. Handoff: `/architecture_reviewer`
+- Review: ARCH-REV-013 Pass on SR-015 (10/10), `design-review-report.md` at `93d60b3cc1`; the reviewer forwarded it to `/implementation_engineer` with CR-011 and the DEC-021 (B) Org row. The reviewer noted that 646 DEC-003 reads "every run (started by a person, delegated, Team members)": it does not name Orgs, but "every run" covers an Org's agent unit. The scope call stands.
