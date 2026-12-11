@@ -33,3 +33,7 @@ None. Android release only assembles (no tests; 781 changed nothing in Android).
 
 - API/E2E's fresh-start reproduction (asked by delivery) reports to the Solution Designer; recorded in SR-017 when it arrives.
 - Process note (a new iOS UI test class is run through the smoke script before merge): delivery's proposed release-guide fix, left to the founder.
+
+## Route recorded
+
+2026-12-12: sent to `/implementation_engineer` (run `implementation_engineer_724a29b91484434fb37ad42655086523`) by the Small/Medium + Low handoff rule.
