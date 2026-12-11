@@ -1,5 +1,96 @@
 # Code Review Report — autobyteus-83 `turn-failure-error-and-continue`
 
+## CRR-007 — Failure-Origin Review of API-REV-002 (latest authoritative result)
+
+This section is the latest result. The implementation-review sections further down are CRR-006's (the last full source review, Pass 10/10). CRR-007 supersedes them where it names a finding.
+
+### Failure Context
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Trigger: API/E2E `API-REV-002`, Fail. Tested product source `5515538c62`; API/E2E's tests are in `8001605b71` and its documents in `51558b35a8`.
+- Classification: Large / High, Reviewed route.
+- Inputs read: `api-e2e-execution-coverage-report.md`, `evidence/API-13-org-direct-unit-switch-refused-round2.txt`, the API-10 round-2 log, `evidence/API-30-msp83-final.json`, the requirements (REQ-004, REQ-009, UC-013), and the design (SR-008 walk lines 748/772/783, SR-014 walk line 1141).
+
+| Case | Approved behavior | Observed | Scenario valid? |
+| --- | --- | --- | --- |
+| API-13f TFC-04h (stopped Org, no restart) and TFC-04k (running Org): an Org's direct agent unit, Switch and continue | `accepted`: a continue turn on the new runtime. REQ-009: "switches the run (standalone, Team member or Org unit; live or stopped)"; UC-013; SR-014 walk: "Stopped Org, agent unit … accepted; switch on that unit root" | `switch_refused`, "the run's record was not found" | Yes: Supported Normal Scenario. The card on an Org unit offers Switch model (REQ-009) |
+| API-30b MSP-83-2: the phone's collapsed Team row of a Team whose member failed | Error, live and after stop and restart. REQ-004; design line 783 ("Phone, collapsed Team row … Error: the feed's `RunState.lastTurnFailed` → `teamRunStatus`"); line 748 calls it "the user's own case" | Stopped (`offline`) in every state, even while the Team is live and idle | Yes: Supported Normal Scenario |
+| Org's own row reads Running/Stopped while its unit reads Error (MSP-83-3) | Ambiguous. SR-013 says "the Org row reads Error" and "the web does not change" | Phone `topLevelRow` uses `entry.isActive` (`mobileRunListRows.ts:126-127`). **The desktop's Org row does the same** (`RunListRow.vue:39`), so phone and desktop agree | For the Solution Designer (API/E2E already sent it); not a code finding |
+
+### CR-010 — An Org's direct agent unit can never be switched in place (High, category 1; Design Impact)
+
+- **Cause, from the code:**
+  1. An Org's agent unit is a `StandaloneAgentRunRoot`, so its switch runs the standalone lifecycle's `StandaloneInPlaceRuntimeSwitch`.
+  2. `plan()` requires a row in the agent catalog: `getCatalogRow(agentRunId)`, `standalone-in-place-runtime-switch.ts:92-93`. That row exists only for an admitted top-level run (`agent-run-history-catalog-service.ts:106-110`).
+  3. A contained unit never gets one: "A unit of an Org container is listed under its Org, never as a top-level run (contract §8): no history row" (`agent-run-provisioning-service.ts:135-136`).
+  4. `commitRunRuntimeSwitch` would refuse it as well (`cataloged: Boolean(row)` → `not_found`, `agent-run-runtime-switch-commit.ts:57`).
+  5. So every Org agent unit's in-place switch answers "the run's record was not found", live or stopped. That is TFC-04h and TFC-04k exactly; the node log stays empty because the switch returns a refusal and throws nothing.
+- **Controls match the cause:**
+  - A plain Continue on the same unit passes (TFC-04, 04d), because posting never reads the catalog.
+  - A Team unit's member switches through `TeamMemberRuntimeSwitch`, not the standalone switch, and passes (04e, 04f).
+  - A delegated run is not affected: only `containedIn` skips the catalog row (`agent-run-provisioning-service.ts:136`), so it has one. API/E2E did not run that case.
+  - Nothing else on the switch path refuses a contained unit: `recordRunTerminated` does nothing for a run without a row, and `recordRunStarted` already works for units (TFC-04 starts the unit).
+- **Pre-existing part:**
+  - The same catalog check was on the base, in `StandaloneAutomaticRuntimeSwitch.plan()` (`5fb7eccc55`, line 91), which this ticket renamed.
+  - So Model Routing's usage-limit switch of an Org agent unit has been refused since autobyteus-646, although the class comment says "Every run the node runs may switch this way".
+  - This ticket's requirement (REQ-009, Org unit) depends on that switch, so it is this ticket's problem, not a follow-up (ticket-scope: a pre-existing problem that blocks an in-scope acceptance criterion).
+- **Why Design Impact and not a Local Fix:**
+  1. The approved design (SR-014 walk line 1141) asserts "switch on that unit root" without the switch's catalog premise. The path it describes does not exist.
+  2. The fix must decide who answers "this run exists and is not archived" for a contained unit. A natural choice is the owning Org's catalog row (`containedIn.orgRunId`). That choice sets the switch's checks and the commit primitive's `cataloged` gate, which is a run-history ownership rule.
+  3. Fixing the shared switch also turns Model Routing on for Org agent units, which has been refused since 646. That is a behavior change to a feature outside this ticket's Scope Guardrail, and it needs the owner's decision.
+- **The recurring cause (the user's standing rule):**
+  - Three of the four defects since CRR-002 happened on an Org's agent unit: CR-006 (live lookup), CR-007 (feed census) and CR-010 (catalog).
+  - Each time, a service written for top-level standalone runs asks a top-level-only source, which a contained `StandaloneAgentRunRoot` is not in: the live-root lookup, the feed's run list, the agent catalog.
+  - The design treats "an Org agent unit is a standalone root" as enough. For identity and history facts it is not: those belong to the Org.
+  - Recommendation for the revision: a short table of every standalone service on the Continue, Switch and Status paths that reads a top-level-only source, with the contained-unit answer for each. From my reading of the code, the in-place switch is the only one left on these paths.
+- **My review gap:**
+  - In CRR-005 I wrote that the root's switch "handles a run with no live agent (`standalone-agent-run-root.ts:193-215`)". I traced it only to the root, not into `plan()` for a contained run.
+  - I also accepted the Org handler test, which uses a double for `root.switchAgentRuntime` (`agent-org-stream-handler.test.ts:316`), the very step that fails.
+  - This is the same lesson as CR-006: retrace every later step for each kind of root, and do not accept a double of the failing step.
+  - It was detectable in source review.
+
+### CR-011 — The phone never holds a collapsed Team's run state, so its row reads Stopped instead of Error (High, category 1; Local Fix, implementation, web)
+
+- **Cause, from the code:**
+  1. The phone's collapsed Team row reads `teamRunStatus(entry.team)` (`mobileRunListRows.ts:123`). That function reads `runStatus.runStateOf({kind:'agent_team'})` and falls back to `offline` when nothing is held (`workspaceHistoryTeamBranchStatus.ts:41-46`).
+  2. On the phone, the only holds on `/ws/run-status` come from `trees.hold`, and only for a shown tree: a Team or an Org while it is unfolded (`useMobileRunTree.ts:59-67`; `runTreeStore.ts:121, 161`).
+  3. A collapsed Team is not held, so its row has no run state and reads Stopped, live or not, failed or not. That is MSP-83-2's `collapsedIdle`, `collapsedLive` and `collapsedStopped` exactly.
+  4. The desktop holds each listed run's own state per row (`RunListRow.vue:183`, `useHeldRunStates`), which is why the desktop passes.
+- **Pre-existing part:** the hold rule is unchanged since the base (the ticket's diff to `useMobileRunTree.ts` touches only `statusOf` and `sources`). So the phone's collapsed live Team row read Stopped before this ticket too. It blocks REQ-004 on the surface the design names as the user's own case (lines 748, 783), so it is this ticket's problem.
+- **Required action:**
+  - The phone list holds each shown top-level entry's run, the same rule as the desktop's `RunListRow`: `useHeldRunStates` (or `watchHeldRuns`) over `runListStore.shownEntries`.
+  - Add a unit test on the phone composable that fails without the hold. MSP-83-2 stays the end-to-end proof.
+- **Why not a design finding:**
+  - The design's behavior is right; only the phone's hold misses the premise it relies on (`teamRunStatus` reads a held state).
+  - The fix applies the desktop's existing rule, in one file, with no new owner.
+  - It is the per-surface status risk I named in my opinion after CRR-006. The proportionate answer is one hold rule for every list of runs, not a patch to this one row.
+- **My review gap:** CRR-001 and CRR-002 carried the phone's statuses without tracing the collapsed Team row back to its hold. It was detectable, though the hold rule itself was not in the diff.
+
+### Other API-REV-002 results (not this ticket's code)
+
+- API/E2E judged these itself, and I agree:
+  - LT90-E2E-003, MH-01 and RS-10 were stale assertions; API/E2E rewrote them.
+  - FU-016, FU-017 and FU-007 are environment or pre-existing problems.
+- The durable test changes in `8001605b71` get their test-code review after API/E2E passes. They are not judged here.
+- TFC-04h and TFC-04k assert required behavior and must not be edited.
+
+### Classification And Routing
+
+| Finding | Severity / category | Classification | Owner |
+| --- | --- | --- | --- |
+| CR-010 | High, 1 | `Design Impact` (the walk's unfounded premise, the existence/archive authority for a contained run, Model Routing's Org-unit scope) | Solution Designer |
+| CR-011 | High, 1 | `Local Fix` (web), blocks REQ-004 | Implementation |
+
+- Recommended recipient: `/solution_designer`. CR-010 needs the design revision. CR-011 is a bounded implementation Local Fix and can go to implementation in the same package.
+- Score impact: CRR-006's 10/10 no longer holds. Category 1 drops to 7, with two High findings. The full rescore comes in the next implementation review.
+- Next:
+  1. Solution Designer: SR revision (and architecture review per the route).
+  2. Implementation: CR-010 and CR-011.
+  3. Me: a Targeted Delta Review that traces the switch into `plan()`/`commit()` for each kind of root, with no double of the root's switch, and the phone hold.
+  4. API/E2E: a rerun of TFC-04h, TFC-04k and MSP-83-2, plus Model Routing on an Org agent unit if the revision turns it on.
+
+---
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -16,7 +107,7 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-004)
 - Relevant Implementation Revision IDs: `IR-001`..`IR-005`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-006` (Targeted Delta Review of CR-009 over CRR-005's Full Re-Audit; the sections below are CRR-005's, updated where CR-009's fix changes them)
+- Current Code Review Revision ID: `CRR-007` is the latest (failure-origin, above). The fields below are CRR-006's: `CRR-006` (Targeted Delta Review of CR-009 over CRR-005's Full Re-Audit; the sections below are CRR-005's, updated where CR-009's fix changes them)
 - Current Review Round: `6` (implementation review; CRR-003 and CRR-004 were the failure-origin round and its amendment)
 - Review Scope: `Targeted Delta Review` of `2ea5768bcb..5515538c62` (CR-009's fix), over CRR-005's `Full Re-Audit` of `ab42c4f080..2ea5768bcb`
 - CRR-006 scope evidence: `git diff --stat 2ea5768bcb 5515538c62` touches only `live-agent-roots.ts`, `live-agent-root-of.ts` and `live-agent-root-of.test.ts`, the files of CR-009. No shared interface or data shape changed: `LiveAgentRoot` loses a member that nothing in production called. The e2e tests are unchanged since `7b60c7b3c4`.

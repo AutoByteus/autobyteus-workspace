@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Amendment of CRR-003 (failure-origin): the design-level root cause of the recurring Continue bugs | `Fail` (CRR-003) | `Fail` — Design Impact CR-007, CR-008; CR-006 resolved through CR-008 | CR-006, CR-008 |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit of the server change `ab42c4f080..2ea5768bcb`); implementation handoff `IR-004` (SR-013, SR-014) | `Fail` (CRR-004) | `Fail`, 9.8/10: CR-006, CR-007, CR-008 resolved; new CR-009 (Medium, cat 10, Local Fix) | CR-006, CR-007, CR-008, CR-009 |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Targeted Delta Review of `2ea5768bcb..5515538c62`); implementation handoff `IR-005` | `Fail` (CRR-005) | `Pass`, 10/10 | CR-009 |
+| CRR-007 | `code-review-report.md` (CRR-007 section) | API/E2E Failure-Origin Review of `API-REV-002` | `Pass` (CRR-006) | `Fail`: CR-010 (High, Design Impact), CR-011 (High, Local Fix web) | CR-010, CR-011 |
 
 ## Revision Entries
 
@@ -210,3 +211,39 @@ None.
 - New or remaining finding IDs: none
 - Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: see the report's Residual Risks
+
+### CRR-007 — Failure origin of API-REV-002: Org agent units are not in the agent catalog; the phone doesn't hold a collapsed Team's state
+
+- Canonical review report updated: `code-review-report.md` (new top section "CRR-007"; CRR-006's sections kept below it)
+- Review entry point and round: API/E2E Failure-Origin Review (after implementation round 6)
+- Review scope: the failing cases' paths only. TFC-04h/04k: Org handler → `unitRootOf` → `StandaloneAgentRunRoot.switchAgentRuntime` → `StandaloneInPlaceRuntimeSwitch.plan/commit` → the agent catalog. MSP-83-2: `buildMobileRunListRows` → `teamRunStatus` → `runStatusStore` holds.
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (`API-REV-002`). Cases: API-13f TFC-04h, TFC-04k; API-30b MSP-83-2; and the Org-row ambiguity of MSP-83-3
+- Relevant solution revision IDs: `SR-008`, `SR-013`, `SR-014`
+- Relevant architecture-review revision IDs: `ARCH-REV-012`
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass`, 10/10 (CRR-006)
+- Current authoritative result: `Fail`. Two High findings in category 1. Classification: `Design Impact` (CR-010) plus an implementation `Local Fix` (CR-011).
+- What changed in the review result and why:
+  - CR-010: a contained Org agent unit has no agent-catalog row (`agent-run-provisioning-service.ts:135-136`). The in-place switch requires one (`standalone-in-place-runtime-switch.ts:92-93`; commit `cataloged`). Since 646, Model Routing has had the same refusal for Org units.
+  - CR-011: the phone holds run states only for unfolded trees (`useMobileRunTree.ts:59-67`). A collapsed Team row has no state and reads Stopped (`workspaceHistoryTeamBranchStatus.ts:41-46`).
+  - Both are pre-existing mechanisms that block in-scope acceptance criteria (REQ-009 and REQ-004), so both belong to this ticket.
+  - The recurring cause: three of the last four defects come from a contained `StandaloneAgentRunRoot` hitting a source that only knows top-level runs.
+  - Review gaps admitted:
+    - CR-010: CRR-005 stopped its trace at the root and accepted a double of `root.switchAgentRuntime`.
+    - CR-011: CRR-001/002 never traced the phone's collapsed Team row back to its hold.
+- Supported product scenario / material-premise basis changes:
+  - The SR-014 walk's premise "switch on that unit root" is unfounded (CR-010).
+  - The SR-008 walk line 783 premise, that the phone's collapsed Team row has a feed state, fails because the row is not held (CR-011).
+  - Whether the Org row should show Error goes to the Solution Designer (the desktop and the phone both show Running/Stopped).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001..CR-009 | Resolved | Resolved | — | TFC-04, 04b, 04d, 04e, 04f, 04i, 04j and 13 pass in API-REV-002 |
+
+- New or remaining finding IDs: CR-010 (High, Design Impact), CR-011 (High, Local Fix)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: a delegated run's Switch and continue was not run (by code it has a catalog row). The Org row's status is ambiguous.
