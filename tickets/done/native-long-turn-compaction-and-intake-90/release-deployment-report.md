@@ -118,18 +118,18 @@ None (no release).
 
 - Bootstrap context source: the hand-off from `/code_reviewer` (worktree, branch `codex/compaction-target-unattainable-recovery`, base `3c3c1dc497`) and RELEASE.md "Finalization Target"
 - Ticket branch: `codex/compaction-target-unattainable-recovery`
-- Ticket branch commit result: @@BRANCH_COMMIT@@
-- Ticket branch push result: @@BRANCH_PUSH@@
+- Ticket branch commit result: `Completed`: `dc2c2d17ea` (DR-002 records and archive) on `b22790cb1a` (DR-001) and the IR-004/API-REV-003/CRR-007 commits
+- Ticket branch push result: `Completed`: first push of `codex/compaction-target-unattainable-recovery` at `dc2c2d17ea`, after the Secret Gate `origin/personal..HEAD` (63 commits, PASS, `DEL-22`); the record commit was pushed to it afterwards
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: @@TARGET_ADVANCED@@
+- Target advanced after verification / acceptance: `No`: `origin/personal` was `526161cb80` at the DR-001 merge, at the start of DR-002 and right before the push
 - Delivery-owned edits protected before re-integration: `Not needed` (committed on the ticket branch)
-- Re-integration before final merge result: @@REINTEGRATION@@
-- Target branch update result: @@TARGET_UPDATE@@
-- Merge into target result: @@MERGE@@
-- Push target branch result: @@PUSH@@
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/native-long-turn-compaction-and-intake-90` created from `origin/personal` `526161cb80`
+- Merge into target result: `Completed`: `git merge --no-ff` → `b8bd6d6a35`; its tree equals the ticket branch (`git diff --stat` empty); Secret Gate on the merged state PASS (`DEL-23`)
+- Push target branch result: `Completed`: `git push origin HEAD:personal` `526161cb80..b8bd6d6a35` after `git merge-base --is-ancestor origin/personal HEAD`; the record commit followed with the same guard
 - User's checkout of the target branch (path): `/home/autobyteus/workspace/autobyteus-workspace`; the terminal message gives the result (this report is committed before that step)
-- Repository finalization status: @@FINAL_STATUS@@
+- Repository finalization status: `Completed`
 - Blocker (if applicable): None
 
 ## Release / Publication / Deployment
@@ -137,7 +137,7 @@ None (no release).
 - Applicable: `No`
 - Method: N/A
 - Method reference / command: N/A
-- Pipelines triggered and their results: @@PIPELINES@@
+- Pipelines triggered and their results: None. `gh run list --branch personal` shows no run for `b8bd6d6a35`: no workflow path filter matches (no Application SDK package, release workflow or lockfile changed)
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ None.
 
 ## Verification Checks
 
-Before the merge into `personal`: the rerun plan above (including the standing pre-merge checks: the whole `autobyteus-server-ts/tests/architecture` folder and the `scripts/tests` Python family), the Secret Gate on the ticket branch and on the merged state, `check_licensing.py` and `check_repository_artifact_hygiene.py`: architecture folder (steps 11 and 18), `scripts/tests` (step 15), licensing (`DEL-19`), hygiene (`DEL-20`, and again after the archive move: @@HYGIENE2@@), Secret Gate on the ticket branch (@@GATE1@@) and on the merged state (@@GATE2@@).
+Before the merge into `personal`: the rerun plan above (including the standing pre-merge checks: the whole `autobyteus-server-ts/tests/architecture` folder and the `scripts/tests` Python family), the Secret Gate on the ticket branch and on the merged state, `check_licensing.py` and `check_repository_artifact_hygiene.py`: architecture folder (steps 11 and 18), `scripts/tests` (step 15), licensing (`DEL-19`), hygiene (`DEL-20`, and again after the archive move: PASS (`DEL-21`)), Secret Gate on the ticket branch (PASS, 63 commits (`DEL-22`)) and on the merged state (PASS (`DEL-23`)).
 
 ## Rollback Criteria
 
@@ -198,10 +198,10 @@ Revert the merge commit on `personal` (`git revert -m 1 <merge>`) if native runs
 ## Final Status
 
 - Verification complete (from the evidence): `Yes` (DR-002)
-- Repository finalization complete: @@FINAL_DONE@@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
 - Applicable safe cleanup complete or not required: the terminal message gives the result
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @@ELIGIBLE@@
+- Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: the terminal message itself
 - Terminal message/reference: `send_message_to` `/solution_designer` after the record commit
