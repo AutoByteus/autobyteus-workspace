@@ -1,0 +1,37 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+ {
+  "phase": "before",
+  "rows": [
+   {
+    "secret_id": "provider.openai.api-key",
+    "c": "01"
+   }
+  ]
+ },
+ {
+  "phase": "files-after-write",
+  "files": [
+   "test-vault.db"
+  ]
+ },
+ {
+  "phase": "after",
+  "rows": [
+   {
+    "secret_id": "provider.mistral.api-key",
+    "c": "03"
+   },
+   {
+    "secret_id": "provider.openai.api-key",
+    "c": "0202"
+   }
+  ]
+ },
+ {
+  "phase": "reader-write",
+  "ok": false,
+  "error": "attempt to write a readonly database"
+ }
+]
