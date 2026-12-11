@@ -2,14 +2,14 @@
   <!-- autobyteus-774 (UC-014, REQ-010, REQ-013): the application's agent is set up with the run settings card of a normal
        agent run: one Model menu (runtime and model together), Thinking and the model's other settings. The application's
        own value is the parent; what the owner changes carries Reset. Every row for every application; no Tool approval
-       (an application profile has none). The Folder is one more row of the same shape. -->
+       (an application profile has none). The Folder is one more row of the same shape. An unavailable model is said by
+       the readiness notice and under Enter, not by the card's run wording ("before this run resumes"). -->
   <div class="min-w-0 space-y-0.5" data-testid="application-run-settings">
     <RunSettingsCard
       :values="node.values"
       :fields="APPLICATION_RUN_FIELDS"
       :member="node"
       :locked="disabled ? LOCKED_ALL : undefined"
-      :model-unavailable="selectedModelUnavailable"
       :test-suffix="slotKey"
       @change="onChange"
       @reset="onReset"

@@ -141,10 +141,10 @@ describe('ApplicationAgentLaunchProfileEditor', () => {
     expect(lastReadiness(own)).toEqual({ isReady: true, blockingReason: null })
   })
 
-  it('blocks entry on a model the runtime no longer offers, says so on the card, and never rewrites the draft', () => {
+  it('blocks entry on a model the runtime no longer offers, without the card\'s run wording, and never rewrites the draft', () => {
     const stale = 'openai-compatible:provider_alibaba_cloud:deepseek-v4'
     const wrapper = mountEditor({ draft: draft({ runtimeKind: 'codex_app_server', llmModelIdentifier: stale }) })
-    expect(wrapper.getComponent(RunSettingsCardStub).props('modelUnavailable')).toBe(true)
+    expect(wrapper.getComponent(RunSettingsCardStub).props('modelUnavailable')).toBeFalsy()
     expect(wrapper.emitted('update:draft')).toBeUndefined()
     expect(lastReadiness(wrapper)).toEqual({ isReady: false, blockingReason: `Saved model ${stale} is unavailable.` })
   })
