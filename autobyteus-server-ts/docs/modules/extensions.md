@@ -111,7 +111,10 @@ starts. Everything it throws is contained to its own card.
 #### The role `computer-engine`
 
 The provider's actions, which core calls through `callAction(id, action, { json, bytes: null })`, answered in call
-order (a `stop` during a `start` stops what that `start` started):
+order, except that a stop never waits behind a `start`: a `stop` (the action, or the part's `stop(ctx)`) cancels a
+`start` in flight, which then throws, and stops the machine by force, within core's 5 s bound even while the machine
+boots. The part's `stop(ctx)` waits behind no action at all: it also joins a `stop` action in flight and forces it, and
+that action then answers with it (autobyteus-770 SR-008, SR-009):
 
 - **`start`** `{ "hostFolders": [{ "path", "writable" }] }` → `{ "dockerCommand", "dockerHost", "dockerConfig" }`. The
   engine runs when it answers (it starts its machine when stopped, at once when running). `hostFolders` are absolute
@@ -186,7 +189,12 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
   nothing when `state.json` cannot be read; each under the extension's own lifecycle lock, so a running Install is
   never touched). **Update:** the same, with
   the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"). **Remove:**
-  stop, delete `<id>/`, then its entry. One lifecycle operation per extension at a time.
+  stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
+  only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
+  `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed
+  version ("Update to x failed: <name> could not be stopped") and does not start it again, and the part stays loaded, so
+  the next attempt stops it again (autobyteus-770 DS-004). Off logs a failed stop and is off. One lifecycle operation per
+  extension at a time.
 - **Roles** (`provides`, autobyteus-661): `manager.enabledProvider(role)` names the extension that is on and provides it
   (the node resolves its private network through it at every call, never by importing the extension). The app finds the
   network extension by this role too, never by its id, and labels the network with that extension's own name (autobyteus-737). Installing a
@@ -227,9 +235,12 @@ choice and the Test are AutoByteus's own (the renderer's storage, shared by ever
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
 
-- **Stopped listeners** (autobyteus-770): `manager.onStopped(listener)` tells a listener each extension whose server
-  part was stopped by Off, Update or Remove (not the node's stop), with the role it provides; computers use it to remove
-  every computer when the Computer Engine stops.
+- **Stopping listeners** (autobyteus-770 SR-008): `manager.onStopping(listener)` tells a listener each extension whose
+  server part is about to be stopped by Off, Update, Remove or Install again (not the node's stop), with the role it
+  provides, once the extension is marked busy or off (no new action reaches it) and before its `stop(ctx)`. Each listener
+  is awaited, at most 5 s; one that fails or runs over is logged and the stop goes on
+  (`extension-stopping-listeners.ts`). Computers use it to let go of the Computer Engine and remove every computer
+  before the engine's virtual machine goes.
 - **Removed listeners** (autobyteus-736): `manager.onRemoved(listener)` tells a listener each extension removed, with its
   description and whether it was on; the private network uses it to turn "Visible on my private network" off when the
   routed provider that was on is removed (REQ-008).

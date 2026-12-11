@@ -22,15 +22,15 @@ const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
  * peer) and bound for the computer tools before the server serves. The sweeps start with `manager.start()`, which the
  * Studio composition root calls once the application side listens (autobyteus-752, DS-009); the release unbinds the
  * tools and stops the idle sweep. autobyteus-770: computers run in the Computer Engine, the extension that provides the
- * role `computer-engine`; when its server part is stopped (Off, Update, Remove) every computer goes.
+ * role `computer-engine`; before its server part stops (Off, Update, Remove) every computer goes (DS-004).
  */
 export const composeComputers = (input: Readonly<{
   appDataDir: string;
   remote: Pick<RemoteCollaborationServices, "peers" | "pairing" | "discovery">;
   /** This node's relay offer for a new computer's node (the credential proxy's, DEC-109). */
   relayOffer: () => Promise<Readonly<Record<string, string>>>;
-  /** The node's extensions: the Computer Engine's provider, and the notice that its server part stopped. */
-  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "roleUnavailableHere" | "onStopped">;
+  /** The node's extensions: the Computer Engine's provider, and the notice, awaited, that its server part is about to stop. */
+  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "roleUnavailableHere" | "onStopping">;
 }>): Readonly<{ manager: ComputerManager; release: () => void }> => {
   const docker = new ComputerDocker();
   const read = (key: string) => appConfigProvider.config.get(key);
@@ -59,9 +59,7 @@ export const composeComputers = (input: Readonly<{
     isRunActive: (runId) => AgentRunManager.getInstance().hasActiveRun(runId),
   });
   bindProcessComputerManager(manager);
-  const stopListening = input.extensions.onStopped(({ provides }) => {
-    if (provides === "computer-engine") void manager.engineStopped();
-  });
+  const stopListening = input.extensions.onStopping(({ provides }) => (provides === "computer-engine" ? manager.engineStopping() : undefined));
   return Object.freeze({
     manager,
     release: () => {

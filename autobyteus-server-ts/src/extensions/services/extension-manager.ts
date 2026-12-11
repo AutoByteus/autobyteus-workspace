@@ -8,6 +8,7 @@ import { ExtensionError, errorMessage } from "../domain/extension-error.js";
 import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
 import type { ExtensionPackageInstaller } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
+import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
 import {
   SERVER_PART_STOP_TIMEOUT_MS,
   type LoadedServerPart,
@@ -35,8 +36,6 @@ export type ExtensionManagerDependencies = Readonly<{
 type Operation = Readonly<{ kind: "install" | "update"; progress: ExtensionProgress }>;
 /** An extension just removed: the description it had, and whether it was on. */
 export type RemovedExtension = Readonly<{ id: string; description: ExtensionDescription; wasOn: boolean }>;
-/** An extension whose server part was just stopped by Off, Update, Remove or Install again (not at the node's stop). */
-export type StoppedExtension = Readonly<{ id: string; provides: ExtensionRole | null }>;
 
 /**
  * The Extension Manager: the lifecycle of each extension on this node (extension-contract.md §6, §7; design-spec.md
@@ -61,7 +60,7 @@ export class ExtensionManager {
   private readonly warned = new Set<string>();
   private startCounter = 0;
   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
-  private readonly stoppedListeners = new Set<(stopped: StoppedExtension) => void>();
+  private readonly stopping = new ExtensionStoppingListeners();
 
   constructor(private readonly deps: ExtensionManagerDependencies) {}
 
@@ -72,12 +71,11 @@ export class ExtensionManager {
   }
 
   /**
-   * Told after an extension's server part was stopped by Off, Update, Remove or Install again (autobyteus-770 DS-004), with
-   * the role it provides; not at the node's stop. A listener must return at once and never throw.
+   * Told before an extension's server part is stopped by Off, Update, Remove or Install again (autobyteus-770 DS-004 step 1),
+   * with the role it provides, once no new action reaches it; awaited, 5 s each. Not at the node's stop.
    */
-  onStopped(listener: (stopped: StoppedExtension) => void): () => void {
-    this.stoppedListeners.add(listener);
-    return () => this.stoppedListeners.delete(listener);
+  onStopping(listener: StoppingListener): () => void {
+    return this.stopping.add(listener);
   }
 
   /** The availability rule's local part for a role (autobyteus-770 C-3 step 1): `container` when this node cannot run it. */
@@ -138,7 +136,10 @@ export class ExtensionManager {
     return this.item(id);
   }
 
-  /** Stops the extension, deletes its folder (package, data, log), then its `state.json` entry. */
+  /**
+   * Stops the extension, deletes its short folder, its folder (package, data, log), then its `state.json` entry; when
+   * its server part could not be stopped, nothing (autobyteus-770 DS-004 step 5, `EXTENSION_STOP_FAILED`).
+   */
   async remove(id: string): Promise<ExtensionItem | null> {
     let removed: RemovedExtension | null = null;
     await this.reserve(id, async () => {
@@ -148,7 +149,9 @@ export class ExtensionManager {
       if (description) removed = Object.freeze({ id, description, wasOn: (await this.deps.store.read())[id]?.enabled === true });
       this.removing.add(id);
       try {
-        await this.unload(id);
+        if (!(await this.unload(id))) {
+          throw new ExtensionError("EXTENSION_STOP_FAILED", `${description?.name ?? id} could not be stopped, so nothing was removed: try again.`);
+        }
         await this.deps.log.idle(id);
         // The short folder first (SR-007): an interrupted Remove leaves `<id>/`, so it can be removed again, never an
         // untracked machine under `<app data>/vm/`.
@@ -185,8 +188,8 @@ export class ExtensionManager {
       }
       this.startTokens.delete(id);
       const part = await this.loadedPart(id).catch(() => null);
+      await this.tellStopping(id);
       await part?.stop().catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
-      await this.announceStopped(id);
     });
     return this.item(id);
   }
@@ -438,9 +441,12 @@ export class ExtensionManager {
   private async runUpdate(entry: ExtensionCatalogEntry): Promise<void> {
     const { id } = entry;
     const staged = this.deps.store.stagedPackageDir(id);
+    let stopped = true;
     try {
       this.startTokens.delete(id);
-      await this.unload(id);
+      stopped = await this.unload(id);
+      // The installed version stays, and its part loaded, not started again (DS-004 step 5): a later attempt stops it.
+      if (!stopped) throw new ExtensionError("EXTENSION_STOP_FAILED", `${entry.name} could not be stopped`);
       this.deps.log.append(id, `update: to ${entry.version} from ${entry.packageUrl}`);
       await this.stageAndPrepare(entry, staged);
       await this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
@@ -453,7 +459,7 @@ export class ExtensionManager {
       this.operations.delete(id);
       this.busy.delete(id);
     }
-    if ((await this.deps.store.read())[id]?.enabled === true) this.startInBackground(id);
+    if (stopped && (await this.deps.store.read())[id]?.enabled === true) this.startInBackground(id);
   }
 
   /** Download and check into `package.new/`, then the extension's own `install(ctx)` from there, with progress. */
@@ -508,25 +514,21 @@ export class ExtensionManager {
     return loading;
   }
 
-  /** Stops and forgets the loaded server part, so the next use imports the package anew. */
-  private async unload(id: string): Promise<void> {
+  /**
+   * Stops the loaded server part after the `onStopping` listeners and forgets it, so the next use imports the package
+   * anew. `false` when its stop failed or ran over the bound: the part then stays loaded (DS-004 step 5).
+   */
+  private async unload(id: string): Promise<boolean> {
     this.startTokens.delete(id);
-    const loading = this.loaded.get(id);
-    this.loaded.delete(id);
-    const part = await loading?.catch(() => null);
-    if (!part) return;
-    await part.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
-    await this.announceStopped(id);
+    const part = await this.loaded.get(id)?.catch(() => null);
+    if (part) await this.tellStopping(id);
+    const stopped = !part || await part.stop(SERVER_PART_STOP_TIMEOUT_MS)
+      .then(() => true, (error) => (this.deps.log.append(id, `stop failed: ${errorMessage(error)}`), false));
+    if (stopped) this.loaded.delete(id);
+    return stopped;
   }
 
-  private async announceStopped(id: string): Promise<void> {
-    const stopped = Object.freeze({ id, provides: (await this.installedDescription(id))?.provides ?? null });
-    for (const listener of this.stoppedListeners) {
-      try {
-        listener(stopped);
-      } catch (error) {
-        console.warn(`EXTENSION_STOPPED_LISTENER_FAILED: ${id}: ${errorMessage(error)}`);
-      }
-    }
+  private async tellStopping(id: string): Promise<void> {
+    await this.stopping.tell(Object.freeze({ id, provides: (await this.installedDescription(id))?.provides ?? null }));
   }
 }

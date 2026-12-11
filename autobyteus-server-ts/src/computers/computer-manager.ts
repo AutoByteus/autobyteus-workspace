@@ -83,7 +83,7 @@ export class ComputerManager {
   constructor(private readonly deps: Readonly<{
     /** `remove` is called only through `engine.whenRunning` (a container in a stopped engine is gone with it). */
     docker: Pick<ComputerDocker, "startContainer" | "exec" | "remove">;
-    engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "forget">;
+    engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "release">;
     readiness: Pick<ComputerReadiness, "waitForBrowser">;
     records: Pick<ComputerRecordsStore, "read" | "write">;
     pairing: Pick<ComputerPairing, "connect" | "pair" | "importPackages">;
@@ -294,19 +294,21 @@ export class ComputerManager {
   }
 
   /**
-   * The provider of the Computer Engine stopped (autobyteus-770 DS-004: turned off, updated or removed): the engine is
-   * forgotten and every computer removed with `computer_engine_stopped`. Logs and goes on; never rejects.
+   * The provider of the Computer Engine is about to stop (autobyteus-770 DS-004 step 3: turned off, updated or removed):
+   * the engine is released at once, then every `starting | ready` computer is removed with `computer_engine_stopped`
+   * before the virtual machine goes. Its container is skipped (the engine is released), so no removal waits on the
+   * engine's queue or calls Docker on a socket that is going away. Logs and goes on; never rejects.
    */
-  async engineStopped(): Promise<void> {
+  async engineStopping(): Promise<void> {
     try {
-      await this.deps.engine.forget();
+      this.deps.engine.release();
       for (const record of await this.deps.records.read()) {
         await this.claimRemoval(record.computerId)
           .then((claimed) => (claimed ? this.removeClaimed(claimed, "computer_engine_stopped") : undefined))
-          .catch((error) => logger.warn(`Computer ${record.computerId} not removed after the Computer Engine stopped: ${String(error)}`));
+          .catch((error) => logger.warn(`Computer ${record.computerId} not removed as the Computer Engine stopped: ${String(error)}`));
       }
     } catch (error) {
-      logger.warn(`The computers were not removed after the Computer Engine stopped: ${String(error)}`);
+      logger.warn(`The computers were not removed as the Computer Engine stopped: ${String(error)}`);
     }
   }
 
