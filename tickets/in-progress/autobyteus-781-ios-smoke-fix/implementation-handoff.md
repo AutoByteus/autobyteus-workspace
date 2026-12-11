@@ -97,7 +97,7 @@ The script prints the real-node classes it leaves out on one line and passes the
 - Shared structures remain tight: `Yes` (N/A for a shell script)
 - Canonical shared design guidance was reapplied during implementation: `Yes`
 - Deviations from a design principle decided during implementation: None. The design suggested `grep -hoE … \b` and I used `sed -nE` with an explicit non-word boundary instead. It does the same thing in one step, and on both BSD and GNU, without relying on `\b` in `grep -E`.
-- Changed source implementation files stayed within size guardrails: `Yes` (the script has 95 lines)
+- Changed source implementation files stayed within size guardrails: `Yes` (the script has 98 lines)
 - Notes: none.
 
 ## Persisted Data Transition Check (When Applicable)
@@ -112,7 +112,7 @@ The script prints the real-node classes it leaves out on one line and passes the
 
 ## Checks Run
 
-Evidence: `tickets/in-progress/autobyteus-781-ios-smoke-fix/evidence/implementation/`. All checks ran on the working tree over `a01f87f250` (SR-017), committed unchanged as the IR-001 commit.
+Evidence: `tickets/in-progress/autobyteus-781-ios-smoke-fix/evidence/implementation/`. All checks ran on the working tree over `41c04ac508` (SR-017 route record, after `a01f87f250`), committed unchanged as the IR-001 commit `1f967fba6d`.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
