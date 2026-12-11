@@ -171,8 +171,8 @@ None (first test review).
 
 | Finding ID | Prior Status | Current Status | Evidence |
 | --- | --- | --- | --- |
-| TF-1 | Local Fix (API/E2E) | Resolved | `computer-engine-live.e2e.test.ts` l.13-48, 368 at `a69d192b9c` |
-| TF-2 | Local Fix (API/E2E) | Resolved | `computer-desktop-live.e2e.test.ts` l.4-9, 74 at `a69d192b9c` |
+| TF-1 | Local Fix (API/E2E) | Resolved | `computer-engine-live.e2e.test.ts` l.8-51 (index and gate), l.368 (`describe`) at `a69d192b9c` |
+| TF-2 | Local Fix (API/E2E) | Resolved | `computer-desktop-live.e2e.test.ts` l.4-9 (header), l.74 (comment above `vi.mock`) at `a69d192b9c` |
 
 - New or remaining finding IDs: none
 - Material score or classification changes: N/A
