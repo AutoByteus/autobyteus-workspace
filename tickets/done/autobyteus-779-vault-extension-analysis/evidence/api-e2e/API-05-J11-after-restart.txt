@@ -1,0 +1,17 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J11 after restart with the Settings-written .env line. 2026-12-11T07:10:37Z
+## .env line:
+5:AUTOBYTEUS_EDIT_TEST_VAULT=true
+## vault announcements in the instance log (first start, after restart):
+140 2026-12-11T07:09:25.539Z Secret vault: test vault /private/tmp/a779/vault-journey (read-only)
+312 2026-12-11T07:10:36.682Z Secret vault: test vault /private/tmp/a779/vault-journey (read-only)
+## embedded server pid 55809 launch env has the edit setting: 0
+55809 /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/a779/repo/autobyteus-web/electron-dist
+{
+ "newTextDuringSave": [
+  "Failed to save API key for Grok"
+ ]
+}
+## vault db sha256 before/after the save attempt: 991f8d7470657f97 / 991f8d7470657f97
+## SECRET_VAULT_READ_ONLY lines in the instance server.log: 3

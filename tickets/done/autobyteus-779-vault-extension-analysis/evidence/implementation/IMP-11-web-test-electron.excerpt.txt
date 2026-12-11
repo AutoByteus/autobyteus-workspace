@@ -1,0 +1,12 @@
+# Excerpt of IMP-11-web-test-electron.log (full log beside it): header, failures, summary
+# IMP-11 web-test-electron
+# command: (cd autobyteus-web) pnpm exec vitest run --config ./electron/vitest.config.ts --maxWorkers=2
+# commit: 985c2c1340 (IR-002 code committed; uncommitted: ticket docs only)
+# env: env -i PATH HOME=<scratch> TMPDIR, v22.23.1, macOS
+# date: 2026-12-11T06:30:35Z
+# load before: { 13.68 21.21 31.32 }
+ Test Files  69 passed (69)
+      Tests  583 passed (583)
+   Duration  22.05s (transform 788ms, setup 0ms, collect 2.48s, tests 30.02s, environment 7ms, prepare 3.31s)
+# load after: { 22.22 22.51 31.54 }
+# exit 0

@@ -1,0 +1,12 @@
+# Excerpt of IMP-09-server-test-integration.log (full log beside it): header, failures, summary
+# IMP-09 server-test-integration
+# command: (cd autobyteus-server-ts) sh -c pnpm test:integration:prepare && pnpm test:integration --maxWorkers=2
+# commit: 2f9cafffb8 (IR-002 code committed; uncommitted: ticket docs only)
+# env: env -i PATH HOME=<scratch> TMPDIR, v22.23.1, macOS
+# date: 2026-12-11T06:23:27Z
+# load before: { 21.93 26.77 37.75 }
+ Test Files  102 passed | 21 skipped (123)
+      Tests  599 passed | 72 skipped (671)
+   Duration  223.80s (transform 12.97s, setup 5.00s, import 107.20s, tests 98.86s, environment 7ms)
+# load after: { 15.54 25.07 34.70 }
+# exit 0

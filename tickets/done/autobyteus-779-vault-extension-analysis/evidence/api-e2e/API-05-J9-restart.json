@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "restart",
+  "result": {
+    "instanceId": "iso-54407-a435",
+    "pid": 47852,
+    "executablePath": "/private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "backendUrl": "http://127.0.0.1:54408",
+    "graphqlUrl": "http://127.0.0.1:54408/graphql",
+    "controlEndpoint": "http://127.0.0.1:54407",
+    "controlPort": 54407,
+    "serverPort": 54408,
+    "dataRoot": "/private/tmp/a779/iso-e",
+    "ownsDataRoot": false,
+    "keepDataRoot": false,
+    "testUpdateFeedUrl": null,
+    "editTestVault": true,
+    "databaseUrl": "file:/private/tmp/a779/iso-e/server-data/db/production.db",
+    "logPath": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app/iso-54407-a435.log"
+  }
+}

@@ -11,13 +11,13 @@ import { createInstanceRegistry } from '../instanceRegistry.mjs'
  * Lifecycle with a fake app process: spawning records the call, readiness is scripted and
  * process-group control marks the fake group as ended.
  */
-function lifecycleFixture(t, overrides = {}) {
+function lifecycleFixture(t, overrides = {}, { contract = 1, sourceEnv: extraSourceEnv = {} } = {}) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'isolated-lifecycle-test-')))
   t.after(() => fs.rmSync(base, { recursive: true, force: true }))
   const appPath = path.join(base, 'app', 'AutoByteus')
   fs.mkdirSync(path.join(base, 'app', 'resources'), { recursive: true })
   fs.writeFileSync(appPath, '')
-  fs.writeFileSync(path.join(base, 'app', 'resources', 'isolated-launch.json'), '{"isolatedLaunchContract": 1}')
+  fs.writeFileSync(path.join(base, 'app', 'resources', 'isolated-launch.json'), `{"isolatedLaunchContract": ${contract}}`)
   const tmpDir = path.join(base, 'tmp')
   fs.mkdirSync(tmpDir)
   const registry = createInstanceRegistry({ dir: path.join(base, 'registry') })
@@ -29,12 +29,14 @@ function lifecycleFixture(t, overrides = {}) {
     busyPorts: new Set(),
     ready: true,
   }
+  // Mutable on purpose: a test can change the caller's environment between start and restart.
+  const sourceEnv = { HOME: '/home/tester', ELECTRON_RUN_AS_NODE: '1', AUTOBYTEUS_MEMORY_DIR: '/prod/memory', ...extraSourceEnv }
   const lifecycle = createInstanceLifecycle({
     registry,
     tmpDir,
     webRoot: path.join(base, 'web'),
     platform: 'darwin',
-    sourceEnv: { HOME: '/home/tester', ELECTRON_RUN_AS_NODE: '1', AUTOBYTEUS_MEMORY_DIR: '/prod/memory' },
+    sourceEnv,
     readinessTimeoutMs: 50,
     processDeps: {
       spawnDetachedInstance: async (launch) => {
@@ -60,7 +62,7 @@ function lifecycleFixture(t, overrides = {}) {
       ...overrides,
     },
   })
-  return { lifecycle, registry, state, appPath, tmpDir, base }
+  return { lifecycle, registry, state, appPath, tmpDir, base, sourceEnv }
 }
 
 /** Free-port picker that hands out `candidates` in order, skipping excluded ports. */
@@ -360,4 +362,87 @@ test('--from-worktree launches the worktree build when it carries the marker', a
 
   const started = await lifecycle.start({ fromWorktree: true })
   assert.equal(started.executablePath, fs.realpathSync(path.join(contents, 'MacOS', 'AutoByteus')))
+})
+
+// autobyteus-779: `--edit-test-vault` (an isolated instance whose Settings save provider keys into the test vault).
+const SELECTOR = { AUTOBYTEUS_TEST_VAULT: '/scratch/test-vault' }
+
+test('--edit-test-vault without the test-vault selector is a usage error before any build or launch', async (t) => {
+  const { lifecycle, state, appPath } = lifecycleFixture(t, {}, { contract: 2 })
+  await assert.rejects(lifecycle.start({ app: appPath, editTestVault: true }), {
+    code: 'USAGE_ERROR', category: 'usage', message: '--edit-test-vault needs AUTOBYTEUS_TEST_VAULT',
+  })
+  await assert.rejects(lifecycle.start({ build: true, editTestVault: true }), { code: 'USAGE_ERROR' })
+  assert.equal(state.built, undefined)
+  assert.equal(state.spawned.length, 0)
+})
+
+test('--edit-test-vault refuses an app with isolated-launch contract 1; a plain launch of it still starts', async (t) => {
+  const { lifecycle, state, appPath, tmpDir } = lifecycleFixture(t, {}, { sourceEnv: SELECTOR })
+  await assert.rejects(lifecycle.start({ app: appPath, editTestVault: true }), (error) => (
+    error.code === 'APP_TEST_VAULT_EDIT_UNSUPPORTED'
+    && error.category === 'environment'
+    && error.details.executablePath === fs.realpathSync(appPath)
+    && error.message.includes('--from-worktree --build')
+  ))
+  assert.equal(state.spawned.length, 0)
+  assert.deepEqual(fs.readdirSync(tmpDir), [])
+
+  const plain = await lifecycle.start({ app: appPath })
+  assert.equal(plain.editTestVault, false)
+  assert.equal(Object.hasOwn(state.spawned[0].env, 'AUTOBYTEUS_EDIT_TEST_VAULT'), false)
+})
+
+test('an editable start launches with the edit setting, records it, and restart replays it', async (t) => {
+  const { lifecycle, registry, state, appPath } = lifecycleFixture(t, {}, { contract: 2, sourceEnv: SELECTOR })
+  const started = await lifecycle.start({ app: appPath, editTestVault: true })
+
+  assert.equal(started.editTestVault, true)
+  assert.equal(registry.read(started.instanceId).editTestVault, true)
+  assert.equal(state.spawned[0].env.AUTOBYTEUS_EDIT_TEST_VAULT, 'true')
+  assert.equal(state.spawned[0].env.AUTOBYTEUS_TEST_VAULT, '/scratch/test-vault')
+  assert.equal((await lifecycle.list()).instances[0].editTestVault, true)
+
+  const restarted = await lifecycle.restart({})
+  assert.equal(restarted.editTestVault, true)
+  assert.equal(state.spawned[1].env.AUTOBYTEUS_EDIT_TEST_VAULT, 'true')
+  assert.equal(registry.read(started.instanceId).editTestVault, true)
+})
+
+test('a plain start is never editable, even when the caller exports the edit setting; restart keeps it read-only', async (t) => {
+  const { lifecycle, registry, state, appPath } = lifecycleFixture(t, {}, {
+    contract: 2, sourceEnv: { ...SELECTOR, AUTOBYTEUS_EDIT_TEST_VAULT: 'true' },
+  })
+  const started = await lifecycle.start({ app: appPath })
+  assert.equal(registry.read(started.instanceId).editTestVault, false)
+  await lifecycle.restart({})
+  for (const launch of state.spawned) assert.equal(Object.hasOwn(launch.env, 'AUTOBYTEUS_EDIT_TEST_VAULT'), false)
+})
+
+test('restart of a record written before --edit-test-vault existed replays it read-only', async (t) => {
+  const { lifecycle, registry, state, appPath } = lifecycleFixture(t, {}, { contract: 2, sourceEnv: SELECTOR })
+  const started = await lifecycle.start({ app: appPath })
+  const { editTestVault: _dropped, ...older } = registry.read(started.instanceId)
+  registry.write(older)
+
+  const restarted = await lifecycle.restart({})
+  assert.equal(restarted.editTestVault, false)
+  assert.equal(Object.hasOwn(state.spawned[1].env, 'AUTOBYTEUS_EDIT_TEST_VAULT'), false)
+})
+
+test('restart of an editable instance re-checks the selector and contract 2 and leaves it running when refused', async (t) => {
+  const { lifecycle, state, appPath, sourceEnv } = lifecycleFixture(t, {}, { contract: 2, sourceEnv: SELECTOR })
+  const started = await lifecycle.start({ app: appPath, editTestVault: true })
+
+  delete sourceEnv.AUTOBYTEUS_TEST_VAULT
+  await assert.rejects(lifecycle.restart({}), (error) => (
+    error.code === 'USAGE_ERROR'
+    && error.message === `Instance ${started.instanceId} was started with --edit-test-vault and needs AUTOBYTEUS_TEST_VAULT`
+  ))
+  Object.assign(sourceEnv, SELECTOR)
+  fs.writeFileSync(path.join(path.dirname(appPath), 'resources', 'isolated-launch.json'), '{"isolatedLaunchContract": 1}')
+  await assert.rejects(lifecycle.restart({}), { code: 'APP_TEST_VAULT_EDIT_UNSUPPORTED' })
+
+  assert.deepEqual(state.closed, [])
+  assert.ok(state.running.has(started.pid))
 })

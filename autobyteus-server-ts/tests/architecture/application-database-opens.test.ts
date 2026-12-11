@@ -30,6 +30,9 @@ const EXCLUDED_BARE_OPENS: Readonly<Record<string, string>> = {
   // Other subsystems, already in WAL mode, never opened by the command.
   "memory-search/store/memory-search-store.ts": "memory search index (WAL)",
   "embeddings/store/embedding-vector-store.ts": "embedding vectors (WAL)",
+  // autobyteus-779: an editable isolated instance's writer into the shared test vault (its own busy_timeout); the
+  // test vault is never an application's storage and the `config` command never opens it.
+  "secret-management/test-vault/editable-test-vault.ts": "test-vault writer of an editable isolated instance",
 };
 
 const listFiles = (root: string): string[] => readdirSync(root).flatMap((name) => {

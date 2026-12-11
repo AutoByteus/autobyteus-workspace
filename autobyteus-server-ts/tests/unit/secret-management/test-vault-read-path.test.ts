@@ -14,6 +14,7 @@ import {
   selectSecretVaultSource,
   TEST_VAULT_IGNORED_ON_REAL_APP_DATA,
 } from '../../../src/secret-management/secret-vault-source.js';
+import { TEST_VAULT_EDIT_SETTING_NAME } from '../../../src/secret-management/test-vault/test-vault-edit-intake.js';
 import { openReadOnlyTestVault } from '../../../src/secret-management/test-vault/read-only-test-vault.js';
 import {
   forbiddenTestVaultRoots,
@@ -102,35 +103,80 @@ describe('selectSecretVaultSource', () => {
 
   it('selects the application vault when the selector is unset or blank (today\'s behavior)', () => {
     for (const testVaultSetting of [undefined, '', '   ']) {
-      expect(selectSecretVaultSource({ testVaultSetting, appDataDir: '/tmp/run-data', databaseLocation }, policy))
-        .toEqual({ kind: 'application', location: databaseLocation });
+      for (const testVaultEditSetting of [undefined, '', '  ']) {
+        expect(selectSecretVaultSource({
+          testVaultSetting, testVaultEditSetting, appDataDir: '/tmp/run-data', databaseLocation,
+        }, policy)).toEqual({ kind: 'application', location: databaseLocation });
+      }
     }
   });
 
-  it('selects the test vault when the selector is set', () => {
+  it('selects the test vault read-only when the selector is set without the edit setting', () => {
     expect(selectSecretVaultSource({
       testVaultSetting: ' /srv/vault ',
+      testVaultEditSetting: undefined,
       appDataDir: '/tmp/run-data',
       databaseLocation,
-    }, policy)).toEqual({ kind: 'test', directory: '/srv/vault' });
+    }, policy)).toEqual({ kind: 'test', directory: '/srv/vault', access: 'read-only' });
   });
 
-  it('ignores the selector on the real app data dir, with a notice', () => {
+  it('selects the test vault editable only with the selector and the edit setting `true`', () => {
+    expect(TEST_VAULT_EDIT_SETTING_NAME).toBe('AUTOBYTEUS_EDIT_TEST_VAULT');
     expect(selectSecretVaultSource({
       testVaultSetting: '/srv/vault',
-      appDataDir: `${home}/.autobyteus/server-data`,
+      testVaultEditSetting: ' true ',
+      appDataDir: '/tmp/run-data',
       databaseLocation,
-    }, policy)).toEqual({
+    }, policy)).toEqual({ kind: 'test', directory: '/srv/vault', access: 'editable' });
+  });
+
+  it.each(['yes', '1', 'TRUE', 'false'])('refuses the edit setting %j (TEST_VAULT_EDIT_SETTING_INVALID)', (value) => {
+    for (const testVaultSetting of ['/srv/vault', undefined]) {
+      expect(() => selectSecretVaultSource({
+        testVaultSetting, testVaultEditSetting: value, appDataDir: '/tmp/run-data', databaseLocation,
+      }, policy)).toThrow(expect.objectContaining({
+        name: 'SecretVaultError',
+        code: 'TEST_VAULT_EDIT_SETTING_INVALID',
+        message: 'TEST_VAULT_EDIT_SETTING_INVALID: AUTOBYTEUS_EDIT_TEST_VAULT accepts only true',
+      }));
+    }
+  });
+
+  it('refuses the edit setting without a selector (TEST_VAULT_EDIT_WITHOUT_SELECTOR)', () => {
+    for (const testVaultSetting of [undefined, '', '  ']) {
+      expect(() => selectSecretVaultSource({
+        testVaultSetting, testVaultEditSetting: 'true', appDataDir: '/tmp/run-data', databaseLocation,
+      }, policy)).toThrow(expect.objectContaining({
+        code: 'TEST_VAULT_EDIT_WITHOUT_SELECTOR',
+        message: 'TEST_VAULT_EDIT_WITHOUT_SELECTOR: AUTOBYTEUS_EDIT_TEST_VAULT needs AUTOBYTEUS_TEST_VAULT',
+      }));
+    }
+  });
+
+  it('ignores the selector and the edit setting on the real app data dir, with a notice, even an invalid edit value', () => {
+    const ignored = {
       kind: 'application',
       location: databaseLocation,
       notice: TEST_VAULT_IGNORED_ON_REAL_APP_DATA,
-    });
+    };
+    for (const [testVaultSetting, testVaultEditSetting] of [
+      ['/srv/vault', undefined], ['/srv/vault', 'true'], ['/srv/vault', 'yes'], [undefined, 'true'], [undefined, 'yes'],
+    ] as const) {
+      expect(selectSecretVaultSource({
+        testVaultSetting,
+        testVaultEditSetting,
+        appDataDir: `${home}/.autobyteus/server-data`,
+        databaseLocation,
+      }, policy), `${testVaultSetting} ${testVaultEditSetting}`).toEqual(ignored);
+    }
   });
 
   it('puts only a valid selected test vault directory off-limits to agent file tools', () => {
     expect(selectedTestVaultPaths({ kind: 'application', location: databaseLocation })).toEqual([]);
-    expect(selectedTestVaultPaths({ kind: 'test', directory: '~/vault' }, home)).toEqual([`${home}/vault`]);
-    expect(selectedTestVaultPaths({ kind: 'test', directory: 'relative' })).toEqual([]);
+    for (const access of ['read-only', 'editable'] as const) {
+      expect(selectedTestVaultPaths({ kind: 'test', directory: '~/vault', access }, home)).toEqual([`${home}/vault`]);
+      expect(selectedTestVaultPaths({ kind: 'test', directory: 'relative', access })).toEqual([]);
+    }
   });
 });
 
@@ -185,7 +231,7 @@ describe('read-only test vault', () => {
   it('opens the selected test vault at runtime initialization and announces it (location only)', async () => {
     const lines: string[] = [];
     const runtime = new SecretVaultRuntime({ info: (line) => lines.push(line), warn: (line) => lines.push(line) });
-    await runtime.initialize({ kind: 'test', directory: vaultDirectory });
+    await runtime.initialize({ kind: 'test', directory: vaultDirectory, access: 'read-only' });
     try {
       expect(await runtime.getHealth()).toEqual({ state: 'READY' });
       expect(lines).toEqual([`Secret vault: test vault ${vaultDirectory} (read-only)`]);
@@ -213,13 +259,20 @@ describe('read-only test vault', () => {
     }, 'TEST_VAULT_UNAVAILABLE'],
   ];
 
-  it.each(failures)('fails initialization for %s, opens nothing and never falls back', async (_label, prepare, code) => {
-    const directory = prepare();
-    const runtime = new SecretVaultRuntime();
-    const failure = await runtime.initialize({ kind: 'test', directory }).catch((error: unknown) => error);
-    expect(failure).toMatchObject({ name: 'SecretVaultError', code });
-    expect(() => runtime.requireService()).toThrow('SECRET_VAULT_UNAVAILABLE');
-    if (code === 'TEST_VAULT_NOT_FOUND') expect(String(failure)).toContain('pnpm test-vault setup');
-    if (code === 'TEST_VAULT_LOCATION_FORBIDDEN') expect(fs.existsSync(directory)).toBe(false);
-  });
+  it.each(failures.flatMap(([label, prepare, code]) => (['read-only', 'editable'] as const)
+    .map((access) => [label, access, prepare, code] as const)))(
+    'fails initialization for %s (%s), opens nothing and never falls back',
+    async (_label, access, prepare, code) => {
+      const directory = prepare();
+      const before = fs.existsSync(directory) ? fs.readdirSync(directory).sort() : null;
+      const runtime = new SecretVaultRuntime();
+      const failure = await runtime.initialize({ kind: 'test', directory, access }).catch((error: unknown) => error);
+      expect(failure).toMatchObject({ name: 'SecretVaultError', code });
+      expect(() => runtime.requireService()).toThrow('SECRET_VAULT_UNAVAILABLE');
+      if (code === 'TEST_VAULT_NOT_FOUND') expect(String(failure)).toContain('pnpm test-vault setup');
+      if (code === 'TEST_VAULT_LOCATION_FORBIDDEN') expect(fs.existsSync(directory)).toBe(false);
+      // Neither opener creates files: no database, key or journal appears.
+      expect(fs.existsSync(directory) ? fs.readdirSync(directory).sort() : null).toEqual(before);
+    },
+  );
 });

@@ -1235,9 +1235,12 @@ port. In `e2e` mode, production
 `AUTOBYTEUS_*`, `DB_NAME`, provider keys and runtime settings that a caller
 inherited (for example an agent shell inside AutoByteus) therefore never reach
 the isolated server. Its settings come from its own data root's `.env`.
-The one forwarded AutoByteus variable is `AUTOBYTEUS_TEST_VAULT` (a location,
+The forwarded AutoByteus variables are `AUTOBYTEUS_TEST_VAULT` (a location,
 never a key): an isolated instance started with it reads the test vault
-read-only for provider keys (see [TESTING.md](../../TESTING.md#test-vault)).
+read-only for provider keys (see [TESTING.md](../../TESTING.md#test-vault)),
+and `AUTOBYTEUS_EDIT_TEST_VAULT`, which the isolated launcher sets only for
+`pnpm isolated-app start --edit-test-vault` and which makes that test vault
+editable for provider keys (the server validates it).
 If a server feature needs another
 system variable in isolated mode, add it to the baseline list; never spread
 `process.env` in a platform manager.
@@ -1278,15 +1281,16 @@ port exists only for instances started this way; production launches never
 open one. See [isolated app instances](../../docs/isolated-app-instances.md).
 
 Every desktop build ships the isolated-launch capability marker
-`build/isolated-launch/isolated-launch.json` (`{"isolatedLaunchContract": 1}`)
+`build/isolated-launch/isolated-launch.json` (`{"isolatedLaunchContract": 2}`)
 via `extraResources` to `<resources>/isolated-launch.json`. That is
 `Contents/Resources/` on macOS and `resources/` in Linux unpacked output and
 inside the AppImage. `start` and `restart` read it before any port, data-root or
 spawn work and refuse builds without a contract of at least 1
-(`APP_ISOLATION_UNSUPPORTED`). A packed AppImage is detected by suffix or its
+(`APP_ISOLATION_UNSUPPORTED`); `--edit-test-vault` needs contract 2, which adds
+forwarding of the test-vault edit setting (`APP_TEST_VAULT_EDIT_UNSUPPORTED`). A packed AppImage is detected by suffix or its
 type-2 magic without being executed and must be extracted first
-(`APPIMAGE_EXTRACTION_REQUIRED`). Bump the contract only when the isolated
-server-environment or updates-disabled contract changes incompatibly
+(`APPIMAGE_EXTRACTION_REQUIRED`). Bump the contract when the isolated launch
+gains something the launcher must rely on
 (`build/scripts/isolatedLaunchMarker.ts`,
 `scripts/electron-launch/appExecutable.mjs`). The E2E harness does not check
 the marker.

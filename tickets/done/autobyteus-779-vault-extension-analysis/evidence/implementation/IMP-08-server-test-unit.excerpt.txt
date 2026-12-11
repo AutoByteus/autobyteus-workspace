@@ -1,0 +1,15 @@
+# Excerpt of IMP-08-server-test-unit.log (full log beside it): header, failures, summary
+# IMP-08 server-test-unit
+# command: (cd autobyteus-server-ts) pnpm test:unit --maxWorkers=2
+# commit: 2f9cafffb8 (IR-002 code committed; uncommitted: ticket docs only)
+# env: env -i PATH HOME=<scratch> TMPDIR, v22.23.1, macOS
+# date: 2026-12-11T06:09:25Z
+# load before: { 54.50 45.20 51.07 }
+     × every other bare open in the server is an explicitly excluded one 288ms
+ FAIL  tests/architecture/application-database-opens.test.ts > application database opens > every other bare open in the server is an explicitly excluded one
+AssertionError: expected [ …(7) ] to deeply equal [ …(6) ]
+ Test Files  1 failed | 1212 passed | 5 skipped (1218)
+      Tests  1 failed | 10273 passed | 9 skipped (10283)
+   Duration  840.95s (transform 23.03s, setup 40.72s, import 353.60s, tests 336.08s, environment 835ms)
+# load after: { 21.93 26.77 37.75 }
+# exit 1

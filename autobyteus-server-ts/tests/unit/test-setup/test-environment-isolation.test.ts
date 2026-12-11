@@ -13,7 +13,7 @@ describe("test environment allowlist", () => {
   });
 
   it("keeps the app's settings, the vault selector and credentials out", () => {
-    for (const name of ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_TEST_VAULT", "AUTOBYTEUS_LIVE_STRICTNESS", "ANTHROPIC_API_KEY", "DATABASE_URL"]) {
+    for (const name of ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_TEST_VAULT", "AUTOBYTEUS_EDIT_TEST_VAULT", "AUTOBYTEUS_LIVE_STRICTNESS", "ANTHROPIC_API_KEY", "DATABASE_URL"]) {
       expect(isAllowedTestEnvironmentVariable(name), name).toBe(false);
     }
   });

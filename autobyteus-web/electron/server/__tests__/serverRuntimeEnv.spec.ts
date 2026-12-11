@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildServerProcessEnv,
   ISOLATED_SERVER_BASELINE_ENV_NAMES,
+  TEST_VAULT_EDIT_SETTING_NAME,
   type BuildServerProcessEnvInput,
 } from '../serverRuntimeEnv'
 
@@ -173,6 +174,24 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
       callerEnv: { ...productionLikeCallerEnv, AUTOBYTEUS_TEST_VAULT: '  ' },
     }))
     expect(env).not.toHaveProperty('AUTOBYTEUS_TEST_VAULT')
+  })
+
+  it('forwards the test-vault edit setting by name; the server validates it (autobyteus-779)', () => {
+    expect(TEST_VAULT_EDIT_SETTING_NAME).toBe('AUTOBYTEUS_EDIT_TEST_VAULT')
+    const env = buildServerProcessEnv(input({
+      policy: 'isolated-baseline',
+      callerEnv: {
+        ...productionLikeCallerEnv,
+        AUTOBYTEUS_TEST_VAULT: '/Users/tester/.autobyteus-test/vault',
+        AUTOBYTEUS_EDIT_TEST_VAULT: 'true',
+      },
+    }))
+    expect(env.AUTOBYTEUS_EDIT_TEST_VAULT).toBe('true')
+    const blank = buildServerProcessEnv(input({
+      policy: 'isolated-baseline',
+      callerEnv: { ...productionLikeCallerEnv, AUTOBYTEUS_EDIT_TEST_VAULT: ' ' },
+    }))
+    expect(blank).not.toHaveProperty('AUTOBYTEUS_EDIT_TEST_VAULT')
   })
 
   it('falls back to the caller PATH when no login-shell PATH is available', () => {

@@ -20,7 +20,9 @@ export type SecretVaultErrorCode =
   | "TEST_VAULT_LOCATION_INVALID"
   | "TEST_VAULT_LOCATION_FORBIDDEN"
   | "TEST_VAULT_NOT_FOUND"
-  | "TEST_VAULT_UNAVAILABLE";
+  | "TEST_VAULT_UNAVAILABLE"
+  | "TEST_VAULT_EDIT_SETTING_INVALID"
+  | "TEST_VAULT_EDIT_WITHOUT_SELECTOR";
 
 export class SecretVaultError extends Error {
   /** Value-free guidance (a location, a command, a provider), when given. */

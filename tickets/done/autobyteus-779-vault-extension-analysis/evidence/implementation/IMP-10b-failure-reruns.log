@@ -1,0 +1,21 @@
+# IMP-10b reruns of IMP-10's two failures, one file each
+# A: on HEAD 985c2c1340; B: lmstudio-llm.test.ts with autobyteus-ts at base f527ea0a18 (git checkout f527ea0a18 -- the 2 changed files, restored after)
+# date: 2026-12-11T06:31:38Z; load { 15.74 20.79 30.49 }
+## A (HEAD): see run above, copied:
+ ✓ tests/integration/tools/terminal/run-bash-wrapper.test.ts > run_bash command wrapper: R-0 regression list > timeout and Stop apply to the foreground part, stop the whole group and add no wrapper output 2145ms
+ × tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio 3685ms
+AssertionError: expected 0 to be greater than 0
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+## B (autobyteus-ts = base): git diff --stat f527ea0a18 -- autobyteus-ts → 
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > uses metadata-aware LM Studio discovery to create a runnable text model with truthful context metadata 1490ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should return a completion for a text model 883ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should handle multimodal images (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-779-vault-extension-analysis/autobyteus-ts/tests/assets/sample_image.png) 1901ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should handle multimodal images (http://192.168.2.124:29695/rest/files/images/d0d0f29a-824c-4af0-9457-ecfba83ff9be.jpg) 5407ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should stream responses from a text model 14948ms
+ ✓ tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should stream reasoning from a reasoning-capable text model 3684ms
+ × tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio 2038ms
+AssertionError: expected 0 to be greater than 0
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+## restored: 0 changed files in autobyteus-ts
