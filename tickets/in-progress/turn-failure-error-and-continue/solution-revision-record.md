@@ -160,3 +160,5 @@
 - Canonical sections changed: design-spec.md "SR-011 revision"
 - Approval: unchanged. Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer`
+
+- Note (2026-12-11, SR-011, no new revision): ARCH-REV-008 Pass (10/10) on SR-011 with SR-009/SR-010, `design-review-report.md` at `5290847a04`. The reviewer delivered the implementation handoff to `/implementation_engineer`; the hold on the server storage work ends with it. Informational; no repeated handoff.
