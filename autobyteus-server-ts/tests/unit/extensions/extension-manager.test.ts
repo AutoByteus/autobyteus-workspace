@@ -92,7 +92,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 3 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 4 })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -261,7 +261,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 3 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 4 }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -358,6 +358,129 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(steer("other").calls).toEqual([]);
     await manager.stopAll();
     expect(steer("hello").calls).toEqual(["start 1.0.0", "stop 1.0.0"]);
+  });
+
+  it("autobyteus-770 DS-004: tells its stopped listeners after Off, Update and Remove, with the role provided; not at the node's stop", async () => {
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" }))]);
+    await manager.list({ refreshCatalog: true });
+    const stopped: unknown[] = [];
+    const off = manager.onStopped((entry) => stopped.push(entry));
+    manager.onStopped(() => { throw new Error("a listener that throws changes nothing"); });
+    await installed("engine");
+    await manager.setEnabled("engine", false);
+    await manager.setEnabled("engine", true);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", version: "1.1.0", contractVersion: 3, provides: "computer-engine" }))]);
+    await manager.list({ refreshCatalog: true });
+    await manager.update("engine");
+    await until(async () => (await itemOf("engine"))?.installedVersion === "1.1.0" && (await itemOf("engine"))?.state === "installed", "updated");
+    await manager.remove("engine");
+    expect(stopped).toEqual([
+      { id: "engine", provides: "computer-engine" },
+      { id: "engine", provides: "computer-engine" },
+      { id: "engine", provides: "computer-engine" },
+    ]);
+    await installed("engine");
+    await manager.stopAll();
+    off();
+    expect(stopped).toHaveLength(3);
+  });
+
+  it("autobyteus-770 C-1: `provides: computer-engine` is read from contract version 3; an older contract provides nothing", async () => {
+    publisher.publishCatalog([
+      await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" })),
+      await publisher.publishPackage(describeTestExtension({ id: "early", name: "Early", contractVersion: 2, provides: "computer-engine" })),
+    ]);
+    const offered = (await manager.list({ refreshCatalog: true })).extensions;
+    expect(offered.map(({ id, provides }) => ({ id, provides }))).toEqual([{ id: "engine", provides: "computer-engine" }, { id: "early", provides: null }]);
+    await installed("engine");
+    await expect(manager.enabledProvider("computer-engine")).resolves.toBe("engine");
+    expect(manager.roleUnavailableHere("computer-engine")).toBeNull();
+    await manager.stopAll();
+    manager = newManager({ runsInContainer: true });
+    expect(manager.roleUnavailableHere("computer-engine")).toBe("container");
+    expect(manager.roleUnavailableHere("private-network")).toBeNull();
+  });
+
+  it("autobyteus-770 MP-1: the node's stop also stops a part that is installing", async () => {
+    let release!: () => void;
+    steer("hello").installGate = new Promise((resolve) => { release = resolve; });
+    await manager.install("hello");
+    await until(async () => steer("hello").calls.includes("install 1.0.0"), "installing");
+    await manager.stopAll();
+    expect(steer("hello").calls).toEqual(["install 1.0.0", "stop 1.0.0"]);
+    release();
+    await until(async () => (await itemOf("hello"))?.state !== "installing", "install ended");
+  });
+
+  describe("autobyteus-770 DS-001: the start sweep of unfinished installs", () => {
+    /** What a quit or crash during an Install left: the extensions folder copied while `install(ctx)` is held. */
+    const cutInstall = async (into: string) => {
+      let release!: () => void;
+      steer("hello").installGate = new Promise((resolve) => { release = resolve; });
+      await manager.install("hello");
+      await until(async () => steer("hello").calls.includes("install 1.0.0"), "installing");
+      await fs.cp(extensionsDir(), path.join(into, "extensions"), { recursive: true });
+      release();
+      await until(async () => (await itemOf("hello"))?.state === "installed", "the original install ended");
+      await manager.stopAll();
+      steer("hello").calls.length = 0;
+    };
+    const managerAt = (dataDir: string) => composeExtensions({
+      dataDir, platform: TEST_PLATFORM, isDesktopNode: true, runsInContainer: false,
+      catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
+    });
+
+    it("deletes an unfinished install's folder after its staged part's stop", async () => {
+      const crashed = path.join(root, "crashed");
+      await cutInstall(crashed);
+      await expect(fs.access(path.join(crashed, "extensions", "hello", "package.new"))).resolves.toBeUndefined();
+      manager = managerAt(crashed);
+      await manager.startEnabled();
+      expect(steer("hello").calls).toEqual(["stop 1.0.0"]);
+      await expect(fs.access(path.join(crashed, "extensions", "hello"))).rejects.toThrow();
+      expect((await manager.list({ refreshCatalog: true })).extensions).toEqual([expect.objectContaining({ id: "hello", state: "notInstalled" })]);
+    });
+
+    it("removes a stale package.new beside an installed package and starts the installed one", async () => {
+      await installed();
+      await manager.stopAll();
+      await fs.cp(path.join(extensionsDir(), "hello", "package"), path.join(extensionsDir(), "hello", "package.new"), { recursive: true });
+      steer("hello").calls.length = 0;
+      manager = newManager();
+      await manager.startEnabled();
+      await until(async () => steer("hello").calls.includes("start 1.0.0"), "started");
+      expect(steer("hello").calls).toEqual(["stop 1.0.0", "start 1.0.0"]);
+      await expect(fs.access(path.join(extensionsDir(), "hello", "package.new"))).rejects.toThrow();
+      expect(await itemOf("hello")).toMatchObject({ state: "installed", enabled: true });
+      expect((await manager.readLog("hello")).join("\n")).toContain("start: removed an unfinished update's package.new");
+    });
+
+    it("keeps an installed extension with no stale package; does nothing when state.json cannot be read", async () => {
+      const crashed = path.join(root, "crashed");
+      await cutInstall(crashed);
+      await fs.writeFile(path.join(crashed, "extensions", "state.json"), "garbage");
+      manager = managerAt(crashed);
+      await manager.startEnabled();
+      expect(steer("hello").calls).toEqual([]);
+      await expect(fs.access(path.join(crashed, "extensions", "hello", "package.new"))).resolves.toBeUndefined();
+
+      manager = newManager();
+      await manager.startEnabled();
+      await until(async () => steer("hello").calls.includes("start 1.0.0"), "started");
+      expect(steer("hello").calls).toEqual(["start 1.0.0"]);
+      expect(await itemOf("hello")).toMatchObject({ state: "installed" });
+    });
+
+    it("skips an extension that is busy: an Install running is never deleted", async () => {
+      let release!: () => void;
+      steer("hello").installGate = new Promise((resolve) => { release = resolve; });
+      await manager.install("hello");
+      await until(async () => steer("hello").calls.includes("install 1.0.0"), "installing");
+      await manager.startEnabled();
+      expect(steer("hello").calls).toEqual(["install 1.0.0"]);
+      release();
+      await until(async () => (await itemOf("hello"))?.state === "installed", "installed");
+    });
   });
 
   it("serves the page's files from package/ui only", async () => {

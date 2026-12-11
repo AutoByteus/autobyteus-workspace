@@ -3,15 +3,15 @@ import path from "node:path";
 import { compareReleaseVersions } from "../../distribution/release-version.js";
 import type { SignedList } from "../../distribution/signed-list.js";
 import type { ExtensionRole } from "../domain/extension-description.js";
+import { roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
 import {
   isExtensionId,
-  isSupportedContractVersion,
   readExtensionDescription,
   type ExtensionCatalogEntry,
   type ExtensionDescription,
 } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
+import type { ExtensionItem, ExtensionList, ExtensionNotAvailableReason, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
 import type { ExtensionPackageInstaller } from "../packages/extension-package-installer.js";
 import {
   SERVER_PART_STOP_TIMEOUT_MS,
@@ -39,6 +39,8 @@ export type ExtensionManagerDependencies = Readonly<{
 type Operation = Readonly<{ kind: "install" | "update"; progress: ExtensionProgress }>;
 /** An extension just removed: the description it had, and whether it was on. */
 export type RemovedExtension = Readonly<{ id: string; description: ExtensionDescription; wasOn: boolean }>;
+/** An extension whose server part was just stopped by Off, Update, Remove or Install again (not at the node's stop). */
+export type StoppedExtension = Readonly<{ id: string; provides: ExtensionRole | null }>;
 
 type Installed =
   | Readonly<{ kind: "none" }>
@@ -63,9 +65,12 @@ export class ExtensionManager {
   /** A running `start()`; a later on/off or update replaces or deletes its token, so its late result is ignored. */
   private readonly startTokens = new Map<string, number>();
   private readonly loaded = new Map<string, Promise<LoadedServerPart>>();
+  /** The staged part whose `install(ctx)` runs now (autobyteus-770 MP-1): the node's stop stops it too. */
+  private readonly installingParts = new Map<string, LoadedServerPart>();
   private readonly warned = new Set<string>();
   private startCounter = 0;
   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
+  private readonly stoppedListeners = new Set<(stopped: StoppedExtension) => void>();
 
   constructor(private readonly deps: ExtensionManagerDependencies) {}
 
@@ -73,6 +78,20 @@ export class ExtensionManager {
   onRemoved(listener: (removed: RemovedExtension) => void): () => void {
     this.removedListeners.add(listener);
     return () => this.removedListeners.delete(listener);
+  }
+
+  /**
+   * Told after an extension's server part was stopped by Off, Update, Remove or Install again (autobyteus-770 DS-004), with
+   * the role it provides; not at the node's stop. A listener must return at once and never throw.
+   */
+  onStopped(listener: (stopped: StoppedExtension) => void): () => void {
+    this.stoppedListeners.add(listener);
+    return () => this.stoppedListeners.delete(listener);
+  }
+
+  /** The availability rule's local part for a role (autobyteus-770 C-3 step 1): `container` when this node cannot run it. */
+  roleUnavailableHere(role: ExtensionRole): "container" | null {
+    return roleUnavailableReason(role, this.host());
   }
 
   /** The extensions of this node: `refreshCatalog` fetches the catalog first (≤ 10 s), otherwise the copy in memory. */
@@ -173,6 +192,7 @@ export class ExtensionManager {
       this.startTokens.delete(id);
       const part = await this.loadedPart(id).catch(() => null);
       await part?.stop().catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
+      await this.announceStopped(id);
     });
     return this.item(id);
   }
@@ -254,23 +274,34 @@ export class ExtensionManager {
     return this.deps.catalog.fetch();
   }
 
-  /** After the node listens: starts every installed extension that is on, each in the background (DS-006). */
+  /**
+   * After the node listens: first the unfinished installs are swept (autobyteus-770 DS-001), then every installed extension
+   * that is on starts, each in the background (DS-006).
+   */
   async startEnabled(): Promise<void> {
+    await this.sweepUnfinishedInstalls();
     const states = await this.deps.store.read();
     for (const id of await this.deps.store.packagedIds()) {
       if (states[id]?.enabled === true && (await this.readInstalled(id)).kind === "readable") this.startInBackground(id);
     }
   }
 
-  /** Node shutdown: stops every loaded server part, each bounded, then waits until every log line is written. */
+  /**
+   * Node shutdown: stops every loaded server part and every part that is installing (autobyteus-770 MP-1), each bounded,
+   * then waits until every log line is written.
+   */
   async stopAll(): Promise<void> {
     this.startTokens.clear();
     const parts = [...this.loaded.entries()];
     this.loaded.clear();
-    await Promise.all(parts.map(async ([id, loading]) => {
-      const part = await loading.catch(() => null);
-      await part?.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => console.warn(`EXTENSION_STOP_FAILED: ${id}: ${errorMessage(error)}`));
-    }));
+    const installing = [...this.installingParts.entries()];
+    this.installingParts.clear();
+    const stop = async (id: string, part: LoadedServerPart | null) =>
+      part?.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => console.warn(`EXTENSION_STOP_FAILED: ${id}: ${errorMessage(error)}`));
+    await Promise.all([
+      ...parts.map(async ([id, loading]) => stop(id, await loading.catch(() => null))),
+      ...installing.map(([id, part]) => stop(id, part)),
+    ]);
     await this.deps.log.idleAll();
   }
 
@@ -312,10 +343,8 @@ export class ExtensionManager {
     }
     if (installed.kind === "none") {
       if (!entry) return null;
-      if (!isSupportedContractVersion(entry.contractVersion)) return { ...base, state: "notAvailableHere", notAvailableReason: "newerAutoByteus" };
-      if (entry.needsHostNetwork && this.deps.runsInContainer) return { ...base, state: "notAvailableHere", notAvailableReason: "container" };
-      if (!entry.platforms.includes(this.deps.platform)) return { ...base, state: "notAvailableHere", notAvailableReason: "platform" };
-      return { ...base, state: "notInstalled" };
+      const notAvailableReason = unavailableReason(entry, this.host());
+      return notAvailableReason ? { ...base, state: "notAvailableHere", notAvailableReason } : { ...base, state: "notInstalled" };
     }
     if (this.removing.has(id)) return { ...base, state: "installed", enabled: states[id]?.enabled === true, ready: false };
     let status;
@@ -345,9 +374,15 @@ export class ExtensionManager {
     return { ...base, state: "failed", enabled: states[base.id]?.enabled === true, failureMessage: message };
   }
 
+  /** The newer-version comparison is the update's own; whether that version can run here is the availability rule's. */
   private updateOf(installed: ExtensionDescription, entry: ExtensionCatalogEntry | null): ExtensionUpdate {
-    if (!entry || compareReleaseVersions(entry.version, installed.version) <= 0 || !entry.platforms.includes(this.deps.platform)) return "none";
-    return isSupportedContractVersion(entry.contractVersion) ? "available" : "needsNewerAutoByteus";
+    if (!entry || compareReleaseVersions(entry.version, installed.version) <= 0) return "none";
+    const reason = unavailableReason(entry, this.host());
+    return reason === null ? "available" : reason === "newerAutoByteus" ? "needsNewerAutoByteus" : "none";
+  }
+
+  private host(): ExtensionHost {
+    return { platform: this.deps.platform, runsInContainer: this.deps.runsInContainer ?? false };
   }
 
   /** Installed ⇔ a valid `package/extension.json` that describes this extension. */
@@ -387,15 +422,8 @@ export class ExtensionManager {
     }
     const entry = catalog.entries.find((candidate) => candidate.id === id && this.isOfferedHere(candidate));
     if (!entry) throw new ExtensionError("EXTENSION_NOT_OFFERED", `${id} is not offered on this node.`);
-    if (!isSupportedContractVersion(entry.contractVersion)) {
-      throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} ${entry.version} needs a newer AutoByteus.`);
-    }
-    if (entry.needsHostNetwork && this.deps.runsInContainer) {
-      throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} works for AutoByteus running directly on a computer, not in a container.`);
-    }
-    if (!entry.platforms.includes(this.deps.platform)) {
-      throw new ExtensionError("EXTENSION_NOT_AVAILABLE", `${entry.name} is not available on ${this.deps.platform}.`);
-    }
+    const reason = unavailableReason(entry, this.host());
+    if (reason) throw new ExtensionError("EXTENSION_NOT_AVAILABLE", NOT_AVAILABLE_TEXT[reason](entry, this.deps.platform));
     return entry;
   }
 
@@ -453,10 +481,38 @@ export class ExtensionManager {
     await this.deps.installer.stage(entry, staged);
     this.deps.log.append(id, "package verified: its SHA-256 matches the signed list of extensions");
     const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry);
-    await part.install((progress) => {
-      const operation = this.operations.get(id);
-      if (operation) this.operations.set(id, { ...operation, progress });
-    });
+    this.installingParts.set(id, part);
+    try {
+      await part.install((progress) => {
+        const operation = this.operations.get(id);
+        if (operation) this.operations.set(id, { ...operation, progress });
+      });
+    } finally {
+      this.installingParts.delete(id);
+    }
+  }
+
+  /**
+   * autobyteus-770 DS-001 (MP-1, REQ-004): what an Install or Update cut by a quit or a crash left. A folder with no
+   * `state.json` entry and no `package/` (Install writes the entry only after the swap) is deleted, and a `package.new/`
+   * beside an installed `package/` too; each after its staged part's `stop(ctx)` when it loads. Nothing when `state.json`
+   * cannot be read. Each extension under its reservation, so an Install the owner starts meanwhile is never deleted.
+   */
+  private async sweepUnfinishedInstalls(): Promise<void> {
+    const states = await this.deps.store.readIfReadable();
+    if (!states) return;
+    for (const id of (await this.deps.store.folderNames()).filter(isExtensionId)) {
+      await this.reserve(id, async () => {
+        const staged = this.deps.store.stagedPackageDir(id);
+        const hasPackage = await fs.access(this.deps.store.packageDir(id)).then(() => true, () => false);
+        const unfinished = !states[id] && !hasPackage;
+        if (!unfinished && !(await fs.access(staged).then(() => true, () => false))) return;
+        const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id)).catch(() => null);
+        await part?.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
+        await fs.rm(unfinished ? this.deps.store.folder(id) : staged, { recursive: true, force: true });
+        if (!unfinished) this.deps.log.append(id, "start: removed an unfinished update's package.new");
+      }, false).catch((error) => console.warn(`EXTENSION_SWEEP_SKIPPED: ${id}: ${errorMessage(error)}`));
+    }
   }
 
   private startInBackground(id: string): void {
@@ -500,6 +556,26 @@ export class ExtensionManager {
     const loading = this.loaded.get(id);
     this.loaded.delete(id);
     const part = await loading?.catch(() => null);
-    await part?.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
+    if (!part) return;
+    await part.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
+    await this.announceStopped(id);
+  }
+
+  private async announceStopped(id: string): Promise<void> {
+    const stopped = Object.freeze({ id, provides: (await this.installedDescription(id))?.provides ?? null });
+    for (const listener of this.stoppedListeners) {
+      try {
+        listener(stopped);
+      } catch (error) {
+        console.warn(`EXTENSION_STOPPED_LISTENER_FAILED: ${id}: ${errorMessage(error)}`);
+      }
+    }
   }
 }
+
+/** The refusal text of Install and Update for each reason the availability rule gives. */
+const NOT_AVAILABLE_TEXT: Readonly<Record<ExtensionNotAvailableReason, (entry: ExtensionCatalogEntry, platform: string) => string>> = {
+  newerAutoByteus: (entry) => `${entry.name} ${entry.version} needs a newer AutoByteus.`,
+  container: (entry) => `${entry.name} works for AutoByteus running directly on a computer, not in a container.`,
+  platform: (entry, platform) => `${entry.name} is not available on ${platform}.`,
+};

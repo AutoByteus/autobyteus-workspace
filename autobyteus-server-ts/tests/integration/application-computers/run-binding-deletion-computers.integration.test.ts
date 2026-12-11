@@ -27,8 +27,8 @@ import { createTestApplicationStorage } from "../../helpers/application-storage-
  * its bindings (`agentExecution.delete` → 80's `deleteRunBinding`) while its run's computers exist: they are removed with
  * `run_deleted` (no `COMPUTER_REMOVED`) before the lookup rows they are owned through go. A `create` still preparing when
  * its run ended (delete or Stop) writes nothing. Real host service, binding, lookup and journal stores, observer, terminal
- * transition, run control, Studio computer service, relay and `ComputerManager`; Docker, readiness and the run's activity
- * are scripted (the run is active until its binding ends it, as `AgentRunManager.hasActiveRun` answers).
+ * transition, run control, Studio computer service, relay and `ComputerManager`; Docker, the Computer Engine (always
+ * running), readiness and the run's activity are scripted (the run is active until its binding ends it, as `AgentRunManager.hasActiveRun` answers).
  */
 const APP = "local-package::computer-desk";
 const RUN = "desk-run-1";
@@ -118,7 +118,8 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
       docker: docker as never, readiness, records,
       pairing: { connect: vi.fn(), pair: vi.fn(), importPackages: vi.fn() } as never,
       peers: { list: async () => [], remove: vi.fn() },
-      checkPlatform: async () => ({ supported: true }),
+      engine: { availability: async () => null, ensureRunning: async () => undefined, whenRunning: (operation) => operation(),
+        stop: async () => undefined, forget: async () => undefined },
       hostNodeId: async () => "srv_host",
       relayOffer: async () => ({}),
       images: { plain: () => "autobyteus/chrome-vnc:test", node: () => null },

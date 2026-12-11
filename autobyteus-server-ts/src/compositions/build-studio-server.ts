@@ -270,8 +270,10 @@ export const buildStudioServer = async (input: {
       closedDelegations,
       taskResources: taskSide.resources,
     });
+    // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
-      relayOffer: () => currentCredentialProxyHost.relayOffer() });
+      relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions });
     releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
@@ -335,7 +337,6 @@ export const buildStudioServer = async (input: {
       agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
-    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
 
     const app = fastify({
       logger: getFastifyLoggerOptions(input.loggingConfig),

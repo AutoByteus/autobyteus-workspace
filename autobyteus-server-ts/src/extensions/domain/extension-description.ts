@@ -9,9 +9,10 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
 /**
  * The contract versions this AutoByteus supports; an extension that needs another one is "not available here"
  * ("Needs a newer AutoByteus"). Version 2 (autobyteus-736 C-1) is version 1 plus `networkKind` and `needsHostNetwork`
- * and, for a routed network provider, `ctx.hostNetwork`: a routed provider cannot work on an older AutoByteus.
+ * and, for a routed network provider, `ctx.hostNetwork`: a routed provider cannot work on an older AutoByteus. Version 3
+ * (autobyteus-770 C-1) is version 2 plus the role `computer-engine`: an older AutoByteus would keep its computers elsewhere.
  */
-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2]);
+export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3]);
 export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
 
 /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
@@ -19,10 +20,13 @@ export type ExtensionOfferedOn = "desktop-node" | "every-node";
 
 /**
  * Optional (autobyteus-661, contract §1 `provides`): a role the node itself uses. At most one extension that is on may
- * provide a role on a node; an unknown value reads as none (the contract grows by optional fields).
+ * provide a role on a node; an unknown value reads as none (the contract grows by optional fields). `computer-engine`
+ * (autobyteus-770 C-2, contract version 3 and later): the engine agents' computers run in.
  */
-export type ExtensionRole = "private-network";
-const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network"];
+export type ExtensionRole = "private-network" | "computer-engine";
+const EXTENSION_ROLES: readonly ExtensionRole[] = ["private-network", "computer-engine"];
+/** The contract version each role needs; a description below it provides none. */
+const ROLE_CONTRACT_VERSION: Readonly<Record<ExtensionRole, number>> = { "private-network": 1, "computer-engine": 3 };
 
 /**
  * Optional, contract version 2 (autobyteus-736 C-1), only with `provides: "private-network"`: `routed` is a provider that
@@ -86,7 +90,8 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
   if (!Array.isArray(value.platforms) || !value.platforms.every((platform) => typeof platform === "string")) {
     throw problem("platforms");
   }
-  const provides = EXTENSION_ROLES.includes(value.provides as ExtensionRole) ? value.provides as ExtensionRole : null;
+  const role = EXTENSION_ROLES.includes(value.provides as ExtensionRole) ? value.provides as ExtensionRole : null;
+  const provides = role && (value.contractVersion as number) >= ROLE_CONTRACT_VERSION[role] ? role : null;
   return {
     id: value.id,
     name: value.name,

@@ -39,23 +39,41 @@ export class ExtensionStateStore {
     return packaged.filter((name): name is string => name !== null);
   }
 
+  /** The names of the folders in the extensions folder (each may be an extension's; the caller checks the name). */
+  async folderNames(): Promise<string[]> {
+    const entries = await fs.readdir(this.root, { withFileTypes: true }).catch(() => []);
+    return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  }
+
   async read(): Promise<ExtensionStates> {
+    const loaded = await this.load();
+    if (loaded.kind === "unreadable") return this.unreadable(loaded.error);
+    this.warnedUnreadable = false;
+    return loaded.states;
+  }
+
+  /** The stored entries, or `null` when `state.json` exists but cannot be read (autobyteus-770: the start sweep then deletes nothing). */
+  async readIfReadable(): Promise<ExtensionStates | null> {
+    const loaded = await this.load();
+    return loaded.kind === "read" ? loaded.states : null;
+  }
+
+  private async load(): Promise<Readonly<{ kind: "read"; states: ExtensionStates }> | Readonly<{ kind: "unreadable"; error: unknown }>> {
     let raw: string;
     try {
       raw = await fs.readFile(path.join(this.root, "state.json"), "utf8");
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
-      return this.unreadable(error);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return { kind: "read", states: {} };
+      return { kind: "unreadable", error };
     }
     try {
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("not a JSON object");
-      this.warnedUnreadable = false;
-      return Object.fromEntries(Object.entries(parsed as Record<string, unknown>)
+      return { kind: "read", states: Object.fromEntries(Object.entries(parsed as Record<string, unknown>)
         .filter(([, value]) => typeof (value as { enabled?: unknown } | null)?.enabled === "boolean")
-        .map(([id, value]) => [id, { enabled: (value as { enabled: boolean }).enabled }]));
+        .map(([id, value]) => [id, { enabled: (value as { enabled: boolean }).enabled }])) };
     } catch (error) {
-      return this.unreadable(error);
+      return { kind: "unreadable", error };
     }
   }
 
