@@ -25,3 +25,13 @@ export const unavailableReason = (entry: ExtensionCatalogEntry, host: ExtensionH
   if (!entry.platforms.includes(host.platform)) return "platform";
   return null;
 };
+
+/** The refusal text of Install and Update for each reason the availability rule gives. */
+const NOT_AVAILABLE_TEXT: Readonly<Record<ExtensionNotAvailableReason, (entry: ExtensionCatalogEntry, platform: string) => string>> = {
+  newerAutoByteus: (entry) => `${entry.name} ${entry.version} needs a newer AutoByteus.`,
+  container: (entry) => `${entry.name} works for AutoByteus running directly on a computer, not in a container.`,
+  platform: (entry, platform) => `${entry.name} is not available on ${platform}.`,
+};
+
+export const notAvailableText = (reason: ExtensionNotAvailableReason, entry: ExtensionCatalogEntry, platform: string): string =>
+  NOT_AVAILABLE_TEXT[reason](entry, platform);

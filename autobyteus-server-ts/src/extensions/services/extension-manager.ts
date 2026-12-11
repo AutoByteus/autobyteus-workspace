@@ -2,17 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { compareReleaseVersions } from "../../distribution/release-version.js";
 import type { SignedList } from "../../distribution/signed-list.js";
-import type { ExtensionRole } from "../domain/extension-description.js";
-import { roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
-import {
-  isExtensionId,
-  readExtensionDescription,
-  type ExtensionCatalogEntry,
-  type ExtensionDescription,
-} from "../domain/extension-description.js";
+import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
+import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { ExtensionItem, ExtensionList, ExtensionNotAvailableReason, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
+import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
 import type { ExtensionPackageInstaller } from "../packages/extension-package-installer.js";
+import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
 import {
   SERVER_PART_STOP_TIMEOUT_MS,
   type LoadedServerPart,
@@ -21,6 +16,7 @@ import {
 } from "../server-parts/server-part-host.js";
 import type { ExtensionLog } from "../storage/extension-log.js";
 import type { ExtensionStateStore, ExtensionStates } from "../storage/extension-state-store.js";
+import { readInstalledExtension, type InstalledExtension } from "../storage/installed-extension.js";
 
 export type ExtensionManagerDependencies = Readonly<{
   catalog: SignedList<ExtensionCatalogEntry>;
@@ -41,11 +37,6 @@ type Operation = Readonly<{ kind: "install" | "update"; progress: ExtensionProgr
 export type RemovedExtension = Readonly<{ id: string; description: ExtensionDescription; wasOn: boolean }>;
 /** An extension whose server part was just stopped by Off, Update, Remove or Install again (not at the node's stop). */
 export type StoppedExtension = Readonly<{ id: string; provides: ExtensionRole | null }>;
-
-type Installed =
-  | Readonly<{ kind: "none" }>
-  | Readonly<{ kind: "readable"; description: ExtensionDescription }>
-  | Readonly<{ kind: "unreadable"; reason: string }>;
 
 /**
  * The Extension Manager: the lifecycle of each extension on this node (extension-contract.md §6, §7; design-spec.md
@@ -279,7 +270,7 @@ export class ExtensionManager {
    * that is on starts, each in the background (DS-006).
    */
   async startEnabled(): Promise<void> {
-    await this.sweepUnfinishedInstalls();
+    await sweepUnfinishedInstalls(this.deps, (id, step) => this.reserve(id, step, false));
     const states = await this.deps.store.read();
     for (const id of await this.deps.store.packagedIds()) {
       if (states[id]?.enabled === true && (await this.readInstalled(id)).kind === "readable") this.startInBackground(id);
@@ -385,21 +376,8 @@ export class ExtensionManager {
     return { platform: this.deps.platform, runsInContainer: this.deps.runsInContainer ?? false };
   }
 
-  /** Installed ⇔ a valid `package/extension.json` that describes this extension. */
-  private async readInstalled(id: string): Promise<Installed> {
-    let raw: string;
-    try {
-      raw = await fs.readFile(path.join(this.deps.store.packageDir(id), "extension.json"), "utf8");
-    } catch (error) {
-      return (error as NodeJS.ErrnoException).code === "ENOENT" ? { kind: "none" } : { kind: "unreadable", reason: errorMessage(error) };
-    }
-    try {
-      const description = readExtensionDescription(JSON.parse(raw));
-      if (description.id !== id) return { kind: "unreadable", reason: `package/extension.json describes ${description.id}` };
-      return { kind: "readable", description };
-    } catch (error) {
-      return { kind: "unreadable", reason: `package/extension.json: ${errorMessage(error)}` };
-    }
+  private readInstalled(id: string): Promise<InstalledExtension> {
+    return readInstalledExtension(this.deps.store.packageDir(id), id);
   }
 
   /** Runs one lifecycle step with the extension marked busy; `keep` leaves it busy for the background operation. */
@@ -423,7 +401,7 @@ export class ExtensionManager {
     const entry = catalog.entries.find((candidate) => candidate.id === id && this.isOfferedHere(candidate));
     if (!entry) throw new ExtensionError("EXTENSION_NOT_OFFERED", `${id} is not offered on this node.`);
     const reason = unavailableReason(entry, this.host());
-    if (reason) throw new ExtensionError("EXTENSION_NOT_AVAILABLE", NOT_AVAILABLE_TEXT[reason](entry, this.deps.platform));
+    if (reason) throw new ExtensionError("EXTENSION_NOT_AVAILABLE", notAvailableText(reason, entry, this.deps.platform));
     return entry;
   }
 
@@ -492,29 +470,6 @@ export class ExtensionManager {
     }
   }
 
-  /**
-   * autobyteus-770 DS-001 (MP-1, REQ-004): what an Install or Update cut by a quit or a crash left. A folder with no
-   * `state.json` entry and no `package/` (Install writes the entry only after the swap) is deleted, and a `package.new/`
-   * beside an installed `package/` too; each after its staged part's `stop(ctx)` when it loads. Nothing when `state.json`
-   * cannot be read. Each extension under its reservation, so an Install the owner starts meanwhile is never deleted.
-   */
-  private async sweepUnfinishedInstalls(): Promise<void> {
-    const states = await this.deps.store.readIfReadable();
-    if (!states) return;
-    for (const id of (await this.deps.store.folderNames()).filter(isExtensionId)) {
-      await this.reserve(id, async () => {
-        const staged = this.deps.store.stagedPackageDir(id);
-        const hasPackage = await fs.access(this.deps.store.packageDir(id)).then(() => true, () => false);
-        const unfinished = !states[id] && !hasPackage;
-        if (!unfinished && !(await fs.access(staged).then(() => true, () => false))) return;
-        const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id)).catch(() => null);
-        await part?.stop(SERVER_PART_STOP_TIMEOUT_MS).catch((error) => this.deps.log.append(id, `stop failed: ${errorMessage(error)}`));
-        await fs.rm(unfinished ? this.deps.store.folder(id) : staged, { recursive: true, force: true });
-        if (!unfinished) this.deps.log.append(id, "start: removed an unfinished update's package.new");
-      }, false).catch((error) => console.warn(`EXTENSION_SWEEP_SKIPPED: ${id}: ${errorMessage(error)}`));
-    }
-  }
-
   private startInBackground(id: string): void {
     const token = ++this.startCounter;
     this.startTokens.set(id, token);
@@ -572,10 +527,3 @@ export class ExtensionManager {
     }
   }
 }
-
-/** The refusal text of Install and Update for each reason the availability rule gives. */
-const NOT_AVAILABLE_TEXT: Readonly<Record<ExtensionNotAvailableReason, (entry: ExtensionCatalogEntry, platform: string) => string>> = {
-  newerAutoByteus: (entry) => `${entry.name} ${entry.version} needs a newer AutoByteus.`,
-  container: (entry) => `${entry.name} works for AutoByteus running directly on a computer, not in a container.`,
-  platform: (entry, platform) => `${entry.name} is not available on ${platform}.`,
-};
