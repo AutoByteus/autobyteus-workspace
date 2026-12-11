@@ -10,7 +10,8 @@
  *   text an agent relays, when the list cannot be read, when the verified list does not offer the engine, when it is
  *   offered for another platform only, when it needs a newer AutoByteus, when it is not installed, when its install
  *   failed, and when it is installed and turned off; the recording `docker` is never called.
- * The cases below need the package (COMPUTER_ENGINE_LIVE_E2E_PACKAGE) and run in order on one node:
+ * The cases below need the package (COMPUTER_ENGINE_LIVE_E2E_PACKAGE) and run on one node in this order, each starting
+ * from the state the one before left: CEL-09 → 02 → 03 → 04 → 05 → 06 → 07 → 12 → 13 → 08 → 11 → 10.
  * - CEL-09 (UC-001, DS-001): the node quits during Install's "Creating the virtual machine" (SIGTERM), then crashes
  *   there (SIGKILL): no machine process is left, and at the next start the unfinished install is gone (the extension's
  *   folder and its machine folder) and the item is not installed.
@@ -21,22 +22,33 @@
  *   writable; the container mounts only its own folders; the shared file is visible; a file it writes is the Mac user's;
  *   `run_in_computer` stops at its limit; Chromium answers; the screen port answers RFB; a second computer while the
  *   engine runs and its image is present is ready in ≤ 30 s.
- * - CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed → the machine stops; the next computer, with the engine
- *   stopped and the image present, is ready in ≤ 30 s.
+ * - CEL-04 (AC-004, QR-004, QR-002; C-15): the last computer destroyed → the machine stops; `limactl stop --force` of
+ *   the stopped machine succeeds (a stop that cancelled a start forces one); the next computer, with the engine stopped
+ *   and the image present, is ready in ≤ 30 s.
  * - CEL-05 (AC-004 node stop, DS-006): the node stops with a computer → no machine process; at the next start its record
  *   is removed, and the next create removes its container.
  * - CEL-06 (AC-007 Off): Off with a computer → the record is gone, the machine stopped, create is refused "turned off";
  *   On → create works.
  * - CEL-07 (AC-007 Update; CRR-002 F-4): Update to 1.0.1 with the same pins, with a computer → the record is gone, the
  *   machine stops and is kept (not created again), 1.0.1 is installed, the next create works.
+ * - CEL-12 (AC-007 Update; SR-009 AR-010): the last computer destroyed and, at once, Update to 1.0.2 while the machine
+ *   still runs: the Update's stop joins the machine's stop; 1.0.2 is installed and ready, no failure, no record.
+ * - CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update to 1.0.3 while the machine boots for an agent's create (its host
+ *   agent running): the create ends `COMPUTER_REMOVED_WHILE_STARTING`, no record; no `limactl` or host agent is left
+ *   (listed every 250 ms for 20 s), nor a virtual machine; 1.0.3 is installed; the next create starts it in ≤ 30 s.
  * - CEL-08 (AC-007 Remove, SR-007): Remove with a computer → the record is gone, no machine process,
  *   `extensions/computer-engine` and `vm/<6 hex>` are gone, create is refused "install it".
- * - CEL-11 (AC-007 Off, design DS-004 step 3): installed again, Off while a computer starts (its image downloading in a
- *   fresh engine): the create is refused and no record is left; then Remove through the product.
+ * - CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): installed again (1.0.1, a fresh engine without the image), Off while
+ *   a computer starts (its image downloading): no record is left when Off answers, the create ends
+ *   `COMPUTER_REMOVED_WHILE_STARTING`, no record is left `removing`, no cleanup failure is logged; then On again.
+ * - CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for an agent's create (`limactl start c`
+ *   running): Remove answers without errors within 10 s; the create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record,
+ *   no `limactl` or host agent (listed every 250 ms for 20 s), no virtual machine and neither folder is left; create is
+ *   refused "install it". It ends the engine removed through the product.
  *
- * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 on macOS and a built server (`pnpm -C autobyteus-server-ts build`); for CEL-02…09
+ * Gate: RUN_COMPUTER_ENGINE_LIVE_E2E=1 on macOS and a built server (`pnpm -C autobyteus-server-ts build`); for CEL-02…13
  * also Apple silicon, COMPUTER_ENGINE_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine` folder; the test
- * packs it as 1.0.0 and, for the Update, as 1.0.1) and optionally COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS (a folder of the
+ * packs it as 1.0.0 and, for the Updates, as 1.0.1, 1.0.2 and 1.0.3) and optionally COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS (a folder of the
  * pinned files, named as the package's PINS; without it, Install downloads about 1 GB from upstream). The machine uses
  * all CPUs, half the memory and up to 100 GB of disk while it runs; the plain computer image (1.1 GB) is pulled inside it
  * once. The data root must have a real path of at most 65 bytes (a clone under /private/tmp). Command (repository
@@ -353,7 +365,7 @@ describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node wit
   }, 600_000);
 });
 
-describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)", () => {
+describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13)", () => {
   const catalog = new TestExtensionCatalog();
   let node: TestNode;
   let volume = "";
@@ -821,10 +833,10 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
       expect(cleanupFailures).toEqual([]);
       expect(node.hostDockerCalls()).toEqual([]);
     } finally {
-      // The engine is turned on again for CEL-10, which ends it removed through the product (DEC-012).
-      const on = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, true);
-      expect(on.errors ?? []).toEqual([]);
-      expect(await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000)).toMatchObject({ state: "installed", enabled: true, ready: true });
+      // The engine is turned on again for CEL-10, which ends it removed through the product (DEC-012). Not asserted here,
+      // so a failure of this step cannot hide the case's own failure: CEL-10's create fails when the engine is not on.
+      await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, true).catch(() => undefined);
+      await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000).catch(() => undefined);
     }
   }, VM_CASE);
 

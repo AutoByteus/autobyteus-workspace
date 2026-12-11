@@ -2,9 +2,11 @@
  * A computer's screen and lifetime through the node's real routes (autobyteus-739; AC-004, AC-006, data-contract §2,
  * DS-004..DS-006, DS-009). A test-owned IN-PROCESS Studio server (the real composition, node access gate,
  * `GET /rest/computers` and `/ws/computer-desktop`) creates real computers in the test engine (autobyteus-770: a Computer
- * Engine virtual machine, `helpers/test-engine.ts`; the role's provider is a stand-in whose `start` answers its endpoint
- * and whose `stop` leaves it running) through the real tools,
- * called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
+ * Engine virtual machine, `helpers/test-engine.ts`) through the real tools. `ComputerEngineRole` itself is mocked
+ * (`vi.mock` below: `start` answers the test engine's endpoint, `stop` leaves it running); no provider or extension is
+ * involved. The real role with the real provider is proven in `computer-engine-live.e2e.test.ts` (CEL), and the real
+ * role with a catalog-installed stand-in provider in `computer-live.e2e.test.ts` and
+ * `../applications/application-computers-live.e2e.test.ts`. The tools are called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
  * base image is published (DEC-008), the plain computer's image is the locally built base with the Chromium switch, and
  * the idle time is 2 minutes instead of 30 (TESTING.md § Computers: the manager in-process with the local image). The
  * screen is read and driven by a minimal RFB client in this test over the real WebSocket route, as Studio's noVNC does.
@@ -69,7 +71,7 @@ vi.mock("../../../src/computers/computer-images.js", async (original) => ({
   ...(await original<typeof import("../../../src/computers/computer-images.js")>()),
   plainComputerImage: () => process.env.COMPUTER_DESKTOP_LIVE_E2E_IMAGE?.trim() || null,
 }));
-// The role's provider: a stand-in for the Computer Engine whose `start` answers the test engine (autobyteus-770).
+// `ComputerEngineRole` mocked: its `start` answers the test engine, no provider or extension (autobyteus-770).
 vi.mock("../../../src/computers/computer-engine-role.js", async () => {
   const { testEngineEndpoint: endpointOf } = await import("./helpers/test-engine.js");
   const endpoint = endpointOf();
