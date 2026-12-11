@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (Full Review); implementation handoff `IR-002` | N/A | `Fail` (Design Impact CR-002; implementation Local Fixes CR-001, CR-003, CR-004, CR-005) | CR-001, CR-002, CR-003, CR-004, CR-005 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review); implementation handoff `IR-003` (with `SR-012` / `ARCH-REV-009`) | `Fail` (CRR-001) | `Pass`, 10/10 | CR-001..CR-005 resolved |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review of `API-REV-001` (Fail) | `Pass` (CRR-002) | `Fail` — F-1 implementation defect plus a review gap (CR-006, Local Fix); F-2 Design Impact (CR-007); API-21 pre-existing (FU-007) | CR-006, CR-007 |
+| CRR-004 | `code-review-report.md` | Amendment of CRR-003 (failure-origin): the design-level root cause of the recurring Continue bugs | `Fail` (CRR-003) | `Fail` — Design Impact CR-007, CR-008; CR-006 resolved through CR-008 | CR-006, CR-008 |
 
 ## Revision Entries
 
@@ -113,3 +114,34 @@ None.
 - Material score or classification changes: not re-scored (failure-origin round); category 1 now carries two open High findings
 - Recommended recipient: `/solution_designer`, with CR-006 for the same implementation round
 - Remaining risks or uncertainty: TFC-10 did not provably hit ARCH-REV-009's window (API/E2E's honest limit).
+
+### CRR-004 — The recurring Continue bugs have one design cause: two owners for admitting, restoring and delivering an input
+
+- Canonical review report updated: `code-review-report.md`, subsection "Design-level root cause of the recurring Continue bugs (CR-008)"
+- Review entry point and round: API/E2E Failure-Origin Review, amendment of round 3
+- Review scope: `N/A`
+- Triggering role: the user asked me to consider whether the repeated bugs point to a design or ownership problem, rather than fixing them one by one.
+- Relevant solution revision IDs: `SR-005`..`SR-012` (DS-007, `LiveAgentRoots`)
+- Relevant architecture-review revision IDs: `ARCH-REV-001`..`ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-002`, `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-003)
+- Current authoritative result: `Fail`
+- What changed in the review result and why:
+  - CR-001 and CR-006 are the same structural failure. Continue hand-copies each root kind's message-path admission and restore (three handlers), then delivers through `LiveAgentRoots`. That is a global live-root lookup built for Model Routing on live runs, with a premise the user's Continue on stopped runs does not meet.
+  - Recorded as CR-008 (Design Impact, category 4). CR-006 is reclassified from a separate Local Fix to "resolved through CR-008", to avoid a fix layered on a fix.
+  - The same "one owner for a fact" question is raised for CR-007's carrier decision.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open (Local Fix) | Open, to be resolved through CR-008 | CRR-003 | the three hand-copied restores: `continue-turn-command.ts:31-38`, `agent-team-stream-handler.ts:253-273`, `agent-org-stream-handler.ts:244-256`; the delivery lookup at `live-agent-roots.ts:33,42` and `live-agent-root-of.ts` |
+| CR-001 | Resolved (claim) | Resolved; its class of bug is now covered by CR-008 | CRR-002 | — |
+
+- New or remaining finding IDs: CR-006 (High, cat 1), CR-007 (High, cat 1, Design Impact), CR-008 (Medium, cat 4, Design Impact)
+- Material score or classification changes: category 4 now carries CR-008; CR-006 is no longer a separate implementation Local Fix
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether a stopped run's message path can carry a notice-only input with a claim and a switch first is for the Solution Designer to confirm; the message path's admission may refuse some cases Continue must accept.

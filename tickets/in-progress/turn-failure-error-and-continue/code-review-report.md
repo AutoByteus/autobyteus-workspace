@@ -16,7 +16,7 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
+- Current Code Review Revision ID: `CRR-004` (CRR-003's failure-origin result, plus the design-level root cause CR-008)
 - Current Review Round: `3` (failure-origin; the last implementation-review round is `2`, CRR-002)
 - Review Scope: `N/A` (failure-origin round). CRR-002's was `Targeted Delta Review`.
 - Review Scope Evidence (round >1):
@@ -127,10 +127,53 @@ The `agy-failure-transport` Team/Org scope cases wait for a member's `ERROR` on 
 
 Score rationale: not re-scored in a failure-origin round. Category 1 of CRR-002's scorecard is no longer 10: it now carries two open `High` findings (CR-006, CR-007). The next implementation review re-scores it.
 
+### Design-level root cause of the recurring Continue bugs (CR-008, added in CRR-004)
+
+Three Continue bugs have now come from one structure:
+- CR-001: a Team member that has not started cannot be claimed.
+- CR-006: a stopped Org's unit is not restored.
+- The UC-004/UC-013 for an Org unit through Model Routing's lookup.
+
+Each is a place where the Continue path did not do what the message path for the same kind of run already does. That is an ownership problem, not three unrelated slips.
+
+The structure:
+
+1. **"Admit and restore the run that takes this input" has two owners.**
+   - The message path owns it per kind of run, and it is proven for every kind:
+     - agent: `inputRefusal` + `resolveRootAndEnsureAgent`
+     - Team: `postToMember` (`agent-team-stream-handler.ts:277-`: closed-Task and restore refusals, `restoreForInput`, then the Team root's `executeAgentCommand`, which starts a member on its first input)
+     - Org: `restoreForInput`, then `LiveAgentOrgContainer.executeAgentCommandWithExecutionKind(post_message)`, which restores the unit root (`live-agent-org-container.ts:84-97`)
+   - Continue copies these steps by hand in three more places: `continue-turn-command.ts:31-38`, `agent-team-stream-handler.ts:253-273` and `agent-org-stream-handler.ts:244-256`. Each copy drifted:
+     - the Team copy never readied the member (CR-001)
+     - the Org copy never restored the unit (CR-006)
+2. **"Reach the agent and post or switch" goes through a different lookup than the one the restore served.**
+   - `FailedTurnContinuation` posts and switches through `LiveAgentRoots` (`placeOf` in the global active-root directory).
+   - `LiveAgentRoots` was built for Model Routing (`RunRuntimeSwitcher`, autobyteus-646), whose event comes from a live run.
+   - The user's Continue targets stopped runs too, so the lookup's premise ("the agent is held by a live root") does not hold. It works for a Team only because the restored Team root happens to be the root that `placeOf` finds. For an Org, the container holds no unit (`liveAgentRootOf`: `agent_org → null`).
+   - So the step that restores and the step that delivers are owned by different objects that do not know about each other.
+
+Consequence: every kind of run, and every future kind, needs its own hand-written restore that matches what the delivery lookup expects. Each mismatch is a High bug found only on a real stack. Unit tests fake the lookup (`roots.postNotice`), so they cannot see it.
+
+Direction (the decision is the Solution Designer's):
+- Give "admit, restore and deliver an input to agent X of this root" one owner per root kind: the one the message path already uses. The continuation keeps its rules (claim, notice text, switch-then-post order, `markContinued` / `release`).
+- Deliver through the restored root the handler already holds (for example, a port bound to that root for this one agent: `postNotice`, `switchAgentRuntime`), not through a second global live lookup.
+- For an Org, the container would answer for a unit (restore it as `post_message` does, then post or switch in that unit's root).
+- `LiveAgentRoots` stays Model Routing's, for live runs.
+- This removes CR-006 by construction, instead of adding a fourth hand-written restore. Fixing CR-006 alone in the handler would be a fix layered on the earlier fix (the patch-on-patch check).
+
+Classification:
+- **CR-008: `Design Impact`, Solution Designer.** It is a second owner for a decision and a coordination policy split across callers (category 4, `Medium` by the scorecard rules; its consequences, CR-001 and CR-006, were each `High` in category 1).
+- **CR-006 should be resolved through CR-008's design, not patched separately.**
+
+The same shape shows in CR-007:
+- The question "which agents does this run have, and is each one's failure open" is answered separately by each status carrier, each with its own agent census and memory-directory resolution.
+- The run-status feed's census, built for liveness ("an Org container hosts no agent"), was reused for the failure flag, whose premise differs.
+- When the Solution Designer decides CR-007, the same question applies: one owner for "the agents of a run, and their failure flags", that the carriers read, rather than one more carrier-specific fix.
+
 ### Routing
 
 - One recipient: `/solution_designer` (rule: Design Impact). CR-007 needs a design decision first.
-- CR-006 is an implementation Local Fix that touches the same Org handler and container, so it should go to implementation in the same round as CR-007's change.
+- CR-006 is no longer a separate Local Fix. It is resolved through CR-008's design (one owner for admit, restore and deliver per root kind), in the same round as CR-007's decision.
 - After the fix: implementation review (targeted, CR-006 and CR-007), then an API/E2E rerun of the built-server suite, then the planned next-round checks.
 
 ## Routing Classification Review
@@ -280,7 +323,7 @@ None new.
 
 ## Review Scorecard (Mandatory)
 
-This is CRR-002's scorecard. CRR-003 (failure-origin) does not re-score it, but category 1 now carries the open findings CR-006 and CR-007, so its 10 no longer stands.
+This is CRR-002's scorecard. CRR-003/CRR-004 (failure-origin) do not re-score it, but category 1 now carries CR-006 and CR-007, and category 4 carries CR-008, so those 10s no longer stand.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
@@ -300,7 +343,11 @@ Overall: 10 / 10. No open finding.
 
 ## Findings
 
-- Open: CR-006 (`High`, cat 1, `Local Fix`, implementation) and CR-007 (`High`, cat 1, `Design Impact`, Solution Designer), from the failure-origin review. See the "Affected findings" subsection above.
+- Open:
+  - CR-006 (`High`, cat 1): to be resolved through CR-008.
+  - CR-007 (`High`, cat 1, `Design Impact`, Solution Designer).
+  - CR-008 (`Medium`, cat 4, `Design Impact`, Solution Designer): the recurring Continue bugs' root cause, a second owner for admitting, restoring and delivering an input.
+  - See the failure-origin section above.
 - CR-001..CR-005: resolved (CRR-002). CR-006 reopens the Org part of CR-001's scenario.
 
 ## Follow-ups
@@ -310,11 +357,11 @@ Overall: 10 / 10. No open finding.
 
 ## Classification
 
-- CRR-003: `Design Impact` (CR-007); `Local Fix`, implementation-owned (CR-006).
+- CRR-004: `Design Impact` (CR-007, CR-008). CR-006 is resolved through CR-008.
 
 ## Recommended Recipient
 
-- CRR-003: `/solution_designer` (Design Impact CR-007), carrying CR-006 for the same implementation round.
+- CRR-004: `/solution_designer` (Design Impact CR-007 and CR-008; CR-006 resolved through CR-008).
 - CRR-002's routing (to API/E2E) is superseded.
 
 Routing note: after the fixes, the work returns to implementation review, then to an API/E2E rerun.
@@ -336,9 +383,9 @@ Routing note: after the fixes, the work returns to implementation review, then t
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass` (SC-06, SC-07 are supported normal scenarios)
 - Material-Premise Gate: `Pass`
-- Score: not re-scored in a failure-origin round. Category 1 now has open `High` findings CR-006 and CR-007; the next implementation review re-scores.
+- Score: not re-scored in a failure-origin round. Category 1 now has open `High` findings CR-006 and CR-007; category 4 has open `Medium` finding CR-008. The next implementation review re-scores.
 - Failure Origin:
-  - F-1 (API-13): implementation defect plus an earlier review gap (CR-006, `Local Fix`).
+  - F-1 (API-13): implementation defect plus an earlier review gap (CR-006). Its root cause is a design ownership problem shared with CR-001 (CR-008, `Design Impact`).
   - F-2 (API-13b): design impact (CR-007, `Design Impact`).
   - API-21: pre-existing and unrelated (FU-007).
 - Recommended Recipient: `/solution_designer`
