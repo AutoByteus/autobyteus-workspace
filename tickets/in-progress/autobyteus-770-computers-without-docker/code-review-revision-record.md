@@ -8,6 +8,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, T-1) | N/A | Fail (9.7; category 1 = 7, category 11 = 9.5) | F-1, F-2, F-3 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, SR-007, T-1) | Fail | Pass (9.95; category 11 = 9.5) | F-1, F-2, F-3 resolved; F-4 (Low) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, AC-007) | Pass (CRR-002) | FO-1 Design Impact; FO-2 Unclear | FO-1, FO-2 (C-4 confirmed); F-4 still open |
 
 ## Revision Entries
 
@@ -64,3 +65,31 @@ None.
 - Material score or classification changes: category 1 7 → 10; category 11 stays 9.5 (F-3 resolved, F-4 opened); overall 9.7 → 9.95
 - Recommended recipient: `/api_e2e_engineer` (primary), then `/implementation_engineer` (informational, F-4)
 - Remaining risks or uncertainty: C-4/S-3 Remove during an engine start; the 65-byte app data bound (test nodes, note 5); the real VM install, R-F and the live criteria with API/E2E; base not merged.
+
+### CRR-003 — Failure-origin review of API-REV-001's two AC-007 failures: the provider's stop reaches core after Docker is gone
+
+- Canonical review report updated: `code-review-report.md` (section "Latest Result: CRR-003" at the top)
+- Review entry point and round: API/E2E Failure-Origin Review, API/E2E round 1
+- Review scope: the failing cases CEL-11 and the CEL-10 probe, their evidence, and the smallest code paths (`extension-manager.ts` Off/unload/remove, `computer-manager.ts` create cleanup/`removeClaimed`/`engineStopped`, `computer-engine.ts`, the package queue); no general re-audit
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-001), CEL-11, CEL-10 probe
+- Relevant solution revision IDs: SR-006, SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-002, ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-002 Pass (source review)
+- Current authoritative result: FO-1 `Design Impact`, FO-2 `Unclear`; both to the Solution Designer. Established by reading the code against API/E2E's live reproduction (branch `codex/autobyteus-770-api-e2e` `b9630189d6`; source = `c8481d8492`).
+- What changed in the review result and why: FO-1: DS-004 tells listeners only after the part's stop, so on Off (and Update/Remove) the VM dies before `forget`; a starting computer's own cleanup claims the record, calls `docker rm` on the dead engine, and leaves it `removing`, which `engineStopped` skips. DS-004 step 3's stated mechanism does not hold. FO-2: Remove during the VM's boot deletes the short folder under the running `limactl`, fails `fs.rm(<id>/)` with ENOTEMPTY (state entry kept, folder left, item `notInstalled`), and leaves the hostagent running. Review gap recorded for FO-1 (the `starting` path of DS-004 step 3 was traceable in CRR-001/002) and partly for FO-2.
+- Supported product scenario / material-premise basis changes: FO-1 Supported Explicit Edge (AC-007, DS-004 step 3). S-3/C-4 now evidenced; its supportedness stays Unclear for the Solution Designer.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| F-4 | Open, Low, cat. 11 | Still open (not in this review's scope) | — |
+| C-4 (held) | Hold for Evidence | Evidenced → FO-2 (Unclear) | CEL-10-probe.json, process-samples.log |
+
+- New or remaining finding IDs: FO-1 (Design Impact), FO-2 (Unclear); F-4 (Low) carried
+- Material score or classification changes: CRR-002's category 1 rationale for UC-007 is corrected (no rescoring at this entry point)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: the same ordering applies to Update and Remove with a starting computer (not run live); FU-770-05 and FU-770-06 as API/E2E recorded.

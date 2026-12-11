@@ -2,6 +2,59 @@
 
 Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker`; `S/` = `autobyteus-server-ts/`; `EXT/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions`; `SK/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-skills`. Line numbers are those of the reviewed commits below.
 
+## Latest Result: CRR-003 — API/E2E Failure-Origin Review (round 1 of API/E2E, API-REV-001)
+
+This section is the latest authoritative result. The implementation review below (CRR-002) is kept as the prior source-review result; its UC-007 row and category-1 rationale are corrected here (FO-1).
+
+### Failure Context
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Trigger: API/E2E (`/api_e2e_engineer`), API-REV-001 Fail, two AC-007 failures. Branch `codex/autobyteus-770-api-e2e` `b9630189d6` (worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e`); source unchanged from code head `c8481d8492` (`git diff --stat c8481d8492 HEAD -- autobyteus-server-ts/src autobyteus-web autobyteus-application-sdk-contracts`: empty); extensions `c41988b`.
+- Reports read: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md`, `api-e2e-revision-record.md`.
+- Evidence read: `evidence/api-e2e/CEL/CEL-11.json`, `CEL/cel-node-output-4.log` (l.180), `CEL-10-probe/CEL-10-probe.json`, `CEL-10-probe/process-samples.log`, `CEL-10-probe/probe-case.ts.txt`.
+- How established: the code paths `Read` at the lines below; the behaviour `Reproduced` by API/E2E on a built test node with the real package and a real VM (DEC-012). I ran nothing: the evidence and the code agree, and nothing is left unexplained.
+- Task size / risk: `Large` / `High`, unchanged.
+
+| Failure | Case | Scenario basis | Failing scenario still approved behavior? |
+| --- | --- | --- | --- |
+| FO-1 | CEL-11: Off while a computer's container is starting | AC-007 ("Off / Update / Remove with a live computer → computers removed"); DS-004 step 3 names the start in flight explicitly. Supported Explicit Edge Scenario: the owner turns Off through the card while an agent's `create_computer` runs, two independent actors through real entry points | Yes |
+| FO-2 | CEL-10 probe: Remove while the engine's VM is booting (`limactl start c`) | CRR-001/002 candidate C-4 (S-3), held as Unclear; no requirement or walk row covers Remove during a start | Not decided: needs the Solution Designer |
+
+### FO-1 — Off during a computer's start leaves its record `removing` (AC-007, DS-004 step 3)
+
+- Observed: the create answers `COMPUTER_START_FAILED`; the record stays `cmp_75855fa5b5:removing` (CEL-11.json `recordsAfter`); `[ERROR] [computers] Computer cmp_75855fa5b5 could not be cleaned up after a failed start: Error: docker rm failed: failed to connect to the docker API at unix:///…/vm/c8ce75/c/sock/docker.sock` (cel-node-output-4.log l.180). No `engineStopped` warning follows, because it skips the record silently.
+- Path, in the order it runs:
+  1. Off: `setEnabled(false)` awaits `part.stop()` with no bound (`S/src/extensions/services/extension-manager.ts:187-188`) and only then calls `announceStopped` (l.189). The package stops the VM while core still has the engine as running.
+  2. The VM going down fails the computer's `docker run` in `startComputer`. That call is not in the engine's queue; only `ensureRunning`, which had already finished, was.
+  3. The create's catch claims the record first, `starting → removing` (`S/src/computers/computer-manager.ts:158`, `claimRemoval` l.430-437), and runs `removeClaimed`.
+  4. `removeClaimed` calls `engine.whenRunning(docker.remove)` (l.451). `running` is still `true`: `forget` is enqueued only by `engineStopped`, which has not run yet (`computer-engine.ts:45-49`, 64-69). So `docker rm` goes to a dead socket and fails.
+  5. The failure restores only a `ready` claim (l.461-466). The `starting` claim stays `removing`, and the create's catch logs the error and counts it as its own cleanup (l.160-163).
+  6. Then `announceStopped` → `engineStopped` → `forget` → `claimRemoval` returns `null` for a `removing` record (l.434), so it is skipped (l.304-306).
+- Consequence: the record and its folders stay until the next node start (`sweepAtStart` claims `leftRemoving`). Until then it counts toward the limit of four, and Off, Update and Remove do not remove it.
+- Origin: `Design Impact`. DS-004 step 1 tells listeners after the part stopped (design-spec l.194), and step 3 (l.196) states that "a start in flight fails at its next Docker call or at `updateStarting` (`COMPUTER_REMOVED_WHILE_STARTING`, existing rule)". That holds only if `engineStopped` claims the record before the start fails. With the ordering step 1 prescribes, the provider's stop kills Docker first, so the start's own cleanup claims first and calls Docker on a stopped engine. The walk row "Provider turned Off during `start`" (l.359) covers the role's `start` action, not a container start after the engine runs. The implementation follows DS-004 as written. The fix chooses where the ordering or the claim's ownership changes: for example, `ComputerEngine` learning of the stop before the provider stops, or a failed start's cleanup leaving a record that `engineStopped` still removes. Either way it changes DS-004's steps across `ExtensionManager`, `ComputerEngine` and `ComputerManager`, so it is the Solution Designer's to decide; no mechanism is prescribed here.
+- Update and Remove use `unload` with the same order (`extension-manager.ts:512-519`: stop, then announce), so the same race applies to them; the design revision should cover all three.
+- Review gap: yes. CRR-001 and CRR-002 marked UC-007 `Confirmed` and traced DS-004 for `ready` computers. The order of step 1 (`await part.stop()` before `announceStopped`) and `startComputer`'s Docker calls outside the engine queue were both visible in the reviewed source. I should have traced a `starting` record through DS-004 step 3. Category 1 of CRR-002 (10) did not account for it; under the source review it would have been a High finding routed as Design Impact.
+
+### FO-2 — Remove during the engine's start: C-4 confirmed, and the Remove itself fails (S-3)
+
+- Observed (CEL-10-probe.json, process-samples.log): `removeExtension` answers `EXTENSION_REQUEST_FAILED` "ENOTEMPTY: directory not empty, rmdir '<data>/extensions/computer-engine'". The item reads `notInstalled`, the extension folder is left (`folders.extension: true`), and the short folder `vm/c8ce75` is gone. `limactl hostagent` (in its own process group: pgid = its pid in process-samples.log) ran through all six samples over 60 s until the probe killed it. The create answers `COMPUTER_START_FAILED` ("the virtual machine did not start: … ha.stderr.log …").
+- Path: `remove` → `unload` bounds the part's stop at 5 s (`extension-manager.ts:518`) while the package's queued stop waits behind `limactl start c` (`EXT/computer-engine/server/index.mjs:427-428`, the package's one queue) → `fs.rm(shortDir)` (l.155) deletes the booting instance → `fs.rm(<id>/)` (l.156) races the still-running `limactl` and package writing into `ctx.dir`: ENOTEMPTY. The state entry delete (l.157) is not reached. So the item shows `notInstalled` (no `package/`) while `<id>/` and its `state.json` entry remain, and the start sweep skips it at the next start (`extension-install-sweep.ts:29`, it needs no state entry). The hostagent keeps running with its folder deleted (C-4).
+- This is worse than the C-4 hold expected: besides the VM process, the Remove fails and leaves extension files, against AC-007 "Remove leaves no extension file".
+- Origin: `Unclear` → Solution Designer, as API/E2E proposed. The evidence now settles the consequence; what is missing is the authority: whether Remove (and Update) while an agent's computer start runs is a supported workflow, and if so how DS-004/SR-007 orders the part's stop against the folder deletion. FO-1 and FO-2 have the same root: core treats the provider's stop as finished when it stops waiting, and acts on Docker and the folders while the part's own start still runs. One design revision can cover both.
+- Review gap: partly. I found the VM-process part in CRR-001 and held it as C-4. I did not see that `fs.rm` of `<id>/` could fail while the part still writes into it.
+
+### Classification And Routing
+
+| Failure | Classification | Owner | Note |
+| --- | --- | --- | --- |
+| FO-1 | `Design Impact` | Solution Designer | DS-004 steps 1 and 3 ordering; covers Off, Update and Remove |
+| FO-2 | `Unclear` | Solution Designer | supportedness of Remove/Update during a start; then the ordering, with FO-1 |
+
+- Not an API/E2E problem: both cases enter through real triggers (an agent's `create_computer`, the owner's Off/Remove through the product's API) on a real node and VM. CEL-11 should stay in the suite; the CEL-10 probe should come back as a durable case once the designer decides FO-2.
+- Not a pre-existing problem: the triggers (a provider stop that kills Docker, Remove deleting a VM's folders) are new in this ticket.
+- After the design revision: implementation, then source review, then API/E2E reruns CEL-11 and the CEL-10 case.
+- Follow-ups this review added: none.
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -57,7 +110,7 @@ Paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-workt
 | UC-001 Install | Confirmed | `stageAndPrepare` loads the staged part with the catalog entry and `store.shortDir(id)` (`S/src/extensions/services/extension-manager.ts:464`) → `ServerPartHost.bind` sets `ctx.shortDir` only when `provides === "computer-engine"` (`server-part-host.ts:138`) → package `install` runs `checkSocketPaths` first (`EXT/computer-engine/server/index.mjs:400`; real path as Lima measures it, `realPathOf` l.106-110, walking up to the nearest existing parent), then the round-1 order; Lima's home is `ctx.shortDir`, instance `c` (l.82-90). Budget: `/Users/<n>/.autobyteus/server-data` (31 + n) + `/vm/` + 6 hex + `/c/` + `ssh.sock.1234567890123456` = 69 + n < 104, so n ≤ 34, matching the handoff and design l.84. The card text states the disk in en and zh-CN (`EXT/computer-engine/extension.json:4`, 15) | — |
 | UC-002 create | Confirmed | as CRR-001; the package's `start` checks the folder again (`index.mjs:435`) and answers `dockerHost` inside `ctx.shortDir` | — |
 | UC-006 remove / node stop | Confirmed | as CRR-001 | — |
-| UC-007 Off / Update / Remove | Confirmed (C-4 held) | Update keeps the short folder (only `package.new` is swapped; the manager test asserts the machine file survives 1.0.0 → 1.1.0). Remove: `unload` → `fs.rm(store.shortDir(id))` → `fs.rm(store.folder(id))` → state entry deleted (`extension-manager.ts:155-157`), in note 4's order. Start sweep of an unfinished Install: staged part loaded with its own description and the short folder, stopped, then short folder, then `<id>/` (`extension-install-sweep.ts:32-37`); a stale `package.new` keeps the short folder (l.36-37) | F-4 (handoff text for Update only) |
+| UC-007 Off / Update / Remove | Corrected by CRR-003: Fail for a `starting` record (FO-1); C-4 confirmed (FO-2) | Update keeps the short folder (only `package.new` is swapped; the manager test asserts the machine file survives 1.0.0 → 1.1.0). Remove: `unload` → `fs.rm(store.shortDir(id))` → `fs.rm(store.folder(id))` → state entry deleted (`extension-manager.ts:155-157`), in note 4's order. Start sweep of an unfinished Install: staged part loaded with its own description and the short folder, stopped, then short folder, then `<id>/` (`extension-install-sweep.ts:32-37`); a stale `package.new` keeps the short folder (l.36-37) | F-4 (handoff text for Update only) |
 | UC-003, 004/005, 008, 009, 010, 012 | Confirmed (carried) | unchanged since CRR-001 | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
@@ -196,10 +249,5 @@ None.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass` (S-3 held as Unclear, not scored)
-- Material-Premise Gate: `Pass`
-- Score: overall 9.95 / 10; category 11 = 9.5 (F-4 Low); all others 10.
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: F-1, F-2, F-3 resolved and verified in code and tests. madge: one new edge inside `extensions/` (sweep → installed-extension), no forbidden edge, no new or grown cycle.
+- Latest result: CRR-003, `API/E2E Failure-Origin Review` (section at the top). FO-1 `Design Impact`, FO-2 `Unclear`, both to `/solution_designer`. No scorecard for this entry point.
+- Prior source-review result (CRR-002): `Pass`, 9.95, F-4 (Low) open. Its UC-007 row and category-1 rationale are corrected by FO-1: the source would not have passed category 1 had the `starting` path been traced.
