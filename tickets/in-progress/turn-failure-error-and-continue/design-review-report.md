@@ -2,24 +2,45 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-011; DEC-020; behavior unchanged since SR-005)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-012; DEC-020; behavior unchanged since SR-005)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (rows "Failure record in raw traces (SR-009)", "Tail read cost (SR-009)")
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-011, commits `2d4672ad57`, `bd1b4b3d25`; "SR-011 revision" wins over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
-- Relevant Solution Revision IDs: SR-001..SR-011
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-012, commit `3e5d3cc822`; "SR-012 revision" wins over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
+- Relevant Solution Revision IDs: SR-001..SR-012
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-008`
-- Current Review Round: `8`
-- Trigger: SR-011, answer to ARCH-REV-007 (AR-016)
-- Prior Review Round Reviewed: 7 (`ARCH-REV-007`, Fail on SR-010)
-- Latest Authoritative Round: 8
+- Current Architecture Review Revision ID: `ARCH-REV-009`
+- Current Review Round: `9`
+- Trigger: SR-012, answer to code review CRR-001 CR-002 (Design Impact: two new depth-2 module pairs)
+- Prior Review Round Reviewed: 8 (`ARCH-REV-008`, Pass on SR-011)
+- Latest Authoritative Round: 9
 - Current-State Evidence Basis: branch at `23077c41a4` (merged base `5fb7eccc55`). Opened: `agent-turn-failures.ts`, `lifecycle-status-event-transformer.ts`, `runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`, `run-memory-file-store.ts` (append, rotate for switch, prune), `standalone-agent-run-lifecycle-service.ts:299-330`, `configured-agent-switch-attempt.ts`, `late-usage-limit-classification.ts` with its three runtimes, `memory-ingest-input-processor.ts:62-103`, the current `turn-failure-records.ts` fold, `historical-replay-event-identity.ts`, PRB-001's frame order. Module edges between `agent-memory`, `agent-execution` and `agent-execution/turn-failures` listed by import.
+- Round 9 evidence: a simulation of SR-012 on the implementation head `a10128e8e6`. The domain import was removed from `agent-run.ts`; `failed-turn-continuation.ts` was moved to `agent-collaboration/execution/services/` with its six importers re-pointed. The code reviewer's AST graph (`CRR-001-module-graph.cjs`, depth 2) was run for base `5fb7eccc55`, head and the simulation. Also read: `agent-turn-lifecycle-state.ts:53,307-326,364-368` (open failure set by `declareTurnFailure`/`restoreOpenTurnFailure`, cleared at a new turn); `agent-run.ts:213,511` (today's `turnFailedOf` calls).
 - Round 8 evidence: `run-memory-file-store.ts:182-188` (archive list and segment path), `:250-261` (`readLastActiveRawTraceId` over `readLastJsonlRecord`; `scanActiveRawTraces` over `scanJsonlRecordsFromStart`, the pattern the two new store methods follow); SR-010's withdrawn reader marked in place (design-spec.md:950).
 - Round 7 evidence: `run-memory-file-store.ts:182-190` (the two named archive methods exist and are public); `autobyteus-ts/src/memory/store/jsonl-log-file.ts` (`scanJsonlRecordsFromStart`, `readLastJsonlRecord`, private `splitLines`/`parseCompleteRecord`); `usage-limit-switch-listener.ts:138` (R-18 notice has no turn id); the sender list in `system-task-notification-senders.ts`.
 - Review scope: SR-009 changes only where the failure is kept and how "open", "closed" and "continued" are read. Everything else of SR-008 (passed in ARCH-REV-005) is unchanged and was not reopened.
 
-## Round 8 Summary
+## Round 9 Summary
+
+SR-012 answers the code review's CR-002, two new depth-2 module pairs. Both came from this design's own Dependency Rules, which my rounds 6–8 passed without a graph run on the SR-009 edges. That one is on me.
+
+The fix is two moves, verified by simulation:
+
+| Comparison | Two-way pairs | Result |
+| --- | --- | --- |
+| head (implementation) | 116 | +2 against base: `agent-execution/domain ↔ turn-failures`, `agent-collaboration/execution ↔ turn-failures` |
+| SR-012 simulated | 114 | the two pairs removed, no new pair; equal to base (114) |
+
+- **`AgentRun`'s flag comes from its lifecycle state.** It uses `openTurnFailureId` for `offline` and `status === "error"` otherwise, the same answer `turnFailedOf` gives for a live status. The open failure is set by `TURN_FAILED`, restored from the traces at attach, and cleared when a new turn starts. Once the run has stopped, this is the run's own memory of the same fact the traces hold.
+- **`FailedTurnContinuation` moves beside `LiveAgentRoots`**, the roots it drives. `turn-failures` then imports only `agent-execution/domain`, `agent-execution/input` and autobyteus-ts.
+
+**Kept cycle (FU-005, not a finding).** In the simulation, `turn-failures` still belongs to the big strongly connected component. The shortest path is `turn-failures → agent-execution/domain → agent-collaboration/execution → turn-failures`, and another runs through `agent-execution/events`. These cycles close only through two edges that already exist at base: `agent-run-config.ts → agent-collaboration/execution/domain/member-execution-context.ts` (type) and `domain → events` (`agent-run-interrupt-state.ts` and others). The change's own edges point the right way: the leaf imports domain constants, and the consumers import the leaf. SR-012 already sends such a path to FU-005. The implementer's "turn-failures enters no cycle" check will therefore show it inside the component. Record that path under FU-005 rather than chase it.
+
+**The four Local Fixes** (CR-001, CR-003, CR-004 with `openTurnFailureId` kept, CR-005) are implementation scope and listed in SR-012. CR-001's rule is set: one source for the memory directory, the directory the handler resolved. Of the two mechanisms SR-012 allows, I recommend passing that directory over `ensureAgentReady`. The latter would start a member on its failed runtime just to claim, or before a switch.
+
+No finding remains. The design is ready for the implementation round.
+
+### Round 8 summary (kept for context)
 
 SR-011 resolves AR-016:
 - The backward scan goes to its owner, autobyteus-ts `jsonl-log-file.ts`, as `scanJsonlRecordsFromEnd(filePath, visit)`, beside `scanJsonlRecordsFromStart` and sharing its private line rule. Its contract mirrors the forward scan: 64 KB chunks, visitor-bounded, a split line joined, a damaged end skipped as `readLastJsonlRecord` does, damage before it ending the scan, a missing file visiting nothing.
@@ -104,7 +125,7 @@ Pass (round 8): AR-016 resolved. JSONL reading, forward and backward, has one ow
 
 ## Dependency Graph Verdict
 
-Pass. SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
+Pass (round 9): SR-012's rewritten Dependency Rules make `agent-execution/turn-failures` a leaf. Domain → turn-failures is forbidden, and the continuation lives in `agent-collaboration/execution/services`. Simulated graph: no new two-way pair against base; the remaining component membership comes through base edges (FU-005, see the Round 9 Summary). SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
 - `agent-memory/services` → `agent-execution/domain` (the `TURN_FAILED` payload), an existing direction (15 imports today);
 - `agent-memory/store` and `autobyteus-ts/memory` (the trace type and fields);
 - `agent-execution/turn-failures` → `agent-memory/services` (`whenPersisted`); `agent-memory` imports only `agent-execution/domain`, so this adds no pair;
@@ -160,7 +181,7 @@ Round 6 walk (superseded where marked):
 
 ## Findings
 
-None open. Resolved across rounds: AR-001..AR-016 (see the revision record). No `Low` finding to fix in passing.
+None open. Resolved across rounds: AR-001..AR-016, and CRR-001 CR-002 via SR-012 (see the revision record). No `Low` finding to fix in passing.
 
 ## Review Scorecard
 
@@ -190,6 +211,8 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Residual Risks
 
+- **Cycle membership through base edges** (round 9): `turn-failures` sits in the big component through `domain → agent-collaboration/execution` and `domain → events`, both at base. Record this under FU-005.
+- **A stopped run's own flag against the traces** (round 9): `AgentRun`'s ending `offline` frame reads its lifecycle state, while not-live carriers read the traces. They differ only if a turn started and was stopped before writing any record. That is not observed in practice (a turn's input row follows `TURN_STARTED`, PRB-001); the next status read corrects it.
 - **R-18's notice under a newer turn** (round 7 walk; accepted in SR-011): after a restart, a Continue on T from a client left open across the restart could get "Already continued." instead of "can no longer be continued". Both texts refuse, and a reloaded card has no buttons. To remove it, the rule could match the continue input's notice rather than every notice from `USAGE_LIMIT_NOTICE_SENDER_ID`; this is not required.
 - **Server storage rework.** The storage built at `23f5931e34` (`turn_failures.jsonl`, `TurnFailureRecorder`, the replay merge) is replaced by SR-009..SR-011. Tests of the removed file format are rewritten to the trace record or removed with the reason.
 - **The work journal and the hand-over.** The journal shows the record as "Record (turn_failure): <message>" (`non-tool-record-lines.ts:78`), so a model switched in reads that the previous model failed. The design states this, and it fits the user's model of the raw traces. Implementation should confirm the hand-over still reads cleanly.
@@ -200,6 +223,6 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-009..MP-011 `Reachable`, each answered by SR-010)
+- Material-Premise Gate: `Pass`
 - Score: overall 10/10; every category 10
-- Notes: no `Low` finding to fix in passing. AR-001..AR-016 resolved.
+- Notes: SR-012 resolves CRR-001 CR-002; the Local Fixes CR-001, CR-003, CR-004 (adjusted), CR-005 go to implementation in the same round. No `Low` finding.

@@ -204,3 +204,26 @@ None.
 - Score change: 9.8 → 10
 - Recommended recipient: implementation engineer; Solution Designer informed
 - Remaining risks or uncertainty: the report's Residual Risks
+
+### ARCH-REV-009 — Review of SR-012 (answer to code review CRR-001 CR-002)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 9; SR-012 (commit `3e5d3cc822`), Design Impact from code review CRR-001 CR-002 (two new depth-2 pairs)
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-012.md`; Code Reviewer `code-review-report.md` CR-002
+- Relevant solution revision IDs: SR-012
+- Prior authoritative decision: Pass (ARCH-REV-008)
+- Current authoritative decision: Pass
+- What changed in the review result: the Dependency Rules make `turn-failures` a leaf. `AgentRun` reads the flag from its lifecycle state, and `FailedTurnContinuation` moves to `agent-collaboration/execution/services`. Simulated on head `a10128e8e6`: two-way pairs 116 → 114 (= base), with no new pair. The remaining component membership goes through base edges (FU-005). Reviewer's own miss: rounds 6–8 did not run the graph on the SR-009 edges.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CRR-001 CR-002 | Open (Design Impact, from code review) | Resolved in design | SR-012 | depth-2 AST graph: base / head / simulation (`/tmp/ar83s`, `CRR-001-module-graph*.cjs`) |
+| AR-001..AR-016 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 10
+- Recommended recipient: implementation engineer, with Local Fixes CR-001, CR-003, CR-004 (keep `openTurnFailureId`), CR-005; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks (cycle membership via base edges → FU-005)
