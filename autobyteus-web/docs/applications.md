@@ -419,7 +419,7 @@ mark of a card this window just changed.
   (*Installing…*, *Updating…*, *Removing…*, *Reloading…*, or *Working…* when another window holds the application),
   the node's reason after a failure (and, after a failed update, that the installed version still works), and the lines
   for an update that needs a newer AutoByteus and an application no longer in a verified list.
-- **Available to install** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
+- **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
   installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
   `applicationListingTextOf`), and Install, or "Needs a newer AutoByteus". The list is fetched when the page opens. A
   list that cannot be reached or does not verify shows a line with **Try again**; the section also says when the list is
