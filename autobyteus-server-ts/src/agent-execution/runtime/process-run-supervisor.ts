@@ -202,8 +202,7 @@ export class ProcessRunSupervisor {
       const processAgentRuns = agentRunManager;
       const metadataService = new AgentRunMetadataService(memoryDir);
       const historyCatalogService = new AgentRunHistoryCatalogService(memoryDir, {
-        agentDefinitionService: input.agentDefinitionService,
-        agentRunManager,
+        agentDefinitionService: input.agentDefinitionService, agentRunManager, orgCatalog: () => agentOrgRunHistoryCatalogService,
       });
       const agentRunIdentityAllocator = new AgentRunIdentityAllocator({
         agentDefinitionService: input.agentDefinitionService,

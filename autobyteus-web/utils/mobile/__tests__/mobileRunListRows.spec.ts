@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useRunStatusStore } from '~/stores/runStatusStore'
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
 import { buildMobileRunListRows, openAgentRunIdOf, treeDisplayRowsOf, type MobileRunListSources } from '../mobileRunListRows'
 import { agentRow, teamRows } from '~/test-support/runTreeFixtures'
@@ -89,5 +91,36 @@ describe('buildMobileRunListRows (SR-084, F-73)', () => {
     expect(openAgentRunIdOf(rows.find((row) => row.key === 'agent:host/team_member:squad:dev')!)).toBe('dev')
     expect(openAgentRunIdOf(rows.find((row) => row.key === 'agent:host/team:squad')!)).toBeNull()
     expect(openAgentRunIdOf(rows[0]!)).toBe('host')
+  })
+})
+
+// autobyteus-83 DEC-021 (MSP-83-3): the phone's Org row reads Error while a unit's failure is open and none is working.
+describe('the Org row\'s state on the phone (DEC-021)', () => {
+  const orgEntry = { kind: 'org', key: 'org:o1', runId: 'o1', name: 'Delivery', lastActivityAt: 't', isActive: false, definitionId: 'd',
+    orgRun: { rootRunId: 'o1', summary: '', executionTree: { rootOrg: { members: [] } } } }
+  const orgRowOf = (isActive: boolean) => buildMobileRunListRows({ ...sources(), entries: [{ ...orgEntry, isActive } as never], treeRows: () => [], isAgentOrgRunExpanded: () => false })[0]!
+  const tell = (status: string, lastTurnFailed: boolean) => useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: {
+    kind: 'agent_org', runId: 'o1', answer: 'answered', node: null, status, backgroundTasksRunning: 0, lastTurnFailed, lastActivityAt: null } } as never)
+  beforeEach(() => { setActivePinia(createPinia()) })
+
+  it('a stopped Org with a unit\'s open failure reads Error; with none it reads Stopped (offline)', () => {
+    tell('offline', true)
+    expect(orgRowOf(false).status).toBe('error')
+    tell('offline', false)
+    expect(orgRowOf(false).status).toBe('offline')
+  })
+
+  it('a live Org with a failed unit and another working reads Running; with the failed unit alone it reads Error', () => {
+    tell('running', true)
+    expect(orgRowOf(true).status).toBe('running')
+    tell('error', true)
+    expect(orgRowOf(true).status).toBe('error')
+    tell('idle', false)
+    expect(orgRowOf(true).status).toBe('running') // an active Org's liveness, as before
+  })
+
+  it('an Org whose answer has not come reads its liveness: Stopped or Running', () => {
+    expect(orgRowOf(false).status).toBe('offline')
+    expect(orgRowOf(true).status).toBe('running')
   })
 })

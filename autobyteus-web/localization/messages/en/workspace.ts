@@ -81,6 +81,7 @@ const messages = {
   "workspace.agentOrg.history.workspaces": "Workspaces",
   "workspace.agentOrg.history.running": "Running",
   "workspace.agentOrg.history.stopped": "Stopped",
+  "workspace.agentOrg.history.error": "Error",
   "workspace.agentOrg.history.newRun": "New - {{name}}",
   "workspace.agentOrg.history.expandRun": "Expand {{name}} descendants",
   "workspace.agentOrg.history.collapseRun": "Collapse {{name}} descendants",

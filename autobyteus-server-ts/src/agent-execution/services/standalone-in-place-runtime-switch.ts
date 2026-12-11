@@ -51,7 +51,7 @@ export class StandaloneInPlaceRuntimeSwitch {
   constructor(private readonly deps: Readonly<{
     agentRunManager: Pick<AgentRunManager, "getActiveRun">;
     metadataService: Pick<AgentRunMetadataService, "readMetadataState">;
-    historyCatalogService: Pick<AgentRunHistoryCatalogService, "getCatalogRow" | "commitRunRuntimeSwitch">;
+    historyCatalogService: Pick<AgentRunHistoryCatalogService, "standingOf" | "commitRunRuntimeSwitch">;
     modelSelectionValidator: Pick<RunModelSelectionValidator, "validate">;
   }>) {}
 
@@ -89,9 +89,10 @@ export class StandaloneInPlaceRuntimeSwitch {
     // R-12: the run's own state says whether this event still applies.
     if (metadata.pendingRuntimeSwitch || metadata.runtimeKind !== input.from.runtimeKind
       || metadata.llmModelIdentifier !== input.from.llmModelIdentifier) return { kind: "already_switched" };
-    const row = await this.deps.historyCatalogService.getCatalogRow(input.agentRunId);
-    if (!row) return { kind: "refused", reason: "the run's record was not found" };
-    if (row.archivedAt) return { kind: "refused", reason: "the run was archived" };
+    // A unit run of an Org container has no row of its own: its standing is its Org's (`standingOf`).
+    const standing = await this.deps.historyCatalogService.standingOf(input.agentRunId);
+    if (standing === "absent") return { kind: "refused", reason: "the run's record was not found" };
+    if (standing === "archived") return { kind: "refused", reason: "the run was archived" };
     // A fresh selection on the new launch with its model's default settings; a started run hands over its session.
     const validation = await this.deps.modelSelectionValidator.validate({
       context: selectionContextFor(metadata, { runtimeKind: input.launch.runtimeKind }, metadata.startedAt ? "available" : "no_session"),

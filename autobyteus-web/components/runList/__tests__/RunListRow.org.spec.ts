@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import RunListRow from '../RunListRow.vue';
 import { useRunTreeStore } from '~/stores/runTreeStore';
+import { useRunStatusStore } from '~/stores/runStatusStore';
 import { orgRunTreeRows } from '~/test-support/runTreeFixtures';
 import { useRunListDisclosure } from '~/composables/useRunListDisclosure';
 import { useRunHistoryAvatarState } from '~/composables/useRunHistoryAvatarState';
@@ -217,5 +218,42 @@ describe('an Org run row in "Your runs" (UIT-003)', () => {
     definitions.value = [{id:'org-definition', avatarUrl:' '}]; await nextTick();
     expect(row().find('img').exists()).toBe(false);
     wrapper.unmount();
+  });
+});
+
+// autobyteus-83 DEC-021 (MSP-83-3): the Org row's dot is Running or Stopped by liveness, and Error while a unit's failure is open
+// and none is working (the Team rule over the Org run's own state, which its root answers from its units).
+describe('the Org row\'s state dot (DEC-021)', () => {
+  const tell = (status: string, lastTurnFailed: boolean) => useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: {
+    kind: 'agent_org', runId: 'org-run', answer: 'answered', node: null, status, backgroundTasksRunning: 0, lastTurnFailed, lastActivityAt: null } } as never)
+  const dot = (wrapper: ReturnType<typeof harness>['wrapper']) => wrapper.get('[data-test="agent-org-run-open-org-run"] span.rounded-full')
+  afterEach(() => { useRunStatusStore().$patch({ runStates: {} }) })
+
+  it('a stopped Org with a unit\'s open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped', async () => {
+    const { wrapper } = harness(false);
+    tell('offline', true); await nextTick();
+    expect(dot(wrapper).attributes('aria-label')).toBe('Error');
+    expect(dot(wrapper).classes().some((name) => /red/.test(name))).toBe(true);
+    tell('offline', false); await nextTick();
+    expect(dot(wrapper).attributes('aria-label')).toBe('Stopped');
+    expect(dot(wrapper).classes()).toContain('bg-gray-300');
+    wrapper.unmount();
+  });
+
+  it('a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle', async () => {
+    const { wrapper } = harness(true);
+    tell('running', true); await nextTick();
+    expect(dot(wrapper).attributes('aria-label')).toBe('Running');
+    tell('error', true); await nextTick();
+    expect(dot(wrapper).attributes('aria-label')).toBe('Error');
+    tell('idle', false); await nextTick();
+    expect(dot(wrapper).attributes('aria-label')).toBe('Running');
+    expect(dot(wrapper).classes()).toContain('bg-emerald-500');
+    wrapper.unmount();
+  });
+
+  it('an Org whose answer has not come reads its liveness', async () => {
+    const stopped = harness(false); expect(dot(stopped.wrapper).attributes('aria-label')).toBe('Stopped'); stopped.wrapper.unmount();
+    const live = harness(true); expect(dot(live.wrapper).attributes('aria-label')).toBe('Running'); live.wrapper.unmount();
   });
 });

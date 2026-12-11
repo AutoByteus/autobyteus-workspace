@@ -35,6 +35,7 @@ describe('Agent Org ticket surface localization catalogs', () => {
       'workspace.agentOrg.history.workspaces',
       'workspace.agentOrg.history.running',
       'workspace.agentOrg.history.stopped',
+      'workspace.agentOrg.history.error',
       'workspace.agentOrg.history.newRun',
       'workspace.agentOrg.history.executionHierarchy',
       'workspace.agentOrg.history.empty',

@@ -6,7 +6,7 @@ import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { agentOrgFirstMemberAddress } from '~/utils/agentOrgFirstMemberAddress';
 import type { RunListEntry } from '~/utils/runListProjection';
 import type { RunTreeRow } from '~/utils/runTreeProjection';
-import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
 import { teamActivityOf, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import { formatRunLabel, formatTeamRunLabel } from '~/components/workspace/history/workspaceHistoryRunLabels';
 import { isTeamRow, runTreeDisplayRows, type RunTreeDisplayRow } from '~/utils/runTree/runTreeDisplayRows';
@@ -124,7 +124,8 @@ const topLevelRow = (entry: RunListEntry, hasChildren: boolean, expanded: boolea
       fold: hasChildren ? Object.freeze({ kind: 'team', teamRunId: entry.runId }) : null, open: Object.freeze({ kind: 'team', team: entry.team }) });
   }
   return Object.freeze({ ...base, avatar: 'org', title: entry.orgRun.summary || '',
-    status: entry.isActive ? AgentStatus.Running : AgentStatus.Offline, backgroundTasksRunning: 0,
+    // Error while a unit's failure is open and none is working (autobyteus-83 DEC-021); else the Org's liveness.
+    status: agentOrgRunShowsError(entry.runId) ? AgentStatus.Error : entry.isActive ? AgentStatus.Running : AgentStatus.Offline, backgroundTasksRunning: 0,
     fold: hasChildren ? Object.freeze({ kind: 'orgRun', rootRunId: entry.runId }) : null,
     // It opens its first configured member (DEC-012): an Org without one has nothing to open.
     open: agentOrgFirstMemberAddress(entry.orgRun) ? Object.freeze({ kind: 'orgRun', orgRun: entry.orgRun }) : null });

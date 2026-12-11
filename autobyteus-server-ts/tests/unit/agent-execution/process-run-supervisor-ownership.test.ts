@@ -4,7 +4,13 @@ import { teamMembershipTestCollaborators } from "../../helpers/team-membership-t
 import { NOT_DELEGATED } from "../../helpers/run-collaboration.js";
 import { openTaskRecords } from "../../helpers/no-delegations.js";
 import { noDelegations, noEpisodicCatalog } from "../../helpers/no-delegations.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { AgentRunMetadataStore } from "../../../src/run-history/store/agent-run-metadata-store.js";
+import type { AgentRunHistoryCatalogService } from "../../../src/run-history/services/agent-run-history-catalog-service.js";
 import type { AgentProviderFactoryBuilder } from "../../../src/agent-execution/providers/agent-provider-factory-builder.js";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { ProcessRunSupervisor } from "../../../src/agent-execution/runtime/process-run-supervisor.js";
@@ -137,6 +143,27 @@ describe("ProcessRunSupervisor ownership", () => {
     ]);
     expect(() => AgentOrgRunManager.getInstance()).toThrow();
     expect(() => getRunFileChangeService()).toThrow("not initialized");
+  });
+
+  // autobyteus-83 SR-015 (CR-010): the agent history catalog is built before the Org history, so it reaches it through a function;
+  // without it an Org's unit run (which has no row of its own) would be absent from the catalog the switch asks.
+  it("gives the agent history catalog the Org history it is built before: a unit run's standing is its Org's", async () => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "supervisor-standing-"));
+    const supervisor = new ProcessRunSupervisor({ ...createSupervisorInput(), memoryDir });
+    try {
+      const unit = { runId: "unit-1", agentDefinitionId: "operator", workspaceRootPath: "/work", memoryDir: path.join(memoryDir, "agents", "unit-1"),
+        llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: false, runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: null,
+        startedAt: "2026-12-11T00:00:00.000Z", address: "/operator", containedIn: { orgRunId: "org-1", address: "/operator" } };
+      await new AgentRunMetadataStore(memoryDir).writeMetadata("unit-1", unit as never);
+      const catalog = (supervisor.agentRunService as unknown as { historyCatalogService: AgentRunHistoryCatalogService }).historyCatalogService;
+      const orgRow = vi.spyOn(supervisor.agentOrgRunHistoryCatalogService, "getCatalogRow");
+      orgRow.mockResolvedValueOnce({ archivedAt: null } as never);
+      await expect(catalog.standingOf("unit-1")).resolves.toBe("present");
+      expect(orgRow).toHaveBeenCalledWith("org-1");
+    } finally {
+      await supervisor.close();
+      await fs.rm(memoryDir, { recursive: true, force: true });
+    }
   });
 
   it("continues the exact Org, Team, Agent shutdown order and aggregates failures", async () => {

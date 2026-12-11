@@ -3,6 +3,7 @@ import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
 import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks';
 import { useRouteSelectedAgentOrg } from '~/composables/runHistory/useRouteSelectedAgentOrg';
 import { useRunListDisclosure } from '~/composables/useRunListDisclosure';
+import { useHeldRunStates } from '~/composables/useHeldRunStates';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
@@ -50,6 +51,9 @@ export function useMobileRunTree() {
     defaultExpansion: PHONE_DEFAULT_EXPANSION,
   });
 
+  // Every shown run's own state, folded or not (the desktop's row holds its own): a Team's or an Org's status is its root's,
+  // so a collapsed Team or Org with a failed member reads it too (autobyteus-83 CR-011). A tree below holds its rows' runs.
+  useHeldRunStates(() => runListStore.shownEntries.map(treeRefOf));
   const isEntryExpanded = (entry: RunListEntry) => entry.kind === 'agent' ? disclosure.isRunExpanded(entry.runId)
     : entry.kind === 'team' ? disclosure.isTeamExpanded(entry.runId) : disclosure.isAgentOrgRunExpanded(entry.runId);
   // Each shown run's tree, built on the server (SR-084): an Agent run's while it is listed with delegated work (its

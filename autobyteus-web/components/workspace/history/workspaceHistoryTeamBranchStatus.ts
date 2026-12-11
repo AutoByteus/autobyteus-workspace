@@ -34,16 +34,27 @@ export const teamBranchStatus = (
   return displayedTeamStatus(resolveTeamStatus(agents.map((agent) => agent.currentStatus), runAlive), agents.some((agent) => agent.lastTurnFailed));
 };
 
+/** A Team or Org run's shown status: its root's own state with the Team rule over its members' shown statuses. */
+const displayedRootRunStatus = (ref: { kind: 'agent_team' | 'agent_org'; runId: string }): TeamStatus => {
+  const state = useRunStatusStore().runStateOf(ref);
+  const status = state?.status ?? AgentStatus.Offline;
+  // Error when a member (a unit) is offline with its failure open (autobyteus-83); `initializing` reads as working.
+  return displayedTeamStatus((status === 'initializing' ? AgentStatus.Running : status) as TeamStatus, state?.lastTurnFailed ?? false);
+};
+
 /**
  * The status of a Team run's row: the team run's own status, computed by its root from its own agents (autobyteus-461
  * SR-086 G-A4), never folded here; offline until its node answered. The run is held by the list that shows it.
  */
-export const teamRunStatus = (team: Pick<TeamTreeNode, 'teamRunId'>): TeamStatus => {
-  const state = useRunStatusStore().runStateOf({ kind: 'agent_team', runId: team.teamRunId });
-  const status = state?.status ?? AgentStatus.Offline;
-  // The Team rule over its members' shown statuses (autobyteus-83): Error when a member is offline with its failure open.
-  return displayedTeamStatus((status === 'initializing' ? AgentStatus.Running : status) as TeamStatus, state?.lastTurnFailed ?? false);
-};
+export const teamRunStatus = (team: Pick<TeamTreeNode, 'teamRunId'>): TeamStatus => displayedRootRunStatus({ kind: 'agent_team', runId: team.teamRunId });
+
+/**
+ * What an Org run's row shows over its units (autobyteus-83 DEC-021): the same Team rule over the Org run's own state, which its
+ * root answers from its units. The row reads Error when a unit is offline with its failure open and none is working, live or
+ * stopped; a working unit keeps it Running. Otherwise the row shows its liveness (Running or Stopped) as before.
+ */
+export const agentOrgRunShowsError = (orgRunId: string): boolean =>
+  displayedRootRunStatus({ kind: 'agent_org', runId: orgRunId }) === AgentStatus.Error;
 
 /** The status of a Team group row: the highest status among its runs. */
 export const teamDefinitionGroupStatus = (runs: readonly TeamTreeNode[]): TeamStatus =>

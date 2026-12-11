@@ -17,15 +17,14 @@ const metadata = (extra: Partial<AgentRunMetadata> = {}): AgentRunMetadata => ({
   platformAgentRunId: "thread-1", startedAt: "2026-11-27T00:00:00.000Z", ...extra,
 } as AgentRunMetadata);
 
-const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; archived: boolean; active: boolean; valid: boolean }> = {}) => {
+const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; standing: "absent" | "present" | "archived"; active: boolean; valid: boolean }> = {}) => {
   const commitRunRuntimeSwitch = vi.fn(async () => ({ kind: "committed" as const, metadata: metadata({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }) }));
   const validate = vi.fn(async () => input.valid === false ? { kind: "model_unavailable" as const }
     : { kind: "valid" as const, selection: { llmModelIdentifier: "opus", llmConfig: { effort: "default" } }, continuation: "hand_over" as const });
   const automatic = new StandaloneInPlaceRuntimeSwitch({
     agentRunManager: { getActiveRun: () => (input.active ? {} : null) as never },
     metadataService: { readMetadataState: async () => (input.metadata === null ? { kind: "absent" } : { kind: "present", metadata: input.metadata ?? metadata() }) as never },
-    historyCatalogService: { getCatalogRow: async () => ({ runId: "run-1", archivedAt: input.archived ? "2026-11-27T00:00:00.000Z" : null }) as never,
-      commitRunRuntimeSwitch: commitRunRuntimeSwitch as never },
+    historyCatalogService: { standingOf: async () => input.standing ?? "present", commitRunRuntimeSwitch: commitRunRuntimeSwitch as never },
     modelSelectionValidator: { validate: validate as never },
   });
   return { automatic, commitRunRuntimeSwitch, validate };
@@ -58,7 +57,8 @@ describe("StandaloneInPlaceRuntimeSwitch", () => {
   });
 
   it("its own refusals and texts: archived, not found, still running, a model that can't run", async () => {
-    await expect(switchOf({ archived: true }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run was archived" });
+    await expect(switchOf({ standing: "archived" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run was archived" });
+    await expect(switchOf({ standing: "absent" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run's record was not found" });
     await expect(switchOf({ metadata: null }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run's record was not found" });
     await expect(switchOf({ active: true }).automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", reason: "its agent is still running" });
     await expect(switchOf({ valid: false }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "opus can't run now: its runtime does not offer it" });
