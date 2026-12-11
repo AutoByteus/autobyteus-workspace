@@ -282,7 +282,8 @@ export const buildStudioServer = async (input: {
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
+    const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
@@ -365,7 +366,6 @@ export const buildStudioServer = async (input: {
       await app.register(multipart);
       await registerNodeAccessPlugin(app, currentNodeAccess.gate);
       await registerMobileWebStaticRoutes(app);
-      const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens
       await app.register(
         async (restApp) => registerRestRoutes(restApp, {
           lifecycleReadiness: currentApplicationRuntime.lifecycle,

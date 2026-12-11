@@ -5,11 +5,12 @@
     aria-hidden="true"
   >
     <img
-      v-if="showIcon"
-      :src="resolvedIconUrl || ''"
-      alt=""
+      v-if="src"
+      :key="src"
+      :src="src"
       class="h-full w-full object-cover"
-      @error="iconLoadFailed = true"
+      @error="onImageError"
+      alt=""
     />
     <span v-else>{{ initials }}</span>
   </span>
@@ -17,21 +18,23 @@
 
 <script setup lang="ts">
 // application-full-mode-exit-732: the application's icon (or its initials), as the Applications card draws it, in the
-// sizes the card, the application page and the full-mode bar use.
-import { computed, ref, watch } from 'vue'
+// sizes the card, the application page and the full-mode bar use, and the phone's list row (autobyteus-781). The icon is
+// read with the node's credential where a page must send it (a phone), as the agents' pictures are.
+import { computed } from 'vue'
+import { useAvatarObjectUrl } from '~/composables/useAvatarObjectUrl'
 import type { ApplicationCatalogEntry } from '~/stores/applicationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { resolveApplicationAssetUrl } from '~/utils/application/applicationAssetUrl'
 
 const props = withDefaults(defineProps<{
   application: Pick<ApplicationCatalogEntry, 'name' | 'iconAssetPath'>
-  size?: 'bar' | 'page' | 'card'
+  size?: 'row' | 'bar' | 'page' | 'card'
 }>(), { size: 'card' })
 
 const windowNodeContextStore = useWindowNodeContextStore()
-const iconLoadFailed = ref(false)
 
 const sizeClasses = computed(() => ({
+  row: 'h-11 w-11 rounded-xl text-[0.9375rem]',
   bar: 'h-6 w-6 rounded-md text-[0.625rem]',
   page: 'h-14 w-14 rounded-xl text-lg',
   card: 'h-14 w-14 rounded-xl text-lg',
@@ -45,8 +48,9 @@ const resolvedIconUrl = computed(() => {
     return null
   }
 })
-watch(resolvedIconUrl, () => { iconLoadFailed.value = false })
-const showIcon = computed(() => Boolean(resolvedIconUrl.value) && !iconLoadFailed.value)
+const { src, onError } = useAvatarObjectUrl(() => resolvedIconUrl.value)
+/** The icon this `<img>` showed could not be shown: the initials, for this session. */
+const onImageError = (event: Event): void => onError((event.target as HTMLImageElement | null)?.getAttribute('src') ?? null)
 
 const initials = computed(() => {
   const parts = props.application.name.trim().split(/\s+/).filter(Boolean).slice(0, 2)

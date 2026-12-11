@@ -64,10 +64,19 @@ export const buildLaunchReadinessNotice = (input: {
   readiness: ApplicationLaunchReadiness | null
   views: readonly ApplicationLaunchSlotView[]
   appName: string
+  /**
+   * The node's name when the reader is not on the node's computer (a paired phone, autobyteus-781): "on this computer"
+   * reads "on {node}". Absent on the desktop.
+   */
+  nodeName?: string | null
   t: ApplicationLaunchSetupTranslate
 }): ApplicationLaunchReadinessNoticeModel | null => {
   if (!input.readiness || input.readiness.status === 'RUNNABLE') return null
   const { t, appName } = input
+  const node = input.nodeName?.trim() || null
+  /** The problem sentences that say where: the node variant names the node. */
+  const where = (key: string, params: Record<string, string>): string =>
+    node ? t(`${KEY}.${key}Node`, { ...params, node }) : t(`${KEY}.${key}`, params)
   const nameOf = (slotKey: string): string => input.views.find((view) => view.slot.slotKey === slotKey)?.resourceName ?? slotKey
 
   const groups = new Map<string, Group>()
@@ -91,7 +100,7 @@ export const buildLaunchReadinessNotice = (input: {
     const resourceName = group.resourceNames[0] ?? ''
     switch (group.kind) {
       case 'SIGN_IN':
-        problems.push({ kind: 'SIGN_IN', text: t(`${KEY}.problemSignIn`, { app: appName, runtime }) })
+        problems.push({ kind: 'SIGN_IN', text: where('problemSignIn', { app: appName, runtime }) })
         shortReasons.push(t(`${KEY}.shortSignIn`, { runtime }))
         addFix(`SIGN_IN:${group.runtimeKind}`, { kind: 'SIGN_IN', runtimeKind: group.runtimeKind, runtimeName: runtime, command: SIGN_IN_COMMANDS[group.runtimeKind] ?? null })
         break
@@ -110,7 +119,7 @@ export const buildLaunchReadinessNotice = (input: {
         })
         break
       case 'RUNTIME':
-        problems.push({ kind: 'RUNTIME', text: t(`${KEY}.problemRuntime`, { app: appName, runtime }) })
+        problems.push({ kind: 'RUNTIME', text: where('problemRuntime', { app: appName, runtime }) })
         shortReasons.push(t(`${KEY}.shortRuntime`, { runtime }))
         addFix(`INSTALL:${group.runtimeKind}`, {
           kind: 'INSTALL',
@@ -121,7 +130,7 @@ export const buildLaunchReadinessNotice = (input: {
         })
         break
       case 'MODEL':
-        problems.push({ kind: 'MODEL', text: t(`${KEY}.problemModel`, { app: appName, runtime }) })
+        problems.push({ kind: 'MODEL', text: where('problemModel', { app: appName, runtime }) })
         shortReasons.push(t(`${KEY}.shortModel`))
         break
       case 'SAVED':
@@ -130,7 +139,7 @@ export const buildLaunchReadinessNotice = (input: {
         addFix('SAVED', { kind: 'SAVED', text: t(`${KEY}.fixSaved`) })
         break
       case 'OTHER':
-        problems.push({ kind: 'OTHER', text: t(`${KEY}.problemOther`, { app: appName }) })
+        problems.push({ kind: 'OTHER', text: where('problemOther', { app: appName }) })
         shortReasons.push(t(`${KEY}.shortOther`))
         break
     }

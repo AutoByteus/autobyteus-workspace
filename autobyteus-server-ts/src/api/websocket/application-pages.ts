@@ -13,7 +13,9 @@ import type { DesktopViewers } from "../../desktop-streams/desktop-viewers.js";
 
 /**
  * An application page's WebSockets, under its page path: backend notifications, the application's own WebSocket routes
- * agent communication and its computers' screens (autobyteus-752). The page token hook refuses a wrong token with 404, so such an upgrade is never accepted.
+ * agent communication and its computers' screens (autobyteus-752). The page token hook refuses a wrong token or phone page
+ * pass with 404, so such an upgrade is never accepted. A paired phone opens the first three with its page pass
+ * (autobyteus-781); the computers' screens stay the owner's.
  */
 export async function registerApplicationPageWebsocketRoutes(
   app: FastifyInstance,

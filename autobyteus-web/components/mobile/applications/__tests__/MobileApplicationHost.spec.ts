@@ -1,0 +1,253 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { defineComponent, h, ref, watch } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import type { ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue';
+
+const mocks = vi.hoisted(() => ({
+  retain: vi.fn(),
+  release: vi.fn(),
+  read: vi.fn(),
+  retry: vi.fn(),
+}));
+
+vi.mock('~/services/runningApplications/runningApplicationsFeed', () => ({
+  getRunningApplicationsFeed: () => ({ retain: mocks.retain }),
+}));
+vi.mock('~/stores/windowNodeContextStore', () => ({
+  useWindowNodeContextStore: () => ({
+    bindingRevision: 0,
+    lastReadyError: null,
+    waitForBoundBackendReady: vi.fn(async () => true),
+    getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }),
+  }),
+}));
+vi.mock('~/stores/applicationStore', () => ({
+  useApplicationStore: () => ({
+    hasFetched: true,
+    applications: [],
+    fetchApplications: vi.fn(async () => []),
+    getCatalogEntryById: (id: string) => ({ id, name: id === 'app-1' ? 'Signal Desk' : 'Notes', iconAssetPath: null }),
+  }),
+}));
+vi.mock('~/utils/application/applicationLaunchReadiness', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/utils/application/applicationLaunchReadiness')>()),
+  readApplicationLaunchReadiness: mocks.read,
+}));
+
+import MobileApplicationHost from '../MobileApplicationHost.vue';
+import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
+import { useApplicationHostStore } from '~/stores/applicationHostStore';
+import { useApplicationLinksStore } from '~/stores/applicationLinksStore';
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
+
+/** The page as the surface reports it; the stub emits it as `ApplicationSurface` does (at once and on every change). */
+const surface = ref<ApplicationSurfaceLaunchState>({ state: 'waiting_for_ready', reason: null });
+const KeptPageStub = defineComponent({
+  name: 'ApplicationKeptPage',
+  props: ['applicationId', 'iframeLaunchId', 'presentation'],
+  emits: ['launch-state'],
+  setup(props, { emit, expose }) {
+    expose({ retry: mocks.retry });
+    watch(surface, (value) => emit('launch-state', value), { immediate: true });
+    return () => h('div', { 'data-testid': 'kept-page', 'data-app': props.applicationId, 'data-presentation': props.presentation });
+  },
+});
+const ConfigureStub = defineComponent({ name: 'MobileApplicationConfigure', emits: ['back', 'saved'], setup: () => () => h('div', { 'data-testid': 'configure' }) });
+
+const feed = (running: string[], stopped: string[] = [], nodeInstanceId = 'node-1') => useRunningApplicationsStore().applyMessage({
+  type: 'RUNNING_APPLICATIONS',
+  payload: {
+    applications: running.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })),
+    stoppedApplicationIds: stopped,
+    nodeInstanceId,
+  },
+});
+const ready = { isLaunchReady: true, blockingReason: null, notice: null, requiredSecretMissing: false };
+
+const mountHost = async (query: Record<string, string> = {}) => {
+  const router = await createMobileTestRouter(query);
+  const wrapper = mount(MobileApplicationHost, {
+    props: { nodeName: 'Office Mac', connected: true },
+    global: { plugins: [router], stubs: { ApplicationKeptPage: KeptPageStub, MobileApplicationConfigure: ConfigureStub } },
+  });
+  await flushPromises();
+  return { router, wrapper };
+};
+/** Enter as the host store does it, without the node: the page is kept and ready at once. */
+const enterWithoutNode = () => {
+  const host = useApplicationHostStore();
+  return vi.spyOn(host, 'enter').mockImplementation((id: string) => { host.attach(id); });
+};
+
+beforeEach(() => {
+  setActivePinia(createPinia());
+  mocks.retain.mockReset().mockReturnValue(mocks.release);
+  mocks.release.mockReset();
+  mocks.read.mockReset().mockResolvedValue(ready);
+  mocks.retry.mockReset();
+  surface.value = { state: 'waiting_for_ready', reason: null };
+});
+
+describe('MobileApplicationHost', () => {
+  // ARCH-REV-003 residual risk: the feed stays open from the list into an application and back, and closes on the run
+  // list once nothing is kept (DS-005).
+  it('keeps the running feed from Applications into an application and back, and releases it on the runs when nothing is kept', async () => {
+    enterWithoutNode();
+    const { router } = await mountHost();
+    expect(mocks.retain).not.toHaveBeenCalled();
+    await router.push({ path: '/mobile', query: { screen: 'applications' } });
+    await flushPromises();
+    expect(mocks.retain).toHaveBeenCalledTimes(1);
+    feed(['app-1']);
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-1' } });
+    await flushPromises();
+    expect(useApplicationHostStore().keptApplicationIds).toEqual(['app-1']);
+    router.back();
+    await flushPromises();
+    router.back();
+    await flushPromises();
+    // On the runs with the page kept: still open (a restart or a stop must still close it).
+    expect(router.currentRoute.value.query).toEqual({});
+    expect(mocks.retain).toHaveBeenCalledTimes(1);
+    expect(mocks.release).not.toHaveBeenCalled();
+    useApplicationHostStore().closePage('app-1');
+    await flushPromises();
+    expect(mocks.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('a running application opens at once: "Opening…" until the page is there, then the page under ⋮', async () => {
+    const enter = enterWithoutNode();
+    feed(['app-1']);
+    const { wrapper } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(enter).toHaveBeenCalledWith('app-1', expect.any(String));
+    expect(wrapper.get('[data-testid="mobile-application-busy"]').text()).toBe('Opening Signal Desk…');
+    expect(wrapper.get('[data-testid="mobile-application-page-app-1"]').attributes('data-presentation')).toBe('phone');
+    expect(wrapper.find('[data-testid="mobile-application-menu-button"]').exists()).toBe(false);
+    surface.value = { state: 'bootstrapped', reason: null };
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-state"]').exists()).toBe(false);
+    expect(wrapper.attributes('data-state')).toBe('open');
+    await wrapper.get('[data-testid="mobile-application-menu-button"]').trigger('click');
+    expect(wrapper.get('[data-testid="mobile-application-menu"]').text()).toMatch(/Configure\s*Reload page/);
+    expect(useApplicationHostStore().controlsMenuOpen).toBe(true);
+    const reload = vi.spyOn(useApplicationHostStore(), 'reloadPage');
+    await wrapper.get('[data-testid="mobile-application-reload"]').trigger('click');
+    expect(reload).toHaveBeenCalledWith('app-1');
+  });
+
+  it('an application that isn\'t running starts after its setup reads as ready: "Starting…", never "Opening…"', async () => {
+    const enter = enterWithoutNode();
+    feed([]);
+    const { wrapper } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(mocks.read).toHaveBeenCalledWith(expect.objectContaining({ applicationId: 'app-1', appName: 'Signal Desk', nodeName: 'Office Mac' }));
+    expect(enter).toHaveBeenCalledTimes(1);
+    expect(wrapper.get('[data-testid="mobile-application-busy"]').text()).toBe('Starting Signal Desk…');
+  });
+
+  it('not set up: Configure when the phone can finish it, the computer sentence and Try again when a key is missing; nothing starts', async () => {
+    const enter = enterWithoutNode();
+    feed([]);
+    mocks.read.mockResolvedValue({ ...ready, isLaunchReady: false, blockingReason: 'Choose a model for Writer first.' });
+    const { wrapper, router } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Signal Desk isn’t set up yet');
+    expect(wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Choose a model for Writer first.');
+    expect(wrapper.get('[data-testid="mobile-application-state-configure"]').classes()).toContain('bg-blue-600');
+    expect(wrapper.find('[data-testid="mobile-application-state-try-again"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="mobile-application-state-configure"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ screen: 'app', app: 'app-1', configure: '1' });
+    expect(enter).not.toHaveBeenCalled();
+
+    mocks.read.mockResolvedValue({ ...ready, isLaunchReady: false, blockingReason: 'API key is not set.', requiredSecretMissing: true });
+    const other = await mountHost({ screen: 'app', app: 'app-2' });
+    expect(other.wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Finish setting it up in AutoByteus on your computer.');
+    // Try again asks the node again and opens the application once it has been set up.
+    mocks.read.mockResolvedValue(ready);
+    await other.wrapper.get('[data-testid="mobile-application-state-try-again"]').trigger('click');
+    await flushPromises();
+    expect(enter).toHaveBeenCalledWith('app-2', expect.any(String));
+  });
+
+  it('a refused start says why, with Configure and Try again; a page that fails says "Couldn\'t open" and Try again reloads it', async () => {
+    const host = useApplicationHostStore();
+    vi.spyOn(host, 'enter').mockImplementation(() => {
+      host.launches = { 'app-1': { ...host.getLaunchState('app-1'), status: 'failed', lastError: 'Codex App Server isn’t signed in on Office Mac.' } };
+    });
+    feed([]);
+    const { wrapper } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Couldn’t start Signal Desk');
+    expect(wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Codex App Server isn’t signed in on Office Mac.');
+    expect(wrapper.findAll('[data-testid="mobile-application-state"] button').map((button) => button.text())).toEqual(['Configure', 'Try again']);
+
+    setActivePinia(createPinia());
+    enterWithoutNode();
+    feed(['app-1']);
+    surface.value = { state: 'failed', reason: 'The page did not answer.' };
+    const failed = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(failed.wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Couldn’t open Signal Desk');
+    await failed.wrapper.get('[data-testid="mobile-application-state-try-again"]').trigger('click');
+    expect(mocks.retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('the node restarted: the kept page closes and the area says so; stopped on the computer says that instead', async () => {
+    enterWithoutNode();
+    feed(['app-1']);
+    surface.value = { state: 'bootstrapped', reason: null };
+    const { wrapper } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(wrapper.attributes('data-state')).toBe('open');
+    feed(['app-1'], [], 'node-2');
+    await flushPromises();
+    expect(useApplicationHostStore().keptApplicationIds).toEqual([]);
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Office Mac restarted');
+    expect(wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Signal Desk stopped.');
+
+    await wrapper.get('[data-testid="mobile-application-state-try-again"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.attributes('data-state')).toBe('open');
+    feed([], ['app-1'], 'node-2');
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Signal Desk was stopped');
+    expect(wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Stopped from your computer.');
+  });
+
+  it('keeps one page: opening another application closes the kept one; reopening the same one shows it as left', async () => {
+    const enter = enterWithoutNode();
+    feed(['app-1', 'app-2']);
+    surface.value = { state: 'bootstrapped', reason: null };
+    const { router } = await mountHost({ screen: 'applications' });
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-1' } });
+    await flushPromises();
+    router.back();
+    await flushPromises();
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-1' } });
+    await flushPromises();
+    expect(useApplicationHostStore().getLaunchState('app-1').iframeLaunchId).toBeTruthy();
+    expect(enter).toHaveBeenCalledTimes(1);
+    router.back();
+    await flushPromises();
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-2' } });
+    await flushPromises();
+    expect(useApplicationHostStore().keptApplicationIds).toEqual(['app-2']);
+  });
+
+  it('shows the application and its menu to the link rules, and asks before an outside link opens', async () => {
+    enterWithoutNode();
+    feed(['app-1']);
+    surface.value = { state: 'bootstrapped', reason: null };
+    const { wrapper, router } = await mountHost({ screen: 'app', app: 'app-1' });
+    const host = useApplicationHostStore();
+    expect(host.shownApplicationId).toBe('app-1');
+    const links = useApplicationLinksStore();
+    const confirm = vi.spyOn(links, 'confirm').mockReturnValue(true);
+    links.pending = { applicationId: 'app-1', url: 'https://example.com/report', shownAt: 0 } as never;
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-link-title"]').text()).toBe('Open example.com in your browser?');
+    await wrapper.get('[data-testid="mobile-application-link-open"]').trigger('click');
+    expect(confirm).toHaveBeenCalledWith(false);
+    await router.push({ path: '/mobile', query: { screen: 'applications' } });
+    await flushPromises();
+    expect(host.shownApplicationId).toBeNull();
+  });
+});

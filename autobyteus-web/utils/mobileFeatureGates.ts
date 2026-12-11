@@ -13,7 +13,6 @@ export type MobileFeatureId =
   | 'desktopSettings'
   | 'desktopUpdates'
   | 'localFolderPicker'
-  | 'applicationIframe'
   | 'projects'
   | 'browser';
 
@@ -51,9 +50,6 @@ export function mobileFeatureForRouteLocation(input: {
   const path = stripMobileRuntimePrefix(input.path);
   if (path.startsWith('/workspace')) {
     return 'desktopWorkspace';
-  }
-  if (path.startsWith('/applications')) {
-    return 'applicationIframe';
   }
   if (path.startsWith('/nodes')) {
     return 'desktopSettings';

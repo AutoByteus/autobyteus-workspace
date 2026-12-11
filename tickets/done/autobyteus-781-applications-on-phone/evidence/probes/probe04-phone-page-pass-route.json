@@ -1,0 +1,1 @@
+{"status":200,"passLen":86,"hookParamsHavePass":true,"hookRoute":"/rest/application-pages/:applicationId/:pageToken/assets/*","encodeNeeded":false,"ownerHasDot":false,"fastify":"5.12.7","run":"2026-12-11, /tmp/p781 with the main checkout server node_modules"}

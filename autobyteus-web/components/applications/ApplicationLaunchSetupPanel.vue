@@ -124,33 +124,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type {
-  ApplicationLaunchConfigurationView,
-  ApplicationLaunchReadiness,
-  ApplicationLaunchSlotView,
-} from '@autobyteus/application-sdk-contracts'
+import { computed, toRefs, watch } from 'vue'
 import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import ApplicationLaunchReadinessNotice from '~/components/applications/setup/ApplicationLaunchReadinessNotice.vue'
 import ApplicationLinksSection from '~/components/applications/setup/ApplicationLinksSection.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
-import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
-import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
-import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
-import {
-  adoptCheckedLaunchView,
-  buildDraftFromView,
-  buildLaunchProfile,
-  hasUnsavedDraftChanges,
-  type ApplicationSlotDraft,
-  type ApplicationSlotEditorReadiness,
-} from '~/utils/application/applicationLaunchProfile'
-import { buildLaunchReadinessNotice } from '~/utils/application/applicationLaunchReadinessNotice'
-import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
+import { useApplicationLaunchSetup } from '~/composables/useApplicationLaunchSetup'
+import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
 const props = withDefaults(defineProps<{
   applicationId: string
@@ -163,7 +146,6 @@ const emit = defineEmits<{
 }>()
 
 const { t: $t } = useLocalization()
-const windowNodeContextStore = useWindowNodeContextStore()
 const runningApplications = useRunningApplicationsStore()
 const applicationCatalog = useApplicationStore()
 /**
@@ -180,232 +162,22 @@ const isPanel = computed(() => props.presentation === 'panel')
 const sectionClasses = computed(() => isPanel.value
   ? 'space-y-5'
   : 'space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
-const isSlotDirty = (view: ApplicationLaunchSlotView): boolean => hasUnsavedDraftChanges(view, drafts.value[view.slot.slotKey])
 
-const loading = ref(false)
-const loadError = ref<string | null>(null)
-const configurationViews = ref<ApplicationLaunchSlotView[]>([])
-const launchReadiness = ref<ApplicationLaunchReadiness | null>(null)
-/** Record L (autobyteus-732, SR-009): the app's own folder, the "Default folder" of its agents and teams. */
-const defaultWorkspaceRootPath = ref<string | null>(null)
-const drafts = ref<Record<string, ApplicationSlotDraft>>({})
-const slotReadinessByKey = ref<Record<string, ApplicationSlotEditorReadiness>>({})
-const savingSlotKeys = ref<string[]>([])
-const saveMessages = ref<Record<string, string | null>>({})
-const saveErrors = ref<Record<string, string | null>>({})
-
-const restBaseUrl = computed(() => windowNodeContextStore.getBoundEndpoints().rest.replace(/\/+$/, ''))
-
-const fetchJson = <T>(path: string, init?: RequestInit): Promise<T> => fetchApplicationJson<T>(restBaseUrl.value, path, init)
-const configuration = useApplicationConfiguration({ applicationId: computed(() => props.applicationId.trim()), restBaseUrl })
-
-const resetTransientMessages = (): void => {
-  saveMessages.value = {}; saveErrors.value = {}
-}
-
-/** autobyteus-55: the plain account of why the application cannot run (null when it can); its reason goes under Enter. */
-const notice = computed(() => buildLaunchReadinessNotice({ readiness: launchReadiness.value, views: configurationViews.value, appName: applicationName.value, t: $t }))
-
-const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSetupGateState({
-  loading: loading.value,
-  loadError: loadError.value,
-  configurationViews: configurationViews.value,
-  launchReadiness: launchReadiness.value,
-  drafts: drafts.value,
-  slotReadinessByKey: slotReadinessByKey.value,
-  savingSlotKeys: savingSlotKeys.value,
-  saveErrors: saveErrors.value,
-  configuration: configuration.gateInput,
-  notRunnableReason: notice.value?.entryReason ?? null,
-  t: $t,
-}))
-
-const loadSetup = async (): Promise<void> => {
-  const normalizedApplicationId = props.applicationId.trim()
-  if (!normalizedApplicationId) {
-    loadError.value = $t('applications.components.applications.ApplicationLaunchSetupPanel.applicationIdMissing')
-    configurationViews.value = []
-    launchReadiness.value = null
-    drafts.value = {}
-    slotReadinessByKey.value = {}
-    return
-  }
-
-  loading.value = true
-  loadError.value = null
-  void configuration.load()
-  resetTransientMessages()
-
-  try {
-    const launchView = await fetchJson<ApplicationLaunchConfigurationView>(
-      `/applications/${encodeURIComponent(normalizedApplicationId)}/execution-resource-configurations`,
-    )
-
-    configurationViews.value = launchView.slots
-    launchReadiness.value = launchView.readiness
-    defaultWorkspaceRootPath.value = launchView.defaultWorkspaceRootPath
-    drafts.value = Object.fromEntries(
-      launchView.slots.map((view) => [view.slot.slotKey, buildDraftFromView(view)]),
-    )
-    slotReadinessByKey.value = Object.fromEntries(
-      launchView.slots.map((view) => [view.slot.slotKey, { isReady: false, blockingReason: null }]),
-    )
-  } catch (error) {
-    launchReadiness.value = null
-    loadError.value = error instanceof Error ? error.message : String(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** autobyteus-55 "Check again": re-reads only the agents' setup, keeping unsaved changes and the settings; a failed read adopts nothing. */
-const checking = ref(false); const checkFailed = ref(false)
-watch(launchReadiness, () => { checkFailed.value = false }) // a newer reading (load, save, reset) supersedes a failed check
-const checkAgain = async (): Promise<void> => {
-  if (checking.value) return
-  checking.value = true
-  checkFailed.value = false
-  const readingBefore = launchReadiness.value
-  try {
-    const next = await fetchJson<ApplicationLaunchConfigurationView>(
-      `/applications/${encodeURIComponent(props.applicationId.trim())}/execution-resource-configurations`,
-    )
-    if (launchReadiness.value !== readingBefore) return // a save or reset answered meanwhile: its reading is the newer one
-    const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
-    configurationViews.value = adopted.views
-    drafts.value = adopted.drafts
-    launchReadiness.value = next.readiness
-    defaultWorkspaceRootPath.value = next.defaultWorkspaceRootPath
-  } catch {
-    checkFailed.value = true
-  } finally {
-    checking.value = false
-  }
-}
-
-const updateDraft = (slotKey: string, draft: ApplicationSlotDraft): void => {
-  if (!drafts.value[slotKey]) {
-    return
-  }
-  drafts.value = {
-    ...drafts.value,
-    [slotKey]: draft,
-  }
-  saveMessages.value = {
-    ...saveMessages.value,
-    [slotKey]: null,
-  }
-  saveErrors.value = {
-    ...saveErrors.value,
-    [slotKey]: null,
-  }
-}
-
-const updateSlotReadiness = (slotKey: string, readiness: ApplicationSlotEditorReadiness): void => {
-  slotReadinessByKey.value = {
-    ...slotReadinessByKey.value,
-    [slotKey]: readiness,
-  }
-}
-
-const saveConfiguration = async (view: ApplicationLaunchSlotView): Promise<void> => {
-  const draft = drafts.value[view.slot.slotKey]
-  if (!draft) {
-    return
-  }
-
-  savingSlotKeys.value = [...savingSlotKeys.value, view.slot.slotKey]
-  saveMessages.value = {
-    ...saveMessages.value,
-    [view.slot.slotKey]: null,
-  }
-  saveErrors.value = {
-    ...saveErrors.value,
-    [view.slot.slotKey]: null,
-  }
-
-  try {
-    const nextLaunchView = await fetchJson<ApplicationLaunchConfigurationView>(
-      `/applications/${encodeURIComponent(props.applicationId)}/execution-resource-configurations/${encodeURIComponent(view.slot.slotKey)}`,
-      {
-        method: 'PUT',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-        },
-        body: JSON.stringify({ launchOverride: buildLaunchProfile(draft) }),
-      },
-    )
-
-    configurationViews.value = nextLaunchView.slots
-    launchReadiness.value = nextLaunchView.readiness
-    drafts.value = Object.fromEntries(
-      nextLaunchView.slots.map((slotView) => [slotView.slot.slotKey, buildDraftFromView(slotView)]),
-    )
-    saveMessages.value = {
-      ...saveMessages.value,
-      [view.slot.slotKey]: $t('applications.components.applications.ApplicationLaunchSetupPanel.saved'),
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    await loadSetup()
-    saveErrors.value = {
-      ...saveErrors.value,
-      [view.slot.slotKey]: message,
-    }
-  } finally {
-    savingSlotKeys.value = savingSlotKeys.value.filter((slotKey) => slotKey !== view.slot.slotKey)
-  }
-}
-
-const resetPackageDefaults = async (view: ApplicationLaunchSlotView): Promise<void> => {
-  savingSlotKeys.value = [...savingSlotKeys.value, view.slot.slotKey]
-  try {
-    const nextLaunchView = await fetchJson<ApplicationLaunchConfigurationView>(
-      `/applications/${encodeURIComponent(props.applicationId)}/execution-resource-configurations/${encodeURIComponent(view.slot.slotKey)}`,
-      { method: 'DELETE', headers: { accept: 'application/json' } },
-    )
-    configurationViews.value = nextLaunchView.slots
-    launchReadiness.value = nextLaunchView.readiness
-    drafts.value = Object.fromEntries(
-      nextLaunchView.slots.map((slotView) => [slotView.slot.slotKey, buildDraftFromView(slotView)]),
-    )
-    saveMessages.value = {
-      ...saveMessages.value,
-      [view.slot.slotKey]: $t('applications.components.applications.ApplicationLaunchSetupPanel.packageDefaultsRestored'),
-    }
-  } catch (error) {
-    saveErrors.value = {
-      ...saveErrors.value,
-      [view.slot.slotKey]: error instanceof Error ? error.message : String(error),
-    }
-  } finally {
-    savingSlotKeys.value = savingSlotKeys.value.filter((slotKey) => slotKey !== view.slot.slotKey)
-  }
-}
-
-const resetDraft = (slotKey: string): void => {
-  const view = configurationViews.value.find((candidate) => candidate.slot.slotKey === slotKey)
-  if (!view) {
-    return
-  }
-  drafts.value = {
-    ...drafts.value,
-    [slotKey]: buildDraftFromView(view),
-  }
-  saveMessages.value = {
-    ...saveMessages.value,
-    [slotKey]: null,
-  }
-  saveErrors.value = {
-    ...saveErrors.value,
-    [slotKey]: null,
-  }
-}
-
-const isSaving = (slotKey: string): boolean => savingSlotKeys.value.includes(slotKey)
-
-watch(() => props.applicationId, () => { void loadSetup() }, { immediate: true })
+// The setup sequence is the shared one (autobyteus-781): this panel saves one agent or team at a time.
+const setup = useApplicationLaunchSetup({ applicationId: computed(() => props.applicationId), appName: applicationName })
+const {
+  configuration, loading, loadError, configurationViews, defaultWorkspaceRootPath, drafts, slotReadinessByKey,
+  saveMessages, saveErrors, notice, gateState, checking, checkFailed,
+} = toRefs(setup)
+const loadSetup = (): Promise<void> => setup.load()
+const checkAgain = (): Promise<void> => setup.checkAgain()
+const updateDraft = setup.updateDraft
+const updateSlotReadiness = setup.updateSlotReadiness
+const resetDraft = setup.resetDraft
+const isSaving = setup.isSaving
+const isSlotDirty = setup.isSlotDirty
+const saveConfiguration = setup.saveSlot
+const resetPackageDefaults = setup.resetPackageDefaults
 
 watch(
   gateState,

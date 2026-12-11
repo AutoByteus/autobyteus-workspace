@@ -226,14 +226,35 @@ describe('ApplicationSurface', () => {
     wrapper.unmount()
   })
 
-  it('renders an unsupported state instead of mounting application iframes in mobile runtime', async () => {
-    window.history.pushState({}, '', '/mobile/applications/bundle-app__pkg__sample-app')
+  it('autobyteus-781 in the phone presentation mounts the page, draws no overlays, reports each launch state and retries on request', async () => {
+    window.history.pushState({}, '', '/mobile/')
+    const wrapper = mount(ApplicationSurface, {
+      props: { application: buildApplication(), iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-1', presentation: 'phone' },
+      global: { stubs: { ApplicationIframeHost: ApplicationIframeHostStub } },
+    })
+    await flushPromises()
 
-    const wrapper = await mountSurface()
+    expect(wrapper.findComponent(ApplicationIframeHostStub).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="application-surface-loading-overlay"]').exists()).toBe(false)
+    expect(wrapper.emitted('launch-state')?.at(-1)).toEqual([{ state: 'waiting_for_ready', reason: null }])
 
-    expect(wrapper.find('[data-testid="mobile-unsupported-application-iframe"]').exists()).toBe(true)
-    expect(wrapper.findComponent(ApplicationIframeHostStub).exists()).toBe(false)
+    await wrapper.getComponent(ApplicationIframeHostStub).vm.$emit('bridge-error', 'Bootstrap bridge failed')
+    await nextTick()
+    expect(wrapper.find('[data-testid="application-surface-failure-overlay"]').exists()).toBe(false)
+    expect(wrapper.emitted('launch-state')?.at(-1)).toEqual([{ state: 'failed', reason: 'Bootstrap bridge failed' }])
 
+    ;(wrapper.vm as unknown as { retry: () => void }).retry()
+    await flushPromises()
+    expect(hostHarness.fetchPage).toHaveBeenCalledTimes(2)
+    expect(wrapper.emitted('launch-state')?.at(-1)).toEqual([{ state: 'waiting_for_ready', reason: null }])
+
+    const descriptor = hostHarness.props.descriptor!
+    const host = wrapper.getComponent(ApplicationIframeHostStub)
+    await host.vm.$emit('ready', { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId, iframeOrigin: 'null' })
+    await nextTick()
+    await host.vm.$emit('bootstrap-delivered', { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId })
+    await nextTick()
+    expect(wrapper.emitted('launch-state')?.at(-1)).toEqual([{ state: 'bootstrapped', reason: null }])
     wrapper.unmount()
   })
 

@@ -32,7 +32,7 @@ Owns the platform-facing transport boundary for application backends: engine sta
 
 ### REST
 
-Starting, stopping, reloading and configuring an application are owner actions (autobyteus-749; [Node Access Model](../design/node_access_model.md)): `ensure-ready`, `stop`, `reload`, `PUT …/configuration`, `PUT` and `DELETE …/execution-resource-configurations/:slotKey`, and `GET` and `PUT …/link-settings` ([Applications](applications.md#outside-links-autobyteus-749)) answer a paired phone `403 NODE_ROUTE_NOT_PERMITTED`. The other application reads and the selection preview stay open to owners and phones.
+Stopping and reloading an application and its link settings are owner actions (autobyteus-749; [Node Access Model](../design/node_access_model.md), NAS-63): `stop`, `reload`, and `GET` and `PUT …/link-settings` ([Applications](applications.md#outside-links-autobyteus-749)) answer a paired phone `403 NODE_ROUTE_NOT_PERMITTED`. Since autobyteus-781 a paired phone may start an application (`ensure-ready`) and save its configuration (`PUT …/configuration`, `PUT` and `DELETE …/execution-resource-configurations/:slotKey`), except a secret: a save that sets a secret or clears a secret field is refused whole with `403 APPLICATION_SECRET_OWNER_ONLY` (NAS-75). The other application reads and the selection preview stay open to owners and phones.
 
 - `GET /rest/applications/:applicationId/backend/status`
   - reads current engine status without forcing startup.

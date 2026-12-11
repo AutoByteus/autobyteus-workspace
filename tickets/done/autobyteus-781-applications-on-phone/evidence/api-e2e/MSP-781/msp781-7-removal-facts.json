@@ -1,0 +1,205 @@
+{
+ "header": {
+  "command": "cd autobyteus-web && env -i PATH=\"$PATH\" HOME=<own> TMPDIR=<own> node tests/e2e/mobile-shell-probe.mjs --output-dir=<own> --cases=MSP-781-7",
+  "commit": "7100a85c0d + API/E2E case module (uncommitted at run time; committed with this evidence)",
+  "environment": "macOS 26 (Darwin 25.5), Node v22.23.1, headless Chrome (system), node apps781 from this worktree dist, production phone bundle",
+  "date": "2026-12-11",
+  "run": "r6 facts then r7 (MSP-781-7 alone, the case taking the Check step)"
+ },
+ "case": {
+  "result": "Pass",
+  "seconds": 77.1,
+  "revoke": 200,
+  "openBefore": [
+   "/ws/agent-package-definitions",
+   "/ws/applications/running",
+   "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d387a4e647176253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+   "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d387a4e647176253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo"
+  ],
+  "stillOpen": [],
+  "closedWithin": [
+   {
+    "path": "/ws/agent-package-definitions",
+    "ms": 3
+   },
+   {
+    "path": "/ws/applications/running",
+    "ms": 3
+   },
+   {
+    "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d387a4e647176253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/notifications",
+    "ms": 3
+   },
+   {
+    "path": "/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738312532466d6f62696c652d7368656c6c2d70726f62652d387a4e647176253246617070733738312532467061636b6167657325324670686f6e652d70726f6265__70686f6e652d70726f6265/pp.…/backend/routes/echo",
+    "ms": 4
+   }
+  ],
+  "pageSaw": {
+   "code": 4403,
+   "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+  },
+  "reopenedAfter": [],
+  "pairingByItself": 0,
+  "pairingShown": 0,
+  "sessionLeft": true,
+  "further": {
+   "applicationsScreen": "Applications Couldn’t load applications. Retry",
+   "afterRetry": {
+    "pairing": 0,
+    "text": "Applications Couldn’t load applications. Retry"
+   },
+   "onRunList": {
+    "pairing": 0,
+    "sessionLeft": true,
+    "text": "Apps Test Node Connected Couldn’t load your runs. Retry"
+   },
+   "afterCheck": {
+    "pairing": 1,
+    "sessionLeft": false
+   }
+  },
+  "oldAnswer": {
+   "status": 403,
+   "code": "REMOTE_ACCESS_DEVICE_REVOKED"
+  }
+ },
+ "browserErrorsUnknown": [],
+ "browserErrorsKnown": [
+  {
+   "case": "apps781-setup",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+  },
+  {
+   "case": "apps781-setup",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to fetch applications: ApolloError: Response not successful: Received status code 403",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to fetch applications: ApolloError: Response not successful: Received status code 403",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  },
+  {
+   "case": "MSP-781-7",
+   "line": "apps781 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "cause": "the owner removed the phone on purpose (its requests and sockets are refused)"
+  }
+ ]
+}

@@ -22,5 +22,7 @@ export type RunningApplicationsMessage = Readonly<{
     applications: readonly RunningApplication[]
     /** The apps the user stopped: a window closes its kept page only for these. */
     stoppedApplicationIds: readonly string[]
+    /** Made once when the node starts (autobyteus-781): a different one than the last means the node restarted. */
+    nodeInstanceId: string
   }>
 }>

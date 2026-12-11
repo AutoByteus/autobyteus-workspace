@@ -7,8 +7,9 @@ import http from 'node:http';
  * requests to that node. This module attaches it the way the desktop's main process does, below the code under
  * test: `fetch` and Node's `http.request` (which the `ws` client uses for its upgrades) get
  * `Authorization: Bearer <credential>` for the node's loopback port, unless the request already carries a credential
- * (an `Authorization` header, a peer signature as one node sends another, or the browser WebSocket credential
- * `access_token` in its query, as a phone sends it).
+ * (an `Authorization` header, a peer signature as one node sends another, the browser WebSocket credential
+ * `access_token` in its query, as a phone sends it, or a phone page pass in an application page path, as a phone's
+ * application page sends it: autobyteus-781).
  * The server test setup (`autobyteus-server-ts/tests/setup/test-launch-credential.ts`) installs it before any test
  * code runs, so a `fetch` a test keeps is already the attached one; it attaches nothing until a port or the loopback
  * credential is registered. Test code only; never a production path.
@@ -24,6 +25,9 @@ let installed = false;
 export const createTestOwnerCredential = () => `own_${randomBytes(32).toString('base64url')}`;
 
 const carriesQueryCredential = (pathOrUrl) => /[?&]access_token=/.test(String(pathOrUrl ?? ''));
+/** A phone page pass (`pp.<deviceId>.<mac>`) as the page-token segment of an application page path. */
+const carriesPagePass = (pathOrUrl) => /\/application-pages\/[^/?]+\/pp\./.test(String(pathOrUrl ?? ''));
+const carriesUrlCredential = (pathOrUrl) => carriesQueryCredential(pathOrUrl) || carriesPagePass(pathOrUrl);
 const PEER_SIGNATURE_HEADER = 'x-autobyteus-peer-signature';
 const AUTHORIZATION_HEADER = 'authorization';
 const carriesHeaderCredential = (names) => names.some((name) => {
@@ -33,7 +37,7 @@ const carriesHeaderCredential = (names) => names.some((name) => {
 
 const credentialForUrl = (url) => {
   if (!LOOPBACK_HOSTS.has(url.hostname.toLowerCase())) return null;
-  if (carriesQueryCredential(url.search)) return null;
+  if (carriesUrlCredential(`${url.pathname}${url.search}`)) return null;
   const port = url.port || (url.protocol === 'https:' || url.protocol === 'wss:' ? '443' : '80');
   return credentialsByPort.get(port) ?? loopbackCredential;
 };
@@ -68,7 +72,7 @@ export const installOwnerCredentialAttachment = () => {
     const hostname = String(options?.hostname ?? options?.host ?? target?.hostname ?? '').replace(/:\d+$/, '');
     const port = String(options?.port ?? target?.port ?? '80');
     const requestPath = options?.path ?? (target ? `${target.pathname}${target.search}` : '');
-    const credential = LOOPBACK_HOSTS.has(hostname.toLowerCase()) && !carriesQueryCredential(requestPath)
+    const credential = LOOPBACK_HOSTS.has(hostname.toLowerCase()) && !carriesUrlCredential(requestPath)
       ? credentialsByPort.get(port) ?? loopbackCredential
       : null;
     if (credential) {

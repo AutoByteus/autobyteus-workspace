@@ -60,14 +60,10 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/remote-access/devices"))).toEqual(["owner"]);
   });
 
-  it("NAS-63 autobyteus-749 REQ-008: only an owner starts, stops, reloads or configures an application, or changes its link trust", () => {
+  it("NAS-63 autobyteus-749 REQ-008: only an owner stops or reloads an application, or reads or changes its link trust", () => {
     for (const [method, route] of [
-      ["POST", "/rest/applications/:applicationId/backend/ensure-ready"],
       ["POST", "/rest/applications/:applicationId/backend/stop"],
       ["POST", "/rest/applications/:applicationId/backend/reload"],
-      ["PUT", "/rest/applications/:applicationId/configuration"],
-      ["PUT", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
-      ["DELETE", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
       ["GET", "/rest/applications/:applicationId/link-settings"],
       ["PUT", "/rest/applications/:applicationId/link-settings"],
     ] as const) {
@@ -75,8 +71,12 @@ describe("route permissions", () => {
     }
   });
 
-  it("NAS-63 autobyteus-749 REQ-008: the application reads and the selection preview stay open to phones", () => {
+  it("NAS-63 NAS-75 the application reads, starting it and configuring it are open to phones (autobyteus-781)", () => {
     for (const [method, route] of [
+      ["POST", "/rest/applications/:applicationId/backend/ensure-ready"],
+      ["PUT", "/rest/applications/:applicationId/configuration"],
+      ["PUT", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
+      ["DELETE", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey"],
       ["GET", "/rest/applications/:applicationId/backend/status"],
       ["GET", "/rest/applications/:applicationId/page"],
       ["GET", "/rest/applications/:applicationId/configuration"],
@@ -104,6 +104,15 @@ describe("route permissions", () => {
     expect(PHONE_WEBSOCKET_ROUTES.has(screen)).toBe(false);
     // The page's other routes keep their access.
     expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName"))).toEqual(["owner", "phone"]);
+  });
+
+  it("NAS-72, NAS-76 (autobyteus-781): a page's three WebSockets and the running applications are phone WebSocket routes", () => {
+    for (const route of [
+      "/ws/application-pages/:applicationId/:pageToken/backend/notifications",
+      "/ws/application-pages/:applicationId/:pageToken/backend/routes/*",
+      "/ws/application-pages/:applicationId/:pageToken/agent-communication/*",
+      "/ws/applications/running",
+    ]) expect(permitted(upgrade(route)), route).toEqual(["owner", "phone"]);
   });
 
   it("NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission", () => {

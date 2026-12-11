@@ -49,7 +49,7 @@ export type ApplicationExecutionResourceRestContract = Pick<
 
 export type ApplicationConfigurationRestContract = Pick<
   ApplicationConfigurationService,
-  "getView" | "saveChanges"
+  "getView" | "saveChanges" | "saveNonSecretChanges"
 >;
 
 /** An application's `ui/` files, and the entry file its page starts from (`entryHtmlRelativePath`; null: no such application). */

@@ -123,9 +123,6 @@ export function useShellPrimaryNavigation(): {
 
   const primaryNavItems = computed(() => {
     return allShellPrimaryNavItems.filter((item) => {
-      if (item.key === 'applications') {
-        return isFeatureAvailableInRuntime('applicationIframe');
-      }
       if (item.key === 'nodes' || item.key === 'integrations') {
         // Node administration (Integrations holds tokens, as the Settings card did): not in the mobile runtime.
         return isFeatureAvailableInRuntime('desktopSettings');

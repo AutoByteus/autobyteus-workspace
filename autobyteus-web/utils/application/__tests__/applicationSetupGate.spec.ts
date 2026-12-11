@@ -12,7 +12,6 @@ const gate = (configuration: Partial<ApplicationConfigurationGateInput>, overrid
     configurationViews: [],
     launchReadiness: { status: 'RUNNABLE', issues: [] },
     drafts: {},
-    slotReadinessByKey: {},
     savingSlotKeys: [],
     saveErrors: {},
     configuration: { ...idle, ...configuration },

@@ -162,4 +162,25 @@ describe('MobileRunList', () => {
     expect(wrapper.find('[data-testid="mobile-demo-welcome"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="mobile-demo-avatar"]').exists()).toBe(false);
   });
+
+  // autobyteus-781 UIS-001 (VIS-001, VIS-026): Applications between the node and ⋮; marked while it fills the iPad's pane.
+  it('the header offers Applications when asked; it emits open-applications and is marked while open in the pane', async () => {
+    setActivePinia(createPinia());
+    const tree = { rows: computed(() => []), openRowKey: computed(() => null), toggle: vi.fn(), setTeamExpanded: vi.fn(), toggleTeam: vi.fn(), expandTeamMemberAncestors: vi.fn() };
+    const router = await createMobileTestRouter();
+    const without = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected' }, global: { plugins: [router] } });
+    expect(without.find('[data-testid="mobile-applications-button"]').exists()).toBe(false);
+    expect(without.get('header [data-testid="mobile-on-this-phone-button"]').element.parentElement?.className ?? '').toContain('ml-auto');
+
+    const wrapper = mount(MobileRunList, { props: { tree: tree as never, nodeName: 'Office Mac', connection: 'connected', applications: true }, global: { plugins: [router] } });
+    const button = wrapper.get('[data-testid="mobile-applications-button"]');
+    expect(button.attributes('aria-label')).toBe('Applications');
+    expect(button.classes()).toContain('ml-auto');
+    expect(button.attributes('aria-current')).toBeUndefined();
+    await button.trigger('click');
+    expect(wrapper.emitted('open-applications')).toHaveLength(1);
+    await wrapper.setProps({ applicationsOpen: true });
+    expect(button.attributes('aria-current')).toBe('page');
+    expect(button.classes()).toContain('bg-blue-50');
+  });
 });

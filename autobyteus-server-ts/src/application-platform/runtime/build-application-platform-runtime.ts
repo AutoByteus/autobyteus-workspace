@@ -318,6 +318,7 @@ export const buildApplicationPlatformRuntime = (
         configuration: Object.freeze({
           getView: applicationConfiguration.getView.bind(applicationConfiguration),
           saveChanges: applicationConfiguration.saveChanges.bind(applicationConfiguration),
+          saveNonSecretChanges: applicationConfiguration.saveNonSecretChanges.bind(applicationConfiguration),
         }),
         linkSettings: Object.freeze({
           getLinkSettings: linkTrust.getLinkSettings.bind(linkTrust),

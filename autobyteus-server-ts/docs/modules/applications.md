@@ -210,7 +210,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   an invalid collision quarantines the application rather than shadowing the
   platform tool.
 - GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`) plus `bundleResources[]` and manifest-declared `executionResourceSlots[]` rather than host-usable absolute URLs or launch-time runtime state.
-- An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy.
+- An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy. Both send `Referrer-Policy: no-referrer`. A paired phone gets its phone page pass in the page path instead of the token (autobyteus-781; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)).
 - The catalog does not carry the agents and teams an application uses; the setup view (`GET …/execution-resource-configurations`) names each with `resourceName` (autobyteus-774).
 - Backend exposures are not surfaced as raw public URLs in the catalog; they stay behind the platform-owned backend API gateway and iframe bootstrap transport. The standard application-bound agent connection is a separate direct host capability and does not traverse that gateway or the application worker.
 - The standard application-agent target is logical and binding-owned: `{ bindingId, memberAddress: null }` selects the bound Agent or Team root, while a canonical rooted member address selects one configured Team member. Packages and SDKs never use a physical run ID as the public selector; orchestration authorization performs the sole translation to exact runtime identities.
@@ -239,6 +239,9 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   (`src/api/rest/application-configuration.ts`). The view never contains a secret value; a `PUT` body carries
   `changes[]` (`SET_VALUE`, `SET_SECRET`, `CLEAR`); a refused change is `400` with the field issues, a vault that cannot
   take the secret is `409` (`VAULT_READ_ONLY`, `VAULT_UNAVAILABLE`). The setup gate on the web side reads `readiness`.
+  A paired phone's `PUT` goes to `saveNonSecretChanges` (autobyteus-781): a `SET_SECRET`, or a `CLEAR` of a secret
+  field, refuses the whole save with `403` `{ code: "APPLICATION_SECRET_OWNER_ONLY", message }` and nothing is saved;
+  keys are set on the computer.
 - Backend: the worker capability `configuration` (`read`, `resolveSecret`), see [Application Engine](./application_engine.md).
 - Defaults are never stored: they come from the current declaration. After a package update an invalid saved value blocks
   entry until corrected and the backend sees `null` for it; a secret whose field is no longer declared cannot be resolved.
@@ -327,7 +330,8 @@ design's):
 What the node exposes:
 
 - **K' Enter and K Stop**: `POST /rest/applications/:applicationId/backend/ensure-ready` and `…/backend/stop`,
-  described in [Application Backend API Gateway](./application_backend_api_gateway.md#rest). `GET …/backend/status`
+  described in [Application Backend API Gateway](./application_backend_api_gateway.md#rest). A paired phone may enter
+  (autobyteus-781); Stop stays the owner's. `GET …/backend/status`
   reads the state without starting anything.
 - **E Agent activity**: GraphQL `applicationAgentActivity(applicationId)` (`ApplicationAgentActivityService`): one row per
   binding, newest first, `{ runId, runKind AGENT|AGENT_TEAM, name, request, status, lastActivityAt }`. Status rule:
@@ -337,10 +341,12 @@ What the node exposes:
   it (a launch's `initialInput` or a later `sendInput`), recorded by the application execution scope's
   `postAgentInput` / `postTeamInput` through the run service's `recordRunTitle` once the run accepts it (SR-010); the
   catalog keeps the first non-empty text. An app run from before this has none.
-- **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows only, not
-  a phone route). On connect and on every change it sends the whole list:
+- **F Running applications**: WebSocket `/ws/applications/running` (`RunningApplicationsFeed`, owner windows and, since
+  autobyteus-781, paired phones). On connect and on every change it sends the whole list:
   `{ type: "RUNNING_APPLICATIONS", payload: { applications: [{ applicationId, state STARTING|RUNNING|STOPPING,
-  workingAgentCount, agentActivityRevision }], stoppedApplicationIds } }`. `agentActivityRevision` (autobyteus-80) changes
+  workingAgentCount, agentActivityRevision }], stoppedApplicationIds, nodeInstanceId } }`. `nodeInstanceId`
+  (autobyteus-781) is made once when the node starts; a phone that sees it change knows the node restarted and closes
+  its kept page (the desktop ignores it, FU-781-02). `agentActivityRevision` (autobyteus-80) changes
   when the app's Agent activity loses a row other than by a working change (a deleted binding); it starts at 0 per node
   start, and an open Agent activity list refetches on it. Engine `stopped` and `failed` are not listed; while application
   storage is held (the folder migration not terminal) the list is empty. A window closes an app's kept page only when

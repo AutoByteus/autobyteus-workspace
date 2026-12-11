@@ -1,6 +1,6 @@
 import { ApplicationUnavailableError } from "../../application-orchestration/services/application-availability-service.js";
 import { ApplicationConfigurationVaultError } from "../../application-platform/configuration/application-configuration-secrets.js";
-import { ApplicationConfigurationChangeError } from "../../application-platform/configuration/application-configuration-service.js";
+import { ApplicationConfigurationChangeError, ApplicationSecretOwnerOnlyError } from "../../application-platform/configuration/application-configuration-service.js";
 import { ApplicationLaunchOverrideValidationError } from "../../application-platform/launch-configuration/application-launch-override-normalizer.js";
 import { ApplicationLaunchConfigurationError } from "../../application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
 import { ApplicationStorageNotMigratedError } from "../../application-storage/application-storage-capability.js";
@@ -26,6 +26,9 @@ export const sendApplicationRouteError = (
   }
   if (error instanceof ApplicationConfigurationChangeError) {
     return reply.code(400).send({ detail: error.message, issues: error.issues });
+  }
+  if (error instanceof ApplicationSecretOwnerOnlyError) {
+    return reply.code(403).send({ code: error.code, message: error.message });
   }
   if (error instanceof ApplicationConfigurationVaultError) {
     return reply.code(409).send({ detail: error.message, code: error.code });

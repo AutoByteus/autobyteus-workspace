@@ -3,8 +3,9 @@ import type { ClientIdentity } from "../../node-access/domain/client-identity.js
 import type { ClientRevocationSource } from "../../node-access/domain/credential-verification.js";
 import type { NetworkAdmissionCheck } from "../../node-access/domain/network-admission-facts.js";
 import { NODE_ACCESS_REFUSALS, type NodeAccessRefusal } from "../../node-access/domain/node-access-refusal.js";
-import type { NodeCredentialResolver } from "../../node-access/services/node-credential-resolver.js";
+import type { CredentialRequest, NodeCredentialResolver } from "../../node-access/services/node-credential-resolver.js";
 import { privateNetworkCallerOf, type PrivateNetworkCaller } from "../../private-network/private-network-listener.js";
+import { isApplicationPageRoute } from "./application-page-origin.js";
 import { routeAccessFor } from "./node-route-permissions.js";
 import type { ClosableSocket, OpenSocketRegistry } from "./open-socket-registry.js";
 
@@ -24,6 +25,16 @@ const pathOf = (url: string): string => url.split("?", 1)[0] || "/";
 const readWebSocketQueryCredential = (request: FastifyRequest): string | null => {
   const query = request.url.includes("?") ? request.url.slice(request.url.indexOf("?") + 1) : "";
   return new URLSearchParams(query).get(WEBSOCKET_ACCESS_TOKEN_QUERY_KEY)?.trim() || null;
+};
+
+/**
+ * The application page path of a request that matched an application page route (its params are set before `onRequest`),
+ * otherwise `null`: only there may the page token be a phone page pass (autobyteus-781, DS-003).
+ */
+const readApplicationPage = (request: FastifyRequest): CredentialRequest["applicationPage"] => {
+  if (!isApplicationPageRoute(request.routeOptions.url)) return null;
+  const { applicationId, pageToken } = (request.params ?? {}) as { applicationId?: unknown; pageToken?: unknown };
+  return typeof applicationId === "string" && typeof pageToken === "string" ? { applicationId, pageToken } : null;
 };
 
 /**
@@ -65,6 +76,7 @@ export class NodeAccessGate {
       pathWithQuery: request.url,
       headers: request.headers,
       webSocketQueryCredential: upgrade ? readWebSocketQueryCredential(request) : null,
+      applicationPage: readApplicationPage(request),
       privateNetworkCaller: caller ? { provider: caller.provider, machine: caller.machine, account: caller.account } : null,
     });
     if (!verification.ok) {

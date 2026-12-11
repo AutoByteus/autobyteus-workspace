@@ -17,7 +17,7 @@
       :slot-key="view.slot.slotKey"
       :name="view.resourceName"
       :draft="draft"
-      :baseline="baseline.leaves[0] ?? null"
+      :baseline="applicationAgentBaseline(view)"
       :saved-draft="savedDraft.kind === 'AGENT' ? savedDraft : null"
       :default-folder="defaultFolder"
       :disabled="disabled"
@@ -30,7 +30,7 @@
       :slot-key="view.slot.slotKey"
       :name="view.resourceName"
       :draft="draft"
-      :team-baseline="baseline.teamScopes.find((scope) => scope.teamAddress === '/') ?? baseline.teamScopes[0] ?? null"
+      :team-baseline="applicationTeamBaseline(view)"
       :leaves="baseline.leaves"
       :saved-draft="savedDraft.kind === 'AGENT_TEAM' ? savedDraft : null"
       :default-folder="defaultFolder"
@@ -52,6 +52,7 @@ import {
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
+import { applicationAgentBaseline, applicationTeamBaseline } from '~/utils/application/applicationSlotScope'
 
 const props = withDefaults(defineProps<{
   view: ApplicationLaunchSlotView

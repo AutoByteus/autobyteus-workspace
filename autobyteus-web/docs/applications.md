@@ -67,7 +67,7 @@ Shows Applications as a first-class top-level module (always on since autobyteus
 
 ## Always On (autobyteus-774)
 
-Applications are always on: the navigation always shows Applications (the phone runtime still hides it), `/applications`
+Applications are always on: the navigation always shows Applications (the phone has its own entry since autobyteus-781, below), `/applications`
 is never redirected, and `applicationStore` reads the catalog whenever it is asked. The per-node capability
 (`applicationsCapabilityStore`, `middleware/feature-flags.global.ts`, the GraphQL `applicationsCapability` query and
 `setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
@@ -123,7 +123,7 @@ Ownership:
   `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
   "couldn't start" with Try again.
 - `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
-  Applications are on (owner windows only; the phone runtime does not keep it). A kept page is never unmounted while kept:
+  Applications are on (every window, the phone's runtime included since autobyteus-781). A kept page is never unmounted while kept:
   a hidden page is `invisible`, `inert` and `aria-hidden`, so its iframe and its state survive leaving. The route only
   chooses which page is shown. **A route alone never enters:** for `?view=app` without a kept page the host waits for the
   feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Enter. When
@@ -447,6 +447,49 @@ mark of a card this window just changed.
 built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
 (warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
 needs connecting, zh-CN, and a restart.
+
+## Applications On The Phone (autobyteus-781)
+
+A paired phone lists the node's installed applications, opens one full screen (on an iPad beside the run list), starts a
+stopped one with the tap, reloads its page, follows its outside links through the phone's own browser after a question, and
+configures it. The `applicationIframe` mobile gate is gone: the phone runtime no longer redirects Applications to an
+unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the desktop's `/applications` address to the phone's
+`?screen=applications`. Server side: [Node Access Model](../../autobyteus-server-ts/docs/design/node_access_model.md)
+(NAS-72..NAS-76), [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md).
+
+- **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
+  `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by the Applications button in the run
+  list's bar; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
+  nothing to install, update, remove or stop), `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
+  session and hidden while another screen shows, so its one kept page stays as it was left; ← "Applications" and ⋮ with
+  Configure and Reload page), `MobileApplicationState` (the area's states: starting, not set up, couldn't start, couldn't
+  open, "<node> restarted", "<app> was stopped"), `MobileApplicationLinkConfirm` (the question "Open <host> in your
+  browser?", Cancel focused first) and `MobileApplicationConfigure` with `MobileApplicationSettingRow` (`&configure=1`).
+- **It reuses the desktop's owners, with a second client kind.** The page is `ApplicationSurface` with
+  `presentation: 'phone'` (the phone host draws the launch states itself); entering, the kept launch and the page reload are
+  `applicationHostStore`; links are `applicationLinksStore`; the running list is `runningApplicationsStore`; the setup
+  sequence is `composables/useApplicationLaunchSetup.ts`, extracted from `ApplicationLaunchSetupPanel.vue` (the desktop's
+  panel and the phone's Configure both run it). The phone's own sequence is `composables/mobile/useMobileApplicationOpening.ts`:
+  one kept page at a time, and an application that is not running is read for whether it can run, and started only when it can.
+- **The page's address carries the phone's pass.** The descriptor `GET /rest/applications/:applicationId/page` gives a paired
+  phone a `pagePath` with its phone page pass (`pp.<deviceId>.<mac>`) in the page token's place, because a page's iframe cannot
+  send the phone's header; `applicationHostTransport.ts` treats the path as opaque. The page's three WebSockets and the
+  running list open for the phone with the pass or its `access_token`. Revoking the phone, or turning Phone Access off,
+  closes them at once.
+- **Not set up** (AC-010, DEC-016, DEC-017): a missing runtime or model shows the desktop's notice text and Configure;
+  a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
+  a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
+  New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
+  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`).
+- **Node restart and stop from the computer.** The running list's frame carries `nodeInstanceId`; a new value means the node
+  restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
+  stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
+  page. The desktop ignores `nodeInstanceId` (FU-781-02).
+- **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
+  loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
+- **Tests:** web specs next to the components; `tests/e2e/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
+  `pnpm test:e2e:mobile-shell`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
+  journey in the real app against a node started by a script.
 
 ## Package Refresh Behavior
 
