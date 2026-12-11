@@ -135,3 +135,25 @@ None.
 - Score change: 9.7 → 10
 - Recommended recipient: implementation engineer; Solution Designer informed
 - Remaining risks or uncertainty: the report's Residual Risks
+
+### ARCH-REV-006 — Review of SR-009 (the user's storage decision, DEC-020)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 6; SR-009 (commit `23077c41a4`): a failed turn is a `turn_failure` raw trace; `closed` and `continued` are derived from the traces
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-009.md`; no prior open finding
+- Relevant solution revision IDs: SR-009 (DEC-020)
+- Prior authoritative decision: Pass (ARCH-REV-005, 10/10)
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review result: the storage, the writer and the reader's signatures pass, including the server's append into the native file. Two reading rules don't pass. AR-014: the derived facts are defined by record position, while a late classification can be appended after a newer turn. AR-015: the after-a-switch fallback reads only the newest archive segment, which after a second switch holds only the first marker.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001..AR-013 | Resolved | Resolved | SR-009 keeps the reader's signatures, the carriers, the claims' semantics and the web | unchanged callers of `turnFailedOf`/`openTurnFailureOf`; `claimOpen` still shared with Model Routing |
+
+- New or remaining finding IDs: AR-014 (Medium, new), AR-015 (Medium, new)
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 9.6; category 2 at 8 (AR-014), category 11 at 8 (AR-015)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: the report's Residual Risks (journal hand-over line, native `seq`, Team snapshot tail reads)
