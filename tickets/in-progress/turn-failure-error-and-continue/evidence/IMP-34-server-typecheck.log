@@ -1,0 +1,17 @@
+# IMP-34 server-typecheck
+# command:  (cd autobyteus-server-ts && env -u NODE_ENV node ./scripts/typecheck.mjs)
+# commit:   ab42c4f080 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T09:16:43Z .. 2026-12-11T09:18:30Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-34-server-typecheck.full.log (4 lines; not committed, excerpt below)
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 28.3s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 79.3s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS
+...
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 28.3s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 79.3s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS

@@ -1,0 +1,36 @@
+# IMP-42 demo-build-and-phone-probe
+# command:  (cd autobyteus-web && env -u NODE_ENV pnpm build:mobile-web --demo && env -u NODE_ENV node tests/e2e/turn-failure-demo-probe.mjs --output-dir=/tmp/t83-probes4/phone-demo)
+# commit:   ab42c4f080 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T09:13:00Z .. 2026-12-11T09:14:48Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-42-demo-build-and-phone-probe.full.log (313 lines; not committed, excerpt below)
+
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
+...
+[nitro]   ├─ /agent-teams (163ms)
+[nitro]   ├─ /agent-orgs (163ms)
+[nitro]   ├─ /projects (162ms)
+[nitro]   ├─ /workspace (162ms)
+[nitro]   ├─ /applications (162ms)
+[nitro]   ├─ /projects/temp-tasks (163ms)
+[nitro]   ├─ /integrations (163ms)
+[nitro]   ├─ / (156ms)
+[nitro]   ├─ /200.html (164ms)
+[nitro]   ├─ /index.html (165ms)
+[nitro]   ├─ /404.html (165ms)
+[nitro]   ├─ /projects/new (162ms)
+[nitro] ℹ Prerendered 21 routes in 2.068 seconds
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 277 compiled operations (handled or listed as unreachable).
+Demo web assets written to /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/dist-mobile-demo/public
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
