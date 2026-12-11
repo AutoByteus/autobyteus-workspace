@@ -625,7 +625,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 - **Computer** (an agent's; `create_computer`, autobyteus-739): a disposable
   Linux desktop with Chromium that a node creates for a run, in one Docker
-  container, removed after 30 minutes without use or by `destroy_computer`.
+  container in the Computer Engine, removed after 30 minutes without use or by `destroy_computer`.
   **Plain** (the desktop base image only) or **with AutoByteus** (the node's
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
@@ -635,6 +635,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).
+- **Computer Engine** (autobyteus-770): the extension (`computer-engine`, the role of the same name, contract
+  version 3) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
+  first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
+  `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
@@ -650,8 +654,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
 - **Removal reason:** why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
-  `application_stopped`, `node_restarted` (reported to the application in `COMPUTER_REMOVED` when the computer was
-  ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
+  `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
+  removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 
 ## Context Files
 

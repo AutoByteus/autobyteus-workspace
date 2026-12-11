@@ -23,7 +23,9 @@ export type ApplicationComputerRemovalReason =
   | "idle"
   | "removed_by_application"
   | "application_stopped"
-  | "node_restarted";
+  | "node_restarted"
+  /** The Computer Engine (the extension computers run in) was turned off, updated or removed while it ran. */
+  | "computer_engine_stopped";
 
 /** `COMPUTER_READY`'s payload: the computer is ready (its screen can be shown). */
 export type ApplicationComputerReadyPayload = {

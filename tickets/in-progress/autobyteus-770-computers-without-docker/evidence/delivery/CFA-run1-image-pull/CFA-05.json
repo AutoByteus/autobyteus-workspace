@@ -1,0 +1,91 @@
+{
+  "userComputerKind": "plain",
+  "aList": [
+    {
+      "computerId": "cmp_549e57d1c1",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_be6af5ec524b4f2180aa93a267d0b7ef",
+      "bindingId": "6940ee89-d69c-4c93-a053-86a3ba524589"
+    }
+  ],
+  "aBackend": [
+    {
+      "computerId": "cmp_549e57d1c1",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_be6af5ec524b4f2180aa93a267d0b7ef",
+      "bindingId": "6940ee89-d69c-4c93-a053-86a3ba524589"
+    }
+  ],
+  "bList": [
+    {
+      "computerId": "cmp_9ae20d71ce",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_5faee74cbf0a4f6596f5356b31a1a0cf",
+      "bindingId": "0551f4e7-c2bf-4d3a-8625-f9ae05010038"
+    }
+  ],
+  "aStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "bStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "aRemove": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_83c8de45b0."
+    }
+  },
+  "bRemoveUser": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_83c8de45b0."
+    }
+  },
+  "aRemoveB": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_9ae20d71ce."
+    }
+  },
+  "studioList": {
+    "computers": [
+      {
+        "computerId": "cmp_83c8de45b0",
+        "state": "ready"
+      }
+    ]
+  },
+  "userDestroyed": true,
+  "aEventsForUser": [],
+  "bEvents": [
+    {
+      "eventId": "b1577edf-c714-425d-bf16-222b46b8bf3c",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d622d41796f3353692532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "0551f4e7-c2bf-4d3a-8625-f9ae05010038",
+      "producer": {
+        "agentRunId": "computer_agent_5faee74cbf0a4f6596f5356b31a1a0cf",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_9ae20d71ce",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T23:36:41.121Z",
+      "deliveredAt": "2026-12-11T23:36:41.130Z"
+    }
+  ]
+}

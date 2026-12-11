@@ -10,12 +10,13 @@ export type ComputerSummary = Readonly<{
 }>;
 
 /**
- * Why a computer was removed. The first five are reported to applications; `application_removed` (its application's
+ * Why a computer was removed. The first six are reported to applications (`computer_engine_stopped`, autobyteus-770: the
+ * Computer Engine's extension was turned off, updated or removed while it ran); `application_removed` (its application's
  * package was removed: nobody receives the event), `run_deleted` (the backend deleted the run that created it,
  * autobyteus-752 SR-004) and `start_failed` (it never was ready) are not.
  */
 export type ComputerRemovalReason =
-  | "destroyed_by_agent" | "idle" | "removed_by_application" | "application_stopped" | "node_restarted"
+  | "destroyed_by_agent" | "idle" | "removed_by_application" | "application_stopped" | "node_restarted" | "computer_engine_stopped"
   | "application_removed" | "run_deleted" | "start_failed";
 
 /**

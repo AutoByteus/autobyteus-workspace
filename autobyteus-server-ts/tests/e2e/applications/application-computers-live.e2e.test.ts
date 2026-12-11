@@ -2,7 +2,9 @@
  * Computers for applications through the BUILT Studio server with real computers (autobyteus-752, API/E2E).
  *
  * Purpose: what an application sees of its agents' computers, end to end through the routes its page and backend use,
- * with real Docker computers created by real tool calls of the application's own agent and team runs:
+ * with real computers created by real tool calls of the application's own agent and team runs, in the test engine
+ * (autobyteus-770: a Computer Engine virtual machine, `../computers/helpers/test-engine.ts`, which the node reaches
+ * through a stand-in provider installed from a test-signed catalog; the node's PATH `docker` only records calls):
  * - CFA-01 (AC-001, AC-003, AC-004): the app's agent and its team member each create a computer; the page lists each
  *   (`starting` while it starts, then `ready`) with its run and binding; the backend's `computerReady` handler gets one
  *   `COMPUTER_READY` per computer, the member's with its display name; the backend's `context.computers.list()` matches
@@ -24,7 +26,8 @@
  *   lists and the run's Studio list are empty of it, its stream is refused 4404, and no `COMPUTER_REMOVED` arrives
  *   (`run_deleted` is not reported); a repeated delete finishes.
  * - CFA-07 (AC-006): unused, a computer is removed by the idle sweep (`idle`; the idle limit shortened, see Boundary).
- * - CFA-08 (AC-006): after a node restart the computer from before is gone and the app hears `node_restarted`.
+ * - CFA-08 (AC-006; autobyteus-770 DS-006): after a node restart the app hears `node_restarted` for the computer from
+ *   before; its container goes at the engine's next start (the next create).
  * - CFA-09 (REQ-010): removing the application's package removes its computer (no event; the app is gone).
  *
  * Boundary: `dist/app.js` as a child process on a test-owned runtime root; the computer probe package
@@ -36,19 +39,20 @@
  * page's screen is read and driven by a minimal RFB client over the real WebSocket route, as the SDK's noVNC does. No
  * model, no account, no key; nothing value-bearing is printed or stored.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS with Docker Desktop. Prerequisite: `pnpm -C autobyteus-server-ts build`.
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
+ * is pulled into it at the first computer). Prerequisite: `pnpm -C autobyteus-server-ts build`.
  * Run (repository root; about 20 minutes):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_COMPUTER_LIVE_E2E=1 \
+ *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-computers-live.e2e.test.ts --no-watch
  * APPLICATION_COMPUTERS_LIVE_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards no
  * container this test created is left (the failsafe removes them by exact name).
  */
-import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -59,17 +63,26 @@ import {
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { buildComputerProbePackage, COMPUTER_PROBE_APPLICATION_ID } from "../../fixtures/application-computers/build-package.mjs";
+import {
+  TestExtensionCatalog,
+  dockerCallsOf,
+  engineDocker,
+  installStandInEngine,
+  recordingDockerShim,
+  testEngineEndpoint,
+} from "../computers/helpers/test-engine.js";
+import { disposeHarness } from "./helpers/listing-harness.js";
 
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Json = Record<string, any>;
 
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && process.platform === "darwin";
+const ENGINE = testEngineEndpoint();
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null && process.platform === "darwin";
 const AGY_CLI = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SHORT_IDLE_HOOK = path.resolve(import.meta.dirname, "../../fixtures/application-computers/short-idle-hook.mjs");
 const IDLE_MINUTES = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "3");
 const EVIDENCE_DIR = process.env.APPLICATION_COMPUTERS_LIVE_EVIDENCE_DIR?.trim() || "";
 const CASE_TIMEOUT = 900_000;
-const execFileAsync = promisify(execFile);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (value: T) => boolean, timeoutMs = 120_000, every = 250): Promise<T> => {
@@ -85,14 +98,7 @@ const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (
   }
   throw new Error(`Timed out waiting for ${label}; last value: ${JSON.stringify(last)?.slice(0, 1500)}${failure ? ` (${String(failure).slice(0, 300)})` : ""}`);
 };
-const docker = async (...args: string[]) => {
-  try {
-    const { stdout } = await execFileAsync("docker", args, { maxBuffer: 16 * 1024 * 1024 });
-    return { code: 0, stdout: String(stdout) };
-  } catch (error: any) {
-    return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? "") };
-  }
-};
+const docker = ENGINE ? engineDocker(ENGINE) : async (..._args: string[]) => ({ code: 1, stdout: "", stderr: "no test engine" });
 const containerExists = async (computerId: string) =>
   (await docker("ps", "-a", "--filter", `name=^/autobyteus-${computerId}$`, "--format", "{{.Names}}")).stdout.trim() !== "";
 const tabUrls = async (computerId: string): Promise<string[]> => {
@@ -210,6 +216,9 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     return folder;
   };
   const home = READY ? tempFolder("home") : "";
+  const catalog = new TestExtensionCatalog();
+  /** The node's PATH `docker`: records each call and answers as a Mac without Docker (computers never call it). */
+  const hostDocker = READY ? recordingDockerShim(path.join(tempFolder("docker-bin"), "bin")) : "";
   const toolLogFile = home ? path.join(home, "agy-tool-calls.jsonl") : "";
   const seen = new Set<string>();
   let port = 0;
@@ -230,7 +239,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
   const start = async (): Promise<RunningServer> => startBuiltTestServer({
     runtimeRoot, port, timeoutMs: 240_000,
     environment: createSanitizedTestEnvironment({
-      HOME: home, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
+      HOME: home, PATH: `${hostDocker}:${process.env.PATH ?? "/usr/bin:/bin"}`, ...catalog.nodeEnvironment(), OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLogFile,
       NODE_OPTIONS: `--import ${SHORT_IDLE_HOOK}`, COMPUTER_PROBE_IDLE_MINUTES: String(IDLE_MINUTES),
     }),
@@ -348,8 +357,10 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
 
   beforeAll(async () => {
     port = await reserveLoopbackPort();
+    await catalog.start();
     server = await start();
     url = server.serverUrl;
+    await installStandInEngine(url, catalog, ENGINE!);
     // The import answers every installed package, so the new application is the one not listed before it.
     const applications = async () => (await graphql("{ listApplications { id localApplicationId packageId } }")).listApplications as Json[];
     for (const label of ["a", "b"]) {
@@ -374,7 +385,9 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     if (server && server.child.exitCode === null) await server.stop().catch(() => server!.child.kill("SIGKILL"));
     const left: string[] = [];
     for (const id of seen) if (await containerExists(id)) { left.push(id); await docker("rm", "-f", "-v", `autobyteus-${id}`); }
-    evidence("cleanup", { computersSeen: [...seen].length, containersLeftAndRemoved: left });
+    evidence("cleanup", { computersSeen: [...seen].length, containersLeftAndRemoved: left, hostDockerCalls: dockerCallsOf(hostDocker) });
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
     await removeOwnedTestRuntime(runtimeRoot);
     for (const folder of tempFolders) fs.rmSync(folder, { recursive: true, force: true });
   }, 180_000);
@@ -681,7 +694,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     expect(gone).toBe(true);
   }, CASE_TIMEOUT);
 
-  it("CFA-08: after a node restart the computer from before is gone and the app hears node_restarted", async () => {
+  it("CFA-08: after a node restart the app hears node_restarted; the engine's next start removes the container", async () => {
     const made = await appAgentComputer(appA);
     await server!.stop().catch(() => undefined);
     const keptOverStop = await containerExists(made.computerId);
@@ -689,13 +702,16 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     url = server.serverUrl;
     const entered = await enter(appA);
     const removed = await removalEvent(appA, made.computerId);
+    // The stand-in's stop leaves the test engine running: the container goes at the engine's next start (DS-006).
+    const next = await appAgentComputer(appA);
     const gone = !(await containerExists(made.computerId));
     await wait(3_000);
     const delivered = (await eventsFor(appA, made.computerId)).filter((e) => e.family === "COMPUTER_REMOVED");
     // Delivery is at least once (the developer docs: deduplicate by eventId): one event, maybe delivered more than once.
     const event = distinct(delivered);
     evidence("CFA-08", { containerKeptWhileNodeDown: keptOverStop, entered: entered.status, events: removed,
-      removedDeliveries: delivered.length, distinctRemovedEvents: event.length, containerGone: gone, listAfter: await pageComputers(appA) });
+      removedDeliveries: delivered.length, distinctRemovedEvents: event.length, containerGoneAfterNextCreate: gone, nextComputer: Boolean(next.computerId),
+      listAfter: (await pageComputers(appA)).length, hostDockerCalls: dockerCallsOf(hostDocker) });
     expect(keptOverStop).toBe(true);
     expect(entered.status, JSON.stringify(entered.body)).toBe(200);
     expect(event).toHaveLength(1);
@@ -716,5 +732,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     expect(gone).toBe(true);
     expect(studioList.body?.computers ?? []).toEqual([]);
     expect(bEventsAfter).toEqual(bEventsBefore);
+    // autobyteus-770 REQ-006: in all these cases the node never called a PATH `docker` (the host's Docker).
+    expect(dockerCallsOf(hostDocker)).toEqual([]);
   }, CASE_TIMEOUT);
 });

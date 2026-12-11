@@ -1,0 +1,912 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-server-ts@0.1.1 pretest /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts
+> pnpm prepare:shared
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+
+> autobyteus-server-ts@0.1.1 test /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts
+> vitest --run tests/e2e/extensions tests/e2e/computers tests/e2e/applications tests/e2e/shutdown tests/e2e/app-data-migrations
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:28222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/team-v1-supported-startup-28222-1797031209889-2e361ab49053c/db/test.db"
+
+SQLite database test.db created at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/team-v1-supported-startup-28222-1797031209889-2e361ab49053c/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.43                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+stdout | tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > migrates the exact supported cohort, serves history and new work, and remains immutable on relaunch
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/team-v1-warning-startup-28222-1797031214974-c2c043795e96f/db/test.db"
+
+SQLite database test.db created at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/team-v1-warning-startup-28222-1797031214974-c2c043795e96f/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+stdout | tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > isolates mixed root and token warnings and fails closed on an unreadable history index without changing the released root
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/token-consolidation-retry-startup-28222-1797031249074-6615b2463b6b7/db/test.db"
+
+SQLite database test.db created at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/token-consolidation-retry-startup-28222-1797031249074-6615b2463b6b7/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+stdout | tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > keeps the server healthy after failed consolidation, admits a new current run, and imports disjoint legacy rows on restart retry
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/token-consolidation-overlap-startup-28222-1797031283977-f3154d2bdda8a/db/test.db"
+
+SQLite database test.db created at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-server-ts/tests/.tmp/token-consolidation-overlap-startup-28222-1797031283977-f3154d2bdda8a/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+stdout | tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > rejects a legacy/current run-ID overlap before source cleanup while preserving both stores
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 76234ms
+     ✓ migrates the exact supported cohort, serves history and new work, and remains immutable on relaunch  5085ms
+     ✓ isolates mixed root and token warnings and fails closed on an unreadable history index without changing the released root  34099ms
+     ✓ keeps the server healthy after failed consolidation, admits a new current run, and imports disjoint legacy rows on restart retry  34903ms
+     ✓ rejects a legacy/current run-ID overlap before source cleanup while preserving both stores  2146ms
+(node:31186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts (13 tests | 13 skipped)
+(node:31190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 33731ms
+     ✓ API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001)  1586ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  2692ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1540ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  2788ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1301ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  4396ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  6548ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  6214ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)  4461ms
+(node:33471) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests) 20965ms
+     ✓ AOML-1 converts every usable log with nothing lost, keeps the unusable ones with a warning, serves the same history and references, and a second start changes nothing  8313ms
+     ✓ AOML-2 runs that ran on the release are converted, resumed and messaged: one line per owner log in each family (sealed files untouched), a delegated team gets an empty append-only log, references of old and new messages resolve, and a restart serves every message  12651ms
+(node:35662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/computer-live.e2e.test.ts (8 tests | 8 skipped)
+(node:35843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/applications/application-computers-live.e2e.test.ts (11 tests | 11 skipped)
+(node:35872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/computers/computer-desktop-live.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+(node:36583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing
+C27-02: first start after the upgrade 2939 ms (a fresh install's start 1931 ms); 461 and its follow-ups: [{"migrationId":"20261111_delegated_runs_own_runs_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 30; migrated 30; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_task_agent_own_run_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_own_file_complete_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_append_only_logs_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_team_run_execution_tree_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_team_run_execution_tree_v2","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_org_flat_team_families_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_collaborators_to_delegated_runs_v1","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_team_run_history_index_v2","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."},{"migrationId":"20261114_preserved_items_after_remove_skill_improvement_data","status":"SUCCEEDED","attempts":1,"summary":"Scanned 0; migrated 0; skipped 0; failed 0."}]
+
+stdout | tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing
+TAU-1 hub context-file route for a delegated run: 404
+
+stdout | tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is not editable yet and its follow-up waits (SR-077, SR-078); the next start converts it and the edit is saved; a later start changes nothing (needs POSIX mode bits that bind: not root, not Windows)
+TAU-2 first start: FAILED (5 task agent item(s) are not migrated yet; the next start continues.)
+
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 23244ms
+     ✓ TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing  7023ms
+     ✓ TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is not editable yet and its follow-up waits (SR-077, SR-078); the next start converts it and the edit is saved; a later start changes nothing (needs POSIX mode bits that bind: not root, not Windows)  9511ms
+     ✓ TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every file and are listed as runs of their own (461 REQ-007)  6708ms
+(node:38472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 69298ms
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)  3439ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  4394ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  9458ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  3699ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  2153ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  3417ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  27787ms
+     ✓ API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)  2730ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  4796ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  7244ms
+(node:41239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts (2 tests | 2 skipped)
+(node:41240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-launch-settings.e2e.test.ts (6 tests) 57112ms
+     ✓ LS-01 a package whose entry carries every retired key and allows nothing imports; any change saves and the next run starts with it (AC-015, AC-016, REQ-016)  3505ms
+     ✓ LS-02 a member's Thinking on the inherited model runs on that model; the team Model change as the web saves it runs everyone on the new model without it (AC-013, walks (a)/(b))  2877ms
+     ✓ LS-03 a member's Thinking saved with its model keeps that model when an app update changes the team's own model; the others run the new model (walk (c))  2457ms
+     ✓ LS-04 saved settings follow a changed team: A keeps its own model, B's are dropped, C follows the team, no issue; then A's agent changes and A follows (AC-017, REQ-015)  3776ms
+     ✓ LS-05 a row a released build wrote for another (shared) team: the app runs its own team with the row's team values; the other team's member is dropped (AC-016, REQ-014)  1991ms
+     ✓ LS-06 a team on Antigravity or on Grok: runnable while its runtime is signed in; signed out, the readiness asks for its sign-in, not "unavailable", and the team does not start (CR-005)  40502ms
+(node:46069) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests) 19132ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  3304ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  2581ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  3316ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC-014)  5957ms
+ ✓ tests/e2e/applications/application-run-control.e2e.test.ts (6 tests) 12401ms
+     ✓ ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)  2542ms
+     ✓ ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)  1457ms
+     ✓ ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)  832ms
+     ✓ ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)  1693ms
+     ✓ ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)  2987ms
+     ✓ ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011)  736ms
+(node:47276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 12068ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3083ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  3293ms
+     ✓ API-10h makes the descriptor 404 and the page routes refuse once the application's package is removed, and the other application keeps working (AC-007)  1065ms
+(node:47605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 28334ms
+     ✓ E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does not rerun on restart  7767ms
+     ✓ E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued  7174ms
+     ✓ E-003 Studio fresh install: creates no installed copy and records nothing to remove  5974ms
+     ✓ E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record  7418ms
+(node:49097) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts (3 tests | 3 skipped)
+(node:49100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts > collaborators → delegated runs: the built server upgrades released app data at startup > converts collaborators of an Agent, Team and Org root, keeps run IDs and memory, opens the roots, and a second start changes nothing
+collaborators: the migrations that ran on the start under test
+20261015_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261017_task_agent_own_run_v1 SUCCEEDED
+20261018_append_only_message_logs_v1 SUCCEEDED
+20261019_remove_work_trace_exports SUCCEEDED
+20261019_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261020_remove_skill_improvement_data SUCCEEDED
+20261024_node_identity_file_name SUCCEEDED
+20261024_memory_sync_source_id_names SUCCEEDED
+20261030_raw_trace_manifest_runtime_names SUCCEEDED
+20261111_delegated_runs_own_runs_v1 SUCCEEDED
+20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261118_remove_retired_built_in_agents SUCCEEDED
+20261119_delegated_run_own_attachment_links SUCCEEDED
+20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED
+20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED
+20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED
+20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED
+20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261130_message_sender_marks SUCCEEDED
+20261201_peers_to_node_keys SUCCEEDED
+20261204_application_short_folders SUCCEEDED
+20261206_extension_private_network_tailscale_id SUCCEEDED
+20261206_peer_private_network_provider SUCCEEDED
+20261207_sandboxes_to_computers SUCCEEDED
+20261211_remove_docker_desktop_computers SUCCEEDED
+
+stdout | tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts > collaborators → delegated runs: the built server upgrades released app data at startup > converts collaborators of an Agent, Team and Org root, keeps run IDs and memory, opens the roots, and a second start changes nothing
+collaborators: agent-host tree file kept: true
+
+stdout | tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts > collaborators → delegated runs: the built server upgrades released app data at startup > converts collaborators of an Agent, Team and Org root, keeps run IDs and memory, opens the roots, and a second start changes nothing
+collaborators: listed after the second start: ["agent-reviewer-copy","agent-reviewer","org-designer-copy","agent-writer","org-designer"]
+
+ ✓ tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts (1 test) 6274ms
+     ✓ converts collaborators of an Agent, Team and Org root, keeps run IDs and memory, opens the roots, and a second start changes nothing  6274ms
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests) 25435ms
+     ✓ NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Memory Sync continues into the same import, a third start changes nothing  4886ms
+     ✓ NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, peers refuse with that reason, the rest works; restored, the next start migrates it  3874ms
+     ✓ NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only local memory is listed, the files kept; restored, the next start migrates them and alpha syncs again  3885ms
+ ✓ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests) 28284ms
+     ✓ AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015)  4288ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  1156ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  17762ms
+(node:51227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 18025ms
+     ✓ OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75)  6145ms
+     ✓ LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)  3063ms
+     ✓ LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again  2401ms
+     ✓ LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)  3435ms
+ ↓ tests/e2e/applications/native-application-tool-search.e2e.test.ts (4 tests | 4 skipped)
+(node:51971) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests) 11563ms
+     ✓ SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped  2027ms
+     ✓ SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open  5776ms
+     ✓ SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs POSIX mode bits that bind: not root, not Windows)  3759ms
+(node:52691) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts > released Project Tasks get titles at the actual startup (autobyteus-260 project-task-titles) > TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else changes, unconvertible files stay, a second start is a no-op
+project-task titles: the migrations that ran on the start under test
+20261017_project_task_keys_v1 SUCCEEDED
+20261025_project_task_titles SUCCEEDED_WITH_WARNINGS
+20261006_remove_built_in_project_task_manager SUCCEEDED
+20261015_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261017_task_agent_own_run_v1 SUCCEEDED
+20261018_append_only_message_logs_v1 SUCCEEDED
+20261019_remove_work_trace_exports SUCCEEDED
+20261019_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261020_remove_skill_improvement_data SUCCEEDED
+20261024_node_identity_file_name SUCCEEDED
+20261024_memory_sync_source_id_names SUCCEEDED
+20261030_raw_trace_manifest_runtime_names SUCCEEDED
+20261111_delegated_runs_own_runs_v1 SUCCEEDED
+20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261118_remove_retired_built_in_agents SUCCEEDED
+20261119_delegated_run_own_attachment_links SUCCEEDED
+20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED
+20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED
+20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED
+20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED
+20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261130_message_sender_marks SUCCEEDED
+20261201_peers_to_node_keys SUCCEEDED
+20261204_application_short_folders SUCCEEDED
+20261206_extension_private_network_tailscale_id SUCCEEDED
+20261206_peer_private_network_provider SUCCEEDED
+20261207_sandboxes_to_computers SUCCEEDED
+20261211_remove_docker_desktop_computers SUCCEEDED
+
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts (1 test) 6571ms
+     ✓ TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else changes, unconvertible files stay, a second start is a no-op  6570ms
+(node:52822) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts (2 tests) 11502ms
+     ✓ converts this node's own manifests once, keeps everything else byte-identical, and does nothing on the next start  6044ms
+     ✓ keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings  5457ms
+(node:53722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts (3 tests | 1 skipped) 7571ms
+     ✓ RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical  5591ms
+     ✓ RRB-2 starts on a data folder that never had them: both are skipped  1979ms
+(node:53895) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/plain-computer-live.e2e.test.ts (4 tests | 4 skipped)
+(node:53898) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts (1 test | 1 skipped)
+(node:53899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 5992ms
+     ✓ API-46-01 lists the verified entry, installs it and runs it with a configuration and a secret (AC-001, AC-002, AC-012)  830ms
+     ✓ API-46-02 offers the update of a higher version and keeps identity, value and secret (AC-004)  718ms
+     ✓ API-46-06 uses nothing from a listing signed with another key, or an unreachable one, and installed applications stay (AC-006)  753ms
+     ✓ API-46-08 installs from a file, asks for replace, keeps the configuration on replace, and Remove clears the vault (AC-015, AC-005)  1508ms
+(node:54161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts (3 tests | 3 skipped)
+(node:54162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 4856ms
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  358ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  351ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  1748ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  372ms
+(node:54892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts > Removal of retired work-trace exports on startup (built Studio) > removes recognized exports at every released location once, keeps everything else, and is idempotent
+work-trace exports: the migrations that ran on the start under test
+20261019_remove_work_trace_exports SUCCEEDED
+20261019_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261020_remove_skill_improvement_data SUCCEEDED
+20261024_node_identity_file_name SUCCEEDED
+20261024_memory_sync_source_id_names SUCCEEDED
+20261030_raw_trace_manifest_runtime_names SUCCEEDED
+20261111_delegated_runs_own_runs_v1 SUCCEEDED
+20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261118_remove_retired_built_in_agents SUCCEEDED
+20261119_delegated_run_own_attachment_links SUCCEEDED
+20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED
+20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED
+20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED
+20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED
+20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED
+20261130_message_sender_marks SUCCEEDED
+20261201_peers_to_node_keys SUCCEEDED
+20261204_application_short_folders SUCCEEDED
+20261206_extension_private_network_tailscale_id SUCCEEDED
+20261206_peer_private_network_provider SUCCEEDED
+20261207_sandboxes_to_computers SUCCEEDED
+20261211_remove_docker_desktop_computers SUCCEEDED
+
+stdout | tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts > Removal of retired work-trace exports on startup (built Studio) > removes recognized exports at every released location once, keeps everything else, and is idempotent
+work-trace export migration summary: Scanned 6; migrated 4; skipped 2; failed 0.
+
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts (1 test) 5825ms
+     ✓ removes recognized exports at every released location once, keeps everything else, and is idempotent  5825ms
+(node:56293) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/computers/sandboxes-migration-live.e2e.test.ts (1 test | 1 skipped)
+(node:56294) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/applications/application-run-request.e2e.test.ts (1 test) 5197ms
+     ✓ names an app-started single-agent run and team run by their first input, in Agent activity and in the run history  2845ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 2675ms
+ ✓ tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts (1 test) 5058ms
+     ✓ imports an app, removes its package without opening it, and starts again  4972ms
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (2 tests) 4393ms
+     ✓ EIS-1 announces readiness, starts and listens, and a shell stop request ends it with complete and exit 0  2591ms
+     ✓ EIS-2 a channel the shell closes during start-up ends the server with exit 1 and one readiness failure line  1792ms
+ ↓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test | 1 skipped)
+
+ Test Files  25 passed | 15 skipped (40)
+      Tests  104 passed | 64 skipped (168)
+   Start at  00:20:06
+   Duration  528.20s (transform 8.93s, setup 1.39s, import 20.91s, tests 501.74s, environment 2ms)
+

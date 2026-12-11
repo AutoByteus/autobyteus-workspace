@@ -1,0 +1,15 @@
+# final machine check, round 2: 2026-12-11 23:58 CET
+limactl processes (pgrep -f /bin/limactl, which does not match this check's own command line): 0
+Virtualization VM processes: 1
+12238 10-06:18:50 /System/Libr
+~/.lima: absent
+~/Library/Caches/lima: absent
+/private/tmp/ab770d: absent
+/private/tmp/ab770e: absent
+/private/tmp/ab770t: absent
+/private/tmp/ab770i: absent
+/private/tmp/ab770f: absent
+/private/tmp/ab770g: absent
+/private/tmp/ab770p3/downloads (the Solution Designer's): kept
+/Volumes/cel*: 0
+/private/tmp/ab770w (validation clone): deleted after the push

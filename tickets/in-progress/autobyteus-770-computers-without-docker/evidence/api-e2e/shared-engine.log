@@ -1,0 +1,14 @@
+# shared test engine for the 739/752 suites; Fri Dec 11 19:48:00 CET 2026; /private/tmp/ab770t/engine.sh (env -i, downloads /private/tmp/ab770d)
+2026-12-11T18:48:00.958Z [engine] install: Lima 2.3.1 already downloaded
+2026-12-11T18:48:01.772Z [engine] install: Ubuntu 26.04 already downloaded
+2026-12-11T18:48:01.832Z [engine] install: Docker Engine 29.10.2 already downloaded
+2026-12-11T18:48:01.841Z [engine] install: Docker CLI 29.10.2 already downloaded
+2026-12-11T18:48:01.842Z [engine] install: the virtual machine is kept: its pinned files did not change
+2026-12-11T18:48:01.842Z installed in 939 ms
+2026-12-11T18:48:01.936Z [engine] start: starting the virtual machine with 5 shared folder(s)
+2026-12-11T18:48:10.380Z started in 8538 ms with 5 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/ab770e/vm/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/ab770e/data/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/ab770e/data/docker-config
+2026-12-11T18:48:10.381Z running; SIGINT or SIGTERM stops it
+2026-12-11T19:22:01.296Z SIGTERM: stopping the engine

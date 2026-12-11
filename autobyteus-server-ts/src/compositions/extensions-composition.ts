@@ -32,7 +32,7 @@ export const composeExtensions = (input: Readonly<{
   /** autobyteus-736: this node runs in a container (an extension that needs the computer's network is not offered). */
   runsInContainer?: boolean;
 }>): ExtensionManager => {
-  const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"));
+  const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"), input.dataDir);
   const log = new ExtensionLog((id) => store.logFile(id));
   return new ExtensionManager({
     catalog: new SignedList({

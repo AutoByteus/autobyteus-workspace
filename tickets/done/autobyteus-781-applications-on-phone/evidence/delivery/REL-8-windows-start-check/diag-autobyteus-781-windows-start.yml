@@ -1,0 +1,138 @@
+name: Diagnostic autobyteus-781 - Windows start of the published installer
+
+# One-off check for the first release after autobyteus-790 (the PM's condition, release-instructions.md point 3).
+# Runs only on the throwaway branch it lives on; never merged. Installs the PUBLISHED Windows installer of
+# v1.5.16-beta.5 (SHA-256 checked) on a Windows runner:
+#   (a) fresh install, fresh data folder: start, quit, second start on that data, quit;
+#   (b) the user's path: published 1.5.15 installed and started (it fails to start, autobyteus-790), quit, then
+#       the published v1.5.16-beta.5 installed over it, started on the same data folder, quit.
+# Quit = taskkill without /F (WM_CLOSE, as closing the window does): the shell then stops the embedded server over
+# the shutdown IPC. Helpers: autobyteus-790's diag-round5/steps.ps1 (unchanged but for its header line).
+
+on:
+  push:
+    branches:
+      - "diag/autobyteus-781-windows-start"
+
+permissions:
+  contents: read
+
+env:
+  NEW_VERSION: "1.5.16-beta.5"
+  NEW_SHA256: "5e5ade786b979bdd6cd29ac12e88dfaf15f71508f2426f4d68448627be5fa0c8"
+  OLD_VERSION: "1.5.15"
+  OLD_SHA256: "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e"
+
+jobs:
+  start:
+    name: ${{ matrix.label }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "published release, fresh data, two starts"
+            key: a-fresh
+            upgrade: false
+          - label: "published 1.5.15, then the published release over it"
+            key: b-upgrade
+            upgrade: true
+    steps:
+      - name: Checkout the diagnostic helpers
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/diag-781
+
+      - name: Machine facts
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $os = Get-CimInstance Win32_OperatingSystem
+          Note "MACHINE $($os.Caption) $($os.Version) build=$($os.BuildNumber) arch=$($os.OSArchitecture) user=$(whoami)"
+          Note "MACHINE data_root_exists=$(Test-Path $DataRoot)"
+
+      - name: Download the published installer of the release
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $exe = Join-Path $env:RUNNER_TEMP 'new-setup.exe'
+          Invoke-WebRequest -Uri "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$env:NEW_VERSION/AutoByteus_personal_windows-$env:NEW_VERSION.exe" -OutFile $exe
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Note "PUBLISHED installer version=$env:NEW_VERSION size=$((Get-Item $exe).Length) sha256=$hash"
+          if ($hash -ne $env:NEW_SHA256) { throw 'published installer SHA-256 mismatch' }
+          "NEW_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: (b) Published 1.5.15 installed and started
+        if: matrix.upgrade
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $exe = Join-Path $env:RUNNER_TEMP 'AutoByteus-1.5.15-setup.exe'
+          Invoke-WebRequest -Uri "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$env:OLD_VERSION/AutoByteus_personal_windows-$env:OLD_VERSION.exe" -OutFile $exe
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne $env:OLD_SHA256) { throw '1.5.15 SHA-256 mismatch' }
+          Install-AutoByteus $exe 'b-1.5.15'
+          $r = Start-AndWait 'b-1.5.15'
+          "B_OLD_OUTCOME=$($r.Outcome)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $q = Quit-Gracefully 'b-1.5.15' $r.Pid
+          Snapshot-Data 'b-after-1.5.15'
+
+      - name: Install the published release
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          Install-AutoByteus $env:NEW_EXE "${{ matrix.key }}-published"
+          Snapshot-Data "${{ matrix.key }}-after-install"
+
+      - name: Published release, first start and quit
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $r = Start-AndWait "${{ matrix.key }}-start-1"
+          "OUT_1=$($r.Outcome)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $q = Quit-Gracefully "${{ matrix.key }}-quit-1" $r.Pid
+          $ipc = (($q.ServerLines + $q.AppLines) -join "`n") -match 'Shutdown IPC readiness'
+          "QUIT_1=$($q.Mode)/$($q.Code)/readiness-line=$ipc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Snapshot-Data "${{ matrix.key }}-after-start-1"
+
+      - name: Published release, second start on the same data and quit
+        if: ${{ !matrix.upgrade }}
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $r = Start-AndWait "${{ matrix.key }}-start-2"
+          "OUT_2=$($r.Outcome)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $q = Quit-Gracefully "${{ matrix.key }}-quit-2" $r.Pid
+          $ipc = (($q.ServerLines + $q.AppLines) -join "`n") -match 'Shutdown IPC readiness'
+          "QUIT_2=$($q.Mode)/$($q.Code)/readiness-line=$ipc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          Collect-Logs
+          Get-ChildItem $OutDir | ForEach-Object { Write-Host "collected $($_.Name) $($_.Length)" }
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.key }}
+          path: ${{ runner.temp }}/logs
+          if-no-files-found: warn
+
+      - name: Verdict
+        shell: pwsh
+        run: |
+          . .github\diag-781\steps.ps1
+          $expected = @{ OUT_1 = 'listening'; QUIT_1 = 'graceful/0/readiness-line=False' }
+          if ("${{ matrix.upgrade }}" -eq 'true') { $expected['B_OLD_OUTCOME'] = 'exited' }
+          else { $expected['OUT_2'] = 'listening'; $expected['QUIT_2'] = 'graceful/0/readiness-line=False' }
+          $bad = @()
+          foreach ($k in $expected.Keys) {
+            $v = [Environment]::GetEnvironmentVariable($k)
+            Write-Host "VERDICT $k=$v (expected $($expected[$k]))"
+            if ($v -ne $expected[$k]) { $bad += $k }
+          }
+          if ($bad.Count) { throw "unexpected: $($bad -join ', ')" }

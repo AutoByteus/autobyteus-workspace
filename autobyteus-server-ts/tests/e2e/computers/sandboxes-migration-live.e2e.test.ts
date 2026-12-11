@@ -2,36 +2,39 @@
  * The upgrade from autobyteus-581's sandboxes, live (autobyteus-739 AC-010, DS-007): a test-owned data folder seeded
  * with what a released node left (a records file naming two sandboxes, their two result folders, a `sandbox: true`
  * peer beside a normal one, the old `.env` image key) and one running sandbox container with an anonymous volume,
- * labelled as the released code labelled it (named and removed by its exact name). The BUILT server (this worktree's
- * `dist/app.js`) starts on it: the first start removes the container with its volume, the records file and the
+ * labelled as the released code labelled it (named and removed by its exact name), in a test-owned Docker: the test
+ * engine's (autobyteus-770, `helpers/test-engine.ts`; these suites never call Docker Desktop). The BUILT server (this
+ * worktree's `dist/app.js`) starts on it with a PATH `docker` that runs the test engine's (the migration calls PATH
+ * `docker`, as it calls Docker Desktop's on a user's Mac): the first start removes the container with its volume, the records file and the
  * sandbox peer, moves both folders under `computers/` with their files, and renames the key with its value; a second
  * start changes nothing.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1, Docker Desktop on macOS, a built server (`pnpm -C autobyteus-server-ts build`) and
- * SANDBOXES_MIGRATION_LIVE_E2E_IMAGE: any local image with `sleep` (the stale container only sleeps). Command:
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
+ * (COMPUTER_LIVE_E2E_DOCKER_HOST and COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them)
+ * and SANDBOXES_MIGRATION_LIVE_E2E_IMAGE: any image in that engine with `sleep` (the stale container only sleeps). Command:
  *   RUN_COMPUTER_LIVE_E2E=1 SANDBOXES_MIGRATION_LIVE_E2E_IMAGE=<image> \
+ *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/sandboxes-migration-live.e2e.test.ts --no-watch
  * SANDBOXES_MIGRATION_LIVE_E2E_EVIDENCE_DIR (optional) keeps a value-free JSON summary.
  */
-import { execFile } from "node:child_process";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { promisify } from "node:util";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   removeOwnedTestRuntime,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { dockerCallsOf, engineDocker, engineDockerShim, testEngineEndpoint } from "./helpers/test-engine.js";
 
 type Json = Record<string, any>;
 
-const execFileAsync = promisify(execFile);
 const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.SANDBOXES_MIGRATION_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.SANDBOXES_MIGRATION_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
-const READY = GATE && Boolean(IMAGE) && process.platform === "darwin";
+const ENGINE = testEngineEndpoint();
+const READY = GATE && Boolean(IMAGE) && ENGINE !== null && process.platform === "darwin";
 const ROOT = path.join(testRuntimeRoot, `sandboxes-migration-live-${randomBytes(4).toString("hex")}`);
 const NODE_ID = `srv_${randomBytes(24).toString("base64url")}`;
 const SBX_A = `sbx_${randomBytes(5).toString("hex")}`;
@@ -40,14 +43,10 @@ const CONTAINER = `autobyteus-${SBX_A}`;
 const ADDED = "2026-12-01T10:00:00.000Z";
 const OLD_IMAGE_VALUE = "example.invalid/autobyteus-server:581-validation";
 
-const docker = async (...args: string[]) => {
-  try {
-    const { stdout } = await execFileAsync("docker", args, { maxBuffer: 16 * 1024 * 1024 });
-    return { code: 0, stdout: String(stdout) };
-  } catch (error: any) {
-    return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? "") };
-  }
-};
+const docker = ENGINE ? engineDocker(ENGINE) : async (..._args: string[]) => ({ code: 1, stdout: "", stderr: "no test engine" });
+/** The node's PATH `docker`: the test engine's, each call recorded. */
+const BIN = `${ROOT}-bin`;
+const nodeEnvironment = () => ({ PATH: `${BIN}:${process.env.PATH ?? "/usr/bin:/bin"}` });
 const at = (...parts: string[]) => path.join(ROOT, ...parts);
 const write = (relative: string, content: string) => {
   fs.mkdirSync(path.dirname(at(relative)), { recursive: true, mode: 0o700 });
@@ -79,7 +78,7 @@ const migrationLines = (output: string) => output.split("\n")
 describe.skipIf(!READY)("the upgrade from sandboxes, live (autobyteus-739 AC-010)", () => {
   afterAll(async () => {
     if ((await docker("container", "inspect", "--format", "{{.Name}}", CONTAINER)).code === 0) await docker("rm", "-f", "-v", CONTAINER);
-    await removeOwnedTestRuntime(ROOT).catch(() => undefined);
+    for (const root of [ROOT, BIN]) await removeOwnedTestRuntime(root).catch(() => undefined);
   }, 120_000);
 
   it("MIG-01: the first start removes the leftovers and keeps the results; a second start changes nothing", async () => {
@@ -101,8 +100,9 @@ describe.skipIf(!READY)("the upgrade from sandboxes, live (autobyteus-739 AC-010
     const volumes = (JSON.parse((await docker("inspect", CONTAINER, "--format", "{{json .Mounts}}")).stdout) as Json[])
       .filter((m) => m.Type === "volume").map((m) => m.Name as string);
     expect(volumes).toHaveLength(1);
+    engineDockerShim(ENGINE!, BIN);
 
-    const first = await startBuiltTestServer({ runtimeRoot: ROOT, environment: {} });
+    const first = await startBuiltTestServer({ runtimeRoot: ROOT, environment: nodeEnvironment() });
     let firstOutput = "";
     try {
       // The migration runs before the server serves; give Docker's removal a moment to show.
@@ -126,7 +126,7 @@ describe.skipIf(!READY)("the upgrade from sandboxes, live (autobyteus-739 AC-010
     };
     const settled = snapshot();
 
-    const second = await startBuiltTestServer({ runtimeRoot: ROOT, environment: {} });
+    const second = await startBuiltTestServer({ runtimeRoot: ROOT, environment: nodeEnvironment() });
     let secondOutput = "";
     try {
       await new Promise((resolve) => setTimeout(resolve, 2_000));
@@ -136,7 +136,7 @@ describe.skipIf(!READY)("the upgrade from sandboxes, live (autobyteus-739 AC-010
     }
     const unchanged = JSON.stringify(snapshot()) === JSON.stringify(settled);
 
-    const summary = { after, unchanged, firstStartMigrationLines: migrationLines(firstOutput), secondStartMigrationLines: migrationLines(secondOutput) };
+    const summary = { after, unchanged, dockerCalls: dockerCallsOf(BIN), firstStartMigrationLines: migrationLines(firstOutput), secondStartMigrationLines: migrationLines(secondOutput) };
     if (EVIDENCE_DIR) {
       fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
       fs.writeFileSync(path.join(EVIDENCE_DIR, "MIG-01.json"), `${JSON.stringify(summary, null, 2)}\n`);

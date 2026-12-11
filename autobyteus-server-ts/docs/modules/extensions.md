@@ -10,7 +10,7 @@ authentication, never app code) from any repository, and its token stays in the 
 capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
 (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 and 2)
+## The extension contract (versions 1 to 3)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -19,7 +19,12 @@ Part 6 and the stored state are AutoByteus-internal and change with the app.
 **Version 2** (autobyteus-736) is version 1 plus a **routed network provider**: `networkKind` and `needsHostNetwork` in
 `extension.json`, and `ctx.hostNetwork` for its server part. A routed provider cannot work on an older AutoByteus (its
 core cannot admit, discover or address over the computer's VPN), so it needs the new version; an older AutoByteus shows
-"Needs a newer AutoByteus". This AutoByteus runs extensions of versions 1 and 2.
+"Needs a newer AutoByteus".
+
+**Version 3** (autobyteus-770) is version 2 plus the role **`computer-engine`**: the engine agents' computers run in
+([part 4, the role `computer-engine`](#the-role-computer-engine)). An older AutoByteus would install it and keep using
+Docker Desktop, so the role is read only from version 3 (`provides: "computer-engine"` in an older version reads as no
+role). This AutoByteus runs extensions of versions 1 to 3.
 
 ### 1. `extension.json` (package root)
 
@@ -45,9 +50,9 @@ core cannot admit, discover or address over the computer's VPN), so it needs the
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses, today only `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"). At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 3, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine). At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
-| `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker and can't see this computer's VPN.") |
+| `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
 
 ### 2. The package
 
@@ -103,6 +108,36 @@ unpacking. Only the module's own `actions` keys can be called. It registers no r
 the node's process: a server part that blocks the event loop blocks the node, so long work goes to the programs it
 starts. Everything it throws is contained to its own card.
 
+#### The role `computer-engine`
+
+The provider's actions, which core calls through `callAction(id, action, { json, bytes: null })`, answered in call
+order, except that a stop never waits behind a `start`: a `stop` (the action, or the part's `stop(ctx)`) cancels a
+`start` in flight, which then throws, and stops the machine by force, within core's 5 s bound even while the machine
+boots. The part's `stop(ctx)` waits behind no action at all: it also joins a `stop` action in flight and forces it, and
+that action then answers with it (autobyteus-770 SR-008, SR-009):
+
+- **`start`** `{ "hostFolders": [{ "path", "writable" }] }` → `{ "dockerCommand", "dockerHost", "dockerConfig" }`. The
+  engine runs when it answers (it starts its machine when stopped, at once when running). `hostFolders` are absolute
+  folders of this computer its machine sees at the same path, nothing else: the folders computers can share,
+  read-only, and the node's computers folder, writable. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
+  Docker socket (`unix://…`), `dockerConfig` a CLI config folder of its own (the user's `~/.docker` never applies). A
+  start that cannot start the engine throws with the reason.
+- **`stop`** `{}` → `{}`: stops the machine; every container in it stops with it. A stopped engine answers at once.
+- **`status`** (part 4): ready when installed and able to start; "Stopped: starts when an agent creates a computer" or
+  "Running".
+
+`ctx.shortDir` (version 3, SR-007) is given only to the provider of this role: a second folder of the extension with a
+short path, `<data dir>/vm/<first 6 hex digits of SHA-256 of its id>`, for files whose full path has a length limit (a
+virtual machine's UNIX sockets: 104 bytes on macOS, measured after symbolic links are resolved; `ctx.dir` is too long
+for them). Core neither creates nor fills it; it is kept on update and deleted on remove (before `<id>/`) and by the
+start sweep of an unfinished install. The provider refuses at Install, before any download, when even this folder is
+too long (an account name over 34 characters with the default data folder, or a longer data folder).
+
+What the role guarantees: containers reach this computer's loopback as `host.docker.internal`; a port a container
+publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a container writes into a writable host
+folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
+stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
+
 ### 5. The page bridge
 
 The page is shown in its card in a frame with `sandbox="allow-scripts"` and `connect-src 'none'`: it cannot reach the
@@ -145,17 +180,28 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 - **Stored state** (`<data dir>/extensions`): `state.json` `{ "<id>": { "enabled": true } }` (the only fact AutoByteus
   keeps; an installed extension without an entry is Off; an unreadable file reads as everything Off and is not
   rewritten until a change), and per extension `<id>/package/` (installed ⇔ a valid `package/extension.json`),
-  `<id>/data/` (`ctx.dir`) and `<id>/extension.log` (1 MB, the older half dropped).
+  `<id>/data/` (`ctx.dir`) and `<id>/extension.log` (1 MB, the older half dropped); for the `computer-engine` role,
+  `<data dir>/vm/<6 hex>/` (`ctx.shortDir`).
 - **Install:** download and check into `<id>/package.new/`, run `install(ctx)` from there with progress, rename to
-  `package/`, write `enabled: true`, then `start`. An install cut short leaves no `package/`. **Update:** the same, with
+  `package/`, write `enabled: true`, then `start`. An install cut short leaves no `package/`; at the node's next start,
+  before the extensions that are on start, a folder with no `state.json` entry and no `package/` is deleted, and a
+  `package.new/` beside an installed `package/` too, each after its staged server part's `stop(ctx)` (autobyteus-770;
+  nothing when `state.json` cannot be read; each under the extension's own lifecycle lock, so a running Install is
+  never touched). **Update:** the same, with
   the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"). **Remove:**
-  stop, delete `<id>/`, then its entry. One lifecycle operation per extension at a time.
+  stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
+  only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
+  `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed
+  version ("Update to x failed: <name> could not be stopped") and does not start it again, and the part stays loaded, so
+  the next attempt stops it again (autobyteus-770 DS-004). Off logs a failed stop and is off. One lifecycle operation per
+  extension at a time.
 - **Roles** (`provides`, autobyteus-661): `manager.enabledProvider(role)` names the extension that is on and provides it
   (the node resolves its private network through it at every call, never by importing the extension). The app finds the
   network extension by this role too, never by its id, and labels the network with that extension's own name (autobyteus-737). Installing a
   second provider of a role that another extension provides leaves it Off.
 - **Start and stop:** the extensions that are on start in the background after the node listens; turning one on starts
-  it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each).
+  it, off stops it (a late `start` result after Off is ignored); all stop with the node (5 s each), and so does a part
+  that is installing (autobyteus-770).
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
@@ -189,6 +235,12 @@ choice and the Test are AutoByteus's own (the renderer's storage, shared by ever
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
 
+- **Stopping listeners** (autobyteus-770 SR-008): `manager.onStopping(listener)` tells a listener each extension whose
+  server part is about to be stopped by Off, Update, Remove or Install again (not the node's stop), with the role it
+  provides, once the extension is marked busy or off (no new action reaches it) and before its `stop(ctx)`. Each listener
+  is awaited, at most 5 s; one that fails or runs over is logged and the stop goes on
+  (`extension-stopping-listeners.ts`). Computers use it to let go of the Computer Engine and remove every computer
+  before the engine's virtual machine goes.
 - **Removed listeners** (autobyteus-736): `manager.onRemoved(listener)` tells a listener each extension removed, with its
   description and whether it was on; the private network uses it to turn "Visible on my private network" off when the
   routed provider that was on is removed (REQ-008).
@@ -219,3 +271,15 @@ with the facts of the VPN last used, for its page) and answers `status`, `useNet
 `ctx.hostNetwork`. Core does admission, discovery, pairing and the access code's address itself
 ([private_network.md](./private_network.md#routed-providers-your-vpn)). Its page shows this computer's address, network
 and interface on the VPN, the other connected VPNs, and Stop using.
+
+## Computer Engine (`computer-engine`)
+
+Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`), contract version 3, `provides:
+"computer-engine"` (autobyteus-770): the engine agents' computers run in, without Docker Desktop. Its server part runs a
+Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx.shortDir` and everything else in
+`ctx.dir`, no administrator password. Install
+downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the
+machine up offline; the stamp `engine.json` is written last, so an install or Update cut short is cleared at the next
+one, and an Update whose download fails leaves the old machine working. Core starts it with the first computer and stops
+it after the last ([computers.md](./computers.md#the-computer-engine)). Package: `AutoByteus/autobyteus-extensions`,
+`computer-engine/`.

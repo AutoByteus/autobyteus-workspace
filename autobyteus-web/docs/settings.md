@@ -527,6 +527,15 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.
+- **Extensions → Computer Engine** (`ExtensionCard.vue`, autobyteus-770; not in a group, like Voice Input): the
+  extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
+  [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
+  Install downloads and the disk it may use before Install, shows the download's progress, and then reads "Stopped:
+  starts when an agent creates a computer" while no computer exists. Off, Update and Remove remove the computers it
+  runs. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
+  running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
+  An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
 - **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
   and Unpair on a row run their plan directly; a fixing button (Pair again, Try again) and Remove
   confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access

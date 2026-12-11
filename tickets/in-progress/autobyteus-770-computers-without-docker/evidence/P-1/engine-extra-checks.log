@@ -1,0 +1,9 @@
+2026-12-11T08:46:46Z host loopback via host.docker.internal: hello-from-host-loopback
+2026-12-11T08:46:46Z memory.max inside: 6442450944
+2026-12-11T08:46:46Z cpu.max inside: 400000 100000
+2026-12-11T08:46:46Z inspect limits: mem=6442450944 nanocpus=4000000000
+2026-12-11T08:46:46Z owner on host of a file the computer wrote: normy:wheel -rw-r--r--
+2026-12-11T08:46:46Z screen port mapping: 127.0.0.1:32768
+2026-12-11T08:46:46Z docker info OperatingSystem: Ubuntu 26.04.1 LTS | 7.0.0-44-generic | rootless=[name=seccomp,profile=builtin name=rootless name=cgroupns]
+2026-12-11T08:46:47Z removed: autobyteus-cmp_probe770x
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/tickets/in-progress/autobyteus-770-computers-without-docker/probes/engine-extra-checks.sh: line 32: 85346 Terminated: 15          python3 -I -m http.server "$PORT" --bind 127.0.0.1 --directory "$DATA/host-web" > /dev/null 2>&1

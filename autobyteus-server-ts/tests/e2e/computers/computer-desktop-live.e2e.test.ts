@@ -1,8 +1,12 @@
 /**
  * A computer's screen and lifetime through the node's real routes (autobyteus-739; AC-004, AC-006, data-contract §2,
  * DS-004..DS-006, DS-009). A test-owned IN-PROCESS Studio server (the real composition, node access gate,
- * `GET /rest/computers` and `/ws/computer-desktop`) creates real computers with real Docker through the real tools,
- * called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
+ * `GET /rest/computers` and `/ws/computer-desktop`) creates real computers in the test engine (autobyteus-770: a Computer
+ * Engine virtual machine, `helpers/test-engine.ts`) through the real tools. `ComputerEngineRole` itself is mocked
+ * (`vi.mock` below: `start` answers the test engine's endpoint, `stop` leaves it running); no provider or extension is
+ * involved. The real role with the real provider is proven in `computer-engine-live.e2e.test.ts` (CEL), and the real
+ * role with a catalog-installed stand-in provider in `computer-live.e2e.test.ts` and
+ * `../applications/application-computers-live.e2e.test.ts`. The tools are called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
  * base image is published (DEC-008), the plain computer's image is the locally built base with the Chromium switch, and
  * the idle time is 2 minutes instead of 30 (TESTING.md § Computers: the manager in-process with the local image). The
  * screen is read and driven by a minimal RFB client in this test over the real WebSocket route, as Studio's noVNC does.
@@ -30,41 +34,54 @@
  *   drives its Chromium with the browser-automation launcher, asks the user to sign in; the user (this test) types the
  *   password over the Control stream; the agent reads the secret and destroys the computer.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1, Docker Desktop on macOS, COMPUTER_DESKTOP_LIVE_E2E_IMAGE (a base image with the
- * Chromium switch, e.g. `autobyteus-local/chrome-vnc:739-default`), ANTIGRAVITY_CLI_COMMAND (absolute path of
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), COMPUTER_DESKTOP_LIVE_E2E_IMAGE (a
+ * base image with the Chromium switch in that engine, e.g. the pinned `autobyteus/chrome-vnc@sha256:…`), ANTIGRAVITY_CLI_COMMAND (absolute path of
  * `tests/fixtures/agy-failure-cli.mjs`). DSK-06 also needs AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE
  * (an image running this worktree's server package on that base, TESTING.md § Computers); DSK-07 needs
  * AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_SKILLS (a folder holding the `autobyteus-computers` and
  * `browser-automation` skills). Command (repository root; about 25 minutes):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+ *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     RUN_COMPUTER_LIVE_E2E=1 COMPUTER_DESKTOP_LIVE_E2E_IMAGE=<base> COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE=<node image> \
  *     COMPUTER_DESKTOP_LIVE_E2E_SKILLS=<skills folder> ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-desktop-live.e2e.test.ts --no-watch
  * COMPUTER_DESKTOP_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards no container
  * this test created is left (the failsafe removes them by exact name).
  */
-import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { engineDocker, testEngineEndpoint } from "./helpers/test-engine.js";
 
 const IMAGE = process.env.COMPUTER_DESKTOP_LIVE_E2E_IMAGE?.trim() ?? "";
 const NODE_IMAGE = process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE?.trim() ?? "";
 const SKILLS = process.env.COMPUTER_DESKTOP_LIVE_E2E_SKILLS?.trim() ?? "";
 const AGY = process.env.ANTIGRAVITY_CLI_COMMAND?.trim() ?? "";
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && process.platform === "darwin";
+const ENGINE = testEngineEndpoint();
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && ENGINE !== null && process.platform === "darwin";
 
 // Before the server modules load: the local base for plain computers and a 2-minute idle time (TESTING.md § Computers).
 vi.mock("../../../src/computers/computer-images.js", async (original) => ({
   ...(await original<typeof import("../../../src/computers/computer-images.js")>()),
   plainComputerImage: () => process.env.COMPUTER_DESKTOP_LIVE_E2E_IMAGE?.trim() || null,
 }));
+// `ComputerEngineRole` mocked: its `start` answers the test engine, no provider or extension (autobyteus-770).
+vi.mock("../../../src/computers/computer-engine-role.js", async () => {
+  const { testEngineEndpoint: endpointOf } = await import("./helpers/test-engine.js");
+  const endpoint = endpointOf();
+  class ComputerEngineRole {
+    async unavailable() { return null; }
+    async start() { if (!endpoint) throw new Error("no test engine"); return endpoint; }
+    async stop() { /* the test engine keeps running */ }
+  }
+  return { ComputerEngineRole };
+});
 vi.mock("../../../src/computers/computer-settings.js", async (original) => {
   const real = await original<typeof import("../../../src/computers/computer-settings.js")>();
   return { ...real, COMPUTER_LIMITS: Object.freeze({ ...real.COMPUTER_LIMITS, idleMinutes: 2 }) };
@@ -92,7 +109,6 @@ import { closeLiveServerVault, initializeLiveServerVault } from "../../../../tes
 
 type Json = Record<string, any>;
 type Frame = { type: string; payload: Json };
-const execFileAsync = promisify(execFile);
 const VAULT = Boolean(capturedTestVaultSetting());
 const EVIDENCE_DIR = process.env.COMPUTER_DESKTOP_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const CASE_TIMEOUT = 1_200_000;
@@ -106,14 +122,7 @@ const until = async (check: () => boolean | Promise<boolean>, label: string, ms 
   }
   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice(0, 300)})` : ""}`);
 };
-const docker = async (...args: string[]) => {
-  try {
-    const { stdout } = await execFileAsync("docker", args, { maxBuffer: 16 * 1024 * 1024 });
-    return { code: 0, stdout: String(stdout) };
-  } catch (error: any) {
-    return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? "") };
-  }
-};
+const docker = ENGINE ? engineDocker(ENGINE) : async (..._args: string[]) => ({ code: 1, stdout: "", stderr: "no test engine" });
 const evidence = (name: string, summary: Json) => {
   if (!EVIDENCE_DIR) return;
   fs.mkdirSync(EVIDENCE_DIR, { recursive: true });

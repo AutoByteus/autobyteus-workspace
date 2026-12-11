@@ -1,0 +1,21 @@
+{
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.1",
+    "ready": true,
+    "message": "Stopped: starts when an agent creates a computer"
+  },
+  "log": [
+    "2026-12-11T22:32:37.685Z stop: not stopped in time (timed out after 3000 ms); stopping it by force",
+    "2026-12-11T22:32:37.708Z update: to 1.0.1 from https://127.0.0.1:57599/computer-engine-1.0.1-e2d7a954.tar.gz",
+    "2026-12-11T22:32:37.720Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-11T22:32:37.789Z install: Lima 2.3.1 already downloaded",
+    "2026-12-11T22:32:38.916Z install: Ubuntu 26.04 already downloaded",
+    "2026-12-11T22:32:39.006Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-11T22:32:39.016Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-11T22:32:39.016Z install: the virtual machine is kept: its pinned files did not change",
+    "2026-12-11T22:32:39.019Z update: computer-engine 1.0.1 installed"
+  ],
+  "nextReadyMs": 9270,
+  "hostDockerCalls": []
+}

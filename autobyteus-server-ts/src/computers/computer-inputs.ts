@@ -1,4 +1,4 @@
-import { ComputerFolderError, isSharedFolderName, resolveGivenFolder } from "./computer-folders.js";
+import { ComputerFolderError, isSharedFolderName, resolveGivenFolder, sharedFolderRoots, withinSharedRoots } from "./computer-folders.js";
 import { ComputerRefusal } from "./computer-refusal.js";
 
 /** A host folder an agent shares with a new computer, read-only, under its name. */
@@ -20,7 +20,10 @@ export const resolveAgentPackages = async (given: readonly unknown[], protectedF
   return resolved;
 };
 
-/** A new computer's shared folders: valid, distinct names and folders `resolveGivenFolder` accepts, else `COMPUTER_SHARED_FOLDER_INVALID`. */
+/**
+ * A new computer's shared folders: valid, distinct names and folders `resolveGivenFolder` accepts, inside a shared-folder
+ * root the engine's virtual machine sees (autobyteus-770), else `COMPUTER_SHARED_FOLDER_INVALID`.
+ */
 export const resolveSharedFolders = async (given: readonly SharedFolder[], protectedFolders: ProtectedFolders): Promise<SharedFolder[]> => {
   const names = new Set<string>();
   const resolved: SharedFolder[] = [];
@@ -29,11 +32,14 @@ export const resolveSharedFolders = async (given: readonly SharedFolder[], prote
     if (!isSharedFolderName(folder?.name)) throw refuse("its name must be 1 to 40 lower-case letters, digits or '-', starting with a letter or digit.");
     if (names.has(folder.name)) throw refuse(`the name '${folder.name}' is used twice.`);
     names.add(folder.name);
+    let folderPath: string;
     try {
-      resolved.push(Object.freeze({ path: await resolveGivenFolder(folder.path, protectedFolders), name: folder.name }));
+      folderPath = await resolveGivenFolder(folder.path, protectedFolders);
     } catch (error) {
       throw refuse(error instanceof ComputerFolderError ? error.message : String(error));
     }
+    if (!withinSharedRoots(folderPath)) throw refuse(`it is outside the folders computers can share: ${sharedFolderRoots().join(", ")}.`);
+    resolved.push(Object.freeze({ path: folderPath, name: folder.name }));
   }
   return resolved;
 };

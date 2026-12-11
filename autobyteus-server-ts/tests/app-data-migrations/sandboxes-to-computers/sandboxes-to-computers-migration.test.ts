@@ -77,10 +77,12 @@ beforeEach(async () => {
 afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
 
 describe("SandboxesToComputersMigration (20261207_sandboxes_to_computers)", () => {
-  it("is registered last, after its prerequisite; startup only; holds nothing back", () => {
+  it("is registered after its prerequisite; startup only; holds nothing back", () => {
     const definitions = new AppDataMigrationRegistry().listDefinitions();
-    expect(definitions.at(-1)).toBeInstanceOf(SandboxesToComputersMigration);
-    expect(definitions.at(-1)).toMatchObject({
+    const index = definitions.findIndex((definition) => definition.id === SANDBOXES_TO_COMPUTERS_MIGRATION_ID);
+    expect(index).toBeGreaterThan(definitions.findIndex((definition) => definition.id === "20261206_peer_private_network_provider"));
+    expect(definitions[index]).toBeInstanceOf(SandboxesToComputersMigration);
+    expect(definitions[index]).toMatchObject({
       id: SANDBOXES_TO_COMPUTERS_MIGRATION_ID, requiredOnStartup: true, executionPolicy: "STARTUP_ONLY",
       prerequisiteMigrationIds: ["20261206_peer_private_network_provider"], holdsBackCapabilities: [],
     });

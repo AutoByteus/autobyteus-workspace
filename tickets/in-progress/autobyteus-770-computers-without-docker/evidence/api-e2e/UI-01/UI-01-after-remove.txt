@@ -1,0 +1,5 @@
+# after Remove through the card: Fri Dec 11 22:31:55 CET 2026
+ls: /private/tmp/ab770i/server-data/extensions/computer-engine: No such file or directory
+ls: /private/tmp/ab770i/server-data/vm/c8ce75: No such file or directory
+limactl processes: 3
+# correction 22:32: the 'limactl processes: 3' line counted this check's own shell command lines (their text holds 'limactl processes'); the exact listing (ps args holding '/bin/limactl') gives count=0 (the engine is stopped after Install: 'Stopped: starts when an agent creates a computer')

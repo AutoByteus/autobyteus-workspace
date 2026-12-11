@@ -1,0 +1,47 @@
+# IMP-08
+# Command: cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run components/settings/extensions components/settings/__tests__/ExtensionsManager.spec.ts --maxWorkers=2
+# Commit: superrepo 9000867e74 (web files unchanged since)
+# Environment: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1
+# Date: 2026-12-11
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/ExtensionCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/__tests__/ExtensionsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (12 tests) 45ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (6 tests) 43ms
+stderr | components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts (4 tests) 15ms
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  15:00:26
+   Duration  10.00s (transform 4.12s, setup 16.28s, collect 574ms, tests 104ms, environment 561ms, prepare 363ms)
+

@@ -1,0 +1,5 @@
+# Docker Hub autobyteus/autobyteus-server, read from https://hub.docker.com/v2/repositories/autobyteus/autobyteus-server/tags/<tag> on 2026-12-12
+1.5.16-beta.5  sha256:a72dce979ce897e3c529512d2c68026e383d9c2ac20fa4418c5b840211bee0b1  last_updated 2026-12-11T22:59:18Z  amd64 arm64
+beta           sha256:a72dce979ce897e3c529512d2c68026e383d9c2ac20fa4418c5b840211bee0b1  last_updated 2026-12-11T22:59:25Z  amd64 arm64
+latest         sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9  last_updated 2026-12-07T19:47:11Z  amd64 arm64   (unchanged)
+1.5.16-beta.4  sha256:4e3ad8e5638aa1bbfd2614de8afe3accb55a377982821f0efb326f171368d96a  last_updated 2026-12-11T13:35:21Z  amd64 arm64   (unchanged)

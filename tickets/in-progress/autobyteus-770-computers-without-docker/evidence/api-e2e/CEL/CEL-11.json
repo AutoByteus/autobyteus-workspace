@@ -1,0 +1,15 @@
+{
+  "recordsAtOff": [
+    "cmp_75855fa5b5:starting"
+  ],
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_START_FAILED",
+    "message": "Docker could not start the computer: Unable to find image 'autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247' locally\ndocker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247: Pulling from autobyteus/chrome-vnc\n1f1321444a67: Pulling fs layer\n4fdc"
+  },
+  "recordsAfter": [
+    "cmp_75855fa5b5:removing"
+  ],
+  "gone": false,
+  "machineProcesses": []
+}

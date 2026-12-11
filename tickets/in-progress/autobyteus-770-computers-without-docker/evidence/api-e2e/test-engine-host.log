@@ -1,0 +1,427 @@
+# PROBE-VM60 / shared test engine: test-engine-host.mjs with extensions c41988b computer-engine; Fri Dec 11 18:52:12 CET 2026; env -i PATH HOME=<fresh> TMPDIR=/private/tmp/ab770t AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab770d
+2026-12-11T17:52:12.686Z [progress] Downloading Lima 2.3.1 (1 of 4)
+2026-12-11T17:52:12.691Z [engine] install: downloading Lima 2.3.1 from /private/tmp/ab770d/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-11T17:52:12.694Z [progress] Downloading Lima 2.3.1 (1 of 4) 0%
+2026-12-11T17:52:12.700Z [progress] Downloading Lima 2.3.1 (1 of 4) 1%
+2026-12-11T17:52:12.701Z [progress] Downloading Lima 2.3.1 (1 of 4) 2%
+2026-12-11T17:52:12.706Z [progress] Downloading Lima 2.3.1 (1 of 4) 3%
+2026-12-11T17:52:12.708Z [progress] Downloading Lima 2.3.1 (1 of 4) 4%
+2026-12-11T17:52:12.712Z [progress] Downloading Lima 2.3.1 (1 of 4) 5%
+2026-12-11T17:52:12.741Z [progress] Downloading Lima 2.3.1 (1 of 4) 6%
+2026-12-11T17:52:12.744Z [progress] Downloading Lima 2.3.1 (1 of 4) 7%
+2026-12-11T17:52:12.746Z [progress] Downloading Lima 2.3.1 (1 of 4) 8%
+2026-12-11T17:52:12.748Z [progress] Downloading Lima 2.3.1 (1 of 4) 9%
+2026-12-11T17:52:12.749Z [progress] Downloading Lima 2.3.1 (1 of 4) 10%
+2026-12-11T17:52:12.751Z [progress] Downloading Lima 2.3.1 (1 of 4) 11%
+2026-12-11T17:52:12.752Z [progress] Downloading Lima 2.3.1 (1 of 4) 12%
+2026-12-11T17:52:12.760Z [progress] Downloading Lima 2.3.1 (1 of 4) 13%
+2026-12-11T17:52:12.761Z [progress] Downloading Lima 2.3.1 (1 of 4) 14%
+2026-12-11T17:52:12.765Z [progress] Downloading Lima 2.3.1 (1 of 4) 15%
+2026-12-11T17:52:12.766Z [progress] Downloading Lima 2.3.1 (1 of 4) 16%
+2026-12-11T17:52:12.767Z [progress] Downloading Lima 2.3.1 (1 of 4) 17%
+2026-12-11T17:52:12.775Z [progress] Downloading Lima 2.3.1 (1 of 4) 18%
+2026-12-11T17:52:12.776Z [progress] Downloading Lima 2.3.1 (1 of 4) 19%
+2026-12-11T17:52:12.781Z [progress] Downloading Lima 2.3.1 (1 of 4) 20%
+2026-12-11T17:52:12.790Z [progress] Downloading Lima 2.3.1 (1 of 4) 21%
+2026-12-11T17:52:12.793Z [progress] Downloading Lima 2.3.1 (1 of 4) 22%
+2026-12-11T17:52:12.797Z [progress] Downloading Lima 2.3.1 (1 of 4) 23%
+2026-12-11T17:52:12.798Z [progress] Downloading Lima 2.3.1 (1 of 4) 24%
+2026-12-11T17:52:12.799Z [progress] Downloading Lima 2.3.1 (1 of 4) 25%
+2026-12-11T17:52:12.800Z [progress] Downloading Lima 2.3.1 (1 of 4) 26%
+2026-12-11T17:52:12.805Z [progress] Downloading Lima 2.3.1 (1 of 4) 27%
+2026-12-11T17:52:12.807Z [progress] Downloading Lima 2.3.1 (1 of 4) 28%
+2026-12-11T17:52:12.814Z [progress] Downloading Lima 2.3.1 (1 of 4) 29%
+2026-12-11T17:52:12.815Z [progress] Downloading Lima 2.3.1 (1 of 4) 30%
+2026-12-11T17:52:12.817Z [progress] Downloading Lima 2.3.1 (1 of 4) 31%
+2026-12-11T17:52:12.818Z [progress] Downloading Lima 2.3.1 (1 of 4) 32%
+2026-12-11T17:52:12.819Z [progress] Downloading Lima 2.3.1 (1 of 4) 33%
+2026-12-11T17:52:12.826Z [progress] Downloading Lima 2.3.1 (1 of 4) 34%
+2026-12-11T17:52:12.827Z [progress] Downloading Lima 2.3.1 (1 of 4) 35%
+2026-12-11T17:52:12.828Z [progress] Downloading Lima 2.3.1 (1 of 4) 36%
+2026-12-11T17:52:12.833Z [progress] Downloading Lima 2.3.1 (1 of 4) 37%
+2026-12-11T17:52:12.834Z [progress] Downloading Lima 2.3.1 (1 of 4) 38%
+2026-12-11T17:52:12.839Z [progress] Downloading Lima 2.3.1 (1 of 4) 39%
+2026-12-11T17:52:12.840Z [progress] Downloading Lima 2.3.1 (1 of 4) 40%
+2026-12-11T17:52:12.841Z [progress] Downloading Lima 2.3.1 (1 of 4) 41%
+2026-12-11T17:52:12.847Z [progress] Downloading Lima 2.3.1 (1 of 4) 42%
+2026-12-11T17:52:12.847Z [progress] Downloading Lima 2.3.1 (1 of 4) 43%
+2026-12-11T17:52:12.848Z [progress] Downloading Lima 2.3.1 (1 of 4) 44%
+2026-12-11T17:52:12.849Z [progress] Downloading Lima 2.3.1 (1 of 4) 45%
+2026-12-11T17:52:12.849Z [progress] Downloading Lima 2.3.1 (1 of 4) 46%
+2026-12-11T17:52:12.850Z [progress] Downloading Lima 2.3.1 (1 of 4) 47%
+2026-12-11T17:52:12.856Z [progress] Downloading Lima 2.3.1 (1 of 4) 48%
+2026-12-11T17:52:12.857Z [progress] Downloading Lima 2.3.1 (1 of 4) 49%
+2026-12-11T17:52:12.865Z [progress] Downloading Lima 2.3.1 (1 of 4) 50%
+2026-12-11T17:52:12.866Z [progress] Downloading Lima 2.3.1 (1 of 4) 51%
+2026-12-11T17:52:12.866Z [progress] Downloading Lima 2.3.1 (1 of 4) 52%
+2026-12-11T17:52:12.867Z [progress] Downloading Lima 2.3.1 (1 of 4) 53%
+2026-12-11T17:52:12.867Z [progress] Downloading Lima 2.3.1 (1 of 4) 54%
+2026-12-11T17:52:12.868Z [progress] Downloading Lima 2.3.1 (1 of 4) 55%
+2026-12-11T17:52:12.870Z [progress] Downloading Lima 2.3.1 (1 of 4) 56%
+2026-12-11T17:52:12.870Z [progress] Downloading Lima 2.3.1 (1 of 4) 57%
+2026-12-11T17:52:12.872Z [progress] Downloading Lima 2.3.1 (1 of 4) 58%
+2026-12-11T17:52:12.876Z [progress] Downloading Lima 2.3.1 (1 of 4) 59%
+2026-12-11T17:52:12.877Z [progress] Downloading Lima 2.3.1 (1 of 4) 60%
+2026-12-11T17:52:12.884Z [progress] Downloading Lima 2.3.1 (1 of 4) 61%
+2026-12-11T17:52:12.884Z [progress] Downloading Lima 2.3.1 (1 of 4) 62%
+2026-12-11T17:52:12.885Z [progress] Downloading Lima 2.3.1 (1 of 4) 63%
+2026-12-11T17:52:12.886Z [progress] Downloading Lima 2.3.1 (1 of 4) 64%
+2026-12-11T17:52:12.887Z [progress] Downloading Lima 2.3.1 (1 of 4) 65%
+2026-12-11T17:52:12.894Z [progress] Downloading Lima 2.3.1 (1 of 4) 66%
+2026-12-11T17:52:12.899Z [progress] Downloading Lima 2.3.1 (1 of 4) 67%
+2026-12-11T17:52:12.899Z [progress] Downloading Lima 2.3.1 (1 of 4) 68%
+2026-12-11T17:52:12.904Z [progress] Downloading Lima 2.3.1 (1 of 4) 69%
+2026-12-11T17:52:12.905Z [progress] Downloading Lima 2.3.1 (1 of 4) 70%
+2026-12-11T17:52:12.905Z [progress] Downloading Lima 2.3.1 (1 of 4) 71%
+2026-12-11T17:52:12.906Z [progress] Downloading Lima 2.3.1 (1 of 4) 72%
+2026-12-11T17:52:12.907Z [progress] Downloading Lima 2.3.1 (1 of 4) 73%
+2026-12-11T17:52:12.911Z [progress] Downloading Lima 2.3.1 (1 of 4) 74%
+2026-12-11T17:52:12.912Z [progress] Downloading Lima 2.3.1 (1 of 4) 75%
+2026-12-11T17:52:12.916Z [progress] Downloading Lima 2.3.1 (1 of 4) 76%
+2026-12-11T17:52:12.921Z [progress] Downloading Lima 2.3.1 (1 of 4) 77%
+2026-12-11T17:52:12.922Z [progress] Downloading Lima 2.3.1 (1 of 4) 78%
+2026-12-11T17:52:12.923Z [progress] Downloading Lima 2.3.1 (1 of 4) 79%
+2026-12-11T17:52:12.924Z [progress] Downloading Lima 2.3.1 (1 of 4) 80%
+2026-12-11T17:52:12.924Z [progress] Downloading Lima 2.3.1 (1 of 4) 81%
+2026-12-11T17:52:12.930Z [progress] Downloading Lima 2.3.1 (1 of 4) 82%
+2026-12-11T17:52:12.932Z [progress] Downloading Lima 2.3.1 (1 of 4) 83%
+2026-12-11T17:52:12.932Z [progress] Downloading Lima 2.3.1 (1 of 4) 84%
+2026-12-11T17:52:12.938Z [progress] Downloading Lima 2.3.1 (1 of 4) 85%
+2026-12-11T17:52:12.938Z [progress] Downloading Lima 2.3.1 (1 of 4) 86%
+2026-12-11T17:52:12.939Z [progress] Downloading Lima 2.3.1 (1 of 4) 87%
+2026-12-11T17:52:12.940Z [progress] Downloading Lima 2.3.1 (1 of 4) 88%
+2026-12-11T17:52:12.940Z [progress] Downloading Lima 2.3.1 (1 of 4) 89%
+2026-12-11T17:52:12.945Z [progress] Downloading Lima 2.3.1 (1 of 4) 90%
+2026-12-11T17:52:12.946Z [progress] Downloading Lima 2.3.1 (1 of 4) 91%
+2026-12-11T17:52:12.947Z [progress] Downloading Lima 2.3.1 (1 of 4) 92%
+2026-12-11T17:52:12.951Z [progress] Downloading Lima 2.3.1 (1 of 4) 93%
+2026-12-11T17:52:12.952Z [progress] Downloading Lima 2.3.1 (1 of 4) 94%
+2026-12-11T17:52:12.953Z [progress] Downloading Lima 2.3.1 (1 of 4) 95%
+2026-12-11T17:52:12.954Z [progress] Downloading Lima 2.3.1 (1 of 4) 96%
+2026-12-11T17:52:12.954Z [progress] Downloading Lima 2.3.1 (1 of 4) 97%
+2026-12-11T17:52:12.962Z [progress] Downloading Lima 2.3.1 (1 of 4) 98%
+2026-12-11T17:52:12.963Z [progress] Downloading Lima 2.3.1 (1 of 4) 99%
+2026-12-11T17:52:12.964Z [progress] Downloading Lima 2.3.1 (1 of 4) 100%
+2026-12-11T17:52:12.969Z [progress] Downloading Ubuntu 26.04 (2 of 4)
+2026-12-11T17:52:12.970Z [engine] install: downloading Ubuntu 26.04 from /private/tmp/ab770d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-11T17:52:12.971Z [progress] Downloading Ubuntu 26.04 (2 of 4) 0%
+2026-12-11T17:52:13.006Z [progress] Downloading Ubuntu 26.04 (2 of 4) 1%
+2026-12-11T17:52:13.049Z [progress] Downloading Ubuntu 26.04 (2 of 4) 2%
+2026-12-11T17:52:13.081Z [progress] Downloading Ubuntu 26.04 (2 of 4) 3%
+2026-12-11T17:52:13.116Z [progress] Downloading Ubuntu 26.04 (2 of 4) 4%
+2026-12-11T17:52:13.166Z [progress] Downloading Ubuntu 26.04 (2 of 4) 5%
+2026-12-11T17:52:13.202Z [progress] Downloading Ubuntu 26.04 (2 of 4) 6%
+2026-12-11T17:52:13.228Z [progress] Downloading Ubuntu 26.04 (2 of 4) 7%
+2026-12-11T17:52:13.279Z [progress] Downloading Ubuntu 26.04 (2 of 4) 8%
+2026-12-11T17:52:13.309Z [progress] Downloading Ubuntu 26.04 (2 of 4) 9%
+2026-12-11T17:52:13.346Z [progress] Downloading Ubuntu 26.04 (2 of 4) 10%
+2026-12-11T17:52:13.356Z [progress] Downloading Ubuntu 26.04 (2 of 4) 11%
+2026-12-11T17:52:13.366Z [progress] Downloading Ubuntu 26.04 (2 of 4) 12%
+2026-12-11T17:52:13.376Z [progress] Downloading Ubuntu 26.04 (2 of 4) 13%
+2026-12-11T17:52:13.385Z [progress] Downloading Ubuntu 26.04 (2 of 4) 14%
+2026-12-11T17:52:13.397Z [progress] Downloading Ubuntu 26.04 (2 of 4) 15%
+2026-12-11T17:52:13.408Z [progress] Downloading Ubuntu 26.04 (2 of 4) 16%
+2026-12-11T17:52:13.417Z [progress] Downloading Ubuntu 26.04 (2 of 4) 17%
+2026-12-11T17:52:13.427Z [progress] Downloading Ubuntu 26.04 (2 of 4) 18%
+2026-12-11T17:52:13.437Z [progress] Downloading Ubuntu 26.04 (2 of 4) 19%
+2026-12-11T17:52:13.449Z [progress] Downloading Ubuntu 26.04 (2 of 4) 20%
+2026-12-11T17:52:13.458Z [progress] Downloading Ubuntu 26.04 (2 of 4) 21%
+2026-12-11T17:52:13.469Z [progress] Downloading Ubuntu 26.04 (2 of 4) 22%
+2026-12-11T17:52:13.481Z [progress] Downloading Ubuntu 26.04 (2 of 4) 23%
+2026-12-11T17:52:13.492Z [progress] Downloading Ubuntu 26.04 (2 of 4) 24%
+2026-12-11T17:52:13.502Z [progress] Downloading Ubuntu 26.04 (2 of 4) 25%
+2026-12-11T17:52:13.511Z [progress] Downloading Ubuntu 26.04 (2 of 4) 26%
+2026-12-11T17:52:13.521Z [progress] Downloading Ubuntu 26.04 (2 of 4) 27%
+2026-12-11T17:52:13.530Z [progress] Downloading Ubuntu 26.04 (2 of 4) 28%
+2026-12-11T17:52:13.541Z [progress] Downloading Ubuntu 26.04 (2 of 4) 29%
+2026-12-11T17:52:13.551Z [progress] Downloading Ubuntu 26.04 (2 of 4) 30%
+2026-12-11T17:52:13.562Z [progress] Downloading Ubuntu 26.04 (2 of 4) 31%
+2026-12-11T17:52:13.571Z [progress] Downloading Ubuntu 26.04 (2 of 4) 32%
+2026-12-11T17:52:13.584Z [progress] Downloading Ubuntu 26.04 (2 of 4) 33%
+2026-12-11T17:52:13.594Z [progress] Downloading Ubuntu 26.04 (2 of 4) 34%
+2026-12-11T17:52:13.604Z [progress] Downloading Ubuntu 26.04 (2 of 4) 35%
+2026-12-11T17:52:13.615Z [progress] Downloading Ubuntu 26.04 (2 of 4) 36%
+2026-12-11T17:52:13.627Z [progress] Downloading Ubuntu 26.04 (2 of 4) 37%
+2026-12-11T17:52:13.648Z [progress] Downloading Ubuntu 26.04 (2 of 4) 38%
+2026-12-11T17:52:13.661Z [progress] Downloading Ubuntu 26.04 (2 of 4) 39%
+2026-12-11T17:52:13.676Z [progress] Downloading Ubuntu 26.04 (2 of 4) 40%
+2026-12-11T17:52:13.686Z [progress] Downloading Ubuntu 26.04 (2 of 4) 41%
+2026-12-11T17:52:13.698Z [progress] Downloading Ubuntu 26.04 (2 of 4) 42%
+2026-12-11T17:52:13.712Z [progress] Downloading Ubuntu 26.04 (2 of 4) 43%
+2026-12-11T17:52:13.726Z [progress] Downloading Ubuntu 26.04 (2 of 4) 44%
+2026-12-11T17:52:13.740Z [progress] Downloading Ubuntu 26.04 (2 of 4) 45%
+2026-12-11T17:52:13.754Z [progress] Downloading Ubuntu 26.04 (2 of 4) 46%
+2026-12-11T17:52:13.803Z [progress] Downloading Ubuntu 26.04 (2 of 4) 47%
+2026-12-11T17:52:13.819Z [progress] Downloading Ubuntu 26.04 (2 of 4) 48%
+2026-12-11T17:52:13.831Z [progress] Downloading Ubuntu 26.04 (2 of 4) 49%
+2026-12-11T17:52:13.842Z [progress] Downloading Ubuntu 26.04 (2 of 4) 50%
+2026-12-11T17:52:13.860Z [progress] Downloading Ubuntu 26.04 (2 of 4) 51%
+2026-12-11T17:52:13.874Z [progress] Downloading Ubuntu 26.04 (2 of 4) 52%
+2026-12-11T17:52:13.890Z [progress] Downloading Ubuntu 26.04 (2 of 4) 53%
+2026-12-11T17:52:13.904Z [progress] Downloading Ubuntu 26.04 (2 of 4) 54%
+2026-12-11T17:52:13.917Z [progress] Downloading Ubuntu 26.04 (2 of 4) 55%
+2026-12-11T17:52:13.938Z [progress] Downloading Ubuntu 26.04 (2 of 4) 56%
+2026-12-11T17:52:13.955Z [progress] Downloading Ubuntu 26.04 (2 of 4) 57%
+2026-12-11T17:52:13.973Z [progress] Downloading Ubuntu 26.04 (2 of 4) 58%
+2026-12-11T17:52:13.987Z [progress] Downloading Ubuntu 26.04 (2 of 4) 59%
+2026-12-11T17:52:14.002Z [progress] Downloading Ubuntu 26.04 (2 of 4) 60%
+2026-12-11T17:52:14.017Z [progress] Downloading Ubuntu 26.04 (2 of 4) 61%
+2026-12-11T17:52:14.034Z [progress] Downloading Ubuntu 26.04 (2 of 4) 62%
+2026-12-11T17:52:14.050Z [progress] Downloading Ubuntu 26.04 (2 of 4) 63%
+2026-12-11T17:52:14.103Z [progress] Downloading Ubuntu 26.04 (2 of 4) 64%
+2026-12-11T17:52:14.179Z [progress] Downloading Ubuntu 26.04 (2 of 4) 65%
+2026-12-11T17:52:14.202Z [progress] Downloading Ubuntu 26.04 (2 of 4) 66%
+2026-12-11T17:52:14.222Z [progress] Downloading Ubuntu 26.04 (2 of 4) 67%
+2026-12-11T17:52:14.237Z [progress] Downloading Ubuntu 26.04 (2 of 4) 68%
+2026-12-11T17:52:14.256Z [progress] Downloading Ubuntu 26.04 (2 of 4) 69%
+2026-12-11T17:52:14.269Z [progress] Downloading Ubuntu 26.04 (2 of 4) 70%
+2026-12-11T17:52:14.281Z [progress] Downloading Ubuntu 26.04 (2 of 4) 71%
+2026-12-11T17:52:14.298Z [progress] Downloading Ubuntu 26.04 (2 of 4) 72%
+2026-12-11T17:52:14.310Z [progress] Downloading Ubuntu 26.04 (2 of 4) 73%
+2026-12-11T17:52:14.324Z [progress] Downloading Ubuntu 26.04 (2 of 4) 74%
+2026-12-11T17:52:14.346Z [progress] Downloading Ubuntu 26.04 (2 of 4) 75%
+2026-12-11T17:52:14.361Z [progress] Downloading Ubuntu 26.04 (2 of 4) 76%
+2026-12-11T17:52:14.379Z [progress] Downloading Ubuntu 26.04 (2 of 4) 77%
+2026-12-11T17:52:14.394Z [progress] Downloading Ubuntu 26.04 (2 of 4) 78%
+2026-12-11T17:52:14.409Z [progress] Downloading Ubuntu 26.04 (2 of 4) 79%
+2026-12-11T17:52:14.426Z [progress] Downloading Ubuntu 26.04 (2 of 4) 80%
+2026-12-11T17:52:14.439Z [progress] Downloading Ubuntu 26.04 (2 of 4) 81%
+2026-12-11T17:52:14.449Z [progress] Downloading Ubuntu 26.04 (2 of 4) 82%
+2026-12-11T17:52:14.463Z [progress] Downloading Ubuntu 26.04 (2 of 4) 83%
+2026-12-11T17:52:14.482Z [progress] Downloading Ubuntu 26.04 (2 of 4) 84%
+2026-12-11T17:52:14.497Z [progress] Downloading Ubuntu 26.04 (2 of 4) 85%
+2026-12-11T17:52:14.522Z [progress] Downloading Ubuntu 26.04 (2 of 4) 86%
+2026-12-11T17:52:14.550Z [progress] Downloading Ubuntu 26.04 (2 of 4) 87%
+2026-12-11T17:52:14.565Z [progress] Downloading Ubuntu 26.04 (2 of 4) 88%
+2026-12-11T17:52:14.581Z [progress] Downloading Ubuntu 26.04 (2 of 4) 89%
+2026-12-11T17:52:14.598Z [progress] Downloading Ubuntu 26.04 (2 of 4) 90%
+2026-12-11T17:52:14.609Z [progress] Downloading Ubuntu 26.04 (2 of 4) 91%
+2026-12-11T17:52:14.626Z [progress] Downloading Ubuntu 26.04 (2 of 4) 92%
+2026-12-11T17:52:14.641Z [progress] Downloading Ubuntu 26.04 (2 of 4) 93%
+2026-12-11T17:52:14.663Z [progress] Downloading Ubuntu 26.04 (2 of 4) 94%
+2026-12-11T17:52:14.681Z [progress] Downloading Ubuntu 26.04 (2 of 4) 95%
+2026-12-11T17:52:14.694Z [progress] Downloading Ubuntu 26.04 (2 of 4) 96%
+2026-12-11T17:52:14.709Z [progress] Downloading Ubuntu 26.04 (2 of 4) 97%
+2026-12-11T17:52:14.725Z [progress] Downloading Ubuntu 26.04 (2 of 4) 98%
+2026-12-11T17:52:14.744Z [progress] Downloading Ubuntu 26.04 (2 of 4) 99%
+2026-12-11T17:52:14.757Z [progress] Downloading Ubuntu 26.04 (2 of 4) 100%
+2026-12-11T17:52:14.760Z [progress] Downloading Docker Engine 29.10.2 (3 of 4)
+2026-12-11T17:52:14.760Z [engine] install: downloading Docker Engine 29.10.2 from /private/tmp/ab770d/docker-29.10.2-linux-aarch64.tgz
+2026-12-11T17:52:14.761Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 0%
+2026-12-11T17:52:14.765Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 1%
+2026-12-11T17:52:14.766Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 2%
+2026-12-11T17:52:14.766Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 3%
+2026-12-11T17:52:14.767Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 4%
+2026-12-11T17:52:14.768Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 5%
+2026-12-11T17:52:14.768Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 6%
+2026-12-11T17:52:14.769Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 7%
+2026-12-11T17:52:14.770Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 8%
+2026-12-11T17:52:14.771Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 9%
+2026-12-11T17:52:14.771Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 10%
+2026-12-11T17:52:14.772Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 11%
+2026-12-11T17:52:14.773Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 12%
+2026-12-11T17:52:14.775Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 13%
+2026-12-11T17:52:14.776Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 14%
+2026-12-11T17:52:14.777Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 15%
+2026-12-11T17:52:14.777Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 16%
+2026-12-11T17:52:14.778Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 17%
+2026-12-11T17:52:14.779Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 18%
+2026-12-11T17:52:14.780Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 19%
+2026-12-11T17:52:14.780Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 20%
+2026-12-11T17:52:14.782Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 21%
+2026-12-11T17:52:14.782Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 22%
+2026-12-11T17:52:14.783Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 23%
+2026-12-11T17:52:14.786Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 24%
+2026-12-11T17:52:14.787Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 25%
+2026-12-11T17:52:14.788Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 26%
+2026-12-11T17:52:14.789Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 27%
+2026-12-11T17:52:14.789Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 28%
+2026-12-11T17:52:14.790Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 29%
+2026-12-11T17:52:14.791Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 30%
+2026-12-11T17:52:14.791Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 31%
+2026-12-11T17:52:14.792Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 32%
+2026-12-11T17:52:14.792Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 33%
+2026-12-11T17:52:14.793Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 34%
+2026-12-11T17:52:14.794Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 35%
+2026-12-11T17:52:14.800Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 36%
+2026-12-11T17:52:14.801Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 37%
+2026-12-11T17:52:14.802Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 38%
+2026-12-11T17:52:14.802Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 39%
+2026-12-11T17:52:14.803Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 40%
+2026-12-11T17:52:14.804Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 41%
+2026-12-11T17:52:14.805Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 42%
+2026-12-11T17:52:14.806Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 43%
+2026-12-11T17:52:14.807Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 44%
+2026-12-11T17:52:14.807Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 45%
+2026-12-11T17:52:14.808Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 46%
+2026-12-11T17:52:14.809Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 47%
+2026-12-11T17:52:14.815Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 48%
+2026-12-11T17:52:14.816Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 49%
+2026-12-11T17:52:14.817Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 50%
+2026-12-11T17:52:14.817Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 51%
+2026-12-11T17:52:14.818Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 52%
+2026-12-11T17:52:14.819Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 53%
+2026-12-11T17:52:14.820Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 54%
+2026-12-11T17:52:14.821Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 55%
+2026-12-11T17:52:14.822Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 56%
+2026-12-11T17:52:14.822Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 57%
+2026-12-11T17:52:14.823Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 58%
+2026-12-11T17:52:14.823Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 59%
+2026-12-11T17:52:14.830Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 60%
+2026-12-11T17:52:14.830Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 61%
+2026-12-11T17:52:14.831Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 62%
+2026-12-11T17:52:14.831Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 63%
+2026-12-11T17:52:14.832Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 64%
+2026-12-11T17:52:14.833Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 65%
+2026-12-11T17:52:14.834Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 66%
+2026-12-11T17:52:14.835Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 67%
+2026-12-11T17:52:14.836Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 68%
+2026-12-11T17:52:14.836Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 69%
+2026-12-11T17:52:14.837Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 70%
+2026-12-11T17:52:14.839Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 71%
+2026-12-11T17:52:14.841Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 72%
+2026-12-11T17:52:14.842Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 73%
+2026-12-11T17:52:14.843Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 74%
+2026-12-11T17:52:14.843Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 75%
+2026-12-11T17:52:14.844Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 76%
+2026-12-11T17:52:14.844Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 77%
+2026-12-11T17:52:14.845Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 78%
+2026-12-11T17:52:14.846Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 79%
+2026-12-11T17:52:14.846Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 80%
+2026-12-11T17:52:14.848Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 81%
+2026-12-11T17:52:14.850Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 82%
+2026-12-11T17:52:14.851Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 83%
+2026-12-11T17:52:14.858Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 84%
+2026-12-11T17:52:14.859Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 85%
+2026-12-11T17:52:14.859Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 86%
+2026-12-11T17:52:14.860Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 87%
+2026-12-11T17:52:14.861Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 88%
+2026-12-11T17:52:14.862Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 89%
+2026-12-11T17:52:14.862Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 90%
+2026-12-11T17:52:14.863Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 91%
+2026-12-11T17:52:14.863Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 92%
+2026-12-11T17:52:14.864Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 93%
+2026-12-11T17:52:14.864Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 94%
+2026-12-11T17:52:14.871Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 95%
+2026-12-11T17:52:14.872Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 96%
+2026-12-11T17:52:14.872Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 97%
+2026-12-11T17:52:14.873Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 98%
+2026-12-11T17:52:14.873Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 99%
+2026-12-11T17:52:14.874Z [progress] Downloading Docker Engine 29.10.2 (3 of 4) 100%
+2026-12-11T17:52:14.876Z [progress] Downloading Docker CLI 29.10.2 (4 of 4)
+2026-12-11T17:52:14.876Z [engine] install: downloading Docker CLI 29.10.2 from /private/tmp/ab770d/docker-29.10.2-darwin-aarch64.tgz
+2026-12-11T17:52:14.877Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 0%
+2026-12-11T17:52:14.879Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 1%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 2%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 3%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 4%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 5%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 6%
+2026-12-11T17:52:14.880Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 7%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 8%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 9%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 10%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 11%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 12%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 13%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 14%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 15%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 16%
+2026-12-11T17:52:14.881Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 17%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 18%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 19%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 20%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 21%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 22%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 23%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 24%
+2026-12-11T17:52:14.882Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 25%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 26%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 27%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 28%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 29%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 30%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 31%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 32%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 33%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 34%
+2026-12-11T17:52:14.883Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 35%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 36%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 37%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 38%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 39%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 40%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 41%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 42%
+2026-12-11T17:52:14.884Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 43%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 44%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 45%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 46%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 47%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 48%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 49%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 50%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 51%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 52%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 53%
+2026-12-11T17:52:14.885Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 54%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 55%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 56%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 57%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 58%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 59%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 60%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 61%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 62%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 63%
+2026-12-11T17:52:14.886Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 64%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 65%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 66%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 67%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 68%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 69%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 70%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 71%
+2026-12-11T17:52:14.887Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 72%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 73%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 74%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 75%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 76%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 77%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 78%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 79%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 80%
+2026-12-11T17:52:14.888Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 81%
+2026-12-11T17:52:14.889Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 82%
+2026-12-11T17:52:14.894Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 83%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 84%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 85%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 86%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 87%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 88%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 89%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 90%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 91%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 92%
+2026-12-11T17:52:14.895Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 93%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 94%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 95%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 96%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 97%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 98%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 99%
+2026-12-11T17:52:14.896Z [progress] Downloading Docker CLI 29.10.2 (4 of 4) 100%
+2026-12-11T17:52:15.360Z [progress] Creating the virtual machine
+2026-12-11T17:52:15.360Z [engine] install: creating the virtual machine
+2026-12-11T17:54:34.498Z [progress] Installing Docker in the virtual machine
+2026-12-11T17:54:34.498Z [engine] install: installing Docker in the virtual machine
+2026-12-11T17:54:37.790Z [engine] install: Docker 29.10.2 answers in the virtual machine
+2026-12-11T17:54:41.371Z [engine] install: the virtual machine is set up and stopped
+2026-12-11T17:54:41.373Z installed in 148690 ms
+2026-12-11T17:54:41.409Z [engine] start: starting the virtual machine with 5 shared folder(s)
+2026-12-11T17:54:49.252Z started in 7879 ms with 5 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/ab770e/vm/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/ab770e/data/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/ab770e/data/docker-config
+2026-12-11T17:54:49.252Z running; SIGINT or SIGTERM stops it
+2026-12-11T17:59:45.884Z SIGTERM: stopping the engine

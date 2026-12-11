@@ -1,0 +1,9 @@
+{
+  "processesBefore": 2,
+  "stopMs": 3276,
+  "status": "Stopped: starts when an agent creates a computer",
+  "limaStatus": "Stopped",
+  "nextReadyMs": 11075,
+  "records": 1,
+  "hostDockerCalls": []
+}

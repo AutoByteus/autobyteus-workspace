@@ -1,0 +1,128 @@
+MACHINE Microsoft Windows Server 2025 Datacenter 10.0.26100 build=26100 arch=64-bit user=runnervm97w80\runneradmin
+MACHINE data_root_exists=False
+PUBLISHED installer version=1.5.16-beta.5 size=275455949 sha256=5e5ade786b979bdd6cd29ac12e88dfaf15f71508f2426f4d68448627be5fa0c8
+INSTALL[b-1.5.15] installer_sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e exit=0 installed_version=1.5.15.0 app_processes_after_install=0
+START[b-1.5.15] outcome=exited after 38s main_pid=1272
+  app.log: [2026-12-11T23:33:11.277Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+  app.log: [2026-12-11T23:33:14.447Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+  app.log: [2026-12-11T23:33:14.497Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+  app.log: [2026-12-11T23:33:48.281Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+  app.log: [2026-12-11T23:33:48.312Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+  app.log: [2026-12-11T23:33:48.351Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+  app.log: [2026-12-11T23:33:48.353Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T23:33:48.354Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T23:33:48.354Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+  app.log: [2026-12-11T23:33:48.354Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+  server.log: Database migrations completed successfully.
+QUIT[b-1.5.15] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 1272.
+QUIT[b-1.5.15] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=none
+DATA[b-after-1.5.15] C:\Users\runneradmin\.autobyteus\server-data
+  db                                  <dir> 2026-12-11T23:33:14.4990030Z
+  download                            <dir> 2026-12-11T23:33:11.0790420Z
+  logs                                <dir> 2026-12-11T23:33:11.0775260Z
+  memory                              <dir> 2026-12-11T23:33:11.4215954Z
+  .env                                   80 2026-12-11T23:33:11.2774469Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = d53f193739ba469ff1ff3c5e1db13c6aa2b77f0656e0a97aa897f42804dac163 (262144 bytes)
+INSTALL[b-upgrade-published] installer_sha256=5e5ade786b979bdd6cd29ac12e88dfaf15f71508f2426f4d68448627be5fa0c8 exit=0 installed_version=1.5.16.0 app_processes_after_install=0
+DATA[b-upgrade-after-install] C:\Users\runneradmin\.autobyteus\server-data
+  db                                  <dir> 2026-12-11T23:33:14.4990030Z
+  download                            <dir> 2026-12-11T23:33:11.0790420Z
+  logs                                <dir> 2026-12-11T23:33:11.0775260Z
+  memory                              <dir> 2026-12-11T23:33:11.4215954Z
+  .env                                   80 2026-12-11T23:33:11.2774469Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = d53f193739ba469ff1ff3c5e1db13c6aa2b77f0656e0a97aa897f42804dac163 (262144 bytes)
+START[b-upgrade-start-1] outcome=timeout after 180s main_pid=2700
+  app.log: [2026-12-11T23:38:15.196Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:20.190Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:20.196Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:25.191Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:25.197Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:30.192Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:30.198Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:35.191Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:35.197Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:40.204Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:40.209Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:45.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:45.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:50.190Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:50.196Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:55.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:38:55.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:00.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:00.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:05.203Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:05.211Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:10.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:10.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:15.203Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:15.208Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:20.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:20.196Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:25.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:25.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:30.187Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:30.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:35.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:35.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:40.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:40.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:45.190Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:45.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:50.202Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:50.207Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:55.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:39:55.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:00.201Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:00.207Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:05.203Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:05.209Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:10.191Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:10.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:15.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:15.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:20.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:20.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:25.202Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:25.208Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:30.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:30.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:35.201Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:35.206Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:40.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:40.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:45.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:45.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:50.203Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:50.209Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:55.190Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:40:55.195Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:41:00.188Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:41:00.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:41:05.189Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  app.log: [2026-12-11T23:41:05.194Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+  server.log: Database migrations completed successfully.
+  server.log: [2026-12-11T23:38:04.689Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+QUIT[b-upgrade-quit-1] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 2700.
+QUIT[b-upgrade-quit-1] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+  app.log: [2026-12-11T23:41:08.051Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+DATA[b-upgrade-after-start-1] C:\Users\runneradmin\.autobyteus\server-data
+  agent-orgs                          <dir> 2026-12-11T23:38:04.3252161Z
+  agent-teams                         <dir> 2026-12-11T23:38:04.3246051Z
+  agents                              <dir> 2026-12-11T23:38:04.5989060Z
+  application-packages                <dir> 2026-12-11T23:38:04.3321992Z
+  applications                        <dir> 2026-12-11T23:38:04.1013181Z
+  db                                  <dir> 2026-12-11T23:38:04.2973410Z
+  download                            <dir> 2026-12-11T23:33:11.0790420Z
+  llm                                 <dir> 2026-12-11T23:37:57.8400870Z
+  logs                                <dir> 2026-12-11T23:37:57.8410877Z
+  memory                              <dir> 2026-12-11T23:38:04.5969044Z
+  memory-search                       <dir> 2026-12-11T23:38:04.9044498Z
+  remote-access                       <dir> 2026-12-11T23:38:04.5979100Z
+  skills                              <dir> 2026-12-11T23:38:04.3693433Z
+  temp_workspace                      <dir> 2026-12-11T23:38:04.3817749Z
+  .env                                   80 2026-12-11T23:33:11.2774469Z
+  sha256 .env = 08210c2701afc5daf6647184a261909cdeeeffef0b0e492d66dbb89302ab1291 (80 bytes)
+  sha256 db\production.db = 42910f9ef38bdac90290846d34d7a89589802ecc53069142303594863e28dea7 (270336 bytes)

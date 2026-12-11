@@ -2,7 +2,9 @@
 
 A **computer** is a disposable Linux desktop that a node creates for an agent (autobyteus-739, which renamed and
 extended autobyteus-581's sandbox nodes): one container with a real Chromium on a virtual screen, a workspace folder
-on this computer, read-only shared folders, and nothing else of the user's. The agent runs commands in it, drives its
+on this computer, read-only shared folders, and nothing else of the user's. Computers run in the **Computer Engine**
+(autobyteus-770): the extension `computer-engine`, a small Linux virtual machine on this computer with Docker inside.
+No Docker Desktop is used; see [The Computer Engine](#the-computer-engine). The agent runs commands in it, drives its
 browser, and lets the user see or take over its screen in Studio (to log in, for example). There are two kinds:
 
 - **plain**: the pinned desktop base image (`autobyteus/chrome-vnc`), no AutoByteus, no pairing, no provider access;
@@ -20,8 +22,14 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     computer and the lifecycle announcements (`onLifecycle`: `ready`, `removed` with its reason);
   - `computer-lifecycle.ts`: the computer summary, the removal reasons and the lifecycle events;
   - `computer-inputs.ts`: resolving the agent packages and shared folders a creation is given;
+  - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, one queue for its start, its
+    stop and removals that wait for a start in flight, and `release()`, at once, when its provider is about to stop; an
+    engine start removes the containers this node left in it;
+  - `computer-engine-role.ts`: `ComputerEngineRole`, the `computer-engine` role through the Extension Manager: the
+    refusal rule, and the provider's `start` and `stop`;
   - `computer-docker.ts`: the only owner of Docker calls (`docker run`, `exec`, `cp`, `rm -f -v`, `ps` by label), each
-    an argument list; container environment values go by name, never in a command line;
+    an argument list, to the engine's endpoint while connected (its `docker`, `DOCKER_HOST` and `DOCKER_CONFIG`, no
+    other `DOCKER_*` setting of this process); container environment values go by name, never in a command line;
   - `computer-readiness.ts`: waits until Chromium's debugging port answers inside the container
     (`curl 127.0.0.1:9222/json/version` over `docker exec`, every 500 ms, 60 s deadline);
   - `computer-pairing.ts`: the node kind's setup code over `docker exec`, its owner credential (memory only), the
@@ -29,8 +37,8 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     and the package import;
   - `computer-images.ts`: which image each kind uses;
   - `computer-records-store.ts`: `<app-data-dir>/computers/computers.json`;
-  - `computer-folders.ts`: the folder layout inside a computer and the rule for folders an agent gives it;
-  - `computer-platform.ts`: the supported hosts (macOS with Docker Desktop);
+  - `computer-folders.ts`: the folder layout inside a computer, the rule for folders an agent gives it, the folders
+    computers can share (`/Users`, `/Volumes`, `/private` on macOS) and the folders the engine's machine shares;
   - `computer-settings.ts`: the node image setting, the release setting and the limits;
   - `computer-refusal.ts`: the `COMPUTER_*` refusals;
   - `computer-process-binding.ts`: the studio's manager for the tools.
@@ -74,8 +82,8 @@ A list or object argument (`sharedFolders`, `autobyteus`, `argv`) written as JSO
 object it spells, natively and over Agent Tools MCP; other text is refused as before
 ([Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text)).
 
-A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_DOCKER_UNAVAILABLE`,
-`COMPUTER_PLATFORM_NOT_SUPPORTED`, `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
+A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_ENGINE_UNAVAILABLE`,
+`COMPUTER_PLATFORM_NOT_SUPPORTED` (both from the Computer Engine's refusal rule, below), `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
 `COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument),
 `COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
@@ -86,13 +94,16 @@ leaves nothing behind. A tool result leaves out empty fields.
 
 ## Creation
 
-1. Checks: the platform (macOS with Docker Desktop; other hosts refuse `COMPUTER_PLATFORM_NOT_SUPPORTED`), Docker
-   answering, the image known, and each given folder: absolute, an existing directory, links resolved, and neither
-   the user's home folder (or a parent of it) nor in or around `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`,
+1. Checks: the Computer Engine's refusal rule (below), the image known, and each given folder: absolute, an existing
+   directory, links resolved, inside `/Users`, `/Volumes` or `/private` (the folders the engine's machine sees), and
+   neither the user's home folder (or a parent of it) nor in or around `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`,
    `~/.config`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`, `~/.netrc`, `~/Library`, `~/.autobyteus*`, the node's
    data folder or the test vault.
-2. At most 4 computers per node, both kinds together (checked and recorded `starting` in one step).
-3. Folders `<app-data-dir>/computers/<computerId>/workspace` (and `…/run-memory` for the node kind).
+2. At most 4 computers per node, both kinds together (checked and recorded `starting` in one step). The same step
+   enqueues the engine's start (not awaited in it); the creation waits for it next. An engine that does not start
+   refuses as the role does and the record is removed (`start_failed`).
+3. Folders `<app-data-dir>/computers/<computerId>/workspace` (and `…/run-memory` for the node kind), under the computers
+   folder's real path.
 4. One container (`autobyteus-<computerId>`), labelled `autobyteus.computer=<computerId>` and
    `autobyteus.computer.host=<this node's ID>`, on Docker's default network, 6 GiB and 4 CPUs, with the folders
    mounted (shared folders read-only). Both kinds publish the screen (`127.0.0.1:<free port>` → 5900, this
@@ -126,12 +137,14 @@ description says so. A delegated run silent for 30 minutes (one tool step that l
 
 ## Removal
 
-Destroy, idle removal, this node's start, and an application's removal or its deletion of a run (autobyteus-752): `removing` →
-`docker rm -f -v` (container and its anonymous volumes) → for the node kind its peer removed (by node ID, or the
-`computer`-marked peer named `computerId` while the node ID is not known yet) → the record deleted. The folders stay
-for their results; only a failed start's new, empty folders are deleted (`start_failed`). The start sweep removes
-every listed computer (also one an earlier process left `removing`), every container labelled with this node, and
-every peer marked `computer`.
+Destroy, idle removal, this node's start, the Computer Engine stopping, and an application's removal or its deletion of
+a run (autobyteus-752): `removing` → `docker rm -f -v` (container and its anonymous volumes; only while the engine runs,
+after any start in flight: a container in a stopped engine stopped with it) → for the node kind its peer removed (by node
+ID, or the `computer`-marked peer named `computerId` while the node ID is not known yet) → the record deleted; the step
+that deletes the last record enqueues the engine's stop. The folders stay for their results; only a failed start's new,
+empty folders are deleted (`start_failed`). The start sweep stops the engine first (a crash may have left it running),
+then removes every listed computer (also one an earlier process left `removing`) and every peer marked `computer`; the
+containers this node left in the engine are removed at its next start, before any new computer starts.
 
 ### The lifecycle rule (autobyteus-752)
 
@@ -158,8 +171,9 @@ Every state change happens in the manager's one serialized queue, as a compare-a
 - **A failed removal of a ready computer** (the container or the peer could not be removed) puts the record back to
   `ready` and throws, so a later destroy, idle removal or Stop's **Try again** removes it and `removed` is announced
   once. A failed removal of a starting computer leaves it `removing` for the next start sweep.
-- Reasons: `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted` (reported
-  to the application), `application_removed`, `run_deleted` (the application deleted the run that created it) and
+- Reasons: `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted`,
+  `computer_engine_stopped` (the Computer Engine was turned off, updated or removed; autobyteus-770) (reported to the
+  application), `application_removed`, `run_deleted` (the application deleted the run that created it) and
   `start_failed` (never reported).
 
 Accepted limits: a crash after the `ready` write and before the application's journal append gives the application a
@@ -167,9 +181,41 @@ Accepted limits: a crash after the `ready` write and before the application's jo
 with no `removed`). A node that stops while it removes a ready computer sends no `removed` for it: the record stays
 `removing`, and the start sweep announces only records still `ready`. The application reconciles with `list()`. A
 computer with AutoByteus removed while it pairs can leave a `computer`-marked peer whose container is gone until the
-next start sweep, as before. The start sweep removes every container labelled with this
-node, so a computer created while it still runs (a run resumed at start) would be removed with them (pre-existing,
-FU-752-03).
+next start sweep, as before.
+
+## The Computer Engine
+
+Computers run in the extension that provides the role `computer-engine` (contract version 3, [extensions.md](./extensions.md);
+the package `computer-engine` in `AutoByteus/autobyteus-extensions`: Lima vz with rootful Docker Engine inside, Apple
+silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `ExtensionManager.enabledProvider` and
+`callAction`.
+
+- **Start** with the first computer: `start { hostFolders }`, the shared-folder roots read-only and the node's computers
+  folder writable (`engineHostFolders`), answered with `{ dockerCommand, dockerHost, dockerConfig }`, read strictly
+  (absolute paths, a `unix://` socket). `ComputerDocker` connects to it; then the containers labelled with this node
+  that are left in the engine are removed (logged and skipped when that fails).
+- **Stop** after the last computer is removed, and at this node's start: `stop {}`; a stop that fails (the provider
+  busy, or its action failed) is logged.
+- **The provider is about to stop** (turned off, updated or removed: `ExtensionManager.onStopping`, awaited before its
+  server part stops; not the node's stop): `ComputerManager.engineStopping()` releases the engine at once, outside its
+  queue (Docker disconnected, not running, a new epoch: a start in flight never connects, and rejects with
+  `COMPUTER_ENGINE_UNAVAILABLE`), then removes every `starting` and `ready` computer with `computer_engine_stopped`. Their
+  containers are skipped (they go with the virtual machine), so no removal waits for the engine's queue or calls Docker
+  on a socket that is going away; a create in flight ends `COMPUTER_REMOVED_WHILE_STARTING`. `whenRunning` skips at
+  once when the engine is not running and no start of the current epoch is pending, and a queued item of an older
+  epoch is skipped (a removal) or rejected (a start). Then the part stops, cancelling the engine's start if one runs.
+- **The refusal rule** (`ComputerEngineRole.unavailable`), the first that applies: a node in a container →
+  `COMPUTER_PLATFORM_NOT_SUPPORTED` (decided locally); a provider that is on → none; else the provider's extension item
+  from the list in memory, else from one catalog fetch: not installed, off, installing or failed →
+  `COMPUTER_ENGINE_UNAVAILABLE` with what to do in Settings → Extensions; not available here (no build for this
+  platform, or it needs a newer AutoByteus) → `COMPUTER_PLATFORM_NOT_SUPPORTED`; no item with the list verified →
+  `COMPUTER_PLATFORM_NOT_SUPPORTED` (not offered); not verified → `COMPUTER_ENGINE_UNAVAILABLE` (the list cannot be
+  read now). `start` refused with `EXTENSION_BUSY` (an Update or Remove running), `EXTENSION_OFF` or
+  `EXTENSION_NOT_INSTALLED` → `COMPUTER_ENGINE_UNAVAILABLE`; any other failure or an answer this node does not read →
+  `COMPUTER_START_FAILED` "The Computer Engine could not start: <reason>".
+- **Upgrade cleanup**: the app-data migration `20261211_remove_docker_desktop_computers` removes, once, the containers
+  the released app left in Docker Desktop (only when `computers.json` lists a computer; Docker not answering → its
+  warning names the containers to remove by hand); nothing calls Docker Desktop afterwards.
 
 ## The screen in Studio
 

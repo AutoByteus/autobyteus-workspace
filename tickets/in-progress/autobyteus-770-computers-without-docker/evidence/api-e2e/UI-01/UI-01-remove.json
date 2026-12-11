@@ -1,0 +1,25 @@
+{
+  "step": "remove",
+  "at": "2026-12-11T21:31:54.421Z",
+  "before": {
+    "text": "Computer Engine 1.0.0 On Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password. Stopped: starts when an agent creates a computer Show settings View log Remove",
+    "state": "On",
+    "message": "Stopped: starts when an agent creates a computer",
+    "progress": null,
+    "version": "1.0.0",
+    "install": false,
+    "remove": true,
+    "switchOn": "true"
+  },
+  "after": {
+    "text": "Computer Engine 1.0.0 Not installed Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password. Install",
+    "state": "Not installed",
+    "message": null,
+    "progress": null,
+    "version": "1.0.0",
+    "install": true,
+    "remove": false,
+    "switchOn": null
+  },
+  "removeMs": 538
+}

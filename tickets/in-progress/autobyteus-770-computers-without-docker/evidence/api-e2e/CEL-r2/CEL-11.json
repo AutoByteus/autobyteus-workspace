@@ -1,0 +1,17 @@
+{
+  "recordsAtOff": [
+    "cmp_27ef821f28:starting"
+  ],
+  "offMs": 2154,
+  "recordsWhenOffAnswered": [],
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_REMOVED_WHILE_STARTING",
+    "message": "The computer was removed while it started: its application was stopped or removed it."
+  },
+  "refusedMs": 2154,
+  "recordsAfterRefusal": [],
+  "cleanupFailures": [],
+  "machineProcesses": [],
+  "hostDockerCalls": []
+}

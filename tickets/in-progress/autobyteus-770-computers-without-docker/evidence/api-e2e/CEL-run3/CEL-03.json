@@ -1,0 +1,62 @@
+{
+  "firstReadyMs": 130840,
+  "firstReadyIncludesImagePull": true,
+  "secondReadyMs": 2216,
+  "result": {
+    "computerId": "cmp_052e336bf1",
+    "workspaceFolder": "<data>/computers/<id>/workspace",
+    "sharedFolders": [
+      {
+        "name": "inputs",
+        "pathInComputer": "/home/autobyteus/shared/inputs"
+      }
+    ],
+    "readyMs": 130840
+  },
+  "machineProcesses": 2,
+  "virtualMachines": {
+    "before": 1,
+    "during": 2
+  },
+  "vmMounts": [
+    {
+      "target": "/private",
+      "readOnly": true
+    },
+    {
+      "target": "<data>/computers",
+      "readOnly": false
+    },
+    {
+      "target": "/Users",
+      "readOnly": true
+    },
+    {
+      "target": "/Volumes",
+      "readOnly": true
+    }
+  ],
+  "containerMounts": [
+    {
+      "type": "bind",
+      "source": "<volume>/inputs",
+      "destination": "/home/autobyteus/shared/inputs",
+      "readOnly": true
+    },
+    {
+      "type": "bind",
+      "source": "<data>/computers/cmp_052e336bf1/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "shared": "shared from a volume\ntouch=1\nls: cannot access '/Users': No such file or directory\nls: cannot access '/Volumes': No such file or directory\nls: cannot access '/private': No such file or directory\nls=0\n",
+  "ownedByMacUser": true,
+  "limit": {
+    "limitMs": 2224,
+    "timedOut": true
+  },
+  "chromium": "Chrome/156.0.8078.129",
+  "rfb": "RFB 003.008\\n",
+  "hostDockerCalls": []
+}

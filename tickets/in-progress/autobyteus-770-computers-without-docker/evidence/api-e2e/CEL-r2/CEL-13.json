@@ -1,0 +1,48 @@
+{
+  "atUpdate": {
+    "processes": [
+      "66455 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/extensions/computer-engine/data/lima/bin/limactl start c --tty=false",
+      "66457 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/vm/c8ce75/c/ha.pid --socket /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/vm/c8ce75/c/ha.sock --guestagent /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c"
+    ],
+    "records": [
+      "cmp_b48a9258ad:starting"
+    ]
+  },
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_REMOVED_WHILE_STARTING",
+    "message": "The computer was removed while it started: its application was stopped or removed it."
+  },
+  "refusedMs": 201,
+  "recordsAfterRefusal": [],
+  "processesAfterUpdate": {
+    "seen": [],
+    "emptyAfterMs": 49,
+    "last": []
+  },
+  "virtualMachines": {
+    "before": 1,
+    "after": 1
+  },
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.3",
+    "ready": true,
+    "message": "Stopped: starts when an agent creates a computer",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-11T22:32:50.761Z start: starting the virtual machine with 4 shared folder(s)",
+    "2026-12-11T22:32:51.847Z start failed: The Computer Engine was stopped while it started.",
+    "2026-12-11T22:32:51.898Z update: to 1.0.3 from https://127.0.0.1:57599/computer-engine-1.0.3-c15a890a.tar.gz",
+    "2026-12-11T22:32:51.905Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-11T22:32:51.967Z install: Lima 2.3.1 already downloaded",
+    "2026-12-11T22:32:53.059Z install: Ubuntu 26.04 already downloaded",
+    "2026-12-11T22:32:53.142Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-11T22:32:53.150Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-11T22:32:53.152Z install: the virtual machine is kept: its pinned files did not change",
+    "2026-12-11T22:32:53.154Z update: computer-engine 1.0.3 installed"
+  ],
+  "nextReadyMs": 9491,
+  "hostDockerCalls": []
+}

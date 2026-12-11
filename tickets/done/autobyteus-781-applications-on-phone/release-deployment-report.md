@@ -9,8 +9,8 @@ Applications on the phone (Project Task autobyteus-781): finalize the verified t
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` at the repository root (read on the ticket branch after the base merge `daeb843e32`, so it is the `origin/personal` `39125aaa9d` copy)
-- Deviations from the guide and why: None so far (updated in Final Status if one happens)
-- Proposed guide fixes, and whether the user agreed: see Final Status (none proposed at the time of this commit)
+- Deviations from the guide and why: one. "Beta notes with a user action" step 3 puts the `## What you need to do` section above the generated notes "after all four workflows have succeeded"; the iOS workflow failed (Release / Publication / Deployment, row iOS), so the notes were edited with the three other workflows succeeded and the iOS gap named in the notes, with the PM's explicit yes (message after the iOS report, 2026-12-11). Nothing else deviated.
+- Proposed guide fixes, and whether the user agreed: see Proposed Guide Fixes at the end (proposed only; the project rule files are the founder's and were not changed)
 
 ## Handoff Summary
 
@@ -88,28 +88,77 @@ Applications on the phone (Project Task autobyteus-781): finalize the verified t
 
 ## Version / Tag / Release Commit
 
-Pending: filled in the record commit after the release (the release script writes the version bump and the `chore(release)` commit; the tag is the next unused `v1.5.16-beta.N`).
+- Release decision: `Beta` (founder, DEC-019). Version `1.5.16-beta.5` (next unused beta number: tags `v1.5.16-beta.1`..`v1.5.16-beta.4` existed).
+- Merge of the verified ticket into `origin/personal`: `ae1be23c77` (tree equal to the verified ticket tip `ea43f7eebc`).
+- Release commit: `7a2d6fab58` (`chore(release): bump workspace release version to 1.5.16-beta.5`; only `autobyteus-web/package.json`), made by `scripts/desktop-release.sh beta --branch personal --no-push` with the git-config line RELEASE.md gives for the SSH remote.
+- Tag: `v1.5.16-beta.5`, annotated, tag object `f22d817f17b2f201d7818a237c386735309c1008` pointing to `7a2d6fab58`; pushed after `personal`, 2026-12-11 22:52 UTC. Never moved or deleted (re-read on 2026-12-12: `git ls-remote origin refs/tags/v1.5.16-beta.5` gives the same object).
 
 ## Repository Finalization
 
-Pending: filled in after the merge and push. Checks already run on the ticket branch before its commit:
-
-- File names on every operating system (RELEASE.md, Checks Before Tagging): `python3 scripts/check_repository_artifact_hygiene.py` first failed on three of the ticket's own evidence files with a `:` in the name (`evidence/implementation/audit:localization-literals.log`, `guard:localization-boundary.log`, `guard:web-boundary.log`: a GitHub-hosted Windows checkout cannot create them). Renamed with `git mv` to `audit-localization-literals.log`, `guard-localization-boundary.log` and `guard-web-boundary.log`, and the one place that cites them (`implementation-handoff.md`, IMP-07) was changed to match; the check then exited 0 (116674 tracked files, longest path 200 characters, in another ticket's evidence).
-- `python3 scripts/check_licensing.py`: `Licensing is consistent.` (9552 files).
-- `scripts/check_secrets.sh origin/personal..HEAD`: `PASS (no secrets found)` (8 commits).
+- Ticket branch `codex/autobyteus-781-applications-on-phone`: last commit `ea43f7eebc` (docs sync, handoff summary, release notes, delivery report, archive move to `tickets/done/`); pushed to `refs/heads/codex/autobyteus-781-applications-on-phone` (a new remote branch). Application SDK Release `verify` on it (run 48891613383): success, publish skipped.
+- Finalization target: `personal` (RELEASE.md). Finalize worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/finalize-autobyteus-781` (branch `finalize/autobyteus-781-applications-on-phone`) created off `origin/personal` `39125aaa9d`; `git merge --no-ff` of the ticket tip gave `ae1be23c77`; pushed `39125aaa9d..ae1be23c77` to `personal` before the release step. The target had not moved since the integration refresh (re-fetched before the push and again before the tag).
+- Checks before the push (all on the finalize worktree; commands and results in `evidence/delivery/REL-2-pre-tag-checks.txt`):
+  - File names on every operating system: `python3 scripts/check_repository_artifact_hygiene.py` first failed on three of the ticket's own evidence files with a `:` in the name (`evidence/implementation/audit:localization-literals.log`, `guard:localization-boundary.log`, `guard:web-boundary.log`: a GitHub-hosted Windows checkout cannot create them). Renamed with `git mv` to `audit-localization-literals.log`, `guard-localization-boundary.log` and `guard-web-boundary.log`; the one place that cites them (`implementation-handoff.md`, IMP-07) was changed to match; the check then exited 0 (116674 tracked files, longest path 200 characters, in another ticket's evidence).
+  - `python3 scripts/check_licensing.py`: `Licensing is consistent.` (9552 files).
+  - Secret Gate `scripts/check_secrets.sh origin/personal..HEAD`: `PASS (no secrets found)` (8 commits); over `v1.5.16-beta.4..HEAD`: PASS (26 commits).
+  - Install and prebuild on the finalize worktree (`pnpm install --frozen-lockfile --offline`, prebuild, server build): OK.
+  - `python3 scripts/release_smoke.py`: PASS 13/13 (`REL-1-release-smoke.log`); models haiku / gpt-5.6-luna / grok-4.7; Claude, Codex and Grok live, Antigravity and AutoByteus scripted.
+  - Extensions catalog: built-in key equals the key in `AutoByteus/autobyteus-extensions` (`catalog-public-key.pem`); the catalog lists `voice-input`. Applications listing: built-in key equals `AutoByteus/autobyteus-applications` (`listing-public-key.pem`); the built node verifies the listing (`status: verified`, 2 entries).
+  - `node scripts/desktop-package/check-release-trust.mjs` (login `ryan-zheng-teki`, admin): exit 0; witness tag `v1.5.16-beta.4`, run 48792171249, signing code `7ad305aeb0`.
+- Records commit after the release (this report's final update, the delivery record and the evidence): see Final Status.
 
 ## Release / Publication / Deployment
 
-Pending: filled in as the workflows finish.
+- PM go before the tag: received (GO for `v1.5.16-beta.5` from `ae1be23c77`, conditions: re-fetch before the push, no waiver, notes in plain words, the Windows check, no update of the founder's nodes or apps). Re-fetched: `personal` unchanged.
+- Outcome: **partial release**. Desktop, Android and Server Docker succeeded; iOS TestFlight did not (no build was uploaded for this beta).
+
+| Workflow | Run | Result | Time (UTC, 2026-12-11) |
+|---|---|---|---|
+| Desktop Release | 48892893038 | success | 22:52 → 23:29 |
+| Android APK Release | 48892893497 | success | 22:52 → 23:01 |
+| Server Docker Release | 48892893128 | success | 22:52 → 23:01 |
+| iOS App Store Connect Release | 48892893115 | **failure** (ours) | 22:52 → 23:23 |
+
+- Release page `https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.5`: pre-release, not draft, **27 assets** (list with sizes and times: `REL-4-assets-beta5.tsv`). The six server package files were published at 23:01:26–23:01:44, the desktop binaries at 23:28:38 and the four `latest*.yml` updater files at 23:29:07, so the updater files are the newest assets. The four ymls (`REL-6-latest-ymls/`) say `version: 1.5.16-beta.5`; `latest.yml`'s sha512 equals the published Windows installer.
+- Windows installer `AutoByteus_personal_windows-1.5.16-beta.5.exe`: 275455949 bytes, SHA-256 `5e5ade786b979bdd6cd29ac12e88dfaf15f71508f2426f4d68448627be5fa0c8`.
+- Docker Hub `autobyteus/autobyteus-server` (`REL-5-docker-tags.txt`): `:1.5.16-beta.5` = `:beta` = `sha256:a72dce979ce897e3c529512d2c68026e383d9c2ac20fa4418c5b840211bee0b1` (amd64 and arm64); `:latest` unchanged (`sha256:a5e0ed79…81ec9`, 2026-12-07); `:1.5.16-beta.4` unchanged.
+- No update of any of the founder's nodes or apps was made.
+
+### Failed job triage (Release Failures)
+
+| Job | Platform or ours | Log lines | Action | Result |
+|---|---|---|---|---|
+| iOS App Store Connect Release, run 48892893115, job `Build And Test iOS App` (150364765943), step `Generate, build, and run implementation checks` | **Ours** | `ApplicationsRealNodeUITests.swift:125: … test0PairsAndListsTheApplications : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.` (×4 tests); `Executed 13 tests, with 4 tests skipped and 0 failures`; `** TEST SUCCEEDED **`; then `Simulator smoke failed: UI smoke tests were skipped.` and `##[error]Process completed with exit code 2.` (`REL-7-ios-run-48892893115-failed-excerpt.log`) | Cause: this ticket added the gated real-node UI test class `ApplicationsRealNodeUITests` (it skips unless `AUTOBYTEUS_781_REAL_NODE_*` is set); `autobyteus-ios/scripts/ios-simulator-smoke.sh` passes `-skip-testing` for `DemoIPadUITests`, `NativeMediaPlayerUITests`, `NativeVideoRealNodeUITests` and `NativeMediaRealNodeUITests` but not the new class, and exits 2 on any skipped test. Same commit would fail again, so not a rerun. Reported to the PM, who chose route (1): the fix runs inside ticket 781 through the Solution Designer and API/E2E (the local check that runs the script's smoke path belongs to the stage that let it through, not to the release guide). Handed to `/api_e2e_engineer` and `/solution_designer` with run id, job, log lines and `/tmp/del781/ios-failed-excerpt.log`. The workflow was not re-dispatched, and the tag was not moved or deleted. | The upload and secrets jobs of that run were skipped, so no TestFlight build exists for beta.5; the iOS app is unchanged, and the notes say so. The defect is on `personal`, so it also blocks the next iOS build until the fix is merged. |
+
+### Windows start check of the published installer
+
+Requested by the founder (`release-instructions.md`, SR-015/SR-016): after the tag, start the PUBLISHED Windows installer on a Windows machine. Run on a fresh GitHub-hosted Windows Server 2025 runner through a throwaway branch `diag/autobyteus-781-windows-start` (the helper, adapted from ticket 790's diagnostic; `evidence/delivery/REL-8-windows-start-check/`), pushed after telling the PM and deleted afterwards.
+
+- Run 1 (`48898285958`): both jobs' verdicts failed, because of the helper, not the product. `app.log` is rewritten at app start, so the helper's line-count offset skipped the lines it waited for and called a start that was listening and healthy (`Server listening`, `Server health check successful`, graceful quit exit 0) a timeout. Fixed the helper to select log lines by their timestamp (`steps.ps1`, `NewLines`; `$appFrom`/`$srvFrom` set from the start time) and reran. Its artifacts are kept in `run-1-helper-artifact/` as the record of what was wrong.
+- Run 2 (`48900150553`, commit `d4850c0` of the throwaway branch): **both jobs green**. Published installer `AutoByteus_personal_windows-1.5.16-beta.5.exe` sha256 `5e5ade78…fa0c8` (the same file the release page lists), installed version 1.5.16.0:
+  - fresh data: start 1 `Server listening` after 15 s and health check successful, graceful quit (`taskkill` without `/F`, main exit after 1 s, server exit code 0); start 2 listening after 4 s (`No pending migrations`), graceful quit, server exit 0;
+  - the founder's path: published 1.5.15 first, which exits (`Server process exited before health was available (code 1)`) as in his log, then the published beta.5 installed over it on the same data folder: `Server listening`, health check successful, graceful quit server exit 0; `.env` hash unchanged, the database kept and migrated.
+  - Evidence: `run-2-helper-artifact/logs-a-fresh/` and `logs-b-upgrade/` (`summary.txt`, `logs-app.log`, `logs-server.log`).
+- Result: the Windows desktop app starts again on the published beta.5 installer. This is what the notes' "The Windows desktop app starts again" line rests on.
+- Cleanup: the throwaway branch `diag/autobyteus-781-windows-start` was deleted from the remote (`git ls-remote` empty), its two runs deleted with their artifacts (both run ids answer 404), and no installer was ever uploaded (the installer was downloaded on the ephemeral runners only).
+
+### Release notes handoff
+
+- `gh release edit v1.5.16-beta.5 --notes-file …` (only the notes changed; tag and assets did not: tag object and 27 assets re-read afterwards). The generated beta body held only the `Full Changelog` line twice; the edited body has: What's New (Applications on the phone, Application SDK 0.2.0, the Windows desktop app starts again), What you need to do (update the node; the phone apps need no update, from this ticket's `release-notes.md`), Improvements, Known gaps (no new iOS TestFlight build was made for this beta, the iOS app is unchanged; Claude, Codex and Grok release checks live, Antigravity and AutoByteus scripted) and one `Full Changelog` line. It says nothing about autobyteus-782.
+- Tickets of the release whose `## What you need to do` sections were used: autobyteus-781 (autobyteus-790 has no `release-notes.md`; the SDK 0.2.0 version-file merge has no ticket section).
 
 ## Post-Finalization Cleanup
 
-Pending.
+- Scratch folder `/tmp/del781` (mode data, the downloaded installer, helper artifacts, logs): removed at the end of this delivery.
+- Throwaway branch, runs and artifacts of the Windows check: deleted (above).
+- Finalize worktree and branch `finalize/autobyteus-781-applications-on-phone`: removed after the records commit is pushed.
+- Ticket worktree `autobyteus-781-applications-on-phone` and local branch `codex/autobyteus-781-applications-on-phone` (remote branch exists with the same commits): kept until the iOS fix routed inside ticket 781 no longer needs them; see Final Status.
+- API/E2E's own worktrees (`autobyteus-781-api-e2e`, `autobyteus-781-ios-smoke`, `autobyteus-781-ios-smoke-fix`) are theirs and were left.
 
 ## Release Notes Summary
 
 - Release notes artifact created before verification / acceptance: `tickets/in-progress/autobyteus-781-applications-on-phone/release-notes.md` (archived as `tickets/done/autobyteus-781-applications-on-phone/release-notes.md`)
-- Archived release notes artifact used for release/publication: for a beta the generated notes are used (RELEASE.md, "Beta notes with a user action"); this ticket's `## What you need to do` section is put above them after all four workflows succeed. It says the phone shows applications once the node is updated and that the phone apps need no update (release-instructions point 5), and it does not describe autobyteus-782 (point 4).
+- Archived release notes artifact used for release/publication: for a beta the generated notes are used (RELEASE.md, "Beta notes with a user action"); the beta.5 body was written from this ticket's `release-notes.md` (What's New, What you need to do, Improvements) with the Windows and SDK lines and a Known gaps section added, after three of four workflows succeeded (the guide's step says all four; see Deviations and Release notes handoff). It says the phone shows applications once the node is updated and that the phone apps need no update (release-instructions point 5), and it does not describe autobyteus-782 (point 4).
 - Release notes status: `Updated`
 
 ## Environment Or Persisted-Data Transition Notes
@@ -121,3 +170,23 @@ Pending.
 ## Rollback Criteria
 
 Per RELEASE.md Rollback: revert the merge on `personal` and cut a new release; desktop updates never downgrade; `:beta` moves forward only. This ticket adds no data conversion. The phone's screens are served by the node itself, so a node on an older version simply serves its older phone screens, without the Applications button. Prior betas already carry the base's one-way `sandboxes-to-computers` conversion (notes of those betas).
+
+## Proposed Guide Fixes
+
+The project rule files are the founder's; nothing below was changed. Each is a proposal for the founder or the Solution Designer to take.
+
+1. **`RELEASE.md`, Beta notes with a user action, step 3** ("after all four workflows have succeeded"): it has no case for a partial release. This delivery edited the notes with one workflow failed, with the PM's yes, and named the gap under `## Known gaps`. Proposed sentence: when a workflow failed, the section is still put above the notes once the failed job is classified and reported, and the notes say plainly which platform has no new build. The same step's command (`cat actions.md; cat generated.md`) also leaves the generated body's `Full Changelog` line twice (the generated body of beta.4 and beta.5 holds it twice); proposed: remove the duplicate line when assembling the notes.
+2. **`TESTING.md` (iOS part)**: a UI test class that skips without its gate must be run once through `autobyteus-ios/scripts/ios-simulator-smoke.sh`, the script the release workflow runs, before the ticket is reviewed; its own `-only-testing` command does not show that the smoke exits 2 on a skipped test. The fix routed from this delivery (`autobyteus-781-ios-smoke-fix`) makes the smoke leave out every class whose name ends in `RealNodeUITests`; once it is merged, the rule's sentence in `TESTING.md` is the founder's to add.
+3. **Windows start check of a published installer** is a condition of the founder and the PM for this release, not a step of `RELEASE.md`. The helper used (`evidence/delivery/REL-8-windows-start-check/`: the workflow and `steps.ps1`) reads `app.log` by timestamp, because the app rewrites that file at every start; run 1 failed for that reason alone. If the founder wants the check on every desktop release, it belongs in `RELEASE.md` Watching The Rollout with that helper; it is not proposed as a check before tagging, because the platform start is proven by the earlier stage's Windows runner run (ticket 790).
+
+## Final Status
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (evidence `Sufficient`; no user check; Windows start check of the published installer passed)
+- Repository finalization complete: `Yes` (merge `ae1be23c77`, release commit `7a2d6fab58`, tag `v1.5.16-beta.5`, all on `origin/personal`; the records commit follows this report and is pushed to `personal` by the record step of this delivery)
+- Applicable release/deployment/rollout complete or not required: `No` — **partial**: Desktop, Android and Server Docker succeeded; the iOS TestFlight build of this ticket was not made (run 48892893115, ours)
+- Applicable safe cleanup complete or not required: `Yes` for this beta's own cleanup (throwaway Windows-check branch, runs and artifacts deleted; scratch removed; finalize worktree removed after the push); the ticket worktree and local ticket branch stay until the iOS fix is delivered
+- Unresolved blocker: the iOS app has no TestFlight build carrying this ticket until a tag after the iOS smoke fix. The PM chose route (1): the fix runs inside ticket 781 (`autobyteus-781-ios-smoke-fix`, API/E2E `API-REV` Pass at 96% on `codex/autobyteus-781-ios-smoke-fix`, commit `f15db82cf5`, received 2026-12-12); it is delivered in the next round (`DR-002`) and carried by the next tag. No new tag was made from this delivery for it, and `v1.5.16-beta.5` stays as published.
+- Successful terminal package eligible for return: `No` (not until the iOS fix is merged, its tag has released, and the iOS workflow succeeds; or the PM and the Solution Designer decide to close this ticket as a partial release)
+- Terminal package sent to the Solution Designer: `No`
+- Terminal message/reference: pending (see `delivery-revision-record.md`, DR-001 and DR-002)
+- User's own checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, branch `personal`): fast-forwarded to `ae1be23c77` after the merge push and to the release commit `7a2d6fab58` after the tag push (0 local commits, no collision with its uncommitted entries; never stashed, reset or committed there); fast-forwarded again to the records commit after its push (the hash is in the message to the PM and the Solution Designer).

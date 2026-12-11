@@ -10,7 +10,7 @@ const logger = createServerLogger("application-computers");
 
 /** The removal reasons an application hears about; the others (`application_removed`, `run_deleted`, `start_failed`) are internal. */
 const REPORTED_REASONS: ReadonlySet<ComputerRemovalReason> = new Set<ApplicationComputerRemovalReason>([
-  "destroyed_by_agent", "idle", "removed_by_application", "application_stopped", "node_restarted",
+  "destroyed_by_agent", "idle", "removed_by_application", "application_stopped", "node_restarted", "computer_engine_stopped",
 ]);
 
 const isReported = (reason: ComputerRemovalReason): reason is ApplicationComputerRemovalReason => REPORTED_REASONS.has(reason);

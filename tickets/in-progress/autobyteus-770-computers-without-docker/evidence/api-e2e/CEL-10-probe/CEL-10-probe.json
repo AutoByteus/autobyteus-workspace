@@ -1,0 +1,68 @@
+{
+  "removeErrors": [
+    {
+      "message": "ENOTEMPTY: directory not empty, rmdir '/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine'",
+      "locations": [
+        {
+          "line": 1,
+          "column": 26
+        }
+      ],
+      "path": [
+        "removeExtension"
+      ],
+      "extensions": {
+        "code": "EXTENSION_REQUEST_FAILED"
+      }
+    }
+  ],
+  "create": {
+    "ok": false,
+    "code": "COMPUTER_START_FAILED",
+    "message": "The Computer Engine could not start: the virtual machine did not start: time=\"2026-12-11T19:46:04+01:00\" level=info msg=\"Re-opening moved/deleted file /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha.stderr.log ...\" | time=\"2026-12-11T19:46:04+01:00\" level=info msg=\"Waiting for /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha.stderr.log to appear...\" | time=\"2026-12-11T19:46:04+01:00\" level=fatal msg=\"did not r"
+  },
+  "item": "notInstalled",
+  "folders": {
+    "extension": true,
+    "machine": false
+  },
+  "records": [],
+  "samples": [
+    {
+      "atS": 0,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    },
+    {
+      "atS": 10,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    },
+    {
+      "atS": 20,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    },
+    {
+      "atS": 30,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    },
+    {
+      "atS": 40,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    },
+    {
+      "atS": 50,
+      "processes": [
+        "67705 <data>/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ha."
+      ]
+    }
+  ]
+}
