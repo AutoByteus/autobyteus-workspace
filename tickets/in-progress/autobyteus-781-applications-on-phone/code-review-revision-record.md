@@ -8,6 +8,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001 at `fd8707c8c4`) | N/A | Fail (Local Fix) | CR-001, CR-002, CR-003, CR-004, CR-005 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002 at `46f2736aba`) | Fail (Local Fix) | Pass | CR-001, CR-002, CR-003, CR-004, CR-005 (all resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Post-API/E2E test-code review, round 1 (API-REV-001 at `a909bf252c`) | N/A (first test review) | Pass | None |
 
 ## Revision Entries
 
@@ -84,3 +85,36 @@ None
     - the iPad split;
     - running the web probe.
   - UI-spec copy and control gaps for the Solution Designer.
+
+### CRR-003 — Proportional review of the API/E2E durable test code (API-REV-001)
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: post-API/E2E test-code review, round 1
+- Review scope: `N/A` (test review). The durable test paths reviewed:
+  - `autobyteus-web/tests/e2e/mobile-applications-781-cases.mjs` (added)
+  - `autobyteus-web/tests/e2e/mobile-shell-probe.mjs` (updated)
+  - `autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift` (added)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (MSP-781-1..8, API-01..03, API-10..12)
+- Relevant solution revision IDs: SR-014
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review; the source review is CRR-002, Pass
+- Current authoritative result: Pass
+- What changed in the review result and why: all nine proportional checks pass.
+  - The cases enter through the real triggers: pairing link, taps, owner REST, real restarts and removal.
+  - They assert visible behavior and node facts against the named ACs.
+  - They are isolated on their own node and wait on conditions.
+  - r8 ran 8/8 with 0 unknown browser errors, and the evidence holds no page pass.
+  - Two observations, not findings: the Swift test's node starter is a ticket evidence script (still reachable, as TESTING.md allows), and MSP-781-7 accepts both ends of the existing removed-phone path (FU-781-06).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A (test review)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as the execution report states: Proofline's real dossier needs a real key, so it was not exercised; no Tailscale origin was used; the Android steps are not a repository test.
