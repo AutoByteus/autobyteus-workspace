@@ -172,3 +172,5 @@
 - Follow-up FU-006 (urgent) sent to `/project_task_manager` on 2026-12-11
 - Approval: unchanged. Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer` (the handoff rule for a revised Large/High package), with the Local Fixes for the implementation round
+
+- Note (2026-12-11, SR-012, no new revision): ARCH-REV-009 Pass (10/10) on SR-012, `design-review-report.md` at `70e770e71b`. The reviewer delivered the implementation handoff with the Local Fixes (CR-001, CR-003, CR-004 adjusted, CR-005) to `/implementation_engineer`. Informational; no repeated handoff.
