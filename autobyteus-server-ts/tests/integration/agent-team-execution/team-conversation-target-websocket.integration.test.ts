@@ -88,7 +88,7 @@ const startHarness = async () => {
   const handler = new AgentTeamStreamHandler(
     new AgentSessionManager(),
     teamRunService as never,
-    testViewSources(), NO_APPLICATION_RUN_VISIBILITY, NO_FAILED_TURN_CONTINUATION);
+    testViewSources(), NO_APPLICATION_RUN_VISIBILITY, NO_FAILED_TURN_CONTINUATION, async () => null);
   await registerAgentWebsocket(app, {} as never, handler, {} as never, {} as never);
   await app.listen({ host: "127.0.0.1", port: 0 });
   const address = app.server.address();

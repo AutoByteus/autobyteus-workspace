@@ -1,14 +1,13 @@
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { RootExecutionIdentity } from "../domain/root-execution-identity.js";
-import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest } from "../domain/agent-runtime-switch-request.js";
+import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest, NoticePostOutcome } from "../domain/agent-runtime-switch-request.js";
 import type { ActiveCollaborationRootDirectory } from "./active-collaboration-root-directory.js";
-
-/** How a notice post ended: taken by the agent's run, or not, with the node's words. */
-export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;
 
 /**
  * A live root that can act on one of its agents: an Agent root (its own agent) or a Team root (a member). It switches the
- * agent's runtime in place, and posts a notice to it as an input shown as a notice (autobyteus-83: the user's Continue).
+ * agent's runtime in place, and posts a notice to it as an input shown as a notice (autobyteus-83). Model Routing's
+ * lookup of the root that holds the agent of a usage-limit event, which is always a live run's (`LiveAgentRoots`); the
+ * user's Continue delivers through the root its handler restored (`AgentInputTarget`), never through this lookup.
  */
 export type LiveAgentRoot = Readonly<{
   switchAgentRuntime(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;

@@ -29,6 +29,11 @@ export type OrgUnitRoots = Readonly<{
   agent(agentRunId: string, restore: boolean): Promise<StandaloneAgentRunRoot | null>;
 }>;
 
+/** The root of the unit that holds one of the Org's agents: an agent unit's own root, or a Team unit's. */
+export type OrgUnitRoot =
+  | Readonly<{ kind: "agent"; root: StandaloneAgentRunRoot }>
+  | Readonly<{ kind: "agent_team"; root: RootTeamRun }>;
+
 const notActive = (agentRunId: string): AgentOperationResult => ({ accepted: false, code: RUN_NOT_ACTIVE, message: `AgentRun '${agentRunId}' is not running.` });
 const notInOrg = (agentRunId: string, orgRunId: string): AgentOperationResult =>
   ({ accepted: false, code: "AGENT_RUN_NOT_FOUND", message: `AgentRun '${agentRunId}' is not in AgentOrg '${orgRunId}'.` });
@@ -86,29 +91,30 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
   }>> {
     const unit = await this.input.directory.unitOfAgent(this.orgRunId, agentRunId);
     if (!unit) return { result: notInOrg(agentRunId, this.orgRunId), executionKind: null };
-    const restore = command.kind === "post_message";
-    if (unit.run.rootSubjectKind === "agent_team") {
-      const root = await this.input.roots.team(unit.run.rootRunId, restore);
-      if (!root) return { result: notActive(agentRunId), executionKind: null };
-      return { result: await root.executeAgentCommand(agentRunId, command), executionKind: "agent_team" };
-    }
-    const root = await this.input.roots.agent(unit.run.rootRunId, restore);
-    if (!root) return { result: notActive(agentRunId), executionKind: null };
-    return { result: await this.commandAgentUnit(root, unit.orgAddress, command), executionKind: "agent" };
+    const unitRoot = await this.rootOfUnit(unit.run, command.kind === "post_message");
+    if (!unitRoot) return { result: notActive(agentRunId), executionKind: null };
+    if (unitRoot.kind === "agent_team") return { result: await unitRoot.root.executeAgentCommand(agentRunId, command), executionKind: "agent_team" };
+    return { result: await this.commandAgentUnit(unitRoot.root, unit.orgAddress, command), executionKind: "agent" };
   }
 
   /**
-   * The root of the unit that holds one of the Org's agents, restored when it is not live, as a message to the agent
-   * restores it (DEC-006). A Continue on a failed turn (autobyteus-83) needs it before it posts: the live roots find
-   * an agent only in a live unit root. `false` when the agent is not in the Org or its unit root cannot be restored.
+   * The root of the unit that holds one of the Org's agents, restored when `restore` asks and the unit is not live (a user's
+   * message restores it, DEC-006; the user's Continue on a failed turn does too, autobyteus-83). The one owner of that
+   * question: a command, an `@` mention and a Continue all take the unit's root from here. `null` when the agent is not
+   * in the Org, or its unit's root is not live and was not asked to be restored (or cannot be).
    */
-  async restoreUnitRootOf(agentRunId: string): Promise<boolean> {
+  async unitRootOf(agentRunId: string, options: Readonly<{ restore: boolean }>): Promise<OrgUnitRoot | null> {
     const unit = await this.input.directory.unitOfAgent(this.orgRunId, agentRunId);
-    return unit !== null && await this.unitRoot(unit.run, true) !== null;
+    return unit ? this.rootOfUnit(unit.run, options.restore) : null;
   }
 
-  private unitRoot(run: Readonly<{ rootSubjectKind: string; rootRunId: string }>, restore: boolean): Promise<RootTeamRun | StandaloneAgentRunRoot | null> {
-    return run.rootSubjectKind === "agent_team" ? this.input.roots.team(run.rootRunId, restore) : this.input.roots.agent(run.rootRunId, restore);
+  private async rootOfUnit(run: RootExecutionIdentity, restore: boolean): Promise<OrgUnitRoot | null> {
+    if (run.rootSubjectKind === "agent_team") {
+      const root = await this.input.roots.team(run.rootRunId, restore);
+      return root ? { kind: "agent_team", root } : null;
+    }
+    const root = await this.input.roots.agent(run.rootRunId, restore);
+    return root ? { kind: "agent", root } : null;
   }
 
   /** The Org's catalog facts (the candidates query), from its composed tree, as the Org's were. */
@@ -126,10 +132,9 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
 
   /** `@` from the Org view, answered by the focused agent's unit root (restored: a message follows, DEC-006). */
   async resolveCollaboratorMentions(input: Readonly<{ focusedAgentRunId: string; mentions: readonly CollaboratorMention[] }>): Promise<RootCollaboratorAdmissionResult> {
-    const unit = await this.input.directory.unitOfAgent(this.orgRunId, input.focusedAgentRunId);
-    const root = unit ? await this.unitRoot(unit.run, true) : null;
-    if (!root) return { admitted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${input.focusedAgentRunId}' is not in AgentOrg '${this.orgRunId}'.` };
-    return root.resolveCollaboratorMentions(input);
+    const unitRoot = await this.unitRootOf(input.focusedAgentRunId, { restore: true });
+    if (!unitRoot) return { admitted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${input.focusedAgentRunId}' is not in AgentOrg '${this.orgRunId}'.` };
+    return unitRoot.root.resolveCollaboratorMentions(input);
   }
 
   /** The container's units changed (REQ-009): its view follows them and its tree is composed again. */

@@ -13,6 +13,7 @@ import { createTeamAgentStatusDetails } from "../../../../src/agent-team-executi
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { delegatedChild, followTestChildRows, testRegistrations, openTasks } from "../../../helpers/child-rows-feed.js";
 import { continuationOverUnattachedRecorder, RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
+import { agentInputTargetOf } from "../../../../src/compositions/live-agent-root-of.js";
 import { CONTINUE_TEXT } from "../../../../src/agent-execution/domain/continue-notice-text.js";
 
 const scenarioDir = path.resolve(
@@ -68,6 +69,7 @@ const createHarness = (input: {
       };
     }),
     executeAgentCommand,
+    switchAgentRuntime: vi.fn(async (_agentRunId: string, _request: unknown) => ({ kind: "switched" }) as never),
     getExecutionTreeSnapshot: () => tree,
     // Where a member keeps its memory, and so its failed turns (autobyteus-83).
     memberMemoryDirOf: vi.fn((agentRunId: string) => agentRunId === "nested-task-agent-run-001" ? (input.memberDir ?? "/memory/nested-task-agent") : null),
@@ -94,7 +96,9 @@ const createHarness = (input: {
     teamRunService as never,
     { streams: feed.streams, rows: feed.rows, registrations, closedTasks, restorability, readStoredTree },
     input.owner ? { ownerOfRun: async (id: string) => (id === "team-run-root" ? input.owner! : null) } : NO_APPLICATION_RUN_VISIBILITY,
-    (input.continuation ?? { continueTurn }) as never);
+    (input.continuation ?? { continueTurn }) as never,
+    // The composition's binder for a Team: the one per-kind translation over the root the handler restored (SR-014).
+    (restored, agentRunId) => agentInputTargetOf({ kind: "agent_team", root: restored }, agentRunId, async () => null));
   return { handler, connection, root, teamRunService, executeAgentCommand, closeSnapshot, feed, registrations, readStoredTree, stream, closedTasks, restorability, continueTurn,
     stop: () => { managed = false; registrations.unregister(team); },
     emit: (event: unknown) => eventListener?.(event) };
@@ -297,29 +301,61 @@ describe("AgentTeamStreamHandler current root stream", () => {
     it("continues the member's failed turn in its own folder and answers the client with the outcome", async () => {
       const { harness, sessionId } = await open();
       await harness.handler.handleMessage(sessionId, continueMessage());
-      expect(harness.continueTurn).toHaveBeenCalledExactlyOnceWith({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent", turnId: "turn-9", switchTo: null });
+      expect(harness.continueTurn).toHaveBeenCalledExactlyOnceWith({
+        target: expect.objectContaining({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent" }), turnId: "turn-9", switchTo: null });
       expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
     });
 
-    it("continues a stopped member that has not started (no recorder attached) through the real claim, in the folder the handler resolved", async () => {
-      const traces = new RunTraceFixture("team-member-continue-");
-      try {
-        traces.user("turn-9").failure("turn-9");
+    /**
+     * CR-001 / SR-014: a stopped Team's member that has not started. The handler's admission restores the team's root, the
+     * member is bound to it, and the notice is posted through that root's own command (it starts the member, as a message
+     * does). The claim, the continuation and the binder are the real ones; the recorder attached nothing.
+     */
+    describe("a stopped member that has not started, through the real binder, claim and continuation", () => {
+      const stoppedMember = async (traces: RunTraceFixture) => {
         const real = continuationOverUnattachedRecorder();
         expect(real.recorder.memoryDirOf("nested-task-agent-run-001")).toBeNull();
-        const { harness, sessionId } = await open({ stopped: true, memberDir: traces.dir, continuation: real.continuation });
-        await harness.handler.handleMessage(sessionId, continueMessage());
-        expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
-        expect(real.roots.postNotice).toHaveBeenCalledExactlyOnceWith("nested-task-agent-run-001", expect.objectContaining({ content: CONTINUE_TEXT }));
-        // The member is still not attached: nothing here started it on its failed runtime.
-        expect(real.recorder.memoryDirOf("nested-task-agent-run-001")).toBeNull();
-        // and a second click is answered from the one claim
-        await harness.handler.handleMessage(sessionId, continueMessage());
-        expect(lastResult(harness)?.payload).toMatchObject({ outcome: "already_continued" });
-        expect(real.roots.postNotice).toHaveBeenCalledOnce();
-      } finally {
-        traces.cleanup();
-      }
+        const opened = await open({ stopped: true, memberDir: traces.dir, continuation: real.continuation });
+        return { ...opened, real };
+      };
+      const postedNotice = { kind: "post_message", message: expect.objectContaining({ content: CONTINUE_TEXT }) };
+
+      it("Continue restores the team, posts the continue notice to the member through the restored root, once", async () => {
+        const traces = new RunTraceFixture("team-member-continue-");
+        try {
+          traces.user("turn-9").failure("turn-9");
+          const { harness, sessionId, real } = await stoppedMember(traces);
+          await harness.handler.handleMessage(sessionId, continueMessage());
+          expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
+          expect(harness.teamRunService.restoreForInput).toHaveBeenCalledOnce();
+          expect(harness.executeAgentCommand).toHaveBeenCalledExactlyOnceWith("nested-task-agent-run-001", expect.objectContaining(postedNotice));
+          // The member is still not attached: nothing here started it on its failed runtime.
+          expect(real.recorder.memoryDirOf("nested-task-agent-run-001")).toBeNull();
+          // and a second click is answered from the one claim
+          await harness.handler.handleMessage(sessionId, continueMessage());
+          expect(lastResult(harness)?.payload).toMatchObject({ outcome: "already_continued" });
+          expect(harness.executeAgentCommand).toHaveBeenCalledOnce();
+        } finally {
+          traces.cleanup();
+        }
+      });
+
+      it("Switch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice", async () => {
+        const traces = new RunTraceFixture("team-member-switch-");
+        try {
+          traces.user("turn-9").failure("turn-9");
+          const { harness, sessionId } = await stoppedMember(traces);
+          await harness.handler.handleMessage(sessionId, continueMessage({ switch_to: { runtime_kind: "claude_agent_sdk", llm_model_identifier: "sonnet-5" } }));
+          expect(lastResult(harness)?.payload).toMatchObject({ outcome: "accepted" });
+          expect(harness.root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("nested-task-agent-run-001", expect.objectContaining({
+            from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" },
+            launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: null }, cause: null,
+            notice: expect.objectContaining({ content: CONTINUE_TEXT }) }));
+          expect(harness.executeAgentCommand).not.toHaveBeenCalled();
+        } finally {
+          traces.cleanup();
+        }
+      });
     });
 
     it("passes the picked model, and the node's words of a refused switch", async () => {
@@ -692,6 +728,27 @@ describe("AgentTeamStreamHandler current root stream", () => {
       expect(harness.root.openViewSnapshotConnection).not.toHaveBeenCalled();
       expect(harness.executeAgentCommand).not.toHaveBeenCalled();
       expect(harness.teamRunService.recordRunActivity).not.toHaveBeenCalled();
+    });
+
+    // SR-014: one admission per input. The fence, base's restore admission, the restore and the live view were three copies
+    // (a message, its mentions, the user's Continue); a message with mentions admitted the input twice.
+    it("an input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time", async () => {
+      const harness = createHarness({ stopped: true });
+      (harness.root as unknown as { resolveCollaboratorMentions: unknown }).resolveCollaboratorMentions = vi.fn(async () => ({ admitted: true, collaborators: [] }));
+      const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
+      sessions.push({ handler: harness.handler, id: sessionId! });
+      // Connecting a stopped run's view reads the restore refusal once (the view's own read); count the input's admissions only.
+      harness.teamRunService.restoreRefusal.mockClear();
+      await harness.handler.handleMessage(sessionId!, send("m", { mentions: [{ kind: "agent", definition_id: "code-reviewer" }] }));
+      expect(harness.closedTasks.refusal).toHaveBeenCalledTimes(1);
+      expect(harness.teamRunService.restoreRefusal).toHaveBeenCalledTimes(1);
+      expect(harness.teamRunService.restoreForInput).toHaveBeenCalledTimes(1);
+      expect(harness.root.openViewSnapshotConnection).toHaveBeenCalledTimes(1);
+      expect(harness.executeAgentCommand).toHaveBeenCalledTimes(1);
+      harness.closedTasks.refusal.mockClear();
+      await harness.handler.handleMessage(sessionId!, JSON.stringify({ type: "CONTINUE_TURN", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", switch_to: null } }));
+      expect(harness.closedTasks.refusal).toHaveBeenCalledTimes(1);
+      expect(harness.continueTurn).toHaveBeenCalledOnce();
     });
 
     it("a live run refuses the message and an approval; an interrupt still reaches it", async () => {

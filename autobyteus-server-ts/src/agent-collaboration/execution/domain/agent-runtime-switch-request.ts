@@ -36,3 +36,6 @@ export type AgentRuntimeSwitchOutcome =
    */
   | Readonly<{ kind: "switched_not_posted"; reason: string }>
   | Readonly<{ kind: "failed"; reason: string }>;
+
+/** How a notice post to one agent of a live root ended (autobyteus-83): taken by the agent's run, or not, with the node's words. */
+export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;

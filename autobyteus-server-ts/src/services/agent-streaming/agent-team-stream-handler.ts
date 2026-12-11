@@ -26,7 +26,7 @@ import { toCollaboratorMentions } from "../../agent-collaboration/collaborators/
 import { TeamRunNotFoundError, TeamRunNotRestorableError, TeamViewSession, type TeamViewSources } from "./team-view-session.js";
 import { RUN_OWNED_BY_APPLICATION, type RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
-import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import type { AgentInputTarget, ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 export type WebSocketConnection = { send(data: string): void; close(code?: number): void };
@@ -86,8 +86,9 @@ export class AgentTeamStreamHandler {
     private readonly teamRunService: Pick<TeamRunService, "getActiveTeamRun" | "restoreForInput" | "restoreRefusal" | "recordRunActivity">,
     private readonly sources: Omit<TeamViewSources, "activeTeamRun" | "restoreRefusal">,
     private readonly applicationRunOwners: Pick<ApplicationRunVisibility, "ownerOfRun">,
-    /** The user's Continue on a member's failed turn (autobyteus-83). */
+    /** The user's Continue on a member's failed turn (autobyteus-83): the continuation, and a member bound to the root its admission restored. */
     private readonly continuation: Pick<FailedTurnContinuation, "continueTurn">,
+    private readonly teamInputTarget: (root: RootTeamRun, agentRunId: string) => Promise<AgentInputTarget | null>,
   ) {}
 
   async connect(connection: WebSocketConnection, teamRunIdInput: string): Promise<string | null> {
@@ -163,29 +164,49 @@ export class AgentTeamStreamHandler {
   static parseMessage(raw: string): TeamStreamClientMessage { return parseTeamStreamClientMessage(raw); }
 
   /**
-   * A command to one of the team's own members, on the live run. A message starts a stopped run (its first input): the
-   * run is restored, then the view is brought live (its in-band snapshot sent and the live run followed), then the message
-   * is posted, so its echo reaches the view as an ordinary live event (SR-048).
+   * The admission and restore of an input to one of the team's own members, once per input and the same for a message, its
+   * mentions and the user's Continue (autobyteus-83 SR-014): a delegated run whose Task is closed takes no input (DS-15,
+   * SR-070); a stopped run is asked base's restore admission first (SR-078, CR-461-069, its own reason codes), then whether
+   * a delegated run can be restored (CR-461-070); then the live run, or the first input restores it, and the view is brought
+   * live (its in-band snapshot sent and the live run followed) before anything is posted, so the post's echo reaches the view
+   * as an ordinary live event (SR-048). A refusal is the result to answer with; otherwise the run's root.
    */
-  private async memberCommand(view: TeamViewSession, agentRunId: string, command: TeamMemberExecutionCommand): Promise<AgentOperationResult> {
+  private async admitForInput(view: TeamViewSession): Promise<RootTeamRun | AgentOperationResult> {
+    const teamRunId = view.teamRunId;
+    const identity = createTeamRootExecutionIdentity(teamRunId);
+    const stopped = !this.teamRunService.getActiveTeamRun(teamRunId);
+    const refusal = await this.sources.closedTasks.refusal(identity)
+      ?? (stopped ? await this.teamRunService.restoreRefusal(teamRunId) ?? await this.sources.restorability.refusal(identity) : null);
+    if (refusal) return refusal;
+    const run = this.teamRunService.getActiveTeamRun(teamRunId) ?? await this.teamRunService.restoreForInput(teamRunId);
+    if ("accepted" in run) return run;
+    await view.showCurrentMode();
+    return run;
+  }
+
+  /**
+   * A command to one of the team's own members, on the live run. A message starts a stopped run (its first input): it is
+   * admitted (`admitForInput`, by the caller when it already did, as a message with mentions does), then posted. An interrupt
+   * or a tool approval reaches only a live run (a Stop of a stopped team finds nothing to stop, autobyteus-533 REQ-001).
+   */
+  private async memberCommand(view: TeamViewSession, agentRunId: string, command: TeamMemberExecutionCommand, admitted?: RootTeamRun): Promise<AgentOperationResult> {
     const teamRunId = view.teamRunId;
     // A peer row's command goes to its handle (SR-066), never through the team.
     const peer = this.sources.rows.peerRunOf(agentRunId);
     if (peer) return executePeerCommand(peer, agentRunId, command);
-    // DS-15 (SR-070): a delegated team run whose Task is closed takes no input; refused before it is restored or shown.
+    if (command.kind === "post_message") {
+      const run = admitted ?? await this.admitForInput(view);
+      return "accepted" in run ? run : run.executeAgentCommand(agentRunId, command);
+    }
+    // DS-15 (SR-070): a delegated team run whose Task is closed takes no input; refused before it is shown.
     const refusal = command.kind === "interrupt" ? null : await this.sources.closedTasks.refusal(createTeamRootExecutionIdentity(teamRunId));
     if (refusal) return refusal;
     const live = this.teamRunService.getActiveTeamRun(teamRunId);
-    // A Stop to a member of a stopped team finds nothing to stop (autobyteus-533 REQ-001); an approval is refused.
-    if (!live && command.kind === "interrupt") return NOTHING_TO_INTERRUPT;
-    if (!live && command.kind !== "post_message") {
-      return { accepted: false, code: "TEAM_RUN_STOPPED", message: `Team run '${teamRunId}' is stopped. A message to one of its members starts it.` };
+    if (!live) {
+      return command.kind === "interrupt" ? NOTHING_TO_INTERRUPT
+        : { accepted: false, code: "TEAM_RUN_STOPPED", message: `Team run '${teamRunId}' is stopped. A message to one of its members starts it.` };
     }
-    // The first input restores it: base's admission answers first, with its own reason (SR-078, CR-461-069).
-    const run = live ?? await this.teamRunService.restoreForInput(teamRunId);
-    if ("accepted" in run) return run;
-    if (command.kind === "post_message") await view.showCurrentMode();
-    return run.executeAgentCommand(agentRunId, command);
+    return live.executeAgentCommand(agentRunId, command);
   }
 
   /**
@@ -231,7 +252,8 @@ export class AgentTeamStreamHandler {
   /**
    * The user's Continue on one of the team's own members' failed turn (autobyteus-83): the admission and restore of a message
    * to it (a peer row's is refused: Continue is not offered across nodes, DEC-014; a closed Task's run and a team that cannot
-   * be restored take no input), then the continuation, answered to the client that asked.
+   * be restored take no input), then the continuation on the member of the root that restore returned, answered to the
+   * client that asked.
    */
   private async handleContinueTurn(
     view: TeamViewSession,
@@ -257,19 +279,12 @@ export class AgentTeamStreamHandler {
   ): Promise<void> {
     const { agent_run_id: agentRunId, turn_id: turnId } = payload;
     if (this.sources.rows.peerRunOf(agentRunId)) return answer(NOT_CONTINUABLE);
-    const identity = createTeamRootExecutionIdentity(view.teamRunId);
-    const stopped = !this.teamRunService.getActiveTeamRun(view.teamRunId);
-    const refusal = await this.sources.closedTasks.refusal(identity)
-      ?? (stopped ? await this.teamRunService.restoreRefusal(view.teamRunId) ?? await this.sources.restorability.refusal(identity) : null);
-    if (refusal) return answer(NOT_CONTINUABLE);
-    const root = this.teamRunService.getActiveTeamRun(view.teamRunId) ?? await this.teamRunService.restoreForInput(view.teamRunId);
+    const root = await this.admitForInput(view);
     if ("accepted" in root) return answer(NOT_CONTINUABLE);
-    // The view follows the restored run before the continue notice is posted, as for a message (SR-048).
-    await view.showCurrentMode();
-    const memoryDir = root.memberMemoryDirOf(agentRunId);
-    if (!memoryDir) return answer(NOT_CONTINUABLE);
+    const target = await this.teamInputTarget(root, agentRunId);
+    if (!target) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({
-      agentRunId, memoryDir, turnId, switchTo: payload.switch_to ? { runtimeKind: payload.switch_to.runtime_kind, llmModelIdentifier: payload.switch_to.llm_model_identifier } : null,
+      target, turnId, switchTo: payload.switch_to ? { runtimeKind: payload.switch_to.runtime_kind, llmModelIdentifier: payload.switch_to.llm_model_identifier } : null,
     }));
   }
 
@@ -283,18 +298,12 @@ export class AgentTeamStreamHandler {
     // A peer row's message goes to its handle (SR-066): the team stays as it is.
     const peer = this.sources.rows.peerRunOf(agentRunId);
     if (peer) return mentions.length ? PEER_MENTIONS_REFUSAL : executePeerCommand(peer, agentRunId, { kind: "post_message", message: userMessage(payload, payload.content) });
-    // DS-15: refused before its mentions restore the run; a stopped delegated run that cannot be restored is refused with
-    // base's text (CR-461-070), sent as TEAM_SEND_MESSAGE_REJECTED.
-    // A stopped run is then asked base's restore admission (SR-078), with its own reason codes.
-    const identity = createTeamRootExecutionIdentity(view.teamRunId);
-    const stopped = !this.teamRunService.getActiveTeamRun(view.teamRunId);
-    const refusal = await this.sources.closedTasks.refusal(identity)
-      ?? (stopped ? await this.teamRunService.restoreRefusal(view.teamRunId) ?? await this.sources.restorability.refusal(identity) : null);
-    if (refusal) return refusal;
+    // Admitted once (`admitForInput`): refused before its mentions restore the run, with base's text when a delegated run
+    // cannot be restored (CR-461-070), sent as TEAM_SEND_MESSAGE_REJECTED; else the root, which resolves the mentions and posts.
+    const root = await this.admitForInput(view);
+    if ("accepted" in root) return root;
     let content = payload.content;
     if (mentions.length) {
-      const root = this.teamRunService.getActiveTeamRun(view.teamRunId) ?? await this.teamRunService.restoreForInput(view.teamRunId);
-      if ("accepted" in root) return root;
       const admission = await root.resolveCollaboratorMentions({ focusedAgentRunId: agentRunId, mentions });
       if (!admission.admitted) {
         return { accepted: false, code: admission.code, message: admission.message,
@@ -302,7 +311,7 @@ export class AgentTeamStreamHandler {
       }
       content = composeCollaboratorMentionNote(payload.content, admission.collaborators);
     }
-    return this.memberCommand(view, agentRunId, { kind: "post_message", message: userMessage(payload, content) });
+    return this.memberCommand(view, agentRunId, { kind: "post_message", message: userMessage(payload, content) }, root);
   }
 
   private sendInvalidTarget(sink: TeamStreamSink, message: string, agentRunId: string | null = null): void {

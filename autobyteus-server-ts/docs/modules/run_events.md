@@ -141,13 +141,21 @@ after a reload, and the person can continue it.
   (its units' agents belong to their own runs), so the feed does not take its list from there.
 - **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
   before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
-- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`, beside the
-  `LiveAgentRoots` it drives). It is admitted and restores a stopped run as `SEND_MESSAGE` does (an Org's stream restores the Org, then the target's unit root, `LiveAgentOrgContainer.restoreUnitRootOf`: the live roots find an agent only in a live unit root), claims the failure (naming the run's memory folder, as the handler
-  resolved it for the run it restored: a Team member or Org unit that has not started has no recorder yet), and posts one SYSTEM continue notice (`sender_id`
-  `system.failed_turn_continue`, shown as "Continued after an error") to the run's root (`LiveAgentRoots.postNotice`); with a picked model it has the
-  root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a `CONTINUE_TURN_RESULT`
-  to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`, `switch_refused`,
-  `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
+- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`).
+  **One owner of "admit and restore an input to agent X" per root kind: the message path's own.** Each stream's handler admits the Continue and restores the root as
+  it does for `SEND_MESSAGE` (the agent stream: `inputRefusal`, then the manager's `resolveRoot`, which restores a stopped run without readying its agent;
+  the Team stream: `admitForInput`, the one fence-restore-view admission a message with `@` mentions and a Continue each pass once; the Org stream: the Org,
+  then `LiveAgentOrgContainer.unitRootOf(agentRunId, { restore: true })`, the one owner of the unit's root that a command, an `@` mention and a Continue all
+  take). The root it got is bound to the agent by the one per-kind translation (`compositions/live-agent-root-of.ts`, `agentInputTargetOf`, which shares its
+  post and switch with Model Routing's `liveAgentRootOf`) as an `AgentInputTarget` (`{agentRunId, memoryDir, postNotice, switchAgentRuntime}`) the handler
+  passes to `continueTurn({ target, turnId, switchTo })`; the handlers receive that binder (`compositions/failed-turn-continuation-composition.ts`) and import
+  nothing from `compositions`. **Delivery uses the root the restore returned, not a second lookup of a live root:** `LiveAgentRoots` (which finds an agent only in
+  a live root, by `placeOf`) stays Model Routing's alone. The continuation claims the failure (naming the folder the target carries: a Team member or Org
+  unit that has not started has no recorder yet; a standalone run's and an Org agent unit's folder is the run's stored one, a Team member's the root's
+  placement) and posts one SYSTEM continue notice (`sender_id` `system.failed_turn_continue`, shown as "Continued after an error") through the target; with a
+  picked model it has the target's root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a
+  `CONTINUE_TURN_RESULT` to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`,
+  `switch_refused`, `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
 - **Native keeps the input.** When a native LLM call fails, the turn's accepted input stays in the working context (its text; its media is dropped,
   because the runtime cannot tell a refused image from a usage limit), so Continue has something to continue from.
 

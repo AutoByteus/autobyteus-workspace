@@ -45,10 +45,10 @@ export async function registerWebsocketRoutes(
     remoteChannel: RemoteRunChannel;
     /** The agent stream's handler, with the composed command coordinator (autobyteus-500 FU-011). */
     agentStreamHandler: AgentStreamHandler;
-    /** The user's Continue on a failed turn, for the Team and Org streams (autobyteus-83). */
+    /** The user's Continue on a failed turn, for the Team and Org streams, with each stream's binder from its restored root to the agent (autobyteus-83). */
     failedTurnContinuation: Pick<FailedTurnContinuation, "continueTurn">;
-    /** Where an Org's agent keeps its memory, for its Continue (autobyteus-83). */
-    orgMemberMemoryDir(orgRunId: string, agentRunId: string): Promise<string | null>;
+    teamInputTarget: ConstructorParameters<typeof AgentTeamStreamHandler>[5];
+    unitInputTarget: ConstructorParameters<typeof AgentOrgStreamHandler>[3];
     /** Which installed application owns a team run: its view is read-only (autobyteus-80 UC-021). */
     applicationRunOwners: ConstructorParameters<typeof AgentTeamStreamHandler>[3];
     /** The application page tokens: an application page's WebSockets live under its page path. */
@@ -76,10 +76,10 @@ export async function registerWebsocketRoutes(
     new AgentTeamStreamHandler(new AgentSessionManager(AgentTeamSession), dependencies.teamRunService,
       { streams: views.streams, rows: views.rows, registrations: views.registrations, closedTasks: views.closedTasks,
         restorability: views.restorability, readStoredTree: views.readStoredTeamTree }, dependencies.applicationRunOwners,
-      dependencies.failedTurnContinuation),
+      dependencies.failedTurnContinuation, dependencies.teamInputTarget),
     new AgentOrgStreamHandler(dependencies.agentOrgRunService,
       { streams: views.streams, rows: views.rows, registrations: views.registrations, readStoredTree: views.readStoredOrgTree },
-      dependencies.failedTurnContinuation, dependencies.orgMemberMemoryDir),
+      dependencies.failedTurnContinuation, dependencies.unitInputTarget),
     new AgentCollaborationStreamHandler(dependencies.standaloneRoots, views.rows),
   );
   await registerApplicationPageWebsocketRoutes(app, {

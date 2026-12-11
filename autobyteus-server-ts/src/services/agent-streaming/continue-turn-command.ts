@@ -1,18 +1,20 @@
-import type { FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
-import type { StandaloneRunCommandPort, StandaloneRunLifecyclePort } from "../../agent-execution/services/standalone-run-ports.js";
+import type { AgentInputTarget, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import type { StandaloneRunCommandPort } from "../../agent-execution/services/standalone-run-ports.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 import { ServerMessage, ServerMessageType } from "./models.js";
 
 /**
- * The agent stream's `CONTINUE_TURN` (autobyteus-83 DS-007): the same admission and restore as its `SEND_MESSAGE`, then the
- * continuation, answered as a `CONTINUE_TURN_RESULT` to the client that asked. A closed Task's run or a run that cannot be
- * restored is refused before anything is restored (the same fence a message meets); a stopped run is restored through the
- * run's lifecycle port, which a message uses too: its root is registered, its agent ready and its inherited launch current,
- * so the root is live for the continue.
+ * The agent stream's `CONTINUE_TURN` (autobyteus-83 DS-007, SR-014): the admission and restore its `SEND_MESSAGE` makes
+ * (`postUserMessage`: `inputRefusal`, then the run's root, loaded and registered when it is stopped), then the continuation
+ * on the agent of the root that restore returned, answered as a `CONTINUE_TURN_RESULT` to the client that asked. A closed
+ * Task's run or a run that cannot be restored is refused before anything is restored (the same fence a message meets). The
+ * agent is made ready by the post itself, in the root's gate, as for a message.
  */
 export class ContinueTurnCommand {
   constructor(private readonly dependencies: Readonly<{
-    standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal"> & Pick<StandaloneRunLifecyclePort, "resolveRootAndEnsureAgent">;
+    standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal">;
+    /** The run's root as the message path resolves it (restored when stopped), with the agent bound to it; `null` for a run that is no standalone root's. */
+    standaloneInputTarget(agentRunId: string): Promise<AgentInputTarget | null>;
     continuation: Pick<FailedTurnContinuation, "continueTurn">;
   }>) {}
 
@@ -31,11 +33,9 @@ export class ContinueTurnCommand {
 
   private async continueOf(agentRunId: string, turnId: string, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null): Promise<ServerMessage> {
     if (await this.dependencies.standaloneRuns.inputRefusal(agentRunId)) return result(agentRunId, turnId, NOT_CONTINUABLE);
-    const activated = await this.dependencies.standaloneRuns.resolveRootAndEnsureAgent(agentRunId);
-    if (!activated) return result(agentRunId, turnId, NOT_CONTINUABLE);
-    const memoryDir = activated.run.config.memoryDir?.trim();
-    if (!memoryDir) return result(agentRunId, turnId, NOT_CONTINUABLE);
-    return result(agentRunId, turnId, await this.dependencies.continuation.continueTurn({ agentRunId, memoryDir, turnId, switchTo }));
+    const target = await this.dependencies.standaloneInputTarget(agentRunId);
+    if (!target) return result(agentRunId, turnId, NOT_CONTINUABLE);
+    return result(agentRunId, turnId, await this.dependencies.continuation.continueTurn({ target, turnId, switchTo }));
   }
 }
 

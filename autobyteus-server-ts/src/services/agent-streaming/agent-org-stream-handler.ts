@@ -15,7 +15,8 @@ import { createRootExecutionStreamEgress, type RootExecutionStreamEgress } from 
 import { OrgRunNotFoundError, OrgRunNotRestorableError, OrgViewSession, type OrgViewSources } from "./org-view-session.js";
 import { userInterruptOutcome } from "./user-interrupt-outcome.js";
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
-import type { ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import type { AgentInputTarget, ContinueOutcome, FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import type { OrgUnitRoot } from "../../agent-org-execution/container/live-agent-org-container.js";
 import { continueTurnResultOf, NOT_ACCEPTED, NOT_CONTINUABLE } from "./continue-turn-result.js";
 
 /** A command for one agent of the Org (every client command but Retry). */
@@ -93,9 +94,9 @@ export class AgentOrgStreamHandler {
   constructor(
     private readonly service: Pick<AgentOrgRunService, "getActive" | "restoreForInput" | "restoreRefusal" | "recordRunActivity">,
     private readonly sources: OrgViewSources,
-    /** The user's Continue on an agent's failed turn (autobyteus-83), and where an Org's agent keeps its memory. */
+    /** The user's Continue on an agent's failed turn (autobyteus-83): the continuation, and an agent bound to the root of the unit that holds it. */
     private readonly continuation: Pick<FailedTurnContinuation, "continueTurn">,
-    private readonly memberMemoryDir: (orgRunId: string, agentRunId: string) => Promise<string | null>,
+    private readonly unitInputTarget: (unit: OrgUnitRoot, agentRunId: string) => Promise<AgentInputTarget | null>,
   ) {}
 
   async connect(connection: WebSocketConnection, orgRunIdInput: string): Promise<string | null> {
@@ -235,9 +236,10 @@ export class AgentOrgStreamHandler {
   }
 
   /**
-   * The user's Continue on one of the Org's own agents' failed turn (autobyteus-83): the admission and restore of a
+   * The user's Continue on one of the Org's own agents' failed turn (autobyteus-83 SR-014): the admission and restore of a
    * message to it (a peer row's is refused, DEC-014; a restore the Org's admission refuses ends it; the Org, then the
-   * agent's unit root, are restored), then the continuation, answered to the client that asked.
+   * agent's unit root, as a message restores them), then the continuation on the agent of the unit root that restore
+   * returned, answered to the client that asked.
    */
   private async handleContinueTurn(
     session: { egress: RootExecutionStreamEgress; view: OrgViewSession },
@@ -249,12 +251,12 @@ export class AgentOrgStreamHandler {
     if (this.sources.rows.peerRunOf(target)) return answer(NOT_CONTINUABLE);
     const run = this.service.getActive(orgRunId) ?? await this.service.restoreForInput(orgRunId);
     if ("accepted" in run) return answer(NOT_CONTINUABLE);
-    // The live roots find an agent only in a live unit root: restore the target's, as a message to it does (CR-006).
-    if (!await run.restoreUnitRootOf(target)) return answer(NOT_CONTINUABLE);
-    const memoryDir = await this.memberMemoryDir(orgRunId, target);
-    if (!memoryDir) return answer(NOT_CONTINUABLE);
+    // The unit's root, restored as a message to its agent restores it (DEC-006); the agent is acted on through it.
+    const unit = await run.unitRootOf(target, { restore: true });
+    const input = unit ? await this.unitInputTarget(unit, target) : null;
+    if (!input) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({
-      agentRunId: target, memoryDir, turnId, switchTo: switchTo ? { runtimeKind: switchTo.runtime_kind, llmModelIdentifier: switchTo.llm_model_identifier } : null,
+      target: input, turnId, switchTo: switchTo ? { runtimeKind: switchTo.runtime_kind, llmModelIdentifier: switchTo.llm_model_identifier } : null,
     }));
   }
 

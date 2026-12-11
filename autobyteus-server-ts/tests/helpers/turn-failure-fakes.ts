@@ -126,20 +126,26 @@ export class RunTraceFixture {
 
 /**
  * The real continuation over the real claims and a real memory recorder that attached nothing: a Team member or Org unit that
- * has not started has no recorder state, so the claim can only read the folder its caller names (autobyteus-83 CRR-001 CR-001).
- * Only the live roots are fake: they record the notice or switch they were asked to post.
+ * has not started has no recorder state, so the claim can only read the folder its target names (autobyteus-83 CRR-001 CR-001).
  */
 export const continuationOverUnattachedRecorder = () => {
-  const roots = {
-    postNotice: vi.fn(async () => ({ accepted: true as const, reason: "" })),
-    switchAgentRuntime: vi.fn(async () => ({ kind: "switched" }) as never),
-  };
-  return { roots, ...continuationOverRoots(roots as never) };
-};
-
-/** The same, over the roots the test gives (autobyteus-83 CR-006: a test that wants the real `LiveAgentRoots` over a stopped Org). */
-export const continuationOverRoots = (roots: ConstructorParameters<typeof FailedTurnContinuation>[0]["roots"]) => {
   const recorder = new AgentRunMemoryRecorder();
   const claims = new TurnFailureClaims(recorder);
-  return { recorder, claims, continuation: new FailedTurnContinuation({ claims, roots }) };
+  return { recorder, claims, continuation: new FailedTurnContinuation({ claims }) };
 };
+
+/**
+ * Root doubles at the roots' own public API, which the one per-kind translation (`agentInputTargetOf`) binds an agent to
+ * (autobyteus-83 SR-014): what a handler's restore returns, recording what it was asked to post and switch. The handler, the
+ * binder, the continuation and the claims in a test over them are the real ones.
+ */
+export const agentRootDouble = (agentRunId: string, posted: unknown = { kind: "posted", post: { accepted: true } }) => ({
+  agentRunId,
+  postAgentUserMessage: vi.fn(async (_input: unknown) => posted),
+  switchAgentRuntime: vi.fn(async (_agentRunId: string, _request: unknown) => ({ kind: "switched" }) as never),
+});
+export const teamRootDouble = (memberDirs: Readonly<Record<string, string>>, result: unknown = { accepted: true }) => ({
+  memberMemoryDirOf: (agentRunId: string) => memberDirs[agentRunId] ?? null,
+  executeAgentCommand: vi.fn(async (_agentRunId: string, _command: unknown) => result),
+  switchAgentRuntime: vi.fn(async (_agentRunId: string, _request: unknown) => ({ kind: "switched" }) as never),
+});

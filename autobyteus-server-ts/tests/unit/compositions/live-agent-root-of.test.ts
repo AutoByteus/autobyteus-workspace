@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { LiveAgentRoots } from "../../../src/agent-collaboration/execution/services/live-agent-roots.js";
-import { liveAgentRootOf } from "../../../src/compositions/live-agent-root-of.js";
+import { agentInputTargetOf, liveAgentRootOf } from "../../../src/compositions/live-agent-root-of.js";
 import { buildContinueNotice } from "../../../src/agent-execution/turn-failures/continue-notice.js";
 
 // autobyteus-83 DS-007: one translation per root kind between "post a notice / switch in place" and each root's own API.
@@ -51,6 +51,47 @@ describe("liveAgentRootOf", () => {
 
   it("an Org container is no live agent root (its units are roots of their own)", () => {
     expect(liveAgentRootOf({ kind: "agent_org", root: {} as never })).toBeNull();
+  });
+});
+
+/**
+ * SR-014: the same translation as an agent the continuation acts on (a handler's restored root, no lookup of a live root): the
+ * folder is the stored one (an agent root's from the run's stored location, a Team member's from the root's placement), the post
+ * and the switch are the live translation's (shared code), and a root that holds no such agent, or names no folder, binds none.
+ */
+describe("agentInputTargetOf", () => {
+  const agentRoot = (posted: unknown = { kind: "posted", post: { accepted: true } }) => ({ agentRunId: "run-1", postAgentUserMessage: vi.fn(async () => posted), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) });
+
+  it("an agent root binds its own agent to the stored folder, before the agent is ready; posts and switches through the root", async () => {
+    const root = agentRoot();
+    const dirs = vi.fn(async (id: string) => `/memory/${id}`);
+    const target = (await agentInputTargetOf({ kind: "agent", root: root as never }, " run-1 ", dirs))!;
+    expect(dirs).toHaveBeenCalledExactlyOnceWith("run-1");
+    expect(target).toMatchObject({ agentRunId: "run-1", memoryDir: "/memory/run-1" });
+    expect(await target.postNotice(notice)).toEqual({ accepted: true });
+    expect(root.postAgentUserMessage).toHaveBeenCalledExactlyOnceWith({ message: notice, postOptions: {} });
+    const request = { from: { runtimeKind: "a", llmModelIdentifier: "b" } } as never;
+    expect(await target.switchAgentRuntime(request)).toEqual({ kind: "switched" });
+    expect(root.switchAgentRuntime).toHaveBeenCalledExactlyOnceWith("run-1", request);
+  });
+
+  it("an agent root binds no other agent, and none whose run has no stored folder", async () => {
+    const dirs = vi.fn(async () => "/memory/x");
+    expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "another-run", dirs)).toBeNull();
+    expect(dirs).not.toHaveBeenCalled();
+    expect(await agentInputTargetOf({ kind: "agent", root: agentRoot() as never }, "run-1", async () => null)).toBeNull();
+  });
+
+  it("a Team root binds the member it places, in the member's own folder, and posts it a `post_message` command", async () => {
+    const root = { memberMemoryDirOf: (id: string) => id === "member-1" ? "/memory/member-1" : null,
+      executeAgentCommand: vi.fn(async () => ({ accepted: true })), switchAgentRuntime: vi.fn(async () => ({ kind: "switched" })) };
+    const dirs = vi.fn(async () => "/never-asked");
+    const target = (await agentInputTargetOf({ kind: "agent_team", root: root as never }, "member-1", dirs))!;
+    expect(target).toMatchObject({ agentRunId: "member-1", memoryDir: "/memory/member-1" });
+    expect(await target.postNotice(notice)).toEqual({ accepted: true });
+    expect(root.executeAgentCommand).toHaveBeenCalledExactlyOnceWith("member-1", { kind: "post_message", message: notice, postOptions: {} });
+    expect(await agentInputTargetOf({ kind: "agent_team", root: root as never }, "stranger", dirs)).toBeNull();
+    expect(dirs).not.toHaveBeenCalled();
   });
 });
 

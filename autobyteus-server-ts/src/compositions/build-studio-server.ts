@@ -389,7 +389,7 @@ export const buildStudioServer = async (input: {
         { prefix: "/rest" },
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
-      const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims, rootResolver,
+      const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims,
         standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
@@ -399,7 +399,7 @@ export const buildStudioServer = async (input: {
         views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
         agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility, failedTurns.agentStreamCommand),
-        failedTurnContinuation: failedTurns.continuation, orgMemberMemoryDir: failedTurns.orgMemberMemoryDir,
+        failedTurnContinuation: failedTurns.continuation, teamInputTarget: failedTurns.teamInputTarget, unitInputTarget: failedTurns.unitInputTarget,
         applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
       await registerGraphql(app, { extensions: nodeExtensions });

@@ -24,7 +24,7 @@ export const NO_CONTINUE_TURN = Object.freeze({
 
 /** The Team and Org streams' continuation (autobyteus-83) in a test that sends no `CONTINUE_TURN`. */
 export const NO_FAILED_TURN_CONTINUATION = Object.freeze({
-  continueTurn: async (input: Readonly<{ agentRunId: string }>): Promise<never> => { throw new Error(`No test continues a failed turn of run '${input.agentRunId}'.`); },
+  continueTurn: async (input: Readonly<{ target: Readonly<{ agentRunId: string }> }>): Promise<never> => { throw new Error(`No test continues a failed turn of run '${input.target.agentRunId}'.`); },
 });
 
 /** The standalone runs of a test with no eligible runs: every answer is "not eligible". */
