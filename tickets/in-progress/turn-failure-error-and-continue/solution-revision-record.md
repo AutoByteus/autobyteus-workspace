@@ -162,3 +162,13 @@
 - Handoff: `/architecture_reviewer`
 
 - Note (2026-12-11, SR-011, no new revision): ARCH-REV-008 Pass (10/10) on SR-011 with SR-009/SR-010, `design-review-report.md` at `5290847a04`. The reviewer delivered the implementation handoff to `/implementation_engineer`; the hold on the server storage work ends with it. Informational; no repeated handoff.
+
+### SR-012 — The reader is a leaf; the continuation sits with the roots (CRR-001 CR-002)
+
+- Phase: Design (Design Impact, from code review); intended behavior unchanged
+- Triggering evidence: `code-review-report.md` CRR-001 CR-002 (Medium), verified: the two new depth-2 pairs come from this design's Dependency Rules allowing both directions (DESIGN Case 45)
+- Change: `AgentRun`'s flag from its lifecycle state's open failure (no trace read in `agent-execution/domain`); `FailedTurnContinuation` moved to `agent-collaboration/execution/services`; Dependency Rules rewritten; CR-004's `openTurnFailureId` item withdrawn (it gets a production reader). The four Local Fixes (CR-001, CR-003, CR-004, CR-005) are listed in the same section so the round goes to implementation as one
+- Project document: `docs/design-cases.md` Case 46 added
+- Follow-up FU-006 (urgent) sent to `/project_task_manager` on 2026-12-11
+- Approval: unchanged. Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer` (the handoff rule for a revised Large/High package), with the Local Fixes for the implementation round

@@ -988,3 +988,36 @@ AR-016 was verified, and SR-010's sentence "Nothing else reads backwards today" 
 ### Residual accepted (the reviewer's note, not a finding)
 
 R-18's no-fallback notice carries no turn id (`usage-limit-switch-listener.ts:138`). If a typed message has started T2 at that moment, the notice is recorded under T2 with `USAGE_LIMIT_NOTICE_SENDER_ID`. After a restart, Continued(T) then answers "Already continued." instead of "This turn can no longer be continued." Both texts refuse the click, and only a client left open across the restart can click the old card. Telling the two notices of one sender apart would add a field for a refusal-text difference, so the rule is left as it is.
+
+## SR-012 revision: the reader is a leaf, the continuation sits with the roots (answers to CRR-001 CR-002; authoritative where it differs from the Dependency Rules above)
+
+CR-002 was verified (`evidence/code-review/CRR-001-module-graph-result.txt`): at depth 2 the branch adds `agent-execution/domain ↔ agent-execution/turn-failures` and `agent-collaboration/execution ↔ agent-execution/turn-failures`. Both come from this design's Dependency Rules, which allowed each direction for different owners:
+- **domain pair:** `agent-run.ts` (domain) imports `turnFailedOf` from the reader, and the reader imports domain constants;
+- **collaboration pair:** the status carriers in `agent-collaboration/execution` import the reader, and `failed-turn-continuation.ts` (in `turn-failures`) imports `LiveAgentRoots` from `agent-collaboration/execution/services`.
+
+This is the case DESIGN's Case 45 describes. The direct pairs are this change's to remove.
+
+### The fix: two moves, no new structure
+
+1. **`AgentRun` no longer reads the traces.** A live run's lifecycle state already holds its open failure: `openFailureTurnId`, set by `TURN_FAILED`, cleared by a newer turn, and restored at attach from the traces (`agent-turn-lifecycle-state.ts:53,307-326,367`). `agent-run.ts` (`getStatusSnapshot` `:213`, `dispatchCanonicalStatus` `:511`) builds the flag from it, `lastTurnFailed: status === "offline" ? this.lifecycleState.openTurnFailureId !== null : status === "error"`. That is the same answer `turnFailedOf` gives for a live status, and the run's own memory instead of a file read once it has stopped. `agent-execution/domain` stops importing `turn-failures`, so the domain pair is gone. The getter `openTurnFailureId` gets its production reader, so CR-004's item on it is withdrawn: keep the getter.
+2. **`FailedTurnContinuation` moves to `agent-collaboration/execution/services/failed-turn-continuation.ts`**, beside `LiveAgentRoots`, the roots it drives. `agent-execution/turn-failures` then holds only the reader, the claims and the continue notice. It imports `agent-execution/domain`, `agent-execution/input` and `autobyteus-ts`, and nothing in `agent-collaboration`, so the collaboration pair is gone. Its importers (compositions, `services/agent-streaming`) change their import path only.
+
+### Dependency Rules (replacing the `turn-failures` rows above)
+
+| From | To | Rule |
+| --- | --- | --- |
+| `agent-execution/turn-failures/*` (reader, claims, continue notice) | `agent-execution/domain/*`, `agent-execution/input/*`, `autobyteus-ts/memory/*`, `autobyteus-ts/agent/message/*` | Allowed: a leaf; it imports no other server module |
+| `agent-execution/domain/*` | `agent-execution/turn-failures/*` | **Forbidden**: the run's flag comes from its lifecycle state |
+| `agent-collaboration/execution/services/failed-turn-continuation.ts` | `agent-execution/turn-failures/*`, `live-agent-roots.ts` | Allowed (one way) |
+| `agent-execution/turn-failures/*` | `agent-collaboration/*`, `services/agent-streaming/*`, `agent-team-execution/*`, `standalone-agent-run-root/*` | **Forbidden** |
+| status carriers in `agent-collaboration`, `agent-team-execution`, `agent-org-execution`, `run-history`, `remote-collaboration`, `services/agent-streaming`, `agent-execution/services` | `turn-failure-records.ts` | Allowed (into the leaf) |
+| `run-events/listeners/usage-limit-switch-listener.ts` | `turn-failure-claims.ts` (type) | Allowed |
+
+Verification by the implementer: the reviewer's depth-2 module-graph comparison (base `5fb7eccc55` against the branch) shows no new two-way pair, and `agent-execution/turn-failures` enters no cycle. If a longer cycle through edges that already existed still contains it, record that path under FU-005; it is not this change's to break.
+
+### The rest of CRR-001 (Local Fixes, implementation)
+
+- **CR-001:** one source for a member's or unit's memory directory along the continuation. The claim takes the directory the handler already resolved for the restored root's agent, not `AgentRunMemoryRecorder.memoryDirOf`, which is null for a member that has not started. The implementer chooses between passing it or `ensureAgentReady` before the claim. Add a test through the real claim for a stopped Team member and an Org unit.
+- **CR-003:** keep `root-team-run.ts` at 500 non-empty lines or fewer.
+- **CR-004:** remove the `failureOf?` dependency, `AgentMemoryService.getRunDir` and the unused `TaskRootStatus` import. Keep `openTurnFailureId` (item 1 above).
+- **CR-005:** a refused switch keeps the Switch form open (UXJ-005, TR-008, VIS-014). Close it on accept only, and correct `TurnFailureSegment.spec.ts:147-160`.

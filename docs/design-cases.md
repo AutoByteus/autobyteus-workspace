@@ -619,3 +619,15 @@ Principle 11 (break 1: a module cycle; the misplaced piece).
 - **Why it mattered:** the two modules formed a cycle that this change created: each later change in either module had to read both, and a refactor that moved one file could have turned it into a file-level cycle that breaks loading order.
 - **Notice it by:** a planned graph that allows `A → B` for some owners and `B → A` for others; an interface whose callers are in another module than its file; a file-level checker passing while the module graph has a loop (check the module graph too). The direct cycle is the change's to remove; longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up (752: FU-752-08).
 
+
+### Case 46: A Low-Level Reader Placed In The Module Of The Orchestrator That Uses It (autobyteus-83 SR-012, CRR-001 CR-002)
+
+Principle 11 (a module cycle; the misplaced piece). Same shape as Case 45.
+
+- **The design said:** `agent-execution/turn-failures/` holds the failure reader (`turnFailedOf`, read by `AgentRun` in `agent-execution/domain` and by status carriers in `agent-collaboration/execution`) and `FailedTurnContinuation`, which drives `LiveAgentRoots` in `agent-collaboration/execution/services`. The Dependency Rules allowed `turn-failures → domain` and `→ live-agent-roots`, and allowed both of those to import the reader. Four architecture review rounds passed it; the code review's depth-2 module graph found the two new pairs.
+- **The fix:**
+  - The reader's module becomes a leaf: it imports only domain constants and `autobyteus-ts`.
+  - The continuation moves beside the roots it drives.
+  - `AgentRun` takes its flag from its own lifecycle state instead of reading the traces.
+- **Why it mattered:** each module then needed the other to load and to read.
+- **Notice it by:** one module that holds both a plain reader many owners call and an orchestrator that calls those owners' modules. Check the Dependency Rules table for a module listed as both "imports X" and "imported by X".
