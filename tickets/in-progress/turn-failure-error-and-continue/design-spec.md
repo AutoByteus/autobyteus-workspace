@@ -1021,3 +1021,35 @@ Verification by the implementer: the reviewer's depth-2 module-graph comparison 
 - **CR-003:** keep `root-team-run.ts` at 500 non-empty lines or fewer.
 - **CR-004:** remove the `failureOf?` dependency, `AgentMemoryService.getRunDir` and the unused `TaskRootStatus` import. Keep `openTurnFailureId` (item 1 above).
 - **CR-005:** a refused switch keeps the Switch form open (UXJ-005, TR-008, VIS-014). Close it on accept only, and correct `TurnFailureSegment.spec.ts:147-160`.
+
+## SR-013 revision: a stopped Org's rows read their units' agents from the run-status feed (answers to CRR-003 CR-007; authoritative where it differs from the carrier tables above)
+
+CR-007 was verified. The run tree holds only the Org run in `/ws/run-status` (every Org row's `openTarget.runKind` is `agent_org`; `runTreeStore.ts:37,160`), so the feed answers the Org's rows:
+- **Live Org:** the feed reports its units' agents. `AgentOrgAgentStatuses.runAgentStatuses` maps the live container's `getAgentStatusSnapshots()` with `lastTurnFailed`.
+- **Stopped Org:** the feed's offline enumeration `RunStatusSources.agentsOf` goes through `DelegationIndex.agentsOf` → `RunOwnAgentsReader.partsOf`, which returns no agents for `agent_org` ("An Org container hosts no agent", `run-own-agents-reader.ts:82-85`). So the feed answers `not_found` and no row can carry the flag.
+
+The design's carrier row "Org unit rows (`org-view-composition.ts:46`)" named where the flag is computed, not where the rows read it. That composition feeds only a composed Org's own stream. The two enumerations of one run disagreed before this ticket; 83 is the first reader that needs the stopped one.
+
+### Decision: the feed's offline enumeration of an Org is its own tree's agents; the delegation census stays as it is
+
+- `RunOwnAgentsReader` gains `orgUnitAgentsOf(orgRunId)`, built from the same `ownTreeOf` parts the Org's tree rows come from (`containerTreeOf`). It returns each `agent` part's `agentRunId` with its unit root `{agent, agentRunId}`, and each `team` part's members' `agentRunId`s with their unit root `{agent_team, teamRunId}`, leaving parts included as the rows show them. It returns `[]` for an Org that is not a container.
+- The feed's source `agentsOf` (`collaboration-composition.ts:337`), for an `agent_org` run, uses `orgUnitAgentsOf`. Each agent's memory directory comes from `memoryLocations.listRootAgentMemoryDirs` of its unit root (one listing per unit). Other kinds are unchanged (`tree.agentsOf`).
+- So a stopped Org's feed lists the same agent ids its live feed reports and its rows show. Each answer is `offline` with `lastTurnFailed` from that agent's traces; the Org's `RunState.lastTurnFailed` folds them (SR-008); and the unit rows and the Org row read Error through the web's existing `displayedRunStatus` / `displayedTeamStatus`. The web does not change.
+- **Not changed:** `RunOwnAgentsReader.partsOf` and `DelegationIndex.agentsOf`. "An Org container hosts no agent" stays the delegation census rule: each unit's agents belong to their own unit runs for delegation, standing and `list_running_agents`. Listing them under the Org there would give each unit agent two owners. The feed's question, "which agents' statuses do this run's rows show", is a different one, and it gets its own reader method.
+- Carrier tables: the rows "Org unit rows (`org-view-composition.ts:46`)" at the mapping (`:558`) and the SR-006 table (`:654`) now read "the run-status feed for the Org run (`RunStatusService`, offline agents from `RunOwnAgentsReader.orgUnitAgentsOf`), and the Org's own stream while composed (`org-view-composition.ts:46`)".
+- Dependencies: `compositions` → `run-history/store` (an existing edge: `ownFiles` is already built there). No new module pair.
+
+### Walk
+
+| Case | Path | Result |
+| --- | --- | --- |
+| TFC-04b: a stopped Org after a restart, a unit agent's latest turn failed | tree rows → feed (Org run) → `agentsOf(agent_org)` → `orgUnitAgentsOf` → offline answers, the unit's flag from its traces | the unit row and the Org row read Error |
+| The same Org, live | `AgentOrgAgentStatuses` (unchanged) | same ids; Error while the unit is in `error` |
+| A Team unit's member failed | the member listed under its Team unit root; its memory directory from that unit's listing | the member's row and the Team unit's row read Error |
+| The Org stops (registration ends) | `allOffline()` over the same ids (memory dirs kept) | offline answers with their flags, no `not_found` |
+| A released (non-container) Org | `orgUnitAgentsOf` → `[]` | as before |
+| Delegation and `list_running_agents` | `partsOf` (unchanged) | unit agents still belong to their own unit runs |
+
+### CR-006 (Local Fix, implementation, the same round)
+
+The Org handler (`agent-org-stream-handler.ts:250-256`) restores the target's unit root through the container before `continueTurn`, as `LiveAgentOrgContainer.executeAgentCommandWithExecutionKind` (`live-agent-org-container.ts:84-97`) does for a typed message. That is the restore design-spec `:51` and `:286` name. Add an Org handler test with real `LiveAgentRoots`. TFC-04, 04d, 04e and 04f pass unedited.

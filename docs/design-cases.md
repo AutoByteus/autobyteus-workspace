@@ -631,3 +631,13 @@ Principle 11 (a module cycle; the misplaced piece). Same shape as Case 45.
   - `AgentRun` takes its flag from its own lifecycle state instead of reading the traces.
 - **Why it mattered:** each module then needed the other to load and to read.
 - **Notice it by:** one module that holds both a plain reader many owners call and an orchestrator that calls those owners' modules. Check the Dependency Rules table for a module listed as both "imports X" and "imported by X".
+
+### Case 47: A Status Carrier Named Where The Value Is Computed, Not Where The Row Reads It (autobyteus-83 SR-013, CRR-003 CR-007)
+
+Principle 19 (walk each use case through the real consumer) and Principle 4 (the owner that already answers the question).
+
+- **The design said:** a stopped Org's unit rows get `last_turn_failed` from `org-view-composition.ts`, which does compute it for units that are not live. Five architecture review rounds and two code review rounds passed the carrier table.
+- **What the rows read:** the run tree holds only the Org run in the run-status feed. For a stopped Org the feed lists its agents through the delegation census, which says an Org container hosts no agent. So the feed answered `not_found`, and no row could show Error. The Org view composition feeds only a composed Org's own stream. Only the built-server API/E2E case (TFC-04b) found it.
+- **The fix (SR-013):** the feed lists a stopped Org's agents from the Org's own tree (`RunOwnAgentsReader.orgUnitAgentsOf`), the same ids the rows show and the live feed reports. The delegation census is unchanged.
+- **Why it mattered:** the user's first failed run was an Org unit (PRB-002). The design promised Error "everywhere the status shows, live or stopped", and it would not have shown where he looks first.
+- **Notice it by:** a carrier table row that names a composition or service. Trace from the renderer backwards: which subscription does this row hold, and which enumeration answers it when the run is stopped? Compare the live and stopped enumerations of the same run.

@@ -174,3 +174,12 @@
 - Handoff: `/architecture_reviewer` (the handoff rule for a revised Large/High package), with the Local Fixes for the implementation round
 
 - Note (2026-12-11, SR-012, no new revision): ARCH-REV-009 Pass (10/10) on SR-012, `design-review-report.md` at `70e770e71b`. The reviewer delivered the implementation handoff with the Local Fixes (CR-001, CR-003, CR-004 adjusted, CR-005) to `/implementation_engineer`. Informational; no repeated handoff.
+
+### SR-013 — A stopped Org's rows read their units' agents from the run-status feed (CRR-003 CR-007)
+
+- Phase: Design (Design Impact, from the API/E2E failure-origin review); intended behavior unchanged (REQ-004, AC-002/AC-003 on an Org)
+- Triggering evidence: `code-review-report.md` CRR-003 F-2 / CR-007 (High), verified: `run-own-agents-reader.ts:82-85`, `collaboration-composition.ts:337`, `agent-org-agent-statuses.ts:21-25`, `runTreeStore.ts:37,160`; API-13b TFC-04b (`answer:"not_found"`, `agents:[]`)
+- Change: `RunOwnAgentsReader.orgUnitAgentsOf` (from the Org's own tree); the feed's `agentsOf` uses it for `agent_org`; the census `partsOf` unchanged; carrier rows corrected. CR-006 (Local Fix) carried in the same section for one implementation round
+- Project document: `docs/design-cases.md` Case 47
+- Approval: unchanged. Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer`
