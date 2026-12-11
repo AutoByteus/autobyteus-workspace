@@ -1181,7 +1181,7 @@ Dependencies: `agent-collaboration/execution/services/failed-turn-continuation.t
 - Edges, by their existing directions:
   - `compositions` → `services/agent-streaming`, `agent-org-execution`, `agent-team-execution`, `standalone-agent-run-root`, `agent-memory`;
   - `services/agent-streaming` → `agent-org-execution` (`OrgUnitRoot`), `agent-team-execution` and `agent-collaboration/execution/services` (`AgentInputTarget`).
-  No new pair. The implementer reruns the depth-2 comparison.
+  Checked at `2f2abb80cd`: each of these directions already has imports. `services/agent-streaming` ↔ `agent-org-execution` is a pre-existing two-way pair (1 reverse import, listed in FU-005), and the `OrgUnitRoot` type import sits inside it. None of the others has a reverse import. No new pair. The implementer reruns the depth-2 comparison.
 
 **Residuals.**
 - `NoticePostOutcome` moves to `agent-collaboration/execution/domain/agent-runtime-switch-request.ts`, beside `AgentRuntimeSwitchOutcome`, the other result of a root's action. `live-agent-roots.ts`, `failed-turn-continuation.ts` and `live-agent-root-of.ts` import it from there.
