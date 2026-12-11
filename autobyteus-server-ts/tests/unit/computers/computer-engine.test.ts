@@ -2,8 +2,9 @@
  * autobyteus-770 DS-002, DS-003, DS-004, DS-006: `ComputerEngine`, core's view of the engine computers run in, with a
  * scripted role and Docker. One queue: a start runs once while the engine runs, connects Docker to the role's answer and
  * removes the containers this node left in it (logging and going on when that fails); a removal waits for a start in
- * flight and runs only while the engine runs; a stop disconnects and asks the provider, logging a failure; `forget`
- * disconnects without asking it.
+ * flight and runs only while the engine runs; a stop disconnects and asks the provider, logging a failure. `release`
+ * (SR-008/SR-009) acts at once, outside the queue: a removal after it skips at once, a start of the older epoch never
+ * connects (rejected after the provider answers, or before it is asked), and a queued removal of that epoch is skipped.
  */
 import { describe, expect, it, vi } from "vitest";
 import { ComputerEngine } from "../../../src/computers/computer-engine.js";
@@ -79,7 +80,7 @@ describe("ComputerEngine", () => {
     expect(h.role.start).toHaveBeenCalledTimes(2);
   });
 
-  it("whenRunning waits for a start in flight; a stopped engine skips the operation", async () => {
+  it("whenRunning waits for a start in flight, also the one at the queue's head (note 9); a stopped engine skips the operation", async () => {
     const h = scripted();
     const gate = deferred();
     h.role.start.mockImplementationOnce(async () => { await gate.promise; h.calls.push("start"); return ENDPOINT; });
@@ -109,12 +110,69 @@ describe("ComputerEngine", () => {
     expect(h.role.start).toHaveBeenCalledTimes(2);
   });
 
-  it("forget disconnects without asking the provider, after a start in flight", async () => {
+  it("release acts at once during a start: whenRunning skips without the queue, and the start does not connect", async () => {
     const h = scripted();
+    const gate = deferred<typeof ENDPOINT>();
+    h.role.start.mockImplementationOnce(async () => gate.promise);
     const starting = h.engine.ensureRunning();
-    await h.engine.forget();
-    await starting;
-    expect(h.calls).toEqual(["start 2", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, "disconnect"]);
+    const removal = vi.fn(async () => { h.calls.push("rm cmp_1"); });
+    await vi.waitFor(() => expect(h.role.start).toHaveBeenCalledTimes(1));
+    h.engine.release();
+    expect(h.calls).toEqual(["disconnect"]);
+    // The start in flight still holds the queue; the removal does not wait for it.
+    await expect(h.engine.whenRunning(removal)).resolves.toBeUndefined();
+    expect(removal).not.toHaveBeenCalled();
+    gate.resolve(ENDPOINT);
+    const refusal = await starting.catch((error: unknown) => error);
+    expect(refusal).toBeInstanceOf(ComputerRefusal);
+    expect(refusal).toMatchObject({
+      code: "COMPUTER_ENGINE_UNAVAILABLE", message: "The Computer Engine was turned off, updated or removed while it started.",
+    });
+    expect(h.docker.connect).not.toHaveBeenCalled();
+    expect(h.role.stop).not.toHaveBeenCalled();
+  });
+
+  it("queued items of an older epoch: a removal is skipped, a start rejected without asking the provider; the next epoch starts", async () => {
+    const h = scripted();
+    const gate = deferred<typeof ENDPOINT>();
+    h.role.start.mockImplementationOnce(async () => gate.promise);
+    const first = h.engine.ensureRunning();
+    const removal = vi.fn(async () => { h.calls.push("rm cmp_1"); });
+    const queuedRemoval = h.engine.whenRunning(removal);
+    const second = h.engine.ensureRunning();
+    await vi.waitFor(() => expect(h.role.start).toHaveBeenCalledTimes(1));
+    h.engine.release();
+    gate.resolve(ENDPOINT);
+    await expect(first).rejects.toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE" });
+    await expect(queuedRemoval).resolves.toBeUndefined();
+    await expect(second).rejects.toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE" });
+    expect(removal).not.toHaveBeenCalled();
+    expect(h.role.start).toHaveBeenCalledTimes(1);
+    expect(h.docker.connect).not.toHaveBeenCalled();
+
+    await h.engine.ensureRunning();
+    expect(h.role.start).toHaveBeenCalledTimes(2);
+    expect(h.docker.connect).toHaveBeenCalledTimes(1);
+    await h.engine.whenRunning(removal);
+    expect(removal).toHaveBeenCalledTimes(1);
+  });
+
+  it("released while the host folders resolve: the provider is not asked", async () => {
+    const h = scripted();
+    const folders = deferred<typeof FOLDERS>();
+    const engine = new ComputerEngine({ role: h.role, docker: h.docker, hostFolders: () => folders.promise, hostNodeId: async () => HOST });
+    const starting = engine.ensureRunning();
+    engine.release();
+    folders.resolve(FOLDERS);
+    await expect(starting).rejects.toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE" });
+    expect(h.role.start).not.toHaveBeenCalled();
+  });
+
+  it("release of a running engine: disconnected at once without asking the provider; removals skip", async () => {
+    const h = scripted();
+    await h.engine.ensureRunning();
+    h.engine.release();
+    expect(h.calls.at(-1)).toBe("disconnect");
     expect(h.role.stop).not.toHaveBeenCalled();
     await h.engine.whenRunning(async () => { h.calls.push("op"); });
     expect(h.calls.at(-1)).toBe("disconnect");

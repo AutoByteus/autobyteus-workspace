@@ -22,9 +22,9 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     computer and the lifecycle announcements (`onLifecycle`: `ready`, `removed` with its reason);
   - `computer-lifecycle.ts`: the computer summary, the removal reasons and the lifecycle events;
   - `computer-inputs.ts`: resolving the agent packages and shared folders a creation is given;
-  - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, and one queue for its start,
-    its stop, forgetting it, and removals that wait for a start in flight; an engine start removes the containers this
-    node left in it;
+  - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, one queue for its start, its
+    stop and removals that wait for a start in flight, and `release()`, at once, when its provider is about to stop; an
+    engine start removes the containers this node left in it;
   - `computer-engine-role.ts`: `ComputerEngineRole`, the `computer-engine` role through the Extension Manager: the
     refusal rule, and the provider's `start` and `stop`;
   - `computer-docker.ts`: the only owner of Docker calls (`docker run`, `exec`, `cp`, `rm -f -v`, `ps` by label), each
@@ -196,8 +196,14 @@ silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `E
   that are left in the engine are removed (logged and skipped when that fails).
 - **Stop** after the last computer is removed, and at this node's start: `stop {}`; a stop that fails (the provider
   busy, or its action failed) is logged.
-- **The provider stops by itself** (turned off, updated or removed: `ExtensionManager.onStopped`, not the node's stop):
-  the engine is forgotten (no call to the provider) and every computer is removed with `computer_engine_stopped`.
+- **The provider is about to stop** (turned off, updated or removed: `ExtensionManager.onStopping`, awaited before its
+  server part stops; not the node's stop): `ComputerManager.engineStopping()` releases the engine at once, outside its
+  queue (Docker disconnected, not running, a new epoch: a start in flight never connects, and rejects with
+  `COMPUTER_ENGINE_UNAVAILABLE`), then removes every `starting` and `ready` computer with `computer_engine_stopped`. Their
+  containers are skipped (they go with the virtual machine), so no removal waits for the engine's queue or calls Docker
+  on a socket that is going away; a create in flight ends `COMPUTER_REMOVED_WHILE_STARTING`. `whenRunning` skips at
+  once when the engine is not running and no start of the current epoch is pending, and a queued item of an older
+  epoch is skipped (a removal) or rejected (a start). Then the part stops, cancelling the engine's start if one runs.
 - **The refusal rule** (`ComputerEngineRole.unavailable`), the first that applies: a node in a container →
   `COMPUTER_PLATFORM_NOT_SUPPORTED` (decided locally); a provider that is on → none; else the provider's extension item
   from the list in memory, else from one catalog fetch: not installed, off, installing or failed →

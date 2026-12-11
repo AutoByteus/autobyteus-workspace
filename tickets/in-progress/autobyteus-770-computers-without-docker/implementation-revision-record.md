@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md` (ARCH-REV-002 Pass), T-1 | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented T-1 (macOS); ready for code review |
 | IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail) | F-1, F-2, F-3 | `Local Fix`, with a `Design Impact` for F-1 resolved by SR-007 | SR-006, SR-007, ARCH-REV-002, ARCH-REV-003, CRR-001 | F-1, F-2, F-3 done; ready for code review |
+| IR-003 | Architecture reviewer, `design-review-report.md` ARCH-REV-005 (Pass for SR-008, SR-009), from code review CRR-003 FO-1/FO-2 after API/E2E round 1 | CRR-003 FO-1, FO-2; ARCH-REV-005 notes 6–10; CRR-002 F-4 | `Design Revision` implementation (SR-008, SR-009) | SR-008, SR-009, ARCH-REV-004, ARCH-REV-005, CRR-002, CRR-003, API-REV-001 | The provider's stop order implemented in core and the package; ready for code review |
 
 ## Revision Entries
 
@@ -62,3 +63,24 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Next recipient or routing: code reviewer (Large / High), for F-1…F-3 and SR-007.
 - Remaining limitations or risks: an account name over 34 characters, or an app data folder whose real path is over 65 bytes, is refused at Install. Test nodes need a short app data folder (ARCH-REV-003 note 5, passed to API/E2E in the handoff). Nothing was run on a real VM.
 
+### IR-003 — SR-008/SR-009: core lets go of the engine before its provider stops; a stop cancels a start
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, ARCH-REV-005 Pass for SR-008 and SR-009 ("The design is approved for implementation"), at ticket branch 56942e4dd5. The design revision came from code review CRR-003 (failure-origin review after API/E2E round 1: FO-1 `Design Impact`, FO-2 `Unclear`, decided by SR-008).
+- Triggering finding IDs: CRR-003 FO-1 (Off during a computer's container start left its record `removing`), FO-2 (Remove during the engine's VM boot: the stop waited behind the start, the folders were deleted under a running VM, and the Remove failed); ARCH-REV-005 implementation notes 6–10; CRR-002 F-4 (Low, the handoff text).
+- Classification: implementation of an approved `Design Revision` (SR-008, SR-009).
+- Prior authoritative result: IR-002, CRR-002 Pass. Core told `onStopped` listeners **after** the part's stop, which was cut at 5 s while the part's own `start` still ran; `engineStopped` queued `forget()` behind that start; the package's stops waited in one queue behind a `start`.
+- Current authoritative result:
+  - `ExtensionManager.onStopping` replaces `onStopped`. Its listeners are awaited, 5 s each, after the extension is marked busy or off and before its part's stop, in Off and in `unload` (Update, Remove, Install again). The listeners live in `extension-stopping-listeners.ts` (new).
+  - `unload` reports whether the part's stop finished. When it did not, the part stays loaded (the `loaded` entry is deleted only after a stop that finished, note 8). Remove then deletes nothing and refuses with `EXTENSION_STOP_FAILED`. Update keeps the installed version, records "Update to <v> failed: <name> could not be stopped" and does not start the part again.
+  - `ComputerEngine.release()` acts at once: Docker disconnected, not running, epoch advanced. `ensureRunning` captures its epoch when enqueued and checks it before `role.start` and after it (note 6). A start of the current epoch counts as pending from its call until it settles, the one in flight at the queue's head included (note 9). `whenRunning` skips at once when the engine is not running and no such start is pending. A queued item of an older epoch is skipped (a removal) or rejected (a start: `COMPUTER_ENGINE_UNAVAILABLE` "The Computer Engine was turned off, updated or removed while it started."). `forget()` is removed.
+  - `ComputerManager.engineStopping()` (replaces `engineStopped`) releases the engine, then claims and removes every `starting | ready` record with `computer_engine_stopped`; their containers are skipped. It never rejects.
+  - The package: every program runs in its own process group. A cancelled action's group is killed and its wait for Docker ends (note 7). The `stop` action cancels a `start` in flight or queued and then stops the machine by force. The lifecycle `stop(ctx)` cancels every action, joins and forces a `stop` action (which then answers with it), and stops the machine by force; with nothing in flight it keeps graceful 3 s, then forced.
+- Related solution revision IDs: SR-008, SR-009. Related architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005. Related code-review revision IDs: CRR-002 (F-4), CRR-003 (FO-1, FO-2). Related API/E2E revision IDs: API-REV-001 (round 1, CEL-10/CEL-11). Related delivery revision IDs: N/A.
+- Why this round is recorded: the approved SR-008/SR-009 design revision.
+- Approved behavior or requirement IDs affected: UC-006, UC-007; DS-004 steps 1–5; C-2; AC-007; REQ-005.
+- Implementation delta:
+  - superrepo 5c8e5f0a48: `S/src/extensions/services/extension-manager.ts`, `extension-stopping-listeners.ts` (new), `extensions/domain/extension-error.ts` (`EXTENSION_STOP_FAILED`), `api/rest/extensions.ts` (its status, 500), `computers/computer-engine.ts`, `computers/computer-manager.ts`, `compositions/computer-composition.ts`; tests `computer-engine.test.ts`, `computer-manager.test.ts`, `extension-manager.test.ts`, `extension-stopping-listeners.test.ts` (new), the fixture (`stopError`), the run-binding integration test's fake engine; docs `S/docs/modules/{extensions,computers}.md`.
+  - autobyteus-extensions ac4ed3d: `computer-engine/server/index.mjs` (`run` in its own process group with an abort signal, `cancel`, `stopVm` options, the two stops), `tests/computer-engine.test.mjs` (five new cases, one replaced), README.
+- Local validation and result: IMP-18 (typecheck Pass), IMP-19 (reached unit tests 311/311), IMP-20 (integration 596 passed, 72 skipped), IMP-21 (extensions 56/56), IMP-22 (0 forbidden edges, 0 new cycles), IMP-23 (largest file 497).
+- Next recipient or routing: code reviewer (Large / High).
+- Remaining limitations or risks: handoff "Known Risks". Nothing was run on a real VM in this round. API/E2E reruns CEL-11 and makes the CEL-10 probe a durable case.

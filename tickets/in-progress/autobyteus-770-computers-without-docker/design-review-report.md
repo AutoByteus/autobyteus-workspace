@@ -4,16 +4,16 @@
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved for macOS, SR-004 baseline + DEC-011)
 - Upstream Investigation Notes: `investigation-notes.md` (P-1, P-1b, P-3)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-007)
-- Reviewed Design Spec: `design-spec.md` (SR-007, branch `codex/autobyteus-770-computers-without-docker` @ `2f756f87de`)
-- Supplemental Task Artifacts Reviewed: `follow-ups.md`; `evidence/P-3/walk.log`; `probes/p3/engine-part.mjs`; `handoff-architecture-review-SR-005.md`
-- Relevant Solution Revision IDs: SR-007 (the engine's short folder, from CRR-001 F-1), SR-006, SR-005, SR-004 (requirements baseline)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-009)
+- Reviewed Design Spec: `design-spec.md` (SR-009, branch `codex/autobyteus-770-computers-without-docker` @ `56942e4dd5`)
+- Supplemental Task Artifacts Reviewed: `follow-ups.md`; `evidence/P-3/walk.log`; `probes/p3/engine-part.mjs`; `handoff-architecture-review-SR-005.md`; round 4: `code-review-report.md` CRR-003 (FO-1, FO-2) and `api-e2e-execution-coverage-report.md` in the `autobyteus-770-api-e2e` worktree (`a28a44cfe5`)
+- Relevant Solution Revision IDs: SR-009 (answers ARCH-REV-004), SR-008 (the provider's stop order, from CRR-003 FO-1/FO-2), SR-007, SR-006, SR-005, SR-004 (requirements baseline)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: SR-007, a narrow design revision from implementation's Design Impact on code review CRR-001 F-1 (Lima's 104-byte socket limit); also reviewed `code-review-report.md` (CRR-001) and `implementation-handoff.md`
-- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 10)
-- Latest Authoritative Round: ARCH-REV-003 (only the SR-007 delta is re-reviewed; every other verdict is carried from ARCH-REV-002, which the implementation's code review confirmed use case by use case)
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: 5
+- Trigger: SR-009, a narrow revision answering ARCH-REV-004 (AR-009…AR-011) on SR-008, itself from code review CRR-003 (FO-1 Design Impact, FO-2 Unclear) after API/E2E round 1
+- Prior Review Round Reviewed: ARCH-REV-004 (Fail, 9.7)
+- Latest Authoritative Round: ARCH-REV-005 (only the SR-008/SR-009 delta is re-reviewed, against the implemented code at `c8481d8492` and the package at `autobyteus-770-extensions`; every other verdict is carried from ARCH-REV-002/003)
 - Current-State Evidence Basis: worktree base `526161cb80`. `origin/personal` is 81 commits ahead, but nothing under `autobyteus-server-ts/src/{computers,extensions,compositions,application-computers,app-data-migrations}` changed, so the cited lines are current. Code opened at every cited line: `computer-manager.ts`, `computer-docker.ts`, `computer-folders.ts`, `computer-inputs.ts`, `computer-pairing.ts`, `computer-composition.ts`, `build-studio-server.ts`, `extensions-composition.ts`, `extension-manager.ts`, `extension-description.ts`, `extension-item.ts`, `server-part-host.ts`, `signed-list.ts`, `private-network-role.ts`, `application-computer-event-relay.ts`, `computer-lifecycle.ts`, the sandboxes-to-computers migration, the computer-desk app, the web consumers of `provides`, and `autobyteus-extensions` (`627cf13`). Round 2 also opened `extension-state-store.ts` (folder layout), the existing extensions' `stop` (`voice-input`, `private-network-tailscale`, `private-network-own-vpn`: each tolerates a stop without a start), and `tests/architecture/app-data-migration-boundaries.test.ts`.
 
 ## Routing Classification Review
@@ -23,6 +23,65 @@
 - Classification rationale reviewed: a new provider role in a frozen contract (DESIGN.md rule 9, second exception), two queues whose order matters, removal of the only engine path, a migration that acts on external state, and two second repositories.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## SR-009 Resolution Review (ARCH-REV-005)
+
+| Finding | Result | Evidence |
+| --- | --- | --- |
+| AR-009 (Medium) | Resolved | DS-004 step 3: `whenRunning` resolves at once, outside the queue, when the engine is not running and no start of the current epoch is queued; older-epoch items are skipped (`whenRunning`) or rejected (`ensureRunning`). The rule "nothing an `onStopping` listener awaits waits on the engine queue" is stated, with its three supports: `release()` is synchronous, the manager's serialized steps only enqueue (`computer-manager.ts:148, 473`), and the listener's removals call `whenRunning` after the release. Walked: Off during the boot → `release` (n → n+1) → the claimed `starting` record's `whenRunning` resolves at once (the queued start is epoch n) → peer and record removed → the listener returns → the part's `stop` cancels the boot → the epoch-n `ensureRunning` rejects → the create's claim returns `null` → `COMPUTER_REMOVED_WHILE_STARTING`. A later create: its epoch-n+1 `ensureRunning` is refused (`EXTENSION_OFF`/`EXTENSION_BUSY`), its cleanup's `whenRunning` waits only on that refusal. No path waits on the 5 s bound. |
+| AR-009, the normal case kept | Pass, with note 9 | Without a release, a removal while a start of the current epoch is in flight still queues behind it (unchanged behavior); while running it queues, and a `stop()` ahead of it at the head turns it into a skip (as today). The `engine.stop()` enqueued by `engineStopping`'s last removal runs after the cancelled old start, while the extension is busy/off, and is refused and logged (as ARCH-REV-001 note 3). |
+| AR-010 (Low) | Resolved | C-2: the lifecycle `stop(ctx)` never waits behind any action; it cancels a `start` and joins and forces a `stop` action (forced limit 1.4 s, within the 5 s bound). Walk row for Remove/Update during a `stop` action added. |
+| AR-011 (Low) | Resolved | Interfaces: `engineStopping(): Promise<void>` (never rejects); Tests row: `onStopping` cases (before the stop, awaited and bounded; Remove/Update stop on a failed stop and keep the part loaded). |
+| Notes 6–8 | Carried | Listed in the design's implementation notes (Risks). |
+
+Implementation notes for SR-009 (not findings):
+9. "A start of the current epoch is queued" must also count the one **in flight** (at the queue's head, awaiting `role.start`): keep a count of current-epoch `ensureRunning` items enqueued and not yet settled, not a check of the queue's tail. Otherwise a destroy or a failed start's cleanup during a normal (unreleased) engine start would skip the wait it relies on.
+10. Editorial: DS-004 step 3 has a garbled clause ("From here on and an `ensureRunning` in flight that gets its endpoint later does not connect"); the meaning is clear from note 6 (checked after `role.start` → does not connect, rejects `COMPUTER_ENGINE_UNAVAILABLE`).
+
+## SR-008 Delta Review (ARCH-REV-004)
+
+The change (DS-004, C-2): the extension is marked busy/off, then `onStopping` listeners are awaited (5 s each) **before** the part stops; `engineStopping()` calls `ComputerEngine.release()` at once (disconnect, `running = false`, epoch) and claims and removes every record; then the part stops, and its `stop` cancels a `start` in flight; Remove and Update go on only when the stop finished (`EXTENSION_STOP_FAILED` otherwise).
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Behavior basis (FO-2 decided) | Pass | AC-007 already says Off/Update/Remove remove computers and Remove leaves no file; the user can click them at any time, so "supported during a start" follows without a requirement change. CRR-003 FO-1/FO-2 evidence (CEL-11, CEL-10 probe) confirms the root. |
+| Root of FO-1 | Pass | Correct: `setEnabled` awaits `part.stop()` before `announceStopped` (`extension-manager.ts:187-189`), `unload` the same (l.518-519); `whenRunning` still sees `running` (`computer-engine.ts:45-49`), so the start's own cleanup calls Docker on a dead socket. Telling core first is the right fix. |
+| No new action reaches the part during steps 1–4 | Pass | `reserve` marks `busy` for Off, Update and Remove alike (`extension-manager.ts:387-395`; the `keep` flag only affects release); `callAction` refuses busy at once (l.200), so nothing in the listener path waits on the manager. |
+| `release()` at once, epoch | Pass, with note 6 | Owner-local to `ComputerEngine`; `ComputerManager` keeps the claim. |
+| The awaited listener's own path | **Fail — AR-009** | See finding AR-009: `engineStopping`'s removals go through `whenRunning`, which is **enqueued** behind the `ensureRunning` in flight; during a VM boot that start ends only when the part's `stop` cancels it, and the part stops only after the listener. The 5 s bound breaks the wait every time. |
+| Remove/Update need the part stopped (step 5) | Pass, with AR-010 | Keeps files from being deleted under a running VM (FO-2's ENOTEMPTY). The lifecycle stop fits the bound (`index.mjs` `LIMITS`: 400 + 3,000 + 1,400 ms). But see AR-010: it still queues behind a `stop` action. |
+| C-2 (stop cancels a start) | Pass, with note 7 | Feasible in the package: `run` spawns each `limactl` (`index.mjs:123`); the start also waits in `waitForDocker` (l.449), which must stop too. |
+| Not at `stopAll` | Pass | Unchanged: node stop keeps records, DS-006 removes them at the next start. |
+| Two queues, deadlock | Fail via AR-009 | The round-1 check ("engine-queue items are enqueued only inside tail steps, and none awaits the tail") still holds. SR-008 adds a third waiter: a listener awaited inside the extension's busy section that waits on the engine queue, whose head waits on the part, which is stopped only after the listener. |
+| Interfaces and Tests text | Low — AR-011 | Stale names remain. |
+
+### AR-009 (Medium, Design Impact): `engineStopping`'s removals wait behind the start they are meant to end
+
+- Where: DS-004 step 3 ("from here on every removal skips its container (`whenRunning` sees not running)"); walk rows "Provider turned Off during the engine's `start` (VM booting)" and "Remove during the engine's VM boot (FO-2, CEL-10)".
+- Path: Off or Remove while a create's `ensureRunning` holds the engine queue (VM booting: `limactl start` up to `LIMITS.boot` 180 s, then `waitForDocker` up to 60 s).
+  1. `engineStopping` → `release()`: `running = false` at once. Good.
+  2. It claims the `starting` record and calls `removeClaimed` → `engine.whenRunning(docker.remove)` (`computer-manager.ts:451`). `whenRunning` is `enqueue(...)` (`computer-engine.ts:45-49`), so it waits behind the `ensureRunning` in flight; it only checks `running` when it reaches the head.
+  3. That `ensureRunning` waits on `role.start` → `callAction("start")` → the part's `start`, which ends only when the part's `stop` cancels it (C-2).
+  4. The part's `stop` runs only after the listener returns (step 4). The listener waits on step 2.
+- Result: a wait-for cycle broken only by the 5 s listener bound. Every Off/Update/Remove during a VM boot (the scenario SR-008 is for) waits the full 5 s and logs a listener overrun; the other records are claimed only after the part stopped (so their creates may end `start_failed` instead of the walk's `COMPUTER_REMOVED_WHILE_STARTING`). Nothing is left wrong at the end (the removal resumes with `running = false`, the container is skipped), so this is not a data failure, but the spine as written does not run, and the durable CEL-10 case would assert an order that does not happen.
+- Fix (the design's choice; for example): removals made by `engineStopping` skip the container **without** the engine queue (the container goes with the VM, which DS-004 already states), e.g. `removeClaimed(claimed, "computer_engine_stopped", { container: "gone" })`; or `release()` makes `whenRunning` calls issued after it resolve at once. State the rule the walk relies on: **nothing awaited by an `onStopping` listener waits on the engine queue.** Re-walk the two rows.
+
+### AR-010 (Low, Design Impact): the lifecycle `stop` still queues behind a `stop` action
+
+- C-2 says a stop never waits behind a `start`, "otherwise calls are answered in call order". The `stop` action stops gracefully for up to `LIMITS.stopGraceful` 60 s + 10 s (`index.mjs:452-456`). It runs after the last computer goes (`removeClaimed` l.473: idle sweep, destroy) and at the node's start (`sweepAtStart` l.327).
+- With step 5 new in SR-008, a Remove or Update clicked while that stop runs gets `EXTENSION_STOP_FAILED` after 5 s although nothing is wrong ("try again" works). Before SR-008 the Remove went on.
+- Fix: the lifecycle `stop` never waits behind any action in flight: it cancels a `start` and joins (or forces) a `stop` in flight. One sentence in C-2 and one package test.
+
+### AR-011 (Low): stale names from SR-007
+
+- Interfaces: "new public `engineStopped(): Promise<void>`" → `engineStopping`.
+- Tests row: "`extension-manager` cases (`onStopped`; …)" → `onStopping` (listener awaited before the stop, bounded; Remove/Update stop on a stop failure).
+
+Implementation notes for SR-008 (not findings; carry them into the next revision):
+
+6. Capture the engine's epoch when `ensureRunning` is **enqueued** and check it before `role.start` as well as after: an `ensureRunning` queued before a release then neither starts nor connects. (Otherwise, if the queue is ever held past the end of an Update, the new version's VM is started for a record already removed, and no removal is left to stop it.)
+7. C-2's cancel covers the whole `start`: the `limactl` process group (spawn it `detached`, kill `-pgid`), then `waitForDocker`'s polling, then the force-stop. The `start` rejects at once.
+8. When `unload`'s stop failed: Update keeps the loaded old part as it is and does not call `startInBackground` on it again (l.456); Remove keeps `this.loaded` (do not delete the entry before the stop, as l.515 does now).
 
 ## SR-007 Delta Review (ARCH-REV-003)
 
@@ -290,11 +349,11 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass` (ARCH-REV-005, SR-009). ARCH-REV-004's AR-009…AR-011 are resolved; SR-008 with SR-009 is approved.
 
 ## Findings
 
-None open. ARCH-REV-001's AR-001…AR-008 are resolved (see `architecture-review-revision-record.md`, ARCH-REV-002).
+None open. AR-001…AR-008 resolved in ARCH-REV-002; AR-009…AR-011 resolved in ARCH-REV-005 (see "SR-009 Resolution Review").
 
 ## Review Scorecard
 
@@ -310,9 +369,9 @@ None open. ARCH-REV-001's AR-001…AR-008 are resolved (see `architecture-review
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 10 | — |
+| 11 | Design Walk | 9.8 | — (note 10, editorial) |
 
-Overall: 10 / 10.
+Overall: 10 / 10 (rounded); no category below 9.5.
 
 ## Classification
 
@@ -340,7 +399,7 @@ Implementation Engineer (primary); Solution Designer (informational)
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-003, SR-007)
-- Material-Premise Gate: `Pass`. MP-1…MP-3 are carried by the design; MP-4 is unsupported and drives no machinery.
-- Score: overall 10/10; no category below 10 (SR-007 delta scored in its own section; other categories carried from ARCH-REV-002).
-- Notes: ARCH-REV-002 resolved AR-001…AR-008. ARCH-REV-003 passes SR-007's `ctx.shortDir`, with implementation notes 4 and 5.
+- Review Decision: `Pass` (ARCH-REV-005, SR-009 with SR-008)
+- Material-Premise Gate: `Pass` (unchanged).
+- Score: overall 10/10; no category below 9.5.
+- Notes: ARCH-REV-004's AR-009 (removals waiting in the engine queue behind the start the part's stop cancels), AR-010 (lifecycle stop behind a `stop` action) and AR-011 (stale names) are resolved. Implementation notes 6–8 (carried by the design) and 9–10 (new: count the start in flight as queued; an editorial clause) apply.

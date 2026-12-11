@@ -9,6 +9,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, T-1) | N/A | Fail (9.7; category 1 = 7, category 11 = 9.5) | F-1, F-2, F-3 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, SR-007, T-1) | Fail | Pass (9.95; category 11 = 9.5) | F-1, F-2, F-3 resolved; F-4 (Low) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, AC-007) | Pass (CRR-002) | FO-1 Design Impact; FO-2 Unclear | FO-1, FO-2 (C-4 confirmed); F-4 still open |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 3 (IR-003, SR-008/009) | FO-1 Design Impact; FO-2 Unclear | Pass (10) | FO-1, FO-2, F-4 resolved; none new |
 
 ## Revision Entries
 
@@ -93,3 +94,32 @@ None.
 - Material score or classification changes: CRR-002's category 1 rationale for UC-007 is corrected (no rescoring at this entry point)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the same ordering applies to Update and Remove with a starting computer (not run live); FU-770-05 and FU-770-06 as API/E2E recorded.
+
+### CRR-004 — T-1 round 3: core lets go of the engine before its provider stops; Pass
+
+- Canonical review report updated: `code-review-report.md` (rewritten for this result; CRR-001…003 stay here)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit` of the round-3 changes (DS-004's spine, `onStopping`, `release`/epoch, `unload`'s result, the package's action queue); the unchanged parts carried from CRR-002
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003); CRR-003 FO-1, FO-2; CRR-002 F-4
+- Relevant solution revision IDs: SR-008, SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004, ARCH-REV-005
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003 (FO-1 Design Impact, FO-2 Unclear)
+- Current authoritative result: Pass, 10 in every category. Reviewed superrepo `5c8e5f0a48` (base `526161cb80`; `45d22ebd5f` documents only), extensions `ac4ed3d`, skills `6145f6a`. CRR-003 cherry-picked onto this branch as `311268268f`.
+- What changed in the review result and why: SR-008/009 implemented as designed. Off, Update and Remove mark the extension, await the stopping listeners, then stop the part. `engineStopping` releases the engine at once, so every removal skips Docker without the engine queue. An older-epoch start never connects. Remove and Update go on only after a finished stop, else `EXTENSION_STOP_FAILED`. The package's stops cancel a start (the group is killed, the Docker wait ended, the instance forced), and the lifecycle stop waits behind nothing. madge (`evidence/code-review/CR-03-madge-graph-r3.txt`): three edges more than CR-02, all from the new `extension-stopping-listeners.ts` inside `extensions/`; no forbidden edge, no new cycle.
+- Supported product scenario / material-premise basis changes: S-3 now Supported Explicit Edge (SR-008); C-15 (host agent under a cancel on a real VM) held for API/E2E's CEL-10 case.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| FO-1 | Design Impact | Resolved in code (live rerun: API/E2E CEL-11) | `extension-manager.ts:191-192`, 521-529; `computer-engine.ts:72-73`, 96-100; `computer-manager.ts:302-304`; manager test "FO-1: stopping while a computer's container starts…" |
+| FO-2 | Unclear | Decided supported (SR-008); resolved in code (live: API/E2E CEL-10 durable case) | `extension-manager.ts:152-160`; `EXT/…/index.mjs:473-516`; package tests on cancel and bound |
+| F-4 | Open, Low, cat. 11 | Resolved | handoff Known Risks "A stop during the engine's start (IR-003…)" |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 11 9.5 → 10 (F-4 resolved); overall 10
+- Recommended recipient: `/api_e2e_engineer` (primary), then `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: C-15 on a real VM; the API/E2E branch predates IR-003 (a comment naming `engineStopped` in `computer-engine-live.e2e.test.ts`, and the `forget` stub in `run-binding-deletion-computers.integration.test.ts` that IR-003 also changed); the 65-byte app data bound; base not merged.

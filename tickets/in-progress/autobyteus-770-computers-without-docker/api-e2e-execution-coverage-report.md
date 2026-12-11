@@ -57,7 +57,7 @@ Paths are relative to the validation clone `/private/tmp/ab770w` unless they are
 | CEL-01 | UC-003, UC-008, AC-006, AC-005 (Off part), AC-008 | built node, real tool calls, test catalog | `env -i … RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=<EXT>/computer-engine … vitest run S/tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-01` | ENV-2 | Pass | `CEL-01.log`, `CEL/CEL-01.json` | 7 states with C-3's codes and texts (cannot be read / not offered / `no build for darwin-arm64` / newer AutoByteus / install it / failed: `the test's install fails on purpose` / turned off); `hostDockerCalls: []` | |
 | CEL-09 | UC-001, DS-001 MP-1 | lifecycle | the VM suite, run 4 (`/private/tmp/ab770t/run4.sh`: `env -i` … `-t "CEL-0[2-9]\|CEL-1"`, process sampler every 2 s) | ENV-2 | Pass | `CEL/CEL-09.json`, `CEL-run4/CEL-process-samples.log` | both rounds `processesAfterHalt: []`, `nextStart: {item: notInstalled, extension: false, machine: false, machineProcesses: []}`; SIGTERM halt 427 ms | SIGKILL leaves the VM to the next start's sweep (design l.376) |
 | CEL-02 | UC-001, AC-001 (test node), REQ-004, QR-005, SR-007 | Install of the real package | as CEL-09 | ENV-2 | Pass | `CEL/CEL-02.json` | `installMs: 145303`; progress `Downloading … (2 of 4)`, `Creating the virtual machine`, `Installing Docker in the virtual machine`; item `installed`, `enabled`, `ready`, `Stopped: starts when an agent creates a computer`; no `~/.lima` in the node's HOME | 142.9 s in the probe run |
-| CEL-03 | UC-002, UC-010, AC-002 (plain), AC-003, AC-005 (On), QR-001, R-F, R-B | real VM | as CEL-09 | ENV-2 | Pass | `CEL/CEL-03.json` | `vmMounts` exactly `/Users`, `/Volumes`, `/private` ro + `<data>/computers` rw; `containerMounts` only `shared/inputs` ro + `workspace` rw; `shared from a volume`, `touch=1`, `/Users`, `/Volumes`, `/private` not in the container; `ownedByMacUser: true`; `timedOut: true`; `Chrome/156`; `RFB 003.008`; `secondReadyMs: 2011`; `firstReadyMs: 127716` with the pull; `hostDockerCalls: []` | R-B measured (FU-770-05) |
+| CEL-03 | UC-002, UC-010, AC-002 (plain), AC-003, AC-005 (On), QR-001, R-F, R-B | real VM | as CEL-09 | ENV-2 | Pass | `CEL/CEL-03.json` | `vmMounts` exactly `/Users`, `/Volumes`, `/private` ro + `<data>/computers` rw; `containerMounts` only `shared/inputs` ro + `workspace` rw; `shared from a volume`, `touch=1`, `/Users`, `/Volumes`, `/private` not in the container; `ownedByMacUser: true`; `timedOut: true`; `Chrome/156`; `RFB 003.008`; `secondReadyMs: 2011`; `firstReadyMs: 127716` with the pull; `hostDockerCalls: []` | R-B measured (FU-770-07) |
 | CEL-04 | UC-006, AC-004, QR-004, QR-002 | VM process | as CEL-09 | ENV-2 | Pass | `CEL/CEL-04.json` | `stopMs: 3276`, `limaStatus: Stopped`, `nextReadyMs: 11075` (≤ 30 s from a stopped engine) | |
 | CEL-05 | UC-006, AC-004 (node stop), DS-006 | node lifecycle | as CEL-09 | ENV-2 | Pass | `CEL/CEL-05.json` | `halted` SIGTERM in 3309 ms; `recordsAfterStart: 0`; `oldContainerLeft: false` after the next create; `folderKept: true` | |
 | CEL-06 | UC-007, AC-007 (Off) | extension lifecycle | as CEL-09 | ENV-2 | Pass | `CEL/CEL-06.json` | `COMPUTER_ENGINE_UNAVAILABLE` "turned off"; `nextReadyMs: 10853` after On | |
@@ -113,7 +113,7 @@ Post-repository = after AE-01…AE-12 and CEL-01, before any VM case. Final = af
 - Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-007)
 - Any final applicable category below `90%`: `Yes`: requirement and acceptance-criteria proof 50%; failure, edge-case, lifecycle and recovery evidence 50%
 - Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: F-1 and F-2 (AC-007); FU-770-05 (the first computer takes about 2 minutes, R-B).
+- Confidence-limiting residual risks: F-1 and F-2 (AC-007); FU-770-07 (the first computer takes about 2 minutes, R-B).
 
 ## Broader Validation Decision (Mandatory)
 
@@ -253,6 +253,6 @@ Test-side defects found and fixed this round (my own, not product):
 - Preliminary classification and recommended owner: F-1 `Local Fix`, implementation engineer; F-2 `Unclear`, code reviewer to place (C-4).
 - Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review).
 - Notes:
-  - Follow-ups FU-770-05 (R-B) and FU-770-06 (SDK verify job vs pnpm 12; urgent, sent to the Solution Designer).
+  - Follow-ups FU-770-07 (R-B) and FU-770-06 (SDK verify job vs pnpm 12; urgent, sent to the Solution Designer).
   - Next round: rerun CEL-11, a durable C-4 case after its fix, and CEL-02…08 around the fix. Reuse the rest under the reuse rules.
   - The durable test changes go to test-code review with the passing round.

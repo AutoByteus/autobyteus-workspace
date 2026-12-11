@@ -47,6 +47,6 @@ None.
 - Remaining risks, blocked evidence, or untested scope:
   - AC-001 on a clean macOS account: only the user can check it.
   - AC-010 (Linux) belongs to T-2.
-  - FU-770-05 (R-B): the first computer takes about 2 minutes.
+  - FU-770-07 (R-B; first recorded as FU-770-05, an ID the Solution Designer had already used, renumbered in round 2): the first computer takes about 2 minutes.
   - FU-770-06 (urgent, sent): the SDK verify job fails with pnpm 12, independent of this change.
   - The durable test changes wait for test-code review with the passing round.

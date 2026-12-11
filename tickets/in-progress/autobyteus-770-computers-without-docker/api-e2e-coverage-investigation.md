@@ -276,7 +276,7 @@ None beyond the implementation's removal of the Docker Desktop gate tests (check
 | --- | --- | --- | --- |
 | C-4: Remove during an engine start may leave the VM running | observed: it does (CEL-10 probe) | CRR-002 Residual Risks; `evidence/api-e2e/CEL-10-probe/` | failure-origin review (code reviewer) |
 | Off during a computer's start leaves its record `removing` (DS-004 step 3 not met) | product failure (CEL-11) | `evidence/api-e2e/CEL/CEL-11.json`, `cel-node-output-4.log` l.180 | failure-origin review (code reviewer) |
-| The first computer on a fresh engine takes about 2 minutes; agents whose tool call gives up at 60 s lose it (R-B) | follow-up FU-770-05 | CEL-03, PROBE-TOOL60 | Solution Designer |
+| The first computer on a fresh engine takes about 2 minutes; agents whose tool call gives up at 60 s lose it (R-B) | follow-up FU-770-07 | CEL-03, PROBE-TOOL60 | Solution Designer |
 | TESTING.md § Computers still describes Docker Desktop setup | project document lesson | TESTING.md l.493-501 | Solution Designer → founder (report "Lessons for the project documents") |
 
 ## Investigation Decision

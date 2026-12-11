@@ -502,15 +502,16 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
     expect(h.started.map((spec) => spec.computerId)).toEqual([created.computerId]);
   });
 
-  it("the provider stopped (Off, Update, Remove): every computer removed with computer_engine_stopped, no Docker call, the engine forgotten", async () => {
+  it("the provider is stopping (Off, Update, Remove): released at once, every computer removed with computer_engine_stopped, no Docker call", async () => {
     const h = harness();
     const ready = await h.manager.create(CALLER, plain());
     const withAutoByteus = await h.manager.create(CALLER, withNode());
     const events = listen(h.manager);
     h.engineCalls.length = 0;
 
-    await h.manager.engineStopped();
-    await drained(h);
+    await h.manager.engineStopping();
+    // The engine's stop, enqueued by the step that deleted the last record, runs after the listener returned.
+    await vi.waitFor(() => expect(h.engineCalls).toEqual(["disconnect", "disconnect", "stop"]));
 
     expect(events.map((event) => [event.type, event.type === "removed" ? event.reason : null, event.computer.computerId])).toEqual([
       ["removed", "computer_engine_stopped", ready.computerId],
@@ -519,22 +520,69 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
     expect(h.removed).toEqual([]);
     expect(h.peers()).toEqual([]);
     expect(await h.records.read()).toEqual([]);
-    expect(h.engineCalls).toEqual(["disconnect", "disconnect", "stop"]);
 
     // The provider is back: the next create starts the engine again.
     await h.manager.create(CALLER, plain());
     expect(h.engineCalls.slice(3)).toEqual(["start", "connect"]);
   });
 
-  it("the provider stopped with no computer: nothing is announced; never rejects", async () => {
+  it("the provider is stopping with no computer: released, nothing is announced; never rejects", async () => {
     const h = harness();
     const events = listen(h.manager);
-    await expect(h.manager.engineStopped()).resolves.toBeUndefined();
+    await expect(h.manager.engineStopping()).resolves.toBeUndefined();
     expect(events).toEqual([]);
     expect(h.engineCalls).toEqual(["disconnect"]);
 
     const broken = harness({ records: { read: async () => { throw new Error("unreadable"); }, write: async () => undefined } as never });
-    await expect(broken.manager.engineStopped()).resolves.toBeUndefined();
+    await expect(broken.manager.engineStopping()).resolves.toBeUndefined();
+  });
+
+  it("FO-1: stopping while a computer's container starts: its record removed before the VM goes, no Docker call; the failed start ends COMPUTER_REMOVED_WHILE_STARTING", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const container = deferred<never>();
+    h.docker.startContainer.mockImplementationOnce(async () => container.promise);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.docker.startContainer).toHaveBeenCalled());
+    const [starting] = await h.manager.listComputers();
+    expect(starting?.state).toBe("starting");
+
+    await h.manager.engineStopping();
+    expect(await h.records.read()).toEqual([]);
+    expect(h.removed).toEqual([]);
+
+    // The part's stop takes the VM, and with it the container start.
+    container.reject(new Error("Cannot connect to the Docker daemon"));
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(events).toEqual([]);
+    expect(h.removed).toEqual([]);
+    expect(await h.records.read()).toEqual([]);
+    const again = await h.manager.create(CALLER, plain());
+    expect(h.started.map((spec) => spec.computerId)).toEqual([again.computerId]);
+  });
+
+  it("stopping during the engine's start: the listener does not wait for it; the endpoint that comes after is not used", async () => {
+    const h = harness();
+    const endpoint = deferred<typeof ENDPOINT>();
+    h.role.start.mockImplementationOnce(async () => endpoint.promise);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.role.start).toHaveBeenCalled());
+    expect((await h.manager.listComputers()).map((computer) => computer.state)).toEqual(["starting"]);
+
+    await h.manager.engineStopping();
+    expect(await h.records.read()).toEqual([]);
+    // A create whose record step comes after: its start (the new epoch) waits behind the old one, then is refused.
+    h.role.start.mockRejectedValueOnce(new ComputerRefusal("COMPUTER_ENGINE_UNAVAILABLE", "The Computer Engine is turned off."));
+    const later = h.manager.create(CALLER, plain());
+    await vi.waitFor(async () => expect((await h.records.read()).length).toBe(1));
+
+    // The part's stop cancels the provider's start; here the provider answers anyway.
+    endpoint.resolve(ENDPOINT);
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(h.docker.connect).not.toHaveBeenCalled();
+    expect(h.started).toEqual([]);
+    expect(await refusalOf(later)).toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE", message: "The Computer Engine is turned off." });
+    expect(await h.records.read()).toEqual([]);
   });
 
   it("an engine stop that fails is logged; the next create starts it again", async () => {
