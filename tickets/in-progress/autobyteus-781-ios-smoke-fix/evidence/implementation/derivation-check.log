@@ -1,0 +1,26 @@
+## /bin/bash version
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+
+## real UI test folder (autobyteus-ios)
+Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+-skip-testing:AutoByteusMobileUITests/ApplicationsRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests
+exit 0
+
+## fixture: duplicates, spacing, indentation, a longer name, a comment
+Simulator smoke leaves out the real-node UI test classes: BarRealNodeUITests FooRealNodeUITests IndentedRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+-skip-testing:AutoByteusMobileUITests/BarRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/FooRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/IndentedRealNodeUITests
+exit 0
+
+## no real-node class (set -u with only the fixed entries)
+Simulator smoke leaves out the real-node UI test classes: none
+-skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+exit 0
