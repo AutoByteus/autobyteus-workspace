@@ -424,7 +424,8 @@ The vault is an ordinary current-schema application database plus key:
   owner-only permissions and prints `SETTING AUTOBYTEUS_TEST_VAULT=<dir>`.
   `pnpm test-vault status` reports the location and configured/missing
   `SecretId`s; `pnpm test-vault remove` deletes exactly the database, key and
-  SQLite sidecars. These are the only writers of the test vault.
+  SQLite sidecars. Besides the file import, only an editable test instance
+  writes the test vault (provider keys, see **Editable test instance**).
 - **Test-only secret IDs.** Besides provider keys, the test vault can hold
   secrets a live check hands to the system under test itself:
   `test.github.token` (source alias `AUTOBYTEUS_TEST_GITHUB_TOKEN`) for the
@@ -449,9 +450,11 @@ The vault is an ordinary current-schema application database plus key:
 - **Source selection.** `selectSecretVaultSource` decides once, at both startup
   sites: unset (or blank) selects the application vault, as before; a server
   whose data directory is the real `~/.autobyteus/server-data`
-  (`isRealAppServerDataDir`) ignores the selector and warns
-  `TEST_VAULT_IGNORED_ON_REAL_APP_DATA`; otherwise the test vault is selected.
-  The runtime logs `Secret vault: test vault <dir> (read-only)` or
+  (`isRealAppServerDataDir`) ignores the selector and the edit setting and warns
+  `TEST_VAULT_IGNORED_ON_REAL_APP_DATA`; otherwise the test vault is selected,
+  read-only, or editable when `AUTOBYTEUS_EDIT_TEST_VAULT=true`. The runtime
+  logs `Secret vault: test vault <dir> (read-only)`,
+  `Secret vault: test vault <dir> (editable: provider keys)` or
   `Secret vault: application database`.
 - **Read-only.** The runtime opens the test vault through
   `openReadOnlyTestVault`: a `node:sqlite` read-only/query-only store over the
@@ -461,6 +464,25 @@ The vault is an ordinary current-schema application database plus key:
   same `SecretManagementService` and resolvers; saves fail with
   `SECRET_VAULT_READ_ONLY`. Agent file tools are denied the selected vault
   directory, as they are the server's own vault files.
+- **Editable test instance.** An isolated instance started with
+  `pnpm isolated-app start --edit-test-vault` (the selector set) gets
+  `AUTOBYTEUS_EDIT_TEST_VAULT=true` from the launcher; only `server-runtime.ts`
+  reads it, from the process environment (never a data folder's `.env`), and
+  standalone hosts and live suites pass none. Any other non-blank value stops
+  startup (`TEST_VAULT_EDIT_SETTING_INVALID`), as does `true` without a
+  selector (`TEST_VAULT_EDIT_WITHOUT_SELECTOR`). The name avoids the
+  `AUTOBYTEUS_TEST_` prefix, which test setups keep as a test knob, so no test
+  server inherits it. The runtime then opens `openEditableTestVault`: the same
+  verified read-only open plus one read-write `node:sqlite` connection
+  (`busy_timeout` 5 s). Its store saves and removes entries only for
+  `isKnownSecretId` IDs, the file import's rule; MCP, application
+  configuration and integration secrets, and batch writes, keep failing with
+  `SECRET_VAULT_READ_ONLY`, because they belong to one instance's data. The
+  vault is shared: a saved key is what every worktree reads next, and deleting
+  a custom provider removes its key for every worktree. Other servers holding
+  the vault open read the committed entry; a Docker test node reads it through
+  a read-only bind mount, where a read during a write may fail, and a torn read
+  marks that node's vault `CORRUPT` until the node restarts.
 - **No fallback.** A selected vault that is invalid
   (`TEST_VAULT_LOCATION_INVALID`), forbidden, missing (`TEST_VAULT_NOT_FOUND`,
   naming `pnpm test-vault setup`) or not `READY` (`TEST_VAULT_UNAVAILABLE`)
@@ -471,7 +493,10 @@ The vault is an ordinary current-schema application database plus key:
   `initializeLiveServerVault()` for in-process live suites and the real-E2E
   harness, `startBuiltTestServer({ testVaultSetting })` for built servers
   (`test:e2e:real`); `initializeLiveServerVault()` also turns the
-  autobyteus-ts environment default off, as server startup does.
+  autobyteus-ts environment default off, as server startup does. Every
+  harness opens the test vault read-only. A live test refused for credentials
+  or credits names the test-vault key to replace and both ways to replace it
+  (`liveUnavailableReason`).
 - **autobyteus-ts and scripts.** Any process that uses autobyteus-ts (a script
   run with `node` or `tsx`, a Vitest live run) gets keys for clients built
   without a resolver from the vault `AUTOBYTEUS_TEST_VAULT` names: explicit

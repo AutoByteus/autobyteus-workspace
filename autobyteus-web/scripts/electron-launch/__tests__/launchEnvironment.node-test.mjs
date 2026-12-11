@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildIsolatedLaunchEnvironment } from '../launchEnvironment.mjs'
+import {
+  buildIsolatedLaunchEnvironment,
+  hasTestVaultSelector,
+  TEST_VAULT_EDIT_SETTING_ENV,
+  TEST_VAULT_SETTING_ENV,
+} from '../launchEnvironment.mjs'
 
 test('isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623; CHROME_DEVEL_SANDBOX, autobyteus-22 E)', () => {
   const sourceEnv = {
@@ -66,4 +71,28 @@ test('the test update feed reaches the app only through an explicit launch opt-i
     launch: { port: 31001, dataRoot: '/tmp/root', testUpdateFeedUrl: 'http://127.0.0.1:8123' },
   })
   assert.equal(withFeed.AUTOBYTEUS_ELECTRON_TEST_UPDATE_FEED_URL, 'http://127.0.0.1:8123')
+})
+
+test('the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)', () => {
+  const sourceEnv = { PATH: '/bin', AUTOBYTEUS_TEST_VAULT: '/caller/test-vault', AUTOBYTEUS_EDIT_TEST_VAULT: 'true' }
+  const launch = { port: 31001, dataRoot: '/tmp/root' }
+  const readOnly = buildIsolatedLaunchEnvironment({
+    sourceEnv,
+    launch,
+    extraEnv: { AUTOBYTEUS_EDIT_TEST_VAULT: 'true' },
+  })
+  assert.equal(Object.hasOwn(readOnly, 'AUTOBYTEUS_EDIT_TEST_VAULT'), false)
+  assert.equal(readOnly.AUTOBYTEUS_TEST_VAULT, '/caller/test-vault')
+
+  const editable = buildIsolatedLaunchEnvironment({ sourceEnv: { PATH: '/bin' }, launch: { ...launch, editTestVault: true } })
+  assert.equal(editable.AUTOBYTEUS_EDIT_TEST_VAULT, 'true')
+})
+
+test('the shared list names the edit setting outside the AUTOBYTEUS_TEST_ knob prefix (autobyteus-779)', () => {
+  assert.equal(TEST_VAULT_SETTING_ENV, 'AUTOBYTEUS_TEST_VAULT')
+  // The server test setup keeps AUTOBYTEUS_TEST_* as test knobs; this name must never reach a test server.
+  assert.equal(TEST_VAULT_EDIT_SETTING_ENV, 'AUTOBYTEUS_EDIT_TEST_VAULT')
+  assert.equal(hasTestVaultSelector({ AUTOBYTEUS_TEST_VAULT: ' /v ' }), true)
+  assert.equal(hasTestVaultSelector({ AUTOBYTEUS_TEST_VAULT: '  ' }), false)
+  assert.equal(hasTestVaultSelector({}), false)
 })

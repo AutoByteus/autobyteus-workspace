@@ -18,6 +18,8 @@ import { installRuntimeMcpSecretResolver } from "./secret-management/resolution/
 import {
   selectedTestVaultPaths,
   selectSecretVaultSource,
+  TEST_VAULT_EDIT_SETTING_NAME,
+  type SecretVaultSource,
 } from "./secret-management/secret-vault-source.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { configureFileToolDeniedPaths } from "autobyteus-ts/tools/file/workspace-path-utils.js";
@@ -119,11 +121,21 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
   }
 
   const databaseLocation = config.getOperationalDatabaseLocation();
-  const vaultSource = selectSecretVaultSource({
-    testVaultSetting: config.get(TEST_VAULT_SETTING_NAME),
-    appDataDir: config.getAppDataDir(),
-    databaseLocation,
-  });
+  let vaultSource: SecretVaultSource;
+  try {
+    vaultSource = selectSecretVaultSource({
+      testVaultSetting: config.get(TEST_VAULT_SETTING_NAME),
+      // The process environment only: a data folder's `.env` must never turn editing on.
+      testVaultEditSetting: process.env[TEST_VAULT_EDIT_SETTING_NAME],
+      appDataDir: config.getAppDataDir(),
+      databaseLocation,
+    });
+  } catch (error) {
+    return await fatalAfterPrerequisiteUnwind({
+      code: "SECRET_VAULT_INITIALIZATION_FAILED",
+      summary: `Failed to select the secret vault: ${String(error)}`,
+    });
+  }
   configureFileToolDeniedPaths([
     databaseLocation.databasePath,
     databaseLocation.rootKeyPath,

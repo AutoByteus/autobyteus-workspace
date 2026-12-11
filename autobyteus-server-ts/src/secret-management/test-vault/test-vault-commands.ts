@@ -60,7 +60,8 @@ const sidecarPaths = (location: TestVaultLocation): string[] => [
 ];
 
 /**
- * The only writer of the test vault: `pnpm test-vault setup|status|remove`.
+ * The test vault's file import and commands: `pnpm test-vault setup|status|remove`.
+ * An editable test instance (`editable-test-vault.ts`) also writes provider keys.
  * The vault lives in the selector's directory, or `~/.autobyteus-test/vault`
  * when the selector is unset; a location in the user's app data is refused
  * before any file is touched.

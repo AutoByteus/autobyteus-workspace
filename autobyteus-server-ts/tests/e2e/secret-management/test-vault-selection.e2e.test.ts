@@ -189,7 +189,7 @@ describe('test vault selection E2E', () => {
         databaseLocation: ApplicationDatabaseLocation.fromAbsoluteFileUrl(pathToFileURL(target.database.databasePath).href),
         appDataDir: target.runtimeRoot,
       });
-      expect(source).toEqual({ kind: 'test', directory: vaultDirectory });
+      expect(source).toEqual({ kind: 'test', directory: vaultDirectory, access: 'read-only' });
       expect(await getSecretVaultRuntime().requireService().getStatusForSecretId(secretId('provider.lmstudio.api-key')))
         .toBe('CONFIGURED');
     } finally {
