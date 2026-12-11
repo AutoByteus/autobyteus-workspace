@@ -143,3 +143,14 @@
 - Validation note carried: AC-007 must run in the real iOS app (user activation from a tap inside the cross-origin frame in WKWebView)
 - Requirements: unchanged. Classification: Large / High
 - Next: architecture review round 3
+
+### SR-015 — Founder: release this ticket
+
+- Trigger: the founder, 2026-12-11: "for this ticket, make sure we do releases"
+- Decision: DEC-019: delivery includes a release per RELEASE.md, beta unless the founder asks for stable at verification; no phone app release unless validation finds a native change
+- Intended behavior changed: No (delivery scope). Design unchanged
+
+### SR-016 — Release conditions from the PM
+
+- Trigger: `/project_task_manager`, 2026-12-11 (release conditions for DEC-019)
+- Change: `release-instructions.md` added and linked from DEC-019; no behavior or design change
