@@ -21,7 +21,12 @@
  *                test opens a gate; the native member works through a three-step task. A note sent while the member's
  *                tool call runs and one sent while its model response streams are taken into the running turn at its next
  *                model request, once each, in order, with the same sender attribution as a message that starts a turn; a
- *                note sent while the final answer streams starts the member's next turn. Stored history shows each once.
+ *                note sent while the final answer streams starts the member's next turn. Stored history shows each once,
+ *                and every stored raw trace of the member has its own id (ESC-001).
+ *   LT90-E2E-004 (AC-008 on the server, QR-001, UC-009, ESC-001; live Anthropic) the same Team shape: while the native
+ *                member's tool call runs, the user sends it a message and then the lead sends a note. The server offers
+ *                them one at a time (QR-001): the user's message is in the turn's next request, the note in the request
+ *                after it, both in the same turn, once each, in order.
  *   LT90-E2E-003 (UC-006, REQ-003, CR-004; no gate, no key) a size refusal from a model with no context-window metadata
  *                (no token budget, so no compaction is possible) ends the turn at once with the size message; see its
  *                describe block below.
@@ -290,19 +295,15 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expect(promptOf(after!), "the compacted request is smaller than the crossing one").toBeLessThan(promptOf(crossing!));
   }, 3 * STEP_MS);
 
-  it("LT90-E2E-002: Team member messages sent during the native member's tool call and during its model stream are taken into the running turn, once each, in order; one sent during the final answer starts the next turn", async () => {
-    await highTrigger();
-    const workerDefinition = await createAgent("lt90-worker", [
-      "You are a diligent engineering agent in a team.",
-      "Use the run_bash tool for commands, exactly one command per tool call.",
-      "Teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
-    ].join("\n"), ["run_bash"]);
-    const leadDefinition = await createAgent("lt90-lead", "Coordinate the team.", []);
+  /** A Team whose coordinator is the scripted AGY CLI and whose worker is a native agent; its stream is open. */
+  const startTeam = async (label: string, workerInstructions: string) => {
+    const workerDefinition = await createAgent(`${label}-worker`, workerInstructions, ["run_bash"]);
+    const leadDefinition = await createAgent(`${label}-lead`, "Coordinate the team.", []);
     const teamDefinition = (await gql("mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }", { input: {
-      name: `lt90-team ${Date.now()}`, description: "autobyteus-90 in-turn intake", instructions: "Work together.", coordinatorMemberName: "lead",
+      name: `${label}-team ${Date.now()}`, description: "autobyteus-90 in-turn intake", instructions: "Work together.", coordinatorMemberName: "lead",
       nodes: [{ memberName: "lead", ref: leadDefinition, refScope: "SHARED" }, { memberName: "worker", ref: workerDefinition, refScope: "SHARED" }],
     } })).createAgentTeamDefinition.id as string;
-    const workspace = await workspaceWith("lt90-002", {});
+    const workspace = await workspaceWith(label, {});
     const native = { runtimeKind: NATIVE, llmModelIdentifier: modelIdentifier, llmConfig: null, autoExecuteTools: true, workspaceRootPath: workspace };
     const created = (await gql("mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }", { input: {
       teamDefinitionId: teamDefinition, teamConfigs: [{ teamAddress: "/", ...native }],
@@ -316,9 +317,40 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     const teamRunId = created.teamRunId as string;
     const tree = JSON.parse(await fs.readFile(path.join(runtimeRoot, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8")) as Json;
     const memberId = (address: string) => (tree.rootTeam.members as Json[]).find((member) => member.address === address)!.agentRunId as string;
-    const lead = memberId("/lead");
-    const worker = memberId("/worker");
-    const team = await openStream(`agent-team/${teamRunId}`);
+    return { teamRunId, lead: memberId("/lead"), worker: memberId("/worker"), team: await openStream(`agent-team/${teamRunId}`) };
+  };
+  /** Every stored raw trace of a run (each `raw_traces_active.jsonl` under its run folder). */
+  const storedTraces = async (runId: string): Promise<Json[]> => {
+    const files: string[] = [];
+    const walk = async (dir: string): Promise<void> => {
+      for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (entry.name === "raw_traces_active.jsonl" && full.includes(runId)) files.push(full);
+      }
+    };
+    await walk(path.join(runtimeRoot, "memory"));
+    return (await Promise.all(files.map((file) => fs.readFile(file, "utf8"))))
+      .flatMap((text) => text.split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json));
+  };
+  /** ESC-001: no two stored traces share an id; the inputs' (user) traces have the time-plus-random shape. */
+  const expectUniqueTraceIds = (traces: Json[]) => {
+    const ids = traces.map((trace) => String(trace.id));
+    expect(ids.length, "the member's raw traces were read").toBeGreaterThan(5);
+    expect(new Set(ids).size, "no two raw traces share an id").toBe(ids.length);
+    for (const trace of traces.filter((entry) => entry.trace_type === "user")) expect(String(trace.id)).toMatch(/^rt_\d+_[0-9a-f-]{36}$/);
+  };
+  const traceDigest = (traces: Json[]) => traces.map((trace) => ({ id: trace.id, type: trace.trace_type, turn: trace.turn_id ?? null, content: String(trace.content ?? "").slice(0, 60) }));
+  /** User-role messages of a request that carry `text` (the model may quote an input in its own answer). */
+  const userMessagesWith = (call: RecordedCall, text: string) => requestMessages(call.body).filter((message) => message.role === "user" && message.text.includes(text)).length;
+
+  it("LT90-E2E-002: Team member messages sent during the native member's tool call and during its model stream are taken into the running turn, once each, in order; one sent during the final answer starts the next turn", async () => {
+    await highTrigger();
+    const { teamRunId, lead, worker, team } = await startTeam("lt90-002", [
+      "You are a diligent engineering agent in a team.",
+      "Use the run_bash tool for commands, exactly one command per tool call.",
+      "Teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
+    ].join("\n"));
     const gates = [1, 2, 3].map((n) => path.join(runtimeRoot, `lt90-gate-${n}`));
     const notes = [1, 2, 3].map((n) => `LT90-NOTE-${n}: a short status note from the lead, number ${n}. No reply needed.`);
     const callsFrom = calls().length;
@@ -356,8 +388,9 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     /** The text of the user message that carries a note, as the model received it. */
     const noteMessage = (call: RecordedCall, note: string) => requestMessages(call.body).find((message) => message.role === "user" && message.text.includes(note));
     const usageTurns = team.frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" && frame.payload.agent_run_id === worker).map((frame) => String(frame.payload.turn_id));
+    const traces = await storedTraces(worker);
     receipts.LT90_E2E_002 = {
-      lead, worker, gateAt, arrivals: arrivals().map((frame) => frame?.at ?? null),
+      lead, worker, gateAt, arrivals: arrivals().map((frame) => frame?.at ?? null), traces: traceDigest(traces),
       calls: requestCalls.map(summarizeCall),
       noteCounts: requestCalls.map((call) => ({ index: call.index, counts: notes.map((note) => countIn(call, note)) })),
       noteMessages: notes.map((note, index) => { const call = requestCalls.find((entry) => countIn(entry, note) > 0); return call ? { note: index + 1, call: call.index, text: noteMessage(call, note)?.text ?? null } : null; }),
@@ -399,6 +432,72 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     expect(noteRows[0]!.index, "note 1 inside turn 1").toBeGreaterThan(firstTurnRows[0]!);
     expect(noteRows[1]!.index, "note 2 inside turn 1").toBeLessThan(firstTurnRows.at(-1)!);
     expect(noteRows[2]!.index, "note 3 after turn 1").toBeGreaterThan(firstTurnRows.at(-1)!);
+    expectUniqueTraceIds(traces);
+  }, 3 * STEP_MS);
+
+  it("LT90-E2E-004: the user's message and a Team member's note sent during one tool call are offered one at a time: the user's message in the next request, the note in the request after it, in the same turn, once each", async () => {
+    await highTrigger();
+    const { teamRunId, lead, worker, team } = await startTeam("lt90-004", [
+      "You are a diligent engineering agent in a team.",
+      "Use the run_bash tool for commands, exactly one command per tool call.",
+      "The user and teammates may send you short notes while you work. Do not stop or start over for them; finish the user's steps in order.",
+    ].join("\n"));
+    const gate = path.join(runtimeRoot, "lt90-004-gate");
+    const USER_NOTE = "LT90-USER-NOTE: the user adds that nothing else is needed. No reply needed.";
+    const NOTE = "LT90-LEAD-NOTE: a short status note from the lead. No reply needed.";
+    const callsFrom = calls().length;
+    sendE2eSendMessageCommand(team.socket, { agent_run_id: lead, content: `CALL_TOOLS:${JSON.stringify([
+      { name: "send_message_to", arguments: { target_agent_run_id: worker, content: NOTE }, untilFile: gate }])}` });
+    await until(() => team.frames.some((frame) => frame.type === "AGENT_STATUS" && frame.payload.agent_run_id === lead && frame.payload.status === "running"), "the lead is busy (holding its send)", 60_000);
+    sendE2eSendMessageCommand(team.socket, { agent_run_id: worker, content: [
+      "Do these steps in order.",
+      "Step 1: run `sleep 15` with run_bash.",
+      "Step 2: run `sleep 3` with run_bash.",
+      "Step 3: reply in one sentence that the steps are done, and name the notes you received. Do not call any tool in this step.",
+    ].join("\n") });
+    const workerCalls = () => calls().slice(callsFrom).filter((call) => !isSummary(call));
+    // During the `sleep 15` (its first request ended in that tool call): first the user's message, then the lead's note.
+    await until(() => workerCalls()[0]?.endAt && workerCalls()[0]?.toolUse, "R1 ended in a tool call", 180_000);
+    const userSentAt = Date.now();
+    sendE2eSendMessageCommand(team.socket, { agent_run_id: worker, content: USER_NOTE });
+    await until(() => team.frames.some((frame) => JSON.stringify(frame.payload).includes(USER_NOTE)), "the user's message accepted", 60_000);
+    await fs.writeFile(gate, "1");
+    const arrival = () => team.frames.find((frame) => frame.type === "TEAM_COMMUNICATION_MESSAGE" && frame.payload.message?.content === NOTE);
+    await until(arrival, "the note delivered", 60_000);
+    const workerIdle = () => team.frames.filter((frame) => frame.type === "AGENT_STATUS" && frame.payload.agent_run_id === worker).at(-1)?.payload.status === "idle";
+    await until(() => workerCalls().length >= 3 && workerCalls().every((call) => call.endAt) && workerIdle(), "the worker's turn ended", 300_000);
+    const requestCalls = workerCalls();
+    const usageTurns = team.frames.filter((frame) => frame.type === "TOKEN_USAGE_UPDATED" && frame.payload.agent_run_id === worker).map((frame) => String(frame.payload.turn_id));
+    const history = historyEntriesOfFrames(((await gql(HISTORY_WINDOW_QUERY, { agentRunId: worker, root: { kind: "agent_team", runId: teamRunId } })).agentRunHistoryPage?.frames ?? []) as HistoryFrame[]);
+    const traces = await storedTraces(worker);
+    receipts.LT90_E2E_004 = {
+      lead, worker, userSentAt, noteArrivedAt: arrival()?.at ?? null, calls: requestCalls.map(summarizeCall), usageTurns,
+      counts: requestCalls.map((call) => ({ index: call.index, user: userMessagesWith(call, USER_NOTE), note: userMessagesWith(call, NOTE) })),
+      history: history.map((entry) => ({ kind: entry.kind, role: entry.role, turnId: entry.turnId ?? null, content: String(entry.content ?? "").slice(0, 160) })),
+      traces: traceDigest(traces),
+    };
+
+    const [r1, r2, r3] = requestCalls;
+    for (const call of requestCalls) expect(call.status, `call ${call.index}: ${call.errorBody}`).toBe(200);
+    // Both inputs arrived during the tool call, the user's message first.
+    expect(userSentAt, "the user's message after R1 ended").toBeGreaterThan(r1!.endAt!);
+    expect(arrival()!.at, "the note after the user's message").toBeGreaterThan(userSentAt);
+    expect(arrival()!.at, "the note before R2 left (during the sleep)").toBeLessThan(r2!.at);
+    // QR-001: one offer at a time. The user's message is in R2 (the next request); the note, offered once R2's boundary
+    // took the user's message, is in R3 (the request after it). Each once; neither earlier.
+    expect(requestCalls.slice(0, 3).map((call) => [userMessagesWith(call, USER_NOTE), userMessagesWith(call, NOTE)])).toEqual([[0, 0], [1, 0], [1, 1]]);
+    expect(r2!.stopReasons, "R2 is a tool call (the turn has a request after it)").toEqual(["tool_use"]);
+    expect(new Set(usageTurns.slice(0, 3)).size, "R1..R3 are one turn").toBe(1);
+    // Stored: each input once, in order, inside the turn.
+    const rowOf = (text: string) => history.map((entry, index) => ({ entry, index })).filter(({ entry }) => String(entry.content ?? "") === text);
+    const userRows = rowOf(USER_NOTE);
+    const noteRows = rowOf(NOTE);
+    expect(userRows.map(({ entry }) => [entry.kind, entry.role, entry.turnId ?? null])).toEqual([["message", "user", usageTurns[0]]]);
+    expect(noteRows.map(({ entry }) => entry.kind)).toEqual(["inter_agent_message"]);
+    expect(userRows[0]!.index, "the user's message before the note").toBeLessThan(noteRows[0]!.index);
+    const lastTurnRow = history.map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.turnId === usageTurns[0]).at(-1)!.index;
+    expect(noteRows[0]!.index, "the note inside the turn (before its final answer)").toBeLessThan(lastTurnRow);
+    expectUniqueTraceIds(traces);
   }, 3 * STEP_MS);
 });
 
