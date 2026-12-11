@@ -185,3 +185,11 @@
 - Handoff: `/architecture_reviewer`
 
 - Note (2026-12-11, SR-013, no new revision): ARCH-REV-010 Pass (10/10) on SR-013, `design-review-report.md` at `0b40cd0be3`. The reviewer handed CR-007 (SR-013) and the Local Fix CR-006 to `/implementation_engineer`. Informational; no repeated handoff.
+
+### SR-014 — Continue delivers through the root its handler restored (CRR-004 CR-008)
+
+- Phase: Design (Design Impact, from the code reviewer's root-cause amendment, asked for by the user); intended behavior unchanged
+- Triggering evidence: `code-review-report.md` CRR-004 CR-008 (Medium, cat 4), verified: three hand-written restores (`continue-turn-command.ts:31-38`, `agent-team-stream-handler.ts:253-273`, `agent-org-stream-handler.ts:244-256`) shaped to match `LiveAgentRoots.placeOf`, a live-run lookup from Model Routing; CR-001 and CR-006 are that mismatch
+- Change: `AgentInputTarget` bound to the root the message path's admission restored (`agentInputTargetOf`, one translation per root kind); `FailedTurnContinuation` drops `LiveAgentRoots`; the Team handler's three restore copies become one `admitForInput`; the Org container's `unitRootOf` replaces `restoreUnitRootOf`; `LiveAgentRoots` stays Model Routing's. CR-006 is resolved by construction. CR-007's one-census question answered (not taken; FU-008)
+- Approval: unchanged. Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer`; the implementation round replaces CR-006's container method from `859062b7a7`

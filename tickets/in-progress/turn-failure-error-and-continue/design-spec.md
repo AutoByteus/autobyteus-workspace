@@ -1053,3 +1053,93 @@ The design's carrier row "Org unit rows (`org-view-composition.ts:46`)" named wh
 ### CR-006 (Local Fix, implementation, the same round)
 
 The Org handler (`agent-org-stream-handler.ts:250-256`) restores the target's unit root through the container before `continueTurn`, as `LiveAgentOrgContainer.executeAgentCommandWithExecutionKind` (`live-agent-org-container.ts:84-97`) does for a typed message. That is the restore design-spec `:51` and `:286` name. Add an Org handler test with real `LiveAgentRoots`. TFC-04, 04d, 04e and 04f pass unedited.
+
+## SR-014 revision: Continue delivers through the root its handler restored (answers to CRR-004 CR-008; replaces CR-006's container method; authoritative where it differs from DS-007 above)
+
+CR-008 was verified, and the cause is this design's: DS-007 had `FailedTurnContinuation` post and switch through `LiveAgentRoots`. That is Model Routing's global lookup (`placeOf`, autobyteus-646), whose premise is that the run is already live. The user's Continue targets stopped runs. So each handler had to restore by hand whatever that lookup would then find:
+- standalone: `continue-turn-command.ts:31-38`;
+- Team: `agent-team-stream-handler.ts:253-273`, a third copy of the restore chain beside `memberCommand` `:170-190` and `postToMember` `:277-300`;
+- Org: `agent-org-stream-handler.ts:244-256`, with `restoreUnitRootOf` added for CR-006 only to satisfy the lookup.
+
+CR-001 and CR-006 are that mismatch twice.
+
+### The rule
+
+- **Admit and restore** an input to agent X: one owner per root kind, the one its message path already uses.
+- **Deliver** to X through the root that restore returned. No second lookup.
+- `LiveAgentRoots` stays Model Routing's alone (its event always comes from a live run).
+
+### Contract: `AgentInputTarget` (in `agent-collaboration/execution/services/failed-turn-continuation.ts`)
+
+```ts
+type AgentInputTarget = Readonly<{
+  agentRunId: string;
+  memoryDir: string;                     // where the agent's traces are: the claims read its failure there
+  postNotice(notice: AgentInputUserMessage): Promise<NoticePostOutcome>;
+  switchAgentRuntime(request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
+}>;
+```
+
+- One agent of one live root, bound by `agentInputTargetOf(root, agentRunId)` in `compositions/live-agent-root-of.ts`. That file stays the one translation per root kind:
+  - `agent` (a `StandaloneAgentRunRoot`): its own agent only; the memory directory is its run's;
+  - `agent_team` (a `RootTeamRun`): a member; `memberMemoryDirOf`.
+  It returns `null` when the root does not hold the agent or names no memory directory. `liveAgentRootOf` (Model Routing's) is built on the same per-kind post and switch code, so both use one translation.
+- `FailedTurnContinuation.continueTurn({ target, turnId, switchTo })`:
+  - It keeps its rules: the claim (by `target.agentRunId` and `target.memoryDir`), the notice, switch-then-post, `markContinued` and `release`, and the outcomes.
+  - Its `roots: LiveAgentRoots` dependency is removed.
+
+### Per root kind: the message path's owner, unchanged in its decisions
+
+| Stream | Admission and restore (shared with `SEND_MESSAGE`) | Root handed to `agentInputTargetOf` |
+| --- | --- | --- |
+| Agent | `inputRefusal`, then `resolveRootAndEnsureAgent` (already the message's) | the resolved `StandaloneAgentRunRoot` |
+| Team | one private `admitForInput(view)` in `agent-team-stream-handler.ts`, extracted from `memberCommand`'s `post_message` branch: the closed-Task refusal; for a stopped run, `restoreRefusal` then `restorability.refusal`; then `getActiveTeamRun ?? restoreForInput`; then `view.showCurrentMode()`. `memberCommand` (post), `postToMember` (mentions) and Continue all call it, so the three copies become one | the `RootTeamRun` |
+| Org | `getActive ?? restoreForInput` (already the message's), then `LiveAgentOrgContainer.unitRootOf(agentRunId, { restore: true })` | the unit's `RootTeamRun` or `StandaloneAgentRunRoot` |
+
+- `LiveAgentOrgContainer.unitRootOf(agentRunId, { restore })` replaces CR-006's `restoreUnitRootOf` and the private `unitRoot`. It is the one owner of "which unit root holds this Org agent, restored when asked". `executeAgentCommandWithExecutionKind` uses it with `restore: command.kind === "post_message"`, so its behavior is unchanged.
+- An Org agent's memory directory comes from its unit root through `agentInputTargetOf`. The handler's `orgMemberMemoryDir` locator (composed in `failed-turn-continuation-composition.ts`) is removed.
+
+### What the message path's admission refuses, and Continue
+
+- A closed Task's run: refused for both (DEC-018).
+- A run its admission cannot restore: refused for both (nothing can be posted).
+- A peer row: refused before admission (DEC-014), as now.
+- Mentions are not part of a Continue.
+- A notice-only input: the notice is a `post_message` with present-as-notice options, the same command the Team root runs for a message. A not-started member starts on it, as on a message (`RootTeamRun.executeAgentCommand`).
+- Switch before post: the switch goes to the restored root. A not-started Team member's switch is the root's own `switchAgentRuntime` (its gate, its pending switch), unchanged. The implementation proves it with the built-server case for a stopped Team member's "Switch and continue".
+
+### CR-007's question: one owner for "a run's agents and their failure flags"?
+
+Considered, and not taken in this ticket:
+- **The flag already has one owner.** `turn-failure-records.ts` (`turnFailedOf` / `openTurnFailureOf`) answers it for any agent's memory directory, and every carrier asks it.
+- **The census does not.** Each carrier lists agents through the census its own view already uses for liveness: the feed, a Team's members, an Org view's composition. SR-013 fixed the one census whose premise was wrong for this question (the feed's offline Org, now from the Org's own tree), and the walks cover the others.
+- **Why not unify the census here.** One census owner for every status carrier would restructure pre-existing liveness code that 83 does not otherwise change.
+- **Follow-up.** It is recorded as FU-008 (not urgent), so the next change that adds a per-agent fact to the carriers starts from one census.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `agent-collaboration/execution/services/failed-turn-continuation.ts` | `AgentInputTarget`; `continueTurn({ target, turnId, switchTo })`; no `LiveAgentRoots` |
+| `compositions/live-agent-root-of.ts` | `agentInputTargetOf(root, agentRunId)` beside `liveAgentRootOf`, sharing the per-kind post and switch |
+| `compositions/failed-turn-continuation-composition.ts` | no `LiveAgentRoots`; no `orgMemberMemoryDir` |
+| `services/agent-streaming/continue-turn-command.ts` | the target from the resolved root |
+| `services/agent-streaming/agent-team-stream-handler.ts` | `admitForInput(view)` shared by the message, mention and Continue paths; Continue binds the target to the restored root |
+| `services/agent-streaming/agent-org-stream-handler.ts` | Continue: restore the Org, `unitRootOf(target, { restore: true })`, bind the target |
+| `agent-org-execution/container/live-agent-org-container.ts` | `unitRootOf` replaces `restoreUnitRootOf` and `unitRoot` |
+| tests | the handler tests use real roots for delivery (a fake `postNotice` hid CR-001 and CR-006): a stopped standalone run, a stopped Team's not-started member, and a stopped Org's agent unit and Team unit, each Continue and Switch-and-continue. The built-server cases TFC-04, 04d, 04e and 04f pass unedited |
+
+Dependencies: `agent-collaboration/execution/services/failed-turn-continuation.ts` loses its import of `live-agent-roots.ts`. The handlers already import their roots' services. No new module pair; the implementer reruns the depth-2 comparison.
+
+### Walk
+
+| Case | Path | Result |
+| --- | --- | --- |
+| Stopped standalone run, Continue | `inputRefusal` → `resolveRootAndEnsureAgent` → target (own agent, run dir) → claim → `postNotice` on that root | accepted |
+| Stopped Team, member not started, Continue (CR-001) | `admitForInput` → restored `RootTeamRun` → target (`memberMemoryDirOf`) → `post_message` starts the member | accepted |
+| The same, Switch and continue | target `switchAgentRuntime` on the restored root → post | accepted or the existing outcomes |
+| Stopped Org, agent unit (CR-006) | `restoreForInput` → `unitRootOf(…, restore)` → the unit's `StandaloneAgentRunRoot` → target | accepted; switch on that unit root |
+| Stopped Org, Team unit member | `unitRootOf` → the unit's `RootTeamRun` → target | accepted |
+| Closed Task's worker | admission refuses | `not_continuable` (DEC-018) |
+| Model Routing's usage-limit switch | `LiveAgentRoots` (unchanged), its claim (DEC-016) | unchanged |
+| Two clicks | the claims (unchanged) | "Already continued." |
