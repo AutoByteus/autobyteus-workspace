@@ -1,0 +1,151 @@
+{
+  "started": "2026-12-11T10:02:56.878Z",
+  "steps": [
+    {
+      "step": "socket path length",
+      "outcome": "info",
+      "dockerSocket": 90,
+      "limit": 104
+    },
+    {
+      "step": "UC-001 install (pinned files, VM created, Docker provisioned offline, VM stopped)",
+      "outcome": "pass",
+      "seconds": 148.748
+    },
+    {
+      "step": "status after install",
+      "outcome": "info",
+      "ready": true,
+      "message": "Stopped: starts when an agent creates a computer"
+    },
+    {
+      "step": "UC-002 start (cold from stopped)",
+      "outcome": "pass",
+      "seconds": 7.205,
+      "answer": {
+        "dockerCommand": "/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/docker/docker",
+        "dockerHost": "unix:///private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/vm/ce/sock/docker.sock",
+        "dockerConfig": "/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/docker-config"
+      }
+    },
+    {
+      "step": "start while running answers at once",
+      "outcome": "pass",
+      "seconds": 0.022
+    },
+    {
+      "step": "Docker answers with only DOCKER_HOST/DOCKER_CONFIG",
+      "outcome": "pass",
+      "version": "29.10.2 linux"
+    },
+    {
+      "step": "pull ignores the user's ~/.docker (credsStore desktop)",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "VM sees only hostFolders (virtiofs mounts)",
+      "outcome": "info",
+      "mounts": [
+        "lima-290b95fb438b87b6 /Users virtiofs ro,relatime 0 0",
+        "lima-94991d8c2d4f3b1e /Volumes virtiofs ro,relatime 0 0",
+        "lima-bc9076beb5cfd538 /private virtiofs ro,relatime 0 0",
+        "lima-6ce07af889a5d141 /private/tmp/ab770p3/server-data-pp/computers virtiofs rw,relatime 0 0"
+      ]
+    },
+    {
+      "step": "docker run with labels, published port, limits, nested writable mount, read-only shared",
+      "outcome": "pass",
+      "seconds": 0.165,
+      "stderr": ""
+    },
+    {
+      "step": "published 127.0.0.1 port reaches the Mac's loopback",
+      "outcome": "pass",
+      "got": "screen-port-ok"
+    },
+    {
+      "step": "container (root) writes into the computers folder; file owned by the Mac user",
+      "outcome": "pass",
+      "containerUid": "0",
+      "fileUid": 501,
+      "macUid": 501
+    },
+    {
+      "step": "shared folder is read-only",
+      "outcome": "pass",
+      "stderr": "touch: /home/autobyteus/shared/notes/x: Read-only file system"
+    },
+    {
+      "step": "shared folder readable",
+      "outcome": "pass"
+    },
+    {
+      "step": "host.docker.internal reaches a service on the Mac's 127.0.0.1",
+      "outcome": "pass",
+      "got": "host-ok"
+    },
+    {
+      "step": "--memory 6g and --cpus 4 enforced",
+      "outcome": "pass",
+      "cgroup": [
+        "6442450944",
+        "400000 100000"
+      ]
+    },
+    {
+      "step": "docker cp (package import)",
+      "outcome": "pass",
+      "stderr": ""
+    },
+    {
+      "step": "ps by label lists the computer",
+      "outcome": "pass",
+      "got": "cmp_p3a"
+    },
+    {
+      "step": "stop: VM and its processes gone",
+      "outcome": "pass",
+      "seconds": 12.062,
+      "left": ""
+    },
+    {
+      "step": "warm start",
+      "outcome": "pass",
+      "seconds": 7.224
+    },
+    {
+      "step": "leftover container after an engine stop",
+      "outcome": "info",
+      "got": "autobyteus-cmp_p3a exited"
+    },
+    {
+      "step": "engine-start sweep removes it",
+      "outcome": "pass"
+    },
+    {
+      "step": "node-stop budget (server part stop)",
+      "outcome": "pass",
+      "seconds": 4.052
+    },
+    {
+      "step": "start that cannot start throws with the reason",
+      "outcome": "fail",
+      "reason": "started"
+    },
+    {
+      "step": "disk used by the engine before Remove",
+      "outcome": "info",
+      "du": "3.7G\t/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data"
+    },
+    {
+      "step": "Remove leaves nothing of Lima outside ctx.dir",
+      "outcome": "pass",
+      "strays": [
+        null,
+        null
+      ]
+    }
+  ],
+  "finished": "2026-12-11T10:06:12.429Z"
+}
