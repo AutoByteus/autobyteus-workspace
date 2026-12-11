@@ -14,21 +14,21 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003` (Pass), `ARCH-REV-004` (Pass)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
+- Relevant Implementation Revision IDs: `IR-001`..`IR-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: `3`
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: `4`
 - Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): round 3: the delta `32514ac7de..6b299cecb9` (code `cad6c0be93`) removes three import names in `memory-manager.ts` and `agent-worker.ts` (CR-007's files only). Round 2: the delta `045d64c8ae..81f9ab7c9f` (code `00c6c1b56b`, `1a8b6f3cb7`, `4cbd4ea9b1`, `5a76876c70`; docs `7a6f74f053`) changes only the files of CR-001..CR-006 plus test callers of the removed members (11 autobyteus-ts test files, 1 server test file) and two doc rows. No shared interface or data shape changes beyond `size_refused.compactionRequested` (runner/LlmPhase only), no new spine step, no fix layered on a fix. Checks unaffected by the delta carry forward from CRR-001.
-- Trigger: implementation engineer's IR-003 handoff (fix for CRR-002 CR-007); reviewed at HEAD `6b299cecb9`. Round 2: IR-002 at `81f9ab7c9f`; round 1: IR-001 at `2fa773aff6`
-- Prior Review Round Reviewed: `2` (CRR-002, Fail, 9.8)
-- Latest Authoritative Round: `3`
+- Review Scope Evidence (round >1): round 4: the delta `b22790cb1a..154ba024f6` (code `a3afdbeb06`) on top of delivery's merge `479c19d9c0` (`origin/personal` `526161cb80`). It changes only raw-trace ID creation in 4 `autobyteus-ts/src/memory` files, plus 2 tests. It adds no spine step, shared interface or new module edge: `node:crypto` moves from `raw-trace-ingestion.ts` to `models/raw-trace-item.ts`, and the memory files import `createRawTraceId` from their own `models` module. Round 3: the delta `32514ac7de..6b299cecb9` (code `cad6c0be93`) removes three import names in `memory-manager.ts` and `agent-worker.ts` (CR-007's files only). Round 2: the delta `045d64c8ae..81f9ab7c9f` (code `00c6c1b56b`, `1a8b6f3cb7`, `4cbd4ea9b1`, `5a76876c70`; docs `7a6f74f053`) changes only the files of CR-001..CR-006 plus test callers of the removed members (11 autobyteus-ts test files, 1 server test file) and two doc rows. No shared interface or data shape changes beyond `size_refused.compactionRequested` (runner/LlmPhase only), no new spine step, no fix layered on a fix. Checks unaffected by the delta carry forward from CRR-001.
+- Trigger: delivery's Local Fix ESC-001 (DR-001, `release-deployment-report.md` Escalation), fixed in the implementation engineer's IR-004; reviewed at HEAD `154ba024f6`. Round 3: IR-003 at `6b299cecb9`. Round 2: IR-002 at `81f9ab7c9f`; round 1: IR-001 at `2fa773aff6`
+- Prior Review Round Reviewed: `3` (CRR-003, Pass, 10/10)
+- Latest Authoritative Round: `4`
 - Coverage Investigation Reviewed (failure-origin entry point): `N/A`
 - Execution Coverage Report Reviewed (failure-origin entry point): `N/A`
 - API/E2E Revision Record Reviewed (failure-origin entry point): `N/A`
 - Relevant API/E2E Revision IDs: `N/A`
-- Delivery Revision Record Reviewed (delivery re-entry only): `N/A`
-- Relevant Delivery Revision IDs: `N/A`
+- Delivery Revision Record Reviewed (delivery re-entry only): `delivery-revision-record.md`; `release-deployment-report.md` (Escalation ESC-001); `evidence/DEL-17-same-millisecond-repro/README.txt`
+- Relevant Delivery Revision IDs: `DR-001`
 - Failing Case IDs (with their acceptance-criteria IDs): `N/A`
 - Exact Failing Commands / Execution Mode: `N/A`
 - Failure Evidence Paths: `N/A`
@@ -110,6 +110,9 @@
 | C-12 | New module edge `agent/runtime → agent/message` (type only) | Dependency Rules | — | `appendToActiveTurn(turnId, message: AgentInputUserMessage)`; leaf data module; no cycle | parser graph `/tmp/cr90g/{base,head}-*.json` | Reject | — | Not a break |
 | C-13 (round 2) | Unused imports in files the branch touched | S-05 (Principle 17) | — | Nothing reads them; one is orphaned by the CR-003 fix, two were already unused on the base | `tsc --noEmit --noUnusedLocals --noUnusedParameters` filtered to the branch's touched files: `memory-manager.ts(33,8) 'PendingCompactionRequest'` (read by the removed `getPendingCompactionRequest`; still re-exported at `:45` by its own `export type … from`), `memory-manager.ts(61,43) 'OPERATION_BOUNDARY_TRACE_TYPE'` (unused at base), `agent/runtime/agent-worker.ts(9,3) 'ShutdownRequestedEvent'` (unused at base). Touched server and contract files: none | Promote | This ticket (touched files) | CR-007: delete the three imports |
 | C-15 (round 3) | `OPERATION_BOUNDARY_TRACE_TYPE` export has no importer outside its module; the runner writes the same value as a bare string (`agent-turn-runner.ts:125`), and the server journal matches it again | Contract: one owner per trace type | — | Pre-existing (base `agent-turn-runner.ts:113`); the ticket works without it | grep; base file | Promote | Follow-up (FU-003) | Old design debt in a touched file: a follow-up per ticket-scope.md |
+| C-16 (round 4) | ESC-001: two inputs recorded at one boundary in the same millisecond got the same user-trace ID (`rt_${Date.now()}`), so compaction refused the selection ("Active raw traces contain duplicate ID") and the turn stayed held | UC-007, UC-006/UC-012 path; REQ-006, REQ-007, REQ-013; AC-008, AC-012 | A taken input and the turn input recorded at one boundary: the normal DS-006 path | Two `buildNativeUserMessageTrace` calls in one ms → same ID → planner/validator rejects → held turn REQ-007 rules out | DEL-17 repro; the ID builder dates from before this branch (`git log -S`), and this ticket made several user traces per boundary reachable | Promote (fixed in IR-004) | This ticket | Verified fixed: `createRawTraceId` = `rt_<ms>_<uuid>` (`raw-trace-item.ts:36-40`), used by the user trace (`raw-trace-ingestion.ts:153-155`), `appendRawTrace`'s default (`memory-manager.ts:424`), the assistant traces (`:22`) and the store's system-instruction trace (`run-memory-file-store.ts:135`). Tool call/result IDs stay per tool-call ID (`raw-trace-ingestion.ts:86,132`), unique per call. Nothing parses the ID shape (grep `rt_` in ts/server/web src) |
+| C-17 (round 4) | The server's external-runtime writer keeps its own copy of the ID format | Contract: one owner of the raw-trace ID format | — | Unique (UUID), so correct; file not touched by this ticket | `external-runtime-memory-writer.ts:39` | Promote | Follow-up (FU-007) | Pre-existing duplication in an untouched file |
+| C-18 (round 4) | Unused parameter `context` in `tool-phase.ts:350` | Principle 17 | — | Came in with `personal` `526161cb80`; not in this ticket's commits | `tsc --noUnusedParameters`; `git diff --name-only 3c3c1dc497 c13e437d99` excludes the file | Promote | Follow-up (FU-008) | Dead code outside the ticket's touched files |
 | C-14 (round 2) | The size message keeps "Compacting it did not free enough room" when no compaction ran | REQ-003 | — | REQ-003 prescribes that content for both "not possible" and "refused again"; wording is permitted variation within it | requirements `:104`, `:143`; handoff IR-002 remaining risks | Reject | — | Not a code finding; the engineer flagged it for the Solution Designer |
 
 ## Structural / Design Checks
@@ -154,7 +157,7 @@ Effective non-empty lines. "Delta" means changed lines (added + removed).
 | `autobyteus-ts/src/agent/loop/llm-phase-compaction.ts` | 211 | 297 | Pass | Pass | Pass | Pass | — | — |
 | `autobyteus-ts/src/agent/loop/agent-turn-runner.ts` | 320 | 339 | Pass | Pass (25) | Pass | Pass | — | — |
 | `autobyteus-ts/src/agent/llm-request-assembler.ts` | 140 | 146 | Pass | Pass (110) | Pass | Pass | — | — |
-| `autobyteus-ts/src/memory/memory-manager.ts` | 499 | 489 | Pass | Pass | Pass | Pass | — | CR-007 |
+| `autobyteus-ts/src/memory/memory-manager.ts` | 499 | 488 | Pass | Pass | Pass | Pass | — | — |
 | `autobyteus-ts/src/memory/memory-manager-compaction-coordinator.ts` | 391 | 387 | Pass | Pass | Pass | Pass | — | — |
 | `autobyteus-ts/src/memory/compaction/working-context-message-window-planner.ts` | 141 | 215 | Pass | Pass (106) | Pass | Pass | — | — |
 | `autobyteus-ts/src/memory/compaction/pending-compaction-executor.ts` | 112 | 159 | Pass | Pass (81) | Pass | Pass | — | — |
@@ -166,6 +169,7 @@ Effective non-empty lines. "Delta" means changed lines (added + removed).
 | `autobyteus-ts/src/agent/loop/turn-failure-messages.ts` (new) | 0 | 35 | Pass | Pass | Pass | Pass | — | — |
 | `autobyteus-ts/src/agent/pipelines/agent-input-pipeline.ts` | 145 | 162 | Pass | Pass (33) | Pass | Pass | — | — |
 | `autobyteus-ts/src/agent/agent-turn.ts`, `agent.ts`, `runtime/agent-runtime.ts`, `runtime/agent-worker.ts` | 316 / 167 / 218 / 335 | 314 / 175 / 229 / 329 | Pass | Pass (≤ 36) | Pass | Pass | — | CR-007 (`agent-worker.ts`) |
+| `autobyteus-ts/src/memory/raw-trace-ingestion.ts`, `models/raw-trace-item.ts`, `store/run-memory-file-store.ts` (round 4) | — | 160 / 146 / 432 | Pass | Pass (≤ 8 changed lines each) | Pass | Pass | — | — |
 | Other `autobyteus-ts` memory/compaction files (validator, gate, budget, summarizer, port, proposal, builder, content builder, recovery) | ≤ 242 | ≤ 259 | Pass | Pass (≤ 28) | Pass | Pass | — | — |
 | `autobyteus-ts/src/agent/event-inbox/*`, `compaction/*` (recovery controller, reporter) | ≤ 220 | ≤ 214 | Pass | Pass (≤ 16) | Pass | Pass | — | — |
 | `autobyteus-server-ts/src/agent-execution/domain/agent-run.ts` | 500 | 472 | Pass | Pass (39) | Pass | Pass | — | — |
@@ -222,36 +226,48 @@ None open.
 
 ## Review Scorecard (Mandatory)
 
-Round 3 (`Targeted Delta Review`): only category 10 is re-scored, because only its finding and code changed. The other categories are carried from CRR-002; their code did not change. The delta adds no import, only removes three.
+Round 4 (`Targeted Delta Review`, delivery re-entry):
+- Categories 1, 2, 4, 5, 10 and 11 are rechecked against the ESC-001 delta.
+- Categories 3, 6, 7, 8 and 9 are carried from CRR-003; their code did not change.
+
+Evidence for the rechecks:
+- Category 1: the trace in C-16.
+- Category 2: the ID field keeps its meaning. It is still an opaque string, and stored IDs remain valid.
+- Category 4: one ID builder, used by every time-based trace writer in `autobyteus-ts`. The server copy is FU-007.
+- Category 5: no new module edge.
+- Category 10: the unused-symbol sweep of the branch's touched `src` files finds only `tool-phase.ts:350`, which is incoming (FU-008).
+- Category 11: the new unit and loop tests. The ESC-001 loop test freezes `Date.now` from release until the refused request (restored by `vi.restoreAllMocks`, which is in `afterEach`). The seeded tests are back at 10 s. My run: 44/44.
 
 | # | Category | From (Checks And Principles) | Score | Open finding IDs |
 | --- | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Supported Product Scenario Gate, Additional Material Premise, checks marked 1 (1, 2) | 10 (carried from CRR-002) | — |
-| 2 | `Data Contract And Data-Model Tightness` | checks marked 2: data contract, persisted data, shared and reusable structures (3, 4, 14) | 10 (carried from CRR-001) | — |
-| 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3: spines, off-spine concerns (5, 7) | 10 (carried from CRR-001) | — |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4: design health, owners, reuse, coordination, duplication, empty indirection, Authoritative Boundary Rule (6–8, 10) | 10 (carried from CRR-002) | — (the pre-existing bare trace-type string is FU-003) |
-| 5 | `Dependency Graph And Direction` | checks marked 5, with the checker's output (11, 13) | 10 (carried from CRR-001) | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | Use Cases And Behavior Basis, Supported Product Scenario Gate, Additional Material Premise, checks marked 1 (1, 2) | 10 | — (ESC-001 fixed, C-16) |
+| 2 | `Data Contract And Data-Model Tightness` | checks marked 2: data contract, persisted data, shared and reusable structures (3, 4, 14) | 10 | — |
+| 3 | `Data-Flow Spine Clarity And Preservation` | checks marked 3: spines, off-spine concerns (5, 7) | 10 (carried from CRR-003) | — |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | checks marked 4: design health, owners, reuse, coordination, duplication, empty indirection, Authoritative Boundary Rule (6–8, 10) | 10 | — (server copy of the ID format: FU-007; trace-type string: FU-003) |
+| 5 | `Dependency Graph And Direction` | checks marked 5, with the checker's output (11, 13) | 10 | — |
 | 6 | `API / Interface / Query / Command Clarity` | check marked 6 (12) | 10 (carried from CRR-001) | — |
-| 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size And Structure Audit (15) | 10 (carried from CRR-002) | — |
+| 7 | `Separation Of Concerns And File Placement` | checks marked 7, Source File Size And Structure Audit (15) | 10 (sizes rechecked) | — |
 | 8 | `Naming Quality And Local Readability` | check marked 8 (9) | 10 (carried from CRR-001) | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | check marked 9, Legacy / Backward-Compatibility (16) | 10 (carried from CRR-001) | — |
-| 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items (17) | 10 | — (CR-007 resolved) |
-| 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 (carried from CRR-002) | — |
+| 10 | `Cleanup Completeness` | dead-code row, Dead / Obsolete / Legacy Items (17) | 10 | — (FU-008 is outside the touched files) |
+| 11 | `Tests And API/E2E Readiness` | checks marked 11 | 10 | — |
 
 - Overall: **10 / 10**.
-- Pass bar: every category at 9.4 or higher (the user's standing bar). It is met, with no open finding of any severity.
+- Pass bar: every category at 9.4 or higher (the user's standing bar). It is met, with no open finding.
 
 ## Findings
 
 None open.
 
-All earlier findings are resolved and verified in the current code (see `code-review-revision-record.md`):
-- CR-001..CR-006 in CRR-002.
-- CR-007 in CRR-003: the three names are gone (`cad6c0be93`). My unused-symbol sweep of the touched `autobyteus-ts` files returns 0 hits, and `tsc` reports 0 errors in `src`.
+- Round 1-3 findings CR-001..CR-007 are resolved (CRR-002, CRR-003).
+- Round 4 reviewed delivery's ESC-001 fix (C-16): it is correct and complete within this ticket's scope.
 
 ## Follow-ups
 
-- Follow-ups this review added: FU-003 (the trace type `operation_boundary` is written as a bare string; pre-existing)
+- Follow-ups this review added:
+  - FU-003 (CRR-003)
+  - FU-007: the server writer's copy of the raw-trace ID format
+  - FU-008: an unused parameter in `tool-phase.ts`, which came in with `personal`
 
 ## Classification
 
@@ -259,7 +275,9 @@ All earlier findings are resolved and verified in the current code (see `code-re
 
 ## Recommended Recipient
 
-- Owner of the classified outcome (skill: Classification Rules) and the recipient `get_handoff_rules` returned for it: API/E2E engineer (`/api_e2e_engineer`, primary pass rule); then the implementation engineer (`/implementation_engineer`) informational.
+- Owner of the classified outcome (skill: Classification Rules) and the recipient `get_handoff_rules` returned for it:
+  - the API/E2E engineer (`/api_e2e_engineer`, primary pass rule);
+  - then the implementation engineer (`/implementation_engineer`), informational.
 
 Routing note:
 - Implementation-owned fixes return through implementation review and API/E2E again.
@@ -267,12 +285,12 @@ Routing note:
 
 ## Residual Risks
 
-- AC-002 and AC-009 (live, built server) and the server E2E suite have not run. API/E2E owns them.
-- The branch is behind `personal` (e.g. autobyteus-88), and the native loop, memory and server admission may conflict. Delivery integrates and reruns where the two sides meet.
-- After-final compaction is outside the turn's abortable scope, as on the base (handoff Known Risks).
-- A single input larger than the input budget ends with the size message after one compaction and resend. This is accepted in the design (`:594`).
-- The size message says "Compacting it did not free enough room" also when no compaction ran. That is REQ-003's approved content (C-14). The engineer flagged it for the Solution Designer.
-- Two seeded loop tests wait up to 20 s under a loaded run (`5a76876c70`). API/E2E should watch them for flakiness.
+- API/E2E owns the rerun after this fix. The live suites recorded user traces with the old ID builder, so the built-server cases that take several inputs at one boundary (LT90-E2E-002) are where the change meets the live path.
+- The branch now includes `personal` (`479c19d9c0`). Delivery's other rerun steps at that merge are reported as unaffected by this fix, which touches only the four memory files above.
+- After-final compaction is outside the turn's abortable scope, as on the base.
+- A single input larger than the input budget ends with the size message after one compaction and resend (accepted, design `:594`).
+- The REQ-003 wording point (C-14) still stands.
+- The IR-002 20 s waits are withdrawn: the seeded tests are back at 10 s, and their stalls were this defect.
 
 ## Latest Authoritative Result
 
@@ -284,6 +302,6 @@ Routing note:
 - Failure Origin (when applicable): `N/A`
 - Recommended Recipient (when applicable): API/E2E engineer
 - Notes:
-  - Passed with no `Low` finding.
-  - Follow-up FU-003 was added.
-  - API/E2E still owns AC-002, AC-009 and the server E2E suite.
+  - ESC-001 is fixed at the owning builder.
+  - My runs: the new unit and loop tests pass 44/44, and the unused-symbol sweep shows only the incoming FU-008.
+  - FU-007 and FU-008 were added.

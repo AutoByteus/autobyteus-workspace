@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Targeted Delta Review) / IR-003 handoff | Fail, 9.8/10 | Pass, 10/10 | CR-007 resolved |
 | CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 pass | Pass (CRR-003, source review) | Fail (Local Fix, API/E2E) | TR-001 |
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-002 (TR-001 fix) | Fail (CRR-004) | Pass | TR-001 resolved |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 4 (Targeted Delta Review) / delivery ESC-001 → IR-004 | Pass (CRR-003) | Pass, 10/10 | None (ESC-001 verified; FU-007, FU-008 added) |
 
 ## Revision Entries
 
@@ -181,3 +182,40 @@ None (first test review)
 - Remaining risks or uncertainty:
   - As the execution report says: no live mid-turn check on other providers; the context-window stop is a rewrite; FU-004 and FU-005; desktop packaging not run.
   - The branch is behind `personal`.
+
+### CRR-006 — Delivery re-entry: ESC-001 fix (IR-004), unique raw-trace IDs
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/code-review-report.md`
+- Review entry point and round: Implementation Review, round 4 (delivery re-entry)
+- Review scope: `Targeted Delta Review`. The delta `b22790cb1a..154ba024f6` (code `a3afdbeb06`) changes 4 memory files and 2 tests, on top of delivery's merge `479c19d9c0`.
+- Triggering role, report path, and finding or case IDs: delivery engineer, `release-deployment-report.md` (DR-001, ESC-001, DEL-17), via the implementation engineer's IR-004
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-002` (prior pass; a rerun follows)
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `Pass` (CRR-003, source); test review `Pass` (CRR-005)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why:
+  - The ESC-001 defect is verified fixed. It was a pre-existing ID builder that this ticket's intake made reachable, so it belongs to this ticket.
+  - `createRawTraceId` is the one builder for time-based raw-trace IDs in autobyteus-ts.
+  - The tool call and result IDs stay per call and are unique.
+  - No code parses the ID shape.
+  - My runs:
+    - `raw-trace-id.test.ts` plus the loop file: 44/44
+    - unused-symbol sweep of the touched files: no hits in the ticket's own files
+  - Two follow-ups were added:
+    - FU-007: the server's external writer keeps a copy of the ID format.
+    - FU-008: an unused parameter in `tool-phase.ts`, which came in with `personal`.
+- Supported product scenario / material-premise basis changes: None. ESC-001 lies on the existing UC-007 / AC-008 / AC-012 path.
+
+#### Prior Finding Resolution
+
+None open before this round. ESC-001 is delivery's finding; it is recorded as candidate C-16 and verified fixed.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None. The score stays at 10/10.
+- Recommended recipient: API/E2E engineer (primary), then the implementation engineer (informational)
+- Remaining risks or uncertainty:
+  - API/E2E reruns the cases that meet the change (LT90-E2E-002, in-turn intake) at the new HEAD.
+  - The IR-002 wait risk is withdrawn.
