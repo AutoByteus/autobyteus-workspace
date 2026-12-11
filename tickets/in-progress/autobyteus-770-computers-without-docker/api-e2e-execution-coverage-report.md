@@ -19,7 +19,7 @@ Paths are relative to the validation clone `/private/tmp/ab770w` unless they are
   - The fixture `S/tests/fixtures/agy-failure-cli.mjs` was fixed. Its tool-call timeout setting did nothing, which made the first create give up at 60 s.
   - The shared engine runs from the durable `S/tests/e2e/computers/helpers/test-engine-host.mjs`, not from a probe script.
   - SBM-01 is MIG-01 (renamed in the plan).
-- Evidence folder: `/private/tmp/ab770w/tickets/in-progress/autobyteus-770-computers-without-docker/evidence/api-e2e/`
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e/tickets/in-progress/autobyteus-770-computers-without-docker/evidence/api-e2e/` (branch `codex/autobyteus-770-api-e2e`; the runs used the validation clone `/private/tmp/ab770w`, deleted after the push)
 
 ## Routing Classification
 
