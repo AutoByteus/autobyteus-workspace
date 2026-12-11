@@ -1,0 +1,15 @@
+# DEL-07b: the failed case of DEL-07, alone on the merged state 479c19d9c0 (2026-12-11, worktree, autobyteus-ts)
+# command: ./node_modules/.bin/vitest run --no-watch tests/integration/agent/agent-loop-event-sequence.test.ts -t "a size refusal keeps both"
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 39 skipped (40)
+   Start at  01:36:09
+   Duration  2.36s (transform 1.42s, setup 70ms, import 1.87s, tests 225ms, environment 0ms)
+
+
+real	0m2.875s
+user	0m1.918s
+sys	0m0.517s
