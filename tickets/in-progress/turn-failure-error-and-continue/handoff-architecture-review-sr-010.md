@@ -20,6 +20,6 @@
 
 - MP-010 was verified.
 - The fallback walks the complete segments from newest to oldest, in manifest order, until it finds a turn record.
-- The archive reader is named: `RawTraceArchiveManager` through `RunMemoryFileStore`, using `listCompleteSegments` and `getCompleteSegmentPathByFileName`. A backward line reader is added beside the reader.
+- The archive reader is named: `RunMemoryFileStore.listCompleteRawTraceArchiveSegments` and `getCompleteRawTraceArchiveSegmentPathByFileName`, which delegate to `RawTraceArchiveManager`. A backward line reader is added beside the reader.
 - The new edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store` is stated.
 - The two-switch row is added to the walk.

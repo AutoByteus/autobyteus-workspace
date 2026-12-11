@@ -943,9 +943,9 @@ The reader works over the run's trace records in order: the archive segments in 
 
 The 64 KB from the measurement is what the read takes on this node's files, not a cap. The read is bounded by L's records after its last conversation record, plus any segments that hold only markers.
 
-The archive read uses autobyteus-ts `RawTraceArchiveManager` through `RunMemoryFileStore`:
-- `listCompleteSegments()` gives the manifest's complete segments in order;
-- `getCompleteSegmentPathByFileName(fileName)` gives each segment's path for the same backward read;
+The archive read uses autobyteus-ts `RunMemoryFileStore`'s public methods, which delegate to `RawTraceArchiveManager`:
+- `listCompleteRawTraceArchiveSegments()` gives the manifest's complete segments in order;
+- `getCompleteRawTraceArchiveSegmentPathByFileName(fileName)` gives each segment's path for the same backward read;
 - a pending segment is skipped, as every reader of the archive does today.
 That adds a new edge: `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, already imported by `agent-memory/store` and `agent-memory/services`. A small backward-line reader (`readJsonlRecordsBackwards(filePath)`, a generator of parsed records, last line first, skipping a damaged end line under `jsonl-log-file.ts`'s line rule) is added beside the reader in `agent-execution/turn-failures/`. Nothing else reads backwards today.
 

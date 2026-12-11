@@ -146,7 +146,7 @@
   - open, continued, closed and the replay position are defined by turn id;
   - the late classification is kept;
   - "continued" means a continue sender's notice is among the next turn's records;
-  - the backward read has no cap, and when the active file has no turn record it walks the archive segments newest to oldest, through `RawTraceArchiveManager` (`listCompleteSegments`, `getCompleteSegmentPathByFileName`) with a backward line reader;
+  - the backward read has no cap, and when the active file has no turn record it walks the archive segments newest to oldest, through `RunMemoryFileStore.listCompleteRawTraceArchiveSegments` and `getCompleteRawTraceArchiveSegmentPathByFileName` (delegating to `RawTraceArchiveManager`) with a backward line reader;
   - seven walk rows added
 - Canonical sections changed: design-spec.md "SR-010 revision"
 - Approval: unchanged. Classification: `Large` / `High`
