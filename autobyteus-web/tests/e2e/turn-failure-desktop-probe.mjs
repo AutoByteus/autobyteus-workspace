@@ -384,6 +384,21 @@ try {
     await waitFor('the reloaded conversation', async () => (await conversationText()).includes('Agent runtime changed from'), 60_000);
     const reloadedFull = await fullMessage();
     assert(reloadedFull === liveFull, 'after a reload the row offers the same full message', reloadedFull.slice(0, 200));
+    // The opened full message in a dark window: its box is not the light one.
+    const dark = await open('dark');
+    try {
+      await dark.page.goto(`${frontendUrl}/workspace`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+      const previous = page;
+      page = dark.page;
+      try {
+        await selectRun();
+        await waitFor('the conversation in the dark window', async () => (await conversationText()).includes('Agent runtime changed from'), 60_000);
+        await fullMessage();
+        await shot('TF-D-06-full-message-dark', dark.page);
+        const box = await dark.page.locator('[data-testid="full-message-text"]').evaluate(el => ({ background: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color }));
+        assert(box.background !== 'rgb(249, 250, 251)', 'the dark full message does not keep the light grey box', box);
+      } finally { page = previous; }
+    } finally { await dark.context.close(); }
     return { fullMessageStart: liveFull.split('\n')[0], storedPreface: true, triggerBefore: triggerText, picked, runtimesOffered: runtimeRows, modelsOffered: offered.slice(0, 5), headerStatus: await headerStatus(), launch: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier } };
   });
 
