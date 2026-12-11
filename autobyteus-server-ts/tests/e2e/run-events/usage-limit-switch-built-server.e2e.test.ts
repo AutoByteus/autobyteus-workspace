@@ -280,7 +280,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     return fs.readFile(file!, "utf8");
   };
   /** R-10: the continue message, an input presented as a notice; the hand-over preface combines into it on the same turn. */
-  const CONTINUE = "Continue the task where you left off.";
+  const CONTINUE = "Continue the task where it was left off.";
   /** The router's failure while Model Routing is on with no router set (W4). */
   const ROUTER_NOT_SET = "the Model Router is not active (the router has no runtime/model)";
   /** The continue turn's request: its last user message carries the hand-over and the continue text together. */
@@ -341,7 +341,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const stream = await openStream(session, "agent", runId);
     stream.send(runId, "CASE:UL-01 Book the flight.");
     const request = await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
-    expect(request.lastUser, "the hand-over is in the continue turn's own message").toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nContinue the task where you left off\.$/);
+    expect(request.lastUser, "the hand-over is in the continue turn's own message").toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nContinue the task where it was left off\.$/);
     expect(await handedOverJournal(request), "the hand-over carries the failed input").toContain("CASE:UL-01 Book the flight.");
     expect((await jsonLines(node.codexLog)).filter((turn) => turn.text.includes("CASE:UL-01")), "one Codex turn").toHaveLength(1);
     const events = await eventsOf(runId);
@@ -369,6 +369,15 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(rows.filter((row) => row.role === "user" && String(row.content).includes(CONTINUE)), "never a user row").toEqual([]);
     expect(stream.frames.filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION" && frame.payload.sender_id === "system.usage_limit"
       && frame.payload.content === CONTINUE), "the continue notice live, once").toHaveLength(1);
+    // autobyteus-83 REQ-011 (AC-016 c): the continue row carries the hand-over the agent read in front of it, as `preface`, on the
+    // live frame and in the stored history; the marker row, which is the hand-over's own row, carries none.
+    const handOverPreface = /^\[System: runtime hand-over\]/;
+    const continueFrame = stream.frames.find((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION" && frame.payload.sender_id === "system.usage_limit"
+      && frame.payload.content === CONTINUE)!;
+    expect(String(continueFrame.payload.preface), "the continue notice's preface, live").toMatch(handOverPreface);
+    const storedContinue = rows.find((row) => row.kind === "system_task_notification" && row.senderId === "system.usage_limit")!;
+    expect(String(storedContinue.preface), "the continue notice's preface, stored").toMatch(handOverPreface);
+    expect(rows.filter((row) => row.senderId === "system.runtime_handover").map((row) => row.preface), "the marker row has no preface").toEqual([undefined]);
     stream.close();
     evidence["UL-01"] = { runId, events, switches, continueRequest: request.lastUser, rows: afterInput };
   }, 180_000);
@@ -559,7 +568,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(shown).toEqual([
       ["system_task_notification", "system.runtime_handover", `Antigravity CLI usage limit reached (resets ${RESET_TEXT}) — switched to AutoByteus (${autobyteusModel}). Chosen from this agent's history.`],
       // autobyteus-654 I1: no second row for the hand-over preface.
-      ["system_task_notification", "system.usage_limit", "Continue the task where you left off."],
+      ["system_task_notification", "system.usage_limit", "Continue the task where it was left off."],
     ]);
     stream.close();
     evidence["UL-08"] = { runId, records, shown };

@@ -633,12 +633,12 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const accumulator = createAccumulator(memoryDir);
     // Its turn's row events (autobyteus-688 C-3): the notice only.
     for (const row of inputRowEvents("run-1", { turnId: "turn-c", preface: null,
-      message: new AgentInputUserMessage("Continue the task where you left off.", SenderType.SYSTEM, null, {
+      message: new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, null, {
         sender_id: "system.usage_limit", message_id: "continue-1", ...presentAsNoticeMetadata({ senderId: "system.usage_limit" }),
       }) })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(readView(memoryDir).rawTraces?.map((trace) => [trace.traceType, trace.senderId ?? null, trace.content]))
-      .toEqual([["system_task_notification", "system.usage_limit", "Continue the task where you left off."]]);
+      .toEqual([["system_task_notification", "system.usage_limit", "Continue the task where it was left off."]]);
   });
 
   it("does not substitute the active turn for an input row without its exact turn identity", async () => {

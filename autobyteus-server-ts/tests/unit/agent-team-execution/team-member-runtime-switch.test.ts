@@ -19,7 +19,7 @@ const request = (): AgentRuntimeSwitchRequest => ({
   from: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "test-model" },
   launch: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null },
   cause: CAUSE,
-  notice: new AgentInputUserMessage("Continue the task where you left off.", SenderType.SYSTEM, null, { sender_id: "system.usage_limit" }),
+  notice: new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, null, { sender_id: "system.usage_limit" }),
 });
 const userMessage = () => AgentInputUserMessage.fromDict({ content: "Start.", context_files: null,
   metadata: { input_origin: "user_message", message_id: "m-1", dedupe_key: "d-1" } });
@@ -49,7 +49,7 @@ describe("RootTeamRun.switchAgentRuntime", () => {
     expect(stored!.rootTeam.members.find((node) => node.agentRunId === "run-coordinator")!.pendingRuntimeSwitch).toEqual(member.pendingRuntimeSwitch);
     expect(coordinator.handle.replaceSelection).toHaveBeenCalledWith(expect.objectContaining({
       runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", pendingRuntimeSwitch: member.pendingRuntimeSwitch }));
-    expect((coordinator.handle.postMessage.mock.calls.at(-1) as unknown[])[0]).toMatchObject({ content: "Continue the task where you left off." });
+    expect((coordinator.handle.postMessage.mock.calls.at(-1) as unknown[])[0]).toMatchObject({ content: "Continue the task where it was left off." });
     // The rest of the Team keeps running.
     expect(worker.finish).not.toHaveBeenCalled();
     expect(f.root.getExecutionTreeSnapshot().rootTeam.members.find((node) => node.agentRunId === "run-worker")!.pendingRuntimeSwitch).toBeUndefined();

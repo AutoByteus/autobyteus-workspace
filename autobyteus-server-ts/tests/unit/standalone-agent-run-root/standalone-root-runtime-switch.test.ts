@@ -15,7 +15,7 @@ import { HOST, buildManager, cleanupDirectories, metadata } from "./helpers/stan
 
 afterEach(async () => { vi.restoreAllMocks(); await cleanupDirectories(); });
 
-const CONTINUE = "Continue the task where you left off.";
+const CONTINUE = "Continue the task where it was left off.";
 const CAUSE = { kind: "usage_limit" as const, resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "model_router" as const, reason: "Claude handled this agent's browser tasks well." };
 const request = (): AgentRuntimeSwitchRequest => ({
   from: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-host" },
