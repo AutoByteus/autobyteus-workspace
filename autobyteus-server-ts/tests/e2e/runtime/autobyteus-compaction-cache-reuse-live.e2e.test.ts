@@ -8,8 +8,9 @@
  * Compaction is placed the way a user's Settings change places it: each case starts with a high trigger, and after two
  * turns Settings lowers it, sized from the observed prompt H: context-size override = the model's max output + 256 + 4H
  * and trigger ratio 0.2125, so the trigger sits at 0.85H with room for the planner's target. (An override at or below
- * the model's max output leaves no input budget and hangs the run, a pre-existing defect reported separately; a budget
- * too small for the history is refused as `target_unattainable`.) The core reads these settings on every LLM phase, so the third turn's first
+ * the model's max output leaves no input budget, so no compaction can be planned; a budget too small for the history
+ * compacts with a `no_recent` or `partial` plan, or ends the turn with the "cannot fit" message, autobyteus-90 REQ-005,
+ * REQ-007.) The core reads these settings on every LLM phase, so the third turn's first
  * (tool-calling) response crosses the trigger mid-turn; compaction then runs inside that turn, before its next model
  * request, after the tool result is in the history (autobyteus-90 REQ-001), and the turn continues on the compacted context.
  *
@@ -76,8 +77,8 @@ const GEMINI_MODEL = process.env.COMPACTION_CACHE_E2E_GEMINI_MODEL?.trim() || "g
  * budget of 4H and ratio 0.2125 put the trigger at 0.85H and the post-compaction target at ~0.77H, which holds the
  * system prompt, tools, the 8K replacement reserve and the protected recent messages. The context override also holds the
  * model's reserved output (its max output tokens + 256 safety margin). (Fixed small values either leave no positive input
- * budget, where planning fails and the run never returns to idle — a pre-existing defect reported separately — or end in
- * `target_unattainable`, a correct block.)
+ * budget, where no compaction can be planned, or make the planner fall back to a `no_recent` or `partial` plan or end
+ * the turn with the "cannot fit" message (autobyteus-90 REQ-005, REQ-007), which is not what these cases test.)
  */
 /**
  * Each case first sets these explicit starting values (no compaction while the history is built). The compaction settings

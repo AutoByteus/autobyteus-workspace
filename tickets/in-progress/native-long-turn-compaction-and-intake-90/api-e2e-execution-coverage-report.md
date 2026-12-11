@@ -6,7 +6,7 @@ investigation is the plan; `api-e2e-revision-record.md` is the history across ro
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002` (TR-001: comments only, no rerun; results below unchanged)
 - Test progress log: `api-e2e-test-progress.md`
 - Round and trigger: round 1; CRR-003 Pass (10/10) from `/code_reviewer`, HEAD `c13e437d99` (last code commit `cad6c0be93`)
 - Prior round reviewed: None (first round)

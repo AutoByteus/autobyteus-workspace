@@ -261,7 +261,7 @@ describe.runIf(LIVE)("native long turns on the built server (autobyteus-90, live
     // One turn, ended normally; every provider call of it was accepted.
     expect(long.frames.filter((frame) => frame.type === "ERROR").map((frame) => frame.payload), "no error").toEqual([]);
     expect(turnStarts.length, "the long task is one turn").toBe(1);
-    expect(long.frames.at(-1) && long.frames.some((frame) => frame.type === "TURN_COMPLETED" && frame.payload.turn_id === turnId)).toBe(true);
+    expect(long.frames.some((frame) => frame.type === "TURN_COMPLETED" && frame.payload.turn_id === turnId), "the turn completed").toBe(true);
     for (const call of long.calls) expect(call.status, `call ${call.index}: ${call.errorBody}`).toBe(200);
     // The trigger was crossed by a response of the tool loop, and the compaction ran before the turn's NEXT model request.
     expect(summary, "a summary request was sent in the long turn").toBeDefined();

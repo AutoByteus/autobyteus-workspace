@@ -8,6 +8,7 @@ and later deltas.
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-003 (Pass 10/10), round 1 | SR-007, ARCH-REV-003/004, IR-003, CRR-003 | N/A | Pass / 95.5% |
+| API-REV-002 | Code Reviewer, `api-e2e-test-review-report.md` CRR-004 (Fail, Local Fix TR-001), round 2 | CRR-004 | Pass / 95.5% | Pass / 95.5% |
 
 ## Revision Entries
 
@@ -42,3 +43,33 @@ None.
 - Remaining risks, blocked evidence, or untested scope: no live mid-turn check on providers other than Anthropic
   (no keys; DEC-009); the context-window stop comes from rewriting a real response; desktop packaging was not run
   (needs the macOS runner; no packaging input changed)
+
+### API-REV-002 — TR-001: stale comments in the cache-reuse suite
+
+- Triggering role, report path, and round: `/code_reviewer`, `api-e2e-test-review-report.md` (CRR-004), round 2
+- Triggering finding or case IDs: TR-001 (Local Fix, API/E2E); the optional LT90-E2E-001 cleanup
+- Related revision IDs: CRR-004
+- Why this revision was recorded: the comments in `autobyteus-compaction-cache-reuse-live.e2e.test.ts` (the header
+  and the Settings comment) still named the removed `target_unattainable` refusal
+- Coverage decisions or durable test paths changed:
+  - Both comments now name the current outcomes of a small budget: a `no_recent` or `partial` plan, or the
+    "cannot fit" end of the turn (REQ-005, REQ-007). The unverified claim that an override at or below the max output
+    "hangs the run" became "no compaction can be planned".
+  - LT90-E2E-001: the turn-completed check no longer has the no-op `long.frames.at(-1) &&` and gained the message
+    "the turn completed".
+- Cases added, changed, removed, or rechecked: none rerun. Only comments and an assertion message changed, and the
+  assertion keeps the same condition. Both files type-check with no errors (`tsc -p tsconfig.tests.json`).
+- Commands, environment, fixture, or broader-validation delta: None
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| TR-001 (CRR-004) | Local Fix (API/E2E) | Comments reworded | API-04 (unchanged result) |
+
+- Canonical artifacts and sections updated: this record; `api-e2e-test-progress.md`
+- Prior result and confidence: Pass, 95.5%
+- Current result and confidence: Pass, 95.5%
+- New or remaining failure IDs: None
+- Recommended owner: — (next `/code_reviewer`, proportional test review)
+- Remaining risks, blocked evidence, or untested scope: unchanged from API-REV-001
