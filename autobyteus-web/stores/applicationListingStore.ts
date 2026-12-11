@@ -33,7 +33,7 @@ interface ApplicationListingStoreState {
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 
 /**
- * Settings → Applications, the listing part: the applications AutoByteus offers from its signed listing, with Install,
+ * The Applications page, the listing part: the applications AutoByteus offers from its signed listing, with Install,
  * Update and Remove (REQ-001, REQ-006..REQ-009, REQ-014). The node decides what each card may do; this store asks it,
  * keeps the reason of a failed action beside its card, and reads the listing again while a card is busy.
  */

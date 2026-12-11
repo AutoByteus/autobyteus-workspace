@@ -7,7 +7,7 @@ import type { ListingPackageRecord } from "../types.js";
 import { buildListingApplicationPackageId } from "../utils/application-package-root-summary.js";
 import { isRunnableHere, type ApplicationListingEntry } from "./application-listing-entry.js";
 
-/** One card of Settings → Applications: a listed entry, or an installed listing application the verified listing does not hold. */
+/** One listed application of the Applications page: a listed entry, or an installed listing application the verified listing does not hold. */
 export type ApplicationListingItem = Readonly<{
   listingId: string;
   name: string;

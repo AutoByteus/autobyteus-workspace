@@ -266,7 +266,7 @@ export class ServerSettingsService {
 
     this.registerPredefinedSetting(
       SHOW_APPLICATION_RUNS_SETTING_KEY,
-      "Show application runs (the runs and folders of installed applications, labelled with their app) in the run list and Workspaces (true/false). Default: false. Takes effect on the next list. Set in Settings → Applications.",
+      "Show application runs (the runs and folders of installed applications, labelled with their app) in the run list and Workspaces (true/false). Default: false. Takes effect on the next list. Set in Server Settings → Basics.",
       true,
       { normalizeForPersistence: normalizeShowApplicationRunsForPersistence },
     );
