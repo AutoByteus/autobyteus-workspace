@@ -283,3 +283,33 @@ None.
 - Score change: 10 → 9.6
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: the report's Residual Risks (`NoticePostOutcome`'s home, `admitForInput` called twice, the kind tag of `unitRootOf`)
+
+### ARCH-REV-012 — Re-review of SR-014 as amended (answers to ARCH-REV-011)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 12; the SR-014 amendment (commits `2f2abb80cd`, `9b8014300f`)
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-014.md` (unchanged), design-spec.md "SR-014 answers to ARCH-REV-011"; AR-017, AR-018
+- Relevant solution revision IDs: SR-014
+- Prior authoritative decision: Fail (ARCH-REV-011, 9.6)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - The `agent` binder takes the stored folder, `metadata.memoryDir`, the folder the run is activated with.
+  - The agent stream's Continue uses `inputRefusal` → `resolveRoot`, as a message does, and the readying, launch and switch reasons were verified in code.
+  - The binders are injected by the composition.
+  - The one new depth-2 edge, a type import, lies within an existing component, so no pair is added.
+  - The three residuals are taken.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-017 | Open (Medium, cat 11) | Resolved | SR-014 amendment | `agent-run-metadata-types.ts:11`; `standalone-agent-run-lifecycle-service.ts:513`; `agent-memory-location-service.ts:47-53`; manager `:173-187,369`; root `:193-217` |
+| AR-018 | Open (Medium, cat 6) | Resolved | SR-014 amendment | depth-2 AST graph (114 pairs); reachability: `services/agent-streaming` and `agent-org-execution/container` already share one strongly connected component |
+| CRR-004 CR-008 | Cause and rule accepted, resolution pending | Resolved in design | SR-014 | as above |
+| AR-001..AR-016, CRR-001 CR-002, CRR-003 CR-007 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 9.6 → 10
+- Recommended recipient: implementation engineer; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks (the `OrgUnitRoot` home, a suggestion; the implementer's graph comparison)

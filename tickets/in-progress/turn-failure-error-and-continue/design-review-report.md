@@ -5,16 +5,23 @@
 - Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-014; DEC-020; behavior unchanged since SR-005)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (rows "Failure record in raw traces (SR-009)", "Tail read cost (SR-009)")
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-014, commit `df346b0706`; "SR-014 revision" wins over DS-007's delivery, "SR-013 revision" over the Org carrier rows at `:558` and `:654`, "SR-012 revision" over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-014 as amended, commits `2f2abb80cd`, `9b8014300f`; "SR-014 answers to ARCH-REV-011" wins over the SR-014 text, "SR-014 revision" wins over DS-007's delivery, "SR-013 revision" over the Org carrier rows at `:558` and `:654`, "SR-012 revision" over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
 - Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-014.md`; `code-review-report.md` CRR-004 (CR-008 Design Impact); `follow-ups.md` FU-008; `handoff-architecture-review-sr-013.md`; `code-review-report.md` CRR-003 (CR-006 Local Fix, CR-007 Design Impact, from API-REV-001); `docs/design-cases.md` Case 47; `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
 - Relevant Solution Revision IDs: SR-001..SR-014
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-011`
-- Current Review Round: `11`
-- Trigger: SR-014, answer to code review CRR-004 CR-008 (Design Impact: Continue's restore and delivery have different owners)
-- Prior Review Round Reviewed: 10 (`ARCH-REV-010`, Pass on SR-013)
-- Latest Authoritative Round: 11
+- Current Architecture Review Revision ID: `ARCH-REV-012`
+- Current Review Round: `12`
+- Trigger: SR-014 amended for ARCH-REV-011 (AR-017, AR-018 and the three residuals)
+- Prior Review Round Reviewed: 11 (`ARCH-REV-011`, Fail on SR-014)
+- Latest Authoritative Round: 12
 - Current-State Evidence Basis: branch at `23077c41a4` (merged base `5fb7eccc55`). Opened: `agent-turn-failures.ts`, `lifecycle-status-event-transformer.ts`, `runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`, `run-memory-file-store.ts` (append, rotate for switch, prune), `standalone-agent-run-lifecycle-service.ts:299-330`, `configured-agent-switch-attempt.ts`, `late-usage-limit-classification.ts` with its three runtimes, `memory-ingest-input-processor.ts:62-103`, the current `turn-failure-records.ts` fold, `historical-replay-event-identity.ts`, PRB-001's frame order. Module edges between `agent-memory`, `agent-execution` and `agent-execution/turn-failures` listed by import.
+- Round 12 evidence:
+  - `agent-run-metadata-types.ts:11` (`memoryDir` is a required stored field).
+  - `standalone-agent-run-lifecycle-service.ts:513` (the run is activated with `memoryDir: metadata.memoryDir`, so the binder's stored folder is the folder the run writes).
+  - `agent-memory-location-service.ts:47-53` (`getStandaloneLocation` prefers the stored folder).
+  - `standalone-agent-run-root-manager.ts:369` (`load` sets `rootLaunchConfiguration` from the metadata).
+  - `standalone-agent-run-root.ts:193-217` (the switch skips the quiet stop with no live agent, commits, sets the inherited launch and posts through `postAgentUserMessage`, which readies the agent).
+  - Depth-2 AST graph of the unchanged code (`df346b0706`, 114 pairs): every named direction already exists, except `services/agent-streaming → agent-org-execution/container` (the `OrgUnitRoot` type). That edge has no reverse import. Both modules are already in one strongly connected component through `agent-org-execution/services` (`streaming → org/services → org/container` and `org/container → org/services → streaming`), so the edge adds no pair and no new cycle membership.
 - Round 11 evidence (implementation at `859062b7a7`; docs at `df346b0706`):
   - `compositions/live-agent-root-of.ts` (the per-kind post and switch).
   - `failed-turn-continuation.ts:37-94` (claims, then `roots.postNotice` / `roots.switchAgentRuntime`).
@@ -35,7 +42,28 @@
 - Round 7 evidence: `run-memory-file-store.ts:182-190` (the two named archive methods exist and are public); `autobyteus-ts/src/memory/store/jsonl-log-file.ts` (`scanJsonlRecordsFromStart`, `readLastJsonlRecord`, private `splitLines`/`parseCompleteRecord`); `usage-limit-switch-listener.ts:138` (R-18 notice has no turn id); the sender list in `system-task-notification-senders.ts`.
 - Review scope: SR-009 changes only where the failure is kept and how "open", "closed" and "continued" are read. Everything else of SR-008 (passed in ARCH-REV-005) is unchanged and was not reopened.
 
-## Round 11 Summary
+## Round 12 Summary
+
+The SR-014 amendment resolves both findings and takes all three residuals.
+
+- **AR-017 (a):** the binder takes an `agent` root's folder from its stored location, `getStandaloneLocation({ agentRunId, storedMemoryDir: metadata.memoryDir })`. That is the same `metadata.memoryDir` the run is activated with (`standalone-agent-run-lifecycle-service.ts:513`), so it names the folder the traces are written to, and it holds before the agent is ready. The Org agent unit's walk row now holds without readying the agent.
+- **AR-017 (b):** Continue on the agent stream takes the message path's own steps, `inputRefusal` then `resolveRoot`, and no longer readies the agent or sets the launch first. I checked the three reasons in code:
+  - the post readies the agent in the gate;
+  - `load` builds the root with the stored launch;
+  - `switchAgentRuntime` skips the quiet stop when no agent is live, then commits, sets the inherited launch and posts.
+  So Continue now matches a message step for step: the drift CR-008 names is gone for this kind too.
+- **AR-018:** the composition injects three binders (`standaloneInputTarget`, `teamInputTarget`, `unitInputTarget`) over one `agentInputTargetOf`. `services/agent-streaming` imports nothing from `compositions`. On the graph:
+  - Every direction named already exists, except the `OrgUnitRoot` type edge `services/agent-streaming → agent-org-execution/container`.
+  - That edge has no reverse import, and both modules already share a strongly connected component through `agent-org-execution/services`. So it adds no pair and no cycle membership; the existing cycle is FU-005's.
+  - The design's "inside the pre-existing pair" holds at depth 1. At depth 2 it is a new edge within an existing component, which is the same conclusion.
+- **Residuals taken:**
+  - `NoticePostOutcome` moves to the domain file beside `AgentRuntimeSwitchOutcome`;
+  - `admitForInput` runs once per input, and `memberCommand`'s post takes the admitted root;
+  - `unitRootOf` returns `OrgUnitRoot { kind, root }`, which matches `ResolvedRoot`, so the translation stays one.
+
+No finding remains. CR-008 is resolved in design, and CR-006 by construction. Ready for the implementation round. The implementation at `859062b7a7` replaces `restoreUnitRootOf`.
+
+### Round 11 summary (kept for context)
 
 SR-014 has the right cause and the right rule:
 - **Cause:** Continue restored through one owner and delivered through another, `LiveAgentRoots`, Model Routing's lookup of live runs.
@@ -186,7 +214,7 @@ Pass (round 10): the feed's enumeration of an Org and delegation's census are di
 
 ## Dependency Graph Verdict
 
-Fail (round 11), AR-018: the handlers' reach to `agentInputTargetOf` is not named. A direct import would add `services/agent-streaming → compositions`, the reverse of an existing edge (graph of `df346b0706`: 114 pairs; `compositions → services/agent-streaming` exists, and the reverse has 0 imports). The rest of SR-014's dependency statement holds: the continuation drops `live-agent-roots.ts`, and the type moves within `agent-collaboration/execution/services`. Round 10: SR-013 adds no import. `compositions → run-history/store` and `compositions → agent-memory/services` already exist (`ownFiles`, `memoryLocations`). Round 9: SR-012's rewritten Dependency Rules make `agent-execution/turn-failures` a leaf. Domain → turn-failures is forbidden, and the continuation lives in `agent-collaboration/execution/services`. Simulated graph: no new two-way pair against base; the remaining component membership comes through base edges (FU-005, see the Round 9 Summary). SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
+Pass (round 12): AR-018 is resolved by injection. The one new depth-2 edge, `services/agent-streaming → agent-org-execution/container` (a type), lies within an existing strongly connected component and adds no pair. Round 11 (Fail), AR-018: the handlers' reach to `agentInputTargetOf` is not named. A direct import would add `services/agent-streaming → compositions`, the reverse of an existing edge (graph of `df346b0706`: 114 pairs; `compositions → services/agent-streaming` exists, and the reverse has 0 imports). The rest of SR-014's dependency statement holds: the continuation drops `live-agent-roots.ts`, and the type moves within `agent-collaboration/execution/services`. Round 10: SR-013 adds no import. `compositions → run-history/store` and `compositions → agent-memory/services` already exist (`ownFiles`, `memoryLocations`). Round 9: SR-012's rewritten Dependency Rules make `agent-execution/turn-failures` a leaf. Domain → turn-failures is forbidden, and the continuation lives in `agent-collaboration/execution/services`. Simulated graph: no new two-way pair against base; the remaining component membership comes through base edges (FU-005, see the Round 9 Summary). SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
 - `agent-memory/services` → `agent-execution/domain` (the `TURN_FAILED` payload), an existing direction (15 imports today);
 - `agent-memory/store` and `autobyteus-ts/memory` (the trace type and fields);
 - `agent-execution/turn-failures` → `agent-memory/services` (`whenPersisted`); `agent-memory` imports only `agent-execution/domain`, so this adds no pair;
@@ -208,7 +236,7 @@ Pass. These are removed and nothing is left behind: `TurnFailureRecorder`, `turn
 
 ## Design Walk Verdict
 
-`Fail` (round 11), AR-017. My walk of SR-014's eight rows:
+`Pass` (round 12). The corrected rows hold: a stopped standalone run's Continue and Switch-and-continue go through `inputRefusal` → `resolveRoot` → the stored folder → claim → post or switch; the stopped Org agent unit goes `unitRootOf` → `{ kind: "agent", root }` → the stored folder. Round 11 (`Fail`), AR-017. My walk of SR-014's eight rows:
 - **Team rows (CR-001):** Pass. `admitForInput` gives a restored `RootTeamRun`, and `memberMemoryDirOf` names a member that has not started.
 - **Stopped Org, agent unit (CR-006):** Fail. `unitRootOf(…, restore)` → `roots.agent(id, true)` → `resolveRoot` registers the root with no agent ready. The `agent` binding then has no memory directory (no accessor; `activeAgentRun()` is null), so the answer is `not_continuable`.
 - **Stopped Org, Team unit member:** Pass.
@@ -254,9 +282,11 @@ Round 6 walk (superseded where marked):
 
 ## Review Decision
 
-`Fail`.
+`Pass`.
 
 ## Findings
+
+None open (round 12). AR-017 and AR-018 are resolved by the SR-014 amendment, and CRR-004 CR-008 is resolved in design. Round 11 findings (resolved; kept for context):
 
 ### AR-017: the `agent` root's binding has no memory directory for an agent that has not started, and the standalone row names no root
 
@@ -304,25 +334,28 @@ None open. Resolved across rounds: AR-001..AR-016, CRR-001 CR-002 via SR-012, an
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
 | 5 | Ownership Overlap And Reuse | 10 | — |
-| 6 | Dependency Graph | 8 | AR-018 |
+| 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
 | 9 | Owner-To-File Mapping | 10 | — |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 8 | AR-017 |
+| 11 | Design Walk | 10 | — |
 
-Overall: 9.6/10 (106/11). Pass bar (9.5 in every category): not met (categories 6 and 11).
+Overall: 10/10. Pass bar (9.5 in every category): met.
 
 ## Classification
 
-`Design Impact` (AR-017, AR-018). Neither changes approved behavior: each needs one named source or edge in the SR-014 section.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer.
+Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Residual Risks
 
+- **The `OrgUnitRoot` home** (round 12): it is declared in `agent-org-execution/container`, which adds a depth-2 edge inside the existing component. Declaring it in `agent-org-execution/domain`, which `services/agent-streaming` already imports, would keep the import on an existing edge. This is a suggestion only.
+- **The implementer's graph comparison** must show 114 pairs, equal to base. The component through `agent-org-execution/services` is FU-005's.
+- (Round 11 residuals below are taken by the amendment.)
 - **The `NoticePostOutcome` type home** (round 11): it is defined in `live-agent-roots.ts`. When the continuation drops that import, it needs the type from somewhere. A type-only import inside the same directory, or moving the type beside `AgentInputTarget` and letting `live-agent-roots.ts` import it, both add no module edge. The section could say which.
 - **`admitForInput` called twice for a message with mentions** (round 11): if `postToMember` calls it and then `memberCommand(post)` calls it again, the refusals and `showCurrentMode` run twice. Today the closed-Task check already runs twice. It is cleaner for a message to be admitted once and posted through the returned root.
 - **The kind tag for `unitRootOf`'s result** (round 11): `agentInputTargetOf` needs to tell a `RootTeamRun` from a `StandaloneAgentRunRoot`. Returning the `ResolvedRoot` shape (`{ kind, root }`) that `liveAgentRootOf` already takes keeps one translation.
@@ -340,7 +373,7 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-012 reachable)
-- Score: overall 9.6/10. Category 6 is 8 (AR-018), category 11 is 8 (AR-017), and every other category is 10.
-- Notes (round 11): SR-014's cause and rule are accepted. AR-017 and AR-018 go to the Solution Designer. Round 10 notes: SR-013 resolves CRR-003 CR-007. The Local Fix CR-006 goes to implementation in the same round. API/E2E tests at `7b60c7b3c4` must pass unedited (TFC-04, 04b, 04d, 04e, 04f). No `Low` finding.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-012 is answered by the stored folder)
+- Score: overall 10/10; every category 10
+- Notes (round 12): SR-014, as amended, resolves AR-017, AR-018 and CRR-004 CR-008 (CR-006 by construction). Implementation replaces `restoreUnitRootOf` from `859062b7a7`. No `Low` finding. Round 11: SR-014's cause and rule are accepted. AR-017 and AR-018 go to the Solution Designer. Round 10 notes: SR-013 resolves CRR-003 CR-007. The Local Fix CR-006 goes to implementation in the same round. API/E2E tests at `7b60c7b3c4` must pass unedited (TFC-04, 04b, 04d, 04e, 04f). No `Low` finding.
