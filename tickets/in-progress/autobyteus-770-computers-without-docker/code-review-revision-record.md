@@ -10,6 +10,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, SR-007, T-1) | Fail | Pass (9.95; category 11 = 9.5) | F-1, F-2, F-3 resolved; F-4 (Low) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, AC-007) | Pass (CRR-002) | FO-1 Design Impact; FO-2 Unclear | FO-1, FO-2 (C-4 confirmed); F-4 still open |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3 (IR-003, SR-008/009) | FO-1 Design Impact; FO-2 Unclear | Pass (10) | FO-1, FO-2, F-4 resolved; none new |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review after API-REV-002 Pass (durable tests of both API/E2E rounds) | N/A (first test review) | Fail (two comment-only Local Fixes) | TF-1, TF-2 |
 
 ## Revision Entries
 
@@ -123,3 +124,28 @@ None.
 - Material score or classification changes: category 11 9.5 → 10 (F-4 resolved); overall 10
 - Recommended recipient: `/api_e2e_engineer` (primary), then `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: C-15 on a real VM; the API/E2E branch predates IR-003 (a comment naming `engineStopped` in `computer-engine-live.e2e.test.ts`, and the `forget` stub in `run-binding-deletion-computers.integration.test.ts` that IR-003 also changed); the 65-byte app data bound; base not merged.
+
+### CRR-005 — Test-code review of API/E2E rounds 1 and 2: sound tests, two stale comments
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the ten durable test paths changed in API-REV-001 and API-REV-002 (`git diff 188e13049a 23b69d0496 -- autobyteus-server-ts/tests`); no live rerun
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002 Pass, 95%)
+- Relevant solution revision IDs: SR-008, SR-009
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review (source review CRR-004 Pass)
+- Current authoritative result: Fail, two comment-only `Local Fix` findings for API/E2E. Branch `codex/autobyteus-770-api-e2e` `23b69d0496`.
+- What changed in the review result and why: the tests enter through real triggers (built nodes, real tool calls, the Extensions mutations, the shipped package, the real VM), assert product outcomes, share `helpers/test-engine.ts`, and clean up by exact names. The fixture's `callTool` fix matches `@modelcontextprotocol/client` 2.3.1. No assertion was weakened (CFA-08 and CMP-07 still assert the container gone, now at the engine's next start, per DS-006). TF-1: `computer-engine-live.e2e.test.ts`'s index and `describe` title stop before round 2 (CEL-10, 12, 13 missing; CEL-11's ending wrong; the order not stated). TF-2: `computer-desktop-live.e2e.test.ts`'s header says a stand-in provider where the code mocks `ComputerEngineRole`.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (first test review).
+
+- New or remaining finding IDs: TF-1, TF-2
+- Material score or classification changes: N/A (no scorecard for this entry point)
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: C-15's millisecond window (not reachable through real use; named for delivery by API/E2E); AC-001 on a clean macOS account (user); AC-010 (T-2). Record note: the R-B follow-up my CRR-003 entry calls FU-770-05 is now FU-770-07, after API/E2E's renumbering.
