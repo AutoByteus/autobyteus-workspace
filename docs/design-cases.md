@@ -641,3 +641,17 @@ Principle 19 (walk each use case through the real consumer) and Principle 4 (the
 - **The fix (SR-013):** the feed lists a stopped Org's agents from the Org's own tree (`RunOwnAgentsReader.orgUnitAgentsOf`), the same ids the rows show and the live feed reports. The delegation census is unchanged.
 - **Why it mattered:** the user's first failed run was an Org unit (PRB-002). The design promised Error "everywhere the status shows, live or stopped", and it would not have shown where he looks first.
 - **Notice it by:** a carrier table row that names a composition or service. Trace from the renderer backwards: which subscription does this row hold, and which enumeration answers it when the run is stopped? Compare the live and stopped enumerations of the same run.
+
+### Case 48: A Command Delivered Through Another Feature's Lookup Whose Premise It Breaks (autobyteus-83 SR-014, CRR-004 CR-008)
+
+Principle 4 (reuse the owner that already does the work) and Principle 11 (one owner per responsibility).
+
+- **The design said (DS-007):** the user's Continue posts its notice and switches the model through `LiveAgentRoots`, the global lookup Model Routing uses (`placeOf`: which live root holds this agent). Model Routing's event always comes from a live run; the user's Continue targets stopped runs. Each stream handler therefore restored the run by hand first, shaped to what the lookup would then find.
+- **What happened:**
+  - A stopped Team member had not started yet, so the claim found no memory directory (CR-001).
+  - A stopped Org's container holds no unit agent, so the lookup found nothing (CR-006).
+  - The Team handler ended up with three copies of its restore chain.
+  - Unit tests faked the delivery, so each case showed only on the built server.
+- **The fix (SR-014):** admission and restore stay with the message path's owner for each root kind, which already worked for every kind. The continuation delivers through the root that restore returned, as a target bound to one agent. The global lookup stays Model Routing's.
+- **Why it mattered:** each new root kind, or each change to how one restores, would have needed another hand-written restore that matches someone else's lookup.
+- **Notice it by:** a new command that reuses a service written for another caller. Write down that service's premise (here, "the run is live") and check the new caller's cases against it. When the handler has to prepare state so that a second lookup finds what the handler already holds, deliver through what it holds.
