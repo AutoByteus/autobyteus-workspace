@@ -79,6 +79,7 @@ live.describe(`Anthropic ${modelName}: a failed call keeps the accepted input (l
       const run = (turnId: string, text: string) => new LlmPhase().run({
         llmUserMessage: new LLMUserMessage({ content: text }), turnId,
         sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage(text)),
+        inputRawTraceIds: null,
       }, context, new AgentTurn(turnId), null);
 
       const failed = await run('turn_failed', `Remember the code word ${CODE_WORD}. When I later say continue, answer with the code word only.`);

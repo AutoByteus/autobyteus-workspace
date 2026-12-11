@@ -81,7 +81,6 @@ describe("AutoByteus applyDefinitionTools", () => {
       context: { state: { toolInstances } },
       getCompactionRecovery: () => null,
       authorizeCompactionRetry: () => "accepted",
-      revokeUnusedCompactionRetry: () => "revoked",
       // As the agent does: a tool whose name stays keeps its existing instance.
       replaceTools: vi.fn(async (tools: Array<{ name: string }>) => {
         const previous = agent.context.state.toolInstances;

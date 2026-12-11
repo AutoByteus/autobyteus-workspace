@@ -11,6 +11,7 @@ import {
   geminiProviderApiKeyResolver,
   geminiRuntimeResolver,
 } from '../../provider-api-key-resolver-test-helpers.js';
+import { UNCALIBRATED_BUDGET } from '../../../helpers/uncalibrated-planning-budget.js';
 
 const geminiModel = (value: string) => new LLMModel({
   name: value,
@@ -301,7 +302,7 @@ describe('GeminiLLM systemInstruction from the request (REQ-008, AC-010)', () =>
     });
 
     await port.requestTranscriptSummary(COMPACTION_SUMMARY_PROMPT, '[USER]\nHello',
-      { executionTurnId: 'turn-1', operationId: 'op-1', attempt: 3 }, new AbortController().signal);
+      { executionTurnId: 'turn-1', operationId: 'op-1', attempt: 3, budget: UNCALIBRATED_BUDGET }, new AbortController().signal);
 
     expect(captured).toHaveLength(1);
     expect(captured[0].config.systemInstruction).toBe(COMPACTION_SUMMARY_PROMPT);

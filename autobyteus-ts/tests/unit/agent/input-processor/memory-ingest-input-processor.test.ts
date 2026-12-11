@@ -1,3 +1,4 @@
+import { AgentTurn } from '../../../../src/agent/agent-turn.js';
 import { describe, it, expect, vi } from 'vitest';
 import { AgentConfig } from '../../../../src/agent/context/agent-config.js';
 import { AgentRuntimeState } from '../../../../src/agent/context/agent-runtime-state.js';
@@ -41,7 +42,7 @@ describe('MemoryIngestInputProcessor', () => {
   it('retains accepted keys from the original input, never rewritten metadata', async () => {
     const context = makeContext();
     context.state.memoryManager = { ingestUserMessage: vi.fn() } as any;
-    context.state.activeTurn = { turnId: 'turn-1' } as any;
+    context.state.activeTurn = new AgentTurn('turn-1');
     const original = new AgentInputUserMessage('original', SenderType.USER, null, { message_id: 'A', dedupe_key: 'token' });
     const processed = new AgentInputUserMessage('processed', SenderType.USER, null, { message_id: 'wrong' });
     await new MemoryIngestInputProcessor().process(processed, context, { agentInputUserMessage: original } as any);
@@ -58,7 +59,7 @@ describe('MemoryIngestInputProcessor', () => {
       ingestUserMessage: vi.fn(),
     };
     context.state.memoryManager = memoryManager as any;
-    context.state.activeTurn = { turnId: 'turn_0001' } as any;
+    context.state.activeTurn = new AgentTurn('turn_0001');
 
     const message = new AgentInputUserMessage('Hello');
     const result = await processor.process(message, context, { agentInputUserMessage: message } as any);
@@ -79,7 +80,7 @@ describe('MemoryIngestInputProcessor', () => {
     const processor = new MemoryIngestInputProcessor();
     const memoryManager = { ingestUserMessage: vi.fn() };
     context.state.memoryManager = memoryManager as any;
-    context.state.activeTurn = { turnId: 'turn_0002' } as any;
+    context.state.activeTurn = new AgentTurn('turn_0002');
     const delivery = new AgentInputUserMessage('You received a message', SenderType.AGENT, null, {
       input_origin: 'inter_agent_delivery', sender_agent_id: 'run-researcher',
     });
@@ -97,7 +98,7 @@ describe('MemoryIngestInputProcessor', () => {
       ingestUserMessage: vi.fn(),
     };
     context.state.memoryManager = memoryManager as any;
-    context.state.activeTurn = { turnId: 'turn_existing' } as any;
+    context.state.activeTurn = new AgentTurn('turn_existing');
 
     const message = new AgentInputUserMessage('Tool result', SenderType.TOOL);
     const result = await processor.process(message, context, { agentInputUserMessage: message } as any);

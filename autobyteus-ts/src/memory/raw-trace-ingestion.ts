@@ -1,12 +1,11 @@
 import type { LLMUserMessage } from '../llm/user-message.js';
 import type { ContextFileReference } from '../agent/message/context-file-reference.js';
-import { randomUUID } from 'node:crypto';
 import type { ToolResultEvent } from '../agent/events/agent-events.js';
 import type { ToolInvocation } from '../agent/tool-invocation.js';
 import { toModelToolCall } from '../agent/tool-search/call-tool.js';
 import type { ToolCallSpec } from '../llm/utils/messages.js';
 import type { CompleteResponse } from '../llm/utils/response-types.js';
-import { RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
+import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from './models/raw-trace-item.js';
 import { createToolCallIdentity, type ToolCallIdentity } from './models/tool-call-identity.js';
 
 type NextSeq = (turnId: string) => number;
@@ -20,7 +19,7 @@ export const buildNativeAssistantResponseTraces = (
   const observedAtMs = Date.now();
   const buildTrace = (traceType: 'reasoning' | 'assistant', content: string): RawTraceItem =>
     new RawTraceItem({
-      id: `rt_${observedAtMs}_${randomUUID()}`,
+      id: createRawTraceId(observedAtMs),
       ts: observedAtMs / 1000,
       turnId,
       seq: nextSeq(turnId),
@@ -151,8 +150,9 @@ export function buildNativeUserMessageTrace(
   llmUserMessage: LLMUserMessage,
   input: { turnId: string; seq: number; sourceEvent: string; fileAttachments: readonly ContextFileReference[]; senderId?: string | null } & Pick<RawTraceItemOptions, 'messageId' | 'dedupeKey' | 'peerOwnerNode'>,
 ): RawTraceItem {
+  const observedAtMs = Date.now();
   return new RawTraceItem({
-    id: `rt_${Date.now()}`, ts: Date.now() / 1000,
+    id: createRawTraceId(observedAtMs), ts: observedAtMs / 1000,
     turnId: input.turnId, seq: input.seq, sourceEvent: input.sourceEvent,
     traceType: 'user', content: llmUserMessage.content,
     fileAttachments: input.fileAttachments,

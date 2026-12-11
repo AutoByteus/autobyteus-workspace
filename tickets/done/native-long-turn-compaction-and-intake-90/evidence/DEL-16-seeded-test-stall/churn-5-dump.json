@@ -1,0 +1,244 @@
+{
+ "test": "agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > a size refusal keeps both with their images for the resend",
+ "ok": false,
+ "waitedMs": 20024,
+ "status": "error",
+ "activeTurn": "turn_0004",
+ "completed": 3,
+ "summaryCalls": 1,
+ "callIndex": 4,
+ "recovery": "{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1,\"state\":\"awaiting_user\",\"code\":\"execution_failure\",\"message\":\"Compaction failed \u2014 send a message to retry\",\"heldTurnId\":\"turn_0004\"}",
+ "tail": [
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_END\",\"segment_id\":\"turn_f15d01e12400402da298b47b93515769:e9db6040d58a4fe1a0c8bbbb1b7c8b9d\",\"turn_id\":\"turn_0001\",\"payload\":{}}}"
+  },
+  {
+   "kind": "event.agent_token_usage_updated",
+   "data": "{\"kind\":\"event.agent_token_usage_updated\",\"payload\":{\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_tokens\":null,\"cache_creation_input_tokens\":null,\"cache_creat"
+  },
+  {
+   "kind": "memory.ingestAssistantResponse"
+  },
+  {
+   "kind": "memory.commitLlmRequestRecoverySnapshot"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"awaiting_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_data_assistant_complete_response",
+   "data": "{\"kind\":\"event.agent_data_assistant_complete_response\",\"payload\":{\"content\":\"assistant-turn-1\",\"reasoning\":null,\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_t"
+  },
+  {
+   "kind": "event.agent_turn_completed",
+   "data": "{\"kind\":\"event.agent_turn_completed\",\"payload\":{\"turn_id\":\"turn_0001\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"idle\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_turn_started",
+   "data": "{\"kind\":\"event.agent_turn_started\",\"payload\":{\"turn_id\":\"turn_0002\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"trigger\":\"UserMessageReceivedEvent\",\"recoverableBlock\":null,\"status\":\"processing_user_input\",\"previous_status\":\"idle\"}}"
+  },
+  {
+   "kind": "memory.ingestUserMessage"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"awaiting_llm_response\",\"previous_status\":\"processing_user_input\"}}"
+  },
+  {
+   "kind": "llm.request",
+   "call": 2,
+   "n": 4
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_START\",\"segment_id\":\"turn_b72a7fa399e54b1ba69dfddd6aee96b6:6f7822f28ad74fa7b9a53b7be570bb6d\",\"turn_id\":\"turn_0002\",\"payload\":{},\"segment_type\":\"text\"}}"
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_CONTENT\",\"segment_id\":\"turn_b72a7fa399e54b1ba69dfddd6aee96b6:6f7822f28ad74fa7b9a53b7be570bb6d\",\"turn_id\":\"turn_0002\",\"payload\":{\"delta\":\"assistant-turn-2\"}}}"
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_END\",\"segment_id\":\"turn_b72a7fa399e54b1ba69dfddd6aee96b6:6f7822f28ad74fa7b9a53b7be570bb6d\",\"turn_id\":\"turn_0002\",\"payload\":{}}}"
+  },
+  {
+   "kind": "event.agent_token_usage_updated",
+   "data": "{\"kind\":\"event.agent_token_usage_updated\",\"payload\":{\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_tokens\":null,\"cache_creation_input_tokens\":null,\"cache_creat"
+  },
+  {
+   "kind": "memory.ingestAssistantResponse"
+  },
+  {
+   "kind": "memory.commitLlmRequestRecoverySnapshot"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"awaiting_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_data_assistant_complete_response",
+   "data": "{\"kind\":\"event.agent_data_assistant_complete_response\",\"payload\":{\"content\":\"assistant-turn-2\",\"reasoning\":null,\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_t"
+  },
+  {
+   "kind": "event.agent_turn_completed",
+   "data": "{\"kind\":\"event.agent_turn_completed\",\"payload\":{\"turn_id\":\"turn_0002\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"idle\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_turn_started",
+   "data": "{\"kind\":\"event.agent_turn_started\",\"payload\":{\"turn_id\":\"turn_0003\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"trigger\":\"UserMessageReceivedEvent\",\"recoverableBlock\":null,\"status\":\"processing_user_input\",\"previous_status\":\"idle\"}}"
+  },
+  {
+   "kind": "memory.ingestUserMessage"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"awaiting_llm_response\",\"previous_status\":\"processing_user_input\"}}"
+  },
+  {
+   "kind": "llm.request",
+   "call": 3,
+   "n": 6
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_START\",\"segment_id\":\"turn_573acb5836bf448a876253eec80094b4:785d859bdcd6453dabc409041fd769ec\",\"turn_id\":\"turn_0003\",\"payload\":{},\"segment_type\":\"text\"}}"
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_CONTENT\",\"segment_id\":\"turn_573acb5836bf448a876253eec80094b4:785d859bdcd6453dabc409041fd769ec\",\"turn_id\":\"turn_0003\",\"payload\":{\"delta\":\"assistant-turn-3\"}}}"
+  },
+  {
+   "kind": "event.agent_data_segment_event",
+   "data": "{\"kind\":\"event.agent_data_segment_event\",\"payload\":{\"type\":\"SEGMENT_END\",\"segment_id\":\"turn_573acb5836bf448a876253eec80094b4:785d859bdcd6453dabc409041fd769ec\",\"turn_id\":\"turn_0003\",\"payload\":{}}}"
+  },
+  {
+   "kind": "event.agent_token_usage_updated",
+   "data": "{\"kind\":\"event.agent_token_usage_updated\",\"payload\":{\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_tokens\":null,\"cache_creation_input_tokens\":null,\"cache_creat"
+  },
+  {
+   "kind": "memory.ingestAssistantResponse"
+  },
+  {
+   "kind": "memory.commitLlmRequestRecoverySnapshot"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"awaiting_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_data_assistant_complete_response",
+   "data": "{\"kind\":\"event.agent_data_assistant_complete_response\",\"payload\":{\"content\":\"assistant-turn-3\",\"reasoning\":null,\"usage\":{\"input_tokens\":200,\"output_tokens\":5,\"total_tokens\":205,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_t"
+  },
+  {
+   "kind": "event.agent_turn_completed",
+   "data": "{\"kind\":\"event.agent_turn_completed\",\"payload\":{\"turn_id\":\"turn_0003\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"analyzing_llm_response\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"idle\",\"previous_status\":\"analyzing_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_turn_started",
+   "data": "{\"kind\":\"event.agent_turn_started\",\"payload\":{\"turn_id\":\"turn_0004\"}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"trigger\":\"UserMessageReceivedEvent\",\"recoverableBlock\":null,\"status\":\"processing_user_input\",\"previous_status\":\"idle\"}}"
+  },
+  {
+   "kind": "memory.ingestUserMessage"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"awaiting_llm_response\",\"previous_status\":\"processing_user_input\"}}"
+  },
+  {
+   "kind": "memory.ingestUserMessage"
+  },
+  {
+   "kind": "llm.request",
+   "call": 4,
+   "n": 8
+  },
+  {
+   "kind": "memory.restoreLlmRequestRecoverySnapshot"
+  },
+  {
+   "kind": "memory.appendRawTrace"
+  },
+  {
+   "kind": "event.agent_compaction_status_updated",
+   "data": "{\"kind\":\"event.agent_compaction_status_updated\",\"payload\":{\"phase\":\"requested\",\"turn_id\":\"turn_0004\",\"compaction_operation_id\":\"compaction_operation_mxibnv6c_1\",\"requested_turn_id\":\"turn_0004\",\"execution_turn_id\":null,\"selected_block_count\":null,\"compacted_block_count\":null,\"raw_trace_count\":null}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":null,\"status\":\"awaiting_llm_response\",\"previous_status\":\"awaiting_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_compaction_status_updated",
+   "data": "{\"kind\":\"event.agent_compaction_status_updated\",\"payload\":{\"turn_id\":\"turn_0004\",\"compaction_operation_id\":\"compaction_operation_mxibnv6c_1\",\"requested_turn_id\":\"turn_0004\",\"execution_turn_id\":\"turn_0004\",\"selected_block_count\":2,\"raw_trace_count\":2,\"phase\":\"started\"}}"
+  },
+  {
+   "kind": "llm.summary_request",
+   "attempt": 1
+  },
+  {
+   "kind": "event.agent_token_usage_updated",
+   "data": "{\"kind\":\"event.agent_token_usage_updated\",\"payload\":{\"usage\":{\"input_tokens\":50,\"output_tokens\":20,\"total_tokens\":70,\"usage_scope\":\"per_call\",\"model_provider\":null,\"provider_name\":null,\"model_identifier\":null,\"model_value\":null,\"input_token_semantic\":\"unknown\",\"standard_input_tokens\":null,\"cache_miss_input_tokens\":null,\"cache_read_input_tokens\":null,\"cache_creation_input_tokens\":null,\"cache_creati"
+  },
+  {
+   "kind": "event.agent_compaction_status_updated",
+   "data": "{\"kind\":\"event.agent_compaction_status_updated\",\"payload\":{\"turn_id\":\"turn_0004\",\"compaction_operation_id\":\"compaction_operation_mxibnv6c_1\",\"requested_turn_id\":\"turn_0004\",\"execution_turn_id\":\"turn_0004\",\"selected_block_count\":2,\"raw_trace_count\":2,\"compaction_model_identifier\":\"golden\",\"summarizer_provider\":\"OPENAI\",\"compaction_invocation_id\":\"compaction_compaction_operation_mxibnv6c_1_1\",\"compl"
+  },
+  {
+   "kind": "event.agent_compaction_blocked",
+   "data": "{\"kind\":\"event.agent_compaction_blocked\",\"payload\":{\"block\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1},\"recovery\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1,\"state\":\"awaiting_user\",\"code\":\"execution_failure\",\"message\":\"Compaction failed \u2014 send a message to retry\",\"heldTurnId\":\"turn_0004\"}}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1,\"state\":\"awaiting_user\",\"code\":\"execution_failure\",\"message\":\"Compaction failed \u2014 send a message to retry\",\"heldTurnId\":\"turn_0004\"},\"status\":\"error\",\"previous_status\":\"awaiting_llm_response\"}}"
+  },
+  {
+   "kind": "event.agent_error_output_generation",
+   "data": "{\"kind\":\"event.agent_error_output_generation\",\"payload\":{\"code\":\"LLM_REQUEST_PREPARATION_FAILED\",\"message\":\"Memory compaction failed [execution_failure]: Active raw traces contain duplicate ID 'rt_1796953407594'.\",\"error_scope\":\"turn\",\"error_effect\":\"diagnostic\",\"turn_id\":\"turn_0004\"}}"
+  },
+  {
+   "kind": "event.agent_compaction_blocked",
+   "data": "{\"kind\":\"event.agent_compaction_blocked\",\"payload\":{\"block\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1},\"recovery\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1,\"state\":\"awaiting_user\",\"code\":\"execution_failure\",\"message\":\"Compaction failed \u2014 send a message to retry\",\"heldTurnId\":\"turn_0004\"}}}"
+  },
+  {
+   "kind": "event.agent_status",
+   "data": "{\"kind\":\"event.agent_status\",\"payload\":{\"recoverableBlock\":{\"operationId\":\"compaction_operation_mxibnv6c_1\",\"failureEpoch\":1,\"state\":\"awaiting_user\",\"code\":\"execution_failure\",\"message\":\"Compaction failed \u2014 send a message to retry\",\"heldTurnId\":\"turn_0004\"},\"status\":\"error\",\"previous_status\":\"error\"}}"
+  }
+ ]
+}

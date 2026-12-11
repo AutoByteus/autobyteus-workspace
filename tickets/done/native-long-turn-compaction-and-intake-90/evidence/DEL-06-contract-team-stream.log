@@ -1,0 +1,88 @@
+# command: pnpm -C autobyteus-team-stream-contracts test
+# commit: 479c19d9c0
+# date: 2026-12-11T01:35:10Z
+
+> @autobyteus/team-stream-contracts@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-team-stream-contracts
+> pnpm build && node --test tests/*.test.mjs
+
+
+> @autobyteus/team-stream-contracts@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: autobyteus-448: a team member's status carries the required running background task count
+ok 1 - autobyteus-448: a team member's status carries the required running background task count
+  ---
+  duration_ms: 4.28625
+  type: 'test'
+  ...
+# Subtest: SEND_MESSAGE accepts optional mentions
+ok 2 - SEND_MESSAGE accepts optional mentions
+  ---
+  duration_ms: 2.812875
+  type: 'test'
+  ...
+# Subtest: the Team tree has no collaborators, and COLLABORATOR_ADDED is no longer a message
+ok 3 - the Team tree has no collaborators, and COLLABORATOR_ADDED is no longer a message
+  ---
+  duration_ms: 3.568958
+  type: 'test'
+  ...
+# Subtest: a Team stream carries no remote rows or their summaries: a peer run is a row of the Team's tree (autobyteus-461 SR-084)
+ok 4 - a Team stream carries no remote rows or their summaries: a peer run is a row of the Team's tree (autobyteus-461 SR-084)
+  ---
+  duration_ms: 4.143167
+  type: 'test'
+  ...
+# Subtest: a Team stream takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)
+ok 5 - a Team stream takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)
+  ---
+  duration_ms: 0.159459
+  type: 'test'
+  ...
+# Subtest: team stream (autobyteus-461 SR-084): the tree snapshot after the view snapshot, then numbered tree changes
+ok 6 - team stream (autobyteus-461 SR-084): the tree snapshot after the view snapshot, then numbered tree changes
+  ---
+  duration_ms: 5.506667
+  type: 'test'
+  ...
+# Subtest: validates and preserves the exact cumulative summary on a team token event
+ok 7 - validates and preserves the exact cumulative summary on a team token event
+  ---
+  duration_ms: 10.709417
+  type: 'test'
+  ...
+# Subtest: carries the summary revision and compaction threshold and keeps unknown keys rejected
+ok 8 - carries the summary revision and compaction threshold and keeps unknown keys rejected
+  ---
+  duration_ms: 1.371541
+  type: 'test'
+  ...
+# Subtest: team token event carries whether it reports a model call
+ok 9 - team token event carries whether it reports a model call
+  ---
+  duration_ms: 0.638083
+  type: 'test'
+  ...
+# Subtest: requires a non-negative safe-integer report generation
+ok 10 - requires a non-negative safe-integer report generation
+  ---
+  duration_ms: 1.034
+  type: 'test'
+  ...
+# Subtest: a Team stream carries no member conversation: a background task is its own stream's (autobyteus-688 C-6)
+ok 11 - a Team stream carries no member conversation: a background task is its own stream's (autobyteus-688 C-6)
+  ---
+  duration_ms: 0.411458
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 255.501541
+=== exit=0

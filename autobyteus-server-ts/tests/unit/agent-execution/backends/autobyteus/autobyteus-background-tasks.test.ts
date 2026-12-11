@@ -51,7 +51,7 @@ suite("AutoByteusAgentRunBackend background tasks", () => {
       config: new AgentRunConfig({ runtimeKind: RuntimeKind.AUTOBYTEUS, agentDefinitionId: "def-1", llmModelIdentifier: "model-1", autoExecuteTools: false }), runtimeContext: null });
     const backend = new AutoByteusAgentRunBackend(context, {
       agentId: "agent-1", getCompactionRecovery: () => null, authorizeCompactionRetry: () => "stale",
-      revokeUnusedCompactionRetry: () => "stale", currentStatus: "idle", context: agentContext as never,
+      currentStatus: "idle", context: agentContext as never,
     }, { isActive: () => true, removeAgent: vi.fn().mockResolvedValue(true), tools: stubAutoByteusRunTools() });
     const events: AgentRunEvent[] = [];
     backend.subscribeToSourceEventBatches((batch) => { events.push(...batch); });
@@ -92,7 +92,7 @@ suite("AutoByteusAgentRunBackend run end (autobyteus-483, AC-007)", () => {
     const removeAgent = vi.fn(async () => { await manager.stopAllForRunEnd(); return true; });
     const backend = new AutoByteusAgentRunBackend(context, {
       agentId: "agent-3", getCompactionRecovery: () => null, authorizeCompactionRetry: () => "stale",
-      revokeUnusedCompactionRetry: () => "stale", currentStatus: "idle", context: agentContext as never,
+      currentStatus: "idle", context: agentContext as never,
     }, { isActive: () => true, removeAgent, tools: stubAutoByteusRunTools() });
     const events: AgentRunEvent[] = [];
     backend.subscribeToSourceEventBatches((batch) => { events.push(...batch); });
@@ -112,7 +112,7 @@ describe("AutoByteusAgentRunBackend current background tasks without a process m
       config: new AgentRunConfig({ runtimeKind: RuntimeKind.AUTOBYTEUS, agentDefinitionId: "def-1", llmModelIdentifier: "model-1", autoExecuteTools: false }), runtimeContext: null });
     const backend = new AutoByteusAgentRunBackend(context, {
       agentId: "agent-2", getCompactionRecovery: () => null, authorizeCompactionRetry: () => "stale",
-      revokeUnusedCompactionRetry: () => "stale", currentStatus: "idle", context: null as never,
+      currentStatus: "idle", context: null as never,
     }, { isActive: () => true, removeAgent: vi.fn().mockResolvedValue(true), tools: stubAutoByteusRunTools() });
     expect(backend.backgroundTaskInspection.kind).toBe("event-stream");
     if (backend.backgroundTaskInspection.kind !== "event-stream") return;

@@ -186,7 +186,7 @@ merges reuse their results by impact (above).
 | anything | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
 | server source | the whole server unit suite and `test:integration` (implementation); the whole server E2E suite, `pnpm test:e2e` under `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR"` (API/E2E) |
 | `autobyteus-ts` source | `pnpm -C autobyteus-ts test` (implementation), and the server suites above |
-| a contract package's source | that package's `pnpm -C <package> test`, and the server suites above |
+| a contract package's source | that package's `pnpm -C <package> test` and the suite of every contract package that depends on it (presentation → collaboration-stream → team-stream), and the server suites above |
 | web source | `test:nuxt`; `test:electron` when `autobyteus-web/electron/` changed; `pnpm test:conversation-order` when conversation, streaming, run-history or hydration code changed; the whole phone probe, `pnpm -C autobyteus-web test:e2e:mobile-shell`, when renderer code the phone bundle includes changed (API/E2E) |
 
 A whole suite runs again only when a later change alters how its layer runs (step 5
@@ -524,7 +524,9 @@ or because Gradle's cache already holds a dependency the runner must download.
   Exception: the three contract packages (`autobyteus-agent-presentation-contracts`,
   `autobyteus-team-stream-contracts`, `autobyteus-collaboration-stream-contracts`) track
   their `dist/`, which their consumers import. After changing any contract package's source,
-  run that package's own suite (`pnpm -C <package> test`) and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
+  run that package's own suite (`pnpm -C <package> test`), the suites of the contract packages
+  that depend on it (collaboration-stream imports presentation; team-stream imports both: their
+  tests parse fixtures against the changed schemas), and `pnpm check:contract-dist`: it builds all three in dependency order and fails, naming
   the files, when a tracked `dist/` differs from the build. Commit the `dist/` changes of
   every package it names (a dependent package's declarations can change too), then run it
   again until it passes.

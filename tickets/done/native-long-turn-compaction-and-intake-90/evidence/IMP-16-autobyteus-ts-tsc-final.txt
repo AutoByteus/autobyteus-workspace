@@ -1,0 +1,9 @@
+# IMP-16
+# Command: pnpm -C autobyteus-ts exec tsc --noEmit -p tsconfig.json (error count)
+# Commit: 5b95529d66
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: base 3c3c1dc497 has 202 errors, all in test files (IMP-01-autobyteus-ts-tsc-base.txt); HEAD has the same count.
+
+errors: 202
+errors in src/: 0

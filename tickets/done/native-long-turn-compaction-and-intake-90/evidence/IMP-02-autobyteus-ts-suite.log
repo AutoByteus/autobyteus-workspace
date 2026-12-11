@@ -1,0 +1,593 @@
+# IMP-02
+# Command: pnpm -C autobyteus-ts test
+# Commit: 74afc5942d
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: 9 failures: all also fail on base (IMP-08) or pass alone (memory-llm-flow, memory-tool-call-flow: IMP-02b).
+
+
+> autobyteus-ts@1.0.0 test /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+> vitest run
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts (15 tests | 2 failed) 350ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 39ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 32ms
+(node:7600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8859) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+stdout | tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+Successfully registered tool definition: 'write_file'
+
+ ❯ tests/integration/agent/memory-tool-call-flow.test.ts (1 test | 1 failed) 20005ms
+     × ingests tool calls/results and follow-up responses 20004ms
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'dualagenta_tester_8484'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'dualagenta_tester_8484': LLM instance 'LMStudioLLM' and 1 tools prepared and stored in state.
+AgentContext composed for agent_id 'dualagenta_tester_8484'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'dualagenta_tester_8484' with config: 'DualAgentA'.
+AgentWorker initialized for agent_id 'dualagenta_tester_8484'.
+Registered AgentContext for agent_id 'dualagenta_tester_8484'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'dualagenta_tester_8484'. Context registered.
+Agent facade initialized for agent_id 'dualagenta_tester_8484'.
+Agent 'dualagenta_tester_8484' created and stored successfully.
+AgentRuntimeState initialized for agent_id 'dualagentb_tester_5883'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'dualagentb_tester_5883': LLM instance 'LMStudioLLM' and 1 tools prepared and stored in state.
+AgentContext composed for agent_id 'dualagentb_tester_5883'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'dualagentb_tester_5883' with config: 'DualAgentB'.
+AgentWorker initialized for agent_id 'dualagentb_tester_5883'.
+Registered AgentContext for agent_id 'dualagentb_tester_5883'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'dualagentb_tester_5883'. Context registered.
+Agent facade initialized for agent_id 'dualagentb_tester_5883'.
+Agent 'dualagentb_tester_5883' created and stored successfully.
+Agent 'dualagenta_tester_8484' requesting runtime to start.
+AgentRuntime for 'dualagenta_tester_8484': Starting worker.
+AgentWorker 'dualagenta_tester_8484': Starting...
+AgentWorker 'dualagenta_tester_8484' asyncRun(): Starting.
+Agent 'dualagenta_tester_8484': Runtime init completed (event store initialized).
+Agent 'dualagenta_tester_8484': Runtime init completed (status deriver initialized).
+Agent 'dualagenta_tester_8484': Runtime init completed (AgentEventInbox initialized).
+Agent 'dualagenta_tester_8484': Runtime init completed (AgentEventScheduler initialized).
+Agent 'dualagentb_tester_5883' requesting runtime to start.
+AgentRuntime for 'dualagentb_tester_5883': Starting worker.
+AgentWorker 'dualagentb_tester_5883': Starting...
+AgentWorker 'dualagentb_tester_5883' asyncRun(): Starting.
+Agent 'dualagentb_tester_5883': Runtime init completed (event store initialized).
+Agent 'dualagentb_tester_5883': Runtime init completed (status deriver initialized).
+Agent 'dualagentb_tester_5883': Runtime init completed (AgentEventInbox initialized).
+Agent 'dualagentb_tester_5883': Runtime init completed (AgentEventScheduler initialized).
+Agent 'dualagenta_tester_8484': Starting direct runtime bootstrap lifecycle.
+Agent 'dualagentb_tester_5883': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Agent 'dualagenta_tester_8484': Bootstrapper starting direct lifecycle execution.
+Agent 'dualagenta_tester_8484': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'dualagenta_tester_8484': Executing McpServerPrewarmingStep.
+Agent 'dualagentb_tester_5883': Bootstrapper starting direct lifecycle execution.
+Agent 'dualagentb_tester_5883': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'dualagentb_tester_5883': Executing McpServerPrewarmingStep.
+Agent 'dualagenta_tester_8484': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'dualagenta_tester_8484': Executing SystemPromptProcessingStep.
+Agent 'dualagenta_tester_8484': No configured skills. Skipping skill catalog.
+Agent 'dualagenta_tester_8484': Final processed system prompt configured and captured. Trace ID: rt_1796930767739_e93d4962-156d-4899-b28f-bd0b5d0a34aa. Final length: 28.
+Agent 'dualagentb_tester_5883': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'dualagentb_tester_5883': Executing SystemPromptProcessingStep.
+Agent 'dualagentb_tester_5883': No configured skills. Skipping skill catalog.
+Agent 'dualagentb_tester_5883': Final processed system prompt configured and captured. Trace ID: rt_1796930767739_41daaa72-1cc9-48f7-b8d6-12caa959023e. Final length: 28.
+Agent 'dualagenta_tester_8484': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+Agent 'dualagentb_tester_5883': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagenta_tester_8484' initialized successfully. Entering main event scheduler loop.
+AgentWorker 'dualagentb_tester_5883' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Agent 'dualagenta_tester_8484' requesting runtime to stop (timeout: 5s).
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagenta_tester_8484': Stop requested.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagenta_tester_8484' asyncRun() loop has finished.
+AgentWorker 'dualagenta_tester_8484': Running shutdown sequence on worker loop.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagenta_tester_8484': Shutdown resource cleanup completed successfully.
+AgentWorker 'dualagenta_tester_8484': Shutdown sequence completed.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: f1cbbdca-5071-47a2-a76b-1ff35ef5bff3, AgentID: dualagenta_tester_8484) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Unregistered AgentContext for agent_id 'dualagenta_tester_8484'.
+AgentRuntime for 'dualagenta_tester_8484': Context unregistered.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentRuntime for 'dualagenta_tester_8484' stop() method completed.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Agent 'dualagentb_tester_5883' requesting runtime to stop (timeout: 5s).
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagentb_tester_5883': Stop requested.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagentb_tester_5883' asyncRun() loop has finished.
+AgentWorker 'dualagentb_tester_5883': Running shutdown sequence on worker loop.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentWorker 'dualagentb_tester_5883': Shutdown resource cleanup completed successfully.
+AgentWorker 'dualagentb_tester_5883': Shutdown sequence completed.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentExternalEventNotifier (NotifierID: 268ad6cd-4fca-44bc-98c3-735c62d2bd7c, AgentID: dualagentb_tester_5883) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+Unregistered AgentContext for agent_id 'dualagentb_tester_5883'.
+AgentRuntime for 'dualagentb_tester_5883': Context unregistered.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AgentRuntime for 'dualagentb_tester_5883' stop() method completed.
+
+stdout | tests/integration/agent/agent-dual-flow.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/agent-dual-flow.test.ts (1 test | 1 failed) 20550ms
+     × runs two agents concurrently and executes tool calls 20549ms
+stdout | tests/integration/agent/memory-llm-flow.test.ts > Memory assembler with LM Studio > ingests memory around LLM responses
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+ ❯ tests/integration/agent/memory-llm-flow.test.ts (1 test | 1 failed) 20005ms
+     × ingests memory around LLM responses 20004ms
+Tool 'fail' failed: 'Error executing tool fail: dummy failure'
+mcp test server: exiting at start (mode exit-at-start)
+mcp test server: exiting at start (mode exit-at-start)
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts (7 tests | 1 failed) 42522ms
+     × should emit tool calls for LM Studio 3275ms
+ ❯ tests/integration/tools/terminal/isolated-pty-session.test.ts (1 test | 1 failed) 4ms
+     × repairs non-executable node-pty spawn-helper before starting the bridge 3ms
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'singleagent_tester_2737'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'singleagent_tester_2737': LLM instance 'LMStudioLLM' and 1 tools prepared and stored in state.
+AgentContext composed for agent_id 'singleagent_tester_2737'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'singleagent_tester_2737' with config: 'SingleAgent'.
+AgentWorker initialized for agent_id 'singleagent_tester_2737'.
+Registered AgentContext for agent_id 'singleagent_tester_2737'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'singleagent_tester_2737'. Context registered.
+Agent facade initialized for agent_id 'singleagent_tester_2737'.
+Agent 'singleagent_tester_2737' created and stored successfully.
+Agent 'singleagent_tester_2737' requesting runtime to start.
+AgentRuntime for 'singleagent_tester_2737': Starting worker.
+AgentWorker 'singleagent_tester_2737': Starting...
+AgentWorker 'singleagent_tester_2737' asyncRun(): Starting.
+Agent 'singleagent_tester_2737': Runtime init completed (event store initialized).
+Agent 'singleagent_tester_2737': Runtime init completed (status deriver initialized).
+Agent 'singleagent_tester_2737': Runtime init completed (AgentEventInbox initialized).
+Agent 'singleagent_tester_2737': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_2737': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_2737': Bootstrapper starting direct lifecycle execution.
+Agent 'singleagent_tester_2737': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'singleagent_tester_2737': Executing McpServerPrewarmingStep.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_2737': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'singleagent_tester_2737': Executing SystemPromptProcessingStep.
+Agent 'singleagent_tester_2737': No configured skills. Skipping skill catalog.
+Agent 'singleagent_tester_2737': Final processed system prompt configured and captured. Trace ID: rt_1796930767738_8a6c5027-1f37-40fa-9adb-73941f279fa0. Final length: 28.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_2737': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_2737' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_2737' requesting runtime to stop (timeout: 20s).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_2737': Stop requested.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 2b0036d1-2a8f-4235-9a4f-a65db05560cb, AgentID: singleagent_tester_2737) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_2737' asyncRun() loop has finished.
+AgentWorker 'singleagent_tester_2737': Running shutdown sequence on worker loop.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_2737': Shutdown resource cleanup completed successfully.
+AgentWorker 'singleagent_tester_2737': Shutdown sequence completed.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Unregistered AgentContext for agent_id 'singleagent_tester_2737'.
+AgentRuntime for 'singleagent_tester_2737': Context unregistered.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentRuntime for 'singleagent_tester_2737' stop() method completed.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/agent-single-flow.test.ts (1 test | 1 failed) 120488ms
+     × executes a tool call end-to-end for a single agent 120486ms
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Successfully registered tool definition: 'run_bash'
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': LLM instance 'LMStudioLLM' and 1 tools prepared and stored in state.
+AgentContext composed for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'lmstudiorunbashagent_workspace_setup_tester_2874' with config: 'LmstudioRunBashAgent'.
+AgentWorker initialized for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'.
+Registered AgentContext for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'. Context registered.
+Agent facade initialized for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874' created and stored successfully.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874' requesting runtime to start.
+AgentRuntime for 'lmstudiorunbashagent_workspace_setup_tester_2874': Starting worker.
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874': Starting...
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874' asyncRun(): Starting.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Runtime init completed (event store initialized).
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Runtime init completed (status deriver initialized).
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Runtime init completed (AgentEventInbox initialized).
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Bootstrapper starting direct lifecycle execution.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Executing McpServerPrewarmingStep.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Executing SystemPromptProcessingStep.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': No configured skills. Skipping skill catalog.
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Final processed system prompt configured and captured. Trace ID: rt_1796930767741_13762762-00e2-4ffd-8944-712f84e77c12. Final length: 91.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Agent 'lmstudiorunbashagent_workspace_setup_tester_2874' requesting runtime to stop (timeout: 20s).
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874': Stop requested.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentExternalEventNotifier (NotifierID: acc7542c-2ac8-4fea-85a2-968268981668, AgentID: lmstudiorunbashagent_workspace_setup_tester_2874) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874' asyncRun() loop has finished.
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874': Running shutdown sequence on worker loop.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874': Shutdown resource cleanup completed successfully.
+AgentWorker 'lmstudiorunbashagent_workspace_setup_tester_2874': Shutdown sequence completed.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+Unregistered AgentContext for agent_id 'lmstudiorunbashagent_workspace_setup_tester_2874'.
+AgentRuntime for 'lmstudiorunbashagent_workspace_setup_tester_2874': Context unregistered.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AgentRuntime for 'lmstudiorunbashagent_workspace_setup_tester_2874' stop() method completed.
+
+stdout | tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts (2 tests | 1 failed | 1 skipped) 120493ms
+     × uses native LM Studio tool calling to create a realistic nested workspace fixture 120491ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/agent/agent-dual-flow.test.ts:149:24
+    147|         waitForFile(filePathB, 20000, 100)
+    148|       ]);
+    149|       expect(createdA).toBe(true);
+       |                        ^
+    150|       expect(createdB).toBe(true);
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AssertionError: expected null not to be null
+ ❯ tests/integration/agent/agent-single-flow.test.ts:180:36
+    178|       if (!created) {
+    179|         const discoveredPath = await findFileContainingContent(tempDir…
+    180|         expect(discoveredPath).not.toBeNull();
+       |                                    ^
+    181|         filePath = discoveredPath as string;
+    182|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts:145:32
+    143|         100,
+    144|       );
+    145|       expect(artifactsCreated).toBe(true);
+       |                                ^
+    146|
+    147|       expect(toolSucceededPayloads).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/integration/agent/memory-llm-flow.test.ts > Memory assembler with LM Studio > ingests memory around LLM responses
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/agent/memory-llm-flow.test.ts:15:3
+     13|
+     14| runIntegration('Memory assembler with LM Studio', () => {
+     15|   it('ingests memory around LLM responses', async () => {
+       |   ^
+     16|     const llm = await createLmstudioLLM();
+     17|     if (!llm) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/agent/memory-tool-call-flow.test.ts:23:3
+     21|
+     22| runIntegration('Memory tool call flow (LM Studio)', () => {
+     23|   it('ingests tool calls/results and follow-up responses', async () =>…
+       |   ^
+     24|     const llm = await createLmstudioLLM();
+     25|     if (!llm) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts:403:33
+    401|       }
+    402|
+    403|       expect(toolCallsDetected).toBeGreaterThan(0);
+       |                                 ^
+    404|     } finally {
+    405|       await llm.cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+Error: ENOENT: no such file or directory, stat '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper'
+ ❯ tests/integration/tools/terminal/isolated-pty-session.test.ts:66:27
+     64|
+     65|   it('repairs non-executable node-pty spawn-helper before starting the…
+     66|     const originalMode = (await stat(helperPath)).mode & 0o777;
+       |                           ^
+     67|     const nonExecutableMode = originalMode & ~0o111;
+     68|     let session: InstanceType<NonNullable<typeof IsolatedPtySessionCla…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+AssertionError: promise resolved "TerminalResult{ …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-8lzYpS",
++   "exitCode": 0,
++   "stdout": "should-not-start
++ ",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:184:108
+    182|     fs.chmodSync(inaccessibleRoot, 0o600);
+    183|     try {
+    184|       await expect(runBash({ workspaceRootPath: workspaceRoot }, 'echo…
+       |                                                                                                            ^
+    185|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    186|       expect(executeSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+AssertionError: promise resolved "{ pid: 7493, status: 'running', …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-XTaSDH",
++   "outputFile": "/tmp/autobyteus-background-tasks/b05ca428-eee7-43ee-a427-b7fd90d55add/call-1796930764280-7481.log",
++   "pid": 7493,
++   "status": "running",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:200:89
+    198|     fs.chmodSync(inaccessibleRoot, 0o600);
+    199|     try {
+    200|       await expect(runBash(context, 'echo should-not-start', inaccessi…
+       |                                                                                         ^
+    201|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    202|       expect(startSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  8 failed | 402 passed | 23 skipped (433)
+      Tests  9 failed | 2555 passed | 106 skipped (2670)
+   Start at  19:26:02
+   Duration  125.00s (transform 12.40s, setup 13.22s, import 177.36s, tests 482.87s, environment 29ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

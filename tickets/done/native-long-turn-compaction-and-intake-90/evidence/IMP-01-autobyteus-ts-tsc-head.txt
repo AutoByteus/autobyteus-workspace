@@ -1,0 +1,344 @@
+# IMP-01
+# Command: npx tsc --noEmit -p tsconfig.json (autobyteus-ts)
+# Commit: 12516feb7f
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: Base list: IMP-01-autobyteus-ts-tsc-base.txt (3c3c1dc497). 202 errors vs 204, all in tests; no src errors; 0 new.
+
+tests/integration/agent/edit-file-benchmark-flow.test.ts(210,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(261,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(303,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(367,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(413,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(445,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(483,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(535,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(581,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(612,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(646,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(680,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(721,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(754,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(786,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(828,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(862,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(897,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(930,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(964,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(998,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1041,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1070,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1099,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1166,67): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1167,64): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1212,96): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1219,96): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1265,71): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/edit-file-benchmark-flow.test.ts(1266,68): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/edit-file-diagnostics.test.ts(358,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(408,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(449,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(494,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(525,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(562,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(592,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(625,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(658,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/edit-file-diagnostics.test.ts(699,14): error TS7006: Parameter 'paths' implicitly has an 'any' type.
+tests/integration/agent/gemini-read-file-m4a-live.test.ts(28,34): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/test-vault.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/gemini-read-file-m4a-live.test.ts'
+    Imported via '../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/native-tool-search-live.test.ts'
+    Imported via '../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/openai-read-file-strict-live.test.ts'
+    Imported via '../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/openai-single-agent-flow.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/handlers/api-tool-call-handler-live.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/handlers/claude-tool-call-handler-live.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/handlers/gemini-tool-call-handler-live.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/agent/handlers/mistral-tool-call-handler-live.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/anthropic-llm-image.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/anthropic-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/deepseek-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/gemini-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/glm-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/grok-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/kimi-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/mistral-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/openai-compatible-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/openai-llm-image.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/openai-llm.test.ts'
+    Imported via '../../../../../test-support/test-vault/test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/integration/llm/api/qwen-llm.test.ts'
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(93,67): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(94,64): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(95,66): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(172,71): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(173,68): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(174,70): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(310,69): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(311,66): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(312,68): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(415,73): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(416,70): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts(417,72): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/native-tool-search-flow.test.ts(116,44): error TS2345: Argument of type '(payload: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/native-tool-search-live.test.ts(122,77): error TS2345: Argument of type '(payload: any) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/native-tool-search-live.test.ts(125,81): error TS2345: Argument of type '(payload: any) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/provider-native-tool-continuation-flow.test.ts(111,18): error TS2353: Object literal may only specify known properties, and 'prompt_tokens' does not exist in type '{ input_tokens: number | null; output_tokens: number | null; total_tokens: number | null; usage_scope: "per_call"; model_provider: string | null; model_identifier: string | null; ... 14 more ...; billable_output_tokens?: number | ... 1 more ... | undefined; }'.
+tests/integration/agent/provider-native-tool-continuation-flow.test.ts(119,16): error TS2353: Object literal may only specify known properties, and 'prompt_tokens' does not exist in type '{ input_tokens: number | null; output_tokens: number | null; total_tokens: number | null; usage_scope: "per_call"; model_provider: string | null; model_identifier: string | null; ... 14 more ...; billable_output_tokens?: number | ... 1 more ... | undefined; }'.
+tests/integration/agent/read-file-media-native-agent-flow.test.ts(83,74): error TS2353: Object literal may only specify known properties, and 'prompt_tokens' does not exist in type '{ input_tokens: number | null; output_tokens: number | null; total_tokens: number | null; usage_scope: "per_call"; model_provider: string | null; model_identifier: string | null; ... 14 more ...; billable_output_tokens?: number | ... 1 more ... | undefined; }'.
+tests/integration/agent/read-file-media-native-agent-flow.test.ts(86,76): error TS2353: Object literal may only specify known properties, and 'prompt_tokens' does not exist in type '{ input_tokens: number | null; output_tokens: number | null; total_tokens: number | null; usage_scope: "per_call"; model_provider: string | null; model_identifier: string | null; ... 14 more ...; billable_output_tokens?: number | ... 1 more ... | undefined; }'.
+tests/integration/agent/run-bash-benchmark-flow.test.ts(664,67): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/run-bash-benchmark-flow.test.ts(665,64): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/run-bash-benchmark-flow.test.ts(748,71): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/run-bash-benchmark-flow.test.ts(749,68): error TS2345: Argument of type '(payload?: unknown) => number' is not assignable to parameter of type 'Listener'.
+  Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/runtime/agent-runtime-compaction.test.ts(101,103): error TS2322: Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/runtime/agent-runtime-compaction.test.ts(102,97): error TS2322: Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/runtime/agent-runtime-compaction.test.ts(161,89): error TS2322: Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/runtime/agent-runtime-compaction.test.ts(221,104): error TS2322: Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/runtime/agent-runtime-compaction.test.ts(222,86): error TS2322: Type 'number' is not assignable to type 'void | Promise<void>'.
+tests/integration/agent/tool-approval-flow.test.ts(191,66): error TS7031: Binding element 'message' implicitly has an 'any' type.
+tests/integration/agent/tool-approval-flow.test.ts(431,21): error TS2352: Conversion of type 'EventEnvelope | undefined' to type '{ event: ToolResultEvent; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'EventEnvelope' is not comparable to type '{ event: ToolResultEvent; }'.
+    Types of property 'event' are incompatible.
+      Type 'BaseEvent' is missing the following properties from type 'ToolResultEvent': toolName, result, isDenied
+tests/integration/agent/tool-approval-flow.test.ts(485,21): error TS2352: Conversion of type 'EventEnvelope | undefined' to type '{ event: ToolResultEvent; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'EventEnvelope' is not comparable to type '{ event: ToolResultEvent; }'.
+    Types of property 'event' are incompatible.
+      Type 'BaseEvent' is missing the following properties from type 'ToolResultEvent': toolName, result, isDenied
+tests/integration/llm/api/kimi-llm.test.ts(270,17): error TS2554: Expected 2-4 arguments, but got 1.
+tests/integration/llm/api/mistral-llm.test.ts(56,17): error TS2554: Expected 2-4 arguments, but got 1.
+tests/integration/tools/multimedia/download-media-tool.test.ts(32,9): error TS2322: Type 'unknown' is not assignable to type 'string'.
+tests/integration/tools/multimedia/download-media-tool.test.ts(62,7): error TS2322: Type 'unknown' is not assignable to type 'string'.
+tests/integration/tools/terminal/isolated-pty-session.test.ts(88,22): error TS2339: Property 'close' does not exist on type 'never'.
+tests/integration/tools/terminal/terminal-tools.test.ts(159,14): error TS18046: 'result' is of type 'unknown'.
+tests/integration/tools/terminal/terminal-tools.test.ts(161,14): error TS18046: 'result' is of type 'unknown'.
+tests/integration/tools/tool-state.test.ts(9,18): error TS18047: 'current' is possibly 'null'.
+tests/integration/tools/usage/providers/tool-schema-provider.test.ts(43,32): error TS2339: Property 'name' does not exist on type '{}'.
+tests/setup.ts(6,44): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/credential-environment.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '../../test-support/test-vault/credential-environment.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/setup.ts'
+    Imported via './credential-environment.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/test-vault.ts'
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+tests/setup.ts(7,42): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/live-provider-test.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '../../test-support/test-vault/live-provider-test.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/setup.ts'
+    Imported via './live-provider-test.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/test-vault.ts'
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+tests/unit/agent/agent.test.ts(50,3): error TS2322: Type 'Mock<(event: any) => Promise<{ accepted: boolean; code: string; turnId: any; invocationId: any; }>>' is not assignable to type '(event: ToolExecutionApprovalEvent) => Promise<PostToolApprovalResult>'.
+  Type 'Promise<{ accepted: boolean; code: string; turnId: any; invocationId: any; }>' is not assignable to type 'Promise<PostToolApprovalResult>'.
+    Type '{ accepted: boolean; code: string; turnId: any; invocationId: any; }' is not assignable to type 'PostToolApprovalResult'.
+      Property 'message' is missing in type '{ accepted: boolean; code: string; turnId: any; invocationId: any; }' but required in type '{ accepted: false; code: "interrupted_turn"; invocationId: string; turnId: string; message: string; }'.
+tests/unit/agent/agent.test.ts(56,3): error TS2322: Type 'Mock<(event: any) => Promise<{ accepted: boolean; code: string; turnId: any; invocationId: any; }>>' is not assignable to type '(event: ToolResultEvent) => Promise<PostToolResultResult>'.
+  Type 'Promise<{ accepted: boolean; code: string; turnId: any; invocationId: any; }>' is not assignable to type 'Promise<PostToolResultResult>'.
+    Type '{ accepted: boolean; code: string; turnId: any; invocationId: any; }' is not assignable to type 'PostToolResultResult'.
+      Property 'message' is missing in type '{ accepted: boolean; code: string; turnId: any; invocationId: any; }' but required in type '{ accepted: false; code: "interrupted_turn"; invocationId: string; turnId: string; message: string; }'.
+tests/unit/agent/bootstrap-steps/system-prompt-processing-step.test.ts(93,47): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+tests/unit/agent/event-inbox/agent-event-inbox.test.ts(70,67): error TS2339: Property 'origin' does not exist on type 'AgentEventInboxEntry<BaseEvent>'.
+tests/unit/agent/factory/agent-factory.test.ts(234,5): error TS2349: This expression is not callable.
+  Type 'never' has no call signatures.
+tests/unit/agent/loop/agent-turn-runner.test.ts(206,76): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+tests/unit/agent/loop/agent-turn-runner.test.ts(209,20): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.
+tests/unit/agent/loop/agent-turn-runner.test.ts(209,73): error TS2339: Property 'turnId' does not exist on type 'never'.
+tests/unit/agent/loop/agent-turn-runner.test.ts(215,11): error TS2358: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.
+tests/unit/agent/loop/llm-phase-memory-compaction-configuration.test.ts(185,94): error TS2554: Expected 1 arguments, but got 2.
+tests/unit/agent/loop/llm-response-stream-collector.test.ts(15,52): error TS2345: Argument of type '{ turnId: string; notifier: any; toolCallsEnabled: boolean; }' is not assignable to parameter of type '{ turnId: string; notifier: AgentExternalEventNotifier | null; toolCallsEnabled: boolean; toolSearchEnabled: boolean; }'.
+  Property 'toolSearchEnabled' is missing in type '{ turnId: string; notifier: any; toolCallsEnabled: boolean; }' but required in type '{ turnId: string; notifier: AgentExternalEventNotifier | null; toolCallsEnabled: boolean; toolSearchEnabled: boolean; }'.
+tests/unit/agent/pipelines/agent-input-pipeline.test.ts(135,19): error TS18047: 'result.llmUserMessage' is possibly 'null'.
+tests/unit/agent/pipelines/agent-input-pipeline.test.ts(166,19): error TS18047: 'result.llmUserMessage' is possibly 'null'.
+tests/unit/agent/pipelines/agent-input-pipeline.test.ts(197,32): error TS18047: 'result.llmUserMessage' is possibly 'null'.
+tests/unit/agent/pipelines/agent-input-pipeline.test.ts(237,32): error TS18047: 'result.llmUserMessage' is possibly 'null'.
+tests/unit/agent/pipelines/agent-input-pipeline.test.ts(263,19): error TS18047: 'result.llmUserMessage' is possibly 'null'.
+tests/unit/agent/platform-input-preface-memory.test.ts(110,78): error TS2345: Argument of type '{ content: string; senderId: string; originalContent: string; }' is not assignable to parameter of type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+  Property 'noticeId' is missing in type '{ content: string; senderId: string; originalContent: string; }' but required in type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+tests/unit/agent/platform-input-preface-memory.test.ts(111,61): error TS2345: Argument of type '{ content: string; senderId: string; originalContent: string; }' is not assignable to parameter of type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+  Property 'noticeId' is missing in type '{ content: string; senderId: string; originalContent: string; }' but required in type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+tests/unit/agent/platform-input-preface-memory.test.ts(112,46): error TS2345: Argument of type '{ originalContent: null; content: string; senderId: string; }' is not assignable to parameter of type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+  Property 'noticeId' is missing in type '{ originalContent: null; content: string; senderId: string; }' but required in type 'Readonly<{ content: string; senderId: string; originalContent: string | null; noticeId: string | null; recordAsNotice?: boolean | undefined; }>'.
+tests/unit/llm/api/anthropic-llm-claude-5-5.test.ts(252,16): error TS18046: 'nativeTurn.blocks' is of type 'unknown'.
+tests/unit/llm/api/compaction-single-attempt-transport.test.ts(23,55): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider; hostUrl: string; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider; hostUrl: string; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/compaction-single-attempt-transport.test.ts(30,50): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider.ANTHROPIC; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider.ANTHROPIC; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/gemini-llm.test.ts(65,86): error TS2345: Argument of type '(runtime: "vertex" | "api_key") => Promise<void>' is not assignable to parameter of type '(...args: ["api_key", "AI Studio"] | ["vertex", "Vertex Express"] | ["vertex", "Vertex Project"]) => Awaitable<void>'.
+  Types of parameters 'runtime' and 'args' are incompatible.
+    Type '["api_key", "AI Studio"] | ["vertex", "Vertex Express"] | ["vertex", "Vertex Project"]' is not assignable to type '[runtime: "vertex" | "api_key"]'.
+      Type '["api_key", "AI Studio"]' is not assignable to type '[runtime: "vertex" | "api_key"]'.
+        Source has 2 element(s) but target allows only 1.
+tests/unit/llm/api/llm-endpoint-requests.test.ts(26,74): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/llm-endpoint-requests.test.ts(32,46): error TS2552: Cannot find name 'RequestInfo'. Did you mean 'RequestInit'?
+tests/unit/llm/api/llm-endpoint-requests.test.ts(86,32): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider.OLLAMA; hostUrl: string; llmClass: typeof GrokLLM; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider.OLLAMA; hostUrl: string; llmClass: typeof GrokLLM; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/nonstreaming-finish.test.ts(14,54): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider; hostUrl: string; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider; hostUrl: string; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/nonstreaming-finish.test.ts(23,53): error TS2345: Argument of type '{ name: string; value: string; provider: LLMProvider.ANTHROPIC; }' is not assignable to parameter of type 'LLMModelOptions'.
+  Property 'canonicalName' is missing in type '{ name: string; value: string; provider: LLMProvider.ANTHROPIC; }' but required in type 'LLMModelOptions'.
+tests/unit/llm/api/openai-compatible-request-builder.test.ts(30,20): error TS2352: Conversion of type 'ChatCompletionCreateParams' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ChatCompletionCreateParamsStreaming' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'ChatCompletionCreateParamsStreaming'.
+tests/unit/llm/api/openai-compatible-request-builder.test.ts(75,20): error TS2352: Conversion of type 'ChatCompletionCreateParams' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type 'ChatCompletionCreateParamsStreaming' is not comparable to type 'Record<string, unknown>'.
+    Index signature for type 'string' is missing in type 'ChatCompletionCreateParamsStreaming'.
+tests/unit/llm/extensions/base-extension.test.ts(25,27): error TS2554: Expected 0 arguments, but got 1.
+tests/unit/llm/extensions/base-extension.test.ts(26,26): error TS2554: Expected 0 arguments, but got 2.
+tests/unit/llm/extensions/extension-registry.test.ts(39,25): error TS2345: Argument of type 'typeof ExtA' is not assignable to parameter of type 'new (...args: unknown[]) => ExtA'.
+  Types of construct signatures are incompatible.
+    Type 'new (llm: BaseLLM) => ExtA' is not assignable to type 'new (...args: unknown[]) => ExtA'.
+      Types of parameters 'llm' and 'args' are incompatible.
+        Type 'unknown' is not assignable to type 'BaseLLM'.
+tests/unit/llm/extensions/extension-registry.test.ts(54,25): error TS2345: Argument of type 'typeof ExtA' is not assignable to parameter of type 'new (...args: unknown[]) => ExtA'.
+  Types of construct signatures are incompatible.
+    Type 'new (llm: BaseLLM) => ExtA' is not assignable to type 'new (...args: unknown[]) => ExtA'.
+      Types of parameters 'llm' and 'args' are incompatible.
+        Type 'unknown' is not assignable to type 'BaseLLM'.
+tests/unit/llm/llm-factory-config-composition.test.ts(44,5): error TS2322: Type 'typeof CapturingLLM' is not assignable to type 'LLMClientClass | undefined'.
+  Type 'typeof CapturingLLM' is not assignable to type 'new (model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver | undefined, endpoint?: Readonly<{ baseUrl: string; }> | undefined) => BaseLLM'.
+    Types of construct signatures are incompatible.
+      Type 'new (model: LLMModel, config: LLMConfig, resolver: ProviderApiKeyResolver) => CapturingLLM' is not assignable to type 'new (model: LLMModel, config: LLMConfig, apiKeyResolver?: ProviderApiKeyResolver | undefined, endpoint?: Readonly<{ baseUrl: string; }> | undefined) => BaseLLM'.
+        Types of parameters 'resolver' and 'apiKeyResolver' are incompatible.
+          Type 'ProviderApiKeyResolver | undefined' is not assignable to type 'ProviderApiKeyResolver'.
+            Type 'undefined' is not assignable to type 'ProviderApiKeyResolver'.
+tests/unit/llm/models.test.ts(72,9): error TS2353: Object literal may only specify known properties, and 'apiKey' does not exist in type '{ id: string; name: string; providerType: LLMProvider.OPENAI_COMPATIBLE; baseUrl: string; }'.
+tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(109,7): error TS2322: Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters 'url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(149,9): error TS2322: Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters '_url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+tests/unit/llm/prompt-renderers/openai-chat-renderer.test.ts(31,24): error TS2339: Property 'tool_calls' does not exist on type 'ChatCompletionMessageParam'.
+  Property 'tool_calls' does not exist on type 'ChatCompletionDeveloperMessageParam'.
+tests/unit/llm/supported-model-definitions.test.ts(50,14): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(54,14): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(61,12): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(72,12): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(94,12): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(104,12): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(237,12): error TS18048: 'definition.defaultConfig' is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(280,12): error TS2532: Object is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(338,12): error TS18048: 'definition.defaultConfig' is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(403,12): error TS18048: 'definition.defaultConfig' is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(449,14): error TS18048: 'definition.defaultConfig' is possibly 'undefined'.
+tests/unit/llm/supported-model-definitions.test.ts(503,12): error TS18048: 'definition.defaultConfig' is possibly 'undefined'.
+tests/unit/llm/utils/llm-config.test.ts(257,37): error TS2345: Argument of type 'LLMConfigData' is not assignable to parameter of type 'Record<string, unknown>'.
+  Index signature for type 'string' is missing in type 'LLMConfigData'.
+tests/unit/memory/direct-compaction-harness.ts(17,7): error TS2741: Property 'usesCachedSummary' is missing in type '{ requestCachedSummary: () => never; requestTranscriptSummary: () => never; fitsInputBudget: () => never; }' but required in type 'ConversationSummaryPort'.
+tests/unit/secrets/provider-api-key-resolver.test.ts(5,42): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/synthetic-test-vault.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via '../../../../test-support/test-vault/synthetic-test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/unit/secrets/provider-api-key-resolver.test.ts'
+    Imported via '../../../../../test-support/test-vault/synthetic-test-vault.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts/tests/unit/secrets/vault/read-secret-entry.test.ts'
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+tests/unit/secrets/vault-module-graph.test.ts(4,29): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/module-graph/module-graph.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+tests/unit/tools/file/file-tool-schema.test.ts(29,63): error TS2339: Property 'path' does not exist on type '{}'.
+tests/unit/tools/file/file-tool-schema.test.ts(30,66): error TS2339: Property 'base_dir' does not exist on type '{}'.
+tests/unit/tools/multimedia/download-media-tool.test.ts(51,23): error TS18046: 'result' is of type 'unknown'.
+tests/unit/tools/multimedia/download-media-tool.test.ts(76,23): error TS18046: 'result' is of type 'unknown'.
+tests/unit/tools/multimedia/download-media-tool.test.ts(92,12): error TS18046: 'result' is of type 'unknown'.
+tests/unit/tools/terminal/run-bash.test.ts(40,19): error TS2339: Property 'stdout' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stdout' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(41,19): error TS2339: Property 'stderr' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stderr' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(42,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(43,19): error TS2339: Property 'timedOut' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'timedOut' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(45,19): error TS2339: Property 'toJSON' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'toJSON' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(70,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(80,35): error TS2339: Property 'stdout' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stdout' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(87,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(88,35): error TS2339: Property 'stdout' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stdout' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(99,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(100,35): error TS2339: Property 'stdout' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stdout' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(109,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(121,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(220,19): error TS2339: Property 'exitCode' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'exitCode' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/terminal/run-bash.test.ts(221,19): error TS2339: Property 'stdout' does not exist on type 'TerminalResult | BackgroundCommandStarted'.
+  Property 'stdout' does not exist on type 'BackgroundCommandStarted'.
+tests/unit/tools/usage/formatters/anthropic-json-schema-formatter.test.ts(57,12): error TS18046: 'inputSchema' is of type 'unknown'.
+tests/unit/tools/usage/formatters/anthropic-json-schema-formatter.test.ts(58,12): error TS18046: 'inputSchema' is of type 'unknown'.
+tests/unit/tools/usage/formatters/anthropic-json-schema-formatter.test.ts(59,12): error TS18046: 'inputSchema' is of type 'unknown'.
+tests/unit/tools/usage/formatters/gemini-json-schema-formatter.test.ts(56,12): error TS18046: 'parameters' is of type 'unknown'.
+tests/unit/tools/usage/formatters/gemini-json-schema-formatter.test.ts(57,12): error TS18046: 'parameters' is of type 'unknown'.
+tests/unit/tools/usage/formatters/gemini-json-schema-formatter.test.ts(58,12): error TS18046: 'parameters' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(61,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(62,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(63,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(64,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(65,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(66,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(67,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(68,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(69,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(70,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(71,12): error TS18046: 'output.function' is of type 'unknown'.
+tests/unit/tools/usage/formatters/openai-json-schema-formatter.test.ts(85,24): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(22,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(23,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(24,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(25,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(26,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(27,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(31,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(32,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(33,24): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(34,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(35,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(36,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(37,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(38,12): error TS18046: 'schema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/run-bash-openai-schema.test.ts(65,12): error TS18046: 'runSchema.function' is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(54,12): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(55,12): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(56,12): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(57,12): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(76,12): error TS2571: Object is of type 'unknown'.
+tests/unit/tools/usage/providers/tool-schema-provider.test.ts(95,12): error TS2571: Object is of type 'unknown'.
+../test-support/test-vault/live-provider-test.ts(1,48): error TS2307: Cannot find module 'vitest' or its corresponding type declarations.
+../test-support/test-vault/live-provider-test.ts(2,45): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/provider-access-classification.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  The file is in the program because:
+    Imported via './provider-access-classification.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/live-provider-test.ts'
+    Imported via './provider-access-classification.js' from file '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/test-vault.ts'
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"
+../test-support/test-vault/live-provider-test.ts(58,3): error TS2322: Type 'any' is not assignable to type 'never'.
+../test-support/test-vault/live-provider-test.ts(77,45): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../test-support/test-vault/test-vault.ts(17,8): error TS6059: File '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/test-support/test-vault/test-vault-selection.ts' is not under 'rootDir' '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts'. 'rootDir' is expected to contain all source files.
+  File is CommonJS module because '/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/package.json' does not have field "type"

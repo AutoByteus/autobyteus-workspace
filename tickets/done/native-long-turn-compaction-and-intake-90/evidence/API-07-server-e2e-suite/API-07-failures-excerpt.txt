@@ -1,0 +1,114 @@
+Case ID: API-07 (whole server E2E suite). Excerpt of run.log (failures and totals).
+Command: env -i PATH="/root/.autobyteus-e2e/bin:$PATH" HOME=<mktemp -d> TMPDIR="$TMPDIR" pnpm test:e2e  (repository root)
+Commit: c13e437d99 plus this round's test files; built server dist/ of c13e437d99. Date: 2026-12-11 (UTC). Linux root container, Node 22.23.5.
+Causes (not this ticket): /.dockerenv present -> runsInContainer() -> network admission off (NAS-07/11, NAS-29);
+  uid 0 ignores chmod 0o555 (E-002, E-004); sqlite3 CLI not installed (node-vocabulary suite). Follow-up FU-006.
+-----
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2156ms
+     × NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 15ms
+     × NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 2ms
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests | 2 failed) 49881ms
+     × E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued 10181ms
+     × E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record 9831ms
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests | 3 skipped) 8090ms
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:229:7
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:286:38
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:374:66
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+-----
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+Error: spawnSync sqlite3 ENOENT
+ ❯ sqlite tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:138:45
+    136|   return found[0];
+    137| };
+    138| const sqlite = (node: Node, sql: string) => execFileSync("sqlite3", [d…
+       |                                             ^
+    139| const forgetMigrations = (node: Node, ids: string[]) =>
+    140|   sqlite(node, `DELETE FROM app_data_migration_records WHERE migration…
+ ❯ forgetMigrations tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:140:3
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:229:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+AssertionError: expected { …(9) } to match object { status: 'FAILED', attempts: 1, …(3) }
+(4 matching properties omitted from actual)
+- Expected
++ Received
+  {
+    "attempts": 1,
+    "canRetry": false,
+-   "errorMessage": "The retired built-in Project Task Manager folder could not be removed; the cleanup retries on the next start.",
+-   "recoveryAction": "RESTART_TO_RETRY",
+-   "status": "FAILED",
++   "errorMessage": null,
++   "recoveryAction": "NONE",
++   "status": "SUCCEEDED",
+  }
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:286:38
+    284|     // 1. Removal fails: the app starts and serves; the failure is rec…
+    285|     const failed = await studio();
+    286|     expect(await failed.migration()).toMatchObject({ status: "FAILED",…
+       |                                      ^
+    287|     expect(await fs.readFile((await failed.migration()).logPath, "utf8…
+    288|     const manual = (await failed.gql(`mutation($id:String!){runAppData…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:374:66
+    372|
+    373|     const blocked = await standalone("blocked.mjs");
+    374|     expect(await exists(path.join(installedCopy(), "agent.md"))).toBe(…
+       |                                                                  ^
+    375|     expect(blocked.projectTaskManagers).toEqual([RETIRED_ID, REPOSITOR…
+    376|
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+(2 matching properties omitted from actual)
+- Expected
++ Received
+  {
+    "body": {
+-     "code": "NODE_NETWORK_REFUSED",
++     "data": {
++       "__typename": "Query",
++     },
+    },
+-   "statusCode": 403,
++   "statusCode": 200,
+  }
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+    303|     const phone = await pairPhone("Cafe Phone");
+    304|     const refused = { statusCode: 403, body: { code: "NODE_NETWORK_REF…
+    305|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+       |                                                                                                      ^
+    306|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+    307|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+    492|     expect(refusals.length).toBeGreaterThan(10);
+    493|     for (const line of refusals) expect(line).toMatch(/^Node request r…
+    494|     expect(refusals.some((line) => line.includes(`NODE_NETWORK_REFUSED…
+       |                                                                                                         ^
+    495|     expect(refusals.some((line) => line.includes(`NODE_CREDENTIAL_REQU…
+    496|     const leaked = secrets.filter((secret) => output.some((line) => li…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+ Test Files  3 failed | 147 passed | 195 skipped (345)
+      Tests  4 failed | 673 passed | 938 skipped (1615)
+   Start at  00:32:32
+   Duration  2349.30s (transform 29.74s, setup 14.93s, import 678.78s, tests 1604.56s, environment 21ms)
+/home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-server-ts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  autobyteus-server-ts@0.1.1 test: `vitest --run tests/e2e`
+Exit status 1

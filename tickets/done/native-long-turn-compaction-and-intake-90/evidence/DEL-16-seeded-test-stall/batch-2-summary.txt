@@ -1,0 +1,7 @@
+     × ingests memory around LLM responses 20018ms
+     × ingests tool calls/results and follow-up responses 20018ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/agent/memory-llm-flow.test.ts > Memory assembler with LM Studio > ingests memory around LLM responses
+ FAIL  tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+ Test Files  2 failed | 44 passed | 1 skipped (47)
+      Tests  2 failed | 445 passed | 6 skipped (453)

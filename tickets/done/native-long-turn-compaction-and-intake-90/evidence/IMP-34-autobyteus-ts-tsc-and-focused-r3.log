@@ -1,0 +1,11 @@
+# IMP-34
+# Command: cd autobyteus-ts && tsc --noEmit (error count, src count); npx vitest run tests/unit/memory tests/unit/agent tests/integration/agent/agent-loop-event-sequence.test.ts tests/integration/memory
+# Commit: cad6c0be93
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# CR-007 touched memory-manager.ts and agent-worker.ts (imports only).
+
+errors: 202
+errors in src: 0
+ Test Files  136 passed (136)
+      Tests  969 passed (969)

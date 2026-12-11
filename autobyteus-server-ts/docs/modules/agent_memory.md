@@ -288,12 +288,16 @@ Compactor definitions/settings are not imported or deleted.
 
 One summary operation permits at most two cached and three transcript attempts,
 each one provider call.
-Planning/input construction happens before generation. Exhaustion retains the
-same pending operation and exposes a fresh failure epoch. A later accepted user
-message supplies one retry permit; pre-failure queued input and agent/system
-messages do not. At a pre-parent gate A stays held, then B can authorize recovery
-so A dispatches before B once each. Post-response failure is a next-turn gate.
-These are live-queue semantics, not durable workflow replay after restart.
+Planning/input construction happens before generation. Compaction runs before
+every model request of a native turn. An exhausted failure the turn can go on
+without (the next request still fits, or the answer was already given) is a
+diagnostic: the turn continues and no block exists. Only a request that cannot
+be sent without compaction holds its turn (the block names `heldTurnId`) with a
+fresh failure epoch. A later accepted user message supplies one retry permit;
+pre-failure queued input and agent/system messages do not. A held A stays held,
+then B can authorize recovery so A dispatches before B once each; while the
+block exists AgentRun dispatches nothing. These are live-queue semantics, not
+durable workflow replay after restart.
 
 The committer prepares/copies archive evidence while active raw remains intact,
 atomically replaces the versionless snapshot as the commit point, installs the

@@ -2,6 +2,7 @@ import type { CompactionRetryRequest, CompactionRecoveryBlock } from "autobyteus
 import { AgentEventStream, getBackgroundManager, type BackgroundProcessManager } from "autobyteus-ts";
 import type { AgentContext } from "autobyteus-ts/agent/context/agent-context.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import type { ActiveTurnAppendResult } from "autobyteus-ts/agent/turn-input-intake.js";
 import { NO_ACTIVE_TURN, type AgentOperationResult } from "../../domain/agent-operation-result.js";
 import type { AgentRunContext, RuntimeAgentRunContext } from "../../domain/agent-run-context.js";
 import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
@@ -31,10 +32,10 @@ export type AutoByteusAgentLike = {
   agentId: string;
   getCompactionRecovery: () => CompactionRecoveryBlock | null;
   authorizeCompactionRetry: (input: CompactionRetryRequest) => "accepted" | "stale" | "stopped";
-  revokeUnusedCompactionRetry: (input: CompactionRetryRequest) => "revoked" | "stale" | "in_use";
   context?: AgentContext;
   currentStatus?: string;
   postUserMessage?: (message: AgentInputUserMessage) => Promise<void>;
+  appendToActiveTurn?: (turnId: string, message: AgentInputUserMessage) => Promise<ActiveTurnAppendResult>;
   postToolExecutionApproval?: (
     toolInvocationId: string,
     isApproved: boolean,
@@ -123,9 +124,8 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     kind: "supported",
     getSnapshot: () => this.agent.getCompactionRecovery(),
     authorize: async (input) => this.isActive() ? this.agent.authorizeCompactionRetry(input) : "stopped",
-    revokeUnused: async (input) => this.agent.revokeUnusedCompactionRetry(input),
   };
-  readonly inputCapabilities = { activeTurnAppend: "unsupported" } as const;
+  readonly inputCapabilities = { activeTurnAppend: "supported" } as const;
   private readonly eventConverter: AutoByteusStreamEventConverter;
   private readonly context: AgentRunContext<RuntimeAgentRunContext>;
   private readonly sourceListeners = new Set<AgentRunSourceEventBatchListener>();
@@ -217,20 +217,11 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
   async dispatchUserInput(
     dispatch: AgentRunBackendInputDispatch,
   ): Promise<AgentRunBackendInputDispatchResult> {
-    if (dispatch.kind !== "start_turn") {
-      return {
-        forwarded: false,
-        delivery: "not_delivered",
-        code: "UNSUPPORTED_RUNTIME_COMMAND",
-        message: "AutoByteus does not support active-turn input append.",
-        turnId: null,
-      };
-    }
-    if (!this.agent.postUserMessage || !this.isActive()) {
+    const delivers = Boolean(dispatch.kind === "start_turn" ? this.agent.postUserMessage : this.agent.appendToActiveTurn);
+    if (!delivers || !this.isActive()) {
       const result = buildRunNotFoundResult(this.runId);
       return {
         forwarded: false,
-        delivery: "not_delivered",
         code: result.code,
         message: result.message,
         turnId: null,
@@ -238,7 +229,8 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
     }
     try {
       await this.pendingSystemInstructionEvent.publishOnce(this.runId, this.sourceListeners);
-      await this.agent.postUserMessage(dispatch.message);
+      if (dispatch.kind === "append_to_active_turn") return await this.appendToActiveTurn(dispatch.turnId, dispatch.message);
+      await this.agent.postUserMessage!(dispatch.message);
       return {
         forwarded: true,
         turnId: null,
@@ -248,12 +240,33 @@ export class AutoByteusAgentRunBackend implements AgentRunBackend {
       const result = buildCommandFailure("send user input", error);
       return {
         forwarded: false,
-        delivery: "uncertain",
         code: result.code,
         message: result.message,
         turnId: null,
       };
     }
+  }
+
+  /**
+   * DS-006: the running turn takes the message at its next request boundary, or refuses it when it
+   * ends (or the runtime stops) first. A refused message was never recorded or sent, so AgentRun
+   * requeues it for the next turn.
+   */
+  private async appendToActiveTurn(
+    turnId: string,
+    message: AgentInputUserMessage,
+  ): Promise<AgentRunBackendInputDispatchResult> {
+    const result = await this.agent.appendToActiveTurn!(turnId, message);
+    if (result.kind === "taken") {
+      return { forwarded: true, turnId: result.turnId, platformAgentRunId: this.getPlatformAgentRunId() };
+    }
+    return {
+      forwarded: false,
+      code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT",
+      message: `Turn '${turnId}' ended before it took this message.`,
+      turnId: null,
+      undeliveredRetryAsStart: true,
+    };
   }
 
   async approveToolInvocation(

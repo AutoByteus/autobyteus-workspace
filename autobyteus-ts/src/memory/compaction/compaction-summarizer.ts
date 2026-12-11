@@ -9,6 +9,7 @@ import {
   type CompressionAttemptObservation,
 } from './compaction-execution.js';
 import type { ConversationSummaryPort, SummaryAttemptResult, SummaryRequestIdentity } from './conversation-summary-port.js';
+import type { CompactionPlanningBudget } from './compaction-planning-budget.js';
 
 export const CACHED_SUMMARY_ATTEMPTS = 2;
 export const TRANSCRIPT_SUMMARY_ATTEMPTS = 3;
@@ -20,6 +21,8 @@ export type CompactionSummaryInput = Readonly<{
   transcriptContent: string;
   operationId: string;
   executionTurnId: string;
+  /** The attempt's planning budget (latest observation). */
+  budget: CompactionPlanningBudget;
   signal: AbortSignal;
   observe?: (event: CompressionAttemptObservation) => void;
 }>;
@@ -40,7 +43,7 @@ export class CompactionSummarizer {
   async summarize(input: CompactionSummaryInput): Promise<string> {
     const { signal } = input;
     let attempt = 0;
-    if (this.port.usesCachedSummary() && this.port.fitsInputBudget(input.baselineMessages, COMPACTION_SUMMARY_INSTRUCTION)) {
+    if (this.port.usesCachedSummary() && this.port.fitsInputBudget(input.baselineMessages, COMPACTION_SUMMARY_INSTRUCTION, input.budget)) {
       for (let round = 1; round <= CACHED_SUMMARY_ATTEMPTS; round++) {
         signal.throwIfAborted();
         try {
@@ -63,7 +66,9 @@ export class CompactionSummarizer {
   }
 
   private async attempt(input: CompactionSummaryInput, attempt: number, mode: CompactionSummaryMode): Promise<string> {
-    const identity: SummaryRequestIdentity = { operationId: input.operationId, executionTurnId: input.executionTurnId, attempt };
+    const identity: SummaryRequestIdentity = {
+      operationId: input.operationId, executionTurnId: input.executionTurnId, attempt, budget: input.budget,
+    };
     let execution: CompactionExecutionMetadata | null = null;
     this.observe(input, { attempt, mode, outcome: 'started' });
     try {

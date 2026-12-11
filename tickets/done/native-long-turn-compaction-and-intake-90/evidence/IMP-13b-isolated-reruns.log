@@ -1,0 +1,13 @@
+# IMP-13b
+# Command: vitest run http-managed-mcp-server (env -i and normal shell), memory-llm-flow + memory-tool-call-flow, each alone
+# Commit: 5b95529d66
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: all pass alone; in the full run they fail under load (MCP wrong-token case) or share the LM Studio setup, as IMP-02b recorded for the memory flows.
+
+== env -i http-managed-mcp-server
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+== http-managed-mcp-server
+      Tests  6 passed (6)
+== memory flows
+      Tests  2 passed (2)

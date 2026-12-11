@@ -202,10 +202,6 @@ export class AgentRunInputAdmissionState {
       this.activeClaim?.sequence === entrySequence;
   }
 
-  observedClaimTurnId(claim: AgentRunInputDispatchClaim): string | null {
-    return this.getActiveClaim(claim)?.observedTurnId ?? null;
-  }
-
   applyDispatchResult(
     claim: AgentRunInputDispatchClaim,
     result: AgentRunBackendInputDispatchResult,
@@ -215,6 +211,12 @@ export class AgentRunInputAdmissionState {
 
     // The backend proved nothing reached the provider: keep the entry at its FIFO position.
     const undelivered = !result.forwarded && result.undeliveredRetryAsStart === true;
+    // AR-002: under a root shutdown nothing starts again; an undelivered input is cancelled, as the fence cancels queued input.
+    if (undelivered && this.rootShutdownFenced) {
+      this.cancelUnforwarded(entry);
+      this.clearClaim(entry);
+      return { forwarded: false };
+    }
     if (undelivered && claim.dispatch.kind === "append_to_active_turn") {
       entry.notInto = claim.dispatch.turnId;
       this.requeue(entry);
@@ -370,7 +372,7 @@ export class AgentRunInputAdmissionState {
   get highWaterMark(): number { return this.nextSequence - 1; }
 
   observeRecovery(block: CompactionRecoveryBlockDto | null): void {
-    const held = block?.position.kind === "held_turn" && block.state !== "recovering" ? block.position.turnId : null;
+    const held = block && block.state !== "recovering" ? block.heldTurnId : null;
     for (const entry of this.entries) {
       entry.heldTurnId = held && this.terminalMatchesEntry(entry, held) ? held : null;
       this.applyHeldProjection(entry);
@@ -421,26 +423,13 @@ export class AgentRunInputAdmissionState {
         continue;
       }
       if (entry.state !== "committed" && entry.state !== "queued") continue;
-      entry.state = "terminal";
-      safeNotify(entry.observer, {
-        kind: "cancelled",
-        code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD",
-      });
-      this.removeEntry(entry);
+      this.cancelUnforwarded(entry);
     }
   }
 
   reopen(): void {
     if (this.rootShutdownFenced) return;
     this.accepting = true;
-  }
-
-  settleUndeterminedDispatchAfterTermination(claim: AgentRunInputDispatchClaim): void {
-    const entry = this.getActiveClaim(claim);
-    if (!entry) return;
-    this.failEntry(entry, { code: "AGENT_RUN_TERMINATED_DELIVERY_UNCONFIRMED",
-      message: "Runtime stopped; input delivery was not confirmed and will not be replayed.", turnId: entry.observedTurnId });
-    this.clearClaim(entry);
   }
 
   settleAcceptedTermination(): void {
@@ -523,6 +512,12 @@ export class AgentRunInputAdmissionState {
     if (entry.state === "terminal") return;
     entry.state = "terminal";
     safeNotify(entry.observer, terminal);
+    this.removeEntry(entry);
+  }
+
+  private cancelUnforwarded(entry: InputEntry): void {
+    entry.state = "terminal";
+    safeNotify(entry.observer, { kind: "cancelled", code: "AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD" });
     this.removeEntry(entry);
   }
 

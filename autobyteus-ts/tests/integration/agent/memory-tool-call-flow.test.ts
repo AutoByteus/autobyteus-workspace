@@ -13,6 +13,7 @@ import { defaultToolRegistry } from '../../../src/tools/registry/tool-registry.j
 import { registerWriteFileTool } from '../../../src/tools/file/write-file.js';
 import { OpenAiJsonSchemaFormatter } from '../../../src/tools/usage/formatters/openai-json-schema-formatter.js';
 import { createLmstudioLLM, hasLmstudioConfig } from '../helpers/lmstudio-llm-helper.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 const runIntegration = hasLmstudioConfig() ? describe : describe.skip;
 
@@ -43,7 +44,7 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
       memoryManager.ingestUserMessage(userMessage, turnId, 'LLMUserMessageReadyEvent', []);
 
       const assembler = new LLMRequestAssembler(memoryManager);
-      const request = await assembler.prepareRequest(
+      const request = await assembleTestRequest(assembler, 
         userMessage,
         { turnId, requestId: `${turnId}:llm:1` } as any,
         llm.config.systemMessage,
@@ -72,7 +73,7 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
 
       for (const invocation of invocations) {
         invocation.turnId = turnId;
-        memoryManager.ingestToolIntent(invocation, turnId);
+        memoryManager.ingestToolIntents([invocation], turnId);
         const resultEvent = new ToolResultEvent(
           invocation.name,
           'OK',
@@ -81,11 +82,11 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
           invocation.arguments,
           turnId
         );
-        memoryManager.ingestToolResult(resultEvent, turnId);
+        memoryManager.ingestToolResults([resultEvent], turnId);
       }
 
       const followup = new LLMUserMessage({ content: "All tools finished. Please respond with 'done'." });
-      const followRequest = await assembler.prepareRequest(
+      const followRequest = await assembleTestRequest(assembler, 
         followup,
         { turnId, requestId: `${turnId}:llm:2` } as any,
         llm.config.systemMessage,

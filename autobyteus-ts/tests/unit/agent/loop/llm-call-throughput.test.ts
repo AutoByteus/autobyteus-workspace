@@ -122,7 +122,7 @@ describe('LlmPhase reports each call TPS with its usage', () => {
       const notifyAgentTokenUsageUpdated = vi.fn();
       await new LlmPhase().run(
         { llmUserMessage: new LLMUserMessage({ content: 'poem' }), turnId: turn.turnId,
-          sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage('poem')) },
+          inputRawTraceIds: null, sourceEvent: new UserMessageReceivedEvent(new AgentInputUserMessage('poem')) },
         context, turn,
         { notifyAgentSegmentEvent: vi.fn(), notifyAgentTokenUsageUpdated, notifyAgentErrorOutputGeneration: vi.fn() } as any,
       );

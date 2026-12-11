@@ -21,6 +21,7 @@ import {
   WorkingContextSnapshotBootstrapper,
 } from '../../../../src/memory/restore/working-context-snapshot-bootstrapper.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 
 // The real native path for one agent: MemoryManager -> LLMRequestAssembler -> AnthropicLLM.
 // Only the Anthropic SDK client is substituted, so the captured bodies are the real requests.
@@ -68,10 +69,10 @@ class Agent {
     }
   }
 
-  async prepare(turnId: string, input: string | null, tools: typeof toolsV1, isTurnContinuation = input === null): Promise<RequestPackage> {
-    return new LLMRequestAssembler(this.memory).prepareRequest(
+  async prepare(turnId: string, input: string | null, tools: typeof toolsV1): Promise<RequestPackage> {
+    return assembleTestRequest(new LLMRequestAssembler(this.memory),
       input === null ? null : new LLMUserMessage({ content: input }),
-      { turnId, requestId: `${turnId}:llm:${++this.requestCount}`, isTurnContinuation, signal: new AbortController().signal },
+      { turnId, requestId: `${turnId}:llm:${++this.requestCount}` },
       SYSTEM_PROMPT,
       tools,
     );
@@ -89,7 +90,7 @@ class Agent {
       new CompleteResponse({ content: '', reasoning: thought, providerNativeAssistantTurn: signedTurn(id, thought) }),
       [new ToolInvocation('run_bash', { command: 'pwd' }, id, turnId)], turnId,
     );
-    this.memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, id, undefined, { command: 'pwd' }, turnId), turnId);
+    this.memory.ingestToolResults([new ToolResultEvent('run_bash', { stdout: '/tmp' }, id, undefined, { command: 'pwd' }, turnId)], turnId);
   }
 
   finalAnswer(turnId: string, text: string): void {
@@ -141,7 +142,7 @@ describe('Anthropic conversation requests through the native agent path', () => 
     const first = await agent.request('turn_1', 'Start a long task.', toolsV1);
     agent.toolCycle('turn_1', 'toolu_1', 'Checking first.');
     await agent.request('turn_1', null, toolsV1);
-    agent.memory.ingestToolIntent(new ToolInvocation('run_bash', { command: 'sleep 100' }, 'toolu_2', 'turn_1'), 'turn_1');
+    agent.memory.ingestToolIntents([new ToolInvocation('run_bash', { command: 'sleep 100' }, 'toolu_2', 'turn_1')], 'turn_1');
     agent.memory.finalizePendingToolCallsForTurn('turn_1', 'user_interrupt', { appendToWorkingContext: false });
     agent.memory.appendRawTrace({
       turnId: 'turn_1', traceType: 'operation_boundary', sourceEvent: 'AgentTurnInterruptedEvent',

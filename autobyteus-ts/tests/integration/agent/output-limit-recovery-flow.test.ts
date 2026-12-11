@@ -330,7 +330,6 @@ describe('output-limit recovery through the agent loop', () => {
 
   it.each([
     ['content_filter', 'refusal', 'LLM_RESPONSE_REFUSED'],
-    ['context_window_exceeded', 'model_context_window_exceeded', 'LLM_CONTEXT_WINDOW_EXCEEDED'],
   ] as const)('AC-004: %s ends the turn with a clear error, no tool run, no recovery, and rollback', async (reason, providerReason, code) => {
     const llm = new ScriptedLLM([[toolDelta('call_x', '{"city":"Berlin"}'), end(reason, providerReason)]]);
     harness = await startAgent(llm, tempDir);
@@ -342,7 +341,26 @@ describe('output-limit recovery through the agent loop', () => {
     expect(error?.message).toContain(`provider reason: ${providerReason}`);
     expect(harness.finalResponses().at(-1)).toMatchObject({ isError: true });
     expect(harness.rawTraces().filter((trace) => trace.traceType === OUTPUT_LIMIT_RECOVERY_TRACE_TYPE)).toEqual([]);
-    expect(harness.memoryManager.getWorkingContextMessages().some((message) => message.content === 'Do it.')).toBe(false);
+    // The response is rolled back; the accepted input stays (REQ-013).
+    const messages = harness.memoryManager.getWorkingContextMessages();
+    expect(messages.some((message) => message.content === 'Do it.')).toBe(true);
+    expect(messages.some((message) => message.tool_payload !== null)).toBe(false);
+  }, 20_000);
+
+  it('a context_window_exceeded finish is a size refusal: with no compaction to request, the size message at once, no tool run (DS-005)', async () => {
+    const llm = new ScriptedLLM([[toolDelta('call_x', '{"city":"Berlin"}'), end('context_window_exceeded', 'model_context_window_exceeded')]]);
+    harness = await startAgent(llm, tempDir);
+    await harness.send('Do it.', 1);
+
+    expect(llm.captures).toHaveLength(1);
+    expect(executions).toEqual([]);
+    expect(harness.errors.map((entry) => entry.code)).toEqual(['LLM_CONTEXT_WINDOW_EXCEEDED']);
+    expect(harness.errors[0]?.message).toBe('The conversation is too long for this model. Compacting it did not free enough room. '
+      + 'Send a message to try again, or start a new run with a model that has a larger context window.');
+    expect(harness.finalResponses().at(-1)).toMatchObject({ isError: true });
+    const messages = harness.memoryManager.getWorkingContextMessages();
+    expect(messages.some((message) => message.content === 'Do it.')).toBe(true);
+    expect(messages.some((message) => message.tool_payload !== null)).toBe(false);
   }, 20_000);
 
   it('AC-012: a completed call with invalid JSON is not run; the model gets a retry error and the turn continues', async () => {

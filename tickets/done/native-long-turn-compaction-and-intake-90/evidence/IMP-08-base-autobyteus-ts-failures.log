@@ -1,0 +1,229 @@
+# IMP-08
+# Command: npx vitest run lmstudio-llm, isolated-pty-session, run-bash, agent-single-flow (base worktree)
+# Commit: 3c3c1dc497 (base)
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+
+
+ RUN  v4.1.12 /tmp/ab90-base/autobyteus-ts
+
+ ❯ tests/integration/tools/terminal/isolated-pty-session.test.ts (1 test | 1 failed) 4ms
+     × repairs non-executable node-pty spawn-helper before starting the bridge 3ms
+ ❯ tests/unit/tools/terminal/run-bash.test.ts (15 tests | 2 failed) 323ms
+     × rejects an existing inaccessible absolute cwd before foreground execution starts 36ms
+     × rejects an existing inaccessible absolute cwd before background spawning starts 31ms
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts (7 tests | 1 failed) 66753ms
+     × should emit tool calls for LM Studio 1578ms
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Successfully registered tool definition: 'write_file'
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Discovering LM Studio models from host: http://192.168.2.158:1234
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'singleagent_tester_8882'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'singleagent_tester_8882': LLM instance 'LMStudioLLM' and 1 tools prepared and stored in state.
+AgentContext composed for agent_id 'singleagent_tester_8882'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'singleagent_tester_8882' with config: 'SingleAgent'.
+AgentWorker initialized for agent_id 'singleagent_tester_8882'.
+Registered AgentContext for agent_id 'singleagent_tester_8882'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'singleagent_tester_8882'. Context registered.
+Agent facade initialized for agent_id 'singleagent_tester_8882'.
+Agent 'singleagent_tester_8882' created and stored successfully.
+Agent 'singleagent_tester_8882' requesting runtime to start.
+AgentRuntime for 'singleagent_tester_8882': Starting worker.
+AgentWorker 'singleagent_tester_8882': Starting...
+AgentWorker 'singleagent_tester_8882' asyncRun(): Starting.
+Agent 'singleagent_tester_8882': Runtime init completed (event store initialized).
+Agent 'singleagent_tester_8882': Runtime init completed (status deriver initialized).
+Agent 'singleagent_tester_8882': Runtime init completed (AgentEventInbox initialized).
+Agent 'singleagent_tester_8882': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_8882': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_8882': Bootstrapper starting direct lifecycle execution.
+Agent 'singleagent_tester_8882': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'singleagent_tester_8882': Executing McpServerPrewarmingStep.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_8882': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'singleagent_tester_8882': Executing SystemPromptProcessingStep.
+Agent 'singleagent_tester_8882': No configured skills. Skipping skill catalog.
+Agent 'singleagent_tester_8882': Final processed system prompt configured and captured. Trace ID: rt_1796932475936_52930de5-9105-4e37-a8cc-260409c3f907. Final length: 28.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_8882': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_8882' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Agent 'singleagent_tester_8882' requesting runtime to stop (timeout: 20s).
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_8882': Stop requested.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentExternalEventNotifier (NotifierID: 66fa0213-cbaa-44e1-99c4-7bbe7c9f9c42, AgentID: singleagent_tester_8882) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'singleagent_tester_8882' asyncRun() loop has finished.
+AgentWorker 'singleagent_tester_8882': Running shutdown sequence on worker loop.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentWorker 'singleagent_tester_8882': Shutdown resource cleanup completed successfully.
+AgentWorker 'singleagent_tester_8882': Shutdown sequence completed.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+Unregistered AgentContext for agent_id 'singleagent_tester_8882'.
+AgentRuntime for 'singleagent_tester_8882': Context unregistered.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AgentRuntime for 'singleagent_tester_8882' stop() method completed.
+
+stdout | tests/integration/agent/agent-single-flow.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/agent-single-flow.test.ts (1 test | 1 failed) 120159ms
+     × executes a tool call end-to-end for a single agent 120158ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+AssertionError: expected null not to be null
+ ❯ tests/integration/agent/agent-single-flow.test.ts:180:36
+    178|       if (!created) {
+    179|         const discoveredPath = await findFileContainingContent(tempDir…
+    180|         expect(discoveredPath).not.toBeNull();
+       |                                    ^
+    181|         filePath = discoveredPath as string;
+    182|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/integration/llm/api/lmstudio-llm.test.ts:403:33
+    401|       }
+    402|
+    403|       expect(toolCallsDetected).toBeGreaterThan(0);
+       |                                 ^
+    404|     } finally {
+    405|       await llm.cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/integration/tools/terminal/isolated-pty-session.test.ts > IsolatedPtySession integration > repairs non-executable node-pty spawn-helper before starting the bridge
+Error: ENOENT: no such file or directory, stat '/tmp/ab90-base/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper'
+ ❯ tests/integration/tools/terminal/isolated-pty-session.test.ts:66:27
+     64|
+     65|   it('repairs non-executable node-pty spawn-helper before starting the…
+     66|     const originalMode = (await stat(helperPath)).mode & 0o777;
+       |                           ^
+     67|     const nonExecutableMode = originalMode & ~0o111;
+     68|     let session: InstanceType<NonNullable<typeof IsolatedPtySessionCla…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+AssertionError: promise resolved "TerminalResult{ …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-FXbOMY",
++   "exitCode": 0,
++   "stdout": "should-not-start
++ ",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:184:108
+    182|     fs.chmodSync(inaccessibleRoot, 0o600);
+    183|     try {
+    184|       await expect(runBash({ workspaceRootPath: workspaceRoot }, 'echo…
+       |                                                                                                            ^
+    185|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    186|       expect(executeSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+AssertionError: promise resolved "{ pid: 35035, status: 'running', …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-lpHtCo",
++   "outputFile": "/tmp/autobyteus-background-tasks/33ef47e2-d95b-4ed4-ab83-cfeaebd85891/call-1796932474999-35025.log",
++   "pid": 35035,
++   "status": "running",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:200:89
+    198|     fs.chmodSync(inaccessibleRoot, 0o600);
+    199|     try {
+    200|       await expect(runBash(context, 'echo should-not-start', inaccessi…
+       |                                                                                         ^
+    201|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    202|       expect(startSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  5 failed | 19 passed (24)
+   Start at  19:54:34
+   Duration  121.97s (transform 2.80s, setup 232ms, import 3.65s, tests 187.24s, environment 0ms)
+

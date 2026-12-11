@@ -10,6 +10,7 @@ import { OpenAIChatRenderer } from '../../../src/llm/prompt-renderers/openai-cha
 import { MessageRole, ToolCallPayload } from '../../../src/llm/utils/messages.js';
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'memory-tool-continuation-reasoning-'));
 
@@ -26,8 +27,8 @@ describe('memory-to-render tool continuation reasoning spine', () => {
         assistantContent: 'I will inspect the current directory.',
         assistantReasoning: 'Need the workspace path before answering.'
       });
-      manager.ingestToolResult(
-        new ToolResultEvent('run_bash', { stdout: '/tmp/project\n' }, 'call_1', undefined, { command: 'pwd' }, turnId),
+      manager.ingestToolResults(
+        [new ToolResultEvent('run_bash', { stdout: '/tmp/project\n' }, 'call_1', undefined, { command: 'pwd' }, turnId)],
         turnId
       );
 
@@ -38,8 +39,7 @@ describe('memory-to-render tool continuation reasoning spine', () => {
       expect(snapshotMessages[0].reasoning_content).toBe('Need the workspace path before answering.');
       expect(snapshotMessages[0].tool_payload).toBeInstanceOf(ToolCallPayload);
 
-      const defaultRequest = await new LLMRequestAssembler(manager)
-        .prepareRequest(null, { turnId, requestId: `${turnId}:llm:1` } as any, undefined, []);
+      const defaultRequest = await assembleTestRequest(new LLMRequestAssembler(manager), null, { turnId, requestId: `${turnId}:llm:1` } as any, undefined, []);
       const defaultRendered = await new OpenAIChatRenderer().render(defaultRequest.outboundMessages) as any[];
 
       expect(defaultRendered[0]).toMatchObject({
@@ -58,8 +58,7 @@ describe('memory-to-render tool continuation reasoning spine', () => {
       });
       expect(defaultRendered[0]).not.toHaveProperty('reasoning_content');
 
-      const deepSeekRequest = await new LLMRequestAssembler(manager)
-        .prepareRequest(null, { turnId, requestId: `${turnId}:llm:2` } as any, undefined, []);
+      const deepSeekRequest = await assembleTestRequest(new LLMRequestAssembler(manager), null, { turnId, requestId: `${turnId}:llm:2` } as any, undefined, []);
       const deepSeekRendered = await new DeepSeekChatRenderer().render(deepSeekRequest.outboundMessages) as any[];
 
       expect(deepSeekRendered[0]).toMatchObject({

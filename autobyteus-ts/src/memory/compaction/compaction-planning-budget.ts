@@ -9,6 +9,16 @@ export type CompactionPlanningBudget = Readonly<{
   triggerHeadroomTokens: number;
   postCompactionTargetTokens: number;
   replacementMemoryReserveTokens: number;
+  /** The estimate of the messages of the request whose prompt was observed (calibration). */
+  observedMessageEstimateTokens: number;
+  /** The estimate of that request's tool schemas: request content a compaction cannot remove. */
+  requestOverheadTokens: number;
+}>;
+
+/** What the observed request carried, by the one request-size estimate (`message-budget-strategy.ts`). */
+export type CompactionRequestEstimate = Readonly<{
+  messageEstimateTokens: number;
+  requestOverheadTokens: number;
 }>;
 
 export class CompactionPlanningBudgetError extends Error {
@@ -34,6 +44,7 @@ const requireNonNegativeInteger = (value: number, label: string): number => {
 export const resolveCompactionPlanningBudget = (
   budget: Pick<CompactionTokenBudget, 'inputBudget' | 'triggerThresholdTokens'>,
   observedPromptTokens: number,
+  observedRequest: CompactionRequestEstimate,
 ): CompactionPlanningBudget => {
   const inputBudgetTokens = requireNonNegativeInteger(budget.inputBudget, 'input budget');
   const triggerThresholdTokens = requireNonNegativeInteger(
@@ -41,6 +52,9 @@ export const resolveCompactionPlanningBudget = (
     'trigger threshold',
   );
   const observedTokens = requireNonNegativeInteger(observedPromptTokens, 'observed prompt');
+  const observedMessageEstimateTokens = requireNonNegativeInteger(
+    observedRequest.messageEstimateTokens, 'observed message estimate');
+  const requestOverheadTokens = requireNonNegativeInteger(observedRequest.requestOverheadTokens, 'request overhead');
   const qualityRetentionCapTokens = Math.floor(0.35 * inputBudgetTokens);
   const triggerHeadroomTokens = Math.max(256, Math.ceil(0.10 * triggerThresholdTokens));
   const postCompactionTargetTokens = Math.max(
@@ -77,6 +91,8 @@ export const resolveCompactionPlanningBudget = (
     triggerHeadroomTokens,
     postCompactionTargetTokens,
     replacementMemoryReserveTokens,
+    observedMessageEstimateTokens,
+    requestOverheadTokens,
   });
 };
 

@@ -117,13 +117,6 @@ export class AgentEventInbox {
     return candidate ? this.claim(candidate.entryId) : null;
   }
 
-  claimFirstMatching(
-    lane: InboxLane,
-    predicate: (entry: AgentEventInboxEntry) => boolean,
-  ): AgentEventInboxEntry | null {
-    return this.store.claimFirstMatching(lane, predicate);
-  }
-
   resolveAwaitable(entry: AgentEventInboxEntry, result: InboxEventHandlerResult): void {
     entry.awaitable?.resolve(result);
     entry.awaitable = undefined;
