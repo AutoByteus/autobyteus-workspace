@@ -1,0 +1,11 @@
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 36.8s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS
+node --check OK application-listing-probe
+node --check OK application-setup-without-default-runtime-probe
+node --check OK standalone-agent-error-stop-probe
+node --check OK application-links-desktop-probe
+node --check OK projects-feature-probe

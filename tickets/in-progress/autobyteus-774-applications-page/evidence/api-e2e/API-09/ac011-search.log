@@ -1,0 +1,74 @@
+# API-09 AC-011 search at 1c7177b39f (code 19d767ec23), 2026-12-11T10:15:47Z
+## rg -n -F 'ENABLE_APPLICATIONS' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/api-e2e-testing.md:46:1. **Scenario**: Start application with `ENABLE_APPLICATIONS=false` (or unset).
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/api-e2e-testing.md:49:2. **Scenario**: Start application with `ENABLE_APPLICATIONS=true`.
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/investigation-notes.md:19:- Environment variable: `ENABLE_APPLICATIONS` (maps to `VITE_ENABLE_APPLICATIONS` if using Vite prefixing, but Nuxt 3 `runtimeConfig` can use plain `ENABLE_APPLICATIONS` and map it to `public.enableApplications`).
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/implementation-plan.md:7:1. **Configuration**: Modify `autobyteus-web/nuxt.config.ts` to add `enableApplications` to `runtimeConfig.public`. It will read from `process.env.ENABLE_APPLICATIONS`.
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/implementation-plan.md:28:  - Start app without `ENABLE_APPLICATIONS` env var: "Applications" should be hidden, and direct navigation to `/applications` should redirect.
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/implementation-plan.md:29:  - Start app with `ENABLE_APPLICATIONS=true`: "Applications" should be visible and accessible.
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/future-state-runtime-call-stack.md:27:  -> public.enableApplications = process.env.ENABLE_APPLICATIONS === 'true' (e.g. true)
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/requirements.md:19:- AC-004: `runtimeConfig.public.enableApplications` is initialized from `process.env.ENABLE_APPLICATIONS === 'true'` in `nuxt.config.ts`, defaulting to `false`.
+./autobyteus-web/tickets/done/disable-applications-menu-by-default/requirements.md:23:- Environment variable: `ENABLE_APPLICATIONS`.
+./autobyteus-web/docs/applications.md:73:`setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
+./autobyteus-web/docs/settings.md:580:node any more: Applications is always on (autobyteus-774; `ENABLE_APPLICATIONS`
+./autobyteus-server-ts/docs/modules/applications.md:7:Application-owned runtime orchestration, backend transport, worker lifecycle, and storage ownership are documented separately in [`application_orchestration.md`](./application_orchestration.md), [`application_backend_api_gateway.md`](./application_backend_api_gateway.md), [`application_engine.md`](./application_engine.md), and [`application_storage.md`](./application_storage.md). Applications are always on: there is no switch for the module (autobyteus-774; `ENABLE_APPLICATIONS` is a retired setting).
+./autobyteus-server-ts/docs/modules/applications.md:299:  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is left untouched and
+./autobyteus-server-ts/src/config/app-config-setting-policy.ts:20:  "ENABLE_APPLICATIONS",
+(exit-listing end)
+## rg -n -F 'applications-feature-toggle' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+(exit-listing end)
+## rg -n -F 'Settings → Applications' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+./autobyteus-web/localization/messages/en/applicationsPage.ts:4: * autobyteus-774: the Applications page holds what Settings → Applications did (that section is gone).
+./autobyteus-web/localization/messages/en/applicationsPage.ts:5: * Texts kept from Settings → Applications keep their wording.
+./autobyteus-web/components/applications/ApplicationCard.vue:5:       autobyteus-774 (REQ-001..REQ-004): the installed card also holds what Settings → Applications did, for an owner window:
+./autobyteus-web/components/applications/ApplicationRemoveDialog.vue:2:  <!-- The Remove confirmation of any installed application (Settings → Applications' dialog, moved to the Applications
+./autobyteus-web/components/applications/ApplicationInstallDialog.vue:3:       Skills page's Sources dialog (same shell: title and ✕, sections). It holds what Settings → Applications'
+./autobyteus-web/stores/applicationsPageStore.ts:10: * autobyteus-774 (REQ-001..REQ-005): the Applications page holds what Settings → Applications did. It joins the node's
+./autobyteus-web/pages/applications/index.vue:2:  <!-- autobyteus-774 (REQ-001..REQ-007): one page for the node's applications. Settings → Applications and the Applications
+(exit-listing end)
+## rg -n -F 'Settings > Applications' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+(exit-listing end)
+## rg -n -F 'section=applications' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+./autobyteus-web/docs/applications.md:408:Applications is gone (`/settings?section=applications` opens Settings' first section). There is no GitHub link field.
+./autobyteus-web/docs/settings.md:947:applications is on the Applications page, and `/settings?section=applications` (or the old `application-packages`)
+(exit-listing end)
+## rg -n -F 'Applications is off' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+(exit-listing end)
+## rg -n -F 'Turn on Applications' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+(exit-listing end)
+## rg -n -F 'applicationsCapability' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+./frontend-execution-evidence/full-nuxt-vitest.log:446:stderr | stores/__tests__/applicationsCapabilityStore.spec.ts
+./frontend-execution-evidence/full-nuxt-vitest.log:493:stdout | stores/__tests__/applicationsCapabilityStore.spec.ts
+./frontend-execution-evidence/full-nuxt-vitest.log:501: ✓ stores/__tests__/applicationsCapabilityStore.spec.ts (4 tests) 108ms
+./test-results/event-monitor-html-file-preview/browser-probe.json:712:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/browser-probe.json:3748:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/event-monitor-launcher-browser-probe.json:792:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./test-results/event-monitor-html-file-preview/event-monitor-launcher-browser-probe.json:3408:      "url": "http://127.0.0.1:31043/_nuxt/stores/applicationsCapabilityStore.ts"
+./autobyteus-web/docs/applications.md:72:(`applicationsCapabilityStore`, `middleware/feature-flags.global.ts`, the GraphQL `applicationsCapability` query and
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/api-e2e-testing.md:32:4. `pnpm exec vitest run stores/__tests__/applicationsCapabilityStore.spec.ts components/settings/__tests__/CompactionConfigCard.spec.ts`
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/api-e2e-testing.md:62:| Rebinding during Applications toggle does not overwrite current-node capability state | `applicationsCapabilityStore.spec.ts` | Pass |
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/code-review.md:26:  - `autobyteus-web/stores/applicationsCapabilityStore.ts`
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/code-review.md:29:  - `autobyteus-web/stores/__tests__/applicationsCapabilityStore.spec.ts`
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/code-review.md:46:| `4` | `CR-003` | `Blocker` | `Resolved` | `autobyteus-web/stores/applicationsCapabilityStore.ts`, `autobyteus-web/stores/__tests__/applicationsCapabilityStore.spec.ts` | `setEnabled(...)` now guards against stale old-node mutation completions and resolves against the current binding instead of repopulating stale capability state. |
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/code-review.md:57:| `autobyteus-web/stores/applicationsCapabilityStore.ts` | `175` | `Yes` | `Pass` | `Pass` | `Pass` | `Pass` | `N/A` | `Keep` |
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/code-review.md:66:| Ownership boundary preservation and clarity | `Pass` | `applicationsCapabilityStore` now owns stale-response protection for both read and mutation paths, while `windowNodeContextStore` owns timeout-consistent readiness probing. | None |
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/investigation-notes.md:10:- `autobyteus-web/stores/applicationsCapabilityStore.ts` does wait for bound-backend readiness before querying.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/investigation-notes.md:54:1. `applicationsCapabilityStore.setEnabled()` still lacks `bindingRevision` stale-response protection.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/investigation-notes.md:63:   - `applicationsCapabilityStore.spec.ts` covers rebinding after capability reads, but not rebinding during `setEnabled()`.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/investigation-notes.md:68:1. Bind `applicationsCapabilityStore.setEnabled()` to `bindingRevision` the same way the read path already is, and discard late old-node mutation completions.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/future-state-runtime-call-stack.md:16:3. The card calls `applicationsCapabilityStore.setEnabled(nextEnabled)`.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/future-state-runtime-call-stack.md:17:4. `applicationsCapabilityStore` captures the current `bindingRevision` before waiting for readiness or applying mutation results.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/future-state-runtime-call-stack.md:40:1. `applicationsCapabilityStore` has resolved capability for one bound node.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/handoff-summary.md:26:  - `applicationsCapabilityStore.ts` owns stale-response protection for rebinding during capability mutation.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/handoff-summary.md:36:  - `pnpm exec vitest run stores/__tests__/applicationsCapabilityStore.spec.ts components/settings/__tests__/CompactionConfigCard.spec.ts`
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/implementation.md:43:2. Tighten `autobyteus-web/stores/applicationsCapabilityStore.ts` so the typed capability boundary owns stale-response protection for both reads and writes:
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/implementation.md:51:   - rebinding during `applicationsCapabilityStore.setEnabled(...)` does not overwrite the new node's refreshed capability state,
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/implementation.md:67:- Tightened `autobyteus-web/stores/applicationsCapabilityStore.ts` so `setEnabled(...)` now discards stale old-node mutation completions after rebinding and resolves against the current binding instead of overwriting capability state.
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/implementation.md:77:  - `pnpm exec vitest run stores/__tests__/applicationsCapabilityStore.spec.ts`
+./autobyteus-web/tickets/done/server-settings-applications-toggle-card/implementation.md:81:  - `pnpm exec vitest run stores/__tests__/applicationsCapabilityStore.spec.ts`
+(exit-listing end)
+## rg -n -F 'setApplicationsEnabled' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+./autobyteus-web/docs/applications.md:73:`setApplicationsEnabled` mutation) is gone, and `ENABLE_APPLICATIONS` is a retired setting on the node.
+(exit-listing end)
+## rg -n -F 'ApplicationsManager' (docs, localization, README, user-facing sources; excluding tickets/, node_modules, tests)
+(exit-listing end)

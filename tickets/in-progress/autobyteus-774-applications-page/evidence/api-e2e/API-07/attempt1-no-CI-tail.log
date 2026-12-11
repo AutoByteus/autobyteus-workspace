@@ -1,0 +1,25 @@
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 41.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 23.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+> autobyteus@1.5.16-beta.3 prepare-server /private/tmp/api774/fresh774/autobyteus-web
+> node ./scripts/prepare-server-dispatch.mjs
+
+=======================================
+   Preparing AutoByteus Server Files   
+=======================================
+✓ Created target directory: /private/tmp/api774/fresh774/autobyteus-web/resources/server
+
+Building server and dependencies...
+Scope: all 14 workspace projects
+ ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY  Aborted removal of modules directory due to no TTY
+
+If you are running pnpm in CI, set the CI environment variable to "true".
+Command failed (1): bash /private/tmp/api774/fresh774/autobyteus-web/scripts/prepare-server.sh
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
