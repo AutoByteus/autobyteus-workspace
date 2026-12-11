@@ -19,7 +19,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Current authoritative result: implementation complete on branch `codex/autobyteus-774-applications-page`; the commits, checks and the rendered self-check are listed in `implementation-handoff.md`.
 - Related solution revision IDs: SR-006 (requirements at SR-004)
 - Related architecture-review revision IDs: ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001 Pass (informational to implementation; Low findings CR-001..CR-004 open, see `code-review-report.md`)
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
 - Why this baseline is recorded: the initial implementation handoff.

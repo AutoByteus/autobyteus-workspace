@@ -23,7 +23,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applic
 - Current implementation revision ID: `IR-001`
 - Related solution revision IDs: SR-006 (requirements SR-004)
 - Related architecture-review revision IDs: ARCH-REV-002
-- Related code-review / API/E2E / delivery revision IDs: N/A
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 Pass (9.8/10, `code-review-report.md`), routed to API/E2E; its four Low findings CR-001..CR-004 are open and not addressed in IR-001. CR-003 corrects this handoff: of the two `RunMemberRow.vue` additions, the narrow-window indent is not prop-driven and applies to every run's member rows, not only an application's.
 - Triggering finding IDs: N/A (AR-005 fixed in passing, below)
 
 Commits (on top of `f527ea0a18`):
