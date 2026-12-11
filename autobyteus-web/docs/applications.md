@@ -257,7 +257,10 @@ only launching is refused (see `../../autobyteus-server-ts/docs/modules/applicat
   says why, and a saved setup the node cannot read offers Reset to defaults.
 
 `tests/e2e/application-setup-without-default-runtime-probe.mjs`
-(`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server.
+(`pnpm test:e2e:application-setup-without-default-runtime`) drives the page in a real browser against a built server. The
+node's half, what a saved setup actually launches (a changed team, a model's Thinking, an older saved choice, a signed-out
+Antigravity or Grok), is
+`autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
 ### Application settings (autobyteus-37)
 
@@ -439,6 +442,11 @@ mark of a card this window just changed.
 - **State:** `applicationListingStore` (the list view, per-card pending action and failure reason; it polls the list once
   a second while a card is busy) and `applicationPackagesStore` (the node's installs; folder and file installs, reload,
   remove). Text: `localization/messages/{en,zh-CN}/applicationsPage.ts`.
+
+`tests/e2e/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
+built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
+(warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
+needs connecting, zh-CN, and a restart.
 
 ## Package Refresh Behavior
 
