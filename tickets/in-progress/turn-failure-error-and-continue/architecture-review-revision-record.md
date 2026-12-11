@@ -227,3 +227,31 @@ None.
 - Score change: 10 → 10
 - Recommended recipient: implementation engineer, with Local Fixes CR-001, CR-003, CR-004 (keep `openTurnFailureId`), CR-005; Solution Designer informed
 - Remaining risks or uncertainty: the report's Residual Risks (cycle membership via base edges → FU-005)
+
+### ARCH-REV-010 — Review of SR-013 (answer to code review CRR-003 CR-007)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 10; SR-013 (commit `29149ba145`), Design Impact from the failure-origin review CRR-003 CR-007 (API-REV-001 F-2: a stopped Org's rows never read Error)
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-013.md`; Code Reviewer `code-review-report.md` CR-007 (and CR-006, Local Fix, carried along)
+- Relevant solution revision IDs: SR-013
+- Prior authoritative decision: Pass (ARCH-REV-009)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - The feed's offline enumeration of an Org now comes from `RunOwnAgentsReader.orgUnitAgentsOf`. It reads the same `containerTreeOf` parts as the rows.
+  - Memory folders come from `listRootAgentMemoryDirs` per unit root.
+  - Delegation's `partsOf` is unchanged.
+  - No new import.
+  - Verified in code: the unit runs' storage, the feed's `startLocal`/`allOffline`, and the live statuses. CR-006 is confirmed as a container-owned unit-root restore.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CRR-003 CR-007 | Open (Design Impact, from code review) | Resolved in design | SR-013 | `run-own-agents-reader.ts:82-85,98-117`; `collaboration-composition.ts:327-341`; `agent-memory-location-service.ts:69-75`; `agent-org-unit-runs.ts:38-61`; `run-status-service.ts:227-269` |
+| AR-001..AR-016, CRR-001 CR-002 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 10
+- Recommended recipient: implementation engineer, with Local Fix CR-006; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks (a unit added while the feed entry is held; two derivations of Org agent memory placement)

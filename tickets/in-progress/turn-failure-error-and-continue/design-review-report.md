@@ -2,25 +2,48 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-012; DEC-020; behavior unchanged since SR-005)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-013; DEC-020; behavior unchanged since SR-005)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (rows "Failure record in raw traces (SR-009)", "Tail read cost (SR-009)")
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-012, commit `3e5d3cc822`; "SR-012 revision" wins over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
-- Relevant Solution Revision IDs: SR-001..SR-012
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-013, commit `29149ba145`; "SR-013 revision" wins over the Org carrier rows at `:558` and `:654`, "SR-012 revision" over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-013.md`; `code-review-report.md` CRR-003 (CR-006 Local Fix, CR-007 Design Impact, from API-REV-001); `docs/design-cases.md` Case 47; `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
+- Relevant Solution Revision IDs: SR-001..SR-013
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-009`
-- Current Review Round: `9`
-- Trigger: SR-012, answer to code review CRR-001 CR-002 (Design Impact: two new depth-2 module pairs)
-- Prior Review Round Reviewed: 8 (`ARCH-REV-008`, Pass on SR-011)
-- Latest Authoritative Round: 9
+- Current Architecture Review Revision ID: `ARCH-REV-010`
+- Current Review Round: `10`
+- Trigger: SR-013, answer to code review CRR-003 CR-007 (Design Impact: a stopped Org's rows never read Error); CR-006 (Local Fix) carried into the same implementation round
+- Prior Review Round Reviewed: 9 (`ARCH-REV-009`, Pass on SR-012)
+- Latest Authoritative Round: 10
 - Current-State Evidence Basis: branch at `23077c41a4` (merged base `5fb7eccc55`). Opened: `agent-turn-failures.ts`, `lifecycle-status-event-transformer.ts`, `runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`, `run-memory-file-store.ts` (append, rotate for switch, prune), `standalone-agent-run-lifecycle-service.ts:299-330`, `configured-agent-switch-attempt.ts`, `late-usage-limit-classification.ts` with its three runtimes, `memory-ingest-input-processor.ts:62-103`, the current `turn-failure-records.ts` fold, `historical-replay-event-identity.ts`, PRB-001's frame order. Module edges between `agent-memory`, `agent-execution` and `agent-execution/turn-failures` listed by import.
+- Round 10 evidence (head `29149ba145`; product source `ab42c4f080`): `run-own-agents-reader.ts:68-117,124-144` (`partsOf` lists no agent for `agent_org`; `containerTreeOf` lists agent units and each Team unit's members, current then leaving); `collaboration-composition.ts:327-341` (`ownFiles` is built before `RunStatusService`; the feed's `agentsOf` reads `memoryLocations.listRootAgentMemoryDirs` and `tree.agentsOf`); `agent-memory-location-service.ts:69-75` (agent → its standalone folder; `agent_team` → the Team run's stored tree); `agent-org-unit-runs.ts:38-61` (an agent unit is an ordinary prepared agent run, a Team unit an ordinary root Team run, both with `containedIn`); `compose-agent-org-containers.ts:57-61` (the Org view puts unit memory in the same places); `run-status-service.ts:227-269` (offline answers from `agentsOf` first, then the live statuses; `memoryDirs` kept for `allOffline`; `not_found` only when nothing is listed and nothing is registered); `agent-org-agent-statuses.ts:21-25` and `org-view-composition.ts:144-151` (the live feed reports the live units' agents); `agent-org-stream-handler.ts:241-256` and `live-agent-org-container.ts:84-97` (CR-006).
 - Round 9 evidence: a simulation of SR-012 on the implementation head `a10128e8e6`. The domain import was removed from `agent-run.ts`; `failed-turn-continuation.ts` was moved to `agent-collaboration/execution/services/` with its six importers re-pointed. The code reviewer's AST graph (`CRR-001-module-graph.cjs`, depth 2) was run for base `5fb7eccc55`, head and the simulation. Also read: `agent-turn-lifecycle-state.ts:53,307-326,364-368` (open failure set by `declareTurnFailure`/`restoreOpenTurnFailure`, cleared at a new turn); `agent-run.ts:213,511` (today's `turnFailedOf` calls).
 - Round 8 evidence: `run-memory-file-store.ts:182-188` (archive list and segment path), `:250-261` (`readLastActiveRawTraceId` over `readLastJsonlRecord`; `scanActiveRawTraces` over `scanJsonlRecordsFromStart`, the pattern the two new store methods follow); SR-010's withdrawn reader marked in place (design-spec.md:950).
 - Round 7 evidence: `run-memory-file-store.ts:182-190` (the two named archive methods exist and are public); `autobyteus-ts/src/memory/store/jsonl-log-file.ts` (`scanJsonlRecordsFromStart`, `readLastJsonlRecord`, private `splitLines`/`parseCompleteRecord`); `usage-limit-switch-listener.ts:138` (R-18 notice has no turn id); the sender list in `system-task-notification-senders.ts`.
 - Review scope: SR-009 changes only where the failure is kept and how "open", "closed" and "continued" are read. Everything else of SR-008 (passed in ARCH-REV-005) is unchanged and was not reopened.
 
-## Round 9 Summary
+## Round 10 Summary
+
+SR-013 answers the code review's CR-007. A stopped Org's rows read the run-status feed for the Org run. That feed listed no agents for an Org, because `partsOf` returns none for `agent_org`. So it answered `not_found`, and no row could read Error. The design had named the Org view composition as the carrier, which is where the flag is computed but not where the rows read it.
+
+The answer gives the feed its own question and its own reader method. Delegation's census is left alone.
+
+- **`RunOwnAgentsReader.orgUnitAgentsOf(orgRunId)`** reads the same `containerTreeOf` parts the Org's tree rows come from. So the feed lists exactly the agents the rows show: agent units, and each Team unit's members, each with its unit root. A released Org (not a container) gets `[]`, as before.
+- **Memory folders come from the feed's existing owner**, `listRootAgentMemoryDirs`, asked once per unit root. In the code, an agent unit is an ordinary prepared agent run (its standalone folder) and a Team unit is an ordinary root Team run (its stored tree). The Org view's `memoryDirOf` puts them in the same places.
+- **One owner per question:**
+  - "Which agents does this run's delegation own" stays `partsOf` / `DelegationIndex.agentsOf`, where an Org container hosts no agent. So each unit agent keeps one delegation owner.
+  - "Which agents' statuses do this run's rows show" is the new method.
+  - Both are read from the same Org container file, by the same reader class.
+- **The feed's code needs no change of mechanism.** `startLocal` sets the offline answers from `agentsOf` first, then the live statuses replace them while the Org runs. `allOffline` keeps the memory folders when the registration ends. With the Org's agents now listed, the stopped, live and stopping cases all work. A bonus: a live Org's unit that is not itself live now carries its flag as well.
+- **Dependencies:** no new import. `collaboration-composition.ts` already builds `ownFiles` (a `RunOwnAgentsReader`) before `RunStatusService` and already holds `memoryLocations`. The new method reuses `containerTreeOf`. No graph run is needed, because no module edge changes.
+- **The design case is recorded:** Case 47, "a carrier named where the value is computed, not where the row reads it".
+
+**CR-006** (Local Fix, carried along) matches the code. The Org handler restores the container (`restoreForInput`), but not the target's unit root. `executeAgentCommandWithExecutionKind` does that restore for a `post_message` through `roots.team`/`roots.agent(…, true)`. The container is the owner. The handler should call a container method that restores the target's unit root, rather than reach `roots` itself.
+
+The carrier tables at `:558` and `:654` were not edited in place. Instead, the SR-013 section is declared authoritative over them and states their new wording. That is the same pattern as every revision since SR-009, so it is not a finding.
+
+No finding remains. The design is ready for the implementation round with CR-006.
+
+### Round 9 summary (kept for context)
 
 SR-012 answers the code review's CR-002, two new depth-2 module pairs. Both came from this design's own Dependency Rules, which my rounds 6–8 passed without a graph run on the SR-009 edges. That one is on me.
 
@@ -121,11 +144,11 @@ Pass. The design reuses the existing per-run memory recorder queue, the accumula
 
 ## Ownership Overlap Verdict
 
-Pass (round 8): AR-016 resolved. JSONL reading, forward and backward, has one owner, `jsonl-log-file.ts`, reached through `RunMemoryFileStore`. "Turn failed" has one decider (`AgentTurnFailures`) and one writer (`AgentRunMemoryRecorder`). The native runtime does not get a second copy of the rule, a point the user and I discussed in the ARCH-REV-003 round. A native file still has one writer at any moment: all writes are synchronous in one process.
+Pass (round 10): the feed's enumeration of an Org and delegation's census are different questions with one owner each, both read from the container file by `RunOwnAgentsReader`. The rows and the feed share `containerTreeOf`. The memory folders come from the feed's existing owner. Round 8: AR-016 resolved. JSONL reading, forward and backward, has one owner, `jsonl-log-file.ts`, reached through `RunMemoryFileStore`. "Turn failed" has one decider (`AgentTurnFailures`) and one writer (`AgentRunMemoryRecorder`). The native runtime does not get a second copy of the rule, a point the user and I discussed in the ARCH-REV-003 round. A native file still has one writer at any moment: all writes are synchronous in one process.
 
 ## Dependency Graph Verdict
 
-Pass (round 9): SR-012's rewritten Dependency Rules make `agent-execution/turn-failures` a leaf. Domain → turn-failures is forbidden, and the continuation lives in `agent-collaboration/execution/services`. Simulated graph: no new two-way pair against base; the remaining component membership comes through base edges (FU-005, see the Round 9 Summary). SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
+Pass (round 10): SR-013 adds no import. `compositions → run-history/store` and `compositions → agent-memory/services` already exist (`ownFiles`, `memoryLocations`). Round 9: SR-012's rewritten Dependency Rules make `agent-execution/turn-failures` a leaf. Domain → turn-failures is forbidden, and the continuation lives in `agent-collaboration/execution/services`. Simulated graph: no new two-way pair against base; the remaining component membership comes through base edges (FU-005, see the Round 9 Summary). SR-010 states the edge `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, a package dependency that cannot form a cycle (autobyteus-ts imports nothing from the server). The new edges are:
 - `agent-memory/services` → `agent-execution/domain` (the `TURN_FAILED` payload), an existing direction (15 imports today);
 - `agent-memory/store` and `autobyteus-ts/memory` (the trace type and fields);
 - `agent-execution/turn-failures` → `agent-memory/services` (`whenPersisted`); `agent-memory` imports only `agent-execution/domain`, so this adds no pair;
@@ -147,7 +170,15 @@ Pass. These are removed and nothing is left behind: `TurnFailureRecorder`, `turn
 
 ## Design Walk Verdict
 
-`Pass` (round 7). SR-010's seven rows check out against the rules. I added two of my own:
+`Pass` (round 10). SR-013's six rows check out against the code:
+- **TFC-04b, a stopped Org after a restart:** `agentsOf(agent_org)` → `orgUnitAgentsOf` → offline answers from each unit's traces. The `RunState` fold sets `lastTurnFailed` (`run-status-service.ts:164`), so the unit row and the Org row read Error.
+- **Live Org:** the offline answers are replaced by `runAgentStatuses` for live units. Units that are not live keep their offline answer and its flag.
+- **A Team unit's member:** it is listed under `{agent_team, teamRunId}`, and its folder comes from that Team run's stored tree.
+- **The Org stops:** `allOffline` reads each agent's folder from `memoryDirs` and answers `ok`, never `not_found`.
+- **A released Org:** `[]`, so the answer is unchanged.
+- **Delegation:** `partsOf` is unchanged.
+
+Round 7: SR-010's seven rows check out against the rules. I added two of my own:
 - the native next-input race (`user(T2)` before `turn_failure(T)`): L = T2, not open;
 - R-18's notice after a typed T2: it is recorded under T2 with `USAGE_LIMIT_NOTICE_SENDER_ID` (`usage-limit-switch-listener.ts:138` passes no turn id; the accumulator takes `activeTurnId`), so after a restart, Continued(T) would answer "Already continued." instead of "can no longer be continued". Only a client left open across the restart can click: the reloaded card has no buttons because it is not the latest turn. This is a residual, not a finding.
 
@@ -181,7 +212,7 @@ Round 6 walk (superseded where marked):
 
 ## Findings
 
-None open. Resolved across rounds: AR-001..AR-016, and CRR-001 CR-002 via SR-012 (see the revision record). No `Low` finding to fix in passing.
+None open. Resolved across rounds: AR-001..AR-016, CRR-001 CR-002 via SR-012, and CRR-003 CR-007 via SR-013 (see the revision record). No `Low` finding to fix in passing.
 
 ## Review Scorecard
 
@@ -211,6 +242,9 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Residual Risks
 
+- **A unit added while the feed entry is held** (round 10): its memory folder is known only from `startLocal`'s listing. Take a unit added to a running Org by a definition change (REQ-009) that then fails, and an Org that stops while a client still holds the entry: that unit's row reads offline without Error until the entry is listed again (a new subscription or a reload). Team members added live behave the same today. This is pre-existing, not a finding of SR-013.
+- **Two derivations of where an Org agent keeps its memory** (round 10): the Org view's `memoryDirOf` lambda (`compose-agent-org-containers.ts:57-61`) and the location service, which SR-013 uses. They agree by construction, and the lambda's comment says so. Folding the lambda into the location service would leave one owner. That is a suggestion only.
+- **CR-006's shape:** the restore belongs to the container, beside `executeAgentCommandWithExecutionKind`. The handler should not reach `LiveAgentRoots` itself.
 - **Cycle membership through base edges** (round 9): `turn-failures` sits in the big component through `domain → agent-collaboration/execution` and `domain → events`, both at base. Record this under FU-005.
 - **A stopped run's own flag against the traces** (round 9): `AgentRun`'s ending `offline` frame reads its lifecycle state, while not-live carriers read the traces. They differ only if a turn started and was stopped before writing any record. That is not observed in practice (a turn's input row follows `TURN_STARTED`, PRB-001); the next status read corrects it.
 - **R-18's notice under a newer turn** (round 7 walk; accepted in SR-011): after a restart, a Continue on T from a client left open across the restart could get "Already continued." instead of "can no longer be continued". Both texts refuse, and a reloaded card has no buttons. To remove it, the rule could match the continue input's notice rather than every notice from `USAGE_LIMIT_NOTICE_SENDER_ID`; this is not required.
@@ -225,4 +259,4 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall 10/10; every category 10
-- Notes: SR-012 resolves CRR-001 CR-002; the Local Fixes CR-001, CR-003, CR-004 (adjusted), CR-005 go to implementation in the same round. No `Low` finding.
+- Notes: SR-013 resolves CRR-003 CR-007. The Local Fix CR-006 goes to implementation in the same round. API/E2E tests at `7b60c7b3c4` must pass unedited (TFC-04, 04b, 04d, 04e, 04f). No `Low` finding.
