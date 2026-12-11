@@ -1,0 +1,4 @@
+after a 100 ms synchronous block: shutdown requested=false
+start-up continues (expected after the fix)
+after a 400 ms synchronous block: shutdown requested=true
+exit(1)
