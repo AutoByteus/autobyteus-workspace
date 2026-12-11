@@ -38,7 +38,7 @@ const json = (payload: unknown) => ({ ok: true, status: 200, json: async () => p
 const showRunningApp = () => {
   useRunningApplicationsStore().applyMessage({
     type: 'RUNNING_APPLICATIONS',
-    payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+    payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
   })
   const host = useApplicationHostStore()
   host.attach(APP)

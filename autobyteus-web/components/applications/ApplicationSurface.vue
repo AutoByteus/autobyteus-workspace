@@ -1,19 +1,6 @@
 <template>
   <div
-    v-if="isApplicationIframeUnsupportedOnMobile"
-    class="flex h-full min-h-[20rem] items-center justify-center bg-slate-950 px-6 text-center text-slate-300"
-    data-testid="mobile-unsupported-application-iframe"
-  >
-    <div class="max-w-lg rounded-3xl border border-slate-800 bg-slate-900/90 p-8 shadow-xl shadow-slate-950/30">
-      <h2 class="text-lg font-semibold text-white">{{ $t('applications.components.applications.ApplicationSurface.mobileUnavailable') }}</h2>
-      <p class="mt-2 text-sm leading-6 text-slate-300">
-        {{ $t('applications.components.applications.ApplicationSurface.mobileUnavailableHelp') }}
-      </p>
-    </div>
-  </div>
-
-  <div
-    v-else-if="application && iframeLaunchId"
+    v-if="application && iframeLaunchId"
     class="h-full w-full"
   >
     <!-- application-full-mode-exit-732: light canvas and overlays (the dark canvas flashed between the bar and a light page). -->
@@ -36,8 +23,9 @@
         />
       </div>
 
+      <!-- autobyteus-781: in the phone presentation the phone host draws the opening and failure states itself. -->
       <div
-        v-if="launchState === 'failed'"
+        v-if="presentation === 'window' && launchState === 'failed'"
         class="absolute inset-0 flex min-h-[20rem] flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center"
         data-testid="application-surface-failure-overlay"
       >
@@ -60,7 +48,7 @@
       </div>
 
       <div
-        v-else-if="(launchDescriptor || pageDescriptorLoading) && launchState !== 'bootstrapped'"
+        v-else-if="presentation === 'window' && (launchDescriptor || pageDescriptorLoading) && launchState !== 'bootstrapped'"
         class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-50 px-6"
         data-testid="application-surface-loading-overlay"
       >
@@ -100,7 +88,6 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import type { ApplicationDetailRecord } from '~/stores/applicationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
 import {
   areApplicationIframeDescriptorInputsEqual,
   buildApplicationIframeLaunchDescriptor,
@@ -113,9 +100,24 @@ import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 
 const APPLICATION_IFRAME_READY_TIMEOUT_MS = 10_000
 
-const props = defineProps<{
+export type ApplicationSurfaceLaunchState = Readonly<{
+  state: 'waiting_for_ready' | 'bootstrapped' | 'failed'
+  /** Why the launch failed (the node's answer or the handshake), when it did. */
+  reason: string | null
+}>
+
+const props = withDefaults(defineProps<{
   application: ApplicationDetailRecord | null
   iframeLaunchId: string | null
+  /**
+   * `window`: a desktop or browser window, with its own opening and failure overlays. `phone` (autobyteus-781): the
+   * phone's application host shows those states from `launch-state` and retries through `retry()`.
+   */
+  presentation?: 'window' | 'phone'
+}>(), { presentation: 'window' })
+
+const emit = defineEmits<{
+  'launch-state': [ApplicationSurfaceLaunchState]
 }>()
 
 const { t: $t } = useLocalization()
@@ -132,7 +134,6 @@ const iframeMountRevision = ref(0)
 const pageDescriptorLoading = ref(false)
 /** Each launch commit asks the node for the page descriptor; only the latest request's answer is used. */
 let pageDescriptorRequest = 0
-const isApplicationIframeUnsupportedOnMobile = computed(() => !isFeatureAvailableInRuntime('applicationIframe'))
 
 const iframeMountKey = computed(() => {
   if (!launchDescriptor.value) {
@@ -217,11 +218,6 @@ const buildLaunchInputs = (
 })
 
 const commitLaunchDescriptor = async (forceRemount: boolean): Promise<void> => {
-  if (isApplicationIframeUnsupportedOnMobile.value) {
-    resetLaunchState()
-    return
-  }
-
   const currentApplication = props.application
   const currentIframeLaunchId = props.iframeLaunchId?.trim() || ''
   if (!currentApplication || !currentIframeLaunchId) {
@@ -360,7 +356,15 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => [launchState.value, launchError.value] as const,
+  ([state, reason]) => emit('launch-state', { state, reason }),
+  { immediate: true },
+)
+
 onBeforeUnmount(() => {
   clearReadyTimeout()
 })
+
+defineExpose({ retry: retryLaunch })
 </script>

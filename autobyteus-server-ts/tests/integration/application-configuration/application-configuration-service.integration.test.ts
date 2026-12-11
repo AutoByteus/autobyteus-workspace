@@ -10,6 +10,7 @@
  * - backend: read gives values + secret states, resolve gives the exact value; undeclared/non-secret keys are
  *   NOT_DECLARED; another application cannot reach the entry;
  * - rotate removes the old entry; clear makes the secret NOT_SET; a failed save leaves no new entry;
+ * - a phone's save (autobyteus-781): setting or clearing a secret refuses the whole save and writes nothing; values save;
  * - package update: an option removed makes the saved value invalid (backend sees null); a dropped secret field is
  *   NOT_DECLARED;
  * - removal of an application that has left the catalog: entries and secret rows gone, value rows kept; a closed
@@ -37,6 +38,7 @@ import type { ApplicationStorageLifecycleService } from "../../../src/applicatio
 import {
   ApplicationConfigurationChangeError,
   ApplicationConfigurationService,
+  ApplicationSecretOwnerOnlyError,
 } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationValueStore } from "../../../src/application-platform/configuration/application-configuration-value-store.js";
@@ -192,6 +194,26 @@ describe("ApplicationConfigurationService (real vault and platform.sqlite)", () 
     await expect(service.resolveSecretForBackend(APP, "tavilyApiKey")).rejects.toMatchObject({ code: "NOT_SET" });
     expect(entryCount()).toBe(0);
     await service.saveChanges(APP, [{ key: "tavilyApiKey", action: "SET_SECRET", secret: SECRET }]);
+  });
+
+  it("autobyteus-781 a phone's save: a secret set or cleared refuses the whole save and writes nothing; values save", async () => {
+    const rowsBefore = platformRows(APP);
+    const entriesBefore = entryCount();
+    for (const secretChange of [
+      { key: "tavilyApiKey", action: "SET_SECRET", secret: SECRET_2 },
+      { key: "tavilyApiKey", action: "CLEAR" },
+    ] as const) {
+      await expect(service.saveNonSecretChanges(APP, [{ key: "draftTone", action: "SET_VALUE", value: "direct" }, secretChange]))
+        .rejects.toBeInstanceOf(ApplicationSecretOwnerOnlyError);
+    }
+    expect(platformRows(APP)).toEqual(rowsBefore);
+    expect(entryCount()).toBe(entriesBefore);
+    expect(await service.resolveSecretForBackend(APP, "tavilyApiKey")).toBe(SECRET);
+
+    await service.saveNonSecretChanges(APP, [{ key: "draftTone", action: "SET_VALUE", value: "direct" }]);
+    expect((await service.readForBackend(APP)).values.draftTone).toBe("direct");
+    await service.saveNonSecretChanges(APP, [{ key: "draftTone", action: "CLEAR" }]);
+    expect(await service.readForBackend(APP)).toMatchObject({ values: { draftTone: "friendly" }, secrets: { tavilyApiKey: "SET" } });
   });
 
   it("W6 package update: a removed option makes the saved value invalid; a dropped secret field is NOT_DECLARED", async () => {

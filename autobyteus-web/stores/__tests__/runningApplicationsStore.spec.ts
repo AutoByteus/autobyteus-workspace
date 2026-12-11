@@ -6,9 +6,13 @@ vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () =>
 
 import { useRunningApplicationsStore } from '../runningApplicationsStore'
 
-const list = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }[], stopped: string[] = []) => ({
+const list = (
+  applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }[],
+  stopped: string[] = [],
+  nodeInstanceId = 'node-1',
+) => ({
   type: 'RUNNING_APPLICATIONS' as const,
-  payload: { applications, stoppedApplicationIds: stopped },
+  payload: { applications, stoppedApplicationIds: stopped, nodeInstanceId },
 })
 
 describe('runningApplicationsStore (autobyteus-732, record F)', () => {
@@ -56,5 +60,24 @@ describe('runningApplicationsStore (autobyteus-732, record F)', () => {
     expect(store.received).toBe(false)
     expect(store.runningIds).toEqual([])
     expect(store.stoppedApplicationIds).toEqual([])
+  })
+
+  it('autobyteus-781 counts a node restart when the node instance ID changes; the first list is not one, nor a same-node reconnect', () => {
+    const store = useRunningApplicationsStore()
+    store.applyMessage(list([], [], 'node-1'))
+    expect(store.nodeRestarts).toBe(0)
+    store.applyMessage(list([], [], 'node-1'))
+    expect(store.nodeRestarts).toBe(0)
+    store.applyMessage(list([], [], 'node-2'))
+    expect(store.nodeRestarts).toBe(1)
+    expect(closePage).not.toHaveBeenCalled()
+  })
+
+  it('autobyteus-781 forgets the last node instance on a rebinding: the next node\'s first list is not a restart', () => {
+    const store = useRunningApplicationsStore()
+    store.applyMessage(list([], [], 'node-1'))
+    store.reset()
+    store.applyMessage(list([], [], 'other-node'))
+    expect(store.nodeRestarts).toBe(0)
   })
 })

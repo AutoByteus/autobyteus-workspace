@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
 import type { ApplicationStopMarks } from "../stores/application-stop-marks-store.js";
@@ -25,6 +26,8 @@ export type RunningApplicationsMessage = Readonly<{
     applications: readonly RunningApplication[];
     /** The apps the user stopped (record C): a window closes a kept page only for an app in this list. */
     stoppedApplicationIds: readonly string[];
+    /** Made once when this feed is built, at the node's start: a different ID means the node restarted (autobyteus-781). */
+    nodeInstanceId: string;
   }>;
 }>;
 
@@ -44,6 +47,7 @@ export class RunningApplicationsFeed {
   private readonly listeners = new Set<(message: RunningApplicationsMessage) => void>();
   private lastSent: string | null = null;
   private readonly agentActivityRevisions = new Map<string, number>();
+  private readonly nodeInstanceId = randomUUID();
 
   constructor(private readonly dependencies: Readonly<{
     controller: Pick<ApplicationEngineController, "listStatuses" | "onStatusChanged">;
@@ -70,7 +74,11 @@ export class RunningApplicationsFeed {
       : [];
     return Object.freeze({
       type: "RUNNING_APPLICATIONS",
-      payload: Object.freeze({ applications, stoppedApplicationIds: this.dependencies.stopMarks.list() }),
+      payload: Object.freeze({
+        applications,
+        stoppedApplicationIds: this.dependencies.stopMarks.list(),
+        nodeInstanceId: this.nodeInstanceId,
+      }),
     });
   }
 

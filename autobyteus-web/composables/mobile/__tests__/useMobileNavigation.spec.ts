@@ -214,4 +214,53 @@ describe('useMobileNavigation', () => {
     await nav.openRun({ replace: true, rowKey: 'agent:new-run' });
     expect(queryOf(router)).toEqual({ row: 'agent:new-run', screen: 'run' });
   });
+
+  // autobyteus-781 (UI spec: Back order configure → app → applications → runs).
+  it('Applications, an application and its Configure are entries; Back walks configure → app → applications → list', async () => {
+    const router = await createMobileTestRouter({ row: ROW });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openApplications();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'applications' });
+    await nav.openApplication('app-1');
+    expect(nav.openApplicationId.value).toBe('app-1');
+    expect(nav.applicationConfigureOpen.value).toBe(false);
+    await nav.openApplicationConfigure();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1', configure: '1' });
+    expect(nav.applicationConfigureOpen.value).toBe(true);
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1' });
+    await goBack(router);
+    expect(nav.screen.value).toBe('applications');
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW });
+  });
+
+  it('a reloaded Configure, application or Applications goes back to its parent', async () => {
+    const router = await createMobileTestRouter({ screen: 'app', app: 'app-1', configure: '1' });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.back();
+    expect(queryOf(router)).toEqual({ screen: 'app', app: 'app-1' });
+    await nav.back();
+    expect(queryOf(router)).toEqual({ screen: 'applications' });
+    await nav.back();
+    expect(queryOf(router)).toEqual({});
+  });
+
+  it('the header button from an application (iPad) returns to the Applications entry under it, or replaces it after a reload', async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openApplications();
+    await nav.openApplication('app-1');
+    await nav.openApplicationConfigure();
+    await nav.openApplications();
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ screen: 'applications' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({});
+
+    const reloaded = await createMobileTestRouter({ screen: 'app', app: 'app-2' });
+    const { result: again } = withSetup(reloaded, useMobileNavigation);
+    await again.openApplications();
+    expect(queryOf(reloaded)).toEqual({ screen: 'applications' });
+  });
 });

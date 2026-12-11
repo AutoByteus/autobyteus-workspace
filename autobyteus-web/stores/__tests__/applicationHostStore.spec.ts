@@ -5,7 +5,9 @@ import { installFullScreenDouble, type FullScreenDouble } from '~/utils/applicat
 const {
   windowNodeContextStoreMock,
   fetchMock,
+  mobileSessionMock,
 } = vi.hoisted(() => ({
+  mobileSessionMock: { activeCredential: null as string | null },
   windowNodeContextStoreMock: {
     bindingRevision: 0,
     lastReadyError: null,
@@ -17,6 +19,9 @@ const {
 
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => windowNodeContextStoreMock,
+}))
+vi.mock('~/stores/mobileNodeSessionStore', () => ({
+  useMobileNodeSessionStore: () => mobileSessionMock,
 }))
 
 import { useApplicationHostStore } from '../applicationHostStore'
@@ -54,6 +59,7 @@ describe('applicationHostStore', () => {
     })
 
     fetchMock.mockReset()
+    mobileSessionMock.activeCredential = null
   })
 
   it('drops a stale in-flight launch result after clearLaunchState invalidates the route visit', async () => {
@@ -134,6 +140,20 @@ describe('applicationHostStore', () => {
       expect(store.fullScreen).toBe(false)
       expect(fullScreenDouble.element()).toBeNull()
       expect(store.keptApplicationIds).toEqual([APP])
+    })
+
+    it('autobyteus-781 a paired phone enters with its credential; a desktop window sends none', async () => {
+      fetchMock.mockResolvedValue(okJson(ready))
+      const store = useApplicationHostStore()
+      store.enter(APP, '/agents')
+      await vi.waitFor(() => expect(store.getLaunchState(APP).status).toBe('ready'))
+      expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('authorization')).toBeNull()
+
+      store.closePage(APP)
+      mobileSessionMock.activeCredential = 'mra_test-credential'
+      store.enter(APP, '/agents')
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+      expect(new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('authorization')).toBe('Bearer mra_test-credential')
     })
 
     it('Full screen (749) is the screen\'s own full screen, only while an app is shown, and lasts one visit', async () => {

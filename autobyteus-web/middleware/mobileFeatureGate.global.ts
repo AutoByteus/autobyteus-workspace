@@ -5,11 +5,18 @@ import {
 import {
   isMobileRemoteAccessRuntime,
   mobileRemoteAccessHomePath,
+  stripMobileRuntimePrefix,
 } from '~/utils/remoteAccess/mobileRuntime';
 
 export default defineNuxtRouteMiddleware((to) => {
   if (!process.client || !isMobileRemoteAccessRuntime()) {
     return;
+  }
+
+  // autobyteus-781: the desktop's Applications address opens the phone's Applications screen.
+  const path = stripMobileRuntimePrefix(to.path);
+  if (path === '/applications' || path.startsWith('/applications/')) {
+    return navigateTo({ path: mobileRemoteAccessHomePath(), query: { screen: 'applications' } });
   }
 
   const featureId = mobileFeatureForRouteLocation({

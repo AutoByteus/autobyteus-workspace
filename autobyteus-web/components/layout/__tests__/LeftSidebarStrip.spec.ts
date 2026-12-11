@@ -182,14 +182,14 @@ describe('LeftSidebarStrip Component', () => {
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
       { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 1, agentActivityRevision: 0 },
       { applicationId: 'app-2', state: 'STARTING', workingAgentCount: 0, agentActivityRevision: 0 },
-    ], stoppedApplicationIds: [] } })
+    ], stoppedApplicationIds: [], nodeInstanceId: 'node-1' } })
     await flushPromises()
     expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(true)
     expect(applications().attributes('title')).toContain('Lead Radar')
     expect(applications().attributes('title')).not.toContain('Proofline')
     expect(applications().attributes('aria-label')).toBe(applications().attributes('title'))
 
-    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: ['app-1'] } })
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: ['app-1'], nodeInstanceId: 'node-1' } })
     await flushPromises()
     expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(false)
   })
@@ -206,7 +206,7 @@ describe('LeftSidebarStrip Component', () => {
 
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
       { applicationId: 'app-1', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 },
-    ], stoppedApplicationIds: [] } })
+    ], stoppedApplicationIds: [], nodeInstanceId: 'node-1' } })
     host.setShownApplication('app-1')
     await flushPromises()
     const buttons = wrapper.findAll('button').map((button) => button.attributes('data-nav-key') ?? button.attributes('data-test'))
@@ -219,12 +219,12 @@ describe('LeftSidebarStrip Component', () => {
 
     useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [
       { applicationId: 'app-1', state: 'STOPPING', workingAgentCount: 0, agentActivityRevision: 0 },
-    ], stoppedApplicationIds: [] } })
+    ], stoppedApplicationIds: [], nodeInstanceId: 'node-1' } })
     await flushPromises()
     expect(wrapper.find('[data-test="strip-shown-application"]').exists()).toBe(false)
 
     host.setShownApplication(null)
-    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: ['app-1'] } })
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: ['app-1'], nodeInstanceId: 'node-1' } })
     wrapper.unmount()
   })
 

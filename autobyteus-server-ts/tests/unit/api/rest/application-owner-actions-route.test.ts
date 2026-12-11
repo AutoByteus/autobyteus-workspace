@@ -1,7 +1,8 @@
 /**
  * Owner-only application actions (autobyteus-749 REQ-008, AC-007, NA-7): behind the node access gate, a paired phone's
- * credential cannot start, stop, reload or configure an application, or change its link trust; the reads and the
- * selection preview stay open to it. The services are doubles: only the gate's decision is under test.
+ * credential cannot stop or reload an application, or change or read its link trust. Since autobyteus-781 (DEC-003,
+ * DEC-016) it may start (ensure-ready) and configure one: its configuration save goes to the save without secrets. The
+ * reads stay open to it. The services are doubles: only the gate's decision and the route's choice are under test.
  */
 import fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +20,7 @@ const answer = (value: unknown) => vi.fn(async () => value);
 const gateway = { getApplicationEngineStatus: answer({ state: "RUNNING" }), enterApplication: answer({ state: "RUNNING" }), stopApplication: answer({ state: "STOPPED" }) };
 const availabilityService = { reloadAndReenter: answer({ state: "RUNNING" }) };
 const linkSettings = { getLinkSettings: answer({ askBeforeOpening: true }), setLinkSettings: answer({ askBeforeOpening: false }) };
-const configuration = { getView: answer({ fields: [] }), saveChanges: answer({ fields: [] }) };
+const configuration = { getView: answer({ fields: [] }), saveChanges: answer({ fields: [] }), saveNonSecretChanges: answer({ fields: [] }) };
 const executionResources = {
   getApplicationLaunchConfigurationView: answer({ slots: [] }),
   upsertApplicationLaunchOverride: answer({ slots: [] }),
@@ -28,14 +29,17 @@ const executionResources = {
 const services = [gateway, availabilityService, linkSettings, configuration, executionResources];
 
 const OWNER_ACTIONS: ReadonlyArray<readonly [string, string, unknown?]> = [
-  ["POST", `${APP}/backend/ensure-ready`],
   ["POST", `${APP}/backend/stop`],
   ["POST", `${APP}/backend/reload`],
+  ["GET", `${APP}/link-settings`],
+  ["PUT", `${APP}/link-settings`, { askBeforeOpening: false }],
+];
+/** autobyteus-781: a phone starts and configures an application. */
+const PHONE_WRITES: ReadonlyArray<readonly [string, string, unknown?]> = [
+  ["POST", `${APP}/backend/ensure-ready`],
   ["PUT", `${APP}/configuration`, { changes: [] }],
   ["PUT", `${APP}/execution-resource-configurations/writer`, { launchOverride: null }],
   ["DELETE", `${APP}/execution-resource-configurations/writer`],
-  ["GET", `${APP}/link-settings`],
-  ["PUT", `${APP}/link-settings`, { askBeforeOpening: false }],
 ];
 const PHONE_READS: ReadonlyArray<readonly [string, string, unknown?]> = [
   ["GET", `${APP}/backend/status`],
@@ -77,7 +81,7 @@ describe("application owner actions behind the node access gate", () => {
   });
   const calledServices = () => services.flatMap((service) => Object.values(service)).filter((fn) => fn.mock.calls.length > 0).length;
 
-  it("NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on every application action, before any service", async () => {
+  it("NAS-63 refuses a phone credential with NODE_ROUTE_NOT_PERMITTED on stop, reload and link trust, before any service", async () => {
     for (const [method, url, payload] of OWNER_ACTIONS) {
       const response = await call(method, url, PHONE, payload);
       expect(response.statusCode, `${method} ${url}`).toBe(403);
@@ -87,9 +91,22 @@ describe("application owner actions behind the node access gate", () => {
   });
 
   it("NAS-63 lets an owner credential through to every application action", async () => {
-    for (const [method, url, payload] of OWNER_ACTIONS) {
+    for (const [method, url, payload] of [...OWNER_ACTIONS, ...PHONE_WRITES]) {
       expect((await call(method, url, OWNER, payload)).statusCode, `${method} ${url}`).toBe(200);
     }
+    expect(configuration.saveChanges).toHaveBeenCalledTimes(1);
+    expect(configuration.saveNonSecretChanges).not.toHaveBeenCalled();
+  });
+
+  it("NAS-75 lets a phone start and configure an application; its configuration save is the save without secrets", async () => {
+    for (const [method, url, payload] of PHONE_WRITES) {
+      expect((await call(method, url, PHONE, payload)).statusCode, `${method} ${url}`).toBe(200);
+    }
+    expect(gateway.enterApplication).toHaveBeenCalledTimes(1);
+    expect(configuration.saveNonSecretChanges).toHaveBeenCalledWith("bundle-app__pkg__desk", []);
+    expect(configuration.saveChanges).not.toHaveBeenCalled();
+    expect(executionResources.upsertApplicationLaunchOverride).toHaveBeenCalledTimes(1);
+    expect(executionResources.removeApplicationLaunchOverride).toHaveBeenCalledTimes(1);
   });
 
   it("NAS-63 keeps the application reads and the selection preview open to a phone", async () => {

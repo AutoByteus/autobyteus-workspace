@@ -53,9 +53,9 @@ import {
   applyRunChange,
   applyRunReset,
   baselineValues,
-  followTeamModelChange,
   profileValues,
 } from '~/utils/application/applicationRunSettings'
+import { teamMemberLeaf, teamMemberParent, withTeamDefaults } from '~/utils/application/applicationSlotScope'
 import { loadRuntimeCurrentModelDescriptors } from '~/composables/useRuntimeCurrentModelDescriptor'
 import { loadRuntimeProviderGroupsForSelection } from '~/composables/useRuntimeScopedModelSelection'
 import type {
@@ -103,11 +103,9 @@ const treeDeps = {
 // Parents. The team's is the application's own team value. A member's is what it runs with when only the team's
 // values apply (the node's overlay): the team's own values on top of the application's values for that member.
 const teamParent = computed(() => baselineValues(props.teamBaseline))
-const leafFor = (member: ApplicationTeamMemberProfileDraft): ApplicationResolvedLaunchBaselineLeaf | null => (
-  props.leaves.find((leaf) => (leaf.memberAddress ?? '/') === member.memberAddress && leaf.agentDefinitionId === member.agentDefinitionId) ?? null
-)
+const leafFor = (member: ApplicationTeamMemberProfileDraft): ApplicationResolvedLaunchBaselineLeaf | null => teamMemberLeaf(props.leaves, member)
 const memberParent = (member: ApplicationTeamMemberProfileDraft, defaults: TeamDefaults = props.draft.defaults): RunSettingsValues =>
-  profileValues(defaults, baselineValues(leafFor(member)))
+  teamMemberParent(props.leaves, member, defaults)
 const memberValues = (member: ApplicationTeamMemberProfileDraft, defaults: TeamDefaults): RunSettingsValues =>
   profileValues(member, memberParent(member, defaults))
 
@@ -134,10 +132,7 @@ const memberNodes = computed<RunMemberNode[]>(() => props.draft.memberProfiles.m
 const emitDraft = (defaults: TeamDefaults, memberProfiles: ApplicationTeamMemberProfileDraft[]) =>
   emit('update:draft', { ...props.draft, defaults, memberProfiles })
 /** A team edit; members whose parent's model changes with it follow the team (W5). */
-const updateTeam = (defaults: TeamDefaults) => emitDraft(defaults, followTeamModelChange(props.draft.memberProfiles, (member) => ({
-  previous: memberParent(member),
-  next: memberParent(member, defaults),
-})))
+const updateTeam = (defaults: TeamDefaults) => emit('update:draft', withTeamDefaults(props.draft, props.leaves, defaults))
 const onTeamChange = (change: RunMemberSettingChange) => updateTeam(applyRunChange(props.draft.defaults, teamParent.value, change))
 const onTeamReset = (reset: RunMemberSettingReset) =>
   updateTeam(applyRunReset(props.draft.defaults, teamParent.value, reset, presentation.schemaOf(teamNode.value.values)))

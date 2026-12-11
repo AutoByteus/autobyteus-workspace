@@ -5,6 +5,7 @@ import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
+import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import {
   createApplicationExternalLinkOpener,
   type ApplicationExternalLinkOpenerDependencies,
@@ -22,7 +23,8 @@ const originOf = (url: string): string | null => {
 /**
  * This window's application links (autobyteus-749, DS-003): the one opener with the window's facts (desktop or browser,
  * the shown application, what is open over it, the node's address), the box's request for `ApplicationLinkConfirm`, and
- * each application's "Ask before opening" (link trust T on the node) for the Links section.
+ * each application's "Ask before opening" (link trust T on the node) for the Links section. On a phone no application is
+ * trusted and link trust is not read (autobyteus-781, DEC-006): it is the owner's, and the phone always asks.
  */
 export const useApplicationLinksStore = defineStore('applicationLinks', () => {
   const host = useApplicationHostStore()
@@ -81,7 +83,7 @@ export const useApplicationLinksStore = defineStore('applicationLinks', () => {
       .filter((origin): origin is string => Boolean(origin) && origin !== 'null'),
     isShownAndRunning,
     isSomethingOpen,
-    isTrusted: async (applicationId) => !(await loadLinkSettings(applicationId)),
+    isTrusted: async (applicationId) => !isMobileRemoteAccessRuntime() && !(await loadLinkSettings(applicationId)),
     trust: (applicationId) => setAskBeforeOpening(applicationId, false),
     onPendingChange: (next) => { pending.value = next },
     now: () => Date.now(),

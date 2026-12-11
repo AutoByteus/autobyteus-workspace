@@ -17,6 +17,19 @@ export type BearerCredentialVerifier = Readonly<{
   verify(credential: string): CredentialVerification | Promise<CredentialVerification>;
 }>;
 
+/**
+ * Reads a phone page pass (autobyteus-781): the page-path segment that names the paired phone on one application's page
+ * routes. Answers the phone's device ID when `pageToken` is that application's pass for it, otherwise `null`.
+ */
+export type PhonePagePassReader = Readonly<{
+  readPhonePass(applicationId: string, pageToken: string): string | null;
+}>;
+
+/** Whether a paired phone, by its device ID, may use the node now: paired, not revoked, Phone Access on. */
+export type PhoneDeviceVerifier = Readonly<{
+  verifyDevice(deviceId: string): Promise<CredentialVerification>;
+}>;
+
 /** A signed peer request as the gate sees it before its body is read. */
 export type PeerSignedRequest = Readonly<{
   method: string;

@@ -6,7 +6,8 @@ import { APPLICATION_PAGE_SANDBOX_POLICY, CONTENT_SECURITY_POLICY_HEADER } from 
 
 /**
  * Sends one of an application's `ui/` files, with the application page sandbox policy: whatever opens it, an
- * application's HTML runs in an opaque origin.
+ * application's HTML runs in an opaque origin. No referrer leaves a page (autobyteus-781 NA-8): a page path carries the
+ * page token or a phone page pass, which a request the page makes elsewhere must not send on.
  */
 export const sendApplicationUiAsset = async (
   reply: FastifyReply,
@@ -22,6 +23,7 @@ export const sendApplicationUiAsset = async (
     const asset = await bundleService.resolveUiAsset(applicationId, relativeAssetPath);
     const mimeType = lookupMime(asset.absolutePath) || "application/octet-stream";
     reply.header(CONTENT_SECURITY_POLICY_HEADER, APPLICATION_PAGE_SANDBOX_POLICY);
+    reply.header("Referrer-Policy", "no-referrer");
     reply.type(mimeType.toString());
     return reply.send(fs.createReadStream(asset.absolutePath));
   } catch (error) {

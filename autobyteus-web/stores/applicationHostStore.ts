@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { createApplicationIframeLaunchId } from '~/utils/application/applicationLaunchDescriptor'
 import { createApplicationFullScreen } from '~/utils/application/applicationFullScreen'
+import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
 
 export type ApplicationHostLaunchStatus = 'idle' | 'preparing' | 'ready' | 'failed'
 
@@ -143,7 +144,8 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
 
   const requestEnsureReady = async (applicationId: string): Promise<EngineStatusResponse> => {
     const restBaseUrl = windowNodeContextStore.getBoundEndpoints().rest.replace(/\/+$/, '')
-    const response = await globalThis.fetch(
+    // A paired phone enters with its credential (autobyteus-781); a desktop window has none to add.
+    const response = await authorizedFetch(
       `${restBaseUrl}/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`,
       {
         method: 'POST',
@@ -323,7 +325,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
   const requestStopApplication = async (applicationId: string): Promise<EngineStatusResponse> => {
     await ensureBackendReady()
     const restBaseUrl = windowNodeContextStore.getBoundEndpoints().rest.replace(/\/+$/, '')
-    const response = await globalThis.fetch(
+    const response = await authorizedFetch(
       `${restBaseUrl}/applications/${encodeURIComponent(applicationId)}/backend/stop`,
       { method: 'POST', headers: { accept: 'application/json' } },
     )

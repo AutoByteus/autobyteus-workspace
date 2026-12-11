@@ -26,7 +26,21 @@
         </span>
         <Icon icon="heroicons:chevron-down-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
       </button>
-      <MobileOnThisPhoneMenu class="ml-auto" />
+      <!-- autobyteus-781: Applications, the node's installed applications (not in the demo, DEC-010; on every paired node,
+           DEC-011). In the iPad's panes it stays marked while Applications or an application fills the right pane. -->
+      <button
+        v-if="applications"
+        type="button"
+        class="ml-auto flex h-12 min-h-[44px] w-12 min-w-[44px] flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        :class="applicationsOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-600 active:bg-slate-100'"
+        aria-label="Applications"
+        :aria-current="applicationsOpen ? 'page' : undefined"
+        data-testid="mobile-applications-button"
+        @click="$emit('open-applications')"
+      >
+        <Icon icon="heroicons:squares-2x2" class="h-6 w-6" aria-hidden="true" />
+      </button>
+      <MobileOnThisPhoneMenu :class="applications ? '' : 'ml-auto'" />
     </header>
 
     <div v-if="!connected" class="flex flex-shrink-0 items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert" data-testid="mobile-node-offline-banner" :data-connection="connection">
@@ -126,9 +140,12 @@ const props = defineProps<{
   notice?: string | null;
   /** autobyteus-279: the phone's session is the iOS app's demo (sample data on the phone, nothing connected). */
   demo?: boolean;
+  /** autobyteus-781: the header offers Applications; `applicationsOpen`: it fills the iPad's right pane. */
+  applications?: boolean;
+  applicationsOpen?: boolean;
 }>();
 /** `retry`: the read failed; the shell checks the node again (status, history and the 401 rule). */
-defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void }>();
+defineEmits<{ (event: 'open-connection'): void; (event: 'new-run'): void; (event: 'retry'): void; (event: 'open-applications'): void }>();
 
 const runHistoryStore = useRunHistoryStore();
 const runList = useRunListStore();

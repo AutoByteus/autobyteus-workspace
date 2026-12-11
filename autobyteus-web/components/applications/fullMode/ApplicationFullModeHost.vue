@@ -139,7 +139,6 @@ import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
-import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
 
 const { t } = useLocalization()
 const route = useRoute()
@@ -173,10 +172,8 @@ const sidePanelTitle = computed(() => {
 })
 const activity = useApplicationAgentActivity(computed(() => (host.sidePanel === 'activity' ? shownId.value : null)))
 
-// The node's running list, for this window's whole life where applications run (owner windows only, NA-7).
-let releaseFeed: (() => void) | null = isFeatureAvailableInRuntime('applicationIframe')
-  ? getRunningApplicationsFeed().retain()
-  : null
+// The node's running list, for this window's whole life (the feed is open to phones too since autobyteus-781).
+let releaseFeed: (() => void) | null = getRunningApplicationsFeed().retain()
 onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
 
 // The catalog names the running and shown apps (rows, strip tile).

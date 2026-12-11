@@ -28,7 +28,7 @@ import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
 const setWorking = (workingAgentCount: number) => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
 })
 const dialog = () => document.body.querySelector('[role="dialog"]')
 const body = () => document.body.querySelector('[data-testid="application-stop-body"]')?.textContent?.trim()

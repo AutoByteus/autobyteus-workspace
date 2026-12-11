@@ -144,6 +144,22 @@ describe("remote access pairing and auth services", () => {
     ]);
   });
 
+  it("NAS-74 checks a phone page pass's device as its credential: paired, not revoked, Phone Access on", async () => {
+    const { settingsService, pairingService, deviceService, phoneVerifier } = buildServices();
+    await settingsService.setPhoneAccessEnabled(true);
+    const session = await pairingService.createPairingSession({ connectionWay: "tailscale", serverBaseUrl: "https://desktop.tailnet.ts.net" });
+    const { device } = await pairingService.exchangePairingCode({ pairingCode: session.payload.pairingCode });
+
+    await expect(phoneVerifier.verifyDevice(device.deviceId)).resolves.toEqual({ ok: true, identity: { kind: "phone", deviceId: device.deviceId } });
+    await expect(phoneVerifier.verifyDevice(`device_${"0".repeat(32)}`))
+      .resolves.toMatchObject({ ok: false, refusal: { statusCode: 401, code: "NODE_CREDENTIAL_INVALID" } });
+    await settingsService.setPhoneAccessEnabled(false);
+    await expect(phoneVerifier.verifyDevice(device.deviceId)).resolves.toMatchObject({ ok: false, refusal: { code: "PHONE_ACCESS_DISABLED" } });
+    await settingsService.setPhoneAccessEnabled(true);
+    await deviceService.revokeDevice(device.deviceId);
+    await expect(phoneVerifier.verifyDevice(device.deviceId)).resolves.toMatchObject({ ok: false, refusal: { code: "REMOTE_ACCESS_DEVICE_REVOKED" } });
+  });
+
   it("lists active and revoked device summaries through explicit service boundaries", async () => {
     const { settingsService, pairingService, deviceService } = buildServices();
     await settingsService.setPhoneAccessEnabled(true);

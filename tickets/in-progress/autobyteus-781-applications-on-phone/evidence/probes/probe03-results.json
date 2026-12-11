@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-11T09:11:14.379Z",
+  "server": "AutoByteus 1.5.16-beta.3 server package, isolated data root",
+  "paired": 201,
+  "files": {
+    "<data>/db/test.db": {
+      "phoneStatus": 200,
+      "bytesServed": 274432,
+      "sizeOnDisk": 274432
+    },
+    "<data>/db/test.db.secret.key": {
+      "phoneStatus": 200,
+      "bytesServed": 32,
+      "sizeOnDisk": 32
+    }
+  },
+  "dataRootRemoved": true
+}

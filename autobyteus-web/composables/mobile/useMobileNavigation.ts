@@ -1,15 +1,19 @@
 import { computed } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router';
 
-/** The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. */
-export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new';
+/**
+ * The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. `applications`: the node's
+ * installed applications; `app`: one open application, its ID in `app` (autobyteus-781).
+ */
+export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings' | 'new' | 'applications' | 'app';
 /** `settings`: the open run's runtime and model (autobyteus-458). */
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
-const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new'];
+const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app'];
 /** `full=1`: the Computers view's in-page full screen, its own entry, so Back leaves full screen first. */
 /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem'] as const;
+/** `app`, `configure=1`: the open application and its Configure, an entry above it (autobyteus-781). */
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -63,6 +67,10 @@ export function useMobileNavigation() {
   /** The Activity row whose details are open (autobyteus-590 D-6), or null. */
   const openActivityItemId = computed(() => (screen.value === 'activity' ? one(route.query.activityItem) || null : null));
 
+  /** The open application (autobyteus-781), and whether its Configure is open over it. */
+  const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
+  const applicationConfigureOpen = computed(() => openApplicationId.value !== null && one(route.query.configure) === '1');
+
   /** The run list row the route names (an agent run or a Team subject), or null. */
   const openRowKey = computed(() => one(route.query.row) || null);
 
@@ -82,7 +90,9 @@ export function useMobileNavigation() {
       : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
-        : screen.value === 'run' || screen.value === 'new' ? { ...subjectKeys() }
+      : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: openApplicationId.value }
+      : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
+        : screen.value === 'run' || screen.value === 'new' || screen.value === 'applications' ? { ...subjectKeys() }
           : screen.value === 'list' ? route.query : { ...subjectKeys(), screen: 'run' };
     await router.replace({ path: route.path, query: parent });
   };
@@ -139,11 +149,37 @@ export function useMobileNavigation() {
   const openActivityItem = (input: { activityId: string }) =>
     push({ ...subjectKeys(), screen: 'activity', activityItem: input.activityId });
 
+  /**
+   * Applications (autobyteus-781): pushed over the current screen. From an application (the iPad's header button), back
+   * to the Applications entry under it, or in its place when it has none (a reload).
+   */
+  const openApplications = async (): Promise<void> => {
+    if (screen.value === 'applications') return;
+    if (screen.value !== 'app') {
+      await push({ ...subjectKeys(), screen: 'applications' });
+      return;
+    }
+    if (applicationConfigureOpen.value) {
+      if (!hasEntryBelow()) {
+        await router.replace({ path: route.path, query: { ...subjectKeys(), screen: 'applications' } });
+        return;
+      }
+      await backThen();
+    }
+    if (hasEntryBelow()) await backThen();
+    else await router.replace({ path: route.path, query: { ...subjectKeys(), screen: 'applications' } });
+  };
+  const openApplication = (applicationId: string) => push({ ...subjectKeys(), screen: 'app', app: applicationId });
+  /** Configure is an entry above the application; leaving it (← or a Save) is `back()`. */
+  const openApplicationConfigure = () => (openApplicationId.value
+    ? push({ ...subjectKeys(), screen: 'app', app: openApplicationId.value, configure: '1' })
+    : Promise.resolve());
+
   return {
     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
-    openActivityItemId,
+    openActivityItemId, openApplicationId, applicationConfigureOpen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
-    openDesktopFullScreen, openActivityItem,
+    openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure,
   };
 }
 

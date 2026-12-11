@@ -1,0 +1,260 @@
+{
+  "startedAt": "2026-12-11T09:06:18.885Z",
+  "node": {
+    "server": "AutoByteus 1.5.16-beta.3 server package (installed release), isolated data root",
+    "port": 51758,
+    "listing": {
+      "status": "VERIFIED",
+      "items": [
+        {
+          "listingId": "autobyteus/proofline",
+          "name": "Proofline",
+          "version": "0.2.2",
+          "installedVersion": null
+        },
+        {
+          "listingId": "autobyteus/lead-radar",
+          "name": "Lead Radar",
+          "version": "1.1.0",
+          "installedVersion": null
+        }
+      ]
+    },
+    "installedApplications": [
+      {
+        "id": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f6c6561642d7261646172__6c6561642d7261646172",
+        "name": "Lead Radar"
+      },
+      {
+        "id": "bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f6279746575732f70726f6f666c696e65__70726f6f666c696e65",
+        "name": "Proofline"
+      }
+    ]
+  },
+  "phoneAccess": {
+    "paired": {
+      "sessionStatus": 201,
+      "exchangeStatus": 201,
+      "credentialReceived": true
+    },
+    "Lead Radar": {
+      "pageDescriptor": {
+        "owner": 200,
+        "phone": 200
+      },
+      "entryAsset": {
+        "noCredential": 401,
+        "phoneBearer": 200,
+        "ownerBearer": 200,
+        "noCredentialOriginNull": 401
+      },
+      "notificationsWebSocket": {
+        "phoneAccessToken": {
+          "opened": true,
+          "closeCode": 4403,
+          "reason": "PHONE_ACCESS_ROUTE_REFUSED"
+        },
+        "noCredential": {
+          "opened": true,
+          "closeCode": 4401,
+          "reason": "NODE_CREDENTIAL_REQUIRED"
+        }
+      },
+      "ensureReadyAsPhone": {
+        "status": 403,
+        "code": "NODE_ROUTE_NOT_PERMITTED"
+      },
+      "configurationReadAsPhone": {
+        "status": 200,
+        "secretValuesInBody": false,
+        "fieldStates": "{\"fields\":[{\"field\":{\"key\":\"disclosureName\",\"label\":\"Your name in the disclosure line\",\"description\":\"Used in each draft's disclosure, for example \\\"disclosure: I'm Ryan and I work on Cal.com\\\". Leave empty to write \\\"disclosure: I work on <product>\\\".\",\"required\":false,\"kind\":\"text\",\"maxLength\":120},\"state\":{\"kind\":\"VALUE\",\"source\":\"NONE\",\"value\":null,\"issue\":null}},{\"field\":{\"key\":\"draftTone\",\"l"
+      },
+      "ensureReadyAsOwner": 200
+    },
+    "Proofline": {
+      "pageDescriptor": {
+        "owner": 200,
+        "phone": 200
+      },
+      "entryAsset": {
+        "noCredential": 401,
+        "phoneBearer": 200,
+        "ownerBearer": 200,
+        "noCredentialOriginNull": 401
+      },
+      "notificationsWebSocket": {
+        "phoneAccessToken": {
+          "opened": true,
+          "closeCode": 4403,
+          "reason": "PHONE_ACCESS_ROUTE_REFUSED"
+        },
+        "noCredential": {
+          "opened": true,
+          "closeCode": 4401,
+          "reason": "NODE_CREDENTIAL_REQUIRED"
+        }
+      },
+      "ensureReadyAsPhone": {
+        "status": 403,
+        "code": "NODE_ROUTE_NOT_PERMITTED"
+      },
+      "configurationReadAsPhone": {
+        "status": 200,
+        "secretValuesInBody": false,
+        "fieldStates": "{\"fields\":[{\"field\":{\"key\":\"nebiusApiKey\",\"label\":\"Nebius Token Factory API key\",\"description\":\"Create one at tokenfactory.nebius.com. It is kept in your node's vault and used only to call the model.\",\"required\":true,\"kind\":\"secret\"},\"state\":{\"kind\":\"SECRET\",\"secretState\":\"NOT_SET\"}},{\"field\":{\"key\":\"model\",\"label\":\"Model\",\"description\":\"A Token Factory model id.\",\"kind\":\"text\",\"default\":\"nvidia/n"
+      },
+      "ensureReadyAsOwner": 200
+    }
+  },
+  "pages": [
+    {
+      "app": "Lead Radar",
+      "engine": "webkit",
+      "target": "iPhone 15 (393x852)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 393,
+        "scrollWidth": 393,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Lead Radar Runs on your own runtime · nothing is posted Find people who need your product. Enter a company website or a product name. The agent reads it, searches the public web, scores the posts it finds and drafts replies. You decide what, if anything, to send. Company website or product nameFind "
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-lead-radar-webkit-iphone-15.png"
+    },
+    {
+      "app": "Proofline",
+      "engine": "webkit",
+      "target": "iPhone 15 (393x852)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 393,
+        "scrollWidth": 393,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": " Proofline How we measure Drug-target diligence in a minute. Every claim comes with a quote, checked against its source. TARGET DISEASE optional Build dossier A research aid, not medical advice. Public data only, so never enter patient data. AI can be wrong: check the quotes. Enter your Nebius Token"
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-proofline-webkit-iphone-15.png"
+    },
+    {
+      "app": "Lead Radar",
+      "engine": "webkit",
+      "target": "iPhone SE (375x667)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Lead Radar Runs on your own runtime · nothing is posted Find people who need your product. Enter a company website or a product name. The agent reads it, searches the public web, scores the posts it finds and drafts replies. You decide what, if anything, to send. Company website or product nameFind "
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-lead-radar-webkit-iphone-se.png"
+    },
+    {
+      "app": "Proofline",
+      "engine": "webkit",
+      "target": "iPhone SE (375x667)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 320,
+        "scrollWidth": 320,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": " Proofline How we measure Drug-target diligence in a minute. Every claim comes with a quote, checked against its source. TARGET DISEASE optional Build dossier A research aid, not medical advice. Public data only, so never enter patient data. AI can be wrong: check the quotes. Enter your Nebius Token"
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-proofline-webkit-iphone-se.png"
+    },
+    {
+      "app": "Lead Radar",
+      "engine": "chromium",
+      "target": "Pixel 7 (412x915)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 412,
+        "scrollWidth": 412,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Lead Radar Runs on your own runtime · nothing is posted Find people who need your product. Enter a company website or a product name. The agent reads it, searches the public web, scores the posts it finds and drafts replies. You decide what, if anything, to send. Company website or product name Find"
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-lead-radar-chromium-pixel-7.png"
+    },
+    {
+      "app": "Proofline",
+      "engine": "chromium",
+      "target": "Pixel 7 (412x915)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 412,
+        "scrollWidth": 412,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Proofline How we measure Drug-target diligence in a minute. Every claim comes with a quote, checked against its source. TARGET DISEASE optional Build dossier A research aid, not medical advice. Public data only, so never enter patient data. AI can be wrong: check the quotes. Enter your Nebius Token "
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-proofline-chromium-pixel-7.png"
+    },
+    {
+      "app": "Lead Radar",
+      "engine": "chromium",
+      "target": "narrow Android (360x780)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Lead Radar Runs on your own runtime · nothing is posted Find people who need your product. Enter a company website or a product name. The agent reads it, searches the public web, scores the posts it finds and drafts replies. You decide what, if anything, to send. Company website or product name Find"
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-lead-radar-chromium-narrow-android.png"
+    },
+    {
+      "app": "Proofline",
+      "engine": "chromium",
+      "target": "narrow Android (360x780)",
+      "handshake": {
+        "ready": true,
+        "bootstrapped": true
+      },
+      "layout": {
+        "viewportWidth": 360,
+        "scrollWidth": 360,
+        "horizontalOverflow": false,
+        "elementsPastRightEdge": [],
+        "textSample": "Proofline How we measure Drug-target diligence in a minute. Every claim comes with a quote, checked against its source. TARGET DISEASE optional Build dossier A research aid, not medical advice. Public data only, so never enter patient data. AI can be wrong: check the quotes. Enter your Nebius Token "
+      },
+      "consoleErrors": [],
+      "screenshot": "probe02-proofline-chromium-narrow-android.png"
+    }
+  ],
+  "finishedAt": "2026-12-11T09:07:43.287Z",
+  "cleanup": {
+    "dataRootRemoved": true,
+    "nodeExit": 0
+  }
+}

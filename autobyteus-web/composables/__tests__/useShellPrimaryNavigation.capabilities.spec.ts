@@ -32,10 +32,11 @@ describe('useShellPrimaryNavigation', () => {
     expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'projects', 'applications', 'skills', 'memory', 'nodes', 'integrations']);
   });
 
-  it('keeps Projects and Applications hidden in the mobile remote-access runtime (AC-004)', () => {
+  // autobyteus-781: Applications is no longer gated; the phone's `/applications` opens its own Applications screen.
+  it('keeps Projects hidden in the mobile remote-access runtime (AC-004); Applications stays', () => {
     runtime.mobile = true;
 
-    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'skills', 'memory']);
+    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'applications', 'skills', 'memory']);
   });
 
   it('routes and matches the Projects and Applications destinations', () => {
