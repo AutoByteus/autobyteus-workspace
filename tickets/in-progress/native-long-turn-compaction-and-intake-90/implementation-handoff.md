@@ -1,7 +1,9 @@
 # Implementation Handoff — autobyteus-90
 
-State: **IR-003: the CRR-002 Local Fix finding CR-007 (unused imports) is fixed and checked.** CR-001..CR-006
-(IR-002) were resolved in CRR-002. Ready for the targeted code review of CR-007. All five Change Sequence steps, SR-005 and Step 4a were implemented in IR-001. The design
+State: **IR-004: delivery's Local Fix ESC-001 (DR-001) is fixed and checked on the merged branch
+(`479c19d9c0`, `origin/personal` `526161cb80`).** Raw-trace ids written in one millisecond no longer repeat, so
+a compaction that selects two inputs taken at one boundary runs. Ready for source review of the fix. IR-002 and
+IR-003 passed code review (CRR-003). All five Change Sequence steps, SR-005 and Step 4a were implemented in IR-001. The design
 stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
 
 ## Upstream Artifact Package
@@ -14,19 +16,19 @@ stands on its own (SR-007): no code from autobyteus-83 was copied or merged.
 - Supplemental task artifacts: `probes/`, `follow-ups.md`
 - Design review report: `.../native-long-turn-compaction-and-intake-90/design-review-report.md`
 - Architecture review revision record: `.../native-long-turn-compaction-and-intake-90/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `.../native-long-turn-compaction-and-intake-90/code-review-report.md` and `code-review-revision-record.md` (CRR-002, Fail, Local Fix, CR-007; commit `32514ac7de`. Before it: CRR-001, commit `045d64c8ae`)
+- Triggering rework report, revision record, or evidence: `.../native-long-turn-compaction-and-intake-90/release-deployment-report.md` (Escalation ESC-001), `delivery-revision-record.md` (DR-001, Blocked, Local Fix), `evidence/DEL-07*`, `DEL-16-seeded-test-stall/`, `DEL-17-same-millisecond-repro/` (commit `b22790cb1a`). Earlier rounds: CRR-002 (CR-007, `32514ac7de`), CRR-001 (`045d64c8ae`)
 
 ## Current Implementation Summary
 
 - Implementation cycle: `Local Fix`
 - Implementation revision record: `.../native-long-turn-compaction-and-intake-90/implementation-revision-record.md`
-- Current implementation revision ID: `IR-003` (prior: IR-002, IR-001)
+- Current implementation revision ID: `IR-004` (prior: IR-003, IR-002, IR-001)
 - Related solution revision IDs: SR-002 (requirements), SR-004 (design), SR-005 (summary input bound), SR-006 (REQ-013, failed-call input rule), SR-007 (no dependency on 83)
 - Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
-- Related code-review revision IDs: CRR-001, CRR-002
-- Related API/E2E revision IDs: N/A
-- Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-007 (IR-003); CR-001..CR-006 (IR-002)
+- Related code-review revision IDs: CRR-001, CRR-002, CRR-003 (Pass); CRR-004, CRR-005 (API/E2E test code)
+- Related API/E2E revision IDs: API-REV-001, API-REV-002 (Pass)
+- Related delivery revision IDs: DR-001
+- Triggering finding IDs: ESC-001 (IR-004); CR-007 (IR-003); CR-001..CR-006 (IR-002)
 
 Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), code first:
 
@@ -50,6 +52,7 @@ Commits on `codex/compaction-target-unattainable-recovery` (base `3c3c1dc497`), 
 | `4cbd4ea9b1` | IR-002: loop test for compaction on with no token budget (mutation M19 survived without it) |
 | `5a76876c70` | IR-002: longer turn-end waits for the seeded size-refusal loop tests (timed out once in a loaded batch) |
 | `cad6c0be93` | IR-003, CRR-002 CR-007: unused imports removed from `memory-manager.ts` and `agent-worker.ts` |
+| `a3afdbeb06` | IR-004, DR-001 ESC-001: `createRawTraceId` (time + random UUID) for every native time-based raw-trace id; same-millisecond loop and unit tests; seeded loop tests back to the default wait |
 
 What the code does now:
 
@@ -141,6 +144,7 @@ What the code does now:
 ## Key Files Or Areas
 
 - `autobyteus-ts/src/memory/compaction/` (estimate, budget, planner incl. `partial`, builder, validator, executor, gate)
+- `autobyteus-ts/src/memory/models/raw-trace-item.ts` (`createRawTraceId`, IR-004), `raw-trace-ingestion.ts`, `store/run-memory-file-store.ts`
 - `autobyteus-ts/src/memory/accepted-input-media.ts` (new), `llm-request-recovery.ts`, `memory-manager.ts`, `memory-manager-compaction-coordinator.ts`
 - `autobyteus-ts/src/llm/errors/context-length-refusal.ts` (new)
 - `autobyteus-ts/src/agent/turn-input-intake.ts` (new), `agent-turn.ts`, `agent.ts`, `runtime/agent-runtime.ts`, `pipelines/agent-input-pipeline.ts`, `input-processor/memory-ingest-input-processor.ts`
@@ -182,8 +186,11 @@ Design deviations and refinements decided during implementation (each keeps the 
 
 ## Known Risks
 
-- **Base has moved on.** `personal` has commits after `3c3c1dc497` (e.g. autobyteus-88); the branch was not
-  updated. Delivery integrates; the touched areas (native loop, memory, server admission) may conflict.
+- **Base:** delivery merged `origin/personal` `526161cb80` (autobyteus-88) as `479c19d9c0`; IR-004 is on top of it.
+- **Raw-trace ids (IR-004).** Native traces with a time-based id now carry a random UUID. The tool call and
+  result traces keep `rt_<ms>_<turnId>_<toolCallId>_call|_result` and the interrupted-call repair keeps
+  `rt_recovery_…`: each is written once per tool call, so it cannot repeat. No code reads an id's shape (searched
+  `autobyteus-ts`, server and web `src`); existing ids on disk stay valid.
 - **After-final compaction is not in the turn's abortable scope** (as on the base): a Stop then waits for the
   summary request to honour the abort signal, which real providers do.
 - **A single input larger than the input budget** is sent, refused, compacted (history only), resent, refused
@@ -233,7 +240,9 @@ date). Environment for all: Linux container (root), pnpm 10.28.2, scripted LLMs,
 are the Steps 1-3 round; the rows that later changes reached were rerun as IMP-09b and IMP-13..IMP-22.
 IMP-23..IMP-32 are the IR-002 round (CRR-001 fixes); they supersede IMP-09b, IMP-11 and IMP-13..IMP-21. No web
 source or web spec changed in IR-002, so IMP-22 is reused. IMP-33 and IMP-34 are the IR-003 round (CR-007, imports
-only): the other IR-002 rows still hold.
+only): the other IR-002 rows still hold. IMP-35..IMP-40 are the IR-004 round (ESC-001), on the merged branch; they
+follow delivery's rerun plan (`release-deployment-report.md`, Initial Delivery Integration Refresh): its steps
+01-06 and 08-15 at `479c19d9c0` stand for every file the fix does not touch; the fix's reach is rerun here.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -262,11 +271,17 @@ only): the other IR-002 rows still hold.
 | IMP-32 | `scripts/check_secrets.sh 3c3c1dc497..HEAD` | `5a76876c70` | as above | every branch commit | — | Pass | `IMP-32-secrets-scan-r2.log` | `secret gate: PASS (no secrets found)` |
 | IMP-33 | `tsc --noEmit --noUnusedLocals --noUnusedParameters` filtered to the `src` files the branch touched (`autobyteus-ts` with `tsconfig.json`, server with `tsconfig.build.json`) | `cad6c0be93` | as above | 38 `autobyteus-ts` and 8 server touched files | CR-007 | Pass (before the fix it listed exactly the three CR-007 names) | `IMP-33-unused-names-sweep-r3.log` | both `hits in touched files: 0` |
 | IMP-34 | `tsc --noEmit` in `autobyteus-ts`; `npx vitest run tests/unit/memory tests/unit/agent` + loop + `tests/integration/memory` | `cad6c0be93` | as above | `memory-manager.ts`, `agent-worker.ts` and their callers | CR-007 | Pass | `IMP-34-autobyteus-ts-tsc-and-focused-r3.log` | `errors: 202`, `errors in src: 0`; `Tests  969 passed (969)` |
+| IMP-35 | 2 mutations: M21 user trace id without a unique part; M22 `appendRawTrace` default id per turn and type only | `a3afdbeb06` | as above | `raw-trace-ingestion.ts`, `memory-manager.ts` | ESC-001 (AC-008, AC-012, REQ-006/007) | Pass (both caught; the new tests also fail on the unfixed source) | `IMP-35-mutation-checks-r4.log` | each `== ` line `exit=1` |
+| IMP-36 | delivery step 07 batch: the 44 own `autobyteus-ts` spec files + 3 incoming + `raw-trace-id.test.ts`, twice | `a3afdbeb06` | as above | loop, intake, memory, compaction, tool phase | ESC-001, AC-001..AC-012 (scripted) | Pass | `IMP-36-ts-own-batch-r4-run1.log`, `-run2.log` | `Tests  451 passed \| 6 skipped (457)` both runs |
+| IMP-37 | `agent-loop-event-sequence.test.ts` five times, seeded tests at the default 10 s wait | `a3afdbeb06` | as above | the seeded size-refusal tests delivery saw stall + the new ESC-001 test | ESC-001, AC-012 | Pass | `IMP-37-loop-file-5x-r4.log` | `Tests 41 passed (41)` ×5 |
+| IMP-38 | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck`; `autobyteus-ts` `tsc --noEmit`; unused-name sweep of the 4 changed `src` files | `a3afdbeb06` | as above | all three packages | — | Pass | `IMP-38-typechecks-r4.log` | two `[typecheck] PASS` (869 / 85 baselines), `errors: 202`, `errors in src: 0`, `unused names in changed files: 0` |
+| IMP-39 | delivery step 10's 13 own server files + `tests/unit/agent-memory`, `tests/unit/run-history`, `tests/agent-work-journal` | `a3afdbeb06` | as above | server code that reads native raw traces | ESC-001 | Pass | `IMP-39-server-own-and-trace-readers-r4.log` | `Tests  925 passed \| 4 skipped (929)` |
+| IMP-40 | `scripts/check_secrets.sh 3c3c1dc497..HEAD` | `a3afdbeb06` | as above | every branch commit | — | Pass | `IMP-40-secrets-scan-r4.log` | `secret gate: PASS (no secrets found)` |
 
 Superseded and kept for history: IMP-01..IMP-07, IMP-09, IMP-10, IMP-12; and, by IMP-23..IMP-32, the round-1 rows
 IMP-09b, IMP-11, IMP-13..IMP-21 above.
 
-- Base merged this round: `No` (see Known Risks)
+- Base merged this round: `No` by implementation; IR-004 is on delivery's merge `479c19d9c0` (`origin/personal` `526161cb80`). Rerun plan after that merge: delivery's (see above); the fix's reach was rerun as IMP-35..IMP-40. Not rerun because the fix does not reach them: contract suites and `check:contract-dist`, server architecture folder, built-server E2Es (LT90 live, AJT, NAT), `scripts/tests`
 - Not run, and why: AC-002 and AC-009 (built server, live provider: API/E2E); server E2E `pnpm test:e2e` (API/E2E per `TESTING.md`); `test:nuxt`, `test:conversation-order` and the phone probe (no web source changed); the LM Studio suites (no LM Studio here)
 
 ## Frontend Rendered-Result Check (When Applicable)

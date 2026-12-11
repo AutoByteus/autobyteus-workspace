@@ -1,0 +1,12 @@
+# IMP-37
+# Command: cd autobyteus-ts && for i in 1..5: vitest run tests/integration/agent/agent-loop-event-sequence.test.ts
+# Commit: a3afdbeb06
+# Environment: Linux arm64 container (root), Node 22 via pnpm 10.28.2, no provider keys
+# Date: 2026-12-11
+# The seeded size-refusal tests with the default 10 s waits, five times.
+
+run 1:  Tests 41 passed (41)
+run 2:  Tests 41 passed (41)
+run 3:  Tests 41 passed (41)
+run 4:  Tests 41 passed (41)
+run 5:  Tests 41 passed (41)

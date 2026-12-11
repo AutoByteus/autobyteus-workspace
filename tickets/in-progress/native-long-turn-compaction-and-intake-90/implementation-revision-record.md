@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-003 pass; ARCH-REV-004 pass (SR-005, SR-006); SR-007 | N/A | `Initial Baseline` | SR-002, SR-004..SR-007, ARCH-REV-003, ARCH-REV-004 | Steps 1-5, SR-005 and Step 4a implemented; CRR-001 failed it (Local Fix) |
 | IR-002 | Code Reviewer, `code-review-report.md`, CRR-001 (Fail, 9.2) | CR-001..CR-006 | `Local Fix` | CRR-001; SR-007; ARCH-REV-004 | All six fixed; CRR-002 resolved them and found CR-007 |
 | IR-003 | Code Reviewer, `code-review-report.md`, CRR-002 (Fail, 9.8) | CR-007 | `Local Fix` | CRR-002; SR-007 | Unused imports removed; CRR-003 Pass (10/10), on to API/E2E |
+| IR-004 | Delivery Engineer, `release-deployment-report.md` (Escalation), DR-001 (Blocked) | ESC-001 | `Local Fix` | DR-001; CRR-003; API-REV-002; SR-007 | Unique raw-trace ids; same-millisecond tests; to source review |
 
 ## Revision Entries
 
@@ -77,3 +78,23 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: `implementation-handoff.md` "Checks Run", IMP-33 (unused-name sweep of every touched `src` file in `autobyteus-ts` and the server: empty; before the fix it listed the three names) and IMP-34 (tsc 202, 0 in `src`; focused memory/agent tests 969/969)
 - Next recipient or routing: `/code_reviewer` (targeted delta review of CR-007); CRR-003 passed it (10/10) and sent the package to `/api_e2e_engineer`
 - Remaining limitations or risks: as IR-002 (REQ-003 wording when no compaction ran; 20 s waits in the seeded loop tests, for API/E2E to watch; the branch is not updated with `personal`)
+
+### IR-004 — DR-001 local fix: raw-trace ids written in one millisecond repeated
+
+- Triggering role, report path, and round: `/delivery_engineer`, `release-deployment-report.md` (Escalation ESC-001) and `delivery-revision-record.md` DR-001 (Blocked), commit `b22790cb1a`; evidence `DEL-07*`, `DEL-16-seeded-test-stall/`, `DEL-17-same-millisecond-repro/`
+- Triggering finding IDs: ESC-001
+- Classification: `Local Fix`
+- Prior authoritative result: IR-003, passed CRR-003 and API/E2E (API-REV-002); delivery blocked on ESC-001
+- Current authoritative result: fixed and checked on the merged branch (`479c19d9c0`). Code commit `a3afdbeb06`
+- Related solution revision IDs: SR-007 (unchanged basis)
+- Related architecture-review revision IDs: ARCH-REV-004
+- Related code-review revision IDs: CRR-001..CRR-003; CRR-004, CRR-005 (test code)
+- Related API/E2E revision IDs: API-REV-001, API-REV-002
+- Related delivery revision IDs: DR-001
+- Why this implementation revision is recorded: a defect of this ticket found by delivery: the intake records several inputs at one request boundary (AC-008, AC-012), so two user traces made in one millisecond got the same id `rt_<ms>`, and every compaction selecting them failed ("Active raw traces contain duplicate ID"), holding the turn (REQ-006/REQ-007 forbid that stuck state)
+- Approved behavior or requirement IDs affected: none changed; restores AC-008, AC-010, AC-012 and REQ-006/REQ-007 on that path
+- Implementation delta: new `createRawTraceId(observedAtMs = Date.now())` in `memory/models/raw-trace-item.ts` (`rt_<ms>_<uuid>`), the one owner of time-based raw-trace ids. Used by `buildNativeUserMessageTrace` (was `rt_<ms>`: the defect), `buildNativeAssistantResponseTraces` (same shape before), `MemoryManager.appendRawTrace`'s default id (was `rt_<ms>_<turnId>_<traceType>`: two notice traces of one turn, as two taken inputs presented as notices make, could repeat it too) and the store's system-instruction trace (same shape before). Tool call/result traces and the interrupted-call repair keep their per-call ids (written once per call). Tests: new `tests/unit/memory/raw-trace-id.test.ts` (3); new loop test "both inputs recorded in the same millisecond keep distinct trace ids, so the compaction that selects them runs (ESC-001)" (delivery's DEL-17 case, durable: clock frozen from the boundary to the refused request); `run()` returns the turn id and takes a `beforeRelease` hook; the 20 s waits of `5a76876c70` return to the default 10 s (the stall was this defect, not load)
+- Changed files or areas: `autobyteus-ts/src/memory/{models/raw-trace-item,raw-trace-ingestion,memory-manager}.ts`, `src/memory/store/run-memory-file-store.ts`; `tests/unit/memory/raw-trace-id.test.ts`, `tests/integration/agent/agent-loop-event-sequence.test.ts`
+- Local validation and result: `implementation-handoff.md` "Checks Run", IMP-35..IMP-40: both mutations caught and the new tests fail on the unfixed source; delivery's step-07 batch 451/451 twice; loop file 41/41 five times at the default wait; three typechecks pass; server own + trace readers 925 passed; secrets scan passes
+- Next recipient or routing: per `get_handoff_rules` (Large / High: source review)
+- Remaining limitations or risks: the REQ-003 wording point (IR-002) stands; the 20 s-wait risk of IR-002/CRR-002 is withdrawn
