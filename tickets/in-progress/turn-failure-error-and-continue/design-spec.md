@@ -1143,3 +1143,47 @@ Dependencies: `agent-collaboration/execution/services/failed-turn-continuation.t
 | Closed Task's worker | admission refuses | `not_continuable` (DEC-018) |
 | Model Routing's usage-limit switch | `LiveAgentRoots` (unchanged), its claim (DEC-016) | unchanged |
 | Two clicks | the claims (unchanged) | "Already continued." |
+
+### SR-014 answers to ARCH-REV-011 (AR-017, AR-018 and the residuals; authoritative over the SR-014 text above where they differ)
+
+**AR-017 (a): the `agent` kind's memory folder before its agent is ready.**
+- The binder takes a standalone agent's folder from its stored location: `AgentMemoryLocationService.getStandaloneLocation({ agentRunId, storedMemoryDir: metadata.memoryDir })`, with the metadata read by `agentServices.readMetadata(agentRunId)`. That is the folder the run writes its traces to, and it holds before `ensureAgentReady`, as `memberMemoryDirOf` does for a Team member.
+- It serves a standalone run and an Org agent unit alike, because both are `StandaloneAgentRunRoot`s. So the walk row "Stopped Org, agent unit" is accepted without readying the agent. The removed `orgMemberMemoryDir` locator is not needed.
+
+**AR-017 (b): the standalone restore that returns the root.**
+- The Agent stream's Continue uses the message path's own steps: `inputRefusal(agentRunId)`, then `StandaloneAgentRunRootManager.resolveRoot(agentRunId)`, the call `postUserMessage` makes (`standalone-agent-run-root-manager.ts:173-187`). `resolveRootAndEnsureAgent` is no longer used by Continue.
+- Corrected Agent row of the per-kind table:
+
+| Stream | Admission and restore (shared with `SEND_MESSAGE`) | Root handed to the binder |
+| --- | --- | --- |
+| Agent | `inputRefusal`, then `resolveRoot` (as `postUserMessage`) | the `StandaloneAgentRunRoot` it returns |
+
+- **Continue no longer readies the agent or sets the inherited launch first. A message does neither, and Continue does what a message does:**
+  - the post (`postAgentUserMessage`) readies the agent in the root's gate, as for a message;
+  - `resolveRoot` builds a loaded root with the stored launch (`load`: `rootLaunchConfiguration: launchConfigurationOf(metadata)`), and a saved edit reaches a registered root through `refreshInheritedLaunch`;
+  - a switch runs on the root as it is: `switchAgentRuntime` stops a live agent quietly, skips that step when none is live, commits from the stored metadata, sets the inherited launch (R-15), then posts, which readies the agent (`standalone-agent-run-root.ts:193-217`).
+- Corrected walk rows:
+
+| Case | Path | Result |
+| --- | --- | --- |
+| Stopped standalone run, Continue | `inputRefusal` → `resolveRoot` → binder (stored folder) → claim → `postAgentUserMessage` (readies, posts) | accepted |
+| Stopped standalone run, Switch and continue | … → `switchAgentRuntime` on the loaded root (no live agent: no stop; commit; launch; post) | accepted, or the existing outcomes |
+| Stopped Org, agent unit (CR-006) | `restoreForInput` → `unitRootOf(…, { restore: true })` → `{ kind: "agent", root }` → binder (stored folder) → claim → post | accepted |
+
+**AR-018: how the handlers reach the binder.**
+- The composition injects it, as it injects `continuation` today. `services/agent-streaming` imports nothing from `compositions`.
+- `failed-turn-continuation-composition.ts` builds and passes:
+  - to `ContinueTurnCommand`: `standaloneInputTarget(agentRunId)`, which is `manager.resolveRoot` then the binder;
+  - to the Team handler: `teamInputTarget(root: RootTeamRun, agentRunId)`;
+  - to the Org handler: `unitInputTarget(unit: OrgUnitRoot, agentRunId)`.
+  Each returns `Promise<AgentInputTarget | null>`. All three call the one per-kind translation `agentInputTargetOf({ kind, root }, agentRunId)` in `compositions/live-agent-root-of.ts`.
+- `OrgUnitRoot` is the shape `unitRootOf` returns (residual 3): `{ kind: "agent"; root: StandaloneAgentRunRoot } | { kind: "agent_team"; root: RootTeamRun }`. It is declared in `agent-org-execution/container/live-agent-org-container.ts` and matches the `agent` and `agent_team` members of `ResolvedRoot`, so the translation stays one.
+- Edges, by their existing directions:
+  - `compositions` → `services/agent-streaming`, `agent-org-execution`, `agent-team-execution`, `standalone-agent-run-root`, `agent-memory`;
+  - `services/agent-streaming` → `agent-org-execution` (`OrgUnitRoot`), `agent-team-execution` and `agent-collaboration/execution/services` (`AgentInputTarget`).
+  No new pair. The implementer reruns the depth-2 comparison.
+
+**Residuals.**
+- `NoticePostOutcome` moves to `agent-collaboration/execution/domain/agent-runtime-switch-request.ts`, beside `AgentRuntimeSwitchOutcome`, the other result of a root's action. `live-agent-roots.ts`, `failed-turn-continuation.ts` and `live-agent-root-of.ts` import it from there.
+- The Team handler calls `admitForInput` once per input. `postToMember` admits once, uses the root for its mentions, and passes the same root to `memberCommand`'s `post_message` branch, which takes the admitted root and does not admit again.
+- `unitRootOf` returns `OrgUnitRoot | null` (above).

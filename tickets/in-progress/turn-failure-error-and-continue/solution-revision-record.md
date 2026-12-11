@@ -193,3 +193,11 @@
 - Change: `AgentInputTarget` bound to the root the message path's admission restored (`agentInputTargetOf`, one translation per root kind); `FailedTurnContinuation` drops `LiveAgentRoots`; the Team handler's three restore copies become one `admitForInput`; the Org container's `unitRootOf` replaces `restoreUnitRootOf`; `LiveAgentRoots` stays Model Routing's. CR-006 is resolved by construction. CR-007's one-census question answered (not taken; FU-008)
 - Approval: unchanged. Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer`; the implementation round replaces CR-006's container method from `859062b7a7`
+
+- Note (2026-12-11, SR-014 amended, no new revision): answers to ARCH-REV-011 (Fail 9.6) AR-017 and AR-018 and its three residuals, in design-spec.md "SR-014 answers to ARCH-REV-011":
+  - the standalone kind's stored memory folder (`getStandaloneLocation` with the metadata's folder);
+  - Continue's agent-stream restore is `resolveRoot`, as `postUserMessage`, with no early ready, and the reason;
+  - the composition injects the binders (`standaloneInputTarget`, `teamInputTarget`, `unitInputTarget`) over one `agentInputTargetOf`;
+  - `OrgUnitRoot`; `NoticePostOutcome` moves to the domain;
+  - `admitForInput` runs once per input.
+  Route: `/architecture_reviewer`
