@@ -180,6 +180,10 @@
 //   MSP-99 autobyteus-585 AC-005  A platform notice is its own labelled row on the phone (a background-tasks notice that
 //                  wakes the run, then a restart reminder), never inside the agent's message, and the agent row after it
 //                  shows the agent's avatar and name again; live and after a reload: `mobile-restored-run-cases.mjs`.
+//   MSP-83-1..6 autobyteus-83  A failed turn on the phone (a usage limit): one card with the reset time in the viewer's zone, the Error
+//                  status in the list and the header (a standalone run, a stopped Team and a stopped Org's unit, also after a restart),
+//                  Continue, Switch and continue, a refused switch, two phones on one failed turn, the empty picker:
+//                  `mobile-turn-failure-cases.mjs` (its own node foxtrot, a scripted Codex and a scripted LM Studio model).
 //   MSP-60…66, MSP-74 autobyteus-458/506/525  The readable phone conversation at 412 and 360 px (body width − 24, 17 px / 1.5, one
 //                  avatar and speaker line per turn, composer 8 px above the bottom; another agent's message keeps its arrow
 //                  and type line, as on the desktop); the run list's ⋮ → Text size (three steps; the whole phone at
@@ -274,6 +278,8 @@ import { runContextFileSizeCases } from './mobile-context-file-size-cases.mjs';
 import { runAnyTypeContextFileCases, runAnyTypeContextFileDesktopCases } from './mobile-any-type-context-files-cases.mjs';
 // MSP-75..77 (autobyteus-526): platform notices of native runs on the phone (its own node, Europe/Berlin).
 import { runRestoredRunCases } from './mobile-restored-run-cases.mjs';
+// MSP-83-1..6 (autobyteus-83): a failed turn on the phone, its card, Error status, Continue and Switch and continue (its own node foxtrot).
+import { runTurnFailureCases } from './mobile-turn-failure-cases.mjs';
 // MSP-93 (autobyteus-591 AC-006): a closed Task's run on this node, for a peer, leaves the phone's and the desktop's lists.
 import { runClosedDelegationCases } from './mobile-closed-delegation-cases.mjs';
 import { runFileZoomCases } from './mobile-file-zoom-cases.mjs';
@@ -2803,6 +2809,7 @@ const runCases = async () => {
   await runContextFileSizeCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runAnyTypeContextFileCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runRestoredRunCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runTurnFailureCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 

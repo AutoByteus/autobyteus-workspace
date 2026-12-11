@@ -580,7 +580,8 @@ describe.runIf(BUILT)("a size refusal without a token budget on the built server
       const from = frames.length;
       sendE2eSendMessageCommand(socket, { content: `${OVERSIZE}: please read this long report and summarize it.` });
       await until(() => frames.slice(from).some((frame) => ["ERROR", "TURN_COMPLETED", "TURN_INTERRUPTED"].includes(frame.type)), "the refused turn ends", 120_000);
-      await until(() => frames.slice(from).some((frame) => frame.type === "AGENT_STATUS" && frame.payload.status === "idle"), "idle after the refusal", 60_000);
+      // autobyteus-83 AC-002: a failed turn leaves the run in Error (`last_turn_failed`) until a newer turn starts; it is not `idle`.
+      await until(() => frames.slice(from).some((frame) => frame.type === "AGENT_STATUS" && frame.payload.status === "error" && frame.payload.last_turn_failed === true), "Error after the refusal", 60_000);
       const refused = frames.slice(from);
       const errors = refused.filter((frame) => frame.type === "ERROR");
       const refusedRequests = requests.length;

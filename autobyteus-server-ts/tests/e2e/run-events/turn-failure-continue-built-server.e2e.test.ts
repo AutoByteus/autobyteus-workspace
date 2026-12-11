@@ -25,8 +25,16 @@
  *   TFC-10  ARCH-REV-009's residual: a turn stopped before it wrote any record (and so none of its failure): is the status the same
  *           on the run's live ending frame and on the not-live lists?
  *   TFC-11  QR-001: a key-looking string in a provider's error is stored and shown redacted.
+ *   TFC-13  a Settings switch (`updateStoppedTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
+ *           reaches the new runtime before the text and rides the stored row as its `preface` (AC-016 b).
  *
- * Gate: RUN_TURN_FAILURE_CONTINUE_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No credentials.
+ *   TFC-14  live, gated separately: a real Claude Agent SDK run (test vault) whose first turn fails because the node is not signed in; the node
+ *           is restarted signed in (the vault's Anthropic key, read by the node), and Continue makes the real Claude answer the kept input.
+ *
+ *   TFC-15  a measurement, gated separately: a stopped Team of many members whose latest turns failed, each with a long raw trace; the web's
+ *           history list read (with and without the failure flag) and the run-status snapshot are timed before and after the traces grow.
+ *
+ * Gate: RUN_TURN_FAILURE_CONTINUE_E2E=1 (TFC-15 also RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM=1; TFC-14 also RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault). Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No credentials.
  * Linux and macOS. Run (in autobyteus-server-ts):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_TURN_FAILURE_CONTINUE_E2E=1 \
  *     pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch
@@ -45,8 +53,14 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { readOrgRunTree } from "../helpers/org-run-tree.js";
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
+import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
 const ENABLED = process.env.RUN_TURN_FAILURE_CONTINUE_E2E === "1" && process.platform !== "win32";
+/** TFC-14: a real Claude Agent SDK run; its key comes only from the test vault (`provider.anthropic.api-key`), read by the node itself. */
+const LIVE_VAULT = capturedTestVaultSetting();
+const LIVE_CLAUDE = ENABLED && process.env.RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE === "1" && Boolean(LIVE_VAULT);
+/** TFC-15: a measurement (many members, long traces); gated separately. */
+const LARGE_TEAM = ENABLED && process.env.RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM === "1";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
 const EVIDENCE_DIR = process.env.TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR?.trim() || null;
@@ -138,7 +152,9 @@ type Session = Readonly<{ url: string; gql: <T = any>(query: string, variables?:
 const children: ChildProcess[] = [];
 
 class TestNode {
-  constructor(readonly root: string, private readonly env: Record<string, string>) {}
+  constructor(readonly root: string, private env: Record<string, string>) {}
+  /** Adds environment for the node's next start (a live case that signs in after its first failure). */
+  useEnv(extra: Record<string, string>): void { this.env = { ...this.env, ...extra }; }
   static async create(env: Record<string, string>): Promise<TestNode> {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "turn-failure-e2e-")));
     for (const dir of ["home", "db", "workspace"]) await fs.mkdir(path.join(root, dir));
@@ -500,6 +516,32 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     evidence["TFC-03"] = { teamRunId, lead, picker: runtimes, pick, continueRequest: request.lastUser, launch: switched.launchConfiguration, marker: afterInput[0]!.content, rows: afterInput.map((row) => [row.kind, row.senderId, String(row.content).split("\n")[0]]) };
   }, 300_000);
 
+  it("TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)", async () => {
+    const { teamRunId, lead, surface, codexTurnsBefore: codexBefore } = await stoppedAndRestarted("TFC-13");
+    await node.setCodex("ok");
+    // The Settings save of a stopped Team's member (the phone's and the desktop's ⋮ → Settings → Save): runtime and model of `/lead`.
+    const saved = (await session.gql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
+      { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateStoppedTeamRunSelections;
+    expect(saved, JSON.stringify(saved)).toMatchObject({ success: true });
+    const switched = ((await node.teamTree(teamRunId)).rootTeam.members as Json[]).find((member) => member.agentRunId === lead)!;
+    expect(switched.launchConfiguration, "the Team tree holds the member's new launch").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });
+    const root = await open(surface.rootPath);
+    const typed = "CASE:TFC-13 Now plan the trip instead.";
+    surface.send(root, lead, typed);
+    const request = await until(() => model.requests.find((entry) => entry.lastUser.includes("Now plan the trip instead.") && entry.all.includes(lead)), "the typed message reached AutoByteus", 120_000);
+    expect(request.lastUser, "the hand-over comes first, then the typed text").toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nCASE:TFC-13 Now plan the trip instead\.$/);
+    const rows = await until(async () => {
+      const all = await rowsOf(lead, surface.root);
+      return all.some((row) => row.role === "user" && row.content === typed) ? all : null;
+    }, "the typed message's row", 60_000);
+    const withPreface = rows.filter((row) => row.preface !== undefined);
+    expect(withPreface.map((row) => [row.role, row.content]), "only the typed message's row carries the hand-over").toEqual([["user", typed]]);
+    expect(String(withPreface[0]!.preface), "its preface is the hand-over").toMatch(HAND_OVER_PREFACE);
+    expect(rows.find((row) => row.content === "CASE:TFC-13 Book the flight.")?.preface, "the failed input's row has none").toBeUndefined();
+    expect((await jsonLines(node.codexLog)).length, "Codex gets no new turn").toBe(codexBefore);
+    evidence["TFC-13"] = { teamRunId, lead, saved, launch: switched.launchConfiguration, request: request.lastUser.slice(0, 200), preface: String(withPreface[0]!.preface).slice(0, 160), rows: rows.map((row) => [row.role, row.kind ?? null, String(row.content).split("\n")[0]]) };
+  }, 300_000);
+
   // --- an Org -------------------------------------------------------------------------------------------------------------
 
   /** An Org with a direct agent unit (`worker`) and a Team unit (`squad`: `reviewer`, `editor`), every member on Codex. */
@@ -557,11 +599,16 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     { id: "TFC-04e", restartServer: true, unit: "reviewer" as const, action: "switch" },
     { id: "TFC-04d", restartServer: false, unit: "worker" as const, action: "continue" },
     { id: "TFC-04f", restartServer: false, unit: "reviewer" as const, action: "switch" },
+    // the other two cells of the unit-kind x action matrix (a direct unit is a standalone root, a Team unit's member a Team root)
+    { id: "TFC-04h", restartServer: false, unit: "worker" as const, action: "switch" },
+    { id: "TFC-04i", restartServer: false, unit: "reviewer" as const, action: "continue" },
+    // the same cell with the Org running (the direct unit's in-place switch needs the unit's own run record)
+    { id: "TFC-04k", restartServer: false, unit: "worker" as const, action: "switch", stopOrg: false },
   ];
-  for (const { id, restartServer, unit, action } of stoppedOrgCases) {
-    const what = unit === "worker" ? "a direct agent unit: Continue" : "a Team unit's member: Switch and continue";
-    it(`${id} an Org stopped${restartServer ? " and its server restarted" : " (the server not restarted)"}, ${what}`, async () => {
-      const made = await failedOrg(id.toUpperCase(), true);
+  for (const { id, restartServer, unit, action, stopOrg } of stoppedOrgCases as ReadonlyArray<{ id: string; restartServer: boolean; unit: "worker" | "reviewer"; action: string; stopOrg?: boolean }>) {
+    const what = `${unit === "worker" ? "a direct agent unit" : "a Team unit's member"}: ${action === "continue" ? "Continue" : "Switch and continue"}`;
+    it(`${id} an Org ${stopOrg === false ? "running" : `stopped${restartServer ? " and its server restarted" : " (the server not restarted)"}`}, ${what}`, async () => {
+      const made = await failedOrg(id.toUpperCase(), stopOrg !== false);
       const { orgRunId, surface } = made;
       if (restartServer) await restart();
       await node.setCodex("ok");
@@ -575,13 +622,17 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
         const accepted = await ask(surface, view, memberId, failed.turn_id, null, 120_000);
         expect(accepted.outcome, `${JSON.stringify(accepted)} :: the node's log: ${serverLogAbout("CONTINUE_TURN")}`).toBe("accepted");
         const turn = await until(async () => (await continueTurnsOnCodexList()).find((entry) => entry.mode === "ok"), "the continue turn on Codex", 90_000);
-        expect(turn.text, "the failed request is not sent again").not.toContain(`CASE:${id.toUpperCase()} Worker`);
+        expect(turn.text, "the failed request is not sent again").not.toContain(`CASE:${id.toUpperCase()} ${unit === "worker" ? "Worker" : "Reviewer"}`);
         expect((await ask(surface, view, memberId, failed.turn_id, null)).outcome, "the same failure again").toBe("already_continued");
         evidence[id] = { orgRunId, continueTurn: turn.text };
       } else {
-        const { runtimes, pick } = await pickerReading(made.reviewerDefinition);
+        const { runtimes, pick } = await pickerReading(unit === "worker" ? made.workerDefinition : made.reviewerDefinition);
         const accepted = await ask(surface, view, memberId, failed.turn_id, pick, 120_000);
-        expect(accepted.outcome, `${JSON.stringify(accepted)} :: the node's log: ${serverLogAbout("CONTINUE_TURN")}`).toBe("accepted");
+        // What the refusal can be read against: the unit's own record on disk (the in-place switch needs it and the standalone catalog row).
+        const unitRecord = await node.metadata(memberId).then((record) => JSON.stringify({ runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier,
+          containedIn: record.containedIn ?? null, pendingRuntimeSwitch: record.pendingRuntimeSwitch ?? null }), () => "no run_metadata.json");
+        const listedAsStandalone = (await workspaceRuns()).flatMap((workspace) => workspace.agentDefinitions as Json[]).flatMap((definition) => definition.runs as Json[]).some((run) => run.runId === memberId);
+        expect(accepted.outcome, `${JSON.stringify(accepted)} :: the unit's record: ${unitRecord}; listed as a standalone run: ${listedAsStandalone} :: the node's log: ${serverLogAbout("CONTINUE_TURN")}`).toBe("accepted");
         const request = await until(() => model.requests.find((entry) => entry.lastUser.includes(CONTINUE) && entry.all.includes(memberId)), "the continue turn reached AutoByteus", 90_000);
         expect(request.lastUser).toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nContinue the task where it was left off\.$/);
         const storedTree = await readOrgRunTree(session.gql, node.memory, orgRunId);
@@ -645,6 +696,28 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     expect(rowFailed(workerRow!), "the direct agent's row reads Error, the Org stopped and the server restarted").toBe(true);
     expect(rowFailed(squadRow!), "the Team unit's row reads Error through its failed member").toBe(true);
     expect([turnFailed.get(reviewer), turnFailed.get(editor)], "the member that failed, and the one that never did").toEqual([true, false]);
+  }, 240_000);
+
+  it("TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded)", async () => {
+    const made = await failedOrg("TFC-04J");
+    const { orgRunId, worker, surface, workerFailed } = made;
+    await node.setCodex("ok");
+    const view = await open(surface.rootPath);
+    const first = await ask(surface, view, worker, workerFailed.turn_id, null, 120_000);
+    expect(first.outcome, `${JSON.stringify(first)} :: the node's log: ${serverLogAbout("CONTINUE_TURN")}`).toBe("accepted");
+    await until(async () => (await continueTurnsOnCodexList()).find((entry) => entry.mode === "ok"), "the continue turn on Codex", 90_000);
+    await wait(2_000);
+    view.close();
+    expect((await session.gql(`mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}`, { id: orgRunId })).terminateAgentOrgRun.success).toBe(true);
+    const again = await open(surface.rootPath);
+    const second = await ask(surface, again, worker, workerFailed.turn_id, null, 120_000);
+    expect(second.outcome, "the stale click on the stopped Org").toBe("already_continued");
+    await wait(2_000);
+    expect(await continueTurnsOnCodex(), "one continue turn in all").toBe(1);
+    const runStatus = await openRunStatus({ kind: "agent_org", runId: orgRunId });
+    const orgAfter = runStatus.frames.filter((frame) => frame.type === "RUN_STATUS_SNAPSHOT").flatMap((frame) => frame.payload.runs as Json[])[0];
+    runStatus.close();
+    evidence["TFC-04j"] = { first, second, orgAfterTheStaleClick: orgAfter };
   }, 240_000);
 
   // --- a live agent ---------------------------------------------------------------------------------------------------
@@ -879,4 +952,200 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
       model.down = false;
     }
   }, 240_000);
+});
+
+// --- a real Claude Agent SDK run (gated separately) ----------------------------------------------------------------------------
+
+describe.skipIf(!LIVE_CLAUDE)("A real Claude run fails its first turn and Continue makes it answer (built server, test vault)", () => {
+  let node!: TestNode;
+  let session!: Session;
+  const sockets: Connection[] = [];
+  const evidence: Record<string, unknown> = {};
+
+  beforeAll(async () => {
+    await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
+    // No sign-in at first: the node's HOME is its own (no Claude login), and no key is passed.
+    node = await TestNode.create({});
+    session = await node.start();
+  }, 240_000);
+
+  afterAll(async () => {
+    if (EVIDENCE_DIR) {
+      await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+      await fs.writeFile(path.join(EVIDENCE_DIR, "turn-failure-continue-live-claude.json"), `${JSON.stringify(evidence, null, 2)}\n`);
+    }
+    for (const conn of sockets) conn.close();
+    if (session) await node.stop(session).catch(() => undefined);
+    for (const child of children) if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    if (node) await fs.rm(node.root, { recursive: true, force: true });
+  }, 60_000);
+
+  it("TFC-14 a real Claude run: the first turn fails (not signed in), one card and Error; after a restart signed in, Continue is accepted once and the real model answers the kept input", async () => {
+    const modelsOf = async () => ((await session.gql(`query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier}}}`))
+      .providerModelCatalogSnapshots as Json[]).flatMap((snapshot) => (snapshot.llmModels as Json[]).map((entry) => entry.modelIdentifier as string));
+    const unsigned = await modelsOf();
+    const claudeModel = unsigned.find((id) => /haiku/i.test(id)) ?? unsigned[0];
+    evidence["models-before-sign-in"] = unsigned;
+    expect(claudeModel, `Claude models before the sign-in: ${unsigned.join(", ")}`).toBeTruthy();
+    const definitionId = (await session.gql(`mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`,
+      { input: { name: `live-claude-${randomUUID().slice(0, 6)}`, role: "tester", description: "turn failure live E2E", instructions: "Answer in one short line.", toolNames: [], skillNames: [] } })).createAgentDefinition.id as string;
+    const created = (await session.gql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
+      { input: { agentDefinitionId: definitionId, workspaceRootPath: node.workspace, llmModelIdentifier: claudeModel, autoExecuteTools: true, runtimeKind: "claude_agent_sdk" } })).createAgentRun;
+    evidence["create-run"] = created;
+    expect(created.success, created.message).toBe(true);
+    const runId = created.runId as string;
+    const surface = agentSurface(runId);
+    const first = await connect(session, surface.rootPath); sockets.push(first);
+    surface.send(first, runId, "CASE:TFC-14 Reply with exactly the word PONG and nothing else.");
+    const failed = await until(() => failedFrames(first)[0], `the first turn's TURN_FAILED (frames: ${JSON.stringify([...new Set(first.frames.map((frame) => frame.type))])})`, 150_000);
+    await wait(1_500);
+    evidence["failure"] = failed;
+    evidence["frames-first-turn"] = first.frames.filter((frame) => ["TURN_FAILED", "ERROR", "AGENT_STATUS", "TURN_COMPLETED"].includes(frame.type));
+    expect(failedFrames(first), "one failure for the one failed turn").toHaveLength(1);
+    expect(surface.statuses(first, runId).at(-1), "the run reads Error").toMatchObject({ status: "error", last_turn_failed: true });
+    const frames = await session.gql(`query($id:String!){page: agentRunHistoryPage(agentRunId:$id){frames}}`, { id: runId });
+    expect((frames.page.frames as Frame[]).filter((frame) => frame.type === "TURN_FAILED"), "one stored card").toHaveLength(1);
+    first.close();
+    await node.stop(session);
+    // Signed in: the node reads the test vault itself (read-only) and Claude uses its API key.
+    node.useEnv({ AUTOBYTEUS_TEST_VAULT: LIVE_VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" });
+    session = await node.start();
+    const watcher = await connect(session, surface.rootPath); sockets.push(watcher);
+    const answer = await ask(surface, watcher, runId, failed.turn_id, null, 150_000);
+    evidence["continue-answer"] = answer;
+    expect(answer.outcome, JSON.stringify(answer)).toBe("accepted");
+    const rows = await until(async () => {
+      const page = await session.gql(`query($id:String!){page: agentRunHistoryPage(agentRunId:$id){frames}}`, { id: runId });
+      const entries = historyEntriesOfFrames(page.page.frames ?? []) as Array<Record<string, unknown>>;
+      const assistant = entries.filter((entry) => entry.role === "assistant" && String(entry.content ?? "").trim() !== "");
+      return assistant.length ? { entries, assistant } : null;
+    }, "the real model's answer in the run's history", 150_000);
+    evidence["rows"] = rows.entries;
+    const text = JSON.stringify(rows.assistant);
+    expect(text, "the real model answered the kept input").toMatch(/PONG/i);
+    await until(() => surface.statuses(watcher, runId).at(-1)?.status === "idle" ? true : null, "the run leaves Error for idle", 60_000);
+    expect(surface.statuses(watcher, runId).at(-1), "the status leaves Error").toMatchObject({ status: "idle", last_turn_failed: false });
+    const again = await ask(surface, watcher, runId, failed.turn_id, null, 30_000);
+    expect(again.outcome, "a second Continue on the same failure").toBe("already_continued");
+  }, 600_000);
+});
+
+// --- a large Team's failure read (gated separately; a measurement) ---------------------------------------------------------------
+
+describe.skipIf(!LARGE_TEAM)("A stopped Team of many members whose latest turns failed: the failure flag's read cost (built server, scripted Codex)", () => {
+  const MEMBERS = Number(process.env.TURN_FAILURE_LARGE_TEAM_MEMBERS ?? 24);
+  const TRACE_MB = Number(process.env.TURN_FAILURE_LARGE_TEAM_TRACE_MB ?? 8);
+  const READS = 15;
+  let node!: TestNode;
+  let session!: Session;
+  const sockets: Connection[] = [];
+  const evidence: Record<string, unknown> = {};
+
+  beforeAll(async () => {
+    await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
+    node = await TestNode.create({});
+    await node.setCodex("ok");
+    session = await node.start();
+  }, 240_000);
+
+  afterAll(async () => {
+    if (EVIDENCE_DIR) {
+      await fs.mkdir(EVIDENCE_DIR, { recursive: true });
+      await fs.writeFile(path.join(EVIDENCE_DIR, "turn-failure-continue-large-team.json"), `${JSON.stringify(evidence, null, 2)}\n`);
+    }
+    for (const conn of sockets) conn.close();
+    if (session) await node.stop(session).catch(() => undefined);
+    for (const child of children) if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    if (node) await fs.rm(node.root, { recursive: true, force: true });
+  }, 120_000);
+
+  const stats = (ms: number[]) => {
+    const sorted = [...ms].sort((a, b) => a - b);
+    const at = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
+    return { reads: ms.length, min: Math.round(sorted[0]!), p50: Math.round(at(0.5)), p95: Math.round(at(0.95)), max: Math.round(sorted.at(-1)!) };
+  };
+  const timed = async (read: () => Promise<unknown>): Promise<number> => { const started = performance.now(); await read(); return performance.now() - started; };
+  /** The web's history list query (`runHistoryQueries.ts`), reduced to the Team runs' members; `flag` adds the failure flag the web asks for. */
+  const listQuery = (flag: boolean) => `{ listWorkspaceRunHistory(limitPerAgent: 6) { workspaceRootPath teamDefinitions { teamDefinitionId runs { teamRunId isActive members { memberAddress agentRunId status${flag ? " lastTurnFailed" : ""} } } } } }`;
+
+  /** What the node answers for this Team now: the list read with and without the flag, and the run-status snapshot (the phone's and desktop's feed). */
+  const measure = async (teamRunId: string, label: string) => {
+    const listed = async (flag: boolean) => (await session.gql(listQuery(flag))).listWorkspaceRunHistory as Json[];
+    const membersOf = async () => (await listed(true)).flatMap((workspace) => workspace.teamDefinitions as Json[]).flatMap((definition) => definition.runs as Json[])
+      .find((run) => run.teamRunId === teamRunId)?.members as Json[];
+    const members = await membersOf();
+    expect(members, `${label}: the Team's members are listed`).toHaveLength(MEMBERS);
+    expect(members.filter((member) => member.lastTurnFailed === true), `${label}: every member's failure is open`).toHaveLength(MEMBERS);
+    const snapshotMs = async () => timed(async () => {
+      const socket = new WebSocket(`${session.url.replace(/^http/, "ws")}/ws/run-status`);
+      const frames: Frame[] = [];
+      socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as Frame); } catch { /* ignore */ } });
+      await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+      socket.send(JSON.stringify({ type: "SUBSCRIBE", payload: { runs: [{ kind: "agent_team", runId: teamRunId }] } }));
+      await until(() => frames.some((frame) => frame.type === "RUN_STATUS_SNAPSHOT"), "the run-status snapshot", 60_000);
+      socket.terminate();
+    });
+    const withFlag: number[] = []; const statusOnly: number[] = []; const snapshots: number[] = [];
+    for (let read = 0; read < READS; read += 1) {
+      withFlag.push(await timed(() => listed(true)));
+      statusOnly.push(await timed(() => listed(false)));
+      snapshots.push(await snapshotMs());
+    }
+    return { label, listWithFlag: stats(withFlag), listStatusOnly: stats(statusOnly), runStatusSnapshot: stats(snapshots) };
+  };
+
+  it("TFC-15 a stopped Team of many members whose latest turns failed, each with a long raw trace: the failure flag's read stays a tail read", async () => {
+    const agentDefinition = (await session.gql(`mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`,
+      { input: { name: `large-team-member-${randomUUID().slice(0, 6)}`, role: "member", description: "turn failure large Team", instructions: "Answer briefly.", toolNames: [], skillNames: [] } })).createAgentDefinition.id as string;
+    const names = Array.from({ length: MEMBERS }, (_, index) => `m${String(index).padStart(2, "0")}`);
+    const launch = { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: null, autoExecuteTools: true, workspaceRootPath: node.workspace };
+    const teamDefinitionId = (await session.gql(`mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}`,
+      { input: { name: `large-team-${randomUUID().slice(0, 6)}`, description: "turn failure large Team", instructions: "Answer briefly.", coordinatorMemberName: names[0],
+        nodes: names.map((memberName) => ({ memberName, ref: agentDefinition, refScope: "SHARED" })) } })).createAgentTeamDefinition.id as string;
+    const created = (await session.gql(`mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}`,
+      { input: { teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...launch }], memberConfigs: names.map((memberName) => ({ memberAddress: `/${memberName}`, agentDefinitionId: agentDefinition, ...launch })) } })).createAgentTeamRun;
+    expect(created.success, created.message).toBe(true);
+    const teamRunId = created.teamRunId as string;
+    const surface = teamSurface(teamRunId);
+    const members = ((await node.teamTree(teamRunId)).rootTeam.members as Json[]).map((member) => member.agentRunId as string);
+    expect(members).toHaveLength(MEMBERS);
+    // Every member fails its first turn on the limit.
+    await node.setCodex("limit");
+    const conn = await connect(session, surface.rootPath); sockets.push(conn);
+    members.forEach((id, index) => surface.send(conn, id, `CASE:TFC-15 Do part ${index}.`));
+    await until(() => members.every((id) => surface.statuses(conn, id).at(-1)?.status === "error") ? true : null, `all ${MEMBERS} members in Error`, 240_000);
+    conn.close();
+    await session.gql(`mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}`, { id: teamRunId });
+    await node.stop(session);
+    session = await node.start();
+    const small = await measure(teamRunId, "short traces");
+    // Each member's active raw trace grows to TRACE_MB: older turns are put in front of what is there, so the failed turn stays the tail.
+    await node.stop(session);
+    const files: string[] = [];
+    for (const entry of await fs.readdir(node.memory, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile() && entry.name === "raw_traces_active.jsonl" && members.some((id) => path.join(entry.parentPath, entry.name).includes(id))) files.push(path.join(entry.parentPath, entry.name));
+    }
+    expect(files, "one active raw trace per member").toHaveLength(MEMBERS);
+    let grown = 0;
+    for (const file of files) {
+      const original = await fs.readFile(file, "utf8");
+      const lines = original.split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json);
+      const template = lines.find((record) => record.trace_type === "user")!;
+      const filler = "x".repeat(200);
+      const bulk: string[] = [];
+      let size = 0;
+      for (let index = 0; size < TRACE_MB * 1024 * 1024; index += 1) {
+        const record = JSON.stringify({ ...template, trace_type: index % 2 === 0 ? "user" : "assistant", turn_id: `old-turn-${Math.floor(index / 2)}`, content: `${filler} ${index}`, ts: Number(template.ts) - 1_000_000 + index * 0.001 });
+        bulk.push(record); size += record.length + 1;
+      }
+      await fs.writeFile(file, `${bulk.join("\n")}\n${original}`);
+      grown += size;
+    }
+    session = await node.start();
+    const large = await measure(teamRunId, `${TRACE_MB} MB traces per member`);
+    evidence["TFC-15"] = { members: MEMBERS, traceMbPerMember: TRACE_MB, totalMbGrown: Math.round(grown / 1048576), small, large };
+    // A tail read: the long traces must not make the flagged list read slower than a few times the short-trace one.
+    expect(large.listWithFlag.p95, JSON.stringify({ small, large })).toBeLessThan(small.listWithFlag.p95 * 3 + 250);
+    expect(large.runStatusSnapshot.p95, JSON.stringify({ small, large })).toBeLessThan(small.runStatusSnapshot.p95 * 3 + 250);
+  }, 1_200_000);
 });

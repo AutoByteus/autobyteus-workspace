@@ -57,7 +57,9 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
   }
   if (method === 'thread/resume') result = { thread: { id: params.threadId }, model: params.model ?? MODEL };
   if (method === 'turn/start') {
-    const turn = { id: `${params.threadId}-turn-${nextTurn++}` };
+    // A turn id is unique across processes, as Codex's are: a node restart resumes a thread in a new process whose counter starts at 1 again,
+    // and two turns of one thread with one id (the failed turn and the continue turn) are one turn to every client (autobyteus-83, MSP-83-3).
+    const turn = { id: `${params.threadId}-turn-${process.pid}-${nextTurn++}` };
     const mode = state().mode === 'limit' ? 'limit' : 'ok';
     if (process.env.CODEX_FAKE_LOG) {
       appendFileSync(process.env.CODEX_FAKE_LOG, `${JSON.stringify({ threadId: params.threadId, turnId: turn.id,
