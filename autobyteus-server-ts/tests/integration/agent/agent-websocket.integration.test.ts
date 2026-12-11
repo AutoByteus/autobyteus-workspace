@@ -1,4 +1,4 @@
-import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../helpers/run-routing-fakes.js";
 import fastify from "fastify";
 import websocket from "@fastify/websocket";
 import { describe, expect, it, vi } from "vitest";
@@ -43,6 +43,7 @@ class FakeRuntimeRun {
     this.snapshot = {
       status: options.initialStatus ?? "running",
       background_tasks_running: 0,
+      last_turn_failed: false,
       agent_id: runId,
       recoverableBlock: null,
     };
@@ -74,6 +75,7 @@ class FakeRuntimeRun {
     this.snapshot = {
       status,
       background_tasks_running: 0,
+      last_turn_failed: false,
       agent_id: this.runId,
       recoverableBlock: null,
     };
@@ -301,7 +303,7 @@ const startAgentWsHarness = async (options: {
     projectionService,
     null,
     stream.sequences,
-    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
   const app = fastify();
   await app.register(websocket);
   await registerAgentWebsocket(
@@ -350,7 +352,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       });
       expect(await waitForBufferedMessage(messages, 1)).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "offline", background_tasks_running: 0, agent_id: runId, recoverableBlock: null },
+        payload: { status: "offline", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
       expect(restoreAgentRun).not.toHaveBeenCalled();
 
@@ -362,7 +364,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       );
       expect(initializing).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "initializing", background_tasks_running: 0, agent_id: runId, recoverableBlock: null },
+        payload: { status: "initializing", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
       expect(restoreAgentRun).toHaveBeenCalledWith(runId);
       expect(restoredRun.messages).toHaveLength(0);
@@ -425,7 +427,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       await waitForBufferedMessage(messages, 0); // CONNECTED
       expect(await waitForBufferedMessage(messages, 1)).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "running", background_tasks_running: 0, agent_id: runId, recoverableBlock: null },
+        payload: { status: "running", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
 
       socket.send(JSON.stringify(createSendCommand("hello while running", "msg-running-1")));
@@ -441,7 +443,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       });
       expect(messages.slice(2)).not.toContainEqual({
         type: "AGENT_STATUS",
-        payload: { status: "initializing", background_tasks_running: 0, agent_id: runId, recoverableBlock: null },
+        payload: { status: "initializing", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
       expect(activeRun.messages).toHaveLength(1);
       expect(harness.agentRunService.restoreAgentRun).not.toHaveBeenCalled();
@@ -474,7 +476,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       await waitForBufferedMessage(messages, 0); // CONNECTED
       expect(await waitForBufferedMessage(messages, 1)).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "offline", background_tasks_running: 0, agent_id: runId, recoverableBlock: null },
+        payload: { status: "offline", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
       expect(activatePreparedRun).not.toHaveBeenCalled();
 
@@ -699,7 +701,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       });
       expect(activeRun.interrupt).toHaveBeenCalledTimes(3);
       expect(messages.slice(2).some((message) => message.type === "AGENT_STATUS")).toBe(false);
-      expect(activeRun.getStatusSnapshot()).toEqual({ status: "running", background_tasks_running: 0, agent_id: runId, recoverableBlock: null });
+      expect(activeRun.getStatusSnapshot()).toEqual({ status: "running", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null });
     } finally {
       socket.close();
       await harness.app.close();

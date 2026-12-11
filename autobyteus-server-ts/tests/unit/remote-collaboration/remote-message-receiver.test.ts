@@ -33,7 +33,7 @@ const setup = (stored: StoredRemoteLinkCheck = "proceed") => {
   // autobyteus-492: "pm_b" runs in the standalone root "pm_b"; the team "team_b" runs here with its coordinator "lead_b".
   const running = {
     rootOf: vi.fn((agentRunId: string) => agentRunId === "pm_b"
-      ? { root: { rootSubjectKind: "agent" as const, rootRunId: "pm_b" }, status: { agentRunId, status: "idle" as const, backgroundTasksRunning: 0 } } : null),
+      ? { root: { rootSubjectKind: "agent" as const, rootRunId: "pm_b" }, status: { agentRunId, status: "idle" as const, backgroundTasksRunning: 0, lastTurnFailed: false } } : null),
     teamCoordinatorOf: vi.fn((teamRunId: string) => teamRunId === "team_b" ? "lead_b" : null),
   };
   // autobyteus-591 S-5: the record of runs their delegating node closed, cleared by that node's accepted message or work.

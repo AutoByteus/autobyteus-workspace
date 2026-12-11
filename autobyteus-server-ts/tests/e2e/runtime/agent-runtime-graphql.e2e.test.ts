@@ -30,7 +30,7 @@ import { closeLiveServerVault, initializeLiveServerVault } from "../../../../tes
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
-import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../helpers/run-routing-fakes.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
@@ -717,7 +717,7 @@ const defineRuntimeSuite = (input: {
         handleMessage: async () => {},
         disconnect: async () => {},
       } as unknown as Parameters<typeof registerAgentWebsocket>[2];
-      await registerAgentWebsocket(app, createAgentStreamHandler(new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS }), NO_APPLICATION_RUN_VISIBILITY), dummyTeamHandler, {} as never, {} as never);
+      await registerAgentWebsocket(app, createAgentStreamHandler(new AgentRunCommandCoordinator({ standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS }), NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN), dummyTeamHandler, {} as never, {} as never);
       const address = await app.listen({ port: 0, host: "127.0.0.1" });
       const url = new URL(address);
       const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRunEventType, isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../../../src/services/agent-streaming/agent-stream-sequence.js";
 import { AgentStreamHandler } from "../../../../src/services/agent-streaming/agent-stream-handler.js";
+import { NO_CONTINUE_TURN } from "../../../helpers/run-routing-fakes.js";
 import { getAgentRunEventMessageMapper } from "../../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { AgentSessionManager } from "../../../../src/services/agent-streaming/agent-session-manager.js";
 import { ClientMessageType, ServerMessageType } from "../../../../src/services/agent-streaming/models.js";
@@ -114,7 +115,7 @@ const setup = (owner: RunOwnerApplication | null = null) => {
     { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) },
       teams: { getActive: () => null }, runs: { getActive: () => null } },
     sequences, async () => ({ replay: [], earlier: null }), undefined,
-    { ownerOfRun: async (id: string) => (owner && id === RUN ? owner : null) });
+    { ownerOfRun: async (id: string) => (owner && id === RUN ? owner : null) }, NO_CONTINUE_TURN);
   const connection = { send: vi.fn(), close: vi.fn() };
   const wire = () => connection.send.mock.calls.map(([raw]) => JSON.parse(raw));
   // Coalesced content leaves as numbered batches (SR-087).

@@ -32,6 +32,7 @@ const buildProjection = (
   statusPayload: {
     status: "offline",
     background_tasks_running: 0,
+    last_turn_failed: false,
     agent_id: overrides.runId ?? "run-1",
   },
   command: null,
@@ -165,6 +166,7 @@ describe("AgentRunHistoryService", () => {
               {
                 runId: "run-idle-newer",
                 displayName: null,
+                lastTurnFailed: false,
                 summary: "newer idle row",
                 status: "offline",
                 isActive: false,
@@ -193,6 +195,7 @@ describe("AgentRunHistoryService", () => {
               {
                 runId: "run-terminated",
                 displayName: null,
+                lastTurnFailed: false,
                 summary: "terminated row",
                 status: "offline",
                 isActive: false,
