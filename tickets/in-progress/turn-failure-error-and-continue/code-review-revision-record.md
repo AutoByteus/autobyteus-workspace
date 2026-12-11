@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit of the server change `ab42c4f080..2ea5768bcb`); implementation handoff `IR-004` (SR-013, SR-014) | `Fail` (CRR-004) | `Fail`, 9.8/10: CR-006, CR-007, CR-008 resolved; new CR-009 (Medium, cat 10, Local Fix) | CR-006, CR-007, CR-008, CR-009 |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Targeted Delta Review of `2ea5768bcb..5515538c62`); implementation handoff `IR-005` | `Fail` (CRR-005) | `Pass`, 10/10 | CR-009 |
 | CRR-007 | `code-review-report.md` (CRR-007 section) | API/E2E Failure-Origin Review of `API-REV-002` | `Pass` (CRR-006) | `Fail`: CR-010 (High, Design Impact), CR-011 (High, Local Fix web) | CR-010, CR-011 |
+| CRR-008 | `code-review-report.md` (CRR-008 section) | Implementation Review, round 7 (Targeted Delta Review of `51558b35a8..84c86ccc0f`); `IR-006` | `Fail` (CRR-007) | `Pass`, 10/10 | CR-010, CR-011 |
 
 ## Revision Entries
 
@@ -247,3 +248,34 @@ None.
 - New or remaining finding IDs: CR-010 (High, Design Impact), CR-011 (High, Local Fix)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: a delegated run's Switch and continue was not run (by code it has a catalog row). The Org row's status is ambiguous.
+
+### CRR-008 — CR-010 and CR-011 fixed; the Org row reads Error (DEC-021); Pass
+
+- Canonical review report updated: `code-review-report.md` (CRR-008 section at the top)
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review`. Only the files of CR-010, CR-011 and DEC-021 changed, and no shared wire or stored shape changed.
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md` / `implementation-revision-record.md` (`IR-006`)
+- Relevant solution revision IDs: `SR-015` (`DEC-021` B)
+- Relevant architecture-review revision IDs: `ARCH-REV-013`
+- Relevant implementation revision IDs: `IR-006`
+- Relevant API/E2E revision IDs: `API-REV-002` (the next round reruns TFC-04h, 04k, MSP-83-2 and 83-3, plus Model Routing on an Org unit)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` (CRR-007)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why:
+  - The contained unit's standing comes from its Org through one `standingOf`, used by `plan()` and the commit. Traced end to end for each kind of root, with a test that has no double on the chain.
+  - The phone holds every listed run, by the desktop's rule.
+  - The Org row applies the shared Team/Org display rule.
+- Supported product scenario / material-premise basis changes: SR-015's walk was verified in the code. DEC-021 (B) adds the Org row's Error.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-010 | Open (High, Design Impact) | Resolved | `SR-015`, `ARCH-REV-013`, `IR-006`, `84c86ccc0f` | `standingOf` (`agent-run-history-catalog-service.ts:124-133`) feeds `plan()` and the commit. Production wiring is at `process-run-supervisor.ts:204-205, 287-291`. No queue re-entry. `org-unit-runtime-switch.test.ts` runs the real chain. IMP-73: TFC-04h and 04k pass |
+| CR-011 | Open (High, Local Fix) | Resolved | `IR-006` | `useMobileRunTree.ts:54-56` holds every shown run; the feed counts holders; `useMobileRunTreeHolds.spec.ts`. IMP-74: MSP-83-2 passes |
+| CR-001..CR-009 | Resolved | Resolved | — | — |
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: see the report's CRR-008 Residual risks

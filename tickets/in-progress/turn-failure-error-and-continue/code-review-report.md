@@ -1,8 +1,80 @@
 # Code Review Report — autobyteus-83 `turn-failure-error-and-continue`
 
-## CRR-007 — Failure-Origin Review of API-REV-002 (latest authoritative result)
+## CRR-008 — Targeted Delta Review of IR-006 (latest authoritative result)
 
-This section is the latest result. The implementation-review sections further down are CRR-006's (the last full source review, Pass 10/10). CRR-007 supersedes them where it names a finding.
+- Review Entry Point: `Implementation Review`, round 7. Scope: `Targeted Delta Review` of `51558b35a8..84c86ccc0f` (product code).
+  - It touches only CR-010's switch and catalog, CR-011's phone hold, and DEC-021's two Org rows: 7 source files, plus tests.
+  - No wire or stored shape changed.
+  - The API/E2E tests are untouched (`git diff 8001605b71 HEAD -- */tests/e2e` is empty).
+- Trigger:
+  - `IR-006`, answering CRR-007's CR-010 and CR-011, on `SR-015` with `DEC-021 (B)` and `ARCH-REV-013` Pass.
+  - HEAD `392a0f1877`; product code `84c86ccc0f`.
+- Classification: Large / High (unchanged). Result: **`Pass`, 10/10**, with no `Low` findings.
+
+### CR-010: resolved. I traced the switch into `plan()` and the commit for each kind of root.
+
+- **Who answers "this run exists and is not archived":** `AgentRunHistoryCatalogService.standingOf` (`agent-run-history-catalog-service.ts:124-133`).
+  - A run with its own admitted row → that row.
+  - Otherwise, a run whose metadata has `containedIn` → its Org's row from `AgentOrgRunHistoryCatalogService.getCatalogRow` (admitted only; `archivedAt` means archived).
+  - Otherwise → `absent`.
+- **One answer, used in both places:** `plan()` (`standalone-in-place-runtime-switch.ts:92-95`) and `commitRunRuntimeSwitch` (`cataloged` and `archived` from the same answer).
+- **No deadlock in the commit queue:** `standingOf` → `getCatalogRow` → `ensureInitialized` (an index read) + `readiness.awaitReady` (its own package index). Neither enters `enqueueValue`, so computing it inside the commit's queue cannot re-enter. The "no deadlock" test and mutation M35 back this.
+- **Wiring:**
+  - Production: the one agent catalog that the lifecycle (`process-run-supervisor.ts:287-291`) and so the switch use is built with `orgCatalog: () => agentOrgRunHistoryCatalogService`. The function is called only at use, after line 338 has built the Org catalog.
+  - The other `new AgentRunHistoryCatalogService(` defaults (resume config, history, memory explorer, folder discovery, provisioning, run service) never call `standingOf` or the commit, so their "absent" answer for a unit is unreachable.
+- **Each kind of root:**
+  - Standalone run: its own row, as before.
+  - Org agent unit: the Org's row. This was TFC-04h and TFC-04k.
+  - Team member: `TeamMemberRuntimeSwitch`, unchanged.
+  - A person's Settings save (`StandaloneStoppedRunSelectionUpdater`): keeps its own `getCatalogRow` plan, so it never commits for a unit and its behavior is unchanged.
+- **Narrower commit check:** the commit now uses the *admitted* row, where it used the raw `state.rows`. Both callers' plans already required admission, so only a race in package admission could tell the two apart.
+- **Test without doubles on the chain:** `tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts` runs the real root → real lifecycle → real switch → real catalog `standingOf` → real metadata store. Only the Org's index store and package readiness are fixtures. It covers a stopped unit, a live unit (stopped quietly first), an archived Org, an Org with no row, a run in no Org, and that the unit stays out of the top-level history. This answers my CRR-007 gap: no double of `root.switchAgentRuntime`.
+- **Scope decision by the Solution Designer:** fixing the shared switch also turns on Model Routing's switch for Org agent units, under 646 DEC-003's approved scope (SR-015). The implementer's usage-limit suite has no Org-unit case, so API/E2E covers it next.
+
+### CR-011: resolved
+
+- `useMobileRunTree.ts:54-56` holds every shown top-level entry's run with `useHeldRunStates(() => runListStore.shownEntries.map(treeRefOf))`, the desktop row's rule.
+- Holding a run that a shown tree also holds is safe: `RunStatusFeed.hold` counts holders per run (`runStatusFeed.ts:42, 65-94`), so releasing the tree does not drop the entry's state.
+- `useMobileRunTreeHolds.spec.ts` checks that a folded Team and an Org are held without reading their tree, and that a run leaving the list is released.
+
+### DEC-021 (B): the Org row reads Error, as designed
+
+- `displayedRootRunStatus` is now the one rule for the Team and Org rows (`workspaceHistoryTeamBranchStatus.ts`): `teamRunStatus` and `agentOrgRunShowsError` both apply `displayedTeamStatus` to the root's held state.
+- Desktop: `RunListRow.vue`'s Org dot.
+- Phone: `topLevelRow`'s Org status reads Error when it holds, otherwise Running or Stopped by liveness, as before.
+- Localized: `workspace.agentOrg.history.error` in en and zh-CN.
+- Specs cover stopped with and without a failure, live working vs only-failed vs idle, and no answer yet.
+
+### Structure
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Ownership (cat 4) | Pass | One answer for standing, used in `plan()` and the commit. A contained unit's standing comes from its owner, the Org. One hold rule for every listed run on both surfaces. One display rule for Team and Org rows |
+| Dependencies (cat 5) | Pass | `OrgRowLookup` is a structural type local to the catalog, so `run-history` imports nothing new; the supervisor already built both. IMP-72: depth 1 82/82, depth 2 114/114, no new two-way pair |
+| Sizes | Pass, under pressure | Non-empty lines: catalog 474 → 495, supervisor 499 → 498, switch 95, `RunListRow.vue` 262, the rest ≤ 164. Both files near 500: the next addition to either must go to a properly owned file |
+| Dead code / legacy | Pass | `teamRunStatus`'s body moved into the shared helper; no leftovers |
+| Tests (cat 11) | Pass | Real-chain switch test; hold and Org-row specs; mutations M30..M40, 11/11 caught (IMP-69). Built server: TFC suite unedited, 23 passed and 2 gated skips, TFC-04h and 04k included (IMP-73); MSP-83-1..6 unedited, all Pass (IMP-74). I did not rerun them |
+
+Scorecard: every category 10. Overall 10/10.
+
+### Residual risks (for API/E2E)
+
+- Model Routing on an Org agent unit, now on: no built-server case yet.
+- MSP-83-3 records the Org row but does not assert it; under DEC-021 it should now assert Error.
+- No browser check yet of the desktop Org row with a failed unit (only `RunListRow.org.spec.ts`).
+- The Definitions view's third Org row is FU-018.
+- `projectRunsStore.spec.ts` sometimes fails and sometimes passes; it is FU-019, not this change.
+- `origin/personal` has moved to `39125aaa9d`. Delivery merges it.
+
+### CRR-007 status
+
+CRR-007's findings CR-010 and CR-011 are resolved by CRR-008. Its analysis below is kept as history.
+
+---
+
+## CRR-007 — Failure-Origin Review of API-REV-002 (superseded by CRR-008)
+
+CRR-008 above is the latest result. The implementation-review sections further down are CRR-006's (the last full source review, Pass 10/10). CRR-007 supersedes them where it names a finding.
 
 ### Failure Context
 
