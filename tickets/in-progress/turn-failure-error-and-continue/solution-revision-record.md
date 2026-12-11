@@ -151,3 +151,12 @@
 - Canonical sections changed: design-spec.md "SR-010 revision"
 - Approval: unchanged. Classification: `Large` / `High`
 - Handoff: `/architecture_reviewer`
+
+### SR-011 — The backward read belongs to the JSONL owner (ARCH-REV-007)
+
+- Phase: Design (Design Impact); intended behavior unchanged
+- Triggering evidence: `design-review-report.md` ARCH-REV-007, AR-016 (Medium), verified (`jsonl-log-file.ts:167,212-235`; `run-memory-file-store.ts:252,260`)
+- Change: `scanJsonlRecordsFromEnd` in `jsonl-log-file.ts`; `RunMemoryFileStore.scanActiveRawTracesFromEnd` / `scanCompleteArchiveSegmentFromEnd`; the server reader withdrawn; SR-010's "nothing else reads backwards" corrected. The reviewer's R-18 refusal-text note is recorded as an accepted residual
+- Canonical sections changed: design-spec.md "SR-011 revision"
+- Approval: unchanged. Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer`

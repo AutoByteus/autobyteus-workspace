@@ -965,3 +965,26 @@ That adds a new edge: `agent-execution/turn-failures` → `autobyteus-ts/memory/
 | A typed message after the failure | `turn_failure(T)`, `user` (T2) … | turn after T has no continue sender | `not_continuable` ("This turn can no longer be continued.") |
 | Two switches after `switched_not_continued` | segment k: T…, `turn_failure(T)`; segment k+1: marker 1 (+ `system_instruction`); active: marker 2 (+ `system_instruction`) | active and segment k+1 have no turn record → segment k → L = T | T open: Error, and Continue works |
 | Late classification after a switch, no newer turn | segment: T…, `turn_failure(T)`; active: marker, `turn_failure(T, usage_limit)` | the active record is collected; L = T from the segment | T open with `usage_limit` |
+
+## SR-011 revision: the backward read belongs to the JSONL owner (answers to ARCH-REV-007 AR-016; authoritative where it differs from SR-010)
+
+AR-016 was verified, and SR-010's sentence "Nothing else reads backwards today" was wrong. autobyteus-ts `memory/store/jsonl-log-file.ts` owns chunked JSONL reading, and it already reads backwards in `readLastJsonlRecord` (`:212-235`, used by `RunMemoryFileStore.readLastActiveRawTraceId`, `:252`). Its line rule's helpers (`splitLines`, `parseCompleteRecord`) are private to it. SR-010's server-side `readJsonlRecordsBackwards` would have been a second owner of that rule, so it is withdrawn.
+
+- `jsonl-log-file.ts` gains `scanJsonlRecordsFromEnd(filePath, visit)`, beside `scanJsonlRecordsFromStart` (`:167`) and with the same contract mirrored:
+  - read-only, in 64 KB chunks from the end, and bounded by the visitor: it visits the complete records last first until `visit` returns `false` or the file's start is reached;
+  - a line split across a chunk edge is joined before it is parsed;
+  - a damaged end is skipped, as `readLastJsonlRecord` does; damage before it ends the scan, as the forward scan does;
+  - a missing file visits nothing.
+  `readLastJsonlRecord` may be re-expressed over it; that is the implementation's choice, with no change in behavior.
+- `RunMemoryFileStore` exposes it as `scanActiveRawTracesFromEnd(visit)` (beside `scanActiveRawTraces`, `:260`) and `scanCompleteArchiveSegmentFromEnd(fileName, visit)` (a complete segment only; a name that is not a complete segment visits nothing). The archive walk keeps `listCompleteRawTraceArchiveSegments()` for the order.
+- `turn-failure-records.ts` reads only through `RunMemoryFileStore`. The edge stays `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, and no file reader is added on the server.
+- File table: the server backward reader is removed. These rows are added:
+  - `autobyteus-ts/src/memory/store/jsonl-log-file.ts`: `scanJsonlRecordsFromEnd`;
+  - `autobyteus-ts/src/memory/store/run-memory-file-store.ts`: the two store methods.
+  
+  Tests: the line-rule cases of the forward scan, mirrored (a split line, a damaged end, damage before it, an empty or missing file, and the visitor stopping).
+- The rules, the walk and every other part of SR-010 are unchanged.
+
+### Residual accepted (the reviewer's note, not a finding)
+
+R-18's no-fallback notice carries no turn id (`usage-limit-switch-listener.ts:138`). If a typed message has started T2 at that moment, the notice is recorded under T2 with `USAGE_LIMIT_NOTICE_SENDER_ID`. After a restart, Continued(T) then answers "Already continued." instead of "This turn can no longer be continued." Both texts refuse the click, and only a client left open across the restart can click the old card. Telling the two notices of one sender apart would add a field for a refusal-text difference, so the rule is left as it is.
