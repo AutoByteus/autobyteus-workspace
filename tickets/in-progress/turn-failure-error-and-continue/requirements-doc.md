@@ -172,6 +172,7 @@ None found.
 | --- | --- | --- | --- |
 | Codex app-server | Three terminal errors per used-up limit; rate-limit read gives the reset | Fixture, `codex-error-kind.ts` | Real text may differ; the card shows whatever the runtime says |
 | Claude Agent SDK, Antigravity, Grok, native AutoByteus | Each runtime's memory of a failed turn | U-003 | REQ-006 covers a runtime that lost the request |
+| Release coordination with the 781 beta (Project Task Manager, 2026-12-11) | **Delivery:** before pushing the merge of this ticket into `origin/personal` (or right after, if before is not possible), send the Solution Designer one line with the merge commit. No wait is needed for an answer. The Solution Designer forwards it at once to `/project_task_manager`, who tells the Mac-side manager. A merge between the 781 team's smoke run and its tag changes the head that beta is cut from, and he may want 83 to ride in it. No hold applies; 83 ships in a beta only when the founder says so | The Project Task Manager's message of 2026-12-11 | None for the product; it is a timing notice |
 
 ## Supplemental Artifacts
 
