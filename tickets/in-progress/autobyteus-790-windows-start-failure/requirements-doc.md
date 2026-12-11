@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Package identifier: `autobyteus-790-windows-start-failure`
 - Request / ticket: Project Task `autobyteus-790` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by (the user, or the delegating agent's address): `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's word of 2026-12-11
 - Requirements owner: Solution Designer
 - Date: 2026-12-11
 - Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the Task's "Then the fix, in this ticket if small (L50)" and my message to the founder in this conversation, 2026-12-11 (SR-001)
-- Exact approved requirements baseline / solution revision: this document at SR-001
+- Exact approved requirements baseline / solution revision: this document at SR-002 (SR-001 plus the PM's delivery items of 2026-12-11: AC-002 upgrade path, DEC-003 delivery route, DEC-004, cleanup CLN-001)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -99,7 +99,7 @@ Blocking findings cite a UC/REQ/AC ID; new behavior is a `Requirement Gap`.
 | Acceptance-Criteria ID | Related Requirement IDs | Use-Case IDs | Preconditions / Trigger | Observable Expected Outcome | Important Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-004 | UC-001 | Unit test: fake IPC confirms "ready" as an I/O completion; a synchronous block > 250 ms before the first await | No shutdown is requested; start-up continues; no exit | — | New unit test, red on the base commit, green with the fix |
-| AC-002 | REQ-001 | UC-001 | The Windows desktop app built from the fix, on a Windows runner, fresh data folder, then a second start on that data | The embedded server listens on both starts ("Server listening on" in `server.log`; the app reaches "running") | — | A build of the ticket branch (`pnpm release:test --ref <branch>`, RELEASE.md) installed and started on a Windows runner with the diagnostic workflow of this ticket; DEC-001 |
+| AC-002 | REQ-001 | UC-001 | The Windows desktop app built from the fix, on a Windows runner: (a) fresh install, fresh data folder, then a second start on that data; (b) the user's path: published 1.5.15 installed and started (fails), then the fixed build installed over it with the same data folder, then started | The embedded server listens on every start ("Server listening on" in `server.log`; the app reaches "running"); in (b) the data folder from the failed 1.5.15 start is used as is | — | A build of the ticket branch (`pnpm release:test --ref <branch>`, RELEASE.md) installed and started on a Windows runner with the diagnostic workflow of this ticket; DEC-001, DEC-003 |
 | AC-003 | REQ-003 | UC-003 | Unit test: the "ready" send calls back with an error during start-up | Shutdown is requested, exit 1, "failed" sent if possible, and one error line names the readiness failure | — | Unit test |
 | AC-004 | REQ-002 | UC-004 | Unit test: send never calls back; a stop is requested | Ends bounded (well under 1 s of fake time), exit 1 | — | Existing unit test kept |
 | AC-005 | — | UC-002, UC-005 | Existing shutdown and desktop server-manager tests | Pass unchanged | — | Existing suites |
@@ -141,7 +141,17 @@ Blocking findings cite a UC/REQ/AC ID; new behavior is a `Requirement Gap`.
 | --- | --- | --- | --- | --- | --- | --- |
 | DEC-001 | Where to reproduce: the Windows 11 ARM VM on the founder's Mac, or a one-off GitHub Actions Windows runner | The Task orders the VM first and offers the runner "if the team thinks it helps" | Runner: native x64 Windows, a D: drive, no cost on the Mac, minutes. VM: ARM emulating x64, hours to set up, a Windows licence question (investigation notes, LIC-001), Mac load 80 at 17:54 | Runner first on a throwaway branch (never merged, deleted after), founder told before the push. It reproduced and proved the cause, so the VM was not built; nothing was installed on the Mac. The runner also serves AC-002 | Solution Designer | Decided |
 | DEC-002 | Should a self-ended server log a reason line (REQ-003) | Without it this failure was invisible | The code=1 transport path is the only silent exit | Yes: one error line, no new protocol; the shell already logs the server's stderr and `server.log` keeps it | Solution Designer | Decided |
-| DEC-003 | Release of the fix | Windows has not started since 1.5.9 | A stable patch release, or a beta first | Recommend a stable 1.5.16 (or a stable patch) once AC-002 passes, because every Windows user is blocked and the change is one owner's bounded fix; the founder decides | The founder | Needs user (asked at delivery) |
+| DEC-003 | Release of the fix, and how it reaches the user who wrote the log | Windows has not started since 1.5.9; his app is stable 1.5.15 | (1) Channel: his app follows the stable channel (default `stable`; `allowPrerelease` only on the beta channel, `autobyteus-web/electron/updater/appUpdater.ts:394`, `appUpdateChannelStore.ts:7`), so a beta never reaches him. (2) In-app update cannot help a user whose app does not start (Read, v1.5.15 code, not run): the updater does check and finds a newer stable (his log lines 63-64), but it never downloads by itself (`autoDownload = false`, `appUpdater.ts:115`) and the only controls are behind the full-window start-up error screen (`ServerLoading.vue`, `z-index: 9999`, buttons: restart server, health check, reset data); the notification panel (`z-[90]`) and its sidebar entry are under it or not rendered (`app.vue` `isAppReady` false). (3) So he reinstalls: download the fixed stable installer from the website or the GitHub release and install it over 1.5.15; the per-user installer keeps his data folder (`%USERPROFILE%\.autobyteus`), which AC-002 (b) proves | Recommend a **stable** patch release (1.5.16, or the next stable number delivery's release guide gives) as soon as AC-002 passes: only a stable release reaches him and the website (DEC-004), and the change is one owner's bounded fix. Tell him through the founder: "download the new version from the website and install it over the old one; your data stays". The founder decides when | The founder | Needs user (asked at delivery) |
+| DEC-004 | Should the website's Windows download say something until the fixed release is out | Fact: the website offers the newest stable release's installers (`autobyteus-com-workspace/server/downloads/download-catalog.ts:223-229`), which is 1.5.15 today (published 2026-12-07T19:45Z), and that Windows installer does not start on any Windows machine (RUN-2, RUN-4); the same holds for every Windows download since 1.5.9 | — | No recommendation beyond the fact; a note is the founder's call and belongs to the website repository | The founder | Needs user (information) |
+
+## Cleanup Owed By This Ticket
+
+| ID | Item | Where | Owner | When | Status |
+| --- | --- | --- | --- | --- | --- |
+| CLN-001 | Throwaway branch `diag/autobyteus-790-windows-start` (pushed to origin 2026-12-11 after telling the founder in the conversation), its workflow runs 48830628625, 48831179244, 48832397311, 48833898422 and any later AC-002 runs, and their uploaded artifacts (logs; no installer was uploaded: the 1.5.15 and 1.5.16-beta.4, 1.5.14, 1.5.9, 1.5.8 installers were downloaded only on the ephemeral runners) | GitHub AutoByteus/autobyteus-workspace | Solution Designer | After AC-002 passes, before Terminal | Open; verify with `git ls-remote origin diag/autobyteus-790-windows-start` (empty), `gh run list --branch diag/autobyteus-790-windows-start` (empty) |
+| CLN-002 | Nothing installed or downloaded on the founder's Mac (no VM, no UTM, no ISO) | founder's Mac | — | — | Nothing to remove (DEC-001) |
+
+The logs the ticket keeps are copied into `evidence/run-*/` (runner paths only, no private data).
 
 ## Traceability
 
