@@ -255,3 +255,31 @@ None.
 - Score change: 10 → 10
 - Recommended recipient: implementation engineer, with Local Fix CR-006; Solution Designer informed
 - Remaining risks or uncertainty: the report's Residual Risks (a unit added while the feed entry is held; two derivations of Org agent memory placement)
+
+### ARCH-REV-011 — Review of SR-014 (answer to code review CRR-004 CR-008)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 11; SR-014 (commits `6c37b403b7`, `df346b0706`), Design Impact from CRR-004 CR-008
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-014.md`; Code Reviewer `code-review-report.md` CR-008 (CR-001 and CR-006 traced to it)
+- Relevant solution revision IDs: SR-014
+- Prior authoritative decision: Pass (ARCH-REV-010)
+- Current authoritative decision: Fail
+- What changed in the review result:
+  - The cause and the rule (restore on the message path's owner, deliver through the restored root, `LiveAgentRoots` kept for Model Routing) are accepted.
+  - The Team `admitForInput`, the Org `unitRootOf` and FU-008 are verified.
+  - Two Medium Design Impacts remain:
+    - AR-017: the `agent` binding has no memory directory for an agent that has not started, so a stopped Org agent unit gets `not_continuable` again. Also, `resolveRootAndEnsureAgent` is not the message path and returns no root.
+    - AR-018: the handlers' reach to `agentInputTargetOf` in `compositions` is unnamed, and an import would add a new two-way pair, `services/agent-streaming ↔ compositions`.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CRR-004 CR-008 | Open (Design Impact, from code review) | Cause and rule accepted; resolution pending AR-017, AR-018 | SR-014 | handler and container code at `859062b7a7` (report Round 11 evidence) |
+| AR-001..AR-016, CRR-001 CR-002, CRR-003 CR-007 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: AR-017 (Medium, cat 11), AR-018 (Medium, cat 6)
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 9.6
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: the report's Residual Risks (`NoticePostOutcome`'s home, `admitForInput` called twice, the kind tag of `unitRootOf`)
