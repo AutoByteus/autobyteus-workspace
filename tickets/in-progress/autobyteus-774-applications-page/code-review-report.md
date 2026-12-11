@@ -1,6 +1,31 @@
 # Code Review Report — autobyteus-774
 
-## Implementation Review (round 3, CRR-003): the latest result
+## Implementation Review (round 4, CRR-004): the latest source-review result
+
+- Review Entry Point: `Implementation Review`
+- Trigger: implementation IR-003 (API/E2E round 2's product findings F-1 and F-2). API/E2E asked for it together with the test-code review; that review is in `api-e2e-test-review-report.md` (CRR-005).
+- Range reviewed: `8702f3694a..cef56b449e`. Code: `2183723713`, 4 web files. `11080024f2` and `cef56b449e` change ticket documents only.
+- Classification: `Large` / `High`, unchanged.
+- Review Scope: `Targeted Delta Review`. Evidence: two files of the Applications page change, `ApplicationInstallDialog.vue` and `applicationsPageStore.ts`, plus their specs. `markNewInstalls` keeps its signature; only the meaning of its third argument changes (name → package ID), and its one caller is updated. No contract, data or other module is touched.
+- Behavior basis:
+  - F-1 traces to REQ-002 and AC-005 (after Replace, the card shows "✓ Replaced"; UI spec UXJ-003 / TR-007).
+  - F-2 traces to the UI spec's Dialogs rule ("Esc closes, not while installing").
+  - Both are Supported Normal Scenarios that the API-02 probe reached through the real owner steps.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| F-1 correctness | Pass | `installChosen` passes `installed.packageId` from the node's install answer (`ApplicationInstallDialog.vue:199`). `markNewInstalls` marks a row that is new or whose `packageId` equals it (`applicationsPageStore.ts:160-166`). The old match compared a file install's `displayName` (its folder) with the application's name, so it never matched. The new key is the node's own identity for the package, which is the one owner of that fact. If Replace keeps the package ID, the explicit ID marks it; if it gives a new one, the "new row" rule marks it. Either way exactly the replaced package is marked |
+| F-2 correctness | Pass | `watch([chosen, replaceFor], …, { flush: 'post' })` refocuses the dialog panel (`tabindex="-1"`, where the `@keydown.esc` handler sits) only when focus has left it (`ApplicationInstallDialog.vue:242-246`). Both swaps of the file part are covered: the refusal clears `chosen` (`clearChosen`), and the Replace question sets `replaceFor`. `flush: 'post'` runs after the pressed button has left the DOM. A focus already inside the dialog is left alone |
+| Ownership / dependencies / interface | Pass | No new import beyond Vue's `watch`; no new module pair |
+| Dead code / legacy | Pass | The parameter is renamed and the name match is removed, not kept alongside |
+| Tests | Pass | The specs press buttons with focus, as a user does, and send Esc to the focused element. They cover Replace marking by package, Esc after the Replace question, and Esc after a refusal (IMP-19). Real-browser proof: API-02 P08 after the fix, `replacedMark: true`, `escClosed: true` (`API-02/result-r2.json`), against before-fix evidence (`result-r2-before-fix.json`) |
+
+Scorecard (round 4): 10 in every category; overall 10/10. No findings.
+
+- Review Decision: `Pass`.
+- API/E2E has already validated this code: its round 2 (`b1a5a5a52f`) sits on `cef56b449e` and reran API-02 after the fix. So no further API/E2E round is needed for IR-003. Together with the test-code Pass (CRR-005), the package goes to delivery.
+
+## Implementation Review (round 3, CRR-003)
 
 - Review Entry Point: `Implementation Review`
 - Trigger: implementation IR-002 (CR-005 built as designed in SR-008 and SR-009, ARCH-REV-004 Pass; Low findings CR-001..CR-004 fixed)

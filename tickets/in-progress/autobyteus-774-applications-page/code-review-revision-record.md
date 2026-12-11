@@ -7,6 +7,8 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass (9.8/10) | CR-001, CR-002, CR-003, CR-004 (all Low) |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, API-06) | Pass (CRR-001) | Design Impact → Solution Designer | CR-005 (High, new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002) | Design Impact (CRR-002) | Pass (10/10) | CR-001..CR-005 resolved |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003: F-1, F-2) | Pass (CRR-003) | Pass (10/10) | none |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review after API/E2E Pass (API-REV-002) | N/A (first test review) | Pass | none |
 
 ## Revision Entries
 
@@ -102,3 +104,60 @@ CR-001..CR-004: unchanged, still open, all Low.
 - Remaining risks or uncertainty:
   - R-006 and R-007 are accepted.
   - The API-06 rerun needs the scripted Antigravity to answer `agy models` as signed in under a clean HOME.
+
+### CRR-004 — Round 4 review of IR-003: Pass
+
+- Canonical review report updated: `code-review-report.md`, top section "Implementation Review (round 4, CRR-004)"
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` (`8702f3694a..cef56b449e`; code `2183723713`, 4 web files)
+- Triggering role, report path, and finding or case IDs: API/E2E (API-REV-002, product findings F-1 and F-2), fixed by implementation in IR-003
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why:
+  - F-1: Replace now marks its card by the node's `packageId` instead of matching a name.
+  - F-2: focus returns to the install dialog when its file part swaps content, so Esc closes it.
+  - Both were verified in the code. API-02 P08 after the fix proves them in a browser.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none (10/10)
+- Recommended recipient: delivery. API/E2E round 2 already validated this code, and the test-code review (CRR-005) passed.
+- Remaining risks or uncertainty: none new
+
+### CRR-005 — Test-code review after API/E2E round 2: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: the seven durable test files in `cef56b449e..b1a5a5a52f` (branch `codex/autobyteus-774-api-e2e`)
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002, Pass, 96%)
+- Relevant solution revision IDs: SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A
+- Current authoritative result: Pass
+- What changed in the review result and why: first test-code review. Each case enters through its real trigger and asserts what the product records. The child environment is allowlisted (QR-003). No stale or disabled tests remain.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: delivery engineer
+- Remaining risks or uncertainty, as the API/E2E report states:
+  - Antigravity and Grok were proven with scripted CLIs only.
+  - FU-005 and FU-006 were sent as Task autobyteus-784.
+  - macOS signing is not tested.
+  - The API-08 `verify-packed` substitute stands because of FU-752-04.
