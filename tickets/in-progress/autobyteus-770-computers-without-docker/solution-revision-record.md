@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial baseline from the Task and investigation | N/A | N/A | Ready for Approval | UC-001…UC-010, REQ-001…REQ-010, AC-001…AC-009, DEC-001…DEC-007 | presented to the founder 2026-12-10 |
 | SR-002 | Mixed (requirements + evidence) | Founder's answers 2026-12-11; probe P-1 | N/A | Ready for Approval | Approved (macOS); Linux feasibility pending P-2 | DEC-001…DEC-008, UC-008, UC-011, REQ-001, REQ-009, REQ-011, AC-001, AC-008, AC-010, QR-002…QR-005 | approved; Mac measured |
+| SR-003 | Evidence | Founder 2026-12-11 "please have a full test for example the pairing"; probe P-1b | FU-770-02, FU-770-03 | Approved (macOS) | Approved (macOS); Linux pending P-2 | REQ-003, AC-002, UC-002, UC-006, UC-009, UC-010 | 739 live suites 19/19 on Lima |
 
 ## Revision Entries
 
@@ -35,3 +36,13 @@
 - Approval: the founder, quotes above, in the Solution Designer's conversation
 - Remaining gaps: P-2 on Linux (waits for the founder's yes via the PM); the pairing exchange on the engine (network proven, exchange unchanged code) for the build's validation
 - Next action: P-2 when approved; then hand the result to the PM
+
+### SR-003 — Full live test on the Lima engine (P-1b)
+
+- Phase and classification: Evidence (no intended behavior changed; no renewed approval)
+- Trigger: founder 2026-12-11 "Yeah please have a full test for example the pairing like what you're saying which hasn't been tested"
+- Finding IDs: FU-770-02 (test vault Anthropic key at its usage limit; urgent, sent; the founder replaced the key the same day), FU-770-03 (CMP-02 passes without content)
+- Result: plain 4/4, with AutoByteus 8/8 (5/8 before the key was replaced, all three failures the key), desktop 7/7; product code and tests unchanged, one PATH shim for the platform gate
+- Canonical sections changed: investigation-notes (P-1b), requirements-doc REQ-003 feasibility
+- Remaining gaps: P-2 on Linux (waits for the founder's yes through the PM)
+- Next action: P-2 when approved; then the result to the PM
