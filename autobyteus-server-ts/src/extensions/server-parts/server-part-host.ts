@@ -29,7 +29,11 @@ export type HostNetworkContext = Readonly<{
   changed(): void;
 }>;
 
-type Context = Readonly<{ dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext }>;
+type Context = Readonly<{
+  dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
+  /** autobyteus-770 SR-007: a short folder, for the `computer-engine` role only (the part creates it). */
+  shortDir?: string;
+}>;
 type InstallContext = Context & Readonly<{ progress(progress: ExtensionProgress): void }>;
 
 /** The default export of `server/index.mjs` (contract §4). */
@@ -93,9 +97,12 @@ export class ServerPartHost {
     hostNetwork?: HostNetworkContext;
   }>) {}
 
-  /** `description`: the package's own (its role and network kind decide which optional context fields it gets). */
+  /**
+   * `description`: the package's own (its role and network kind decide which optional context fields it gets);
+   * `shortDir`: the extension's short folder, given as `ctx.shortDir` only to the `computer-engine` role (SR-007).
+   */
   async load(id: string, packageDir: string, dataDir: string,
-    description: Pick<ExtensionDescription, "provides" | "networkKind"> | null = null): Promise<LoadedServerPart> {
+    description: Pick<ExtensionDescription, "provides" | "networkKind"> | null = null, shortDir: string | null = null): Promise<LoadedServerPart> {
     const url = pathToFileURL(path.join(packageDir, "server", "index.mjs"));
     url.search = `?load=${++this.loads}`;
     let part: unknown;
@@ -122,11 +129,13 @@ export class ServerPartHost {
     } catch (error) {
       throw new ServerPartLoadError(`its folder could not be prepared: ${errorMessage(error)}`);
     }
-    return this.bind(id, module as ServerPartModule, dataDir, description);
+    return this.bind(id, module as ServerPartModule, dataDir, description, shortDir);
   }
 
-  private bind(id: string, module: ServerPartModule, dataDir: string, description: Pick<ExtensionDescription, "provides" | "networkKind"> | null): LoadedServerPart {
+  private bind(id: string, module: ServerPartModule, dataDir: string, description: Pick<ExtensionDescription, "provides" | "networkKind"> | null,
+    shortDir: string | null): LoadedServerPart {
     const base: Record<string, unknown> = { dir: dataDir, platform: this.deps.platform, log: (line: string) => this.deps.log(id, String(line)) };
+    if (description?.provides === "computer-engine" && shortDir) base.shortDir = shortDir;
     const { privateNetwork, hostNetwork } = this.deps;
     if (description?.provides === "private-network" && privateNetwork) {
       Object.defineProperty(base, "privateNetwork", { get: () => Object.freeze({ ...privateNetwork() }), enumerable: true });

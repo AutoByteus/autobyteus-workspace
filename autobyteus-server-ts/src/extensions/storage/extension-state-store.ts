@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -15,7 +16,8 @@ export class ExtensionStateStore {
   private changes: Promise<unknown> = Promise.resolve();
   private warnedUnreadable = false;
 
-  constructor(readonly root: string) {}
+  /** `root`: `<app data>/extensions`; `appDataDir`: the app data folder, where short folders live (`<app data>/vm/`). */
+  constructor(readonly root: string, private readonly appDataDir: string) {}
 
   folder(id: string): string { return path.join(this.root, id); }
   /** The installed package; installed ⇔ a valid `package/extension.json`. */
@@ -25,6 +27,12 @@ export class ExtensionStateStore {
   /** The extension's own folder, its `ctx.dir`: kept on update, deleted on remove. */
   dataDir(id: string): string { return path.join(this.root, id, "data"); }
   logFile(id: string): string { return path.join(this.root, id, "extension.log"); }
+  /**
+   * The extension's short folder, its `ctx.shortDir` (autobyteus-770 SR-007, the `computer-engine` role only): for files
+   * whose full path has a length limit (UNIX sockets: 104 bytes on macOS). `<app data>/vm/<first 6 hex of SHA-256(id)>`,
+   * one per extension. Core neither creates nor fills it; kept on update, deleted on remove.
+   */
+  shortDir(id: string): string { return path.join(this.appDataDir, "vm", createHash("sha256").update(id).digest("hex").slice(0, 6)); }
 
   /** The extension ids that have a folder with `package/extension.json` (its validity is the caller's to check). */
   async packagedIds(): Promise<string[]> {

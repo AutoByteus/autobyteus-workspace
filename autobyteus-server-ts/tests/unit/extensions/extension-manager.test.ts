@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -13,7 +14,7 @@ import {
   TestWeb,
 } from "../../fixtures/extension-packages.js";
 
-type Steer = { calls: string[]; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string };
+type Steer = { calls: string[]; stoppedShortDir?: string; startGate?: Promise<void>; installGate?: Promise<void>; startError?: string; statusError?: string; installError?: string };
 const steer = (id: string): Steer => {
   const all = ((globalThis as { __extensionTest?: Record<string, Steer> }).__extensionTest ??= {});
   return (all[id] ??= { calls: [] });
@@ -385,6 +386,30 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(stopped).toHaveLength(3);
   });
 
+  it("autobyteus-770 SR-007: a computer-engine part gets its short folder; Update keeps it; Remove deletes it; other roles get none", async () => {
+    const shortDir = path.join(root, "vm", createHash("sha256").update("engine").digest("hex").slice(0, 6));
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0")), await publisher.publishPackage(describeTestExtension())]);
+    await manager.list({ refreshCatalog: true });
+    await installed("engine");
+    await installed("hello");
+    const shortDirOf = (id: string) => manager.callAction(id, "shortDir", { json: null, bytes: null });
+    await expect(shortDirOf("engine")).resolves.toBe(shortDir);
+    await expect(shortDirOf("hello")).resolves.toBeNull();
+    await expect(fs.readFile(path.join(shortDir, "machine"), "utf8")).resolves.toBe("1.0.0");
+    publisher.publishCatalog([await publisher.publishPackage(engine("1.1.0")), await publisher.publishPackage(describeTestExtension())]);
+    await manager.list({ refreshCatalog: true });
+    await manager.update("engine");
+    await until(async () => (await itemOf("engine"))?.installedVersion === "1.1.0" && (await itemOf("engine"))?.state === "installed", "updated");
+    expect(steer("engine").stoppedShortDir).toBe(shortDir);
+    await expect(fs.readFile(path.join(shortDir, "machine"), "utf8")).resolves.toBe("1.1.0");
+    await manager.remove("engine");
+    await expect(fs.access(shortDir)).rejects.toThrow();
+    await expect(fs.access(path.join(extensionsDir(), "engine"))).rejects.toThrow();
+    await manager.remove("hello");
+    await expect(fs.readdir(path.join(root, "vm"))).resolves.toEqual([]);
+  });
+
   it("autobyteus-770 C-1: `provides: computer-engine` is read from contract version 3; an older contract provides nothing", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" })),
@@ -439,6 +464,30 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
       expect(steer("hello").calls).toEqual(["stop 1.0.0"]);
       await expect(fs.access(path.join(crashed, "extensions", "hello"))).rejects.toThrow();
       expect((await manager.list({ refreshCatalog: true })).extensions).toEqual([expect.objectContaining({ id: "hello", state: "notInstalled" })]);
+    });
+
+    it("autobyteus-770 SR-007: an unfinished computer-engine install: its staged part stops with its short folder, then both folders go", async () => {
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" }))]);
+      await manager.list({ refreshCatalog: true });
+      const hex = createHash("sha256").update("engine").digest("hex").slice(0, 6);
+      const crashed = path.join(root, "crashed");
+      let release!: () => void;
+      steer("engine").installGate = new Promise((resolve) => { release = resolve; });
+      await manager.install("engine");
+      await until(async () => steer("engine").calls.includes("install 1.0.0"), "installing");
+      await fs.cp(extensionsDir(), path.join(crashed, "extensions"), { recursive: true });
+      await fs.cp(path.join(root, "vm"), path.join(crashed, "vm"), { recursive: true });
+      release();
+      await until(async () => (await itemOf("engine"))?.state === "installed", "the original install ended");
+      await manager.stopAll();
+      steer("engine").calls.length = 0;
+      delete steer("engine").stoppedShortDir;
+      manager = managerAt(crashed);
+      await manager.startEnabled();
+      expect(steer("engine").calls).toEqual(["stop 1.0.0"]);
+      expect(steer("engine").stoppedShortDir).toBe(path.join(crashed, "vm", hex));
+      await expect(fs.access(path.join(crashed, "vm", hex))).rejects.toThrow();
+      await expect(fs.access(path.join(crashed, "extensions", "engine"))).rejects.toThrow();
     });
 
     it("removes a stale package.new beside an installed package and starts the installed one", async () => {

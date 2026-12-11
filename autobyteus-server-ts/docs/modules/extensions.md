@@ -123,6 +123,13 @@ order (a `stop` during a `start` stops what that `start` started):
 - **`status`** (part 4): ready when installed and able to start; "Stopped: starts when an agent creates a computer" or
   "Running".
 
+`ctx.shortDir` (version 3, SR-007) is given only to the provider of this role: a second folder of the extension with a
+short path, `<data dir>/vm/<first 6 hex digits of SHA-256 of its id>`, for files whose full path has a length limit (a
+virtual machine's UNIX sockets: 104 bytes on macOS, measured after symbolic links are resolved; `ctx.dir` is too long
+for them). Core neither creates nor fills it; it is kept on update and deleted on remove (before `<id>/`) and by the
+start sweep of an unfinished install. The provider refuses at Install, before any download, when even this folder is
+too long (an account name over 34 characters with the default data folder, or a longer data folder).
+
 What the role guarantees: containers reach this computer's loopback as `host.docker.internal`; a port a container
 publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a container writes into a writable host
 folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
@@ -170,7 +177,8 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 - **Stored state** (`<data dir>/extensions`): `state.json` `{ "<id>": { "enabled": true } }` (the only fact AutoByteus
   keeps; an installed extension without an entry is Off; an unreadable file reads as everything Off and is not
   rewritten until a change), and per extension `<id>/package/` (installed ⇔ a valid `package/extension.json`),
-  `<id>/data/` (`ctx.dir`) and `<id>/extension.log` (1 MB, the older half dropped).
+  `<id>/data/` (`ctx.dir`) and `<id>/extension.log` (1 MB, the older half dropped); for the `computer-engine` role,
+  `<data dir>/vm/<6 hex>/` (`ctx.shortDir`).
 - **Install:** download and check into `<id>/package.new/`, run `install(ctx)` from there with progress, rename to
   `package/`, write `enabled: true`, then `start`. An install cut short leaves no `package/`; at the node's next start,
   before the extensions that are on start, a folder with no `state.json` entry and no `package/` is deleted, and a
@@ -257,7 +265,8 @@ and interface on the VPN, the other connected VPNs, and Stop using.
 
 Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`), contract version 3, `provides:
 "computer-engine"` (autobyteus-770): the engine agents' computers run in, without Docker Desktop. Its server part runs a
-Lima (vz) virtual machine with rootful Docker Engine inside, everything in `ctx.dir`, no administrator password. Install
+Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx.shortDir` and everything else in
+`ctx.dir`, no administrator password. Install
 downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the
 machine up offline; the stamp `engine.json` is written last, so an install or Update cut short is cleared at the next
 one, and an Update whose download fails leaves the old machine working. Core starts it with the first computer and stops

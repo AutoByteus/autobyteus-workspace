@@ -150,6 +150,9 @@ export class ExtensionManager {
       try {
         await this.unload(id);
         await this.deps.log.idle(id);
+        // The short folder first (SR-007): an interrupted Remove leaves `<id>/`, so it can be removed again, never an
+        // untracked machine under `<app data>/vm/`.
+        await fs.rm(this.deps.store.shortDir(id), { recursive: true, force: true });
         await fs.rm(this.deps.store.folder(id), { recursive: true, force: true });
         await this.deps.store.update((states) => { delete states[id]; });
       } finally {
@@ -458,7 +461,7 @@ export class ExtensionManager {
     const { id } = entry;
     await this.deps.installer.stage(entry, staged);
     this.deps.log.append(id, "package verified: its SHA-256 matches the signed list of extensions");
-    const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry);
+    const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry, this.deps.store.shortDir(id));
     this.installingParts.set(id, part);
     try {
       await part.install((progress) => {
@@ -498,7 +501,7 @@ export class ExtensionManager {
     let loading = this.loaded.get(id);
     if (!loading) {
       loading = this.readInstalled(id).then((installed) => this.deps.host.load(id, this.deps.store.packageDir(id), this.deps.store.dataDir(id),
-        installed.kind === "readable" ? installed.description : null));
+        installed.kind === "readable" ? installed.description : null, this.deps.store.shortDir(id)));
       loading.catch(() => undefined);
       this.loaded.set(id, loading);
     }

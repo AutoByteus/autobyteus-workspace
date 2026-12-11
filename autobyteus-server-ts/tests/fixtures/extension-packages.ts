@@ -40,7 +40,7 @@ export const describeTestExtension = (overrides: Partial<TestDescription> = {}):
 /**
  * A server part whose behavior a test steers through `globalThis.__extensionTest[<id>]` (the module runs in the
  * test's own process): `startGate` / `installGate` hold `start()` / `install()` until resolved, `startError` / `statusError` / `installError`
- * make those steps fail. It records its calls in `calls`.
+ * make those steps fail. It records its calls in `calls`, and the `ctx.shortDir` its stop got in `stoppedShortDir`.
  */
 export const steerableServerPart = (version: string): string => `
 import fs from "node:fs/promises";
@@ -53,6 +53,8 @@ export default {
   async install(ctx) {
     const s = steer(ctx); s.calls.push("install ${version}");
     ctx.progress({ message: "Preparing hello ${version}", percent: 40 });
+    // autobyteus-770 SR-007: a computer-engine part keeps its machine in ctx.shortDir, made before it can be cut.
+    if (ctx.shortDir) { await fs.mkdir(ctx.shortDir, { recursive: true }); await fs.writeFile(path.join(ctx.shortDir, "machine"), "${version}"); }
     if (s.installGate) await s.installGate;
     if (s.installError) throw new Error(s.installError);
     await fs.writeFile(path.join(ctx.dir, "installed-${version}.txt"), "${version}");
@@ -68,13 +70,14 @@ export default {
     if (s.statusError) throw new Error(s.statusError);
     return { ready: true, message: "Ready (${version})." };
   },
-  async stop(ctx) { steer(ctx).calls.push("stop ${version}"); },
+  async stop(ctx) { const s = steer(ctx); s.calls.push("stop ${version}"); if (ctx.shortDir) s.stoppedShortDir = ctx.shortDir; },
   actions: {
     async echo(ctx, input) {
       return { version: "${version}", json: input.json, bytes: input.bytes ? input.bytes.length : null };
     },
     async fail() { throw new Error("echo failed on purpose"); },
     async privateNetwork(ctx) { return ctx.privateNetwork ?? null; },
+    async shortDir(ctx) { return ctx.shortDir ?? null; },
   },
 };
 `;
