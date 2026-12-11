@@ -165,9 +165,8 @@ try {
     return answer.body.data;
   };
 
-  // Test data on this instance's own node: Applications on, the probe package imported.
+  // Test data on this instance's own node: the probe package imported (Applications is always on, autobyteus-774).
   await waitFor('the node answers the window', async () => (await nodeFetch('GET', '/rest/health')).status === 200);
-  await graphql('mutation { setApplicationsEnabled(enabled: true) { __typename } }');
   await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
     { input: { sourceKind: 'LOCAL_PATH', source: pkg.packageRoot } });
   const applicationId = (await graphql('{ listApplications { id localApplicationId } }')).listApplications.find(entry => entry.localApplicationId === 'configuration-probe').id;
