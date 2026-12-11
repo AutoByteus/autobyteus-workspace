@@ -129,10 +129,9 @@ Score rationale: not re-scored in a failure-origin round. Category 1 of CRR-002'
 
 ### Design-level root cause of the recurring Continue bugs (CR-008, added in CRR-004)
 
-Three Continue bugs have now come from one structure:
+Two High Continue bugs, in two rounds, have come from one structure:
 - CR-001: a Team member that has not started cannot be claimed.
-- CR-006: a stopped Org's unit is not restored.
-- The UC-004/UC-013 for an Org unit through Model Routing's lookup.
+- CR-006: a stopped Org's unit is neither continued nor switched.
 
 Each is a place where the Continue path did not do what the message path for the same kind of run already does. That is an ownership problem, not three unrelated slips.
 
