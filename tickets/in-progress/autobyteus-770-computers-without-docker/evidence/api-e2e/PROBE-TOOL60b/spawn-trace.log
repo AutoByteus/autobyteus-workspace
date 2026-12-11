@@ -1,0 +1,68 @@
+2026-12-11T18:12:53.392Z limactl start --name c
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:123:17
+    at new Promise (<anonymous>)
+    at run (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:122:52)
+    at limactl (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:222:12)
+    at setUp (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:379:24)
+    at async Object.install (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:412:12)
+    at async file:///private/tmp/ab770w/autobyteus-server-ts/dist/extensions/server-parts/server-part-host.js:91:17
+    at async contained (file:///private/tmp/ab770w/autobyteus-server-ts/dist/extensions/server-parts/server-part-host.js:15:16)
+    at async ExtensionManager.stageAndPrepare (file:///private/tmp/ab770w/autobyteus-server-ts/dist/extensions/services/extension-manager.js:442:13)
+
+2026-12-11T18:15:17.393Z limactl stop c
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:123:17
+    at new Promise (<anonymous>)
+    at run (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:122:52)
+    at limactl (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:222:12)
+    at stopVm (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:272:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async setUp (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:388:7)
+    at async Object.install (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package.new/server/index.mjs?load=1:412:12)
+    at async file:///private/tmp/ab770w/autobyteus-server-ts/dist/extensions/server-parts/server-part-host.js:91:17
+
+2026-12-11T18:15:21.504Z limactl start c --tty=false
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:123:17
+    at new Promise (<anonymous>)
+    at run (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:122:52)
+    at limactl (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:222:12)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:444:35
+
+2026-12-11T18:15:29.281Z docker run -d --name
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:86:27
+    at new Promise (<anonymous>)
+    at ComputerDocker.run (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:85:16)
+    at ComputerDocker.startContainer (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:42:21)
+    at ComputerManager.startComputer (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-manager.js:315:48)
+    at async ComputerManager.create (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-manager.js:117:20)
+    at async Object.execute (file:///private/tmp/ab770w/autobyteus-server-ts/dist/agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.js:16:89)
+    at async AgentToolMcpToolExecutor.executeAgentToolMcpCall (file:///private/tmp/ab770w/autobyteus-server-ts/dist/agent-tools/mcp/agent-tool-mcp-tool-executor.js:10:28)
+    at async AgentToolsMcpMethodDispatcher.dispatchToolsCall (file:///private/tmp/ab770w/autobyteus-server-ts/dist/agent-tools/mcp/agent-tools-mcp-method-dispatcher.js:84:37)
+
+2026-12-11T18:16:21.762Z limactl stop c
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:123:17
+    at new Promise (<anonymous>)
+    at run (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:122:52)
+    at limactl (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:222:12)
+    at stopVm (file:///private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/package/server/index.mjs?load=2:272:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+2026-12-11T18:16:21.800Z docker rm -f -v
+Error: spawn
+    at cp.spawn (file:///private/tmp/ab770t/spawn-trace.mjs:9:140)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:86:27
+    at new Promise (<anonymous>)
+    at ComputerDocker.run (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:85:16)
+    at ComputerDocker.remove (file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-docker.js:66:35)
+    at file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-manager.js:414:71
+    at file:///private/tmp/ab770w/autobyteus-server-ts/dist/computers/computer-engine.js:36:23
+

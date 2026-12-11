@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -15,7 +16,8 @@ export class ExtensionStateStore {
   private changes: Promise<unknown> = Promise.resolve();
   private warnedUnreadable = false;
 
-  constructor(readonly root: string) {}
+  /** `root`: `<app data>/extensions`; `appDataDir`: the app data folder, where short folders live (`<app data>/vm/`). */
+  constructor(readonly root: string, private readonly appDataDir: string) {}
 
   folder(id: string): string { return path.join(this.root, id); }
   /** The installed package; installed ⇔ a valid `package/extension.json`. */
@@ -25,6 +27,12 @@ export class ExtensionStateStore {
   /** The extension's own folder, its `ctx.dir`: kept on update, deleted on remove. */
   dataDir(id: string): string { return path.join(this.root, id, "data"); }
   logFile(id: string): string { return path.join(this.root, id, "extension.log"); }
+  /**
+   * The extension's short folder, its `ctx.shortDir` (autobyteus-770 SR-007, the `computer-engine` role only): for files
+   * whose full path has a length limit (UNIX sockets: 104 bytes on macOS). `<app data>/vm/<first 6 hex of SHA-256(id)>`,
+   * one per extension. Core neither creates nor fills it; kept on update, deleted on remove.
+   */
+  shortDir(id: string): string { return path.join(this.appDataDir, "vm", createHash("sha256").update(id).digest("hex").slice(0, 6)); }
 
   /** The extension ids that have a folder with `package/extension.json` (its validity is the caller's to check). */
   async packagedIds(): Promise<string[]> {
@@ -39,23 +47,41 @@ export class ExtensionStateStore {
     return packaged.filter((name): name is string => name !== null);
   }
 
+  /** The names of the folders in the extensions folder (each may be an extension's; the caller checks the name). */
+  async folderNames(): Promise<string[]> {
+    const entries = await fs.readdir(this.root, { withFileTypes: true }).catch(() => []);
+    return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  }
+
   async read(): Promise<ExtensionStates> {
+    const loaded = await this.load();
+    if (loaded.kind === "unreadable") return this.unreadable(loaded.error);
+    this.warnedUnreadable = false;
+    return loaded.states;
+  }
+
+  /** The stored entries, or `null` when `state.json` exists but cannot be read (autobyteus-770: the start sweep then deletes nothing). */
+  async readIfReadable(): Promise<ExtensionStates | null> {
+    const loaded = await this.load();
+    return loaded.kind === "read" ? loaded.states : null;
+  }
+
+  private async load(): Promise<Readonly<{ kind: "read"; states: ExtensionStates }> | Readonly<{ kind: "unreadable"; error: unknown }>> {
     let raw: string;
     try {
       raw = await fs.readFile(path.join(this.root, "state.json"), "utf8");
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
-      return this.unreadable(error);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return { kind: "read", states: {} };
+      return { kind: "unreadable", error };
     }
     try {
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("not a JSON object");
-      this.warnedUnreadable = false;
-      return Object.fromEntries(Object.entries(parsed as Record<string, unknown>)
+      return { kind: "read", states: Object.fromEntries(Object.entries(parsed as Record<string, unknown>)
         .filter(([, value]) => typeof (value as { enabled?: unknown } | null)?.enabled === "boolean")
-        .map(([id, value]) => [id, { enabled: (value as { enabled: boolean }).enabled }]));
+        .map(([id, value]) => [id, { enabled: (value as { enabled: boolean }).enabled }])) };
     } catch (error) {
-      return this.unreadable(error);
+      return { kind: "unreadable", error };
     }
   }
 

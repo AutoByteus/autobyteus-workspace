@@ -205,7 +205,7 @@ describe("the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b)", () =>
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
       "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_AFTER_TASK_AGENT_OWN_RUN_MIGRATION_ID)).toMatchObject({
       requiredOnStartup: true, prerequisiteMigrationIds: ["20261017_task_agent_own_run_v1", DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID] });
     expect(new AppDataMigrationRegistry().getDefinition(DELEGATED_RUN_OWN_ATTACHMENT_LINKS_MIGRATION_ID)?.holdsBackCapabilities).toBeUndefined();

@@ -605,7 +605,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **Events.** The backend's `eventHandlers.computerReady` and `eventHandlers.computerRemoved` receive the families
   `COMPUTER_READY` (`payload: { computerId, kind }`) and `COMPUTER_REMOVED` (`payload: { computerId, kind, reason }`), with
   the owning `binding` and `producer: { agentRunId, displayName }` (for a team the member's name). `reason` is
-  `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped` or `node_restarted`. Delivery is at
+  `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted` or
+  `computer_engine_stopped` (the user turned off, updated or removed the Computer Engine). Delivery is at
   least once, like every execution event: deduplicate by `event.eventId`. Only a computer that was ready is reported:
   a computer removed while it started gives no event. After a crash of AutoByteus, a `COMPUTER_REMOVED`
   (`node_restarted`) may name a computer whose `COMPUTER_READY` your backend never received, and a computer that was being

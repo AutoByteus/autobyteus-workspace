@@ -1,0 +1,200 @@
+# PROBE-TOOL60: computer-engine-live CEL-02+CEL-03 with the evaluator's MCP timeout at 60 s (COMPUTER_ENGINE_LIVE_E2E_TOOL_TIMEOUT_MS=60000); Fri Dec 11 19:00:23 CET 2026; same env as CEL runs
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/ab770w/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:65526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/computers/computer-engine-live.e2e.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m6 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 627895[2mms[22m[39m
+     [2m[90m↓[39m[22m CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called
+     [33m[2m✓[22m[39m CEL-09 (UC-001, DS-001): quit, then crash, during Install's machine creation leaves nothing; the next start clears it [33m 43000[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-02 (AC-001 on a test node, QR-005, SR-007): Install brings the engine: progress, On, Ready, its machine in the short folder [33m 148960[2mms[22m[39m
+[31m     [31m×[31m CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen[39m[33m 60434[2mms[22m[39m
+[31m     [31m×[31m CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works[39m[33m 122385[2mms[22m[39m
+[31m     [31m×[31m CEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops and keeps the machine[39m[33m 123006[2mms[22m[39m
+[31m     [31m×[31m CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file[39m[33m 121447[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen
+[31m[1mAssertionError[22m: MCP_CALL_ERROR: Request timed out: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m create tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m417:79[22m[39m
+
+[90m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m546:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s
+[31m[1mAssertionError[22m: CEL-03 created a computer: expected null not to be null[39m
+[36m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m612:52[22m[39m
+    [90m610|[39m
+    [90m611|[39m   it("CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed sto…
+    [90m612|[39m     [34mexpect[39m(first[33m,[39m [32m"CEL-03 created a computer"[39m)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                                    [31m^[39m
+    [90m613|[39m     [35mconst[39m before [33m=[39m [34mmachineProcesses[39m()[33m.[39mlength[33m;[39m
+    [90m614|[39m     [35mawait[39m [34mdestroy[39m(first[33m![39m[33m.[39mcomputerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it
+[31m[1mTypeError[22m: Cannot read properties of null (reading 'computerId')[39m
+[36m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m631:25[22m[39m
+    [90m629|[39m
+    [90m630|[39m   it("CEL-05 (AC-004 node stop, DS-006): the node stops with a compute…
+    [90m631|[39m     [35mconst[39m left [33m=[39m first[33m![39m[33m.[39mcomputerId [35mas[39m string[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m632|[39m     [34mexpect[39m([34mmachineProcesses[39m()[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m633|[39m     [35mconst[39m halted [33m=[39m [35mawait[39m node[33m.[39m[34mhalt[39m([32m"SIGTERM"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works
+[31m[1mError[22m: Timed out: Off removes the record[39m
+[36m [2m❯[22m until tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m113:9[22m[39m
+    [90m111|[39m     [35mawait[39m [34mwait[39m([34m1_000[39m)[33m;[39m
+    [90m112|[39m   }
+    [90m113|[39m   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+    [90m   |[39m         [31m^[39m
+    [90m114|[39m }[33m;[39m
+    [90m115|[39m [35mconst[39m evidence [33m=[39m (name[33m:[39m string[33m,[39m summary[33m:[39m [33mJson[39m) [33m=>[39m {
+[90m [2m❯[22m recordsGone tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m402:7[22m[39m
+[90m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m651:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops and keeps the machine
+[31m[1mError[22m: Timed out: Update removes the record[39m
+[36m [2m❯[22m until tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m113:9[22m[39m
+    [90m111|[39m     [35mawait[39m [34mwait[39m([34m1_000[39m)[33m;[39m
+    [90m112|[39m   }
+    [90m113|[39m   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+    [90m   |[39m         [31m^[39m
+    [90m114|[39m }[33m;[39m
+    [90m115|[39m [35mconst[39m evidence [33m=[39m (name[33m:[39m string[33m,[39m summary[33m:[39m [33mJson[39m) [33m=>[39m {
+[90m [2m❯[22m recordsGone tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m402:7[22m[39m
+[90m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m672:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file
+[31m[1mError[22m: Timed out: Remove removes the record[39m
+[36m [2m❯[22m until tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m113:9[22m[39m
+    [90m111|[39m     [35mawait[39m [34mwait[39m([34m1_000[39m)[33m;[39m
+    [90m112|[39m   }
+    [90m113|[39m   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+    [90m   |[39m         [31m^[39m
+    [90m114|[39m }[33m;[39m
+    [90m115|[39m [35mconst[39m evidence [33m=[39m (name[33m:[39m string[33m,[39m summary[33m:[39m [33mJson[39m) [33m=>[39m {
+[90m [2m❯[22m recordsGone tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m402:7[22m[39m
+[90m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m689:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (9)[39m
+[2m   Start at [22m 19:00:25
+[2m   Duration [22m 628.92s[2m (transform 225ms, setup 188ms, import 135ms, tests 627.89s, environment 0ms)[22m
+
+exit 1
+Fri Dec 11 19:10:54 CET 2026

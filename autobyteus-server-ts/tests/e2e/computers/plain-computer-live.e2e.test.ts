@@ -17,35 +17,38 @@
  *   removed by the idle sweep, folders kept.
  * - PLC-04 (AC-004 restart, DS-003): a new manager on the same data removes the computer a closed manager left.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1, Docker Desktop on macOS, and PLAIN_COMPUTER_LIVE_E2E_IMAGE: a base image with the
- * Chromium switch (for example `autobyteus-local/chrome-vnc:739-default`, built from the base image repository's
- * branch). Command (repository root; about 2 minutes):
- *   RUN_COMPUTER_LIVE_E2E=1 PLAIN_COMPUTER_LIVE_E2E_IMAGE=<tag> \
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (autobyteus-770, `helpers/test-engine.ts`): its Docker socket
+ * COMPUTER_LIVE_E2E_DOCKER_HOST (`unix://…/docker.sock`) and its own `docker` client COMPUTER_LIVE_E2E_DOCKER_COMMAND (an
+ * absolute path; never the host's Docker), as `helpers/test-engine-host.mjs` prints them, and PLAIN_COMPUTER_LIVE_E2E_IMAGE: a base image with the Chromium switch (for example
+ * `autobyteus-local/chrome-vnc:739-default`, built from the base image repository's branch) loaded into that engine.
+ * The engine stands in for the role's provider: its `start` answers that endpoint, its `stop` does nothing. Command
+ * (repository root; about 2 minutes):
+ *   RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_DOCKER_HOST=<socket> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> PLAIN_COMPUTER_LIVE_E2E_IMAGE=<tag> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/plain-computer-live.e2e.test.ts --no-watch
  * PLAIN_COMPUTER_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case.
  */
-import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ComputerDocker } from "../../../src/computers/computer-docker.js";
+import { ComputerEngine } from "../../../src/computers/computer-engine.js";
 import { ComputerManager } from "../../../src/computers/computer-manager.js";
-import { checkComputerPlatform } from "../../../src/computers/computer-platform.js";
 import { ComputerReadiness } from "../../../src/computers/computer-readiness.js";
 import { ComputerRecordsStore } from "../../../src/computers/computer-records-store.js";
 import { removeOwnedTestRuntime, testRuntimeRoot } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { engineDocker, testEngineEndpoint } from "./helpers/test-engine.js";
 
 type Json = Record<string, any>;
 
-const execFileAsync = promisify(execFile);
 const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.PLAIN_COMPUTER_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.PLAIN_COMPUTER_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
-const READY = GATE && Boolean(IMAGE) && process.platform === "darwin";
+const ENGINE = testEngineEndpoint();
+const READY = GATE && Boolean(IMAGE) && ENGINE !== null && process.platform === "darwin";
 const SUFFIX = randomUUID().slice(0, 8);
 const DATA_ROOT = path.join(testRuntimeRoot, `plain-computer-live-${SUFFIX}`);
+const ENDPOINT = { dockerCommand: ENGINE?.dockerCommand ?? "", dockerHost: ENGINE?.dockerHost ?? "", dockerConfig: path.join(DATA_ROOT, "docker-config") };
 /** A folder to share, outside the node's data (a computer never receives AutoByteus data). */
 const SHARED_ROOT = path.join(testRuntimeRoot, `plain-computer-live-shared-${SUFFIX}`);
 /** This test's own host node ID: the label of every container it creates. */
@@ -55,14 +58,7 @@ const IDLE_MINUTES = 2;
 const CASE_TIMEOUT = 300_000;
 const CREDENTIAL_LIKE = /KEY|TOKEN|SECRET|PASS|CREDENTIAL|AUTH|COOKIE|SESSION/i;
 
-const docker = async (...args: string[]) => {
-  try {
-    const { stdout } = await execFileAsync("docker", args, { maxBuffer: 16 * 1024 * 1024 });
-    return { code: 0, stdout: String(stdout) };
-  } catch (error: any) {
-    return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? "") };
-  }
-};
+const docker = engineDocker(ENDPOINT);
 const containerExists = async (computerId: string) =>
   (await docker("container", "inspect", "--format", "{{.Name}}", `autobyteus-${computerId}`)).code === 0;
 const inspect = async (computerId: string, format: string) =>
@@ -83,13 +79,19 @@ const createdIds = new Set<string>();
 const neverCalled = (what: string) => () => { throw new Error(`a plain computer called ${what}`); };
 const newManager = () => {
   const realDocker = new ComputerDocker();
+  const engine = new ComputerEngine({
+    role: { unavailable: async () => null, start: async () => ENDPOINT, stop: async () => undefined },
+    docker: realDocker,
+    hostFolders: async () => [],
+    hostNodeId: async () => HOST_NODE_ID,
+  });
   return new ComputerManager({
     docker: realDocker,
+    engine,
     readiness: new ComputerReadiness({ docker: realDocker }),
     records: new ComputerRecordsStore(DATA_ROOT),
     pairing: { connect: neverCalled("pairing.connect"), pair: neverCalled("pairing.pair"), importPackages: neverCalled("pairing.importPackages") } as any,
     peers: { list: async () => [], remove: neverCalled("peers.remove") } as any,
-    checkPlatform: () => checkComputerPlatform(realDocker),
     hostNodeId: async () => HOST_NODE_ID,
     relayOffer: neverCalled("relayOffer") as any,
     images: { plain: () => IMAGE, node: () => null },
@@ -215,15 +217,19 @@ describe.skipIf(!READY)("plain computers end to end (autobyteus-739)", () => {
     clockOffsetMs = 0;
   }, CASE_TIMEOUT);
 
-  it("PLC-04 (AC-004, DS-003): at a node's start, the computers from before it are removed", async () => {
+  it("PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed", async () => {
     const created = await create(manager);
     expect(await containerExists(created.computerId)).toBe(true);
     manager.close();
     manager = newManager();
     await manager.sweepAtStart();
-    const left = { container: await containerExists(created.computerId), records: records().length,
-      folderKept: fs.existsSync(created.workspaceFolder) };
+    const swept = { records: records().length, folderKept: fs.existsSync(created.workspaceFolder) };
+    // This test's engine stand-in does not stop the engine, so the container is still there: the engine's next start
+    // (the next create) removes the containers this node left in it.
+    const next = await create(manager);
+    const left = { ...swept, container: await containerExists(created.computerId) };
     evidence("PLC-04", left);
     expect(left).toEqual({ container: false, records: 0, folderKept: true });
+    await manager.destroy(RUN, next.computerId);
   }, CASE_TIMEOUT);
 });

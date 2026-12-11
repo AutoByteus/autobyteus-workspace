@@ -17,7 +17,9 @@ export type ExtensionErrorCode =
   | "EXTENSION_NOT_AVAILABLE"
   | "EXTENSION_CATALOG_NOT_VERIFIED"
   | "EXTENSION_ALREADY_INSTALLED"
-  | "EXTENSION_NO_UPDATE";
+  | "EXTENSION_NO_UPDATE"
+  /** autobyteus-770 DS-004: the server part could not be stopped, so Remove deleted nothing (Update kept the installed version). */
+  | "EXTENSION_STOP_FAILED";
 
 export class ExtensionError extends Error {
   constructor(readonly code: ExtensionErrorCode, message: string) {

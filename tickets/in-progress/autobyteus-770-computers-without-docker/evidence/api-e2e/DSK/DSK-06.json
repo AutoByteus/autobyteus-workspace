@@ -1,0 +1,101 @@
+{
+  "model": "claude-haiku-5-5",
+  "computerPeers": [
+    {
+      "computer": true,
+      "provider": null
+    }
+  ],
+  "workedS": 247,
+  "aliveAtAnswer": "ready",
+  "removedAfterAnswerS": 165,
+  "lastUsedAtSamples": [
+    {
+      "atS": 7,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:10.944Z"
+    },
+    {
+      "atS": 22,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:11.246Z"
+    },
+    {
+      "atS": 37,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:11.246Z"
+    },
+    {
+      "atS": 52,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:11.246Z"
+    },
+    {
+      "atS": 67,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:11.246Z"
+    },
+    {
+      "atS": 82,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:02:11.246Z"
+    },
+    {
+      "atS": 97,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:03:28.217Z"
+    },
+    {
+      "atS": 112,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:03:28.217Z"
+    },
+    {
+      "atS": 127,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:03:28.217Z"
+    },
+    {
+      "atS": 142,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:03:28.217Z"
+    },
+    {
+      "atS": 157,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:03:28.217Z"
+    },
+    {
+      "atS": 172,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:04:45.063Z"
+    },
+    {
+      "atS": 187,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:04:45.063Z"
+    },
+    {
+      "atS": 202,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:04:45.063Z"
+    },
+    {
+      "atS": 217,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:04:45.063Z"
+    },
+    {
+      "atS": 232,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:04:45.063Z"
+    },
+    {
+      "atS": 247,
+      "state": "ready",
+      "lastUsedAt": "2026-12-11T19:06:01.941Z"
+    }
+  ],
+  "peersLeft": 0,
+  "foldersKept": true
+}

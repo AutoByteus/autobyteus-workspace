@@ -1,0 +1,6 @@
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n]3008;start=b3230c822a154c66afccb673b4f9397a;user=root;hostname=lima-c;machineid=91f0df33cc444fed8875824e752aa75f;bootid=e8e7e05424f049cf9a249f48064dc9c6;pid=1247;pidfdid=32879;comm=(agetty);servicename=serial-getty@hvc0.service;invocationid=3a49945917004d84a1d1e66254929163;type=service\P+q6E616D65\
+Ubuntu 26.04.1 LTS lima-c hvc0
+
+Try contacting this VM's SSH server via 'ssh vsock%3' from host.
+
+lima-c login: [!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n]3008;end=b3230c822a154c66afccb673b4f9397a\

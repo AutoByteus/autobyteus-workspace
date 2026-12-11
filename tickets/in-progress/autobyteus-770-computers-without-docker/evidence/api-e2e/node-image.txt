@@ -1,0 +1,75 @@
+# node image for computers with AutoByteus (TESTING.md Computers): base autobyteus/autobyteus-server:1.5.16-beta.3 (the release this branch is on), built in the shared test engine
+# dists replaced (rm then docker cp): /opt/autobyteus/server-package/dist <- autobyteus-server-ts/dist; autobyteus-ts dist; @autobyteus/application-sdk-contracts dist; committed as ab770/autobyteus-server:t1
+# package.json, pnpm-lock.yaml and prisma unchanged since v1.5.16-beta.3 (git diff --name-only v1.5.16-beta.3 HEAD); differing files (diff -rq image dist vs worktree dist, maps left out):
+Files image:server-dist/agent-communication/services/agent-communication-reference-files.js and autobyteus-server-ts/dist/agent-communication/services/agent-communication-reference-files.js differ
+Files image:server-dist/agent-communication/services/send-message-to-tool-contract.d.ts and autobyteus-server-ts/dist/agent-communication/services/send-message-to-tool-contract.d.ts differ
+Files image:server-dist/agent-communication/services/send-message-to-tool-contract.js and autobyteus-server-ts/dist/agent-communication/services/send-message-to-tool-contract.js differ
+Files image:server-dist/agent-tools/computers/computer-native-tools.d.ts and autobyteus-server-ts/dist/agent-tools/computers/computer-native-tools.d.ts differ
+Files image:server-dist/agent-tools/computers/computer-tool-contract.js and autobyteus-server-ts/dist/agent-tools/computers/computer-tool-contract.js differ
+Files image:server-dist/agent-tools/computers/computer-tool-manifest.d.ts and autobyteus-server-ts/dist/agent-tools/computers/computer-tool-manifest.d.ts differ
+Files image:server-dist/agent-tools/project-tasks/project-task-tool-contract.d.ts and autobyteus-server-ts/dist/agent-tools/project-tasks/project-task-tool-contract.d.ts differ
+Files image:server-dist/agent-tools/project-tasks/project-task-tool-contract.js and autobyteus-server-ts/dist/agent-tools/project-tasks/project-task-tool-contract.js differ
+Files image:server-dist/app-data-migrations/app-data-migration-registry.js and autobyteus-server-ts/dist/app-data-migrations/app-data-migration-registry.js differ
+Only in autobyteus-server-ts/dist/app-data-migrations/migrations: remove-docker-desktop-computers
+Files image:server-dist/application-computers/application-computer-event-relay.js and autobyteus-server-ts/dist/application-computers/application-computer-event-relay.js differ
+Files image:server-dist/compositions/build-studio-server.js and autobyteus-server-ts/dist/compositions/build-studio-server.js differ
+Files image:server-dist/compositions/computer-composition.d.ts and autobyteus-server-ts/dist/compositions/computer-composition.d.ts differ
+Files image:server-dist/compositions/computer-composition.js and autobyteus-server-ts/dist/compositions/computer-composition.js differ
+Files image:server-dist/compositions/extensions-composition.js and autobyteus-server-ts/dist/compositions/extensions-composition.js differ
+Only in autobyteus-server-ts/dist/computers: computer-calls.d.ts
+Only in autobyteus-server-ts/dist/computers: computer-calls.d.ts.map
+Only in autobyteus-server-ts/dist/computers: computer-calls.js
+Files image:server-dist/computers/computer-docker.d.ts and autobyteus-server-ts/dist/computers/computer-docker.d.ts differ
+Files image:server-dist/computers/computer-docker.js and autobyteus-server-ts/dist/computers/computer-docker.js differ
+Only in autobyteus-server-ts/dist/computers: computer-engine-role.d.ts
+Only in autobyteus-server-ts/dist/computers: computer-engine-role.d.ts.map
+Only in autobyteus-server-ts/dist/computers: computer-engine-role.js
+Only in autobyteus-server-ts/dist/computers: computer-engine.d.ts
+Only in autobyteus-server-ts/dist/computers: computer-engine.d.ts.map
+Only in autobyteus-server-ts/dist/computers: computer-engine.js
+Files image:server-dist/computers/computer-folders.d.ts and autobyteus-server-ts/dist/computers/computer-folders.d.ts differ
+Files image:server-dist/computers/computer-folders.js and autobyteus-server-ts/dist/computers/computer-folders.js differ
+Files image:server-dist/computers/computer-inputs.d.ts and autobyteus-server-ts/dist/computers/computer-inputs.d.ts differ
+Files image:server-dist/computers/computer-inputs.js and autobyteus-server-ts/dist/computers/computer-inputs.js differ
+Files image:server-dist/computers/computer-lifecycle.d.ts and autobyteus-server-ts/dist/computers/computer-lifecycle.d.ts differ
+Files image:server-dist/computers/computer-manager.d.ts and autobyteus-server-ts/dist/computers/computer-manager.d.ts differ
+Files image:server-dist/computers/computer-manager.js and autobyteus-server-ts/dist/computers/computer-manager.js differ
+Only in image:server-dist/computers: computer-platform.d.ts
+Only in image:server-dist/computers: computer-platform.d.ts.map
+Only in image:server-dist/computers: computer-platform.js
+Files image:server-dist/computers/computer-refusal.d.ts and autobyteus-server-ts/dist/computers/computer-refusal.d.ts differ
+Only in autobyteus-server-ts/dist/extensions/domain: extension-availability.d.ts
+Only in autobyteus-server-ts/dist/extensions/domain: extension-availability.d.ts.map
+Only in autobyteus-server-ts/dist/extensions/domain: extension-availability.js
+Files image:server-dist/extensions/domain/extension-description.d.ts and autobyteus-server-ts/dist/extensions/domain/extension-description.d.ts differ
+Files image:server-dist/extensions/domain/extension-description.js and autobyteus-server-ts/dist/extensions/domain/extension-description.js differ
+Files image:server-dist/extensions/server-parts/server-part-host.d.ts and autobyteus-server-ts/dist/extensions/server-parts/server-part-host.d.ts differ
+Files image:server-dist/extensions/server-parts/server-part-host.js and autobyteus-server-ts/dist/extensions/server-parts/server-part-host.js differ
+Only in autobyteus-server-ts/dist/extensions/services: extension-install-sweep.d.ts
+Only in autobyteus-server-ts/dist/extensions/services: extension-install-sweep.d.ts.map
+Only in autobyteus-server-ts/dist/extensions/services: extension-install-sweep.js
+Files image:server-dist/extensions/services/extension-manager.d.ts and autobyteus-server-ts/dist/extensions/services/extension-manager.d.ts differ
+Files image:server-dist/extensions/services/extension-manager.js and autobyteus-server-ts/dist/extensions/services/extension-manager.js differ
+Files image:server-dist/extensions/storage/extension-state-store.d.ts and autobyteus-server-ts/dist/extensions/storage/extension-state-store.d.ts differ
+Files image:server-dist/extensions/storage/extension-state-store.js and autobyteus-server-ts/dist/extensions/storage/extension-state-store.js differ
+Only in autobyteus-server-ts/dist/extensions/storage: installed-extension.d.ts
+Only in autobyteus-server-ts/dist/extensions/storage: installed-extension.d.ts.map
+Only in autobyteus-server-ts/dist/extensions/storage: installed-extension.js
+Files image:ts-dist/agent/loop/tool-phase.js and autobyteus-ts/dist/agent/loop/tool-phase.js differ
+Files image:ts-dist/tools/base-tool.d.ts and autobyteus-ts/dist/tools/base-tool.d.ts differ
+Files image:ts-dist/tools/base-tool.js and autobyteus-ts/dist/tools/base-tool.js differ
+Only in autobyteus-ts/dist/tools: tool-argument-feedback.d.ts
+Only in autobyteus-ts/dist/tools: tool-argument-feedback.d.ts.map
+Only in autobyteus-ts/dist/tools: tool-argument-feedback.js
+Only in autobyteus-ts/dist/tools: tool-argument-feedback.js.map
+Only in autobyteus-ts/dist/tools: tool-argument-json-text.d.ts
+Only in autobyteus-ts/dist/tools: tool-argument-json-text.d.ts.map
+Only in autobyteus-ts/dist/tools: tool-argument-json-text.js
+Only in autobyteus-ts/dist/tools: tool-argument-json-text.js.map
+Files image:ts-dist/utils/parameter-schema.d.ts and autobyteus-ts/dist/utils/parameter-schema.d.ts differ
+Files image:ts-dist/utils/parameter-schema.js and autobyteus-ts/dist/utils/parameter-schema.js differ
+Files image:contracts-dist/application-computers.d.ts and autobyteus-application-sdk-contracts/dist/application-computers.d.ts differ
+image sha256:b6fbb5e5490ecd67f35893442bfcd3ae42e7eb84aad04f40aa565eebc063cdda entrypoint ["/usr/local/bin/entrypoint.sh"]
+6
+0
+12

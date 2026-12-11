@@ -1,0 +1,218 @@
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /private/tmp/ab770w/applications/brief-studio/dist/importable-package
+Generated application root at /private/tmp/ab770w/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-server-ts@0.1.1 pretest /private/tmp/ab770w/autobyteus-server-ts
+> pnpm prepare:shared
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab770w/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+
+> autobyteus-server-ts@0.1.1 test /private/tmp/ab770w/autobyteus-server-ts
+> vitest --run tests/e2e/extensions tests/e2e/computers tests/e2e/applications tests/e2e/shutdown
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/ab770w/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:58775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/computers/computer-engine-live.e2e.test.ts [2m([22m[2m13 tests[22m[2m | [22m[33m13 skipped[39m[2m)[22m
+(node:58776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/applications/application-configuration.e2e.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 20621[2mms[22m[39m
+     [33m[2m✓[22m[39m API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002) [33m 1924[2mms[22m[39m
+     [33m[2m✓[22m[39m API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001) [33m 1544[2mms[22m[39m
+     [33m[2m✓[22m[39m API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007) [33m 964[2mms[22m[39m
+     [33m[2m✓[22m[39m API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008) [33m 3571[2mms[22m[39m
+     [33m[2m✓[22m[39m API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008) [33m 5321[2mms[22m[39m
+     [33m[2m✓[22m[39m API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012) [33m 2371[2mms[22m[39m
+     [33m[2m✓[22m[39m API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02) [33m 1958[2mms[22m[39m
+(node:59881) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/applications/application-computers-live.e2e.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m11 skipped[39m[2m)[22m
+(node:59882) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/computers/computer-live.e2e.test.ts [2m([22m[2m8 tests[22m[2m | [22m[33m8 skipped[39m[2m)[22m
+(node:59883) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/computers/computer-desktop-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [2m[90m↓[39m[22m tests/e2e/computers/computer-desktop-live.e2e.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m7 skipped[39m[2m)[22m
+(node:59910) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/applications/application-listing-lifecycle.e2e.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 45546[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008) [33m 2100[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007) [33m 2297[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006) [33m 4098[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014) [33m 2270[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001) [33m 2119[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005) [33m 2050[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003) [33m 22454[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004) [33m 2027[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010) [33m 2052[2mms[22m[39m
+     [33m[2m✓[22m[39m API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write [33m 3943[2mms[22m[39m
+(node:61960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/applications/application-run-deletion.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 14979[2mms[22m[39m
+     [33m[2m✓[22m[39m ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing [33m 2374[2mms[22m[39m
+     [33m[2m✓[22m[39m ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006) [33m 2100[2mms[22m[39m
+     [33m[2m✓[22m[39m ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008) [33m 2762[2mms[22m[39m
+     [33m[2m✓[22m[39m ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC-014) [33m 5073[2mms[22m[39m
+ [32m✓[39m tests/e2e/applications/application-run-control.e2e.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 8103[2mms[22m[39m
+     [33m[2m✓[22m[39m ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009) [33m 555[2mms[22m[39m
+     [33m[2m✓[22m[39m ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003) [33m 1090[2mms[22m[39m
+     [33m[2m✓[22m[39m ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007) [33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005) [33m 1685[2mms[22m[39m
+     [33m[2m✓[22m[39m ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005) [33m 2065[2mms[22m[39m
+ [32m✓[39m tests/e2e/applications/application-page-isolation.e2e.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 6984[2mms[22m[39m
+     [33m[2m✓[22m[39m API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side) [33m 3096[2mms[22m[39m
+     [33m[2m✓[22m[39m API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007) [33m 1700[2mms[22m[39m
+ [32m✓[39m tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 24576[2mms[22m[39m
+     [33m[2m✓[22m[39m AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015) [33m 4321[2mms[22m[39m
+     [33m[2m✓[22m[39m AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015) [33m 1211[2mms[22m[39m
+     [33m[2m✓[22m[39m AOC-03: the busy-run record holds the user's busy run and no busy application run; at a graceful stop the running-run record holds no application root (AC-014) [33m 337[2mms[22m[39m
+     [33m[2m✓[22m[39m AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015) [33m 15788[2mms[22m[39m
+ [2m[90m↓[39m[22m tests/e2e/applications/native-application-tool-search.e2e.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+(node:63187) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5699[2mms[22m[39m
+     [33m[2m✓[22m[39m LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007) [33m 1736[2mms[22m[39m
+     [33m[2m✓[22m[39m LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again [33m 1607[2mms[22m[39m
+(node:63352) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+(node:63355) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/computers/plain-computer-live.e2e.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m
+(node:63358) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/applications/application-listing.e2e.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 2425[2mms[22m[39m
+(node:63430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/extensions/extension-signed-catalog.e2e.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 4568[2mms[22m[39m
+     [33m[2m✓[22m[39m EXT-01c Install downloads, checks and installs the package, and the extension runs [33m 348[2mms[22m[39m
+     [33m[2m✓[22m[39m EXT-01d Update to a newer catalog version swaps the package and the extension keeps running [33m 347[2mms[22m[39m
+     [33m[2m✓[22m[39m EXT-01e the installed extension is still installed, enabled and ready after a node restart [33m 1601[2mms[22m[39m
+     [33m[2m✓[22m[39m EXT-01f a wrong checksum and a package with a .. entry install nothing and say why [33m 357[2mms[22m[39m
+(node:63509) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/e2e/computers/sandboxes-migration-live.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [32m✓[39m tests/e2e/applications/application-run-request.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2749[2mms[22m[39m
+     [33m[2m✓[22m[39m names an app-started single-agent run and team run by their first input, in Agent activity and in the run history [33m 758[2mms[22m[39m
+ [32m✓[39m tests/e2e/applications/standalone-application-configuration.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1819[2mms[22m[39m
+ [32m✓[39m tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3512[2mms[22m[39m
+     [33m[2m✓[22m[39m imports an app, removes its package without opening it, and starts again [33m 3459[2mms[22m[39m
+ [2m[90m↓[39m[22m tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[2m | [22m[33m10 skipped[39m[90m (22)[39m
+[2m      Tests [22m [1m[32m69 passed[39m[22m[2m | [22m[33m54 skipped[39m[90m (123)[39m
+[2m   Start at [22m 23:54:52
+[2m   Duration [22m 153.37s[2m (transform 6.63s, setup 716ms, import 8.92s, tests 141.58s, environment 1ms)[22m
+
+exit 0

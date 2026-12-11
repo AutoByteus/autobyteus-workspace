@@ -1,0 +1,60 @@
+{
+  "rounds": [
+    {
+      "signal": "SIGTERM",
+      "progress": [
+        "Downloading Computer Engine 1.0.0",
+        "Downloading Ubuntu 26.04 (2 of 4)",
+        "Downloading Docker CLI 29.10.2 (4 of 4)",
+        "Creating the virtual machine"
+      ],
+      "processesDuring": 1,
+      "halted": {
+        "signal": "SIGTERM",
+        "exitCode": 0,
+        "signalCode": null,
+        "tookMs": 1504
+      },
+      "processesAfterHalt": [],
+      "foldersAfterHalt": {
+        "extension": true,
+        "machine": true
+      },
+      "nextStart": {
+        "item": "notInstalled",
+        "extension": false,
+        "machine": false,
+        "machineProcesses": []
+      }
+    },
+    {
+      "signal": "SIGKILL",
+      "progress": [
+        "Downloading Computer Engine 1.0.0",
+        "Downloading Ubuntu 26.04 (2 of 4)",
+        "Creating the virtual machine"
+      ],
+      "processesDuring": 1,
+      "halted": {
+        "signal": "SIGKILL",
+        "exitCode": null,
+        "signalCode": "SIGKILL",
+        "tookMs": 10
+      },
+      "processesAfterHalt": [
+        "29755 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-b19188/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-b19188/vm/c8ce75/c/ha.pid --socket /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-b19188/vm/c8ce75/c/ha.sock --guestagent /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-b19188/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c"
+      ],
+      "foldersAfterHalt": {
+        "extension": true,
+        "machine": true
+      },
+      "nextStart": {
+        "item": "notInstalled",
+        "extension": false,
+        "machine": false,
+        "machineProcesses": []
+      }
+    }
+  ],
+  "hostDockerCalls": []
+}

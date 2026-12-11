@@ -1,0 +1,338 @@
+# every 2 s: CEL engine processes (pid, ppid, pgid, etime, args)
+19:00:39
+65951 65556 65484       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:00:41
+65951 65556 65484       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:00:43
+65951 65556 65484       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:02
+66393 66171 65484       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:04
+66393 66171 65484       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:06
+66393     1 65484       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:18
+66896 66784 65484       00:00 /usr/bin/tar -xzf /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/downloads/lima-2.3.1-Darwin-arm64.tar.gz -C /private/tmp/ab770w/autobyteus-server-ts/te
+19:01:20
+66908 66784 65484       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:23
+66908 66784 65484       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:25
+66908 66784 65484       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:27
+66908 66784 65484       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+19:01:29
+66908 66784 65484       00:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:31
+66908 66784 65484       00:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:33
+66908 66784 65484       00:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:05 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:35
+66908 66784 65484       00:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:07 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:37
+66908 66784 65484       00:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:09 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:39
+66908 66784 65484       00:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:41
+66908 66784 65484       00:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:13 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:43
+66908 66784 65484       00:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:15 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:45
+66908 66784 65484       00:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:17 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:47
+66908 66784 65484       00:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:49
+66908 66784 65484       00:30 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:21 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:52
+66908 66784 65484       00:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:54
+66908 66784 65484       00:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:56
+66908 66784 65484       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:01:58
+66908 66784 65484       00:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:30 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:00
+66908 66784 65484       00:41 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:32 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:02
+66908 66784 65484       00:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:34 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:04
+66908 66784 65484       00:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:36 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:06
+66908 66784 65484       00:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:38 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:08
+66908 66784 65484       00:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:40 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:10
+66908 66784 65484       00:51 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:42 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:12
+66908 66784 65484       00:53 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:44 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:14
+66908 66784 65484       00:55 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:46 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:16
+66908 66784 65484       00:57 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:48 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:19
+66908 66784 65484       01:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:51 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:21
+66908 66784 65484       01:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:53 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:23
+66908 66784 65484       01:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:55 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:25
+66908 66784 65484       01:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:57 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:27
+66908 66784 65484       01:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       00:59 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:29
+66908 66784 65484       01:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:31
+66908 66784 65484       01:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:33
+66908 66784 65484       01:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:05 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:35
+66908 66784 65484       01:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:07 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:37
+66908 66784 65484       01:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:09 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:39
+66908 66784 65484       01:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:41
+66908 66784 65484       01:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:13 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:44
+66908 66784 65484       01:25 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:46
+66908 66784 65484       01:27 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:48
+66908 66784 65484       01:29 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:50
+66908 66784 65484       01:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:52
+66908 66784 65484       01:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:54
+66908 66784 65484       01:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:56
+66908 66784 65484       01:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:02:58
+66908 66784 65484       01:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:30 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:00
+66908 66784 65484       01:41 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:32 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:02
+66908 66784 65484       01:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:34 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:04
+66908 66784 65484       01:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:36 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:06
+66908 66784 65484       01:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:38 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:08
+66908 66784 65484       01:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:40 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:11
+66908 66784 65484       01:52 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:13
+66908 66784 65484       01:54 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:15
+66908 66784 65484       01:56 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:17
+66908 66784 65484       01:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:19
+66908 66784 65484       02:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:51 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:21
+66908 66784 65484       02:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:53 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:23
+66908 66784 65484       02:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:55 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:25
+66908 66784 65484       02:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:57 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:27
+66908 66784 65484       02:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       01:59 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:29
+66908 66784 65484       02:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       02:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:31
+66908 66784 65484       02:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       02:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:33
+66908 66784 65484       02:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       02:05 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:35
+66908 66784 65484       02:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       02:07 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:38
+66908 66784 65484       02:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a009
+66967 66908 66967       02:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69211 66967 66967       00:01 /usr/bin/ssh -o ControlMaster=no -o ControlPath=none -o ControlPersist=no -F /dev/null -o IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user" -o Prefer
+19:03:40
+66967     1 66967       02:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69225     1 69225       00:02 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69231 66784 65484       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl copy /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-
+69234 69231 65484       00:01 /usr/bin/rsync -a -q -e /usr/bin/ssh -F /dev/null -o 'IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user"' -o PreferredAuthentications=publickey -o Com
+69235 69234 65484       00:01 /usr/bin/ssh -F /dev/null -o IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=y
+19:03:42
+66967     1 66967       02:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69225     1 69225       00:04 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69259 66784 65484       00:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker info --format {{.ServerVersion}}
+19:03:44
+66967     1 66967       02:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69270 66784 65484       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl stop c
+19:03:48
+69441 66784 65484       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+69444 69441 69444       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:50
+69441 66784 65484       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+69444 69441 69444       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:52
+69441 66784 65484       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+69444 69441 69444       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+19:03:54
+69441 66784 65484       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+69444 69441 69444       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69512 69444 69444       00:00 /usr/bin/ssh -F /dev/null -o IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=y
+19:03:56
+69444     1 69444       00:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:02 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:03:58
+69444     1 69444       00:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:04 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:01
+69444     1 69444       00:15 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:07 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:03
+69444     1 69444       00:17 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:09 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:05
+69444     1 69444       00:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:11 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:07
+69444     1 69444       00:21 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:13 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:09
+69444     1 69444       00:23 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:15 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:11
+69444     1 69444       00:25 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:17 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:13
+69444     1 69444       00:27 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:19 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:15
+69444     1 69444       00:29 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:21 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:17
+69444     1 69444       00:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:23 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:19
+69444     1 69444       00:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:25 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:21
+69444     1 69444       00:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:27 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:23
+69444     1 69444       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:29 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:26
+69444     1 69444       00:40 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:32 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:28
+69444     1 69444       00:42 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:34 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:30
+69444     1 69444       00:44 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:36 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:32
+69444     1 69444       00:46 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:38 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:34
+69444     1 69444       00:48 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:40 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:36
+69444     1 69444       00:50 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:42 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:41 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:38
+69444     1 69444       00:52 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:44 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:40
+69444     1 69444       00:54 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:46 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:42
+69444     1 69444       00:56 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:48 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:44
+69444     1 69444       00:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69524     1 69524       00:50 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock [mux]                                   
+69528 66784 65484       00:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/docker/docker run -d --name autobyteus-cmp_fe3cd784ad --label autobyteus.computer=cmp_fe3cd784ad --label 
+19:04:46
+69444     1 69444       01:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8
+69915 66784 65484       00:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/bin/limactl stop c

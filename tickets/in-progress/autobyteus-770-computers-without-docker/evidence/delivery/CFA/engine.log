@@ -1,0 +1,22 @@
+2026-12-11T23:30:43.985Z [engine] install: downloading Lima 2.3.1 from /private/tmp/d770d/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-11T23:30:44.068Z [engine] install: downloading Ubuntu 26.04 from /private/tmp/d770d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-11T23:30:45.175Z [engine] install: downloading Docker Engine 29.10.2 from /private/tmp/d770d/docker-29.10.2-linux-aarch64.tgz
+2026-12-11T23:30:45.265Z [engine] install: downloading Docker CLI 29.10.2 from /private/tmp/d770d/docker-29.10.2-darwin-aarch64.tgz
+2026-12-11T23:30:45.688Z [engine] install: creating the virtual machine
+2026-12-11T23:33:02.255Z [engine] install: installing Docker in the virtual machine
+2026-12-11T23:33:04.894Z [engine] install: Docker 29.10.2 answers in the virtual machine
+2026-12-11T23:33:08.952Z [engine] install: the virtual machine is set up and stopped
+2026-12-11T23:33:08.952Z installed in 144979 ms
+2026-12-11T23:33:08.979Z [engine] start: starting the virtual machine with 5 shared folder(s)
+2026-12-11T23:33:17.265Z started in 8313 ms with 5 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/d770e/vm/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/d770e/data/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/d770e/data/docker-config
+2026-12-11T23:33:17.266Z running; SIGINT or SIGTERM stops it
+2026-12-11T23:48:55.554Z SIGTERM: stopping the engine
+time="2026-12-12T00:48:58+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-12T00:48:58+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-12T00:48:58+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/d770e/vm/c`"
+time="2026-12-12T00:48:58+01:00" level=info msg="Removing `/private/tmp/d770e/vm/c/boot-session.tmp`"
+time="2026-12-12T00:48:59+01:00" level=info msg="Deleted `c` (`/private/tmp/d770e/vm/c`)"
+2026-12-11T23:48:59.613Z removed /private/tmp/d770e/vm and /private/tmp/d770e/data

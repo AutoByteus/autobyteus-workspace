@@ -152,7 +152,7 @@ describe("20261015_collaborators_to_delegated_runs_v1", () => {
       "20261201_peers_to_node_keys", "20261204_application_short_folders",
       // autobyteus-737: the Tailscale extension's id (its extensions/ folder and state.json only), then the peers' provider (peers.json only).
       "20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
     expect(ours.id).toBe(COLLABORATORS_TO_DELEGATED_RUNS_V1_MIGRATION_ID);
     expect(ours).toMatchObject({ id: "20261015_collaborators_to_delegated_runs_v1", requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
   });

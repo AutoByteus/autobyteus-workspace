@@ -111,10 +111,16 @@ describe('ExtensionCard', () => {
     expect(text(wrapper, 'extension-toggle-page-voice-input')).toBe('Hide settings')
   })
 
+  it('autobyteus-770: in Docker the Computer Engine is "Not available on this node" with its name and no Install', () => {
+    const wrapper = render(item({ id: 'computer-engine', name: 'Computer Engine', provides: 'computer-engine', state: 'notAvailableHere', notAvailableReason: 'container' }))
+    expect(text(wrapper, 'extension-not-available-computer-engine')).toBe('This node runs in Docker; Computer Engine works for AutoByteus running directly on a computer.')
+    expect(wrapper.find('[data-testid="extension-install-computer-engine"]').exists()).toBe(false)
+  })
+
   it('autobyteus-736 VIS-031: in Docker Your VPN is "Not available on this node" with its reason and no Install', () => {
     const wrapper = render(item({ id: 'private-network-own-vpn', name: 'Your VPN', provides: 'private-network', networkKind: 'routed', state: 'notAvailableHere', notAvailableReason: 'container' }))
     expect(text(wrapper, 'extension-state-private-network-own-vpn')).toBe('Not available on this node')
-    expect(text(wrapper, 'extension-not-available-private-network-own-vpn')).toBe('This node runs in Docker and can’t see this computer’s VPN. Your VPN works for AutoByteus running directly on a computer.')
+    expect(text(wrapper, 'extension-not-available-private-network-own-vpn')).toBe('This node runs in Docker; Your VPN works for AutoByteus running directly on a computer.')
     expect(wrapper.find('[data-testid="extension-install-private-network-own-vpn"]').exists()).toBe(false)
   })
 

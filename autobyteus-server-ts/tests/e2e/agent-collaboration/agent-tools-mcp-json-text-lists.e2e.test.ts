@@ -11,7 +11,7 @@
 //               refused as `INVALID_REFERENCE_FILES`.
 //   AMJ-E2E-002 run_in_computer: argv as JSON text gets the answer the real list gets; other text (`ls`, ``, `{}`) is refused as
 //               `COMPUTER_ARGUMENT_INVALID`.
-// `create_computer` is left out on purpose: a call that passes its argument stage starts a container on a host with Docker Desktop;
+// `create_computer` is left out on purpose: a call that passes its argument stage starts the Computer Engine and a container;
 // its parser is covered by `tests/unit/agent-tools/computers/computer-tool-contract.test.ts`.
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //        pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts --no-watch

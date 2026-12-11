@@ -64,7 +64,7 @@ describe("ApplicationComputerEventRelay", () => {
     });
   });
 
-  it.each(["destroyed_by_agent", "idle", "removed_by_application", "application_stopped", "node_restarted"] as const)(
+  it.each(["destroyed_by_agent", "idle", "removed_by_application", "application_stopped", "node_restarted", "computer_engine_stopped"] as const)(
     "COMPUTER_REMOVED with reason %s; a team member's computer names the member",
     async (reason) => {
       const h = harness();

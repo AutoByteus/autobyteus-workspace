@@ -5,12 +5,16 @@
  * leaving nothing behind, the shared-folder rules, only the creating run using or removing a computer, the time-limited
  * command and its `timedOut`, destroy keeping the folders, idle removal and what counts as use (commands, Control
  * input, the computer node's requests; throttled), the run's list and screen target, and the start sweep.
+ * autobyteus-770: computers run in the Computer Engine; the harness uses the real `ComputerEngine` with a scripted role
+ * (the provider's `start` and `stop`), so the engine's start, stop and removals are seen in their real order.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ComputerManager, type CreateComputerInput } from "../../../src/computers/computer-manager.js";
+import { ComputerEngine } from "../../../src/computers/computer-engine.js";
+import type { CreateComputerInput } from "../../../src/computers/computer-calls.js";
+import { ComputerManager } from "../../../src/computers/computer-manager.js";
 import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
 import { ComputerRecordsStore } from "../../../src/computers/computer-records-store.js";
 import type { ComputerContainerSpec } from "../../../src/computers/computer-docker.js";
@@ -30,24 +34,42 @@ let root = "";
 const realRoot = () => fs.realpathSync(root);
 const mkdir = (...parts: string[]) => { const dir = path.join(realRoot(), ...parts); fs.mkdirSync(dir, { recursive: true }); return dir; };
 
+const ENDPOINT = { dockerCommand: "/engine/bin/docker", dockerHost: "unix:///engine/sock/docker.sock", dockerConfig: "/engine/docker-config" };
+
+/** A scripted Docker as both the manager and the engine call it; `calls` is the order of engine-side calls. */
+const scriptedDocker = (started: ComputerContainerSpec[], removed: string[], execs: Array<{ computerId: string; argv: readonly string[]; options: Record<string, unknown> }>, calls: string[]) => ({
+  startContainer: vi.fn(async (spec: ComputerContainerSpec) => { started.push(spec); return { exitCode: 0, stdout: "id", stderr: "", truncated: false, timedOut: false }; }),
+  exec: vi.fn(async (computerId: string, argv: readonly string[], options: Record<string, unknown>) => {
+    execs.push({ computerId, argv, options });
+    return { exitCode: 0 as number | null, stdout: "ok\n", stderr: "", truncated: false, timedOut: false };
+  }),
+  remove: vi.fn(async (computerId: string) => { calls.push(`rm ${computerId}`); removed.push(computerId); }),
+  listHostComputers: vi.fn(async () => [] as string[]),
+  connect: vi.fn(() => { calls.push("connect"); }),
+  disconnect: vi.fn(() => { calls.push("disconnect"); }),
+});
+
+/** The Computer Engine's role as the provider answers it; `calls` records `start` and `stop` in order. */
+const scriptedRole = (calls: string[]) => ({
+  unavailable: vi.fn(async () => null as ComputerRefusal | null),
+  start: vi.fn(async () => { calls.push("start"); return ENDPOINT; }),
+  stop: vi.fn(async () => { calls.push("stop"); }),
+});
+
 let harnesses = 0;
-const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager>[0]> = {}) => {
+const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager>[0]> & { scripted?: ReturnType<typeof scriptedDocker> } = {}) => {
   const dataDir = path.join(realRoot(), `data-${harnesses += 1}`);
   const started: ComputerContainerSpec[] = [];
   const removed: string[] = [];
   const execs: Array<{ computerId: string; argv: readonly string[]; options: Record<string, unknown> }> = [];
+  const engineCalls: string[] = [];
   let peers: PeerNode[] = [];
   let ports = 47_580;
   const clock = { now: START };
-  const docker = {
-    startContainer: vi.fn(async (spec: ComputerContainerSpec) => { started.push(spec); return { exitCode: 0, stdout: "id", stderr: "", truncated: false, timedOut: false }; }),
-    exec: vi.fn(async (computerId: string, argv: readonly string[], options: Record<string, unknown>) => {
-      execs.push({ computerId, argv, options });
-      return { exitCode: 0 as number | null, stdout: "ok\n", stderr: "", truncated: false, timedOut: false };
-    }),
-    remove: vi.fn(async (computerId: string) => { removed.push(computerId); }),
-    listHostComputers: vi.fn(async () => [] as string[]),
-  };
+  const { scripted, ...managerOverrides } = overrides;
+  const docker = scripted ?? scriptedDocker(started, removed, execs, engineCalls);
+  const role = scriptedRole(engineCalls);
+  const engine = new ComputerEngine({ role, docker, hostFolders: async () => [], hostNodeId: async () => HOST });
   const readiness = { waitForBrowser: vi.fn(async () => undefined) };
   const pairing = {
     connect: vi.fn(async (_id: string, baseUrl: string) => ({ baseUrl, graphql: vi.fn() })),
@@ -59,7 +81,8 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
   };
   const records = new ComputerRecordsStore(dataDir);
   const manager = new ComputerManager({
-    docker: docker as never,
+    docker,
+    engine,
     readiness,
     records,
     pairing: pairing as never,
@@ -67,7 +90,6 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
       list: async () => peers,
       remove: vi.fn(async (nodeId: string) => { peers = peers.filter((peer) => peer.nodeId !== nodeId); }),
     },
-    checkPlatform: async () => ({ supported: true }),
     hostNodeId: async () => HOST,
     relayOffer: async () => ({ AUTOBYTEUS_PROVIDER_RELAYS: "anthropic,openai", AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES: "" }),
     images: { plain: () => PLAIN_IMAGE, node: () => NODE_IMAGE },
@@ -76,10 +98,10 @@ const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager
     isRunActive: () => true,
     freePort: async () => (ports += 1),
     now: () => clock.now,
-    ...overrides,
+    ...managerOverrides,
   });
   const recordOf = async (computerId: string) => (await records.read()).find((record) => record.computerId === computerId);
-  return { manager, docker, readiness, pairing, records, recordOf, started, removed, execs, dataDir, clock,
+  return { manager, docker, role, engine, engineCalls, readiness, pairing, records, recordOf, started, removed, execs, dataDir, clock,
     peers: () => peers, setPeers: (next: PeerNode[]) => { peers = next; } };
 };
 
@@ -168,11 +190,14 @@ describe("ComputerManager.create", () => {
     expect((await h.recordOf(created.computerId))?.node).toEqual({ port: 47_582, nodeId: `srv_${created.computerId}`, runMemoryFolder });
   });
 
-  it("refuses with its reason and creates nothing: Docker or platform, no image of either kind", async () => {
-    const noDocker = harness({ checkPlatform: async () => ({ supported: false, code: "COMPUTER_DOCKER_UNAVAILABLE", message: "start Docker" }) });
-    expect((await refusalOf(noDocker.manager.create(CALLER, plain()))).code).toBe("COMPUTER_DOCKER_UNAVAILABLE");
-    const linux = harness({ checkPlatform: async () => ({ supported: false, code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: "macOS only" }) });
+  it("refuses with its reason and creates nothing: no Computer Engine or not available here, no image of either kind", async () => {
+    const noDocker = harness();
+    noDocker.role.unavailable.mockResolvedValue(new ComputerRefusal("COMPUTER_ENGINE_UNAVAILABLE", "install it"));
+    expect((await refusalOf(noDocker.manager.create(CALLER, plain()))).code).toBe("COMPUTER_ENGINE_UNAVAILABLE");
+    const linux = harness();
+    linux.role.unavailable.mockResolvedValue(new ComputerRefusal("COMPUTER_PLATFORM_NOT_SUPPORTED", "no build"));
     expect((await refusalOf(linux.manager.create(CALLER, plain()))).code).toBe("COMPUTER_PLATFORM_NOT_SUPPORTED");
+    expect([...noDocker.engineCalls, ...linux.engineCalls]).toEqual([]);
     const noPlain = harness({ images: { plain: () => null, node: () => NODE_IMAGE } });
     expect((await refusalOf(noPlain.manager.create(CALLER, plain()))).code).toBe("COMPUTER_IMAGE_UNKNOWN");
     const dev = harness({ images: { plain: () => PLAIN_IMAGE, node: () => null } });
@@ -208,11 +233,14 @@ describe("ComputerManager.create", () => {
       [plain({ sharedFolders: [{ path: shared, name: "a" }, { path: shared, name: "a" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: "relative/path", name: "rel" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: h.dataDir, name: "data" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
+      [plain({ sharedFolders: [{ path: "/usr", name: "usr" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ autobyteus: { agentPackages: [path.join(realRoot(), "missing")] } }), "COMPUTER_PACKAGE_INVALID"],
       [plain({ autobyteus: { agentPackages: [path.join(os.homedir(), ".codex")] } }), "COMPUTER_PACKAGE_INVALID"],
     ];
     fs.mkdirSync(h.dataDir, { recursive: true });
     for (const [given, code] of cases) expect((await refusalOf(h.manager.create(CALLER, given))).code).toBe(code);
+    expect((await refusalOf(h.manager.create(CALLER, plain({ sharedFolders: [{ path: "/usr", name: "usr" }] })))).message)
+      .toBe("The shared folder /usr cannot be used: it is outside the folders computers can share: /Users, /Volumes, /private.");
     expect(h.started).toEqual([]);
     expect(await h.records.read()).toEqual([]);
   });
@@ -399,21 +427,172 @@ describe("idle removal (DEC-011, DS-006)", () => {
   });
 });
 
-describe("start sweep (DS-003)", () => {
-  it("removes every listed computer, every container labelled for this host and every computer peer", async () => {
+describe("start sweep (DS-003; autobyteus-770 DS-006)", () => {
+  it("stops the engine first, then removes every listed computer and every computer peer; the containers go at the engine's next start", async () => {
     const h = harness();
     const created = await h.manager.create(CALLER, withNode());
     const orphan: PeerNode = { nodeId: "srv_orphan", name: "cmp_orphan", address: "http://x", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: true };
     const normal: PeerNode = { nodeId: "srv_desktop", name: "desktop", address: "http://y", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false };
     h.setPeers([...h.peers(), orphan, normal]);
-    h.docker.listHostComputers.mockResolvedValueOnce(["cmp_leftover"]);
-    const restarted = harness({ docker: h.docker as never, records: h.records, peers: { list: async () => h.peers(),
+    h.docker.listHostComputers.mockClear();
+    const restarted = harness({ scripted: h.docker, records: h.records, peers: { list: async () => h.peers(),
       remove: async (nodeId: string) => h.setPeers(h.peers().filter((peer) => peer.nodeId !== nodeId)) } });
     await restarted.manager.sweepAtStart();
+    await restarted.engine.whenRunning(async () => undefined);
     expect(await h.records.read()).toEqual([]);
-    expect(h.removed).toEqual([created.computerId, "cmp_leftover"]);
     expect(h.peers()).toEqual([normal]);
+    // The new process's engine: stopped first (a crash may have left it running), never started; no container call.
+    // The step that deletes the last record stops it again (the provider's stop answers at once when it is stopped).
+    expect(restarted.engineCalls).toEqual(["stop", "stop"]);
+    expect(h.removed).toEqual([]);
+    expect(h.docker.listHostComputers).not.toHaveBeenCalled();
+
+    // The next create starts the engine, which removes the container this node left in it before the new one starts.
+    h.docker.listHostComputers.mockResolvedValueOnce([created.computerId]);
+    const next = await restarted.manager.create(CALLER, plain());
     expect(h.docker.listHostComputers).toHaveBeenCalledWith(HOST);
+    expect(h.removed).toEqual([created.computerId]);
+    expect(h.started.map((spec) => spec.computerId)).toEqual([created.computerId, next.computerId]);
+  });
+});
+
+describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004)", () => {
+  /** Waits for what the engine's queue holds (a stop enqueued by the step that deleted the last record). */
+  const drained = (h: ReturnType<typeof harness>) => h.engine.whenRunning(async () => undefined);
+
+  it("starts once for two creates, stays for the one left, stops after the last removal and starts again for the next create", async () => {
+    const h = harness();
+    const first = await h.manager.create(CALLER, plain());
+    const second = await h.manager.create(CALLER, plain());
+    expect(h.engineCalls).toEqual(["start", "connect"]);
+    expect(h.role.start).toHaveBeenCalledWith([]);
+
+    await h.manager.destroy(CALLER, first.computerId);
+    await drained(h);
+    expect(h.engineCalls).toEqual(["start", "connect", `rm ${first.computerId}`]);
+
+    await h.manager.destroy(CALLER, second.computerId);
+    await drained(h);
+    expect(h.engineCalls).toEqual(["start", "connect", `rm ${first.computerId}`, `rm ${second.computerId}`, "disconnect", "stop"]);
+
+    await h.manager.create(CALLER, plain());
+    expect(h.engineCalls.slice(6)).toEqual(["start", "connect"]);
+  });
+
+  it("an engine that does not start refuses the create as the role did and leaves no record or container; the next create tries again", async () => {
+    const h = harness();
+    h.role.start.mockRejectedValueOnce(new ComputerRefusal("COMPUTER_START_FAILED", "The Computer Engine could not start: no space"));
+    const refusal = await refusalOf(h.manager.create(CALLER, plain()));
+    expect(refusal).toMatchObject({ code: "COMPUTER_START_FAILED", message: "The Computer Engine could not start: no space" });
+    expect(h.started).toEqual([]);
+    expect(h.removed).toEqual([]);
+    expect(await h.records.read()).toEqual([]);
+
+    h.role.start.mockRejectedValueOnce(new ComputerRefusal("COMPUTER_ENGINE_UNAVAILABLE", "turned off"));
+    expect((await refusalOf(h.manager.create(CALLER, plain()))).code).toBe("COMPUTER_ENGINE_UNAVAILABLE");
+
+    const created = await h.manager.create(CALLER, plain());
+    expect(h.started.map((spec) => spec.computerId)).toEqual([created.computerId]);
+  });
+
+  it("a failed listing of the containers left in the engine is logged; the create goes on", async () => {
+    const h = harness();
+    h.docker.listHostComputers.mockRejectedValueOnce(new Error("daemon busy"));
+    const created = await h.manager.create(CALLER, plain());
+    expect(h.started.map((spec) => spec.computerId)).toEqual([created.computerId]);
+  });
+
+  it("the provider is stopping (Off, Update, Remove): released at once, every computer removed with computer_engine_stopped, no Docker call", async () => {
+    const h = harness();
+    const ready = await h.manager.create(CALLER, plain());
+    const withAutoByteus = await h.manager.create(CALLER, withNode());
+    const events = listen(h.manager);
+    h.engineCalls.length = 0;
+
+    await h.manager.engineStopping();
+    // The engine's stop, enqueued by the step that deleted the last record, runs after the listener returned.
+    await vi.waitFor(() => expect(h.engineCalls).toEqual(["disconnect", "disconnect", "stop"]));
+
+    expect(events.map((event) => [event.type, event.type === "removed" ? event.reason : null, event.computer.computerId])).toEqual([
+      ["removed", "computer_engine_stopped", ready.computerId],
+      ["removed", "computer_engine_stopped", withAutoByteus.computerId],
+    ]);
+    expect(h.removed).toEqual([]);
+    expect(h.peers()).toEqual([]);
+    expect(await h.records.read()).toEqual([]);
+
+    // The provider is back: the next create starts the engine again.
+    await h.manager.create(CALLER, plain());
+    expect(h.engineCalls.slice(3)).toEqual(["start", "connect"]);
+  });
+
+  it("the provider is stopping with no computer: released, nothing is announced; never rejects", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    await expect(h.manager.engineStopping()).resolves.toBeUndefined();
+    expect(events).toEqual([]);
+    expect(h.engineCalls).toEqual(["disconnect"]);
+
+    const broken = harness({ records: { read: async () => { throw new Error("unreadable"); }, write: async () => undefined } as never });
+    await expect(broken.manager.engineStopping()).resolves.toBeUndefined();
+  });
+
+  it("FO-1: stopping while a computer's container starts: its record removed before the VM goes, no Docker call; the failed start ends COMPUTER_REMOVED_WHILE_STARTING", async () => {
+    const h = harness();
+    const events = listen(h.manager);
+    const container = deferred<never>();
+    h.docker.startContainer.mockImplementationOnce(async () => container.promise);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.docker.startContainer).toHaveBeenCalled());
+    const [starting] = await h.manager.listComputers();
+    expect(starting?.state).toBe("starting");
+
+    await h.manager.engineStopping();
+    expect(await h.records.read()).toEqual([]);
+    expect(h.removed).toEqual([]);
+
+    // The part's stop takes the VM, and with it the container start.
+    container.reject(new Error("Cannot connect to the Docker daemon"));
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(events).toEqual([]);
+    expect(h.removed).toEqual([]);
+    expect(await h.records.read()).toEqual([]);
+    const again = await h.manager.create(CALLER, plain());
+    expect(h.started.map((spec) => spec.computerId)).toEqual([again.computerId]);
+  });
+
+  it("stopping during the engine's start: the listener does not wait for it; the endpoint that comes after is not used", async () => {
+    const h = harness();
+    const endpoint = deferred<typeof ENDPOINT>();
+    h.role.start.mockImplementationOnce(async () => endpoint.promise);
+    const creating = h.manager.create(CALLER, plain());
+    await vi.waitFor(() => expect(h.role.start).toHaveBeenCalled());
+    expect((await h.manager.listComputers()).map((computer) => computer.state)).toEqual(["starting"]);
+
+    await h.manager.engineStopping();
+    expect(await h.records.read()).toEqual([]);
+    // A create whose record step comes after: its start (the new epoch) waits behind the old one, then is refused.
+    h.role.start.mockRejectedValueOnce(new ComputerRefusal("COMPUTER_ENGINE_UNAVAILABLE", "The Computer Engine is turned off."));
+    const later = h.manager.create(CALLER, plain());
+    await vi.waitFor(async () => expect((await h.records.read()).length).toBe(1));
+
+    // The part's stop cancels the provider's start; here the provider answers anyway.
+    endpoint.resolve(ENDPOINT);
+    expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");
+    expect(h.docker.connect).not.toHaveBeenCalled();
+    expect(h.started).toEqual([]);
+    expect(await refusalOf(later)).toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE", message: "The Computer Engine is turned off." });
+    expect(await h.records.read()).toEqual([]);
+  });
+
+  it("an engine stop that fails is logged; the next create starts it again", async () => {
+    const h = harness();
+    const created = await h.manager.create(CALLER, plain());
+    h.role.stop.mockRejectedValueOnce(new Error("EXTENSION_BUSY"));
+    await h.manager.destroy(CALLER, created.computerId);
+    await drained(h);
+    await h.manager.create(CALLER, plain());
+    expect(h.role.start).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -602,7 +781,7 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
     await h.records.write(records.map((record) => (
       record.computerId === startingOne.computerId ? { ...record, state: "starting" as const }
         : record.computerId === leftRemoving.computerId ? { ...record, state: "removing" as const } : record)));
-    const restarted = harness({ docker: h.docker as never, records: h.records });
+    const restarted = harness({ scripted: h.docker, records: h.records });
     const events = listen(restarted.manager);
 
     await restarted.manager.start();
@@ -612,7 +791,8 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
       type: "removed", reason: "node_restarted",
       computer: { computerId: ready.computerId, state: "ready", kind: "plain", createdByRunId: CALLER.runId, createdAt: new Date(START).toISOString() },
     }]);
-    expect(h.removed).toEqual([ready.computerId, startingOne.computerId, leftRemoving.computerId]);
+    // The engine was stopped first: their containers stopped with it and go at its next start (autobyteus-770 DS-006).
+    expect(h.removed).toEqual([]);
     expect(await h.records.read()).toEqual([]);
   });
 

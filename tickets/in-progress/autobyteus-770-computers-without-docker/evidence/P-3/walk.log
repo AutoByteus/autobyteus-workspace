@@ -1,0 +1,32 @@
+INFO socket path length {"dockerSocket":90,"limit":104}
+  progress: Checking lima.tar.gz
+  progress: Checking ubuntu.img
+  progress: Checking docker-linux.tgz
+  progress: Checking docker-mac.tgz
+  progress: Creating the virtual machine
+  progress: Installing Docker in the virtual machine
+PASS UC-001 install (pinned files, VM created, Docker provisioned offline, VM stopped) {"seconds":148.748}
+INFO status after install {"ready":true,"message":"Stopped: starts when an agent creates a computer"}
+PASS UC-002 start (cold from stopped) {"seconds":7.205,"answer":{"dockerCommand":"/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/docker/docker","dockerHost":"unix:///private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/vm/ce/sock/docker.sock","dockerConfig":"/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data/docker-config"}}
+PASS start while running answers at once {"seconds":0.022}
+PASS Docker answers with only DOCKER_HOST/DOCKER_CONFIG {"version":"29.10.2 linux"}
+PASS pull ignores the user's ~/.docker (credsStore desktop) {"stderr":""}
+INFO VM sees only hostFolders (virtiofs mounts) {"mounts":["lima-290b95fb438b87b6 /Users virtiofs ro,relatime 0 0","lima-94991d8c2d4f3b1e /Volumes virtiofs ro,relatime 0 0","lima-bc9076beb5cfd538 /private virtiofs ro,relatime 0 0","lima-6ce07af889a5d141 /private/tmp/ab770p3/server-data-pp/computers virtiofs rw,relatime 0 0"]}
+PASS docker run with labels, published port, limits, nested writable mount, read-only shared {"seconds":0.165,"stderr":""}
+PASS published 127.0.0.1 port reaches the Mac's loopback {"got":"screen-port-ok"}
+PASS container (root) writes into the computers folder; file owned by the Mac user {"containerUid":"0","fileUid":501,"macUid":501}
+PASS shared folder is read-only {"stderr":"touch: /home/autobyteus/shared/notes/x: Read-only file system"}
+PASS shared folder readable {}
+PASS host.docker.internal reaches a service on the Mac's 127.0.0.1 {"got":"host-ok"}
+PASS --memory 6g and --cpus 4 enforced {"cgroup":["6442450944","400000 100000"]}
+PASS docker cp (package import) {"stderr":""}
+PASS ps by label lists the computer {"got":"cmp_p3a"}
+PASS stop: VM and its processes gone {"seconds":12.062,"left":""}
+PASS warm start {"seconds":7.224}
+INFO leftover container after an engine stop {"got":"autobyteus-cmp_p3a exited"}
+PASS engine-start sweep removes it {}
+PASS node-stop budget (server part stop) {"seconds":4.052}
+FAIL start that cannot start throws with the reason {"reason":"started"}
+INFO disk used by the engine before Remove {"du":"3.7G\t/private/tmp/ab770p3/server-data-pp/extensions/computer-engine/data"}
+PASS Remove leaves nothing of Lima outside ctx.dir {"strays":[null,null]}
+exit 0

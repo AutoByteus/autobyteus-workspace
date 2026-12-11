@@ -1,0 +1,62 @@
+{
+  "containerKeptWhileNodeDown": true,
+  "entered": 200,
+  "events": [
+    {
+      "eventId": "362ecbcc-3777-431f-bc20-aaabe5b5d688",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "3bfec6e7-0a42-445a-9ada-f9319f7c4122",
+      "producer": {
+        "agentRunId": "computer_agent_4c0222bc21314453be8e6e13d099c2ac",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_694b19798d",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T19:21:38.340Z",
+      "deliveredAt": "2026-12-11T19:21:38.351Z"
+    },
+    {
+      "eventId": "34f04e0b-fc68-4841-aa7d-2784e123d915",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "3bfec6e7-0a42-445a-9ada-f9319f7c4122",
+      "producer": {
+        "agentRunId": "computer_agent_4c0222bc21314453be8e6e13d099c2ac",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_694b19798d",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-11T19:21:43.566Z",
+      "deliveredAt": "2026-12-11T19:21:43.696Z"
+    },
+    {
+      "eventId": "34f04e0b-fc68-4841-aa7d-2784e123d915",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "3bfec6e7-0a42-445a-9ada-f9319f7c4122",
+      "producer": {
+        "agentRunId": "computer_agent_4c0222bc21314453be8e6e13d099c2ac",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_694b19798d",
+        "kind": "plain",
+        "reason": "node_restarted"
+      },
+      "publishedAt": "2026-12-11T19:21:43.566Z",
+      "deliveredAt": "2026-12-11T19:21:43.707Z"
+    }
+  ],
+  "removedDeliveries": 2,
+  "distinctRemovedEvents": 1,
+  "containerGoneAfterNextCreate": true,
+  "nextComputer": true,
+  "listAfter": 1,
+  "hostDockerCalls": []
+}

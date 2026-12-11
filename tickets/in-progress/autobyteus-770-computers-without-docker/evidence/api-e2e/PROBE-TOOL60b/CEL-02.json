@@ -1,0 +1,50 @@
+{
+  "installMs": 150848,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 4)",
+    "Downloading Docker Engine 29.10.2 (3 of 4)",
+    "Downloading Docker CLI 29.10.2 (4 of 4)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "item": {
+    "state": "installed",
+    "enabled": true,
+    "ready": true,
+    "message": "Stopped: starts when an agent creates a computer",
+    "installedVersion": "1.0.0"
+  },
+  "log": [
+    "2026-12-11T18:12:50.312Z install: computer-engine 1.0.0 from https://127.0.0.1:49996/computer-engine-1.0.0-8d54c299.tar.gz",
+    "2026-12-11T18:12:50.328Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-11T18:12:50.333Z install: downloading Lima 2.3.1 from /private/tmp/ab770d/lima-2.3.1-Darwin-arm64.tar.gz",
+    "2026-12-11T18:12:50.490Z install: downloading Ubuntu 26.04 from /private/tmp/ab770d/ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+    "2026-12-11T18:12:52.706Z install: downloading Docker Engine 29.10.2 from /private/tmp/ab770d/docker-29.10.2-linux-aarch64.tgz",
+    "2026-12-11T18:12:52.869Z install: downloading Docker CLI 29.10.2 from /private/tmp/ab770d/docker-29.10.2-darwin-aarch64.tgz",
+    "2026-12-11T18:12:53.392Z install: creating the virtual machine",
+    "2026-12-11T18:15:14.619Z install: installing Docker in the virtual machine",
+    "2026-12-11T18:15:17.368Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-11T18:15:20.940Z install: the virtual machine is set up and stopped",
+    "2026-12-11T18:15:20.942Z install: computer-engine 1.0.0 installed and turned on"
+  ],
+  "sizesKiB": {
+    "downloads": 1037476,
+    "lima": 115100,
+    "machine": 2850920
+  },
+  "shortDir": "<data>/vm/c8ce75",
+  "limaList": "{\"name\":\"c\",\"hostname\":\"lima-c\",\"status\":\"Stopped\",\"dir\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/vm/c8ce75/c\",\"vmType\":\"vz\",\"arch\":\"aarch64\",\"cpus\":10,\"memory\":34359738368,\"disk\":107374182400,\"sshLocalPort\":50059,\"sshConfigFile\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/vm/c8ce75/c/ssh.config\",\"config\":{\"vmType\":\"vz\",\"os\":\"Linux\",\"arch\":\"aarch64\",\"images\":[{\"location\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/extensions/computer-engine/data/downloads/ubuntu-26.04-server-cloudimg-arm64-20261129.img\",\"arch\":\"aarch64\",\"digest\":\"sha256:acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89\"}],\"cpus\":10,\"memory\":\"32GiB\",\"disk\":\"100GiB\",\"mountType\":\"virtiofs\",\"mountInotify\":false,\"ssh\":{\"localPort\":0,\"loadDotSSHPubKeys\":false,\"forwardAgent\":false,\"forwardX11\":false,\"forwardX11Trusted\":false},\"firmware\":{\"legacyBIOS\":false},\"audio\":{\"device\":\"\",\"interface\":\"\",\"microphone\":false},\"video\":{\"display\":\"none\"},\"upgradePackages\":false,\"containerd\":{\"system\":false,\"user\":false,\"archives\":[{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-amd64.tar.gz\",\"arch\":\"x86_64\",\"digest\":\"sha256:6147145ab338c5ab599491160e9257c5bffe0b038412a09e54e2cf31fdfd098d\"},{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-arm64.tar.gz\",\"arch\":\"aarch64\",\"digest\":\"sha256:9f62470ce6ed42ec72db5389f861d7af35b67dfb66ff123c5827fac64eda6162\"}]},\"guestInstallPrefix\":\"/usr/local\",\"portForwards\":[{\"guestIPMustBeZero\":false,\"guestIP\":\"127.0.0.1\",\"guestPortRange\":[1,65535],\"guestSocket\":\"/var/run/docker.sock\",\"hostIP\":\"127.0.0.1\",\"hostPortRange\":[0,0],\"hostSocket\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/vm/c8ce75/c/sock/docker.sock\",\"proto\":\"any\"}],\"networkOpts\":{\"hostLoopback\":true},\"hostResolver\":{\"ipv6\":false,\"hosts\":{\"host.docker.internal\":\"host.lima.internal\"}},\"propagateProxyEnv\":true,\"caCerts\":{\"removeDefaults\":false},\"plain\":false,\"timezone\":\"Europe/Berlin\",\"nestedVirtualization\":false,\"user\":{\"name\":\"normy\",\"comment\":\"normy\",\"home\":\"/home/normy.guest\",\"shell\":\"/bin/bash\",\"uid\":501,\"passwordlessSudo\":true},\"tpm\":false},\"sshAddress\":\"127.0.0.1\",\"protected\":false,\"limaVersion\":\"v2.3.1\",\"HostOS\":\"darwin\",\"HostArch\":\"aarch64\",\"LimaHome\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/vm/c8ce75\",\"IdentityFile\":\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-daf142/vm/c8ce75/_config/user\"}",
+  "machineProcesses": [],
+  "nodeHomeLima": [
+    {
+      "path": "<home>/.lima",
+      "exists": false
+    },
+    {
+      "path": "<home>/Library/Caches/lima",
+      "exists": false
+    }
+  ],
+  "hostDockerCalls": []
+}

@@ -160,7 +160,8 @@ if (arg === "--version") {
     // read the exact outcome the agent saw (a protocol error ends the scripted turn with no `CALLED:` reply).
     const log = (entry) => { if (process.env.AGY_FAKE_TOOL_LOG) appendFileSync(process.env.AGY_FAKE_TOOL_LOG, JSON.stringify({ name, arguments: args, ...entry }) + "\n"); };
     try {
-      const result = await client.callTool({ name, arguments: args }, undefined, timeout ? { timeout } : undefined);
+      // @modelcontextprotocol/client 2.x: callTool(params, options) (1.x took a result schema second).
+      const result = await client.callTool({ name, arguments: args }, timeout ? { timeout } : undefined);
       log({ result });
       return result;
     } catch (error) {

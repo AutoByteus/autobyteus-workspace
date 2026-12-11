@@ -1,0 +1,53 @@
+# CR-02 madge 8.0.0 module graph, round 2: base 526161cb80 vs code head c8481d8492 (autobyteus-server-ts/src; type-only imports included, madge default; --ts-config tsconfig.json --extensions ts)
+# Command: git archive <commit> autobyteus-server-ts/src autobyteus-server-ts/tsconfig.json | tar -x; node <npx-cache>/madge/bin/cli.js --extensions ts --ts-config tsconfig.json --json src; then a Python comparison of edges and SCCs (file level and top-folder level), same method as CR-01
+# Date: 2026-12-11; macOS 26 arm64; v22.23.1. a1a4c76355 adds only ticket documents over c8481d8492. Against CR-01 (head ceed7e2364): one edge more, extension-install-sweep -> installed-extension (SR-007: the sweep reads the staged description).
+
+edges base 9629 head 9664
+== added edges
+ + app-data-migrations/app-data-migration-registry.ts -> app-data-migrations/migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.ts
+ + app-data-migrations/migrations/remove-docker-desktop-computers/released-computer-containers.ts -> app-data-migrations/migrations/remove-docker-desktop-computers/frozen/released-computer-data.ts
+ + app-data-migrations/migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.ts -> app-data-migrations/domain/app-data-migration-types.ts
+ + app-data-migrations/migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.ts -> app-data-migrations/frozen/released-node-identity-file.ts
+ + app-data-migrations/migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.ts -> app-data-migrations/migrations/remove-docker-desktop-computers/frozen/released-computer-data.ts
+ + app-data-migrations/migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.ts -> app-data-migrations/migrations/remove-docker-desktop-computers/released-computer-containers.ts
+ + compositions/computer-composition.ts -> computers/computer-engine-role.ts
+ + compositions/computer-composition.ts -> computers/computer-engine.ts
+ + compositions/computer-composition.ts -> computers/computer-folders.ts
+ + compositions/computer-composition.ts -> extensions/services/extension-manager.ts
+ + computers/computer-calls.ts -> computers/computer-inputs.ts
+ + computers/computer-engine-role.ts -> computers/computer-docker.ts
+ + computers/computer-engine-role.ts -> computers/computer-folders.ts
+ + computers/computer-engine-role.ts -> computers/computer-refusal.ts
+ + computers/computer-engine-role.ts -> extensions/domain/extension-description.ts
+ + computers/computer-engine-role.ts -> extensions/domain/extension-error.ts
+ + computers/computer-engine-role.ts -> extensions/domain/extension-item.ts
+ + computers/computer-engine-role.ts -> extensions/services/extension-manager.ts
+ + computers/computer-engine.ts -> computers/computer-docker.ts
+ + computers/computer-engine.ts -> computers/computer-engine-role.ts
+ + computers/computer-engine.ts -> computers/computer-folders.ts
+ + computers/computer-engine.ts -> computers/computer-refusal.ts
+ + computers/computer-engine.ts -> logging/server-app-logger.ts
+ + computers/computer-manager.ts -> computers/computer-calls.ts
+ + computers/computer-manager.ts -> computers/computer-engine.ts
+ + extensions/domain/extension-availability.ts -> extensions/domain/extension-description.ts
+ + extensions/domain/extension-availability.ts -> extensions/domain/extension-item.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/domain/extension-description.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/domain/extension-error.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/server-parts/server-part-host.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/storage/extension-log.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/storage/extension-state-store.ts
+ + extensions/services/extension-install-sweep.ts -> extensions/storage/installed-extension.ts
+ + extensions/services/extension-manager.ts -> extensions/domain/extension-availability.ts
+ + extensions/services/extension-manager.ts -> extensions/services/extension-install-sweep.ts
+ + extensions/services/extension-manager.ts -> extensions/storage/installed-extension.ts
+ + extensions/storage/installed-extension.ts -> extensions/domain/extension-description.ts
+ + extensions/storage/installed-extension.ts -> extensions/domain/extension-error.ts
+== removed edges
+ - compositions/computer-composition.ts -> computers/computer-platform.ts
+ - computers/computer-manager.ts -> computers/computer-platform.ts
+ - computers/computer-platform.ts -> computers/computer-docker.ts
+file SCCs base 22 head 22 identical
+== new module edges
+ + computers -> extensions
+== removed module edges
+module SCC sizes base [78] head [78] identical

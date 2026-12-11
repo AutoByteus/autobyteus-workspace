@@ -1,0 +1,59 @@
+{
+  "rounds": [
+    {
+      "signal": "SIGTERM",
+      "progress": [
+        "Downloading Computer Engine 1.0.0",
+        "Downloading Ubuntu 26.04 (2 of 4)",
+        "Downloading Docker CLI 29.10.2 (4 of 4)",
+        "Creating the virtual machine"
+      ],
+      "processesDuring": 1,
+      "halted": {
+        "signal": "SIGTERM",
+        "exitCode": 0,
+        "signalCode": null,
+        "tookMs": 1740
+      },
+      "processesAfterHalt": [],
+      "foldersAfterHalt": {
+        "extension": true,
+        "machine": true
+      },
+      "nextStart": {
+        "item": "notInstalled",
+        "extension": false,
+        "machine": false,
+        "machineProcesses": []
+      }
+    },
+    {
+      "signal": "SIGKILL",
+      "progress": [
+        "Downloading Computer Engine 1.0.0",
+        "Downloading Ubuntu 26.04 (2 of 4)",
+        "Downloading Docker Engine 29.10.2 (3 of 4)",
+        "Creating the virtual machine"
+      ],
+      "processesDuring": 1,
+      "halted": {
+        "signal": "SIGKILL",
+        "exitCode": null,
+        "signalCode": "SIGKILL",
+        "tookMs": 15
+      },
+      "processesAfterHalt": [],
+      "foldersAfterHalt": {
+        "extension": true,
+        "machine": true
+      },
+      "nextStart": {
+        "item": "notInstalled",
+        "extension": false,
+        "machine": false,
+        "machineProcesses": []
+      }
+    }
+  ],
+  "hostDockerCalls": []
+}

@@ -1,0 +1,155 @@
+# CEL-09, CEL-02..08 computer-engine-live (real VM), run 3 (fixture timeout fix); commit 59ea856b4c + this round's test changes; package extensions c41988b computer-engine (packed by the test as 1.0.0, 1.0.1); downloads /private/tmp/ab770d; Fri Dec 11 19:17:15 CET 2026; env -i PATH HOME=<fresh> USER LOGNAME TMPDIR=/private/tmp/ab770t; load: 17.64 24.44 31.93
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/ab770w/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:97824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/computers/computer-engine-live.e2e.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m2 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 510694[2mms[22m[39m
+     [2m[90m↓[39m[22m CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called
+     [33m[2m✓[22m[39m CEL-09 (UC-001, DS-001): quit, then crash, during Install's machine creation leaves nothing; the next start clears it [33m 42191[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-02 (AC-001 on a test node, QR-005, SR-007): Install brings the engine: progress, On, Ready, its machine in the short folder [33m 145278[2mms[22m[39m
+[31m     [31m×[31m CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen[39m[33m 136011[2mms[22m[39m
+[31m     [31m×[31m CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s[39m[33m 121312[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it [33m 16402[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works [33m 12933[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops and keeps the machine [33m 16352[2mms[22m[39m
+     [33m[2m✓[22m[39m CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file [33m 3694[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen
+[31m[1mAssertionError[22m: expected { limitMs: 2224, timedOut: true, …(1) } to deeply equal { limitMs: Any<Number>, …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exitCode": null,[39m
+[31m+   "exitCode": undefined,[39m
+[2m    "limitMs": 2224,[22m
+[2m    "timedOut": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m602:27[22m[39m
+    [90m600|[39m     [34mexpect[39m(fs[33m.[39m[34mexistsSync[39m(path[33m.[39m[34mjoin[39m(sharedOnVolume[33m,[39m [32m"x"[39m)))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m601|[39m     [34mexpect[39m(summary[33m.[39mownedByMacUser)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m602|[39m     expect(summary.limit).toEqual({ limitMs: expect.any(Number), timed…
+    [90m   |[39m                           [31m^[39m
+    [90m603|[39m     [34mexpect[39m(limitMs)[33m.[39m[34mtoBeLessThan[39m([34m20_000[39m)[33m;[39m
+    [90m604|[39m     [34mexpect[39m(summary[33m.[39mchromium)[33m.[39m[34mtoMatch[39m([36m/Chrome|Chromium/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/computer-engine-live.e2e.test.ts[2m > [22mthe Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-09)[2m > [22mCEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s
+[31m[1mError[22m: Timed out: no machine process left[39m
+[36m [2m❯[22m until tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m113:9[22m[39m
+    [90m111|[39m     [35mawait[39m [34mwait[39m([34m1_000[39m)[33m;[39m
+    [90m112|[39m   }
+    [90m113|[39m   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+    [90m   |[39m         [31m^[39m
+    [90m114|[39m }[33m;[39m
+    [90m115|[39m [35mconst[39m evidence [33m=[39m (name[33m:[39m string[33m,[39m summary[33m:[39m [33mJson[39m) [33m=>[39m {
+[90m [2m❯[22m tests/e2e/computers/computer-engine-live.e2e.test.ts:[2m616:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (9)[39m
+[2m   Start at [22m 19:17:17
+[2m   Duration [22m 511.42s[2m (transform 143ms, setup 131ms, import 79ms, tests 510.69s, environment 0ms)[22m
+
+exit 1
+Fri Dec 11 19:25:48 CET 2026

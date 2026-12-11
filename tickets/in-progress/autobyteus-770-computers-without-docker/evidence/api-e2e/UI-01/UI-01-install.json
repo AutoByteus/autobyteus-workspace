@@ -1,0 +1,38 @@
+{
+  "step": "install",
+  "at": "2026-12-11T21:29:05.385Z",
+  "before": {
+    "text": "Computer Engine 1.0.0 Not installed Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password. Install",
+    "state": "Not installed",
+    "message": null,
+    "progress": null,
+    "version": "1.0.0",
+    "install": true,
+    "remove": false,
+    "switchOn": null
+  },
+  "installMs": 158626,
+  "seen": [
+    "Downloading Computer Engine 1.0.0",
+    "Installing",
+    "Downloading Ubuntu 26.04 (2 of 4) 17%",
+    "Downloading Ubuntu 26.04 (2 of 4) 45%",
+    "Downloading Ubuntu 26.04 (2 of 4) 77%",
+    "Downloading Docker Engine 29.10.2 (3 of 4)",
+    "Downloading Docker CLI 29.10.2 (4 of 4) 100%",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine",
+    "Stopped: starts when an agent creates a computer",
+    "On"
+  ],
+  "after": {
+    "text": "Computer Engine 1.0.0 On Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password. Stopped: starts when an agent creates a computer Show settings View log Remove",
+    "state": "On",
+    "message": "Stopped: starts when an agent creates a computer",
+    "progress": null,
+    "version": "1.0.0",
+    "install": false,
+    "remove": true,
+    "switchOn": "true"
+  }
+}
