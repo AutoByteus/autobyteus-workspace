@@ -1,0 +1,14 @@
+{
+  "step": "card",
+  "at": "2026-12-11T21:28:58.503Z",
+  "card": {
+    "text": "Computer Engine 1.0.0 Not installed Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password. Install",
+    "state": "Not installed",
+    "message": null,
+    "progress": null,
+    "version": "1.0.0",
+    "install": true,
+    "remove": false,
+    "switchOn": null
+  }
+}

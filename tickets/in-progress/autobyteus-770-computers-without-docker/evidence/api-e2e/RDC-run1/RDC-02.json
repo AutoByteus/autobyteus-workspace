@@ -1,0 +1,15 @@
+{
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 1; skipped 0; failed 0.",
+    "errorMessage": null
+  },
+  "newDockerCalls": [],
+  "containersLeft": {
+    "dockerNode": true,
+    "unlabelled": true,
+    "otherHost": true
+  }
+}

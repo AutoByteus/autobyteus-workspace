@@ -1,0 +1,11 @@
+{
+  "records": [
+    "cmp_1261a0a2fa:ready"
+  ],
+  "refused": {
+    "code": "COMPUTER_ENGINE_UNAVAILABLE",
+    "message": "The Computer Engine is turned off: turn it on in Settings → Extensions."
+  },
+  "nextReadyMs": 10853,
+  "hostDockerCalls": []
+}

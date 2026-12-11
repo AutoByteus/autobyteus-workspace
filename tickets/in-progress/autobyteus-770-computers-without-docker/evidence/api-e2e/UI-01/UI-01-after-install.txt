@@ -1,0 +1,8 @@
+# after Install through the card: Fri Dec 11 22:31:54 CET 2026
+/private/tmp/ab770i/server-data/extensions/computer-engine
+/private/tmp/ab770i/server-data/vm/c8ce75
+2.7G	/private/tmp/ab770i/server-data/vm
+limactl processes: 3
+ls: /Users/normy/.lima: No such file or directory
+ls: /Users/normy/Library/Caches/lima: No such file or directory
+# correction 22:32: the 'limactl processes: 3' line counted this check's own shell command lines (their text holds 'limactl processes'); the exact listing (ps args holding '/bin/limactl') gives count=0 (the engine is stopped after Install: 'Stopped: starts when an agent creates a computer')

@@ -1,0 +1,11 @@
+{
+  "stopped": {
+    "exitCode": null,
+    "timedOut": true
+  },
+  "tookMs": 2118,
+  "sleepsLeft": [
+    "sleep infinity",
+    "sleep 600"
+  ]
+}

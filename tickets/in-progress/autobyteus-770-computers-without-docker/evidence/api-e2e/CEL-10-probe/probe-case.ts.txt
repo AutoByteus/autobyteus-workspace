@@ -1,0 +1,19 @@
+// The temporary CEL-10 probe as it ran (removed from the suite afterwards)
+  // CRR-002 C-4 (held as Unclear): an observation for the Solution Designer, not a check; only with the probe setting.
+  it.runIf(process.env.COMPUTER_ENGINE_LIVE_E2E_PROBE_C4 === "1")("CEL-10 (C-4 probe): Remove during the engine's start", async () => {
+    await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000);
+    for (const record of node.records()) await destroy(record.computerId).catch(() => undefined);
+    await machineStopped().catch(() => undefined);
+    const creating = node.callTool("create_computer", {});
+    await until(() => machineProcesses().some((p) => /limactl start c/.test(p)), "the engine is starting", 60_000);
+    const removing = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
+    const created = await creating;
+    await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "Remove finishes", 300_000).catch(() => undefined);
+    const samples: Json[] = [];
+    for (let i = 0; i < 6; i += 1) { samples.push({ atS: i * 10, processes: machineProcesses().map((p) => p.replace(node.dataRoot, "<data>").slice(0, 160)) }); await wait(10_000); }
+    evidence("CEL-10-probe", { removeErrors: removing.errors ?? [], create: { ok: created.ok, code: created.code, message: created.message },
+      item: (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state, folders: { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir) },
+      records: node.recordStates(), samples });
+    // Whatever it left: its machine's host agent, by its exact instance folder (the extension's limactl may be gone).
+    for (const line of machineProcesses()) if (line.includes(`/vm/${SHORT_HEX}/c/ha.pid`)) process.kill(Number(line.split(" ")[0]), "SIGKILL");
+  }, VM_CASE);

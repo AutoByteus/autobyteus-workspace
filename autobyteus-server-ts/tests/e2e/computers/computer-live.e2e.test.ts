@@ -2,8 +2,10 @@
  * Computers with AutoByteus end to end on this computer (autobyteus-739; the cases began as autobyteus-581's computer
  * nodes): a test-owned BUILT host node (this worktree's `dist/app.js`, the test vault, its own data root and database,
  * remote collaboration on) and real computers from an image that runs this worktree's server package. Real tool calls
- * (the scripted AGY evaluator sends `CALL_TOOL:`), real Docker, real pairing over Docker's network, real provider calls
- * through the host's relay. Value-free: no key, token, credential, pass or setup code is printed or stored.
+ * (the scripted AGY evaluator sends `CALL_TOOL:`), real computers in the test engine (autobyteus-770: a Computer Engine
+ * virtual machine, `helpers/test-engine.ts`, which the host reaches through a stand-in provider installed from a
+ * test-signed catalog), real pairing over the engine's network, real provider calls through the host's relay. The
+ * host's PATH starts with a recording `docker`: it never calls the host's Docker. Value-free: no key, token, credential, pass or setup code is printed or stored.
  *
  * Cases (in order; the first four share one computer):
  * - CMP-01 (AC-003, QR-002; the peer role and relay as autobyteus-581 built them): `create_computer` with `autobyteus.agentPackages` and a
@@ -26,34 +28,33 @@
  * - CMP-06 (AC-004 delegated work, DS-009): a delegated run's work on the computer's node is use: the delegated run's
  *   relayed calls, with no `run_in_computer`, move the record's `lastUsedAt` (the idle removal itself runs in-process with a short idle
  *   time: `plain-computer-live.e2e.test.ts`).
- * - CMP-07 (AC-004 node restart): a computer alive, the host is killed, its record is lost while it is down; at the
- *   next start its container and its peer are removed (found by this host's label), folders kept.
+ * - CMP-07 (AC-004 node restart; autobyteus-770 DS-006): a computer alive, the host is killed, its record is lost while
+ *   it is down; the next start removes its peer and records, folders kept, and the engine's next start (the next
+ *   create) removes its container (found by this host's label).
  * - CMP-08 (the shared-folder rule kept): with the home folder shared, creation is refused with its code and nothing is
  *   created. (The limit of four is unit-tested: live tests run one computer at a time.)
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1, Docker Desktop on macOS, AUTOBYTEUS_TEST_VAULT (the relayed calls spend the vault's
- * Anthropic, OpenAI and xAI keys), a built server (`pnpm -C autobyteus-server-ts build`) and COMPUTER_LIVE_E2E_IMAGE: an
- * image running this worktree's server package (TESTING.md, Computers), for example
- *   docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo --target server-package \
- *     --platform linux/arm64 --load -t <package tag> .
- *   printf 'FROM <package tag> AS pkg\nFROM <local base image>\nCOPY --from=pkg / /opt/autobyteus/server-package/\n' \
- *     > <dir>/Dockerfile && docker build -t <tag> <dir>
- * (A `--output type=local` export of the package can stall on Docker Desktop; loading it as an image does not.)
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), AUTOBYTEUS_TEST_VAULT (the relayed
+ * calls spend the vault's Anthropic, OpenAI and xAI keys), a built server (`pnpm -C autobyteus-server-ts build`) and
+ * COMPUTER_LIVE_E2E_IMAGE: an image in that engine running this worktree's server package (TESTING.md, Computers), for
+ * example a released `autobyteus/autobyteus-server` image with this worktree's built `dist` copied over its package's
+ * (`docker create`, `docker cp`, `docker commit` with the engine's Docker).
  * The evaluator is the scripted AGY (`tests/fixtures/agy-failure-cli.mjs`); each tool result is the one it got, read
  * from its tool log (AGY_FAKE_TOOL_LOG).
  * Command (repository root; about 15 minutes):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
  *     AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=<tag> \
+ *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch
  * COMPUTER_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards
  * no `autobyteus-cmp_*` container this test created is left (the failsafe removes them by exact name).
  */
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { openVerifiedTestVault } from "autobyteus-ts/secrets/vault/open-test-vault.js";
@@ -66,17 +67,27 @@ import {
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import {
+  TestExtensionCatalog,
+  dockerCallsOf,
+  engineDocker,
+  engineSpawn,
+  installStandInEngine,
+  recordingDockerShim,
+  testEngineEndpoint,
+} from "./helpers/test-engine.js";
 
 type Json = Record<string, any>;
 type Frame = { type: string; payload: Json };
 type Host = Awaited<ReturnType<typeof startBuiltTestServer>>;
 
-const execFileAsync = promisify(execFile);
 const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.COMPUTER_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const VAULT = capturedTestVaultSetting();
-const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && process.platform === "darwin";
+const ENGINE = testEngineEndpoint();
+const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && ENGINE !== null && process.platform === "darwin";
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `computer-live-${SUFFIX}`);
@@ -92,14 +103,7 @@ const until = async (check: () => boolean | Promise<boolean>, label: string, ms 
   }
   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice(0, 300)})` : ""}`);
 };
-const docker = async (...args: string[]) => {
-  try {
-    const { stdout } = await execFileAsync("docker", args, { maxBuffer: 64 * 1024 * 1024 });
-    return { code: 0, stdout: String(stdout) };
-  } catch (error: any) {
-    return { code: typeof error?.code === "number" ? error.code : 1, stdout: String(error?.stdout ?? "") };
-  }
-};
+const docker = ENGINE ? engineDocker(ENGINE) : async (..._args: string[]) => ({ code: 1, stdout: "", stderr: "no test engine" });
 const evidence = (name: string, summary: Json) => {
   if (!EVIDENCE_DIR) return;
   fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -127,10 +131,11 @@ const loadVaultNeedles = async () => {
 };
 const addNeedle = (id: string, value: string) => { needles.push({ id, bytes: Buffer.from(value) }); };
 const hitsIn = (buffer: Buffer): string[] => [...new Set(needles.filter((n) => buffer.indexOf(n.bytes) !== -1).map((n) => n.id))];
-/** Streams a child's stdout through every needle, keeping an overlap so a value split between chunks is found. */
-const scanCommand = (command: string, args: string[]) => new Promise<{ hits: string[]; bytes: number }>((resolve, reject) => {
+/** Streams the test engine's `docker` stdout through every needle, keeping an overlap so a value split between chunks is found. */
+const scanCommand = (args: string[]) => new Promise<{ hits: string[]; bytes: number }>((resolve, reject) => {
   const overlap = Math.max(...needles.map((n) => n.bytes.length)) - 1;
-  const child = spawn(command, args, { stdio: ["ignore", "pipe", "ignore"] });
+  const { command, env } = engineSpawn(ENGINE!);
+  const child = spawn(command, args, { stdio: ["ignore", "pipe", "ignore"], env });
   const found = new Set<string>();
   let tail = Buffer.alloc(0);
   let bytes = 0;
@@ -170,8 +175,13 @@ let host: Host | null = null;
 let hostUrl = "";
 /** The host node's ID, read from `/rest/remote-access/status` once the host runs; the failsafe cleanup and the sweep checks use it. */
 let hostNodeId = "";
+const catalog = new TestExtensionCatalog();
+/** The host's PATH `docker`: records each call and answers as a Mac without Docker (computers never call it). */
+const hostDocker = recordingDockerShim(path.join(fixtures, "docker-bin"));
 const hostEnvironment = () => ({
   HOME: home,
+  PATH: `${hostDocker}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+  ...catalog.nodeEnvironment(),
   AUTOBYTEUS_COMPUTER_NODE_IMAGE: IMAGE,
   ANTIGRAVITY_CLI_COMMAND: FIXTURE,
   AGY_FAKE_CASE: "linked_skills",
@@ -332,7 +342,9 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
   beforeAll(async () => {
     await loadVaultNeedles();
     if (needles.length === 0) throw new Error("no test-vault secret to scan for");
+    await catalog.start();
     await startHost();
+    await installStandInEngine(hostUrl, catalog, ENGINE!);
     hostNodeId = (await (await fetch(`${hostUrl}/rest/remote-access/status`)).json() as Json).nodeId;
     addNeedle("host.owner-credential", host!.ownerCredential);
     hostModel = await nativeModel(hostUrl, null);
@@ -349,6 +361,9 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
       if (await containerExists(id)) await docker("rm", "-f", "-v", `autobyteus-${id}`);
     }
     if (host) { await host.stop().catch(() => undefined); await removeOwnedTestRuntime(host.runtimeRoot).catch(() => undefined); }
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+    evidence("CMP-host-docker", { hostDockerCalls: dockerCallsOf(hostDocker) });
     for (const dir of [home, fixtures]) fs.rmSync(dir, { recursive: true, force: true });
     for (const n of needles) n.bytes.fill(0);
   }, 300_000);
@@ -528,8 +543,8 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     const mounts = (JSON.parse((await docker("inspect", container, "--format", "{{json .Mounts}}")).stdout) as Json[]).map((m) => m.Destination as string);
     const roots = [...new Set([...changed, ...mounts])].filter((p) => p && !/^\/(proc|sys|dev)(\/|$)/.test(p)).sort();
     const collapsed = roots.filter((p) => !roots.some((q) => q !== p && p.startsWith(`${q}/`)));
-    const files = await scanCommand("docker", ["exec", container, "tar", "-cf", "-", "--ignore-failed-read", "-C", "/", ...collapsed.map((p) => p.slice(1))]);
-    const processes = await scanCommand("docker", ["exec", container, "sh", "-c",
+    const files = await scanCommand(["exec", container, "tar", "-cf", "-", "--ignore-failed-read", "-C", "/", ...collapsed.map((p) => p.slice(1))]);
+    const processes = await scanCommand(["exec", container, "sh", "-c",
       "for p in /proc/[0-9]*; do cat $p/environ 2>/dev/null; printf '\\n'; cat $p/cmdline 2>/dev/null; printf '\\n'; done"]);
     const processCount = Number((await docker("exec", container, "sh", "-c", "ls -d /proc/[0-9]* | wc -l")).stdout.trim());
     const workspace = scanFolder(record!.workspaceFolder);
@@ -659,25 +674,37 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     fs.writeFileSync(file, JSON.stringify(stored));
     const aliveWhileDown = await containerExists(own.computerId);
     await startHost();
-    await until(async () => !(await containerExists(own.computerId))
-      && (await hostPeers()).filter((p) => p.computer === true).length === 0 && records().length === 0, "start sweep", 120_000);
+    await until(async () => (await hostPeers()).filter((p) => p.computer === true).length === 0 && records().length === 0, "start sweep", 120_000);
     const peers = await hostPeers();
     const foldersKept = fs.existsSync(own.workspaceFolder) && fs.existsSync(own.node.runMemoryFolder);
-    evidence("CMP-07", { aliveWhileDown, recordsBeforeRestart: 0, afterStart: { container: false, computerPeers: 0, records: records().length,
-      peersOfThatNode: peers.filter((p) => p.nodeId === nodeId).length, foldersKept } });
+    // The stand-in's stop leaves the test engine running, so the container is still there: the engine's next start
+    // (the next create) removes the containers this host left in it (DS-006).
+    const aliveAfterStart = await containerExists(own.computerId);
+    evaluator = await evaluatorRun();
+    const next = await callTool(evaluator, "create_computer", {});
+    expect(next.ok, `${next.code}: ${next.message}`).toBe(true);
+    const removedAtEngineStart = !(await containerExists(own.computerId));
+    const destroyed = await callTool(evaluator, "destroy_computer", { computerId: next.result!.computerId });
+    evidence("CMP-07", { aliveWhileDown, recordsBeforeRestart: 0, afterStart: { computerPeers: 0, records: 0,
+      peersOfThatNode: peers.filter((p) => p.nodeId === nodeId).length, foldersKept, container: aliveAfterStart },
+      afterNextCreate: { container: !removedAtEngineStart } });
     expect(aliveWhileDown).toBe(true);
     expect(peers.filter((p) => p.nodeId === nodeId)).toEqual([]);
     expect(foldersKept).toBe(true);
-    evaluator = await evaluatorRun();
+    expect(removedAtEngineStart).toBe(true);
+    expect(destroyed.ok).toBe(true);
   }, CASE_TIMEOUT);
 
   it("CMP-08: sharing the home folder is refused and creates nothing", async () => {
+    // The host node's own home folder (its HOME), which the rule protects; the test process's may be another folder.
     // The limit of four (COMPUTER_LIMIT_REACHED) is checked by the manager's unit tests: live tests run one computer at
     // a time (TESTING.md, Computers).
-    const homeShared = await callTool(evaluator, "create_computer", { autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ path: os.homedir(), name: "home" }] });
+    const homeShared = await callTool(evaluator, "create_computer", { autobyteus: { agentPackages: [packageDir] }, sharedFolders: [{ path: home, name: "home" }] });
     const left = { records: records().length, computerPeers: (await hostPeers()).filter((p) => p.computer === true).length };
     evidence("CMP-08", { homeFolderShared: homeShared.code, left });
     expect(homeShared.code).toBe("COMPUTER_SHARED_FOLDER_INVALID");
     expect(left).toEqual({ records: 0, computerPeers: 0 });
+    // autobyteus-770 REQ-006: in all these cases the host never called a PATH `docker` (the host's Docker).
+    expect(dockerCallsOf(hostDocker)).toEqual([]);
   }, CASE_TIMEOUT);
 });

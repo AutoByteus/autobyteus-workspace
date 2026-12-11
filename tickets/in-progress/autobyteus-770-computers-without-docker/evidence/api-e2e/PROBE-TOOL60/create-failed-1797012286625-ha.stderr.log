@@ -1,0 +1,78 @@
+{"level":"debug","msg":"Using internal driver \"vz\"","time":"2026-12-11T19:03:46+01:00"}
+{"level":"warning","msg":"field `mounts[3].location` (`/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/computers`) overlaps with `mounts[2].location` (`/private`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-12-11T19:03:46+01:00"}
+{"level":"warning","msg":"field `mounts[3].mountPoint` (`/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/computers`) overlaps with `mounts[2].mountPoint` (`/private`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-12-11T19:03:46+01:00"}
+{"level":"debug","msg":"Decompressing /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz","time":"2026-12-11T19:03:46+01:00"}
+{"level":"debug","msg":"Creating iso file /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/cidata.iso","time":"2026-12-11T19:03:46+01:00"}
+{"level":"debug","msg":"Using /tmp/diskfs_iso3982680959 as workspace","time":"2026-12-11T19:03:46+01:00"}
+{"level":"debug","msg":"Failed to detect CPU features. Assuming that AES acceleration is available on this Apple silicon.","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"OpenSSH version 10.2.1 detected, is GSSAPI supported: true","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"AES accelerator seems available, prioritizing aes128-gcm@openssh.com and aes256-gcm@openssh.com","time":"2026-12-11T19:03:47+01:00"}
+{"level":"info","msg":"hostagent socket created at /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ha.sock","time":"2026-12-11T19:03:47+01:00"}
+{"level":"info","msg":"Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/serial*.log`)","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Start udp DNS listening on: 127.0.0.1:50057","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Start tcp DNS listening on: 127.0.0.1:64226","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Found search domains: [tail0347f8.ts.net speedport.ip]","time":"2026-12-11T19:03:47+01:00"}
+{"level":"info","msg":"using DNS servers [100.100.100.100:53 [fd7a:115c:a1e0::53]:53] from /etc/resolv.conf for SOA/PTR and other unhandled query types","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Kernel file `/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/kernel` not found","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Using EFI Boot Loader","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"new connection from  to ","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateStarting`","time":"2026-12-11T19:03:47+01:00"}
+{"level":"info","msg":"[VZ] - vm state change: running","time":"2026-12-11T19:03:47+01:00"}
+{"component":"services-api","endpoint":"/services/dhcp/leases","level":"info","method":"GET","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-12-11T19:03:47+01:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-12-11T19:03:50+01:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-12-11T19:03:51+01:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-12-11T19:03:52+01:00"}
+{"level":"debug","msg":"Port is available on 192.168.5.15:22","time":"2026-12-11T19:03:53+01:00"}
+{"level":"info","msg":"Started vsock forwarder: 127.0.0.1:64225 -\u003e vsock:22 on VM","time":"2026-12-11T19:03:53+01:00"}
+{"level":"info","msg":"Detected SSH server is listening on the vsock port; changed 127.0.0.1:64225 to proxy for the vsock port","time":"2026-12-11T19:03:53+01:00"}
+{"component":"services-api","endpoint":"/services/dhcp/leases","level":"info","method":"GET","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-12-11T19:03:54+01:00"}
+{"component":"services-api","endpoint":"/services/dns/add","level":"info","method":"POST","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-12-11T19:03:54+01:00","zone":"internal."}
+{"level":"debug","msg":"executing script `SSH connection`","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing ssh for script \"SSH connection\": /bin/sh [/bin/sh -c ulimit -S -n 1024 2\u003e/dev/null; exec \"$0\" \"$@\" /usr/bin/ssh -o ControlMaster=no -o ControlPath=none -o ControlPersist=no -F /dev/null -o IdentityFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user\" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=yes -o IdentitiesOnly=yes -o GSSAPIAuthentication=no -o Ciphers=\"^aes128-gcm@openssh.com,aes256-gcm@openssh.com\" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.known_hosts\" -o HostKeyAlias=lima-c -o User=normy -p 64225 127.0.0.1 -- /bin/bash -c \"$(printf 'param_env=\"$(sudo cat /mnt/lima-cidata/param.env)\"; while read -r line; do [ -n \"$line\" ] \u0026\u0026 export \"$line\"; done\u003c\u003cEOF\\n${param_env}\\nEOF\\n/bin/sh')\"]","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"stdout=``, stderr=``, err=\u003cnil\u003e","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing script `user session to be ready for SSH`","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing ssh for script \"user session to be ready for SSH\": /bin/sh [/bin/sh -c ulimit -S -n 1024 2\u003e/dev/null; exec \"$0\" \"$@\" /usr/bin/ssh -o ControlMaster=no -o ControlPath=none -o ControlPersist=no -F /dev/null -o IdentityFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user\" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=yes -o IdentitiesOnly=yes -o GSSAPIAuthentication=no -o Ciphers=\"^aes128-gcm@openssh.com,aes256-gcm@openssh.com\" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.known_hosts\" -o HostKeyAlias=lima-c -o User=normy -p 64225 127.0.0.1 -- /bin/bash -c \"$(printf 'param_env=\"$(sudo cat /mnt/lima-cidata/param.env)\"; while read -r line; do [ -n \"$line\" ] \u0026\u0026 export \"$line\"; done\u003c\u003cEOF\\n${param_env}\\nEOF\\n/bin/sh')\"]","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"stdout=``, stderr=\"+ cat /run/lima-ssh-ready\\n+ [ iid-1797012226 = iid-1797012226 ]\\n\", err=\u003cnil\u003e","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing script `Persistent SSH ControlMaster`","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing ssh for script \"Persistent SSH ControlMaster\": /bin/sh [/bin/sh -c ulimit -S -n 1024 2\u003e/dev/null; exec \"$0\" \"$@\" /usr/bin/ssh -F /dev/null -o IdentityFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user\" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=yes -o IdentitiesOnly=yes -o GSSAPIAuthentication=no -o Ciphers=\"^aes128-gcm@openssh.com,aes256-gcm@openssh.com\" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.known_hosts\" -o HostKeyAlias=lima-c -o User=normy -o ControlMaster=auto -o ControlPath=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock\" -o ControlPersist=yes -p 64225 127.0.0.1 -- /bin/bash -c \"$(printf 'param_env=\"$(sudo cat /mnt/lima-cidata/param.env)\"; while read -r line; do [ -n \"$line\" ] \u0026\u0026 export \"$line\"; done\u003c\u003cEOF\\n${param_env}\\nEOF\\n/bin/sh')\"]","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"stdout=``, stderr=``, err=\u003cnil\u003e","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"Found non-static port forward: guest=0 host=0","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"Static port forwards: 0, Non-static port forwards: 1","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"Forwarding unix sockets","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Guest agent is running","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Time sync: guest agent is alive, starting time synchronization","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"guest agent info: local_ports:{protocol:\"tcp\"  ip:\"127.0.0.54\"  port:53}  local_ports:{protocol:\"tcp\"  ip:\"127.0.0.53\"  port:53}  local_ports:{protocol:\"tcp\"  ip:\"0.0.0.0\"  port:22}  local_ports:{protocol:\"tcp\"  ip:\"::\"  port:22}  local_ports:{protocol:\"udp\"  ip:\"127.0.0.54\"  port:53}  local_ports:{protocol:\"udp\"  ip:\"127.0.0.53\"  port:53}  local_ports:{protocol:\"udp\"  ip:\"192.168.5.15\"  port:68}  local_ports:{protocol:\"udp\"  ip:\"127.0.0.1\"  port:323}  local_ports:{protocol:\"udp\"  ip:\"0.0.0.0\"  port:5353}  local_ports:{protocol:\"udp\"  ip:\"::1\"  port:323}  local_ports:{protocol:\"udp\"  ip:\"::\"  port:5353}","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing script `boot scripts to be finished`","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"executing ssh for script \"boot scripts to be finished\": /bin/sh [/bin/sh -c ulimit -S -n 1024 2\u003e/dev/null; exec \"$0\" \"$@\" /usr/bin/ssh -F /dev/null -o IdentityFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/_config/user\" -o PreferredAuthentications=publickey -o Compression=no -o BatchMode=yes -o IdentitiesOnly=yes -o GSSAPIAuthentication=no -o Ciphers=\"^aes128-gcm@openssh.com,aes256-gcm@openssh.com\" -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.known_hosts\" -o HostKeyAlias=lima-c -o User=normy -o ControlMaster=auto -o ControlPath=\"/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-9a0095/vm/c8ce75/c/ssh.sock\" -o ControlPersist=yes -p 64225 127.0.0.1 -- /bin/bash -c \"$(printf 'param_env=\"$(sudo cat /mnt/lima-cidata/param.env)\"; while read -r line; do [ -n \"$line\" ] \u0026\u0026 export \"$line\"; done\u003c\u003cEOF\\n${param_env}\\nEOF\\n/bin/sh')\"]","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"guest agent event: time:{seconds:1797012235  nanos:371684002}  added_local_ports:{protocol:\"tcp\"  ip:\"127.0.0.54\"  port:53}  added_local_ports:{protocol:\"tcp\"  ip:\"127.0.0.53\"  port:53}  added_local_ports:{protocol:\"tcp\"  ip:\"0.0.0.0\"  port:22}  added_local_ports:{protocol:\"tcp\"  ip:\"::\"  port:22}  added_local_ports:{protocol:\"udp\"  ip:\"127.0.0.54\"  port:53}  added_local_ports:{protocol:\"udp\"  ip:\"127.0.0.53\"  port:53}  added_local_ports:{protocol:\"udp\"  ip:\"192.168.5.15\"  port:68}  added_local_ports:{protocol:\"udp\"  ip:\"127.0.0.1\"  port:323}  added_local_ports:{protocol:\"udp\"  ip:\"0.0.0.0\"  port:5353}  added_local_ports:{protocol:\"udp\"  ip:\"::1\"  port:323}  added_local_ports:{protocol:\"udp\"  ip:\"::\"  port:5353}","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding TCP 127.0.0.54:53","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding TCP 127.0.0.53:53","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding TCP 0.0.0.0:22","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding TCP [::]:22","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 127.0.0.54:53","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 127.0.0.53:53","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 192.168.5.15:68","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Forwarding UDP from 127.0.0.1:323 to 127.0.0.1:323","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Forwarding UDP from 0.0.0.0:5353 to 127.0.0.1:5353","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Forwarding UDP from [::1]:323 to 127.0.0.1:323","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Forwarding UDP from [::]:5353 to 127.0.0.1:5353","time":"2026-12-11T19:03:54+01:00"}
+{"error":"listen udp 127.0.0.1:5353: bind: address already in use","level":"debug","msg":"failed to listen udp: 127.0.0.1:5353","negligible-reason":"mDNS port (often conflicts with the system mDNS responder)","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 127.0.0.1:5353","time":"2026-12-11T19:03:54+01:00"}
+{"error":"listen udp 127.0.0.1:5353: bind: address already in use","level":"debug","msg":"failed to listen udp: 127.0.0.1:5353","negligible-reason":"mDNS port (often conflicts with the system mDNS responder)","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 127.0.0.1:5353","time":"2026-12-11T19:03:54+01:00"}
+{"error":"listen udp 0.0.0.0:323: bind: address already in use","level":"debug","msg":"failed to listen udp: 0.0.0.0:323","negligible-reason":"NTP port (often conflicts with the system NTP server)","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 0.0.0.0:323","time":"2026-12-11T19:03:54+01:00"}
+{"error":"listen udp 0.0.0.0:323: bind: address already in use","level":"debug","msg":"failed to listen udp: 127.0.0.1:323","negligible-reason":"NTP port (often conflicts with the system NTP server)","time":"2026-12-11T19:03:54+01:00"}
+{"level":"info","msg":"Not forwarding UDP 127.0.0.1:323","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"stdout=``, stderr=\"+ BOOT_DONE=/run/lima-boot-done\\n+ uname\\n+ UNAME=Linux\\n+ [ Linux = Darwin ]\\n+ [ Linux = FreeBSD ]\\n+ cat /run/lima-boot-done\\n+ [ iid-1797012226 = iid-1797012226 ]\\n\", err=\u003cnil\u003e","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"closing write GrpcClientRW for id: unix-/var/run/docker.sock-1","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"unix proxy for guestAddr: /var/run/docker.sock closed","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"closing GrpcClientRW for id: unix-/var/run/docker.sock-1","time":"2026-12-11T19:03:54+01:00"}
+{"level":"debug","msg":"closing write GrpcClientRW for id: unix-/var/run/docker.sock-2","time":"2026-12-11T19:03:55+01:00"}
+{"level":"debug","msg":"unix proxy for guestAddr: /var/run/docker.sock closed","time":"2026-12-11T19:03:55+01:00"}
+{"level":"debug","msg":"closing GrpcClientRW for id: unix-/var/run/docker.sock-2","time":"2026-12-11T19:03:55+01:00"}
+{"level":"info","msg":"Time sync: guest clock adjusted (was 377ms off)","time":"2026-12-11T19:03:59+01:00"}
+{"level":"info","msg":"Time sync: guest clock adjusted (was -411ms off)","time":"2026-12-11T19:04:09+01:00"}
+{"level":"debug","msg":"Time sync: drift 0ms within threshold","time":"2026-12-11T19:04:19+01:00"}
+{"level":"debug","msg":"Time sync: drift 3ms within threshold","time":"2026-12-11T19:04:29+01:00"}
+{"level":"debug","msg":"Time sync: drift 0ms within threshold","time":"2026-12-11T19:04:39+01:00"}

@@ -1,0 +1,116 @@
+{
+  "crossApp": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_988214763c."
+    }
+  },
+  "unknown": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_0000000000."
+    }
+  },
+  "removed": {
+    "removed": true
+  },
+  "viewerEnd": {
+    "code": 4502,
+    "reason": "COMPUTER_DESKTOP_DISCONNECTED"
+  },
+  "yEvents": [
+    {
+      "eventId": "e85d10a9-7ceb-4b9d-847a-155ac34bc870",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "af4ad7ae-1b3f-40d4-bf8c-e111ae45e5e9",
+      "producer": {
+        "agentRunId": "operator_f904ed403a9044feb07ba5a7de81086d",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_988214763c",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T19:15:42.607Z",
+      "deliveredAt": "2026-12-11T19:15:42.619Z"
+    },
+    {
+      "eventId": "39aaf198-01d1-4d35-ab68-e3fbd74d1aa3",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "af4ad7ae-1b3f-40d4-bf8c-e111ae45e5e9",
+      "producer": {
+        "agentRunId": "operator_f904ed403a9044feb07ba5a7de81086d",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_988214763c",
+        "kind": "plain",
+        "reason": "removed_by_application"
+      },
+      "publishedAt": "2026-12-11T19:16:58.002Z",
+      "deliveredAt": "2026-12-11T19:16:58.012Z"
+    }
+  ],
+  "yContainerGone": true,
+  "listAfterY": [
+    {
+      "computerId": "cmp_438088f295",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_5c6c2319b4a34912874fa8c4ad0d6b8f",
+      "bindingId": "ed682c52-91e3-448a-917c-7e4e5f20b311"
+    }
+  ],
+  "removedAgain": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_988214763c."
+    }
+  },
+  "destroyed": {
+    "ok": true,
+    "code": null
+  },
+  "xEvents": [
+    {
+      "eventId": "b5c09cda-e8b9-4a05-af9f-1145c198cbdf",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ed682c52-91e3-448a-917c-7e4e5f20b311",
+      "producer": {
+        "agentRunId": "computer_agent_5c6c2319b4a34912874fa8c4ad0d6b8f",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_438088f295",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T19:15:39.253Z",
+      "deliveredAt": "2026-12-11T19:15:39.263Z"
+    },
+    {
+      "eventId": "48412079-643a-4329-bf42-80bca4567876",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466162373730742532466366612d706b672d612d7134335764772532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ed682c52-91e3-448a-917c-7e4e5f20b311",
+      "producer": {
+        "agentRunId": "computer_agent_5c6c2319b4a34912874fa8c4ad0d6b8f",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_438088f295",
+        "kind": "plain",
+        "reason": "destroyed_by_agent"
+      },
+      "publishedAt": "2026-12-11T19:16:58.287Z",
+      "deliveredAt": "2026-12-11T19:16:58.299Z"
+    }
+  ],
+  "xContainerGone": true,
+  "bEvents": []
+}
