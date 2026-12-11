@@ -1,25 +1,32 @@
 #!/usr/bin/env node
-// Settings → Applications on a real node (autobyteus-46; AC-001, AC-002, AC-004, AC-005, AC-006, AC-007, AC-009, AC-011,
-// AC-013, AC-015): a probe-owned node started as the desktop's own node, a signed application listing and real package
-// files served by a loopback HTTPS publisher (self-signed certificate the node trusts through NODE_EXTRA_CA_CERTS),
-// a Nuxt dev server and headless Chromium. The journey the owner takes:
-//   1. Applications off: the section says so and its link opens Server Settings → Basics;
-//   2. Applications on: the cards of the listing with icon, name, version, publisher and Install; Install runs and the
-//      card shows Installed with Remove; the application appears in the Applications page;
-//   3. a higher listed version shows Update available; Update keeps the application (its saved configuration stays);
-//   4. an update whose bytes do not match fails with the reason beside the card, and the installed version is kept;
-//   5. an entry that needs an unknown contract says "Needs a newer AutoByteus" and offers no Install;
-//   6. Remove asks first (secrets removed, data kept) and the card returns to Install;
-//   7. a listing that cannot be reached, and one signed with another key, show their banners, no Install, and the
-//      installed application with its Remove;
-//   8. Install it yourself: a folder (Reload, Remove) and a file after a warning, with a replace confirmation;
-//   9. (API/E2E, `check(...)`: recorded and reported together, they do not stop the journey) an installed application opens
-//      from its card and from Applications (BRW-01); a file over 100 MiB shows the node's reason (BRW-02); a window that
-//      holds a phone's credential shows the owner note, not the controls (BRW-03); the section in zh-CN has no raw keys
-//      and the off link lands in Basics (BRW-04).
+// The Applications page on a real node (autobyteus-774; AC-001..AC-010): a probe-owned node started as the desktop's own
+// node, with the retired `ENABLE_APPLICATIONS=false` line in its data folder's `.env`; a signed application list and real
+// package files served by a loopback HTTPS publisher (a self-signed certificate the node trusts through
+// NODE_EXTRA_CA_CERTS); a Nuxt dev server and headless Chrome. The journey the owner takes, one case each:
+//   P01 start: the `.env` line is gone, writing it is refused, no application process, no list fetch (AC-008, AC-010);
+//   P02 Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010);
+//       an entry that needs a newer AutoByteus has no Install;
+//   P03 Install from the list: Installed, Open goes to its page; Info (AC-002);
+//   P04 Update to x: the new version, saved configuration kept; a failed update keeps the version and says so (AC-003);
+//   P05 the list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003);
+//   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
+//   P07 Remove… asks first (Cancel focused, Escape cancels), then the app leaves and its data folder stays (AC-004);
+//   P08 a file: the warning, Install, the same app again → Replace; a refused file shows the reason (AC-005);
+//   P09 a folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006);
+//   P10 Settings: no Applications section, `?section=applications` opens the default section, Basics has
+//       Show application runs and it switches (AC-009);
+//   P11 a phone's credential in a browser: the installed apps open, the owner note, no owner controls (AC-007);
+//   P12 a desktop window bound to a node that needs connecting: the owner note names the node and the window sends
+//       no owner request (AC-007; design DS-001);
+//   P13 zh-CN: the page reads in Chinese with no raw message keys;
+//   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008).
+// A built-in application has no ⋯ (AC-004): the node ships none, so ApplicationCard.spec covers it.
 //
-// Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree); `openssl` and a Chromium. Values are dummy only.
-// Run: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder>` (a fresh output folder).
+// Environment (TESTING.md Rule 2, QR-003): every child gets only PATH, TMPDIR, LANG, USER, LOGNAME, SHELL, a probe-owned
+// HOME and the variables the probe names; nothing the user's AutoByteus set. Its own data folder, ports and temporary
+// folder, removed at the end. Values are dummy only; credentials never go to evidence.
+// Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree); `openssl` and Chrome.
+// Run: `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder> [--browser-executable=<chrome>]`.
 import { createWriteStream, existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import https from 'node:https';
@@ -32,7 +39,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
-import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
+import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
 attachToProbeProcess();
 
 const require = createRequire(import.meta.url);
@@ -48,27 +56,39 @@ const arg = (name, fallback) => {
 };
 const outputDir = prepareOutputDir(probeOutputDir(webDir, 'application-listing', arg('output-dir')));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
-  || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
+  || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const timeoutMs = Number(arg('timeout-ms', '180000'));
 
-const APP_ID = 'configuration-probe';
-const LISTING_ID = `acme/${APP_ID}`;
+const LISTED = { id: 'listed-probe', listingId: 'acme/listed-probe', name: 'Listed Probe' };
+const FILED = { id: 'file-probe', name: 'File Probe' };
+const FOLDER = { id: 'folder-probe', name: 'Folder Probe' };
+const FUTURE = { listingId: 'acme/future-app', name: 'Future App' };
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const BASE_FIELDS = [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello' }];
 const V11_FIELDS = [...BASE_FIELDS, { key: 'closing', label: 'Closing line', kind: 'text', default: 'bye' }];
+// The refusals the probe provokes (a file that needs a replace confirmation, a broken file, a bad folder, an owner read
+// from a phone's credential).
+const PROVOKED_REFUSAL = /^console\[(P08|P09|P11)\][^:]*: Failed to load resource: the server responded with a status of (400|401|403|404|409|422)/;
+const OWNER_READS = /\b(applicationListing|applicationPackages|installApplicationFromListing|importApplicationPackage|GetApplicationListing|GetApplicationPackages)\b/;
+
 const evidence = {
   startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`, node: process.version,
-  browserExecutable: executablePath || 'playwright-default', cases: {}, checks: {}, softFailures: [], browserErrors: [], cleanup: {}, error: null,
+  browserExecutable: executablePath || 'none', environment: {}, cases: {}, browserErrors: [], cleanup: {}, error: null,
 };
-const assert = (condition, message) => { if (!condition) throw new Error(message); };
-/** A check that is recorded and reported with the others instead of stopping the journey. */
-const check = (id, condition, detail) => {
-  evidence.checks[id] = { result: condition ? 'Pass' : 'Fail', detail };
-  if (!condition) evidence.softFailures.push(`${id}: ${detail}`);
+const assert = (condition, message, detail) => {
+  if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`);
+};
+let phase = 'setup';
+const kase = async (id, title, fn) => {
+  phase = id;
+  const started = Date.now();
+  evidence.cases[id] = { title, result: 'Started' };
+  const facts = await fn();
+  evidence.cases[id] = { title, result: 'Pass', ms: Date.now() - started, ...(facts ?? {}) };
 };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const waitFor = async (description, fn) => {
-  const deadline = Date.now() + timeoutMs;
+const waitFor = async (description, fn, ms = timeoutMs) => {
+  const deadline = Date.now() + ms;
   let lastError;
   while (Date.now() < deadline) {
     try { const value = await fn(); if (value) return value; } catch (error) { lastError = error; }
@@ -83,7 +103,7 @@ const choosePort = () => new Promise((resolve, reject) => {
 });
 const exited = child => child.exitCode !== null || child.signalCode !== null;
 const start = (command, args, cwd, env, logPath) => {
-  const log = createWriteStream(logPath);
+  const log = createWriteStream(logPath, { flags: 'a' });
   const child = spawn(command, args, { cwd, env, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.pipe(log); child.stderr.pipe(log);
   child.once('close', () => log.end());
@@ -98,11 +118,20 @@ const stop = async child => {
   return `terminated:${child.pid}`;
 };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+/** The environment of every child: an allowlist, never the probe's own environment (QR-003). */
+const ALLOWED_INHERITED = ['PATH', 'TMPDIR', 'LANG', 'USER', 'LOGNAME', 'SHELL'];
+const childEnv = (home, extra) => ({
+  ...Object.fromEntries(ALLOWED_INHERITED.filter(key => process.env[key]).map(key => [key, process.env[key]])),
+  HOME: home, ...extra,
+});
+const describeEnv = env => Object.keys(env).sort();
 
-/** A package file of the fixture application, `applications/<id>/…` packed as one `.tar.gz` (design-spec C-2). */
-const packFixture = async (ownedRoot, label, fields) => {
+/** A package of a fixture application named `name` (`applications/<id>/…`), also packed as one `.tar.gz`. */
+const buildPackage = async (ownedRoot, label, { id, name, fields }) => {
   const packageRoot = path.join(ownedRoot, `pkg-${label}`);
-  buildConfigurationProbePackage({ destination: packageRoot, applicationId: APP_ID, fields });
+  const { manifestPath } = buildConfigurationProbePackage({ destination: packageRoot, applicationId: id, fields });
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  await fs.writeFile(manifestPath, `${JSON.stringify({ ...manifest, name }, null, 2)}\n`);
   const archive = path.join(ownedRoot, `${label}.tar.gz`);
   await create({ gzip: true, file: archive, cwd: packageRoot, portable: true }, ['applications']);
   return { archive, bytes: await fs.readFile(archive), packageRoot };
@@ -111,389 +140,546 @@ const packFixture = async (ownedRoot, label, fields) => {
 let ownedRoot, backend, frontend, browser, publisherServer;
 try {
   assert(existsSync(path.join(serverDir, 'dist/app.js')), 'Build the worktree server with pnpm -C autobyteus-server-ts build first');
-  assert(executablePath, 'No Chromium found: pass --browser-executable');
-  ownedRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-app-listing-probe-'));
+  assert(executablePath, 'No Chrome found: pass --browser-executable');
+  ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-app-page-probe-')));
+  const home = path.join(ownedRoot, 'home');
   const dataRoot = path.join(ownedRoot, 'server-data');
+  await fs.mkdir(home);
   const [backendPort, frontendPort] = await Promise.all([choosePort(), choosePort()]);
   const backendUrl = `http://127.0.0.1:${backendPort}`;
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
   evidence.isolation = { tempRoot: ownedRoot, backendPort, frontendPort };
 
-  // The publisher: HTTPS on loopback with a self-signed certificate; a listing signed with the probe's own key.
+  // The publisher: HTTPS on loopback with a self-signed certificate; a list signed with the probe's own key.
   const tls = path.join(ownedRoot, 'tls');
   await fs.mkdir(tls);
   execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '2',
     '-keyout', path.join(tls, 'key.pem'), '-out', path.join(tls, 'cert.pem'), '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1,DNS:localhost'], { stdio: 'ignore' });
   const keys = generateKeyPairSync('ed25519');
   const files = new Map();
+  const listFetches = [];
   let reachable = true;
   publisherServer = https.createServer({ key: readFileSync(path.join(tls, 'key.pem')), cert: readFileSync(path.join(tls, 'cert.pem')) }, (request, response) => {
+    if (request.url === '/applications-listing.json') listFetches.push({ at: new Date().toISOString(), phase });
     const body = reachable ? files.get(request.url) : undefined;
     if (!body) { response.writeHead(reachable ? 404 : 503).end(); return; }
     response.writeHead(200, { 'content-length': body.length }).end(body);
   });
   await new Promise(resolve => publisherServer.listen(0, '127.0.0.1', resolve));
   const publisherUrl = `https://127.0.0.1:${publisherServer.address().port}`;
-  const publishPackage = (bytes, version, extra = {}) => {
-    const name = `${APP_ID}-${version}.tar.gz`;
+  const entry = (bytes, version, extra = {}) => {
+    const name = `${(extra.id ?? LISTED.listingId).replace('/', '-')}-${version}.tar.gz`;
     files.set(`/${name}`, bytes);
-    return { id: LISTING_ID, name: 'Configuration Probe', description: 'Takes a text and a secret, and answers with them.', publisher: 'Acme Labs', version, icon: ICON, requires: {}, packageUrl: `${publisherUrl}/${name}`, sha256: sha256(bytes), ...extra };
+    return { id: LISTED.listingId, name: LISTED.name, description: 'Takes a text and a secret, and answers with them.', publisher: 'Acme Labs', version, icon: ICON, requires: {}, packageUrl: `${publisherUrl}/${name}`, sha256: sha256(bytes), ...extra };
   };
-  const publishListing = (entries, signWith = keys.privateKey) => {
+  const publishList = (entries, signWith = keys.privateKey) => {
     const bytes = Buffer.from(JSON.stringify({ applications: entries }));
     files.set('/applications-listing.json', bytes);
     files.set('/applications-listing.json.sig', Buffer.from(sign(null, bytes, signWith).toString('base64')));
   };
-  const v10 = await packFixture(ownedRoot, 'v10', BASE_FIELDS);
-  const v11 = await packFixture(ownedRoot, 'v11', V11_FIELDS);
-  publishListing([publishPackage(v10.bytes, '1.0.0')]);
+  const v10 = await buildPackage(ownedRoot, 'listed-v10', { ...LISTED, fields: BASE_FIELDS });
+  const v11 = await buildPackage(ownedRoot, 'listed-v11', { ...LISTED, fields: V11_FIELDS });
+  const fileV1 = await buildPackage(ownedRoot, 'file-v1', { ...FILED, fields: BASE_FIELDS });
+  const fileV2 = await buildPackage(ownedRoot, 'file-v2', { ...FILED, fields: V11_FIELDS });
+  const folder = await buildPackage(ownedRoot, 'folder', { ...FOLDER, fields: BASE_FIELDS });
+  const future = () => entry(v10.bytes, '2.0.0', { id: FUTURE.listingId, name: FUTURE.name, requires: { manifestVersion: '99' } });
+  publishList([entry(v10.bytes, '1.0.0'), future()]);
 
-  const backendEnv = {
-    ...process.env, APP_ENV: 'development',
+  // The node: the desktop's own node, with the retired Applications line in its `.env` (AC-008).
+  const envFile = path.join(dataRoot, '.env');
+  for (const folderName of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folderName), { recursive: true });
+  await fs.writeFile(envFile, ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`, 'ENABLE_APPLICATIONS=false'].join('\n') + '\n');
+  const backendEnv = childEnv(home, {
+    APP_ENV: 'development',
     AUTOBYTEUS_SERVER_HOST: backendUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     AUTOBYTEUS_APPLICATIONS_LISTING_URL: `${publisherUrl}/applications-listing.json`,
     AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
     NODE_EXTRA_CA_CERTS: path.join(tls, 'cert.pem'),
-  };
-  delete backendEnv.AUTOBYTEUS_TEST_VAULT;
-  for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
-
-  backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
-    serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
-  await waitFor('backend health', async () => {
-    if (exited(backend)) throw new Error(`backend exited ${backend.exitCode}/${backend.signalCode}`);
-    return fetch(`${backendUrl}/rest/health`).then(response => response.ok).catch(() => false);
+    OLLAMA_HOSTS: 'http://127.0.0.1:9',
+    LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
   });
+  evidence.environment.backend = { keys: describeEnv(withNodeCredential(backendEnv)), home, dataRoot, note: 'allowlist + named; the launch owner credential is the probe\'s own' };
+  const startBackend = async () => {
+    backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
+      serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
+    await waitFor('backend health', async () => {
+      if (exited(backend)) throw new Error(`backend exited ${backend.exitCode}/${backend.signalCode}`);
+      return fetch(`${backendUrl}/rest/health`).then(response => response.ok).catch(() => false);
+    });
+  };
+  await startBackend();
   const graphql = async (query, variables) => {
     const response = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) });
     const body = await response.json();
-    assert(response.ok && !body.errors?.length, `GraphQL failed: ${JSON.stringify(body.errors)}`);
+    assert(response.ok && !body.errors?.length, 'GraphQL failed', body.errors);
     return body.data;
   };
-  const setApplications = enabled => graphql('mutation($enabled: Boolean!) { setApplicationsEnabled(enabled: $enabled) { enabled } }', { enabled });
-  const applicationIds = async () => (await graphql('{ listApplications { id localApplicationId } }')).listApplications;
-  await setApplications(false);
+  const installedApps = async () => (await graphql('{ listApplications { id localApplicationId name packageId } }')).listApplications;
+  const appOf = async localId => (await installedApps()).find(app => app.localApplicationId === localId) ?? null;
+  const childProcesses = () => execFileSync('ps', ['-A', '-o', 'pid=,ppid=,command=']).toString().split('\n')
+    .map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean)
+    .filter(match => Number(match[2]) === backend.pid).map(match => redactCredentials(match[3]).slice(0, 200));
 
-  frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
-    { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
-  await waitFor('frontend readiness', async () => {
-    if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}/${frontend.signalCode}`);
-    return fetch(`${frontendUrl}/applications`).then(response => response.ok).catch(() => false);
+  await kase('P01', 'Start: the retired line is removed, writing it is refused, no application process, no list fetch (AC-008, AC-010)', async () => {
+    await sleep(5000); // the node settles; nothing may fetch the list or start an application in this time
+    const envText = await fs.readFile(envFile, 'utf8');
+    assert(!/ENABLE_APPLICATIONS/.test(envText), 'the .env line is removed at start', envText);
+    const write = (await graphql('mutation { updateServerSetting(key: "ENABLE_APPLICATIONS", value: "true") }')).updateServerSetting;
+    assert(/retired/i.test(write), 'writing the retired setting is refused', write);
+    const settingKeys = (await graphql('{ getServerSettings { key } }')).getServerSettings.map(item => item.key);
+    assert(!settingKeys.includes('ENABLE_APPLICATIONS'), 'the settings do not list it', settingKeys);
+    assert(!/ENABLE_APPLICATIONS/.test(await fs.readFile(envFile, 'utf8')), 'the refused write left .env without it');
+    const children = childProcesses();
+    assert(!children.some(command => /application/i.test(command)), 'no application process at start', children);
+    assert(listFetches.length === 0, 'no list fetch at start', listFetches);
+    return { envAfterStart: envText.split('\n').filter(Boolean).map(line => line.split('=')[0]), refusedWrite: write, backendChildren: children, listFetches: listFetches.length };
   });
 
-  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const frontendEnv = childEnv(home, { NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl, NUXT_TELEMETRY_DISABLED: '1' });
+  evidence.environment.frontend = { keys: describeEnv(frontendEnv), home };
+  frontend = start(process.execPath, [path.join(webDir, 'node_modules/nuxt/bin/nuxt.mjs'), 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+    frontendEnv, path.join(outputDir, 'frontend.log'));
+  await waitFor('frontend', async () => {
+    if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}/${frontend.signalCode}`);
+    return fetch(`${frontendUrl}/rest/health`).then(response => response.ok).catch(() => false);
+  });
+  await waitForDevServerReady(frontendUrl, { timeoutMs });
+
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'] });
+  evidence.browserVersion = browser.version();
+  const watch = (target, label) => {
+    target.on('pageerror', error => evidence.browserErrors.push(`pageerror[${phase}]${label}: ${error.message}`));
+    target.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console[${phase}]${label}: ${message.text()}`); });
+  };
   const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
-  await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+  await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
   const page = await context.newPage();
-  page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${error.message}`));
-  page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`); });
-  const test = id => `[data-testid="${id}"]`;
-  const section = page.locator(test('applications-manager'));
-  const shot = async name => { await page.screenshot({ path: path.join(outputDir, name) }); };
-  const openSection = async () => {
-    await page.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-    await page.waitForSelector(test('applications-manager'), { timeout: timeoutMs });
+  watch(page, '');
+  const t = id => `[data-testid="${id}"]`;
+  const shot = async (name, target = page) => { await target.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true }); };
+  const text = async (selector, target = page) => (await target.locator(selector).first().innerText()).replace(/\s+/g, ' ').trim();
+  const installedCard = (name, target = page) => target.locator(t('application-card')).filter({ has: target.locator('h3', { hasText: new RegExp(`^${name}$`) }) });
+  const availableCard = (listingId, target = page) => target.locator(`${t('application-available-card')}[data-listing-id="${listingId}"]`);
+  const openPage = async (target = page) => {
+    await target.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await target.locator(`${t('applications-installed')}, ${t('applications-available')}`).first().waitFor({ timeout: timeoutMs });
   };
-  const card = page.locator(test(`application-card-${LISTING_ID}`));
-  const stateOf = async () => (await page.locator(test(`application-state-${LISTING_ID}`)).textContent()).trim();
-  const text = async selector => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
+  const waitForListRead = async (target = page) => target.locator(`${t('application-available-card')}, ${t('applications-listing-offline')}, ${t('applications-listing-unverified')}, ${t('applications-all-installed')}, ${t('applications-listing-empty')}`).first().waitFor({ timeout: timeoutMs });
+  const openMenu = async card => {
+    await card.locator(t('application-card-menu-button')).click();
+    await page.locator(t('application-card-menu')).waitFor({ timeout: timeoutMs });
+  };
+  const markOf = card => card.locator(t('application-card-mark')).innerText().catch(() => '');
 
-  // 1. Applications off: the note, and its link opens Server Settings → Basics
-  await openSection();
-  await page.waitForSelector(test('applications-off-note'), { timeout: timeoutMs });
-  const offText = await text(test('applications-off-note'));
-  assert(/Applications is off/.test(offText), `off note: ${offText}`);
-  assert(await page.locator(test('application-self-install')).count() === 0, 'nothing to install while Applications is off');
-  await shot('LST-01-off.png');
-  await page.click(test('applications-off-link'));
-  await page.waitForSelector(test('applications-feature-toggle'), { timeout: timeoutMs }).catch(() => undefined);
-  const basics = await page.getByText('Basics').first().isVisible().catch(() => false);
-  check('BRW-04a', basics, 'the off note link opens Server Settings → Basics');
-  evidence.cases['LST-01'] = { result: 'Pass', offText, opensBasics: basics };
-  await shot('LST-01b-server-settings.png');
+  await kase('P02', 'Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010)', async () => {
+    // Warm the dev server on a page that does not open the Applications page store (no list fetch).
+    await page.goto(`${frontendUrl}/settings`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await page.locator(t('settings-page-layout')).waitFor({ timeout: timeoutMs });
+    const nav = page.locator('[data-nav-key="applications"]').or(page.getByRole('button', { name: 'Applications', exact: true }));
+    await nav.first().waitFor({ timeout: timeoutMs });
+    assert(listFetches.length === 0, 'opening another page fetched no list', listFetches);
+    await nav.first().click();
+    await page.waitForURL('**/applications', { timeout: timeoutMs });
+    await page.locator(t('applications-available')).waitFor({ timeout: timeoutMs });
+    await availableCard(LISTED.listingId).waitFor({ timeout: timeoutMs });
+    assert(await page.locator(t('applications-nothing-installed')).count() === 0, 'with something to install, the Installed section waits for an install');
+    const meta = await text(t('application-available-meta'), availableCard(LISTED.listingId));
+    assert(/1\.0\.0/.test(meta) && /Acme Labs/.test(meta), 'the Available card shows version and publisher', meta);
+    const futureCard = availableCard(FUTURE.listingId);
+    assert(await futureCard.locator(t('application-available-needs-newer')).isVisible(), 'an entry that needs a newer AutoByteus says so');
+    assert(await futureCard.locator(t('application-available-install')).count() === 0, 'and has no Install');
+    assert(await page.locator(t('applications-install-your-own')).isVisible(), 'Install from file or folder is in the toolbar');
+    await sleep(1500);
+    assert(listFetches.length === 1, 'one list fetch when the owner opens the page', listFetches);
+    await shot('P02-page-available');
+    return { meta, listFetchesAfterOpen: listFetches.length };
+  });
 
-  // 2. Applications on: the card, Install, the installed state
-  await setApplications(true);
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  assert(await page.locator(test(`application-icon-${LISTING_ID}`)).getAttribute('src') === ICON, 'the icon of the listing');
-  assert((await card.locator('h3').textContent()).trim() === 'Configuration Probe', 'name');
-  assert((await page.locator(test(`application-version-${LISTING_ID}`)).textContent()).trim() === '1.0.0', 'version');
-  assert((await text(test(`application-publisher-${LISTING_ID}`))) === 'by Acme Labs', 'publisher');
-  assert(await stateOf() === 'Not installed', 'starts not installed');
-  assert(await page.locator(test('application-self-install')).isVisible(), 'Install it yourself is below the cards');
-  await shot('LST-02-listing.png');
-  await page.click(test(`application-install-${LISTING_ID}`));
-  await waitFor('Installed', async () => (await stateOf()) === 'Installed');
-  assert(await page.locator(test(`application-remove-${LISTING_ID}`)).isVisible(), 'Remove appears');
-  const installedApps = await applicationIds();
-  const applicationId = installedApps.find(app => app.localApplicationId === APP_ID)?.id;
-  assert(applicationId, 'the installed application appears in Applications');
-  await shot('LST-03-installed.png');
-  evidence.cases['LST-02'] = { result: 'Pass', applicationId };
+  let listedId;
+  await kase('P03', 'Install from the list: Installed, Open goes to its page; Info (AC-002)', async () => {
+    await availableCard(LISTED.listingId).locator(t('application-available-install')).click();
+    const card = installedCard(LISTED.name);
+    await card.waitFor({ timeout: timeoutMs });
+    await waitFor('Installed mark', async () => (await markOf(card)).includes('Installed'));
+    assert(await availableCard(LISTED.listingId).count() === 0, 'the card left Available');
+    assert((await text(t('application-card-source'), card)).includes('1.0.0'), 'the installed card shows the version');
+    listedId = (await appOf(LISTED.id))?.id;
+    assert(listedId, 'the node lists the installed application');
+    await shot('P03-installed');
+    await openMenu(card);
+    await page.locator(t('application-card-info')).click();
+    await page.locator(t('application-info-dialog')).waitFor({ timeout: timeoutMs });
+    const info = await text(t('application-info-rows'));
+    assert(/1\.0\.0/.test(info) && /Acme Labs/.test(info), 'Info shows version and publisher', info);
+    await shot('P03-info');
+    await page.locator(t('application-info-overlay')).click({ position: { x: 5, y: 5 } });
+    await page.locator(t('application-info-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    await card.locator(t('application-card-open-button')).click();
+    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
+    await shot('P03-open');
+    return { applicationId: listedId, info };
+  });
 
-  // BRW-01: the installed application can be opened (requirements: card actions "Install / Update / Remove / Open";
-  // SCN-001 "installed → Open/setup"); it is in Applications and its setup page opens.
-  const openControl = card.getByRole('button', { name: /^Open\b/ }).or(card.getByRole('link', { name: /^Open\b/ }));
-  const cardActions = (await card.getByRole('button').allInnerTexts()).map(item => item.trim()).filter(Boolean);
-  check('BRW-01a', await openControl.count() > 0, `the installed card offers Open; its buttons are: ${JSON.stringify(cardActions)}`);
-  // CR-004: a disabled Open would pass the check above. The card's own Open is enabled and goes to the application's page.
-  const openButton = page.locator(test(`application-open-${LISTING_ID}`));
-  check('BRW-01a-enabled', await openButton.isEnabled(), 'the installed card\'s Open is enabled once the application is installed');
-  await openButton.click();
-  await page.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
-  await page.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
-  await page.waitForLoadState('networkidle', { timeout: timeoutMs }); // the setup page's own requests finish before the probe leaves it
-  await shot('BRW-01-open-from-card.png');
-  check('BRW-01a-click', true, `the card's Open goes to /applications/${encodeURIComponent(applicationId)} and its setup page opens`);
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  // BRW-05: after a full page reload the application catalog starts empty; the section reads it when it opens, and Open
-  // is enabled once it is read (an owner who restarts the app and opens Settings → Applications)
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  await waitFor('Open enabled after a reload', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
-  check('BRW-05a', true, 'after a full reload of the window, the installed card\'s Open is enabled');
-  const appsPage = await context.newPage();
-  await appsPage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  const appTile = appsPage.locator('h3', { hasText: 'Configuration Probe' });
-  await appTile.waitFor({ timeout: timeoutMs });
-  await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-applications-page.png') });
-  // The whole card opens the application page (autobyteus-732): its "Open <name>" button covers the card.
-  await appsPage.getByRole('button', { name: 'Open Configuration Probe' }).click();
-  await appsPage.waitForURL(`**/applications/${encodeURIComponent(applicationId)}`, { timeout: timeoutMs });
-  await appsPage.waitForSelector(test('application-configuration-section'), { timeout: timeoutMs });
-  await appsPage.screenshot({ path: path.join(outputDir, 'BRW-01-setup-page.png') });
-  check('BRW-01b', true, 'the installed application is in Applications and its setup page opens');
-  await appsPage.close();
-
-  // the application keeps what the owner saved across an update
-  const save = async changes => (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, {
+  const save = async (applicationId, changes) => (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, {
     method: 'PUT', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ changes }),
   })).status;
-  assert(await save([{ key: 'greeting', action: 'SET_VALUE', value: 'hola' }]) === 200, 'saved a value');
+  const configuration = async applicationId => {
+    const view = await (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, { headers: ownerHeaders() })).json();
+    return Object.fromEntries(view.fields.map(item => [item.field.key, item.state]));
+  };
 
-  // 3. a higher version: Update available, then Update
-  publishListing([publishPackage(v11.bytes, '1.1.0')]);
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  const badge = await text(test(`application-update-badge-${LISTING_ID}`));
-  assert(badge === '1.1.0 available', `update badge: ${badge}`);
-  assert((await page.locator(test(`application-version-${LISTING_ID}`)).textContent()).trim() === '1.0.0', 'the installed version shows');
-  await shot('LST-04-update-available.png');
-  // a narrow window offers the same Update under the description, and the section does not overflow
-  await page.setViewportSize({ width: 390, height: 900 });
-  await page.locator(test(`application-update-narrow-${LISTING_ID}`)).waitFor({ state: 'visible', timeout: timeoutMs });
-  assert(await page.locator(test(`application-update-${LISTING_ID}`)).isHidden(), 'one Update button at a time');
-  const sectionBox = await section.boundingBox();
-  assert(sectionBox.x + sectionBox.width <= 390 + 1, `the section fits a 390 px window: ${JSON.stringify(sectionBox)}`);
-  await shot('LST-04b-narrow.png');
-  await page.setViewportSize({ width: 1280, height: 1000 });
-  await page.click(test(`application-update-${LISTING_ID}`));
-  await waitFor('updated to 1.1.0', async () => (await page.locator(test(`application-version-${LISTING_ID}`)).textContent()).trim() === '1.1.0'
-    && await page.locator(test(`application-update-badge-${LISTING_ID}`)).count() === 0);
-  const view = await (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, { headers: ownerHeaders() })).json();
-  const states = Object.fromEntries(view.fields.map(entry => [entry.field.key, entry.state]));
-  assert(states.greeting?.value === 'hola' && Object.keys(states).includes('closing'), `configuration kept and new field present: ${JSON.stringify(states)}`);
-  assert((await applicationIds()).find(app => app.localApplicationId === APP_ID)?.id === applicationId, 'the application keeps its identity');
-  await shot('LST-05-updated.png');
-  evidence.cases['LST-03'] = { result: 'Pass', badge, kept: states.greeting.value };
+  await kase('P04', 'Update to x: the new version, saved configuration kept; a failed update keeps the version (AC-003)', async () => {
+    assert(await save(listedId, [{ key: 'greeting', action: 'SET_VALUE', value: 'hola' }]) === 200, 'saved a value');
+    publishList([entry(v11.bytes, '1.1.0'), future()]);
+    await openPage();
+    const card = installedCard(LISTED.name);
+    await card.locator(t('application-card-update')).waitFor({ timeout: timeoutMs });
+    const label = await card.locator(t('application-card-update')).getAttribute('aria-label');
+    assert(label === 'Update to 1.1.0', 'Update to x', label);
+    await shot('P04-update-available');
+    await card.locator(t('application-card-update')).click();
+    await waitFor('version 1.1.0', async () => (await text(t('application-card-source'), card)).includes('1.1.0') && await card.locator(t('application-card-update')).count() === 0);
+    const states = await configuration(listedId);
+    assert(states.greeting?.value === 'hola' && 'closing' in states, 'configuration kept and the new field present', states);
+    assert((await appOf(LISTED.id))?.id === listedId, 'the application keeps its identity');
+    await shot('P04-updated');
 
-  // 4. an update whose bytes do not match: the reason beside the card, the installed version kept
-  publishListing([{ ...publishPackage(v11.bytes, '1.2.0'), sha256: '0'.repeat(64) }]);
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  await page.click(test(`application-update-${LISTING_ID}`));
-  await page.waitForSelector(test(`application-failed-${LISTING_ID}`), { timeout: timeoutMs });
-  const failure = await text(test(`application-failed-${LISTING_ID}`));
-  assert(/does not match the application listing/.test(failure) && /Version 1\.1\.0 is still installed/.test(failure), `failure text: ${failure}`);
-  assert(await stateOf() === 'Failed', 'the pill says Failed');
-  assert((await page.locator(test(`application-version-${LISTING_ID}`)).textContent()).trim() === '1.1.0', 'installed version kept');
-  await shot('LST-06-failed-update.png');
-  evidence.cases['LST-04'] = { result: 'Pass', failure };
+    publishList([{ ...entry(v11.bytes, '1.2.0'), sha256: '0'.repeat(64) }, future()]);
+    await page.locator(t('applications-refresh')).click();
+    await card.locator(t('application-card-update')).waitFor({ timeout: timeoutMs });
+    await card.locator(t('application-card-update')).click();
+    await card.locator(t('application-card-failed')).waitFor({ timeout: timeoutMs });
+    const failure = await text(t('application-card-failed'), card);
+    assert(/Version 1\.1\.0 is still installed\./.test(failure), 'the still-installed line', failure);
+    assert((await text(t('application-card-source'), card)).includes('1.1.0'), 'the installed version is kept');
+    await shot('P04-failed-update');
+    return { kept: states.greeting.value, failure };
+  });
 
-  // 5. an entry that needs a newer AutoByteus (not installed here: use a second entry)
-  const otherId = 'acme/future-app';
-  publishListing([
-    { ...publishPackage(v11.bytes, '1.1.0') },
-    { ...publishPackage(v10.bytes, '2.0.0'), id: otherId, name: 'Future App', requires: { manifestVersion: '99' } },
-  ]);
-  await openSection();
-  await page.waitForSelector(test(`application-card-${otherId}`), { timeout: timeoutMs });
-  assert((await page.locator(test(`application-state-${otherId}`)).textContent()).trim() === 'Needs a newer AutoByteus', 'needs-newer pill');
-  assert(await page.locator(test(`application-install-${otherId}`)).count() === 0, 'no Install for an entry that needs a newer AutoByteus');
-  await shot('LST-07-needs-newer.png');
-  evidence.cases['LST-05'] = { result: 'Pass' };
+  await kase('P05', 'The list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003)', async () => {
+    publishList([{ ...entry(v11.bytes, '2.0.0'), requires: { manifestVersion: '99' } }, future()]);
+    await openPage();
+    const card = installedCard(LISTED.name);
+    await card.locator(t('application-card-update-needs-newer')).waitFor({ timeout: timeoutMs });
+    const needsNewer = await text(t('application-card-update-needs-newer'), card);
+    assert(needsNewer === 'Version 2.0.0 needs a newer AutoByteus.', 'update needs newer', needsNewer);
+    assert(await card.locator(t('application-card-update')).count() === 0, 'no Update for it');
+    await shot('P05-update-needs-newer');
+    publishList([future()]);
+    await page.locator(t('applications-refresh')).click();
+    await card.locator(t('application-card-not-listed')).waitFor({ timeout: timeoutMs });
+    const notListed = await text(t('application-card-not-listed'), card);
+    await shot('P05-not-listed');
+    publishList([entry(v11.bytes, '1.1.0'), future()]);
+    return { needsNewer, notListed };
+  });
 
-  // BRW-05c: a listing that no longer holds the installed application: its card is rebuilt from the node's record and keeps Open
-  publishListing([{ ...publishPackage(v10.bytes, '2.0.0'), id: otherId, name: 'Future App', requires: { manifestVersion: '99' } }]);
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  await waitFor('Open enabled on a card the listing no longer holds', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
-  check('BRW-05c', await page.locator(test(`application-remove-${LISTING_ID}`)).isVisible(), 'a listing without the installed application still shows its card (from the node\'s record) with an enabled Open and Remove');
-  await shot('BRW-05-record-only-card.png');
-  publishListing([
-    { ...publishPackage(v11.bytes, '1.1.0') },
-    { ...publishPackage(v10.bytes, '2.0.0'), id: otherId, name: 'Future App', requires: { manifestVersion: '99' } },
-  ]);
+  await kase('P06', 'The list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001)', async () => {
+    reachable = false;
+    await openPage();
+    await page.locator(t('applications-listing-offline')).waitFor({ timeout: timeoutMs });
+    const offline = await text(t('applications-listing-offline'));
+    assert(/Cannot reach the list of applications/.test(offline), 'offline banner', offline);
+    assert(await page.locator(t('application-available-card')).count() === 0, 'no Available cards');
+    assert(await installedCard(LISTED.name).isVisible(), 'the installed application stays');
+    assert(await page.locator(t('applications-install-your-own')).isVisible(), 'file and folder installs stay');
+    await shot('P06-unreachable');
+    reachable = true;
+    publishList([entry(v11.bytes, '1.2.0'), future()], generateKeyPairSync('ed25519').privateKey);
+    await page.locator(t('applications-listing-retry')).click();
+    await page.locator(t('applications-listing-unverified')).waitFor({ timeout: timeoutMs });
+    const unverified = await text(t('applications-listing-unverified'));
+    assert(await installedCard(LISTED.name).locator(t('application-card-update')).count() === 0, 'no Update from an unverified list');
+    await shot('P06-unverified');
+    await installedCard(LISTED.name).getByRole('button', { name: new RegExp(LISTED.name) }).first().click();
+    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
+    publishList([entry(v11.bytes, '1.1.0'), future()]);
+    return { offline, unverified };
+  });
 
-  // 7. unreachable and unverified listings (before Remove, so the installed application shows with its Remove)
-  reachable = false;
-  await openSection();
-  await page.waitForSelector(test('applications-listing-offline'), { timeout: timeoutMs });
-  assert(await page.locator(test(`application-remove-${LISTING_ID}`)).isVisible(), 'the installed application stays with Remove');
-  // AC-006: installed applications open normally when the list cannot be reached: the record-only card has Open
-  await waitFor('Open enabled while the list is unreachable', async () => page.locator(test(`application-open-${LISTING_ID}`)).isEnabled());
-  check('BRW-05b', true, 'while the list cannot be reached, the installed card (from the node\'s own record) still has an enabled Open');
-  assert(await page.locator(test(`application-install-${otherId}`)).count() === 0, 'no cards of the listing while unreachable');
-  assert(await page.locator(test('application-self-install')).isVisible(), 'folder and file installs stay');
-  await shot('LST-08-unreachable.png');
-  reachable = true;
-  publishListing([publishPackage(v11.bytes, '1.1.0')], generateKeyPairSync('ed25519').privateKey);
-  await page.click(test('applications-listing-retry'));
-  await page.waitForSelector(test('applications-listing-unverified'), { timeout: timeoutMs });
-  assert(await page.locator(test(`application-update-${LISTING_ID}`)).count() === 0, 'no Update from an unverified listing');
-  await shot('LST-09-unverified.png');
-  evidence.cases['LST-07'] = { result: 'Pass' };
-  publishListing([publishPackage(v11.bytes, '1.1.0')]);
+  await kase('P07', 'Remove… asks first, then the app leaves and its data folder stays (AC-004)', async () => {
+    const before = await fs.readdir(path.join(dataRoot, 'applications'));
+    const dataFolders = before.filter(name => existsSync(path.join(dataRoot, 'applications', name, 'db', 'platform.sqlite')));
+    assert(dataFolders.length >= 1, 'the saved configuration made a data folder', before);
+    await openPage();
+    await waitForListRead();
+    const card = installedCard(LISTED.name);
+    await openMenu(card);
+    await page.locator(t('application-card-remove')).click();
+    await page.locator(t('application-remove-dialog')).waitFor({ timeout: timeoutMs });
+    const dialog = await text(t('application-remove-dialog'));
+    assert(/Remove Listed Probe\?/.test(dialog) && /saved secrets leave this node\. Its data is kept\./.test(dialog), 'the dialog says the data is kept', dialog);
+    assert(await page.evaluate(() => document.activeElement?.textContent?.trim()) === 'Cancel', 'focus starts on Cancel');
+    await shot('P07-remove-dialog');
+    await page.keyboard.press('Escape');
+    await page.locator(t('application-remove-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    assert(await appOf(LISTED.id), 'Escape removed nothing');
+    await openMenu(card);
+    await page.locator(t('application-card-remove')).click();
+    await page.locator(t('application-remove-confirm')).click();
+    await card.waitFor({ state: 'detached', timeout: timeoutMs });
+    await availableCard(LISTED.listingId).waitFor({ timeout: timeoutMs });
+    assert(!(await appOf(LISTED.id)), 'the application left the node');
+    const kept = dataFolders.filter(name => existsSync(path.join(dataRoot, 'applications', name, 'db', 'platform.sqlite')));
+    assert(kept.length === dataFolders.length, 'the data folder stays', { dataFolders, kept });
+    await shot('P07-removed');
+    return { dialog, dataFoldersKept: kept };
+  });
 
-  // 6. Remove asks first, then the card returns to Install and the vault holds nothing for it
-  await openSection();
-  await card.waitFor({ timeout: timeoutMs });
-  await page.click(test(`application-remove-${LISTING_ID}`));
-  await page.waitForSelector(test('application-remove-dialog'), { timeout: timeoutMs });
-  const dialog = await text(test('application-remove-dialog'));
-  assert(/Remove Configuration Probe\?/.test(dialog) && /secrets you saved for it are removed/.test(dialog) && /Its data is kept/.test(dialog), `remove dialog: ${dialog}`);
-  await shot('LST-10-remove-confirmation.png');
-  assert(await page.evaluate(() => document.activeElement?.textContent?.trim()) === 'Cancel', 'focus starts on Cancel, the safe choice');
-  await page.keyboard.press('Escape');
-  await page.locator(test('application-remove-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
-  assert(await stateOf() === 'Installed', 'Escape cancels and removes nothing');
-  await page.click(test(`application-remove-${LISTING_ID}`));
-  await page.waitForSelector(test('application-remove-dialog'), { timeout: timeoutMs });
-  await page.click(test('application-remove-confirm'));
-  await waitFor('Not installed again', async () => (await stateOf()) === 'Not installed');
-  assert(!(await applicationIds()).some(app => app.localApplicationId === APP_ID), 'the application left Applications');
-  await shot('LST-11-removed.png');
-  evidence.cases['LST-06'] = { result: 'Pass', dialog };
+  const openInstallDialog = async () => {
+    await page.locator(t('applications-install-your-own')).click();
+    await page.locator(t('application-install-dialog')).waitFor({ timeout: timeoutMs });
+  };
+  const closeInstallDialog = async () => {
+    await page.keyboard.press('Escape');
+    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+  };
 
-  // 8. Install it yourself: a folder
-  await openSection();
-  await page.waitForSelector(test('application-self-install'), { timeout: timeoutMs });
-  const folderInstall = page.locator(test('application-folder-install'));
-  assert(await folderInstall.isDisabled(), 'Install from folder needs a path');
-  await page.fill(test('application-folder-input'), v10.packageRoot);
-  await folderInstall.click();
-  await page.waitForSelector(test('application-row-local_path'), { timeout: timeoutMs });
-  const folderRow = await text(test('application-row-local_path'));
-  assert(folderRow.includes(v10.packageRoot) && /Folder/.test(folderRow) && /Reload/.test(folderRow) && /Remove/.test(folderRow), `folder row: ${folderRow}`);
-  await shot('LST-12-folder-installed.png');
-  await page.getByRole('button', { name: 'Reload' }).click();
-  await page.waitForSelector(test('application-self-done'), { timeout: timeoutMs });
-  assert(/reloaded/.test(await text(test('application-self-done'))), 'reload confirmed');
-  await page.locator('[data-testid^="application-row-remove-"]').first().click();
-  await page.waitForSelector(test('application-remove-dialog'), { timeout: timeoutMs });
-  assert(/Your folder is not changed/.test(await text(test('application-remove-dialog'))), 'a folder install says its folder is not changed');
-  await page.click(test('application-remove-confirm'));
-  await page.waitForSelector(test('application-self-empty'), { timeout: timeoutMs });
-  evidence.cases['LST-08a'] = { result: 'Pass', folderRow };
+  await kase('P08', 'A file: the warning, Install, the same app → Replace; a refused file shows the reason (AC-005)', async () => {
+    await openPage();
+    await openInstallDialog();
+    await page.setInputFiles(t('application-file-input'), fileV1.archive);
+    await page.locator(t('application-file-warning')).waitFor({ timeout: timeoutMs });
+    const warning = await text(t('application-file-warning'));
+    assert(/Not checked by AutoByteus/.test(warning) && /file-v1\.tar\.gz is not from the list/.test(warning), 'the warning', warning);
+    assert(!(await appOf(FILED.id)), 'nothing is installed before the owner agrees');
+    await shot('P08-file-warning');
+    await page.locator(t('application-file-install')).click();
+    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    const card = installedCard(FILED.name);
+    await waitFor('Installed mark', async () => (await markOf(card)).includes('Installed'));
+    assert(await text(t('application-card-source'), card) === 'From a file', 'the card says From a file');
+    await shot('P08-file-installed');
 
-  // 8b. a file: the warning, the install, then a second file of the same application asks before replacing
-  const choose = async archive => { await page.setInputFiles(test('application-file-input'), archive); };
-  await choose(v10.archive);
-  await page.waitForSelector(test('application-file-warning'), { timeout: timeoutMs });
-  const warning = await text(test('application-file-warning'));
-  assert(/AutoByteus has not checked this application/.test(warning), `warning: ${warning}`);
-  assert((await applicationIds()).every(app => app.localApplicationId !== APP_ID), 'nothing is installed before the owner agrees');
-  await shot('LST-13-file-warning.png');
-  await page.click(test('application-file-install'));
-  await page.waitForSelector(test('application-row-file'), { timeout: timeoutMs });
-  assert((await applicationIds()).some(app => app.localApplicationId === APP_ID), 'the file installed the application');
-  assert(/v10\.tar\.gz/.test(await text(test('application-row-file'))), 'the row names the file');
-  await shot('LST-14-file-installed.png');
-  await choose(v11.archive);
-  await page.waitForSelector(test('application-file-warning'), { timeout: timeoutMs });
-  await page.click(test('application-file-install'));
-  await page.waitForSelector(test('application-file-replace'), { timeout: timeoutMs });
-  const replaceText = await text(test('application-file-replace'));
-  assert(/Replace .+\?/.test(replaceText) && /data and configuration are kept/.test(replaceText), `replace text: ${replaceText}`);
-  await shot('LST-15-file-replace.png');
-  await page.click(test('application-file-replace-confirm'));
-  await page.waitForSelector(test('application-self-done'), { timeout: timeoutMs });
-  assert(/replaced/.test(await text(test('application-self-done'))), 'replace confirmed');
-  assert(/v11\.tar\.gz/.test(await text(test('application-row-file'))), 'the row names the new file');
-  evidence.cases['LST-08b'] = { result: 'Pass', warning, replaceText };
+    await openInstallDialog();
+    await page.setInputFiles(t('application-file-input'), fileV2.archive);
+    await page.locator(t('application-file-install')).click();
+    await page.locator(t('application-file-replace')).waitFor({ timeout: timeoutMs });
+    const replace = await text(t('application-file-replace'));
+    assert(/Replace File Probe\?/.test(replace) && /Its data and settings are kept\./.test(replace), 'replace confirmation', replace);
+    await shot('P08-file-replace');
+    await page.locator(t('application-file-replace-confirm')).click();
+    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'));
+    const fileId = (await appOf(FILED.id))?.id;
+    assert(fileId && 'closing' in await configuration(fileId), 'the replaced file is the new version');
 
-  // a refused file shows the node's reason and installs nothing new
-  await fs.writeFile(path.join(ownedRoot, 'broken.tar.gz'), 'not an archive');
-  await choose(path.join(ownedRoot, 'broken.tar.gz'));
-  await page.waitForSelector(test('application-file-warning'), { timeout: timeoutMs });
-  await page.click(test('application-file-install'));
-  await page.waitForSelector(test('application-self-error'), { timeout: timeoutMs });
-  evidence.cases['LST-08c'] = { result: 'Pass', error: await text(test('application-self-error')) };
-  await shot('LST-16-file-refused.png');
+    const broken = path.join(ownedRoot, 'broken.tar.gz');
+    await fs.writeFile(broken, 'not an archive');
+    await openInstallDialog();
+    await page.setInputFiles(t('application-file-input'), broken);
+    await page.locator(t('application-file-install')).click();
+    await page.locator(t('application-install-error')).waitFor({ timeout: timeoutMs });
+    const refused = await text(t('application-install-error'));
+    assert(refused.length > 0, 'the node\'s reason shows');
+    await shot('P08-file-refused');
+    await closeInstallDialog();
+    return { warning, replace, refused };
+  });
 
-  // BRW-02: a file over 100 MiB: the section shows the node's reason (upload limit), not a generic network failure
-  const huge = path.join(ownedRoot, 'huge.tar.gz');
-  // Not zero bytes: the browser reports an upload body to the driver as a JSON string, and a zero byte takes six characters there
-  await fs.writeFile(huge, Buffer.alloc(100 * 1024 * 1024 + 1, 65));
-  await choose(huge);
-  await page.waitForSelector(test('application-file-warning'), { timeout: timeoutMs });
-  await page.click(test('application-file-install'));
-  await page.waitForSelector(test('application-self-error'), { timeout: timeoutMs });
-  const hugeError = await text(test('application-self-error'));
-  await shot('BRW-02-file-too-large.png');
-  check('BRW-02', /100\s*MiB|too large|limit|size/i.test(hugeError), `a file over 100 MiB shows: ${JSON.stringify(hugeError)}`);
-  await fs.rm(huge, { force: true });
+  await kase('P09', 'A folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006)', async () => {
+    await openInstallDialog();
+    await page.fill(t('application-folder-input'), path.join(ownedRoot, 'no-such-folder'));
+    await page.locator(t('application-folder-install')).click();
+    await page.locator(t('application-install-error')).waitFor({ timeout: timeoutMs });
+    const badPath = await text(t('application-install-error'));
+    await shot('P09-bad-path');
+    await page.fill(t('application-folder-input'), folder.packageRoot);
+    await page.locator(t('application-folder-install')).click();
+    await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    const card = installedCard(FOLDER.name);
+    await card.waitFor({ timeout: timeoutMs });
+    assert(await text(t('application-card-source'), card) === 'From a folder', 'the card says From a folder');
+    await openMenu(card);
+    await page.locator(t('application-card-reload')).click();
+    await waitFor('Reloaded mark', async () => (await markOf(card)).includes('Reloaded'));
+    await shot('P09-reloaded');
+    await openMenu(card);
+    await page.locator(t('application-card-remove')).click();
+    const dialog = await text(t('application-remove-dialog'));
+    assert(/Your folder is not changed\./.test(dialog), 'a folder remove says the folder is not changed', dialog);
+    await page.locator(t('application-remove-confirm')).click();
+    await card.waitFor({ state: 'detached', timeout: timeoutMs });
+    assert(existsSync(path.join(folder.packageRoot, 'applications', FOLDER.id, 'application.json')), 'the folder is still there');
+    return { badPath, dialog };
+  });
 
-  // BRW-03: a window that holds a phone's credential (a paired phone) gets the owner note and no controls
+  await kase('P10', 'Settings: no Applications section; ?section=applications opens the default; Show application runs switches (AC-009)', async () => {
+    const activeNav = async () => page.locator(`${t('settings-page-navigation')} button.bg-gray-100`).first().innerText().catch(() => '');
+    await page.goto(`${frontendUrl}/settings`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await page.locator(t('settings-page-navigation')).waitFor({ timeout: timeoutMs });
+    await sleep(1000);
+    const navText = await text(t('settings-page-navigation'));
+    assert(!/Applications/.test(navText), 'no Applications in Settings', navText);
+    const defaultSection = await activeNav();
+    await page.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await page.locator(t('settings-page-navigation')).waitFor({ timeout: timeoutMs });
+    await sleep(1000);
+    const openedSection = await activeNav();
+    assert(defaultSection && openedSection === defaultSection, '?section=applications opens the default section', { defaultSection, openedSection });
+    assert(await page.locator('[data-testid="applications-manager"]').count() === 0, 'no applications manager');
+    await shot('P10-section-applications');
+    await page.locator(t('settings-nav-server-settings')).click();
+    const toggle = page.locator(t('show-application-runs-toggle'));
+    await toggle.waitFor({ timeout: timeoutMs });
+    assert(await page.locator('[data-testid="applications-feature-toggle"]').count() === 0, 'no Applications switch in Basics');
+    const cardText = await text(t('application-runs-card'));
+    const before = await toggle.getAttribute('aria-checked');
+    await toggle.click();
+    await waitFor('the switch changed', async () => (await toggle.getAttribute('aria-checked')) !== before);
+    const stored = await waitFor('the node stored the switch', async () => {
+      const value = (await graphql('{ getServerSettings { key value } }')).getServerSettings.find(item => item.key === 'AUTOBYTEUS_SHOW_APPLICATION_RUNS')?.value;
+      return value === (before === 'true' ? 'false' : 'true') ? value : null;
+    }, 30000);
+    await shot('P10-basics');
+    await toggle.click();
+    await waitFor('the switch back', async () => (await toggle.getAttribute('aria-checked')) === before);
+    return { defaultSection, openedSection, cardText, before, stored };
+  });
+
+  // A phone's credential: pair a phone as the Remote Access page does.
   const rest = async (method, route, body) => {
     const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body ? { 'content-type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     return { status: response.status, body: await response.json().catch(() => null) };
   };
-  assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'phone access on');
-  const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'tailscale', serverBaseUrl: 'https://desktop.tailnet.ts.net/mobile', serverName: 'Probe Node' });
-  const exchange = await rest('POST', '/remote-access/pairing-exchanges', { pairingCode: pairing.body.payload.pairingCode, serverBaseUrl: String(pairing.body.mobileUrl).split('?', 1)[0], deviceName: 'Probe Phone' });
-  assert(exchange.status === 201 || exchange.status === 200, `pairing exchange: ${exchange.status}`);
-  const phoneContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
-  await phoneContext.setExtraHTTPHeaders({ authorization: `Bearer ${exchange.body.credential}` });
-  await phoneContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
-  const phonePage = await phoneContext.newPage();
-  await phonePage.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  await phonePage.waitForSelector(test('applications-manager'), { timeout: timeoutMs });
-  const noteShown = await phonePage.locator(test('applications-owner-note')).waitFor({ timeout: 30000 }).then(() => true, () => false);
-  const phoneControls = await phonePage.locator('[data-testid^="application-install-"], [data-testid^="application-update-"], [data-testid^="application-remove-"], [data-testid="application-folder-install"], [data-testid="application-file-choose"]').count();
-  await phonePage.screenshot({ path: path.join(outputDir, 'BRW-03-phone-window.png') });
-  check('BRW-03', noteShown && phoneControls === 0, `phone credential: owner note shown=${noteShown}, install controls=${phoneControls}`);
-  await phoneContext.close();
+  const phoneCredential = async () => {
+    assert((await rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status === 200, 'phone access on');
+    const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'tailscale', serverBaseUrl: 'https://desktop.tailnet.ts.net/mobile', serverName: 'Probe Node' });
+    const exchange = await rest('POST', '/remote-access/pairing-exchanges', { pairingCode: pairing.body.payload.pairingCode, serverBaseUrl: String(pairing.body.mobileUrl).split('?', 1)[0], deviceName: 'Probe Phone' });
+    assert(exchange.status === 201 || exchange.status === 200, 'pairing exchange', exchange.status);
+    return exchange.body.credential;
+  };
+  const recordRequests = target => {
+    const seen = [];
+    target.on('request', request => {
+      const url = new URL(request.url());
+      if (url.pathname.endsWith('/graphql')) {
+        let operation;
+        try { operation = JSON.parse(request.postData() || '{}').operationName; } catch { operation = undefined; }
+        seen.push(`graphql ${operation ?? (request.postData() || '').slice(0, 80)}`);
+      } else if (url.pathname.startsWith('/rest/')) seen.push(`${request.method()} ${url.pathname}`);
+    });
+    return seen;
+  };
+  const ownerControls = '[data-testid="applications-install-your-own"], [data-testid="applications-available"], [data-testid="application-card-menu-button"], [data-testid="application-card-update"], [data-testid="application-card-source"]';
+  let credential;
 
-  // BRW-04: zh-CN: the section reads in Chinese, with no raw message keys
-  const zhContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
-  await attachToBrowserContext(zhContext);
-  await zhContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
-  const zhPage = await zhContext.newPage();
-  await zhPage.goto(`${frontendUrl}/settings?section=applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  await zhPage.waitForSelector(test(`application-card-${LISTING_ID}`), { timeout: timeoutMs });
-  const zhText = (await zhPage.locator(test('applications-manager')).innerText()).replace(/\s+/g, ' ');
-  await zhPage.screenshot({ path: path.join(outputDir, 'BRW-04-zh-cn.png') });
-  check('BRW-04b', /安装应用程序/.test(zhText) && /未安装/.test(zhText) && /安装/.test(await zhPage.locator(test(`application-install-${LISTING_ID}`)).innerText()), `zh-CN section text: ${zhText.slice(0, 200)}`);
-  check('BRW-04c', !/applicationsSettings\.|undefined|\{\{/.test(zhText), 'no raw message key or placeholder in the zh-CN section');
-  await zhContext.close();
+  await kase('P11', 'A phone\'s credential in a browser: installed apps open, the owner note, no owner controls (AC-007)', async () => {
+    credential = await phoneCredential();
+    const phoneContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+    await phoneContext.setExtraHTTPHeaders({ authorization: `Bearer ${credential}` });
+    await phoneContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+    const phonePage = await phoneContext.newPage();
+    watch(phonePage, '(phone)');
+    const requests = recordRequests(phonePage);
+    await phonePage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await phonePage.locator(t('applications-owner-note')).waitFor({ timeout: timeoutMs });
+    await installedCard(FILED.name, phonePage).waitFor({ timeout: timeoutMs });
+    const note = await text(t('applications-owner-note'), phonePage);
+    assert(/does not control/.test(note) && /Connect it in Nodes/.test(note), 'the owner note', note);
+    const controls = await phonePage.locator(ownerControls).count();
+    assert(controls === 0, 'no owner controls', controls);
+    await shot('P11-phone-window', phonePage);
+    const fileId = (await appOf(FILED.id)).id;
+    await installedCard(FILED.name, phonePage).getByRole('button', { name: new RegExp(FILED.name) }).first().click();
+    await phonePage.waitForURL(`**/applications/${encodeURIComponent(fileId)}`, { timeout: timeoutMs });
+    await phoneContext.close();
+    return { note, ownerControls: controls, ownerReadsRefused: requests.filter(item => OWNER_READS.test(item)) };
+  });
 
-  // the only console errors are the refusals the probe provokes (a file that needs a replace confirmation, a broken file, a file over the limit)
-  const unexpected = evidence.browserErrors.filter(item => !/^console: Failed to load resource: the server responded with a status of (409|400|413)/.test(item));
-  check('BRW-console', unexpected.length === 0, `browser errors: ${unexpected.join(' | ') || 'none'}`);
-  evidence.result = evidence.softFailures.length ? 'Fail' : 'Pass';
+  await kase('P12', 'A desktop window bound to a node that needs connecting: the owner note names the node, no owner request (AC-007, DS-001)', async () => {
+    const remoteContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+    // The window reads with a non-owner credential (it stands in for what the node lets a not-connected window read).
+    await remoteContext.setExtraHTTPHeaders({ authorization: `Bearer ${credential}` });
+    await remoteContext.addInitScript(({ nodeUrl }) => {
+      if (window !== window.top) return;
+      localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+      // The desktop shell, standing in: this window is bound to the remote entry "Studio Node", whose connection the
+      // desktop does not hold (needs_connecting). Every other shell call does nothing.
+      const now = new Date().toISOString();
+      const known = {
+        getNodeRegistrySnapshot: async () => ({ version: 1, nodes: [
+          { id: 'embedded-local', name: 'Embedded Node', baseUrl: nodeUrl, nodeType: 'embedded', createdAt: now, updatedAt: now },
+          { id: 'studio-node', name: 'Studio Node', baseUrl: nodeUrl, nodeType: 'remote', createdAt: now, updatedAt: now },
+        ] }),
+        getWindowContext: async () => ({ windowId: 2, entryId: 'studio-node' }),
+        checkServerHealth: async () => ({ status: 'ok' }),
+        getServerStatus: async () => ({ status: 'running', baseUrl: nodeUrl, urls: {} }),
+        getNodeAccessStates: async () => ({ 'embedded-local': 'connected', 'studio-node': 'needs_connecting' }),
+        getAppLocale: async () => 'en',
+      };
+      window.electronAPI = new Proxy(known, {
+        get: (target, key) => (key in target ? target[key] : (String(key).startsWith('on') ? () => () => undefined : async () => undefined)),
+      });
+    }, { nodeUrl: frontendUrl });
+    const remotePage = await remoteContext.newPage();
+    watch(remotePage, '(needs-connecting)');
+    const requests = recordRequests(remotePage);
+    await remotePage.goto(`${frontendUrl}/applications`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await remotePage.locator(t('applications-owner-note')).waitFor({ timeout: timeoutMs });
+    await installedCard(FILED.name, remotePage).waitFor({ timeout: timeoutMs });
+    await remotePage.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
+    await sleep(1500);
+    const note = await text(t('applications-owner-note'), remotePage);
+    assert(note.startsWith('This AutoByteus does not control Studio Node yet.'), 'the note names the node', note);
+    const controls = await remotePage.locator(ownerControls).count();
+    assert(controls === 0, 'no owner controls', controls);
+    const ownerRequests = requests.filter(item => OWNER_READS.test(item));
+    assert(ownerRequests.length === 0, 'no owner request from a window that needs connecting', ownerRequests);
+    await shot('P12-needs-connecting', remotePage);
+    await remoteContext.close();
+    return { note, ownerControls: controls, requests };
+  });
+
+  await kase('P13', 'zh-CN: the page reads in Chinese with no raw message keys', async () => {
+    const zhContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
+    await attachToBrowserContext(zhContext);
+    await zhContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+    const zhPage = await zhContext.newPage();
+    watch(zhPage, '(zh-CN)');
+    await openPage(zhPage);
+    await availableCard(LISTED.listingId, zhPage).waitFor({ timeout: timeoutMs });
+    const zhText = (await zhPage.locator('main').first().innerText()).replace(/\s+/g, ' ');
+    await shot('P13-zh-cn', zhPage);
+    assert(/从文件或文件夹安装/.test(zhText) && /已安装/.test(zhText) && /可安装/.test(zhText), 'zh-CN texts', zhText.slice(0, 300));
+    assert(!/applicationsPage\.|applications\.pages\.|\{\{/.test(zhText), 'no raw key or placeholder', zhText.slice(0, 300));
+    await zhContext.close();
+    return { sample: zhText.slice(0, 200) };
+  });
+
+  await kase('P14', 'A restart with ENABLE_APPLICATIONS=true in .env: the line is removed, the page opens (AC-008)', async () => {
+    evidence.cleanup.firstBackend = await stop(backend);
+    await fs.appendFile(envFile, 'ENABLE_APPLICATIONS=true\n');
+    await startBackend();
+    const envText = await fs.readFile(envFile, 'utf8');
+    assert(!/ENABLE_APPLICATIONS/.test(envText), 'the .env line is removed at start', envText);
+    await waitForDevServerReady(frontendUrl, { timeoutMs });
+    await openPage();
+    await installedCard(FILED.name).waitFor({ timeout: timeoutMs });
+    await shot('P14-after-restart');
+    return { envAfterStart: envText.split('\n').filter(Boolean).map(line => line.split('=')[0]) };
+  });
+
+  phase = 'finish';
+  evidence.listFetches = listFetches;
+  const unexpected = evidence.browserErrors.filter(item => !PROVOKED_REFUSAL.test(item));
+  evidence.unexpectedBrowserErrors = unexpected;
+  assert(unexpected.length === 0, 'browser errors', unexpected);
+  evidence.result = 'Pass';
   await context.close();
 } catch (error) {
-  evidence.error = error?.stack || String(error);
+  evidence.error = redactCredentials(error?.stack || String(error));
+  evidence.failedPhase = phase;
+  if (evidence.cases[phase]?.result === 'Started') evidence.cases[phase].result = 'Fail';
   process.stderr.write(`${evidence.error}\n`);
-  try { if (browser) { const pages = browser.contexts().flatMap(item => item.pages()); if (pages[0]) await pages[0].screenshot({ path: path.join(outputDir, 'FAILURE.png') }); } } catch { /* the page is gone */ }
+  try {
+    const pages = browser ? browser.contexts().flatMap(item => item.pages()) : [];
+    for (const [index, open] of pages.entries()) await open.screenshot({ path: path.join(outputDir, `FAILURE-${index}.png`), fullPage: true });
+  } catch { /* the page is gone */ }
 } finally {
   if (browser) await browser.close().catch(error => { evidence.cleanup.browserError = error.message; });
   try { evidence.cleanup.frontend = await stop(frontend); } catch (error) { evidence.cleanup.frontendError = error.message; }
@@ -505,7 +691,11 @@ try {
   }
   if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
-  await fs.writeFile(path.join(outputDir, 'result.json'), JSON.stringify(evidence, null, 2));
+  await fs.writeFile(path.join(outputDir, 'result.json'), redactCredentials(JSON.stringify(evidence, null, 2)));
+  for (const log of ['backend.log', 'frontend.log']) {
+    const file = path.join(outputDir, log);
+    if (existsSync(file)) await fs.writeFile(file, redactCredentials(await fs.readFile(file, 'utf8')));
+  }
   process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
   if (evidence.result !== 'Pass') process.exitCode = 1;
 }

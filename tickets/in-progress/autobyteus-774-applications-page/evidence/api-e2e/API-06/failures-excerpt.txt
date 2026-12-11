@@ -1,0 +1,53 @@
+# API-06 whole server E2E: pnpm test:e2e; commit 1c7177b39f (code 19d767ec23) + API/E2E test edits (uncommitted at start); env: cleanenv.sh (env -i PATH, HOME=/private/tmp/api774/home-api06, TMPDIR, USER, LANG); node v22.23.1; started 2026-12-11T10:03:14Z
+# excerpt: failing files, the summary and each failure's first message (full log: whole-server-e2e.log)
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests | 1 failed) 31445ms
+ ❯ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests | 4 failed) 5640ms
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts (6 tests | 6 failed) 99207ms
+ ❯ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests | 4 skipped) 3080ms
+ ❯ tests/e2e/applications/application-run-request.e2e.test.ts (1 test | 1 failed) 2953ms
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test | 1 skipped) 2474ms
+ ❯ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts:296:15
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts:567:48
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:282:17
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:303:20
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:322:18
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:351:62
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:389:41
+ ❯ tests/e2e/applications/application-run-control.e2e.test.ts:438:21
+ ❯ tests/e2e/applications/application-run-deletion.e2e.test.ts:294:17
+ ❯ tests/e2e/applications/application-run-deletion.e2e.test.ts:321:17
+ ❯ tests/e2e/applications/application-run-deletion.e2e.test.ts:351:17
+ ❯ tests/e2e/applications/application-run-deletion.e2e.test.ts:399:17
+ ❯ tests/e2e/applications/application-run-request.e2e.test.ts:118:54
+ FAIL  tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts > an application's runs stay outside the node's collaboration (autobyteus-80 REQ-011)
+AssertionError: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/standalone-application-configuration.e2e.test.ts > standalone host with an application that declares configuration fields
+Error: standalone host exited 92
+ApplicationSetupRequiredError: Application setup is required: configuration-probe/slot:probeTeam: Not signed in on this node. Run `agy` to sign in.; configuration-probe/slot:probeTeam: Not signed in on this node. Run `agy` to sign in.
+ FAIL  tests/e2e/applications/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)
+AssertionError: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)
+AssertionError: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)
+AssertionError: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)
+Error: Timed out waiting for activity: one Working, one Done; last value: []
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)
+AssertionError: expected +0 to be 1 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)
+AssertionError: expected [] to include 'bundle-app__6170706c69636174696f6e2d6…'
+ FAIL  tests/e2e/applications/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011)
+AssertionError: expected { success: false, …(2) } to match object { success: false, …(1) }
+ FAIL  tests/e2e/applications/application-run-deletion.e2e.test.ts > an application deletes its runs, sees its team live, and keeps an attached run across a restart (autobyteus-80) > ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing
+AssertionError: launchProbeRun: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-deletion.e2e.test.ts > an application deletes its runs, sees its team live, and keeps an attached run across a restart (autobyteus-80) > ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)
+AssertionError: launchProbeRun: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-deletion.e2e.test.ts > an application deletes its runs, sees its team live, and keeps an attached run across a restart (autobyteus-80) > ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)
+AssertionError: launchProbeRun: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-deletion.e2e.test.ts > an application deletes its runs, sees its team live, and keeps an attached run across a restart (autobyteus-80) > ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminde
+AssertionError: launchProbeRun: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ FAIL  tests/e2e/applications/application-run-request.e2e.test.ts > an application's runs show what they were asked (record E request, SR-010) > names an app-started single-agent run and team run by their first input, in Agent activity and in the run history
+AssertionError: {"detail":"Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'.; Credential readiness is unsupported for model runtime 'antigravity_cli'."}: expected 500 to be 200 // Object.is equality
+ Test Files  6 failed | 147 passed | 195 skipped (348)
+      Tests  12 failed | 678 passed | 938 skipped (1628)
+exit=1 finished 2026-12-11T10:31:54Z
