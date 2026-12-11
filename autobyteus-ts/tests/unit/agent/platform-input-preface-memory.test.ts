@@ -12,10 +12,12 @@ import { MemoryIngestInputProcessor } from '../../../src/agent/input-processor/m
 import { LLMRequestAssembler } from '../../../src/agent/llm-request-assembler.js';
 import {
   platformInputPrefaceMetadata,
+  prefaceShownWithInput,
   readPlatformInputPreface,
   stripPlatformInputPreface,
 } from '../../../src/agent/message/platform-input-preface-metadata.js';
 import { buildLLMUserMessage } from '../../../src/agent/message/multimodal-message-builder.js';
+import { presentAsNoticeMetadata } from '../../../src/agent/message/present-as-notice-metadata.js';
 import { SenderType } from '../../../src/agent/sender-type.js';
 import { BaseLLM } from '../../../src/llm/base.js';
 import { LLMModel } from '../../../src/llm/models.js';
@@ -106,6 +108,16 @@ describe('platform input preface metadata', () => {
     expect(readPlatformInputPreface({})).toBeNull();
   });
 
+  // autobyteus-83 REQ-011: the one rule for which notice an input's row shows under "Show the full message".
+  it('shows a preface with its input only when it has no row of its own and the input has content', () => {
+    expect(prefaceShownWithInput({ recordAsNotice: false, originalContent: 'Carry on.' })).toBe(true);
+    // a notice that is its own row (a skill update, a restart notice) is not repeated on the input
+    expect(prefaceShownWithInput({ recordAsNotice: true, originalContent: 'Carry on.' })).toBe(false);
+    expect(prefaceShownWithInput({ originalContent: 'Carry on.' })).toBe(false);
+    // a notice that is the whole message has no input to carry it
+    expect(prefaceShownWithInput({ recordAsNotice: false, originalContent: null })).toBe(false);
+  });
+
   it('takes the input part after the notice, keeping processor changes, and falls back to the original', () => {
     const preface = { content: NOTICE, senderId: SENDER, originalContent: 'Do the task.' };
     expect(stripPlatformInputPreface(`${NOTICE}\n\nDo the task, processed.`, preface)).toBe('Do the task, processed.');
@@ -150,6 +162,35 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
     expect(traces.map((trace) => [trace.traceType, trace.content])).toEqual([['user', 'Carry on.']]);
     expect(userEntry.content).toBe(`${HANDOVER}\n\nCarry on.`);
     expect(linkedTraceIds(userEntry)).toEqual([traces[0]!.id]);
+    // autobyteus-83 REQ-011: the input's trace keeps the hand-over it was read with, for "Show the full message".
+    expect(traces[0]!.preface).toBe(HANDOVER);
+    expect(RawTraceItem.fromDict(traces[0]!.toDict()).preface).toBe(HANDOVER);
+  });
+
+  // autobyteus-83 REQ-011: the same hand-over on an input presented as a notice (the continue notice after a switch).
+  it('keeps the hand-over on the notice trace of an input presented as a notice', async () => {
+    const HANDOVER = '[System: runtime hand-over] Another agent worked on this run before you.';
+    const SENTENCE = 'Continue the task where it was left off.';
+    const combined = new AgentInputUserMessage(`${HANDOVER}\n\n${SENTENCE}`, SenderType.SYSTEM, null, {
+      message_id: 'notice-9',
+      ...presentAsNoticeMetadata({ senderId: 'system.failed_turn_continue' }),
+      ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: SENTENCE, noticeId: 'n-9', recordAsNotice: false }),
+    });
+    const { traces } = await ingestAndAssemble(combined);
+
+    expect(traces.map((trace) => [trace.traceType, trace.content, trace.senderId, trace.messageId, trace.preface])).toEqual([
+      ['system_task_notification', SENTENCE, 'system.failed_turn_continue', 'notice-9', HANDOVER],
+    ]);
+    expect(RawTraceItem.fromDict(traces[0]!.toDict()).preface).toBe(HANDOVER);
+  });
+
+  it('a notice that is its own row leaves no preface on its input', async () => {
+    const combined = new AgentInputUserMessage(`${NOTICE}\n\nPlease review PR 12.`, SenderType.USER, null,
+      platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'Please review PR 12.', noticeId: 'notice-1' }));
+    const { traces } = await ingestAndAssemble(combined);
+
+    expect(traces.map((trace) => trace.preface)).toEqual([undefined, undefined]);
+    expect('preface' in traces[1]!.toDict()).toBe(false);
   });
 
   it('records a notice-only message as one system notice and no user message', async () => {

@@ -31,6 +31,11 @@ export type RawTraceItemOptions = {
   dedupeKey?: string;
   /** On a `user` trace: the peer node whose owner wrote it (autobyteus-677 REQ-003); absent for this node's person. */
   peerOwnerNode?: string | null;
+  /**
+   * On a `user` or `system_task_notification` trace: the platform notice the model read in front of this input, shown with
+   * it under "Show the full message" (autobyteus-83 REQ-011). Absent for an input that carried none; an older trace has none.
+   */
+  preface?: string | null;
 };
 
 /**
@@ -60,6 +65,7 @@ export class RawTraceItem {
   readonly messageId?: string;
   readonly dedupeKey?: string;
   readonly peerOwnerNode?: string;
+  readonly preface?: string;
 
   constructor(options: RawTraceItemOptions) {
     this.id = options.id;
@@ -86,9 +92,11 @@ export class RawTraceItem {
       this.messageId = normalizeInputKey(options.messageId);
       this.dedupeKey = normalizeInputKey(options.dedupeKey);
       this.peerOwnerNode = normalizeInputKey(options.peerOwnerNode);
+      this.preface = normalizeInputKey(options.preface);
     } else if (this.traceType === 'system_task_notification') {
       // A notice's one id (autobyteus-526), the same as on its published notice.
       this.messageId = normalizeInputKey(options.messageId);
+      this.preface = normalizeInputKey(options.preface);
     }
   }
 
@@ -117,8 +125,10 @@ export class RawTraceItem {
       if (this.messageId) data.message_id = this.messageId;
       if (this.dedupeKey) data.dedupe_key = this.dedupeKey;
       if (this.peerOwnerNode) data.peer_owner_node = this.peerOwnerNode;
-    } else if (this.traceType === 'system_task_notification' && this.messageId) {
-      data.message_id = this.messageId;
+      if (this.preface) data.preface = this.preface;
+    } else if (this.traceType === 'system_task_notification') {
+      if (this.messageId) data.message_id = this.messageId;
+      if (this.preface) data.preface = this.preface;
     }
 
     return data;
@@ -147,7 +157,8 @@ export class RawTraceItem {
       senderId: typeof data.sender_id === 'string' ? data.sender_id : null,
       messageId: normalizeInputKey(data.message_id),
       dedupeKey: normalizeInputKey(data.dedupe_key),
-      peerOwnerNode: normalizeInputKey(data.peer_owner_node)
+      peerOwnerNode: normalizeInputKey(data.peer_owner_node),
+      preface: normalizeInputKey(data.preface)
     });
   }
 }
