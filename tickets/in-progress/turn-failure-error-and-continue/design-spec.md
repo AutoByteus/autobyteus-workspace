@@ -947,7 +947,7 @@ The archive read uses autobyteus-ts `RunMemoryFileStore`'s public methods, which
 - `listCompleteRawTraceArchiveSegments()` gives the manifest's complete segments in order;
 - `getCompleteRawTraceArchiveSegmentPathByFileName(fileName)` gives each segment's path for the same backward read;
 - a pending segment is skipped, as every reader of the archive does today.
-That adds a new edge: `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, already imported by `agent-memory/store` and `agent-memory/services`. A small backward-line reader (`readJsonlRecordsBackwards(filePath)`, a generator of parsed records, last line first, skipping a damaged end line under `jsonl-log-file.ts`'s line rule) is added beside the reader in `agent-execution/turn-failures/`. Nothing else reads backwards today.
+That adds a new edge: `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, already imported by `agent-memory/store` and `agent-memory/services`. A small backward-line reader (`readJsonlRecordsBackwards(filePath)`, a generator of parsed records, last line first, skipping a damaged end line under `jsonl-log-file.ts`'s line rule) was planned beside the reader in `agent-execution/turn-failures/`. **Withdrawn by SR-011:** `jsonl-log-file.ts` already owns backward reading; the scan is added there and exposed by `RunMemoryFileStore`.
 
 ### Claims after a restart, and the replay
 
