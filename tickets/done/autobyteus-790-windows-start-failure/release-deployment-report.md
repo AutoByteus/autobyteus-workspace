@@ -118,19 +118,28 @@ terminal message and `handoff-summary.md`.
 - Pre-commit checks: Secret Gate `scripts/check_secrets.sh origin/personal..HEAD` → `PASS (no secrets found)` (8 commits);
   `python3 scripts/check_repository_artifact_hygiene.py` → passed (no `:` or other Windows-hostile characters in the
   ticket's file names; longest tracked path 200 characters, not this ticket's). Both repeated on the merged state below.
-- Ticket branch commit result: (filled at finalization, see Finalization Record)
-- Ticket branch push result: (filled at finalization)
+- Ticket branch commit result: `Completed`: `3e91750110` (the docs sync report, handoff summary, this report, the revision
+  record and the move to `tickets/done/`) on top of the API/E2E fast-forward `3514a3e1d2`
+- Ticket branch push result: `Completed`: `aa15f2f287..3e91750110` on `origin/codex/autobyteus-790-windows-start-failure`
+  (Secret Gate before the push: `PASS`, 9 commits)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: (filled at finalization)
-- Delivery-owned edits protected before re-integration: `Not needed` unless the target advanced (filled at finalization)
-- Re-integration before final merge result: (filled at finalization)
-- Target branch update result: (filled at finalization)
-- Merge into target result: (filled at finalization)
-- Push target branch result: (filled at finalization)
-- User's checkout of the target branch (path): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo` (filled at finalization)
-- Repository finalization status: (filled at finalization)
-- Blocker (if applicable): `None` so far
+- Target advanced after verification / acceptance: `No` (`origin/personal` was `de5fcf8d3b` at the start of delivery, before
+  the merge and at the push; fetched each time)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/autobyteus-790-windows-start-failure` created from
+  `origin/personal` `de5fcf8d3b` in the ticket worktree
+- Merge into target result: `Completed`: `git merge --no-ff codex/autobyteus-790-windows-start-failure` → merge commit
+  `52c5b43c49` (no conflicts). On the merged state: Secret Gate `PASS` (10 commits), artifact hygiene passed
+- Push target branch result: `Completed`: `de5fcf8d3b..52c5b43c49` to `origin/personal`; this finalization record follows
+  as a second, documents-only commit (its hash is in the terminal message)
+- User's checkout of the target branch (path): `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`: `Updated to
+  52c5b43c49` (on `personal`, no local commits the remote lacks, `git merge --ff-only origin/personal`; its 48 uncommitted
+  changes, other tickets' files and untracked build folders, were not touched). Fast-forwarded the same way to the record
+  commit afterwards; the terminal message names the final commit
+- Repository finalization status: `Completed`
+- Blocker (if applicable): `None`
 
 ## Release / Publication / Deployment
 
@@ -153,7 +162,19 @@ terminal message and `handoff-summary.md`.
 
 ## Post-Finalization Cleanup
 
-(filled at finalization, see Finalization Record)
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-790-windows-start-failure`
+  (branch `codex/autobyteus-790-windows-start-failure`, merged; also the local `finalize/autobyteus-790-windows-start-failure`)
+- Worktree cleanup result: `Completed` right after this record commit was pushed (`git worktree remove`; its two untracked
+  `dist/` build folders went with it); the terminal message confirms it
+- Worktree prune result: `Completed` (`git worktree prune`)
+- Local ticket branch cleanup result: `Completed` (`git branch -d` on the ticket branch, the finalize branch and API/E2E's
+  `codex/autobyteus-790-api-e2e`, whose tip `3514a3e1d2` is an ancestor of `origin/personal`; `-d` refuses otherwise)
+- Remote branch cleanup result: `codex/autobyteus-790-windows-start-failure` stays on the remote like earlier tickets'
+  branches. The throwaway `diag/autobyteus-790-windows-start` and the runs and artifacts of CLN-001 are the Solution
+  Designer's (CLN-001), with API/E2E's additions: diag commit `320e2712c9` and runs 48838638682 and 48842821394
+- Scratch: delivery's `/tmp/del790/` deleted. API/E2E's clone `/private/tmp/api790` (its scratch, branch merged) removed at
+  its request after the fast-forward, having checked that its branch tip is in the repository and nothing of it runs
+- Blocker: `None`
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -196,4 +217,12 @@ diagnostic workflow in `evidence/api-e2e/diag-round5/`), and the user's own conf
 
 ## Final Status
 
-(filled at finalization, see Finalization Record)
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (evidence `Sufficient`; no user check
+  needed; the user's own machine can be confirmed only after a release)
+- Repository finalization complete: `Yes` (merge `52c5b43c49` on `origin/personal`, then this record commit)
+- Applicable release/deployment/rollout complete or not required: `Yes` (`Not required`: no release asked for)
+- Applicable safe cleanup complete or not required: `Yes` (see Post-Finalization Cleanup)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this commit (the message names the commit)
+- Terminal message/reference: the `send_message_to` to `/solution_designer` that follows this commit
