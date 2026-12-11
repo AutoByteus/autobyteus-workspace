@@ -1,0 +1,16 @@
+@autobyteus/application-sdk-contracts
+  tarball sha512-GoATWgi1Y7ebFccgEUV7Ou5HwNMFKejdw3cT1SM1daIJp/cUYX4/rEoDaUX7bfL6aSj4L2WBh2EI3P4rV7gFmg==
+  registry sha512-GoATWgi1Y7ebFccgEUV7Ou5HwNMFKejdw3cT1SM1daIJp/cUYX4/rEoDaUX7bfL6aSj4L2WBh2EI3P4rV7gFmg==
+  MATCH
+@autobyteus/application-frontend-sdk
+  tarball sha512-RAf0XUWyfWcBbT1yGHBM5LlnUexh/AC9zdOq0i7kDyA1iTG7CqJPU2hYo7Ycck9E3T+gRQznxLyiP/B7ddSkqQ==
+  registry sha512-RAf0XUWyfWcBbT1yGHBM5LlnUexh/AC9zdOq0i7kDyA1iTG7CqJPU2hYo7Ycck9E3T+gRQznxLyiP/B7ddSkqQ==
+  MATCH
+@autobyteus/application-backend-sdk
+  tarball sha512-bHggSDnGzLHSmHmEwjnCU0KleKZ7gRZVfLY16zzPU/cusOfleU21W6sNBLGh+DfNFZ0NmWOIPxVOtir1+tTMLg==
+  registry sha512-bHggSDnGzLHSmHmEwjnCU0KleKZ7gRZVfLY16zzPU/cusOfleU21W6sNBLGh+DfNFZ0NmWOIPxVOtir1+tTMLg==
+  MATCH
+@autobyteus/application-devkit
+  tarball sha512-RyGSoZeNoktWr4SuYcfQHsxtW4snpzjOUBn4SC/uQXwZi5Npyu8kXs+FyrKglMLD8P2iVrBwbXmE4XfMgYAJDQ==
+  registry sha512-RyGSoZeNoktWr4SuYcfQHsxtW4snpzjOUBn4SC/uQXwZi5Npyu8kXs+FyrKglMLD8P2iVrBwbXmE4XfMgYAJDQ==
+  MATCH

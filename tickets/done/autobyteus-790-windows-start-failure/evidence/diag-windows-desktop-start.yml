@@ -1,0 +1,153 @@
+name: Diagnostic autobyteus-790 - Windows desktop start
+
+# One-off diagnostic for autobyteus-790 (a user's Windows desktop app exits at start-up). Runs only on the
+# throwaway branch it lives on; never merged. Installs a PUBLISHED Windows installer silently (SHA-256 checked),
+# optionally adds a diagnostic hook and/or raises the shutdown module's 250 ms IPC limit in the INSTALLED copy
+# on this runner only, starts the app, waits for the embedded server to listen or exit, and uploads the logs.
+# Earlier rounds of this file (runs 48830628625, 48831179244, 48832397311) installed 1.5.15 and 1.5.16-beta.4
+# to the default folder and to D:\Users\Administrator\AppData\Local\Programs\AutoByteus.
+
+on:
+  push:
+    branches:
+      - "diag/autobyteus-790-windows-start"
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    name: ${{ matrix.label }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "1.5.15 hook"
+            version: "1.5.15"
+            sha256: "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e"
+            hook: true
+            raise_limit: false
+          - label: "1.5.15 hook + 250ms limit raised (control)"
+            version: "1.5.15"
+            sha256: "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e"
+            hook: true
+            raise_limit: true
+          - label: "1.5.14"
+            version: "1.5.14"
+            sha256: "dd3a8e3296e06e5794cd15449417524d83235b40f490c64a81eb0c408636a66f"
+            hook: false
+            raise_limit: false
+          - label: "1.5.9"
+            version: "1.5.9"
+            sha256: "3f168dff0d1909f9e4f153391da2c0a4e0b28b30c538b8c26338c7e566930aae"
+            hook: false
+            raise_limit: false
+          - label: "1.5.8"
+            version: "1.5.8"
+            sha256: "30c2b461587815246355eb7e992fff940ea3b5d09b06650b35ef0c2a4d380644"
+            hook: false
+            raise_limit: false
+    steps:
+      - name: Machine facts
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+          Write-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"
+
+      - name: Download and verify the published installer
+        shell: pwsh
+        run: |
+          $v = "${{ matrix.version }}"
+          $url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"
+          $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+          Invoke-WebRequest -Uri $url -OutFile $exe
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Write-Host "size=$((Get-Item $exe).Length) sha256=$hash"
+          if ($hash -ne "${{ matrix.sha256 }}") { throw "SHA-256 mismatch" }
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+          $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"
+          $p = Start-Process -FilePath $exe -ArgumentList @("/S") -PassThru
+          if (-not $p.WaitForExit(600000)) { throw "installer timeout" }
+          Write-Host "installer exit=$($p.ExitCode)"
+          Get-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          if (-not (Test-Path "$dir\AutoByteus.exe")) { throw "AutoByteus.exe not found in $dir" }
+          "INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Checkout the diagnostic hook
+        if: matrix.hook
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/diag-790
+
+      - name: Install the diagnostic hook into the installed server (temporary, this runner only)
+        if: matrix.hook
+        shell: pwsh
+        run: |
+          $server = Join-Path $env:INSTALL_DIR "resources\server\dist"
+          Copy-Item ".github\diag-790\diag-hook.mjs" (Join-Path $server "diag-hook-790.mjs")
+          $app = Join-Path $server "app.js"
+          $orig = Get-Content -Raw $app
+          Set-Content -NoNewline -Path $app -Value ("import `"./diag-hook-790.mjs`";`n" + $orig)
+          Get-Content $app -TotalCount 2
+
+      - name: Raise the 250 ms shutdown IPC limit in the installed copy (control)
+        if: matrix.raise_limit
+        shell: pwsh
+        run: |
+          $f = Join-Path $env:INSTALL_DIR "resources\server\dist\shutdown\server-process-shutdown.js"
+          $src = Get-Content -Raw $f
+          $count = ([regex]::Matches($src, "Shutdown IPC flush timed out'\)\), 250\)")).Count
+          Write-Host "occurrences of the 250 ms limit: $count"
+          if ($count -ne 1) { Select-String -Path $f -Pattern "250" | ForEach-Object { $_.Line }; throw "expected exactly one 250 ms limit" }
+          $src = $src -replace "Shutdown IPC flush timed out'\)\), 250\)", "Shutdown IPC flush timed out')), 60000)"
+          Set-Content -NoNewline -Path $f -Value $src
+          Select-String -Path $f -Pattern "Shutdown IPC flush timed out" | ForEach-Object { $_.Line.Trim() }
+
+      - name: Start the app and wait for the embedded server
+        shell: pwsh
+        run: |
+          $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+          $serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"
+          $app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru
+          $outcome = "timeout"
+          for ($i = 0; $i -lt 150; $i++) {
+            Start-Sleep -Seconds 1
+            $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }
+            $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }
+            if ($s -match "Server listening on" -or $a -match "Emitting status change: running") { $outcome = "listening"; break }
+            if ($a -match "Server process exited") { $outcome = "exited"; break }
+          }
+          Start-Sleep -Seconds 5
+          Write-Host "OUTCOME=$outcome after ${i}s"
+          Get-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Show and collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "logs"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $base = Join-Path $env:USERPROFILE ".autobyteus"
+          if (Test-Path $base) {
+            Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {
+              Write-Host "===== $($_.FullName)"
+              Get-Content $_.FullName | Select-Object -Last 120
+              Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))
+            }
+          } else { Write-Host "no $base" }
+          $diag = Join-Path $env:TEMP "autobyteus-790-diag.txt"
+          if (Test-Path $diag) { Write-Host "===== $diag"; Get-Content $diag; Copy-Item $diag $out } else { Write-Host "no $diag" }
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.version }}-${{ matrix.raise_limit && 'raised' || 'as-published' }}
+          path: ${{ runner.temp }}/logs
+          if-no-files-found: warn

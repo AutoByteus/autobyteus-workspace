@@ -1,0 +1,1321 @@
+1.5.15 / d-drive	UNKNOWN STEP	﻿2026-12-11T16:59:37.3689671Z Current runner version: '2.338.2'
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3710207Z ##[group]Runner Image Provisioner
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3710770Z Hosted Compute Agent
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3711116Z Version: 20261207.648
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3711490Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3711889Z Build Date: 2026-12-07T12:11:09Z
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3712298Z Worker ID: {5cc9be8d-5f05-47f9-a950-bc1cf130349b}
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3712735Z Region: centralus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3713038Z Cloud: Azure
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3713362Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3714117Z ##[group]Operating System
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3714476Z Microsoft Windows Server 2025
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3715225Z 10.0.26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3715555Z Datacenter
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3715847Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3716147Z ##[group]Runner Image
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3716530Z Image: windows-2025-vs2026
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3716863Z Version: 20261207.335.1
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3717863Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3718836Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3719384Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3720017Z ##[group]GITHUB_TOKEN Permissions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3721405Z Contents: read
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3721743Z Metadata: read
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3722047Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3723489Z Secret source: Actions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3723991Z Cache mode: write
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3724500Z Prepare workflow directory
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3966436Z Prepare all required actions
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.4020823Z Getting action download info
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.7509750Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.9889972Z Complete job name: 1.5.15 / d-drive
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1209819Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1210838Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1211563Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1212191Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1213006Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1768212Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1768819Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5482359Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5545707Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5546438Z [32;1mVersion        : [0m10.0.26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5546822Z [32;1mBuildNumber    : [0m26100
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5547171Z [32;1mOSArchitecture : [0m64-bit
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5547371Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5870358Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8256051Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8270468Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8272564Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8273871Z C    C:\                                      132089950208  28849668096
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8274999Z D    D:\                                         117772288 236087599104
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8276214Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 132089950208  28849668096
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.8277148Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.7719649Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.7989464Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.7992962Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.7993221Z 
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9098039Z ##[group]Run $v = "1.5.15"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9098340Z [36;1m$v = "1.5.15"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9098811Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9099212Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9099463Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9099714Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9099977Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9100341Z [36;1mif ($hash -ne "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e") { throw "SHA-256 mismatch" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9151424Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9151683Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.4375707Z size=275147667 sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5010894Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5011345Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5011554Z [36;1mif ("d-drive" -eq "d-drive") {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5011775Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5012068Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5012525Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5012790Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -PassThru[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5013131Z [36;1m} else {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5013332Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5013581Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -PassThru[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5013801Z [36;1m}[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5014087Z [36;1m# Wait for the installer process only (Start-Process -Wait also waits for every child it starts).[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5014620Z [36;1mif (-not $p.WaitForExit(600000)) { Write-Host "installer still running after 10 min"; Get-Process | Format-Table Id,ProcessName,StartTime -AutoSize; throw "installer timeout" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5015056Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5015372Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Format-Table Id,ProcessName,Path -AutoSize[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5015812Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5016122Z [36;1mStart-Sleep -Seconds 2[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5016298Z [36;1m$logs = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5016488Z [36;1mif (Test-Path $logs) {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5016746Z [36;1m  # The installer started the app: keep its data (the next start then meets an existing database, as the[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5017067Z [36;1m  # user's did) and keep a copy of the logs of that first start.[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5017376Z [36;1m  Write-Host "NOTE: .autobyteus exists right after install (the installer started the app)"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5017669Z [36;1m  $first = Join-Path $env:RUNNER_TEMP "logs\first-start"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5017921Z [36;1m  New-Item -ItemType Directory -Force -Path $first | Out-Null[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5018314Z [36;1m  Get-ChildItem -Recurse $logs -Filter *.log | ForEach-Object { Copy-Item $_.FullName (Join-Path $first ($_.Directory.Name + "-" + $_.Name)) }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5018648Z [36;1m}[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5018985Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5020024Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5074920Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T16:59:47.5075173Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:51.2899089Z installer exit=0
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3651333Z ##[group]Run $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3651716Z [36;1m$appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3652022Z [36;1m$serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3652340Z [36;1m$app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3652569Z [36;1m$outcome = "timeout"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3652714Z [36;1mfor ($i = 0; $i -lt 120; $i++) {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3652875Z [36;1m  Start-Sleep -Seconds 1[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3653152Z [36;1m  $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3653417Z [36;1m  $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3653690Z [36;1m  if ($s -match "Server listening on") { $outcome = "listening"; break }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3653983Z [36;1m  if ($a -match "Server process exited") { $outcome = "exited"; break }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3654252Z [36;1m}[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3654428Z [36;1mStart-Sleep -Seconds 3[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3654605Z [36;1mWrite-Host "OUTCOME=$outcome after ${i}s"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3654852Z [36;1m"OUTCOME=$outcome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3655234Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3703545Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3703759Z env:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3703934Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:01:53.3704144Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.7590862Z OUTCOME=exited after 14s
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8401146Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8401614Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8401925Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8402184Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8402396Z [36;1mif (Test-Path $base) {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8402628Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8402930Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8403209Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8403569Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8403860Z [36;1m  }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8404013Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8454250Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8454490Z env:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8454666Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8454872Z   OUTCOME: exited
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:11.8454989Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1392379Z ===== C:\Users\runneradmin\.autobyteus\logs\app.log
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1454591Z [2026-12-11T17:01:53.781Z] [INFO] [electron] Application started
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1456188Z [2026-12-11T17:01:53.863Z] [INFO] [electron] Creating server manager for platform: win32
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1457047Z [2026-12-11T17:01:53.864Z] [INFO] [electron.server.app-data] Created app data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1458091Z [2026-12-11T17:01:53.864Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1459878Z [2026-12-11T17:01:53.865Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1461007Z [2026-12-11T17:01:53.865Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1461908Z [2026-12-11T17:01:53.899Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:50404
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1463028Z [2026-12-11T17:01:53.971Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///D:/Users/Administrator/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1463754Z [2026-12-11T17:01:53.971Z] [INFO] [electron] ServerStatusManager: Starting internal server
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1464354Z [2026-12-11T17:01:53.972Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1465229Z [2026-12-11T17:01:53.972Z] [INFO] [electron.server.base-server-manager] Server installation directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1466019Z [2026-12-11T17:01:53.972Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1466878Z [2026-12-11T17:01:53.973Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1467535Z [2026-12-11T17:01:53.973Z] [INFO] [electron.server.app-data] Generated runtime .env at: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1468165Z [2026-12-11T17:01:53.974Z] [INFO] [electron.server.app-data] First-run initialization completed successfully
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1468635Z [2026-12-11T17:01:53.978Z] [INFO] [electron] Starting server with port: 29695
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1469308Z [2026-12-11T17:01:53.978Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1469990Z [2026-12-11T17:01:53.978Z] [INFO] [electron] Working directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1472842Z [2026-12-11T17:01:53.978Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1473861Z [2026-12-11T17:01:53.978Z] [INFO] [electron] Executing: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\AutoByteus.exe D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1474702Z [2026-12-11T17:01:54.007Z] [INFO] [electron] private network: all addresses DIRECT
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1475154Z [2026-12-11T17:01:54.071Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1476137Z [2026-12-11T17:01:54.072Z] [INFO] [electron.embedded-server.stdout] App root directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1476827Z [2026-12-11T17:01:54.072Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1477468Z [2026-12-11T17:01:54.072Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1478121Z [2026-12-11T17:01:54.072Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1479538Z [2026-12-11T17:01:54.073Z] [INFO] [electron.embedded-server.stdout] ◇ injected env (2) from C:\Users\runneradmin\.autobyteus\server-data\.env // tip: ◈ secrets for agents [www.dotenvx.com]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1480228Z [2026-12-11T17:01:54.093Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1480816Z [2026-12-11T17:01:54.093Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1481491Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1482481Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1483258Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1483905Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1484563Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1485281Z [2026-12-11T17:01:54.095Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1485873Z [2026-12-11T17:01:54.096Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1486466Z [2026-12-11T17:01:54.096Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1487089Z [2026-12-11T17:01:54.096Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1487729Z [2026-12-11T17:01:54.096Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1488310Z [2026-12-11T17:01:54.096Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1488858Z [2026-12-11T17:01:55.720Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1489374Z [2026-12-11T17:01:55.941Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1490624Z [2026-12-11T17:01:55.944Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1491199Z [2026-12-11T17:01:56.340Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1491653Z [2026-12-11T17:01:56.441Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1492346Z [2026-12-11T17:01:56.447Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1493135Z [2026-12-11T17:01:56.523Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1495816Z [2026-12-11T17:01:56.553Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1496463Z [2026-12-11T17:01:56.724Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1497126Z [2026-12-11T17:01:58.245Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260203074245_init`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1497551Z [2026-12-11T17:01:58.339Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1497935Z [2026-12-11T17:01:59.728Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1498332Z [2026-12-11T17:02:00.340Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1498704Z [2026-12-11T17:02:01.973Z] [INFO] [electron] [updater] Checking for update
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1499309Z [2026-12-11T17:02:01.977Z] [INFO] [electron] [updater] Generated new staging user ID: 704d8f6f-5fd4-5243-8554-adfbfe35b41e
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1499856Z [2026-12-11T17:02:02.339Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1500804Z [2026-12-11T17:02:02.939Z] [INFO] [electron] [updater] Update for version 1.5.15 is not available (latest version: 1.5.15, downgrade is disallowed).
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1501397Z [2026-12-11T17:02:03.968Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260208094000_add_external_channel_tables`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1501889Z [2026-12-11T17:02:04.340Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1502385Z [2026-12-11T17:02:04.408Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1502985Z [2026-12-11T17:02:04.501Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209213000_remove_agent_conversation_tables`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1503534Z [2026-12-11T17:02:04.599Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210101500_add_agent_avatar`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1504048Z [2026-12-11T17:02:04.669Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210192000_add_agent_team_avatar`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1504485Z [2026-12-11T17:02:04.724Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1504971Z [2026-12-11T17:02:04.743Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1505711Z [2026-12-11T17:02:05.184Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260212070000_remove_workflow_definition`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1506279Z [2026-12-11T17:02:05.260Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260309103000_add_channel_binding_launch_preset`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1506823Z [2026-12-11T17:02:05.476Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1507370Z [2026-12-11T17:02:05.576Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331102000_remove_channel_bindings_table`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1508026Z [2026-12-11T17:02:05.655Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1508583Z [2026-12-11T17:02:06.020Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260517090000_add_app_data_migration_records`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1509105Z [2026-12-11T17:02:06.187Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260624090000_add_token_usage_ledger_events`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1509548Z [2026-12-11T17:02:06.339Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1510039Z [2026-12-11T17:02:06.385Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1510606Z [2026-12-11T17:02:06.756Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260629120000_add_token_usage_display_fields`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1511144Z [2026-12-11T17:02:06.915Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260702093000_token_usage_execution_address`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1511694Z [2026-12-11T17:02:07.052Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260726090000_add_secret_vault`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1512283Z [2026-12-11T17:02:07.200Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260730090000_add_token_usage_provider_name`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1512985Z [2026-12-11T17:02:07.284Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260801090000_token_usage_member_display_name`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1513503Z [2026-12-11T17:02:07.358Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260814090000_team_run_execution_tree_v1`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1514029Z [2026-12-11T17:02:07.410Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260819090000_add_token_usage_run_records`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1514844Z [2026-12-11T17:02:07.560Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260820090000_redesign_app_data_migration_summary`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1515410Z [2026-12-11T17:02:07.637Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260822090000_add_token_usage_analytics`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1515931Z [2026-12-11T17:02:07.838Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260923130000_add_claude_sdk_usage_state`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1516462Z [2026-12-11T17:02:07.913Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260924120000_remove_external_channel_tables`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1516998Z [2026-12-11T17:02:08.018Z] [INFO] [electron.embedded-server.stdout] Applying migration `20261009120000_token_meter_context_readings`
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1517497Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1517898Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout] migrations/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1518392Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]   └─ 20260203074245_init/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1518835Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1519431Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]   └─ 20260208094000_add_external_channel_tables/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1519972Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1520431Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1520887Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1521353Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209213000_remove_agent_conversation_tables/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1521776Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1522197Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210101500_add_agent_avatar/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1522691Z [2026-12-11T17:02:08.083Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1523130Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210192000_add_agent_team_avatar/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1523505Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1523932Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260211214500_add_sync_columns_and_tombstones/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1524337Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1524774Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260212070000_remove_workflow_definition/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1525336Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1525980Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260309103000_add_channel_binding_launch_preset/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1526410Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1526868Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260310153000_add_channel_binding_team_definition_id/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1527356Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1527811Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331102000_remove_channel_bindings_table/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1528258Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1528758Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1529303Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1529727Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260517090000_add_app_data_migration_records/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1530224Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1530973Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260624090000_add_token_usage_ledger_events/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1531501Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1532003Z [2026-12-11T17:02:08.084Z] [INFO] [electron.embedded-server.stdout]   └─ 20260625193000_token_usage_component_pricing_explainability/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1532455Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1532873Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260629120000_add_token_usage_display_fields/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1533318Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1533870Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260702093000_token_usage_execution_address/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1534271Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1534912Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260726090000_add_secret_vault/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1535437Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1535921Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260730090000_add_token_usage_provider_name/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1536531Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1537015Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260801090000_token_usage_member_display_name/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1537850Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1538312Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260814090000_team_run_execution_tree_v1/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1538760Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1539220Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]   └─ 20260819090000_add_token_usage_run_records/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1539664Z [2026-12-11T17:02:08.085Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1540137Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]   └─ 20260820090000_redesign_app_data_migration_summary/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1540679Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1541290Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]   └─ 20260822090000_add_token_usage_analytics/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1541713Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1542145Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]   └─ 20260923130000_add_claude_sdk_usage_state/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1542571Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1543022Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]   └─ 20260924120000_remove_external_channel_tables/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1543472Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1543930Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]   └─ 20261009120000_token_meter_context_readings/
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1544448Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1544884Z [2026-12-11T17:02:08.086Z] [INFO] [electron.embedded-server.stdout] All migrations have been successfully applied.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1545481Z [2026-12-11T17:02:08.113Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1546074Z [2026-12-11T17:02:08.123Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1546548Z [2026-12-11T17:02:08.150Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1547105Z [2026-12-11T17:02:08.152Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1547767Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1548226Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1548517Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1548889Z [2026-12-11T17:02:08.152Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1549464Z [2026-12-11T17:02:08.153Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1550318Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1550754Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1550993Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1551451Z [2026-12-11T17:02:08.153Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1552158Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1552588Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1552864Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1553363Z [2026-12-11T17:02:08.153Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1554004Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1554436Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1554904Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1623439Z ===== C:\Users\runneradmin\.autobyteus\server-data\logs\server.log
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1630452Z Running Prisma migrations...
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1630964Z Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1631444Z Database migrations completed successfully.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.1632041Z prisma:info Starting a sqlite pool with 5 connections.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2178897Z ##[group]Run actions/upload-artifact@v4
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179119Z with:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179257Z   name: logs-1.5.15-d-drive
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179392Z   path: D:\a\_temp/logs
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179528Z   if-no-files-found: warn
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179669Z   compression-level: 6
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179808Z   overwrite: false
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2179947Z   include-hidden-files: false
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2180092Z env:
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2180272Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2180504Z   OUTCOME: exited
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.2181220Z ##[endgroup]
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.3786962Z (node:5376) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.3787386Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.3836639Z With the provided path, there will be 2 files uploaded
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.3840225Z Artifact name is valid!
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.3841344Z Root directory input is valid!
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.6543461Z Beginning upload of artifact content to blob storage
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.6689345Z (node:5376) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.8305857Z Uploaded bytes 3170
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.8782658Z Finished uploading artifact content to blob storage!
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.8783347Z SHA256 digest of uploaded artifact zip is 3b310ec37e7a665a29b2e8ff9cd8e813384ddc213fc41db85694db0a6b7ba414
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:12.8784951Z Finalizing artifact upload
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:13.2753151Z Artifact logs-1.5.15-d-drive.zip successfully finalized. Artifact ID 16548080147
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:13.2754140Z Artifact logs-1.5.15-d-drive has been successfully uploaded! Final size is 3170 bytes. Artifact ID is 16548080147
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:13.2765944Z Artifact download URL: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48831179244/artifacts/16548080147
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:13.3001976Z Cleaning up orphan processes
+1.5.15 / d-drive	UNKNOWN STEP	2026-12-11T17:02:13.3684838Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.16-beta.4 / default	UNKNOWN STEP	﻿2026-12-11T16:59:38.2855901Z Current runner version: '2.338.2'
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3075710Z ##[group]Runner Image Provisioner
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3076523Z Hosted Compute Agent
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3077047Z Version: 20261207.648
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3077630Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3078291Z Build Date: 2026-12-07T12:11:09Z
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3078915Z Worker ID: {49672f5d-01f0-48df-a435-7042ceff29c5}
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3079557Z Region: eastus3
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3080014Z Cloud: Azure
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3080516Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3082200Z ##[group]Operating System
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3082814Z Microsoft Windows Server 2025
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3083359Z 10.0.26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3083798Z Datacenter
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3084279Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3084762Z ##[group]Runner Image
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3085464Z Image: windows-2025-vs2026
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3086058Z Version: 20261207.335.1
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3087575Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3089161Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3090071Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3091134Z ##[group]GITHUB_TOKEN Permissions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3093217Z Contents: read
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3093733Z Metadata: read
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3094312Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3096504Z Secret source: Actions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3097271Z Cache mode: write
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.3097910Z Prepare workflow directory
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.4027598Z Prepare all required actions
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.4102417Z Getting action download info
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:38.7508588Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.2147468Z Complete job name: 1.5.16-beta.4 / default
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7332874Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7335084Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7336591Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7337853Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7339536Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7883329Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:39.7884648Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3133538Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3225360Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3227031Z [32;1mVersion        : [0m10.0.26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3228173Z [32;1mBuildNumber    : [0m26100
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3229115Z [32;1mOSArchitecture : [0m64-bit
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3230027Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.3619074Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6261022Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6281744Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6284366Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6286199Z C    C:\                                      128996655104  31942963200
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6287643Z D    D:\                                        3203739648 157856481280
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6289797Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 128996655104  31942963200
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:40.6290983Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:44.8740122Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:44.9011405Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:44.9065508Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:44.9065839Z 
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5439254Z ##[group]Run $v = "1.5.16-beta.4"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5439921Z [36;1m$v = "1.5.16-beta.4"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5440728Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5441493Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5442027Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5442500Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5443030Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5443727Z [36;1mif ($hash -ne "fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e") { throw "SHA-256 mismatch" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5516999Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:49.5517622Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6235464Z size=274980417 sha256=fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6983704Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6984786Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6985392Z [36;1mif ("default" -eq "d-drive") {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6985828Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6986389Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6986927Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6987463Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -PassThru[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6987959Z [36;1m} else {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6988318Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6988824Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -PassThru[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6989235Z [36;1m}[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6989801Z [36;1m# Wait for the installer process only (Start-Process -Wait also waits for every child it starts).[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6990707Z [36;1mif (-not $p.WaitForExit(600000)) { Write-Host "installer still running after 10 min"; Get-Process | Format-Table Id,ProcessName,StartTime -AutoSize; throw "installer timeout" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6991450Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6992070Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Format-Table Id,ProcessName,Path -AutoSize[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6992840Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6993402Z [36;1mStart-Sleep -Seconds 2[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6993753Z [36;1m$logs = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6994127Z [36;1mif (Test-Path $logs) {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6994663Z [36;1m  # The installer started the app: keep its data (the next start then meets an existing database, as the[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6995305Z [36;1m  # user's did) and keep a copy of the logs of that first start.[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6995880Z [36;1m  Write-Host "NOTE: .autobyteus exists right after install (the installer started the app)"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6996445Z [36;1m  $first = Join-Path $env:RUNNER_TEMP "logs\first-start"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6996894Z [36;1m  New-Item -ItemType Directory -Force -Path $first | Out-Null[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6997626Z [36;1m  Get-ChildItem -Recurse $logs -Filter *.log | ForEach-Object { Copy-Item $_.FullName (Join-Path $first ($_.Directory.Name + "-" + $_.Name)) }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6998255Z [36;1m}[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.6998944Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.7000448Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.7079410Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T16:59:52.7080127Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:56.5814120Z installer exit=0
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6719135Z ##[group]Run $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6719944Z [36;1m$appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6720546Z [36;1m$serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6721158Z [36;1m$app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6721615Z [36;1m$outcome = "timeout"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6722274Z [36;1mfor ($i = 0; $i -lt 120; $i++) {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6722625Z [36;1m  Start-Sleep -Seconds 1[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6723189Z [36;1m  $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6723730Z [36;1m  $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6724259Z [36;1m  if ($s -match "Server listening on") { $outcome = "listening"; break }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6724926Z [36;1m  if ($a -match "Server process exited") { $outcome = "exited"; break }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6725323Z [36;1m}[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6725634Z [36;1mStart-Sleep -Seconds 3[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6725992Z [36;1mWrite-Host "OUTCOME=$outcome after ${i}s"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6726527Z [36;1m"OUTCOME=$outcome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6727233Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6804709Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6805161Z env:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6805532Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:02:58.6805964Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.7405300Z OUTCOME=exited after 7s
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8805752Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8806402Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8806888Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8807387Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8808092Z [36;1mif (Test-Path $base) {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8808525Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8809018Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8809446Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8809944Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8810437Z [36;1m  }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8810764Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8879278Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8879751Z env:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8880121Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8880527Z   OUTCOME: exited
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:10.8880856Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2737614Z ===== C:\Users\runneradmin\.autobyteus\logs\app.log
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2822172Z [2026-12-11T17:02:59.315Z] [INFO] [electron] Application started
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2823964Z [2026-12-11T17:02:59.458Z] [INFO] [electron] Creating server manager for platform: win32
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2827082Z [2026-12-11T17:02:59.459Z] [INFO] [electron.server.app-data] Created app data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2828878Z [2026-12-11T17:02:59.459Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2830577Z [2026-12-11T17:02:59.460Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2832284Z [2026-12-11T17:02:59.460Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2833460Z [2026-12-11T17:02:59.512Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:50843
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2834934Z [2026-12-11T17:02:59.606Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2836479Z [2026-12-11T17:02:59.606Z] [INFO] [electron] ServerStatusManager: Starting internal server
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2837994Z [2026-12-11T17:02:59.607Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2840217Z [2026-12-11T17:02:59.607Z] [INFO] [electron.server.base-server-manager] Server installation directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2841660Z [2026-12-11T17:02:59.607Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2842775Z [2026-12-11T17:02:59.608Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2843893Z [2026-12-11T17:02:59.609Z] [INFO] [electron.server.app-data] Generated runtime .env at: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2845153Z [2026-12-11T17:02:59.609Z] [INFO] [electron.server.app-data] First-run initialization completed successfully
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2846065Z [2026-12-11T17:02:59.617Z] [INFO] [electron] Starting server with port: 29695
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2847037Z [2026-12-11T17:02:59.617Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2848213Z [2026-12-11T17:02:59.617Z] [INFO] [electron] Working directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2851798Z [2026-12-11T17:02:59.618Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2853471Z [2026-12-11T17:02:59.618Z] [INFO] [electron] Executing: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2854998Z [2026-12-11T17:02:59.657Z] [INFO] [electron] private network: all addresses DIRECT
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2855872Z [2026-12-11T17:02:59.714Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2856949Z [2026-12-11T17:02:59.715Z] [INFO] [electron.embedded-server.stdout] App root directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2858293Z [2026-12-11T17:02:59.715Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2859540Z [2026-12-11T17:02:59.715Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2860463Z [2026-12-11T17:02:59.716Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2862040Z [2026-12-11T17:02:59.716Z] [INFO] [electron.embedded-server.stdout] ◇ injected env (2) from ..\..\..\..\..\..\.autobyteus\server-data\.env // tip: ◈ encrypted .env [www.dotenvx.com]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2863092Z [2026-12-11T17:02:59.807Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2863946Z [2026-12-11T17:02:59.808Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2865429Z [2026-12-11T17:02:59.877Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2866476Z [2026-12-11T17:02:59.878Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2867523Z [2026-12-11T17:02:59.899Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2869026Z [2026-12-11T17:02:59.899Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2870031Z [2026-12-11T17:02:59.899Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2871075Z [2026-12-11T17:02:59.899Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2872122Z [2026-12-11T17:02:59.902Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2873295Z [2026-12-11T17:02:59.903Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2874234Z [2026-12-11T17:02:59.904Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2875193Z [2026-12-11T17:02:59.904Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2876072Z [2026-12-11T17:02:59.905Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2876829Z [2026-12-11T17:03:02.367Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2877440Z [2026-12-11T17:03:02.403Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2878198Z [2026-12-11T17:03:02.571Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2880206Z [2026-12-11T17:03:02.901Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2881167Z [2026-12-11T17:03:02.904Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2882127Z [2026-12-11T17:03:03.556Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2883165Z [2026-12-11T17:03:03.712Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2884428Z [2026-12-11T17:03:03.844Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2885395Z [2026-12-11T17:03:03.925Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2886212Z [2026-12-11T17:03:03.972Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260203074245_init`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2887339Z [2026-12-11T17:03:04.330Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260208094000_add_external_channel_tables`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2888252Z [2026-12-11T17:03:04.367Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2889646Z [2026-12-11T17:03:04.639Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2890653Z [2026-12-11T17:03:04.711Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209213000_remove_agent_conversation_tables`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2891502Z [2026-12-11T17:03:04.793Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210101500_add_agent_avatar`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2892970Z [2026-12-11T17:03:04.887Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210192000_add_agent_team_avatar`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2893893Z [2026-12-11T17:03:04.954Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2894881Z [2026-12-11T17:03:05.324Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260212070000_remove_workflow_definition`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2896135Z [2026-12-11T17:03:05.384Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260309103000_add_channel_binding_launch_preset`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2897079Z [2026-12-11T17:03:05.405Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2897909Z [2026-12-11T17:03:05.542Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2898846Z [2026-12-11T17:03:05.618Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331102000_remove_channel_bindings_table`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2900148Z [2026-12-11T17:03:05.682Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2901198Z [2026-12-11T17:03:05.969Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260517090000_add_app_data_migration_records`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2902421Z [2026-12-11T17:03:06.055Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260624090000_add_token_usage_ledger_events`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2903472Z [2026-12-11T17:03:06.204Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2904242Z [2026-12-11T17:03:06.367Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2904983Z [2026-12-11T17:03:06.493Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260629120000_add_token_usage_display_fields`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2906075Z [2026-12-11T17:03:06.617Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260702093000_token_usage_execution_address`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2906978Z [2026-12-11T17:03:06.676Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260726090000_add_secret_vault`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2908039Z [2026-12-11T17:03:06.785Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260730090000_add_token_usage_provider_name`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2909163Z [2026-12-11T17:03:06.841Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260801090000_token_usage_member_display_name`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2910042Z [2026-12-11T17:03:06.908Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260814090000_team_run_execution_tree_v1`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2910927Z [2026-12-11T17:03:06.958Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260819090000_add_token_usage_run_records`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2911821Z [2026-12-11T17:03:07.090Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260820090000_redesign_app_data_migration_summary`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2912878Z [2026-12-11T17:03:07.154Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260822090000_add_token_usage_analytics`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2914117Z [2026-12-11T17:03:07.301Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260923130000_add_claude_sdk_usage_state`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2915170Z [2026-12-11T17:03:07.357Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260924120000_remove_external_channel_tables`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2916078Z [2026-12-11T17:03:07.433Z] [INFO] [electron.embedded-server.stdout] Applying migration `20261009120000_token_meter_context_readings`
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2916880Z [2026-12-11T17:03:07.477Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2917804Z [2026-12-11T17:03:07.477Z] [INFO] [electron.embedded-server.stdout] migrations/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2918880Z [2026-12-11T17:03:07.477Z] [INFO] [electron.embedded-server.stdout]   └─ 20260203074245_init/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2920062Z [2026-12-11T17:03:07.477Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2920920Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]   └─ 20260208094000_add_external_channel_tables/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2921645Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2922472Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2923333Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2924333Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209213000_remove_agent_conversation_tables/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2925266Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2925977Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210101500_add_agent_avatar/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2926712Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2927455Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210192000_add_agent_team_avatar/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2928591Z [2026-12-11T17:03:07.478Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2929350Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260211214500_add_sync_columns_and_tombstones/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2930081Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2930916Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260212070000_remove_workflow_definition/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2932092Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2933187Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260309103000_add_channel_binding_launch_preset/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2934216Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2935317Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260310153000_add_channel_binding_team_definition_id/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2936390Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2937453Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331102000_remove_channel_bindings_table/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2938648Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2940013Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2941121Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2942230Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260517090000_add_app_data_migration_records/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2943283Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2944321Z [2026-12-11T17:03:07.479Z] [INFO] [electron.embedded-server.stdout]   └─ 20260624090000_add_token_usage_ledger_events/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2945394Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2946387Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260625193000_token_usage_component_pricing_explainability/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2947326Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2948611Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260629120000_add_token_usage_display_fields/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2949656Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2950713Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260702093000_token_usage_execution_address/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2951665Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2952680Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260726090000_add_secret_vault/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2953544Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2954282Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260730090000_add_token_usage_provider_name/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2956516Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2958544Z [2026-12-11T17:03:07.480Z] [INFO] [electron.embedded-server.stdout]   └─ 20260801090000_token_usage_member_display_name/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2959718Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2960970Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260814090000_team_run_execution_tree_v1/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2961851Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2962853Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260819090000_add_token_usage_run_records/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2963901Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2965209Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260820090000_redesign_app_data_migration_summary/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2966006Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2968414Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260822090000_add_token_usage_analytics/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2969240Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2970007Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260923130000_add_claude_sdk_usage_state/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2971152Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2972017Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]   └─ 20260924120000_remove_external_channel_tables/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2972842Z [2026-12-11T17:03:07.481Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2973865Z [2026-12-11T17:03:07.482Z] [INFO] [electron.embedded-server.stdout]   └─ 20261009120000_token_meter_context_readings/
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2974872Z [2026-12-11T17:03:07.482Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2975783Z [2026-12-11T17:03:07.482Z] [INFO] [electron.embedded-server.stdout] All migrations have been successfully applied.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2976870Z [2026-12-11T17:03:07.528Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2978038Z [2026-12-11T17:03:07.544Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2979183Z [2026-12-11T17:03:07.584Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2981008Z [2026-12-11T17:03:07.587Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2982427Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2983737Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2984414Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2985126Z [2026-12-11T17:03:07.587Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2986525Z [2026-12-11T17:03:07.588Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2987990Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2989035Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2989636Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2990826Z [2026-12-11T17:03:07.588Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2992316Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2993214Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2995450Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2996631Z [2026-12-11T17:03:07.588Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.2999763Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3001012Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3001706Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3002877Z [2026-12-11T17:03:07.609Z] [INFO] [electron] [updater] Checking for update
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3005581Z [2026-12-11T17:03:07.615Z] [INFO] [electron] [updater] Generated new staging user ID: 5a32b87d-8cb6-5f2e-a5a3-1f77a2de0332
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3006751Z [2026-12-11T17:03:08.515Z] [INFO] [electron] [updater] Update for version 1.5.16-beta.4 is not available (latest version: 1.5.15, downgrade is disallowed).
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3112721Z ===== C:\Users\runneradmin\.autobyteus\server-data\logs\server.log
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3122244Z Running Prisma migrations...
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3123404Z Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3125374Z Database migrations completed successfully.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3126244Z prisma:info Starting a sqlite pool with 5 connections.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3806248Z ##[group]Run actions/upload-artifact@v4
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3807360Z with:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3807730Z   name: logs-1.5.16-beta.4-default
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3808063Z   path: D:\a\_temp/logs
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3808431Z   if-no-files-found: warn
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3808728Z   compression-level: 6
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3809049Z   overwrite: false
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3809344Z   include-hidden-files: false
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3809644Z env:
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3810019Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3810434Z   OUTCOME: exited
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.3810715Z ##[endgroup]
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.6023498Z (node:1984) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.6024252Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.6094423Z With the provided path, there will be 2 files uploaded
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.6099685Z Artifact name is valid!
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.6101285Z Root directory input is valid!
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.8614972Z Beginning upload of artifact content to blob storage
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.8862655Z (node:1984) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.9609577Z Uploaded bytes 3173
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.9870910Z Finished uploading artifact content to blob storage!
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.9873113Z SHA256 digest of uploaded artifact zip is 69149346265f05796b041800ebf3d813dbf9ed1fcd9eb1ec93bebd467f5a4c41
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:11.9875096Z Finalizing artifact upload
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:12.3375662Z Artifact logs-1.5.16-beta.4-default.zip successfully finalized. Artifact ID 16547870825
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:12.3376832Z Artifact logs-1.5.16-beta.4-default has been successfully uploaded! Final size is 3173 bytes. Artifact ID is 16547870825
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:12.3387764Z Artifact download URL: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48831179244/artifacts/16547870825
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:12.3665077Z Cleaning up orphan processes
+1.5.16-beta.4 / default	UNKNOWN STEP	2026-12-11T17:03:12.4687309Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.15 / default	UNKNOWN STEP	﻿2026-12-11T16:59:38.2369892Z Current runner version: '2.338.2'
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2673065Z ##[group]Runner Image Provisioner
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2673986Z Hosted Compute Agent
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2674592Z Version: 20261207.648
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2675268Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2676022Z Build Date: 2026-12-07T12:11:09Z
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2676739Z Worker ID: {c4ad2d70-09e1-4227-bcd2-a555fa2d2fa5}
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2677499Z Region: eastus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2678039Z Cloud: Azure
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2678581Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2680125Z ##[group]Operating System
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2680792Z Microsoft Windows Server 2025
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2681410Z 10.0.26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2681906Z Datacenter
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2682410Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2682923Z ##[group]Runner Image
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2683478Z Image: windows-2025-vs2026
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2684073Z Version: 20261207.335.1
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2685726Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2687401Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2688908Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2690114Z ##[group]GITHUB_TOKEN Permissions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2692164Z Contents: read
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2692797Z Metadata: read
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2693402Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2695680Z Secret source: Actions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2696583Z Cache mode: write
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.2697361Z Prepare workflow directory
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.3905280Z Prepare all required actions
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.3983506Z Getting action download info
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:38.7153860Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.2754303Z Complete job name: 1.5.15 / default
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.8830826Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.8832861Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.8834421Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.8835764Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.8837514Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.9511488Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:39.9512800Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5318437Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5404032Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5405368Z [32;1mVersion        : [0m10.0.26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5406046Z [32;1mBuildNumber    : [0m26100
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5406794Z [32;1mOSArchitecture : [0m64-bit
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.5407170Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.6153802Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8521275Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8551332Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8553845Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8555392Z C    C:\                                      128997937152  31941681152
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8557113Z D    D:\                                        3203743744 157855428608
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8558295Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 128997937152  31941681152
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:40.8559083Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.5004045Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.5063295Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.5064366Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.5086301Z 
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6879194Z ##[group]Run $v = "1.5.15"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6879668Z [36;1m$v = "1.5.15"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6880378Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6881390Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6882100Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6882805Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6883572Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6884475Z [36;1mif ($hash -ne "719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e") { throw "SHA-256 mismatch" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6963166Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:51.6964093Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.3166359Z size=275147667 sha256=719923a6db998a7bf1f53c025d1699aeee4865658cdc0aec137f75765957e55e
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4016962Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4017630Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4018001Z [36;1mif ("default" -eq "d-drive") {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4018364Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4018887Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4019364Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4019817Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4020247Z [36;1m} else {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4020532Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4020987Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4021382Z [36;1m}[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4021831Z [36;1m# Wait for the installer process only (Start-Process -Wait also waits for every child it starts).[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4022797Z [36;1mif (-not $p.WaitForExit(600000)) { Write-Host "installer still running after 10 min"; Get-Process | Format-Table Id,ProcessName,StartTime -AutoSize; throw "installer timeout" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4023575Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4024129Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Format-Table Id,ProcessName,Path -AutoSize[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4024937Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4025473Z [36;1mStart-Sleep -Seconds 2[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4025757Z [36;1m$logs = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4026068Z [36;1mif (Test-Path $logs) {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4026514Z [36;1m  # The installer started the app: keep its data (the next start then meets an existing database, as the[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4027063Z [36;1m  # user's did) and keep a copy of the logs of that first start.[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4027646Z [36;1m  Write-Host "NOTE: .autobyteus exists right after install (the installer started the app)"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4028171Z [36;1m  $first = Join-Path $env:RUNNER_TEMP "logs\first-start"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4028577Z [36;1m  New-Item -ItemType Directory -Force -Path $first | Out-Null[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4029271Z [36;1m  Get-ChildItem -Recurse $logs -Filter *.log | ForEach-Object { Copy-Item $_.FullName (Join-Path $first ($_.Directory.Name + "-" + $_.Name)) }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4029863Z [36;1m}[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4030462Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4032030Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4107781Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T16:59:54.4108147Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:26.9021680Z installer exit=0
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0124673Z ##[group]Run $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0125353Z [36;1m$appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0125987Z [36;1m$serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0126614Z [36;1m$app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0127098Z [36;1m$outcome = "timeout"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0127410Z [36;1mfor ($i = 0; $i -lt 120; $i++) {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0127740Z [36;1m  Start-Sleep -Seconds 1[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0128241Z [36;1m  $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0128783Z [36;1m  $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0129344Z [36;1m  if ($s -match "Server listening on") { $outcome = "listening"; break }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0129982Z [36;1m  if ($a -match "Server process exited") { $outcome = "exited"; break }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0130399Z [36;1m}[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0130651Z [36;1mStart-Sleep -Seconds 3[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0130991Z [36;1mWrite-Host "OUTCOME=$outcome after ${i}s"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0131482Z [36;1m"OUTCOME=$outcome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0132268Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0206403Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0206824Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0207194Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:29.0207657Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.5415691Z OUTCOME=exited after 9s
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6467200Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6467740Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6468456Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6468904Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6469249Z [36;1mif (Test-Path $base) {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6469676Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6470104Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6470527Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6471055Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6471524Z [36;1m  }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6471761Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6544034Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6544450Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6544796Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6545205Z   OUTCOME: exited
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:42.6545442Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0811970Z ===== C:\Users\runneradmin\.autobyteus\logs\app.log
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0912165Z [2026-12-11T17:03:29.568Z] [INFO] [electron] Application started
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0915031Z [2026-12-11T17:03:29.717Z] [INFO] [electron] Creating server manager for platform: win32
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0916451Z [2026-12-11T17:03:29.718Z] [INFO] [electron.server.app-data] Created app data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0918101Z [2026-12-11T17:03:29.718Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0920662Z [2026-12-11T17:03:29.719Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0922565Z [2026-12-11T17:03:29.719Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0925314Z [2026-12-11T17:03:29.770Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:64716
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0928243Z [2026-12-11T17:03:29.885Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0930462Z [2026-12-11T17:03:29.886Z] [INFO] [electron] ServerStatusManager: Starting internal server
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0931491Z [2026-12-11T17:03:29.886Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0933644Z [2026-12-11T17:03:29.887Z] [INFO] [electron.server.base-server-manager] Server installation directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0935719Z [2026-12-11T17:03:29.887Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0937584Z [2026-12-11T17:03:29.887Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0939162Z [2026-12-11T17:03:29.889Z] [INFO] [electron.server.app-data] Generated runtime .env at: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0940875Z [2026-12-11T17:03:29.889Z] [INFO] [electron.server.app-data] First-run initialization completed successfully
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0941929Z [2026-12-11T17:03:29.897Z] [INFO] [electron] Starting server with port: 29695
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0943375Z [2026-12-11T17:03:29.897Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0945029Z [2026-12-11T17:03:29.897Z] [INFO] [electron] Working directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0950174Z [2026-12-11T17:03:29.897Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0952672Z [2026-12-11T17:03:29.897Z] [INFO] [electron] Executing: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0955262Z [2026-12-11T17:03:29.944Z] [INFO] [electron] private network: all addresses DIRECT
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0956318Z [2026-12-11T17:03:30.073Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0957949Z [2026-12-11T17:03:30.074Z] [INFO] [electron.embedded-server.stdout] App root directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0959723Z [2026-12-11T17:03:30.074Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0961312Z [2026-12-11T17:03:30.074Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0962960Z [2026-12-11T17:03:30.074Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0965759Z [2026-12-11T17:03:30.075Z] [INFO] [electron.embedded-server.stdout] ◇ injected env (2) from ..\..\..\..\..\..\.autobyteus\server-data\.env // tip: ◈ secrets for agents [www.dotenvx.com]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0967480Z [2026-12-11T17:03:30.106Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0968910Z [2026-12-11T17:03:30.107Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0970700Z [2026-12-11T17:03:30.120Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0972587Z [2026-12-11T17:03:30.121Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0974492Z [2026-12-11T17:03:30.122Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0975997Z [2026-12-11T17:03:30.122Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0977738Z [2026-12-11T17:03:30.122Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0979536Z [2026-12-11T17:03:30.122Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0981154Z [2026-12-11T17:03:30.122Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0982624Z [2026-12-11T17:03:30.123Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0983847Z [2026-12-11T17:03:30.123Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0986029Z [2026-12-11T17:03:30.124Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0987208Z [2026-12-11T17:03:30.124Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0987947Z [2026-12-11T17:03:32.440Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0988619Z [2026-12-11T17:03:32.478Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0989458Z [2026-12-11T17:03:32.879Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0991270Z [2026-12-11T17:03:33.254Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0992641Z [2026-12-11T17:03:33.259Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0993893Z [2026-12-11T17:03:33.822Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0995134Z [2026-12-11T17:03:33.843Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0996646Z [2026-12-11T17:03:34.050Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0997811Z [2026-12-11T17:03:34.094Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0998816Z [2026-12-11T17:03:34.150Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260203074245_init`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.0999459Z [2026-12-11T17:03:34.439Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1000466Z [2026-12-11T17:03:34.643Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260208094000_add_external_channel_tables`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1001444Z [2026-12-11T17:03:35.036Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1002679Z [2026-12-11T17:03:35.129Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209213000_remove_agent_conversation_tables`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1003798Z [2026-12-11T17:03:35.238Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210101500_add_agent_avatar`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1006017Z [2026-12-11T17:03:35.310Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210192000_add_agent_team_avatar`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1007244Z [2026-12-11T17:03:35.390Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1008006Z [2026-12-11T17:03:35.479Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1009121Z [2026-12-11T17:03:35.842Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260212070000_remove_workflow_definition`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1010588Z [2026-12-11T17:03:35.946Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260309103000_add_channel_binding_launch_preset`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1011849Z [2026-12-11T17:03:36.205Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1013221Z [2026-12-11T17:03:36.312Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331102000_remove_channel_bindings_table`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1014543Z [2026-12-11T17:03:36.403Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1015640Z [2026-12-11T17:03:36.438Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1016642Z [2026-12-11T17:03:36.780Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260517090000_add_app_data_migration_records`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1017915Z [2026-12-11T17:03:36.897Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260624090000_add_token_usage_ledger_events`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1019173Z [2026-12-11T17:03:37.094Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1020563Z [2026-12-11T17:03:37.527Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260629120000_add_token_usage_display_fields`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1022815Z [2026-12-11T17:03:37.693Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260702093000_token_usage_execution_address`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1024230Z [2026-12-11T17:03:37.777Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260726090000_add_secret_vault`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1025099Z [2026-12-11T17:03:37.887Z] [INFO] [electron] [updater] Checking for update
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1027484Z [2026-12-11T17:03:37.892Z] [INFO] [electron] [updater] Generated new staging user ID: 6104bc7a-8463-5632-9b17-c507b92591be
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1028902Z [2026-12-11T17:03:37.922Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260730090000_add_token_usage_provider_name`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1030256Z [2026-12-11T17:03:38.005Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260801090000_token_usage_member_display_name`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1032356Z [2026-12-11T17:03:38.078Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260814090000_team_run_execution_tree_v1`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1033558Z [2026-12-11T17:03:38.137Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260819090000_add_token_usage_run_records`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1035185Z [2026-12-11T17:03:38.297Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260820090000_redesign_app_data_migration_summary`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1036710Z [2026-12-11T17:03:38.390Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260822090000_add_token_usage_analytics`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1038022Z [2026-12-11T17:03:38.439Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1040240Z [2026-12-11T17:03:38.525Z] [INFO] [electron] [updater] Update for version 1.5.15 is not available (latest version: 1.5.15, downgrade is disallowed).
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1041420Z [2026-12-11T17:03:38.671Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260923130000_add_claude_sdk_usage_state`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1043845Z [2026-12-11T17:03:38.756Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260924120000_remove_external_channel_tables`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1045239Z [2026-12-11T17:03:38.865Z] [INFO] [electron.embedded-server.stdout] Applying migration `20261009120000_token_meter_context_readings`
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1046955Z [2026-12-11T17:03:38.929Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1048029Z [2026-12-11T17:03:38.929Z] [INFO] [electron.embedded-server.stdout] migrations/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1050128Z [2026-12-11T17:03:38.929Z] [INFO] [electron.embedded-server.stdout]   └─ 20260203074245_init/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1051137Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1053403Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]   └─ 20260208094000_add_external_channel_tables/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1054640Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1056037Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1057105Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1059584Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209213000_remove_agent_conversation_tables/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1060878Z [2026-12-11T17:03:38.930Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1062088Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210101500_add_agent_avatar/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1063510Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1066082Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210192000_add_agent_team_avatar/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1067217Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1069618Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]   └─ 20260211214500_add_sync_columns_and_tombstones/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1070828Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1072046Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]   └─ 20260212070000_remove_workflow_definition/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1074042Z [2026-12-11T17:03:38.931Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1075160Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]   └─ 20260309103000_add_channel_binding_launch_preset/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1076963Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1078993Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]   └─ 20260310153000_add_channel_binding_team_definition_id/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1080113Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1083156Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331102000_remove_channel_bindings_table/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1084153Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1086484Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1087658Z [2026-12-11T17:03:38.932Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1088990Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]   └─ 20260517090000_add_app_data_migration_records/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1090522Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1092216Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]   └─ 20260624090000_add_token_usage_ledger_events/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1093523Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1095763Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]   └─ 20260625193000_token_usage_component_pricing_explainability/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1097143Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1098232Z [2026-12-11T17:03:38.933Z] [INFO] [electron.embedded-server.stdout]   └─ 20260629120000_add_token_usage_display_fields/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1099980Z [2026-12-11T17:03:38.934Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1102277Z [2026-12-11T17:03:38.934Z] [INFO] [electron.embedded-server.stdout]   └─ 20260702093000_token_usage_execution_address/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1103524Z [2026-12-11T17:03:38.934Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1104923Z [2026-12-11T17:03:38.934Z] [INFO] [electron.embedded-server.stdout]   └─ 20260726090000_add_secret_vault/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1106917Z [2026-12-11T17:03:38.934Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1107998Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]   └─ 20260730090000_add_token_usage_provider_name/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1109740Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1111526Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]   └─ 20260801090000_token_usage_member_display_name/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1112699Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1113953Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]   └─ 20260814090000_team_run_execution_tree_v1/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1116294Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1119210Z [2026-12-11T17:03:38.935Z] [INFO] [electron.embedded-server.stdout]   └─ 20260819090000_add_token_usage_run_records/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1120750Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1121844Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]   └─ 20260820090000_redesign_app_data_migration_summary/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1123240Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1124663Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]   └─ 20260822090000_add_token_usage_analytics/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1126224Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1127326Z [2026-12-11T17:03:38.936Z] [INFO] [electron.embedded-server.stdout]   └─ 20260923130000_add_claude_sdk_usage_state/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1129421Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1130671Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout]   └─ 20260924120000_remove_external_channel_tables/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1131819Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1134006Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout]   └─ 20261009120000_token_meter_context_readings/
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1135062Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1137027Z [2026-12-11T17:03:38.937Z] [INFO] [electron.embedded-server.stdout] All migrations have been successfully applied.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1138474Z [2026-12-11T17:03:38.969Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1139993Z [2026-12-11T17:03:38.988Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1142205Z [2026-12-11T17:03:39.019Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1143396Z [2026-12-11T17:03:39.023Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1145042Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1146296Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1148631Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1149660Z [2026-12-11T17:03:39.024Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1152080Z [2026-12-11T17:03:39.024Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1154638Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1155905Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1156392Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1158952Z [2026-12-11T17:03:39.024Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1160886Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1162200Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1163058Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1164571Z [2026-12-11T17:03:39.025Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1166422Z     at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1167579Z     at ChildProcess.emit (node:events:521:24)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1168347Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1275736Z ===== C:\Users\runneradmin\.autobyteus\server-data\logs\server.log
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1287924Z Running Prisma migrations...
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1289735Z Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1290833Z Database migrations completed successfully.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.1292888Z prisma:info Starting a sqlite pool with 5 connections.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2072933Z ##[group]Run actions/upload-artifact@v4
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2073376Z with:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2073936Z   name: logs-1.5.15-default
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2074224Z   path: D:\a\_temp/logs
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2074732Z   if-no-files-found: warn
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2075036Z   compression-level: 6
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2075304Z   overwrite: false
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2075581Z   include-hidden-files: false
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2075863Z env:
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2076194Z   INSTALL_DIR: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2076605Z   OUTCOME: exited
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.2076852Z ##[endgroup]
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.4330811Z (node:2292) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.4332155Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.4404577Z With the provided path, there will be 2 files uploaded
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.4410710Z Artifact name is valid!
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.4412529Z Root directory input is valid!
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.6480800Z Beginning upload of artifact content to blob storage
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.6727932Z (node:2292) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.7331252Z Uploaded bytes 3199
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.7559914Z Finished uploading artifact content to blob storage!
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.7562126Z SHA256 digest of uploaded artifact zip is 554da54cbc8d08ca91bd18f1382da3c3502b7b6a88366ed39e5405f2242bbb48
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:43.7563901Z Finalizing artifact upload
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:44.1407045Z Artifact logs-1.5.15-default.zip successfully finalized. Artifact ID 16548330197
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:44.1408540Z Artifact logs-1.5.15-default has been successfully uploaded! Final size is 3199 bytes. Artifact ID is 16548330197
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:44.1420177Z Artifact download URL: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48831179244/artifacts/16548330197
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:44.1669998Z Cleaning up orphan processes
+1.5.15 / default	UNKNOWN STEP	2026-12-11T17:03:44.2209700Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	﻿2026-12-11T16:59:37.2754649Z Current runner version: '2.338.2'
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2772095Z ##[group]Runner Image Provisioner
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2772581Z Hosted Compute Agent
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2772926Z Version: 20261207.648
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2773271Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2773658Z Build Date: 2026-12-07T12:11:09Z
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2774045Z Worker ID: {fbed6202-6e22-4b78-9b42-03904f465ef1}
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2774430Z Region: centralus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2774765Z Cloud: Azure
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2775177Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2775894Z ##[group]Operating System
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2776249Z Microsoft Windows Server 2025
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2776739Z 10.0.26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2777015Z Datacenter
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2777341Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2777631Z ##[group]Runner Image
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2777960Z Image: windows-2025-vs2026
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2778286Z Version: 20261207.335.1
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2779208Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2780115Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2780685Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2781304Z ##[group]GITHUB_TOKEN Permissions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2782454Z Contents: read
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2782809Z Metadata: read
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2783108Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2784371Z Secret source: Actions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2784824Z Cache mode: write
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.2785232Z Prepare workflow directory
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3034001Z Prepare all required actions
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.3079201Z Getting action download info
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.6732924Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:37.9251992Z Complete job name: 1.5.16-beta.4 / d-drive
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1103740Z ##[group]Run Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1104780Z [36;1mGet-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1105559Z [36;1mWrite-Host "user=$(whoami) USERPROFILE=$env:USERPROFILE LOCALAPPDATA=$env:LOCALAPPDATA"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1106240Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name,Root,Used,Free[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1107113Z [36;1mtry { Get-MpComputerStatus | Format-List AMServiceEnabled,RealTimeProtectionEnabled } catch { Write-Host "Defender status unavailable: $_" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1908840Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.1909404Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5561014Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5612192Z [32;1mCaption        : [0mMicrosoft Windows Server 2025 Datacenter
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5612887Z [32;1mVersion        : [0m10.0.26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5613254Z [32;1mBuildNumber    : [0m26100
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5613599Z [32;1mOSArchitecture : [0m64-bit
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5613814Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.5966834Z user=runnervm97w80\runneradmin USERPROFILE=C:\Users\runneradmin LOCALAPPDATA=C:\Users\runneradmin\AppData\Local
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7817097Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7827189Z [32;1mName[0m[32;1m Root                                    [0m[32;1m         Used[0m[32;1m         Free[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7828127Z [32;1m----[0m [32;1m----                                    [0m [32;1m        ----[0m [32;1m        ----[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7828881Z C    C:\                                      132121718784  28817899520
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7829433Z D    D:\                                         117772288 236087599104
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7829921Z Temp C:\Users\runneradmin\AppData\Local\Temp\ 132121718784  28817899520
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:38.7830242Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9709655Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9728410Z [32;1mAMServiceEnabled          : [0mTrue
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9731000Z [32;1mRealTimeProtectionEnabled : [0mFalse
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:44.9731160Z 
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0755790Z ##[group]Run $v = "1.5.16-beta.4"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0756119Z [36;1m$v = "1.5.16-beta.4"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0756660Z [36;1m$url = "https://github.com/AutoByteus/autobyteus-workspace/releases/download/v$v/AutoByteus_personal_windows-$v.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0757154Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0757459Z [36;1mInvoke-WebRequest -Uri $url -OutFile $exe[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0757759Z [36;1m$hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0758085Z [36;1mWrite-Host "size=$((Get-Item $exe).Length) sha256=$hash"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0758533Z [36;1mif ($hash -ne "fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e") { throw "SHA-256 mismatch" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0808703Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:45.0809034Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.6375530Z size=274980417 sha256=fdecfbae458a8a408b07508cd56026c75bb055582a2d0abf23aed9f981f22e7e
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7069094Z ##[group]Run $exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7069572Z [36;1m$exe = Join-Path $env:RUNNER_TEMP "AutoByteus-setup.exe"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7069810Z [36;1mif ("d-drive" -eq "d-drive") {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7070039Z [36;1m  $dir = "D:\Users\Administrator\AppData\Local\Programs\AutoByteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7070331Z [36;1m  New-Item -ItemType Directory -Force -Path (Split-Path $dir) | Out-Null[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7072399Z [36;1m  # NSIS: /D= must be the last argument and unquoted.[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7072752Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S", "/D=$dir") -PassThru[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7073143Z [36;1m} else {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7073354Z [36;1m  $dir = Join-Path $env:LOCALAPPDATA "Programs\AutoByteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7074195Z [36;1m  $p = Start-Process -FilePath $exe -ArgumentList @("/S") -PassThru[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7074604Z [36;1m}[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7074938Z [36;1m# Wait for the installer process only (Start-Process -Wait also waits for every child it starts).[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7076197Z [36;1mif (-not $p.WaitForExit(600000)) { Write-Host "installer still running after 10 min"; Get-Process | Format-Table Id,ProcessName,StartTime -AutoSize; throw "installer timeout" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7076740Z [36;1mWrite-Host "installer exit=$($p.ExitCode)"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7077963Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Format-Table Id,ProcessName,Path -AutoSize[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7079236Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7079656Z [36;1mStart-Sleep -Seconds 2[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7080923Z [36;1m$logs = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7081276Z [36;1mif (Test-Path $logs) {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7081601Z [36;1m  # The installer started the app: keep its data (the next start then meets an existing database, as the[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7082794Z [36;1m  # user's did) and keep a copy of the logs of that first start.[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7083172Z [36;1m  Write-Host "NOTE: .autobyteus exists right after install (the installer started the app)"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7083467Z [36;1m  $first = Join-Path $env:RUNNER_TEMP "logs\first-start"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7083705Z [36;1m  New-Item -ItemType Directory -Force -Path $first | Out-Null[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7085074Z [36;1m  Get-ChildItem -Recurse $logs -Filter *.log | ForEach-Object { Copy-Item $_.FullName (Join-Path $first ($_.Directory.Name + "-" + $_.Name)) }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7085536Z [36;1m}[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7086795Z [36;1mif (-not (Test-Path "$dir\AutoByteus.exe")) { Get-ChildItem -Recurse -Depth 1 (Split-Path $dir) | Select-Object -First 40; throw "AutoByteus.exe not found in $dir" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7088826Z [36;1m"INSTALL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7188483Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T16:59:48.7189442Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:52.9201698Z installer exit=0
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0072035Z ##[group]Run $appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0072434Z [36;1m$appLog = Join-Path $env:USERPROFILE ".autobyteus\logs\app.log"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0072757Z [36;1m$serverLog = Join-Path $env:USERPROFILE ".autobyteus\server-data\logs\server.log"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0073099Z [36;1m$app = Start-Process -FilePath "$env:INSTALL_DIR\AutoByteus.exe" -PassThru[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0073347Z [36;1m$outcome = "timeout"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0073504Z [36;1mfor ($i = 0; $i -lt 120; $i++) {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0073672Z [36;1m  Start-Sleep -Seconds 1[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0073921Z [36;1m  $a = if (Test-Path $appLog) { Get-Content -Raw $appLog } else { "" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0074200Z [36;1m  $s = if (Test-Path $serverLog) { Get-Content -Raw $serverLog } else { "" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0074487Z [36;1m  if ($s -match "Server listening on") { $outcome = "listening"; break }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0074803Z [36;1m  if ($a -match "Server process exited") { $outcome = "exited"; break }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0075015Z [36;1m}[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0075144Z [36;1mStart-Sleep -Seconds 3[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0075320Z [36;1mWrite-Host "OUTCOME=$outcome after ${i}s"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0075576Z [36;1m"OUTCOME=$outcome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0075983Z [36;1mGet-Process | Where-Object { $_.ProcessName -like "AutoByteus*" } | Stop-Process -Force -ErrorAction SilentlyContinue[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0126839Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0127072Z env:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0127248Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:01:55.0127460Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.3584134Z OUTCOME=exited after 8s
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4342545Z ##[group]Run $out = Join-Path $env:RUNNER_TEMP "logs"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4342854Z [36;1m$out = Join-Path $env:RUNNER_TEMP "logs"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4343085Z [36;1mNew-Item -ItemType Directory -Force -Path $out | Out-Null[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4343323Z [36;1m$base = Join-Path $env:USERPROFILE ".autobyteus"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4343509Z [36;1mif (Test-Path $base) {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4343702Z [36;1m  Get-ChildItem -Recurse $base -Filter *.log | ForEach-Object {[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4343920Z [36;1m    Write-Host "===== $($_.FullName)"[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4344118Z [36;1m    Get-Content $_.FullName | Select-Object -Last 200[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4344374Z [36;1m    Copy-Item $_.FullName (Join-Path $out ($_.Directory.Name + "-" + $_.Name))[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4344611Z [36;1m  }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4344736Z [36;1m} else { Write-Host "no $base" }[0m
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4394588Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4394807Z env:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4394984Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4395186Z   OUTCOME: exited
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.4395298Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6839930Z ===== C:\Users\runneradmin\.autobyteus\logs\app.log
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6897617Z [2026-12-11T17:01:55.397Z] [INFO] [electron] Application started
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6899062Z [2026-12-11T17:01:55.492Z] [INFO] [electron] Creating server manager for platform: win32
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6900432Z [2026-12-11T17:01:55.492Z] [INFO] [electron.server.app-data] Created app data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6901390Z [2026-12-11T17:01:55.493Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6903107Z [2026-12-11T17:01:55.493Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6904014Z [2026-12-11T17:01:55.493Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6904791Z [2026-12-11T17:01:55.530Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:57509
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6905764Z [2026-12-11T17:01:55.607Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///D:/Users/Administrator/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6906716Z [2026-12-11T17:01:55.608Z] [INFO] [electron] ServerStatusManager: Starting internal server
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6907248Z [2026-12-11T17:01:55.608Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6908120Z [2026-12-11T17:01:55.609Z] [INFO] [electron.server.base-server-manager] Server installation directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6909113Z [2026-12-11T17:01:55.609Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6909819Z [2026-12-11T17:01:55.609Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6910531Z [2026-12-11T17:01:55.610Z] [INFO] [electron.server.app-data] Generated runtime .env at: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6911264Z [2026-12-11T17:01:55.610Z] [INFO] [electron.server.app-data] First-run initialization completed successfully
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6911818Z [2026-12-11T17:01:55.615Z] [INFO] [electron] Starting server with port: 29695
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6912651Z [2026-12-11T17:01:55.616Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6913370Z [2026-12-11T17:01:55.616Z] [INFO] [electron] Working directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6916501Z [2026-12-11T17:01:55.616Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6917879Z [2026-12-11T17:01:55.616Z] [INFO] [electron] Executing: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\AutoByteus.exe D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6919025Z [2026-12-11T17:01:55.647Z] [INFO] [electron] private network: all addresses DIRECT
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6919610Z [2026-12-11T17:01:55.700Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6920443Z [2026-12-11T17:01:55.700Z] [INFO] [electron.embedded-server.stdout] App root directory: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6921384Z [2026-12-11T17:01:55.701Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6922218Z [2026-12-11T17:01:55.701Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6923093Z [2026-12-11T17:01:55.703Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6924556Z [2026-12-11T17:01:55.722Z] [INFO] [electron.embedded-server.stdout] ◇ injected env (2) from C:\Users\runneradmin\.autobyteus\server-data\.env // tip: ⌘ override existing { override: true }
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6925482Z [2026-12-11T17:01:55.746Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6926243Z [2026-12-11T17:01:55.746Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6927150Z [2026-12-11T17:01:55.747Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6928161Z [2026-12-11T17:01:55.748Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6929148Z [2026-12-11T17:01:55.748Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6929971Z [2026-12-11T17:01:55.748Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6930770Z [2026-12-11T17:01:55.748Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\server
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6931587Z [2026-12-11T17:01:55.748Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6932374Z [2026-12-11T17:01:55.749Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6933333Z [2026-12-11T17:01:55.749Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6934044Z [2026-12-11T17:01:55.749Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6934798Z [2026-12-11T17:01:55.749Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6935488Z [2026-12-11T17:01:55.749Z] [INFO] [electron.embedded-server.stdout] ============================================================
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6936104Z [2026-12-11T17:01:57.408Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6936783Z [2026-12-11T17:01:57.665Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6938451Z [2026-12-11T17:01:57.667Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6939168Z [2026-12-11T17:01:57.974Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6939756Z [2026-12-11T17:01:58.082Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6940566Z [2026-12-11T17:01:58.116Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6941516Z [2026-12-11T17:01:58.260Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6942316Z [2026-12-11T17:01:58.289Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6943090Z [2026-12-11T17:01:58.298Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6943654Z [2026-12-11T17:01:58.344Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260203074245_init`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6944307Z [2026-12-11T17:01:58.850Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260208094000_add_external_channel_tables`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6945034Z [2026-12-11T17:01:59.313Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6945954Z [2026-12-11T17:01:59.421Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209213000_remove_agent_conversation_tables`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6946789Z [2026-12-11T17:01:59.531Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210101500_add_agent_avatar`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6948159Z [2026-12-11T17:01:59.618Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210192000_add_agent_team_avatar`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6948887Z [2026-12-11T17:01:59.703Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6949366Z [2026-12-11T17:01:59.974Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6950069Z [2026-12-11T17:02:00.217Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260212070000_remove_workflow_definition`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6950899Z [2026-12-11T17:02:00.307Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260309103000_add_channel_binding_launch_preset`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6951624Z [2026-12-11T17:02:00.557Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6952454Z [2026-12-11T17:02:00.690Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331102000_remove_channel_bindings_table`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6953278Z [2026-12-11T17:02:00.777Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6954176Z [2026-12-11T17:02:01.189Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260517090000_add_app_data_migration_records`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6954773Z [2026-12-11T17:02:01.298Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6955316Z [2026-12-11T17:02:01.309Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260624090000_add_token_usage_ledger_events`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6956187Z [2026-12-11T17:02:01.571Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6956795Z [2026-12-11T17:02:01.974Z] [INFO] [electron] ServerStatusManager: Checking server health
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6957404Z [2026-12-11T17:02:02.049Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260629120000_add_token_usage_display_fields`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6958298Z [2026-12-11T17:02:02.233Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260702093000_token_usage_execution_address`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6958950Z [2026-12-11T17:02:02.310Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260726090000_add_secret_vault`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6959602Z [2026-12-11T17:02:02.438Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260730090000_add_token_usage_provider_name`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6960283Z [2026-12-11T17:02:02.524Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260801090000_token_usage_member_display_name`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6960957Z [2026-12-11T17:02:02.611Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260814090000_team_run_execution_tree_v1`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6961605Z [2026-12-11T17:02:02.674Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260819090000_add_token_usage_run_records`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6962267Z [2026-12-11T17:02:02.865Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260820090000_redesign_app_data_migration_summary`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6963026Z [2026-12-11T17:02:02.954Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260822090000_add_token_usage_analytics`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6963735Z [2026-12-11T17:02:03.190Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260923130000_add_claude_sdk_usage_state`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6964412Z [2026-12-11T17:02:03.277Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260924120000_remove_external_channel_tables`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6965104Z [2026-12-11T17:02:03.426Z] [INFO] [electron.embedded-server.stdout] Applying migration `20261009120000_token_meter_context_readings`
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6965818Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6966447Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout] migrations/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6967011Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]   └─ 20260203074245_init/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6967549Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6968349Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]   └─ 20260208094000_add_external_channel_tables/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6968958Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6969508Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6970128Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6970730Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209213000_remove_agent_conversation_tables/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6971653Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6972216Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210101500_add_agent_avatar/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6972725Z [2026-12-11T17:02:03.487Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6973419Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210192000_add_agent_team_avatar/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6974084Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6974667Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260211214500_add_sync_columns_and_tombstones/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6975269Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6975990Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260212070000_remove_workflow_definition/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6976707Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6977398Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260309103000_add_channel_binding_launch_preset/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6978116Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6978764Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260310153000_add_channel_binding_team_definition_id/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6979319Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6979859Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331102000_remove_channel_bindings_table/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6980402Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6980986Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6981563Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6982100Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260517090000_add_app_data_migration_records/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6982710Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6983196Z [2026-12-11T17:02:03.488Z] [INFO] [electron.embedded-server.stdout]   └─ 20260624090000_add_token_usage_ledger_events/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6983639Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6984110Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260625193000_token_usage_component_pricing_explainability/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6984655Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6985102Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260629120000_add_token_usage_display_fields/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6985533Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6985957Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260702093000_token_usage_execution_address/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6986357Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6986786Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260726090000_add_secret_vault/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6987189Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6987608Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260730090000_add_token_usage_provider_name/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6988203Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6988603Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260801090000_token_usage_member_display_name/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6989028Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6989470Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]   └─ 20260814090000_team_run_execution_tree_v1/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6989925Z [2026-12-11T17:02:03.489Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6990372Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20260819090000_add_token_usage_run_records/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6990809Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6991268Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20260820090000_redesign_app_data_migration_summary/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6991709Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6992543Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20260822090000_add_token_usage_analytics/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6992979Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6993445Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20260923130000_add_claude_sdk_usage_state/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6993879Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6994329Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20260924120000_remove_external_channel_tables/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6994767Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6995202Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]   └─ 20261009120000_token_meter_context_readings/
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6995636Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6996054Z [2026-12-11T17:02:03.490Z] [INFO] [electron.embedded-server.stdout] All migrations have been successfully applied.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6996534Z [2026-12-11T17:02:03.512Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6996988Z [2026-12-11T17:02:03.523Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6997443Z [2026-12-11T17:02:03.548Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6997935Z [2026-12-11T17:02:03.550Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6998560Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6999056Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6999341Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.6999711Z [2026-12-11T17:02:03.551Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7000236Z [2026-12-11T17:02:03.551Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7000879Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7001298Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7001566Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7002084Z [2026-12-11T17:02:03.551Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7002746Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7003171Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7003444Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7003909Z [2026-12-11T17:02:03.551Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7004536Z     at ChildProcess.<anonymous> (D:\Users\Administrator\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:394:83)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7004938Z     at ChildProcess.emit (node:events:521:24)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7005195Z     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7005457Z [2026-12-11T17:02:03.610Z] [INFO] [electron] [updater] Checking for update
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7005897Z [2026-12-11T17:02:03.614Z] [INFO] [electron] [updater] Generated new staging user ID: ff5a96f8-d4fc-5ea3-81ab-8cf60ff4985a
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7006422Z [2026-12-11T17:02:04.570Z] [INFO] [electron] [updater] Update for version 1.5.16-beta.4 is not available (latest version: 1.5.15, downgrade is disallowed).
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7048730Z ===== C:\Users\runneradmin\.autobyteus\server-data\logs\server.log
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7054484Z Running Prisma migrations...
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7055149Z Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7055690Z Database migrations completed successfully.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7056223Z prisma:info Starting a sqlite pool with 5 connections.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7572940Z ##[group]Run actions/upload-artifact@v4
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573173Z with:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573319Z   name: logs-1.5.16-beta.4-d-drive
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573476Z   path: D:\a\_temp/logs
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573617Z   if-no-files-found: warn
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573754Z   compression-level: 6
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7573874Z   overwrite: false
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7574000Z   include-hidden-files: false
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7574129Z env:
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7574293Z   INSTALL_DIR: D:\Users\Administrator\AppData\Local\Programs\AutoByteus
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7574499Z   OUTCOME: exited
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.7574613Z ##[endgroup]
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.9083627Z (node:1776) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.9084044Z (Use `node --trace-deprecation ...` to show where the warning was created)
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.9124835Z With the provided path, there will be 2 files uploaded
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.9128341Z Artifact name is valid!
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:07.9129604Z Root directory input is valid!
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.1634825Z Beginning upload of artifact content to blob storage
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.1776234Z (node:1776) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.3321592Z Uploaded bytes 3163
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.3786010Z Finished uploading artifact content to blob storage!
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.3786581Z SHA256 digest of uploaded artifact zip is 38df6b719eb57af00d67418d77f0be888adb4ed9f82a56c783d809281416be38
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.3788443Z Finalizing artifact upload
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.7843757Z Artifact logs-1.5.16-beta.4-d-drive.zip successfully finalized. Artifact ID 16547725673
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.7844405Z Artifact logs-1.5.16-beta.4-d-drive has been successfully uploaded! Final size is 3163 bytes. Artifact ID is 16547725673
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.7855936Z Artifact download URL: https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48831179244/artifacts/16547725673
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.8046651Z Cleaning up orphan processes
+1.5.16-beta.4 / d-drive	UNKNOWN STEP	2026-12-11T17:02:08.8329719Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,161 @@
+[2026-12-11T17:17:50.846Z] [INFO] [electron] Application started
+[2026-12-11T17:17:50.987Z] [INFO] [electron] Creating server manager for platform: win32
+[2026-12-11T17:17:50.988Z] [INFO] [electron.server.app-data] Created app data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:50.988Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\db
+[2026-12-11T17:17:50.989Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\logs
+[2026-12-11T17:17:50.989Z] [INFO] [electron.server.app-data] Created missing data directory: C:\Users\runneradmin\.autobyteus\server-data\download
+[2026-12-11T17:17:51.043Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:52671
+[2026-12-11T17:17:51.138Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+[2026-12-11T17:17:51.139Z] [INFO] [electron] ServerStatusManager: Starting internal server
+[2026-12-11T17:17:51.139Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-11T17:17:51.140Z] [INFO] [electron.server.base-server-manager] Server installation directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T17:17:51.140Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:51.140Z] [INFO] [electron.server.app-data] Performing first-run initialization...
+[2026-12-11T17:17:51.142Z] [INFO] [electron.server.app-data] Generated runtime .env at: C:\Users\runneradmin\.autobyteus\server-data\.env
+[2026-12-11T17:17:51.142Z] [INFO] [electron.server.app-data] First-run initialization completed successfully
+[2026-12-11T17:17:51.148Z] [INFO] [electron] Starting server with port: 29695
+[2026-12-11T17:17:51.149Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+[2026-12-11T17:17:51.149Z] [INFO] [electron] Working directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T17:17:51.149Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:51.149Z] [INFO] [electron] Executing: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:51.299Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+[2026-12-11T17:17:51.301Z] [INFO] [electron.embedded-server.stdout] App root directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T17:17:51.301Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:51.301Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+[2026-12-11T17:17:51.302Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+[2026-12-11T17:17:51.302Z] [INFO] [electron.embedded-server.stdout] ◇ injected env (2) from ..\..\..\..\..\..\.autobyteus\server-data\.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+[2026-12-11T17:17:51.352Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+[2026-12-11T17:17:51.353Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+[2026-12-11T17:17:51.354Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+[2026-12-11T17:17:51.354Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] ============================================================
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+[2026-12-11T17:17:51.355Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+[2026-12-11T17:17:51.356Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+[2026-12-11T17:17:51.356Z] [INFO] [electron.embedded-server.stdout] ============================================================
+[2026-12-11T17:17:53.626Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+[2026-12-11T17:17:53.665Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:17:53.829Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:17:53.919Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+[2026-12-11T17:17:53.922Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+[2026-12-11T17:17:54.427Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+[2026-12-11T17:17:54.466Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+[2026-12-11T17:17:54.585Z] [INFO] [electron.embedded-server.stdout] SQLite database production.db created at file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db
+[2026-12-11T17:17:54.628Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+[2026-12-11T17:17:54.680Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260203074245_init`
+[2026-12-11T17:17:55.121Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260208094000_add_external_channel_tables`
+[2026-12-11T17:17:55.463Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+[2026-12-11T17:17:55.574Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260209213000_remove_agent_conversation_tables`
+[2026-12-11T17:17:55.663Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210101500_add_agent_avatar`
+[2026-12-11T17:17:55.665Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:17:55.724Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260210192000_add_agent_team_avatar`
+[2026-12-11T17:17:55.789Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+[2026-12-11T17:17:56.191Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260212070000_remove_workflow_definition`
+[2026-12-11T17:17:56.267Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260309103000_add_channel_binding_launch_preset`
+[2026-12-11T17:17:56.481Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+[2026-12-11T17:17:56.566Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331102000_remove_channel_bindings_table`
+[2026-12-11T17:17:56.639Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+[2026-12-11T17:17:56.829Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:17:57.009Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260517090000_add_app_data_migration_records`
+[2026-12-11T17:17:57.118Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260624090000_add_token_usage_ledger_events`
+[2026-12-11T17:17:57.351Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+[2026-12-11T17:17:57.664Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:17:57.777Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260629120000_add_token_usage_display_fields`
+[2026-12-11T17:17:57.970Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260702093000_token_usage_execution_address`
+[2026-12-11T17:17:58.040Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260726090000_add_secret_vault`
+[2026-12-11T17:17:58.191Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260730090000_add_token_usage_provider_name`
+[2026-12-11T17:17:58.280Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260801090000_token_usage_member_display_name`
+[2026-12-11T17:17:58.369Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260814090000_team_run_execution_tree_v1`
+[2026-12-11T17:17:58.433Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260819090000_add_token_usage_run_records`
+[2026-12-11T17:17:58.609Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260820090000_redesign_app_data_migration_summary`
+[2026-12-11T17:17:58.703Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260822090000_add_token_usage_analytics`
+[2026-12-11T17:17:58.893Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260923130000_add_claude_sdk_usage_state`
+[2026-12-11T17:17:58.965Z] [INFO] [electron.embedded-server.stdout] Applying migration `20260924120000_remove_external_channel_tables`
+[2026-12-11T17:17:59.069Z] [INFO] [electron.embedded-server.stdout] Applying migration `20261009120000_token_meter_context_readings`
+[2026-12-11T17:17:59.137Z] [INFO] [electron.embedded-server.stdout] The following migration(s) have been applied:
+[2026-12-11T17:17:59.138Z] [INFO] [electron.embedded-server.stdout] migrations/
+[2026-12-11T17:17:59.139Z] [INFO] [electron.embedded-server.stdout]   └─ 20260203074245_init/
+[2026-12-11T17:17:59.139Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.139Z] [INFO] [electron.embedded-server.stdout]   └─ 20260208094000_add_external_channel_tables/
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]   └─ 20260209213000_remove_agent_conversation_tables/
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210101500_add_agent_avatar/
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.140Z] [INFO] [electron.embedded-server.stdout]   └─ 20260210192000_add_agent_team_avatar/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260211214500_add_sync_columns_and_tombstones/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260212070000_remove_workflow_definition/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260309103000_add_channel_binding_launch_preset/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260310153000_add_channel_binding_team_definition_id/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331102000_remove_channel_bindings_table/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260517090000_add_app_data_migration_records/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]   └─ 20260624090000_add_token_usage_ledger_events/
+[2026-12-11T17:17:59.141Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260625193000_token_usage_component_pricing_explainability/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260629120000_add_token_usage_display_fields/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260702093000_token_usage_execution_address/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260726090000_add_secret_vault/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260730090000_add_token_usage_provider_name/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]   └─ 20260801090000_token_usage_member_display_name/
+[2026-12-11T17:17:59.142Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260814090000_team_run_execution_tree_v1/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260819090000_add_token_usage_run_records/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260820090000_redesign_app_data_migration_summary/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260822090000_add_token_usage_analytics/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260923130000_add_claude_sdk_usage_state/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20260924120000_remove_external_channel_tables/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]   └─ 20261009120000_token_meter_context_readings/
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout]     └─ migration.sql
+[2026-12-11T17:17:59.143Z] [INFO] [electron.embedded-server.stdout] All migrations have been successfully applied.
+[2026-12-11T17:17:59.144Z] [INFO] [electron] [updater] Checking for update
+[2026-12-11T17:17:59.151Z] [INFO] [electron] [updater] Generated new staging user ID: e82ff0c4-9f53-5496-a641-8337c8fdab17
+[2026-12-11T17:17:59.182Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+[2026-12-11T17:17:59.199Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+[2026-12-11T17:17:59.236Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+[2026-12-11T17:17:59.240Z] [ERROR] [electron] ServerStatusManager: Server error: Error: Server process exited before health was available (code 1)
+    at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:342:83)
+    at ChildProcess.emit (node:events:521:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+[2026-12-11T17:17:59.240Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-11T17:17:59.240Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server process exited before health was available (code 1)
+    at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:342:83)
+    at ChildProcess.emit (node:events:521:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+[2026-12-11T17:17:59.241Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server process exited before health was available (code 1)
+    at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:342:83)
+    at ChildProcess.emit (node:events:521:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+[2026-12-11T17:17:59.241Z] [ERROR] [electron] Server initialization failed in background: Error: Server process exited before health was available (code 1)
+    at ChildProcess.<anonymous> (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\app.asar\dist\electron\server\baseServerManager.js:342:83)
+    at ChildProcess.emit (node:events:521:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+[2026-12-11T17:17:59.666Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:18:00.085Z] [INFO] [electron] [updater] Found version 1.5.15 (url: AutoByteus_personal_windows-1.5.15.exe)
+[2026-12-11T17:18:01.666Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T17:18:03.665Z] [INFO] [electron] ServerStatusManager: Checking server health

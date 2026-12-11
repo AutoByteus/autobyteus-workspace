@@ -1,0 +1,8 @@
+# applications listing check Fri Dec 11 14:24:22 CET 2026
+commit: 89cb279a5af6345727b81deea756141e96af1b38
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.2
+  autobyteus/lead-radar 1.1.0
+PASS: a built node verifies the released listing
+exit=0

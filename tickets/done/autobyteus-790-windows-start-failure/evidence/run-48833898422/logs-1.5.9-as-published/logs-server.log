@@ -1,0 +1,4 @@
+Running Prisma migrations...
+Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+Database migrations completed successfully.
+prisma:info Starting a sqlite pool with 5 connections.
