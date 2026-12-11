@@ -21,7 +21,7 @@ T-1 is built in three repositories. All commits are local; nothing is pushed, re
 | Repository | Worktree | Branch | Commits |
 | --- | --- | --- | --- |
 | this superrepo | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker` | `codex/autobyteus-770-computers-without-docker` | a43d212707 core, 9b5fe9dfb2 migration, 9000867e74 web, 464c44e0d7 docs, 9f646363f6 registry-tail tests, 8ac3b063f8 and ceed7e2364 size splits; this handoff and the evidence follow in the next commit, named in the handoff message |
-| `AutoByteus/autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions` | `codex/autobyteus-770-computer-engine` (from origin/main 627cf13) | b6a52ca the Computer Engine extension 1.0.0; 3c198f0 README release order |
+| `AutoByteus/autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions` | `codex/autobyteus-770-computer-engine` (from origin/main 627cf13) | b6a52ca the Computer Engine extension 1.0.0; 3c198f0 README release order; 2950057 CRR-001: the card's disk figure, too-long paths refused before download |
 | `AutoByteus/autobyteus-skills` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-skills` | `codex/autobyteus-770-computer-engine` (from origin/main a3599a3) | 6145f6a `autobyteus-computers/SKILL.md` refusal table and removal sentence |
 
 **Base:** the branch is based on `origin/personal` @ 526161cb80. `origin/personal` has since moved to 1177e7fe60. It is **not merged** in this round.
@@ -62,15 +62,15 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
     - `GLOSSARY.md`.
     - `docs/custom-application-development.md` and `applications/computer-desk/README.md`.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, after CRR-001 Fail: F-1, F-2, F-3)
 - Implementation revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002` (baseline IR-001)
 - Related solution revision IDs: SR-006
 - Related architecture-review revision IDs: ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CRR-001 F-1 (part done, rest open as Design Impact), F-2 (done), F-3 (done)
 
 ## Routing Classification (Mandatory)
 
@@ -83,15 +83,15 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
   - two queues;
   - the removal of the only engine path;
   - a migration acting on external state.
-- Selected route: `Code Review`
+- Selected route: `Code Review` for IR-002, held until the Solution Designer decides the F-1 Design Impact below
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None`. Four deviations are listed under Legacy / Compatibility → Deviations. None changes behaviour or which class owns what. The fourth adds four small files to keep two files under the size limit.
+- New design impact or escalation trigger: **Design Impact (IR-002, CRR-001 F-1).** No layout inside `ctx.dir` lets Lima run for an account short name of 13 or more characters with the default data folder; the current one stops at 9. Supporting every normal account name needs a folder outside `ctx.dir` (REQ-008, REQ-010) or a core change. The options are under Known Risks. Otherwise none. Four deviations are listed under Legacy / Compatibility → Deviations. None changes behaviour or which class owns what. The fourth adds four small files to keep two files under the size limit.
 
 ## Reviewed Behavior Implementation Trace
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-001 | Install brings everything, with pins and offline provisioning | extensions repo `computer-engine/server/index.mjs` `install(ctx)`. Order: (1) clear an earlier unfinished install with no stamp; (2) download and SHA-256-check all four pinned files into `downloads/`, removing `.part` files on failure; (3) only when the stamp's pins differ: delete the VM, `limactl create` (vz), provision Docker offline from the files, stop, write `engine.json`; (4) delete downloads of other pins. Core: `ExtensionManager.install` (unchanged) and `installingParts`; the start sweep (DS-001, MP-1) | Unit: extensions `computer-engine.test.mjs` 12/12 with a scripted limactl and docker; core `extension-manager.test.ts` sweep cases. The real VM install was **not run** (it needs the founder's yes on his Mac). IMP-11: the pins match upstream checksums |
+| UC-001 | Install brings everything, with pins and offline provisioning | extensions repo `computer-engine/server/index.mjs` `install(ctx)`. Order: (1) clear an earlier unfinished install with no stamp; (2) download and SHA-256-check all four pinned files into `downloads/`, removing `.part` files on failure; (3) only when the stamp's pins differ: delete the VM, `limactl create` (vz), provision Docker offline from the files, stop, write `engine.json`; (4) delete downloads of other pins. Core: `ExtensionManager.install` (unchanged) and `installingParts`; the start sweep (DS-001, MP-1) | Unit: extensions `computer-engine.test.mjs` 12/12 with a scripted limactl and docker; core `extension-manager.test.ts` sweep cases. The real VM install was **not run** (it needs the founder's yes on his Mac). IMP-11: the pins match upstream checksums. IR-002: the card states the disk (F-2), and a `ctx.dir` whose socket paths pass macOS's limit is refused before any download (F-1, part; IMP-14). **Open:** with the default data folder, an account name of 9 or more characters is refused. Supporting it is with the Solution Designer |
 | UC-002 | Create starts the engine and uses only its endpoint | `ComputerManager.create` → `ComputerEngine.availability` → record write and `ensureRunning` in the same step → `ComputerEngineRole.start(engineHostFolders)` → provider `start` → `ComputerDocker.connect(endpoint)` → this node's old containers are removed → today's start. Files: `S/src/computers/computer-engine.ts`, `computer-engine-role.ts`, `computer-docker.ts`, `computer-manager.ts` | Unit: computer-engine, engine-role, docker-endpoint, manager "start and stop" describe. Live: not run (API/E2E) |
 | UC-003 | No engine → `COMPUTER_ENGINE_UNAVAILABLE` | `ComputerEngineRole.unavailable()` (C-3: local container decision; one catalog fetch when there is no item; `verified` vs not) → `ComputerRefusal` | Unit: computer-engine-role.test.ts (the C-3 rows), manager refusal test |
 | UC-004 / UC-005 | Docker Desktop present: never used | `ComputerDocker` runs only after `connect(endpoint)`. Every `DOCKER_*` is stripped from the inherited environment. `computer-platform.ts` (the Docker Desktop path) is deleted | Unit: computer-docker-endpoint.test.ts ("refuses every call until connected, and again after disconnect"; "runs the endpoint's client with its host and config, and no other DOCKER_* setting of this process") |
@@ -130,8 +130,20 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
 
 ## Known Risks
 
-- **Unix socket path length.** The Docker socket is `<data dir>/extensions/computer-engine/data/vm/ce/sock/docker.sock`. With the default data dir (`~/.autobyteus/server-data`) it is 86 + length(username) bytes: 91 for `normy`. That stays under macOS's 104-byte `sun_path` (103 plus the terminating NUL) for usernames up to 17 characters. A longer username or a custom data dir could exceed it. Lima would then fail at `start`, and core shows `COMPUTER_START_FAILED`. Not seen in probes.
-- **A lifecycle stop queued behind a start.** The part's `stop(ctx)` waits in the package's one queue behind a running `start`. Core bounds the part's stop at 5 s. If it is cut off, the VM keeps running until the next node start, where the start sweep's `stop` brings it down.
+- **Unix socket path length (CRR-001 F-1; open as Design Impact, IR-002).** macOS limits a socket path to 104 bytes, counting its NUL. Lima 2.3.1 checks two paths against that limit, both measured after resolving symlinks:
+  - `instance.Create` refuses an instance when `<instance dir>/ssh.sock.1234567890123456` reaches 104 bytes;
+  - `limayaml` validation refuses a `hostSocket` that reaches 104 bytes.
+
+  The instance check is the tighter one. With the default data folder, `ctx.dir` is `/Users/<name>/.autobyteus/server-data/extensions/computer-engine/data`, which is 63 + n bytes for an n-character short name. With the current layout (`vm/ce`), the instance check reaches 95 + n bytes, so Install fails for **n ≥ 9** (not 18, as CRR-001 and my IR-001 text said). Even the shortest layout inside `ctx.dir` (LIMA_HOME = `ctx.dir`, instance `c`) fails for n ≥ 13.
+
+  Since 2950057, Install and start check the real path first. A path that is too long is refused before anything is downloaded or created, with `TEXT.pathTooLong`. Supporting every normal account name needs a folder outside `ctx.dir` or a core change, which is with the Solution Designer.
+- **A lifecycle stop queued behind a start (corrected, CRR-001 F-3).** The part's `stop(ctx)` waits in the package's one queue behind a running `start`, which takes about 8 s cold. Core cuts some of these stops at 5 s, and where the VM then goes depends on why the part was stopped:
+  - **Node stop:** the VM keeps running until the next node start. There, `sweepAtStart`'s `role.stop` reaches the provider, which is installed and on, and stops it.
+  - **Update:** the VM keeps running. The new version keeps a VM whose pins did not change, and the next `start` finds it running and uses it; a VM with changed pins is deleted by force in `setUp`. Its computers were already removed by `engineStopped`.
+  - **Off:** not cut. `setEnabled(false)` calls `part.stop()` with no bound (`extension-manager.ts:185`), so the stop waits for the running start and then stops the VM. Only node stop (`stopAll`, l.291) and Update/Remove (`unload`, l.515) bound the stop at 5 s.
+  - **Remove:** the VM keeps running from a deleted folder. No provider is left, so nothing in AutoByteus stops it; it runs until the Mac restarts or its process is ended. The reviewer's residual risk (a Remove during an engine start) is this case.
+
+  A stop is cut only when a `start` is running. A bounded stop alone takes at most 0.4 + 3 + 1.4 = 4.8 s.
 - **Double stop at startup.** The start sweep's stop and the engine's stop can both run. Both are harmless (`limactl stop` on a stopped instance), and they are recorded in the manager test (`engineCalls` = `["stop","stop"]`).
 - **R-F (U-5).** A shared folder on `/Volumes` is not yet shown visible inside the VM. Left to API/E2E.
 - **Live tests gated on Docker Desktop need rework (API/E2E-owned):**
@@ -219,6 +231,7 @@ Evidence folder: `tickets/in-progress/autobyteus-770-computers-without-docker/ev
 | IMP-11 | the four pinned SHA-256 values against upstream (Lima and Ubuntu SHA256SUMS; Docker static archives hashed while streamed, nothing saved) | autobyteus-extensions b6a52ca | as above | `PINS` in `computer-engine/server/index.mjs` | REQ-004 | Pass | `IMP-11-pins-upstream.txt` | `All four equal PINS.lima/image/engine/cli.sha256.`, with the four upstream lines above it |
 | IMP-12 | regex import graph at HEAD and at base: edges of changed files, the design's forbidden edges, new cycles | ceed7e2364 | as above | all of `S/src` | Dependency Rules | Pass | `IMP-12-import-edges.txt` | `Forbidden edges … 0 found`; `… 0 at HEAD, 0 new against base` |
 | IMP-13 | non-blank line count of each changed source file at base and HEAD, with `git diff --numstat` | ceed7e2364 | as above | changed source files | size guardrail | Pass | `IMP-13-file-sizes.txt` | `largest: 492 (limit 500) -> PASS` |
+| IMP-14 | `npm test` in the extensions worktree (IR-002) | autobyteus-extensions 2950057 | as above | the package with the disk text, the socket-path check (Install and start, real path, symlink), every other extension | UC-001, REQ-001, REQ-004, AC-001 | Pass | `IMP-14-extensions-npm-test-r2.log` | `# tests 50`, `# pass 50`, `# fail 0`; the new test is "a folder whose socket paths pass macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)" |
 
 - Base merged this round: `No`. `origin/personal` moved from 526161cb80 to 1177e7fe60 and is not merged.
 - Not run, and why:
