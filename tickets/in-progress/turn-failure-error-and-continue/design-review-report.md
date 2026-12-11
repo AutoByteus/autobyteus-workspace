@@ -2,23 +2,40 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-010; DEC-020; behavior unchanged since SR-005)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-011; DEC-020; behavior unchanged since SR-005)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (rows "Failure record in raw traces (SR-009)", "Tail read cost (SR-009)")
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-010, commits `ae0c32ffd9`, `7b45b05263`; "SR-010 revision" wins over SR-009's "Derived facts", SR-009 over the earlier sections)
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
-- Relevant Solution Revision IDs: SR-001..SR-010
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-011, commits `2d4672ad57`, `bd1b4b3d25`; "SR-011 revision" wins over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
+- Relevant Solution Revision IDs: SR-001..SR-011
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-007`
-- Current Review Round: `7`
-- Trigger: SR-010, answers to ARCH-REV-006 (AR-014, AR-015)
-- Prior Review Round Reviewed: 6 (`ARCH-REV-006`, Fail on SR-009)
-- Latest Authoritative Round: 7
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: `8`
+- Trigger: SR-011, answer to ARCH-REV-007 (AR-016)
+- Prior Review Round Reviewed: 7 (`ARCH-REV-007`, Fail on SR-010)
+- Latest Authoritative Round: 8
 - Current-State Evidence Basis: branch at `23077c41a4` (merged base `5fb7eccc55`). Opened: `agent-turn-failures.ts`, `lifecycle-status-event-transformer.ts`, `runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`, `run-memory-file-store.ts` (append, rotate for switch, prune), `standalone-agent-run-lifecycle-service.ts:299-330`, `configured-agent-switch-attempt.ts`, `late-usage-limit-classification.ts` with its three runtimes, `memory-ingest-input-processor.ts:62-103`, the current `turn-failure-records.ts` fold, `historical-replay-event-identity.ts`, PRB-001's frame order. Module edges between `agent-memory`, `agent-execution` and `agent-execution/turn-failures` listed by import.
+- Round 8 evidence: `run-memory-file-store.ts:182-188` (archive list and segment path), `:250-261` (`readLastActiveRawTraceId` over `readLastJsonlRecord`; `scanActiveRawTraces` over `scanJsonlRecordsFromStart`, the pattern the two new store methods follow); SR-010's withdrawn reader marked in place (design-spec.md:950).
 - Round 7 evidence: `run-memory-file-store.ts:182-190` (the two named archive methods exist and are public); `autobyteus-ts/src/memory/store/jsonl-log-file.ts` (`scanJsonlRecordsFromStart`, `readLastJsonlRecord`, private `splitLines`/`parseCompleteRecord`); `usage-limit-switch-listener.ts:138` (R-18 notice has no turn id); the sender list in `system-task-notification-senders.ts`.
 - Review scope: SR-009 changes only where the failure is kept and how "open", "closed" and "continued" are read. Everything else of SR-008 (passed in ARCH-REV-005) is unchanged and was not reopened.
 
-## Round 7 Summary
+## Round 8 Summary
+
+SR-011 resolves AR-016:
+- The backward scan goes to its owner, autobyteus-ts `jsonl-log-file.ts`, as `scanJsonlRecordsFromEnd(filePath, visit)`, beside `scanJsonlRecordsFromStart` and sharing its private line rule. Its contract mirrors the forward scan: 64 KB chunks, visitor-bounded, a split line joined, a damaged end skipped as `readLastJsonlRecord` does, damage before it ending the scan, a missing file visiting nothing.
+- `RunMemoryFileStore` exposes it as `scanActiveRawTracesFromEnd` and `scanCompleteArchiveSegmentFromEnd`, as `scanActiveRawTraces` is exposed today.
+- `turn-failure-records.ts` reads only through the store, so its one new edge stays `agent-execution/turn-failures` → `autobyteus-ts/memory/store`. The server reader is withdrawn, and the wrong sentence is corrected in place.
+- The R-18 refusal-text note is recorded in the design as an accepted residual, with its reason.
+
+No finding remains. With SR-009..SR-011, the failure is a `turn_failure` raw trace (the user's decision, DEC-020):
+- one decider and one writer;
+- facts read by turn identity;
+- the archive walked newest first;
+- one owner of JSONL reading.
+
+The design is ready for implementation.
+
+### Round 7 summary (kept for context)
 
 SR-010 resolves AR-014 and AR-015:
 - **AR-014:** every derived fact is now defined by turn id. A `turn_failure` of another turn never opens that turn; it only updates its fields. "Continued" looks for a continue sender's notice among the next turn's records. The replay folds by turn id into the turn's group. The backward read has no cap. I walked the new rows against the rules, plus the native next-input race from round 6 (`user(T2)` written before `turn_failure(T)`): L = T2, so the failure is not open, which is correct.
@@ -83,7 +100,7 @@ Pass. The design reuses the existing per-run memory recorder queue, the accumula
 
 ## Ownership Overlap Verdict
 
-`Fail` (AR-016): the backward line reader duplicates the line rule owned by autobyteus-ts `jsonl-log-file.ts`. Otherwise Pass. "Turn failed" has one decider (`AgentTurnFailures`) and one writer (`AgentRunMemoryRecorder`). The native runtime does not get a second copy of the rule, a point the user and I discussed in the ARCH-REV-003 round. A native file still has one writer at any moment: all writes are synchronous in one process.
+Pass (round 8): AR-016 resolved. JSONL reading, forward and backward, has one owner, `jsonl-log-file.ts`, reached through `RunMemoryFileStore`. "Turn failed" has one decider (`AgentTurnFailures`) and one writer (`AgentRunMemoryRecorder`). The native runtime does not get a second copy of the rule, a point the user and I discussed in the ARCH-REV-003 round. A native file still has one writer at any moment: all writes are synchronous in one process.
 
 ## Dependency Graph Verdict
 
@@ -139,21 +156,11 @@ Round 6 walk (superseded where marked):
 
 ## Review Decision
 
-`Fail`. Classification: `Design Impact` (AR-016).
+`Pass`.
 
 ## Findings
 
-### AR-016 (Medium, Design Impact): the backward reader duplicates the JSONL line rule of an existing owner
-
-- Protects: UC-007 / REQ-004 (the not-live status reads the tail), UC-011 / AC-015 (the claims after a restart), and DS-005. Principle 10: reuse the existing owner. ticket-scope: "the new code duplicates logic that belongs to an existing owner" is this ticket's problem.
-- Evidence: SR-010 adds `readJsonlRecordsBackwards(filePath)` "beside the reader in `agent-execution/turn-failures/`", "skipping a damaged end line under `jsonl-log-file.ts`'s line rule", and says "Nothing else reads backwards today".
-  - autobyteus-ts `memory/store/jsonl-log-file.ts` owns the run's JSONL reading. It has the chunked forward visitor `scanJsonlRecordsFromStart(filePath, visit)` (`:167-208`, 64 KB chunks).
-  - It already reads backwards: `readLastJsonlRecord` (`:212-235`) reads growing windows from the end, handles the partial first line, and skips a damaged end. `RunMemoryFileStore.readLastActiveRawTraceId` uses it.
-  - The rule's helpers (`splitLines`, `parseCompleteRecord`) are not exported. A server copy would re-implement the line rule, which gives two owners of how a record is read and a damaged line is treated.
-- Required response:
-  - Add the backward visitor to its owner: `scanJsonlRecordsFromEnd(filePath, visit)` in `jsonl-log-file.ts`, beside `scanJsonlRecordsFromStart`, sharing `splitLines` and `parseCompleteRecord`. `readLastJsonlRecord` may become one use of it.
-  - Expose it through `RunMemoryFileStore` for the active file and for a complete segment by file name (for example `scanActiveRawTracesFromEnd(visit)` and `scanArchiveSegmentFromEnd(fileName, visit)`), as `scanActiveRawTraces` is today. Then `turn-failure-records.ts` reads the active file and the segments through the same store it already uses for the manifest, and its only new edge stays `agent-execution/turn-failures` → `autobyteus-ts/memory/store`.
-  - Remove `readJsonlRecordsBackwards` from the server file table, and correct "Nothing else reads backwards today".
+None open. Resolved across rounds: AR-001..AR-016 (see the revision record). No `Low` finding to fix in passing.
 
 ## Review Scorecard
 
@@ -163,7 +170,7 @@ Round 6 walk (superseded where marked):
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 8 | AR-016 |
+| 5 | Ownership Overlap And Reuse | 10 | — |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
@@ -171,19 +178,20 @@ Round 6 walk (superseded where marked):
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: 9.8/10. Pass bar (9.5 in every category): not met (category 5 at 8).
+Overall: 10/10. Pass bar (9.5 in every category): met.
 
 ## Classification
 
-`Design Impact`: a placement inside the approved behavior. No requirement changes.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer.
+Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Residual Risks
 
-- **R-18's notice under a newer turn** (round 7 walk): after a restart, a Continue on T from a client left open across the restart could get "Already continued." instead of "can no longer be continued". Both texts refuse, and a reloaded card has no buttons. To remove it, the rule could match the continue input's notice rather than every notice from `USAGE_LIMIT_NOTICE_SENDER_ID`; this is not required.
+- **R-18's notice under a newer turn** (round 7 walk; accepted in SR-011): after a restart, a Continue on T from a client left open across the restart could get "Already continued." instead of "can no longer be continued". Both texts refuse, and a reloaded card has no buttons. To remove it, the rule could match the continue input's notice rather than every notice from `USAGE_LIMIT_NOTICE_SENDER_ID`; this is not required.
+- **Server storage rework.** The storage built at `23f5931e34` (`turn_failures.jsonl`, `TurnFailureRecorder`, the replay merge) is replaced by SR-009..SR-011. Tests of the removed file format are rewritten to the trace record or removed with the reason.
 - **The work journal and the hand-over.** The journal shows the record as "Record (turn_failure): <message>" (`non-tool-record-lines.ts:78`), so a model switched in reads that the previous model failed. The design states this, and it fits the user's model of the raw traces. Implementation should confirm the hand-over still reads cleanly.
 - **`seq` of the native failure record.** A new `ExternalRuntimeMemoryWriter` starts its own `seqByTurn`, so the record may repeat a `seq` the native runtime used in the same turn. Ordering uses `ts` first and identity uses `id`, so this is harmless. The design may simply say so.
 - **Tail reads on Team snapshots.** A dormant member's flag is now a tail read (about 0.56 ms median), on the paths the previous informal check named (`RunningAgents.statusesOf` every 2 s). Measure if Teams are large.
@@ -191,7 +199,7 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (`Design Impact`)
-- Material-Premise Gate: `Pass` (MP-009..MP-011 `Reachable`, answered by SR-010)
-- Score: overall 9.8/10; category 5 at 8 (AR-016); all others 10
-- Notes: AR-014 and AR-015 are resolved. AR-016 is new in this round, so it is not recurring. AR-001..AR-013 remain resolved.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-009..MP-011 `Reachable`, each answered by SR-010)
+- Score: overall 10/10; every category 10
+- Notes: no `Low` finding to fix in passing. AR-001..AR-016 resolved.

@@ -181,3 +181,26 @@ None.
 - Score change: 9.6 → 9.8; categories 2 and 11 back to 10; category 5 at 8 (AR-016)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: the report's Residual Risks (R-18 notice under a newer turn added)
+
+### ARCH-REV-008 — Re-review of SR-011
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 8; SR-011 (commits `2d4672ad57`, `bd1b4b3d25`), answer to ARCH-REV-007
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-011.md`; AR-016
+- Relevant solution revision IDs: SR-011
+- Prior authoritative decision: Fail (9.8)
+- Current authoritative decision: Pass
+- What changed in the review result: AR-016 is resolved. `scanJsonlRecordsFromEnd` sits in `jsonl-log-file.ts` and shares its line rule. The store exposes `scanActiveRawTracesFromEnd` and `scanCompleteArchiveSegmentFromEnd`. The server reads only through the store. The R-18 note is an accepted residual.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-016 | Open (Medium) | Resolved | SR-011 | `jsonl-log-file.ts:167` (forward scan), `:212` (`readLastJsonlRecord`); store `:182-188`, `:250-261`; the withdrawn reader is marked at design-spec.md:950 |
+| AR-001..AR-015 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 9.8 → 10
+- Recommended recipient: implementation engineer; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks
