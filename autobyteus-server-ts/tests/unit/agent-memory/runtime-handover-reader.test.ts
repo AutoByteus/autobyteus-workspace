@@ -67,4 +67,12 @@ describe("readPendingRuntimeHandover", () => {
     expect(readPendingRuntimeHandover(dir)).not.toBeNull();
     expect(readPendingRuntimeHandover(dir)).not.toBeNull();
   });
+  it("is not changed by a turn_failure record: a usage limit found after the switch is written between the marker and the first input (autobyteus-83)", () => {
+    const failure = { id: "rt_failure", trace_type: "turn_failure", content: "limit", turn_id: "turn_0001", error_code: "RUNTIME_ERROR", error_kind: "usage_limit",
+      runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5" };
+    write(marker, candidate, failure);
+    expect(readPendingRuntimeHandover(dir)).toMatchObject({ markerTraceId: "rt_marker" });
+    write(marker, failure, user());
+    expect(readPendingRuntimeHandover(dir)).toBeNull();
+  });
 });
