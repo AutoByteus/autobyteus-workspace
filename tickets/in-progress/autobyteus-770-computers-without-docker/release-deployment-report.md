@@ -110,14 +110,31 @@ None. No version bump, tag or release commit (no release).
 
 ## Repository Finalization
 
-Written before the merge: the finalization states (commits, merges, pushes, the pull request and the user's checkout) are recorded here by the record commit that follows the merge into `personal`.
+Finalization target: `origin/personal` (RELEASE.md; the project's recorded target). Every ref was fetched again immediately before its push.
+
+| Repository | Step | Result |
+| --- | --- | --- |
+| `AutoByteus/autobyteus-workspace` | Ticket commit | `15b2c0212e` on `codex/autobyteus-770-computers-without-docker` (47 files: the delivery documents, `settings.md`, the evidence). Gates on it: `check_repository_artifact_hygiene.py` exit 0, `check_licensing.py` exit 0, Secret Gate over 46 commits PASS (`evidence/delivery/gate-*-ticket-commit.log`); names are Windows-safe by the hygiene check |
+| | Ticket branch pushed | New remote branch, explicit refspec. It started *Application SDK Release* (run `48901200975`): job *Verify the four packages* `success`, *Publish to npm* `skipped`: verify-only, nothing published |
+| | Finalization merge | Worktree `/tmp/del770/finalize`, branch `finalize/autobyteus-770` from `origin/personal` `7a2d6fab58` (unchanged at the second fetch and at `git ls-remote` before the push); `git merge --no-ff 15b2c0212e` -> `fb93de87c9`. Its tree `136c9fc210` equals the ticket commit's tree. Hygiene exit 0, licensing exit 0, Secret Gate over 47 commits PASS (`gate-*-merged.log`) |
+| | Pushed | `git push origin HEAD:personal`: `7a2d6fab58..fb93de87c9`. It started *Application SDK Release* again (run `48901791139`, push to `personal`, verify-only: its `publish` job is skipped without a tag): *Verify the four packages* `success`, *Publish to npm* `skipped`. No desktop, iOS, Android or server release workflow ran (they need a tag) |
+| `AutoByteus/autobyteus-extensions` | Branch | `codex/autobyteus-770-computer-engine` (`ac4ed3d`, five commits) pushed |
+| | `main` | `origin/main` `627cf13` unchanged at the re-fetch; fast-forward `627cf13..ac4ed3d` (linear history). `check-signing-key` and `release-catalog` are `workflow_dispatch`; `release-extension` runs only on a `*-vX.Y.Z` tag: no workflow ran (`gh run list` shows the last run from 2026-12-08). `catalog.json` is untouched and does not list `computer-engine` |
+| `AutoByteus/autobyteus-skills` | Pull request | #16 `autobyteus-computers: computers run in the Computer Engine (autobyteus-770)`, `CLEAN`, no checks configured; merged with `gh pr merge --merge --match-head-commit 6145f6a` -> merge commit `9473526f61` on `main` (2026-12-11T23:55Z), as autobyteus-752's PR #15 was. The unrelated open PR #5 is untouched |
+| The user's own checkouts | `autobyteus-workspace-superrepo` | On `personal`, 0 local commits, 6 modified + 42 untracked entries that are the user's own (none of them among the 485 files the merge changed); `git merge --ff-only origin/personal`: `7a2d6fab58` -> `fb93de87c9`; the 48 uncommitted entries are the same set before and after; no stash, reset or commit |
+| | `autobyteus-skills` | On `main`, clean of commits, 4 untracked entries that are the user's: fast-forwarded `a3599a3` -> `9473526` |
+| | `autobyteus-extensions` | On `main`, clean: fast-forwarded `627cf13` -> `ac4ed3d` |
+
+- Timing window to know: the skill now names `COMPUTER_ENGINE_UNAVAILABLE` and `COMPUTER_PLATFORM_NOT_SUPPORTED`, while every released app (up to 1.5.16-beta.5) still runs computers on Docker Desktop and returns `COMPUTER_DOCKER_UNAVAILABLE`; the window closes with the next app release. The harm is limited to an agent reading a refusal it will not see yet.
+- Re-integration after the hold: not needed (`origin/personal` was `7a2d6fab58` at the lift of the hold, at the second fetch and at the push), so no second rerun. After the merge `personal` advanced once, by autobyteus-781's finalization record `89fd40aa70` (27 files, all under `tickets/done/autobyteus-781-applications-on-phone/`, none shared with this ticket): the record commit is rebased onto it, and nothing reruns for a documents-only change in another ticket's folder.
+- Record commit: this document's last edit is a docs-only commit on `personal` (the Final Status names it); the user's checkout is fast-forwarded to it as well.
 
 ## Release / Publication / Deployment
 
 - Applicable: `No`
 - Method: not applicable (no release).
 - Method reference / command: not applicable.
-- Pipelines triggered and their results: none by this delivery. A push of the ticket branch may start the path-filtered *Application SDK Release* as verify-only (its `publish` job is skipped); recorded under Repository Finalization.
+- Pipelines triggered and their results: no release pipeline. The pushes of the ticket branch (run `48901200975`) and of `personal` (run `48901791139`) started the path-filtered *Application SDK Release* as verify-only (its `publish` job is skipped); results under Repository Finalization.
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
@@ -130,7 +147,10 @@ Written before the merge: the finalization states (commits, merges, pushes, the 
 
 ## Post-Finalization Cleanup
 
-Written before the merge: the cleanup result is recorded here by the record commit that follows the merge. The test engine, its folders and the short-path worktree used for the CFA run were already removed (exact names; `limactl`, `~/.lima` and `~/Library/Caches/lima` absent afterwards).
+- Removed by delivery, by exact name: the CFA test engine (stopped with SIGTERM; `--remove` deleted its machine and folders), `/private/tmp/d770e`, `/private/tmp/d770d` (symlinks to the Solution Designer's pinned downloads, which stay), `/private/tmp/d770t`, the short-path worktree `/private/tmp/d770w` (`git worktree remove`, prune). `limactl` and host-agent processes: none; `~/.lima` and `~/Library/Caches/lima`: absent. No Docker Desktop container, image or setting was touched by any run (`hostDockerCalls: []` in the CFA evidence).
+- After this record commit is pushed: the finalization worktree `/tmp/del770/finalize` and its local branch `finalize/autobyteus-770`, and the scratch folder `/tmp/del770` (delivery's own logs, scripts and notes; the evidence worth keeping is in `evidence/delivery/`). No background task is left running.
+- **Kept on purpose, for T-2** (the Solution Designer's ruling, 2026-12-12): the ticket worktree and branch `codex/autobyteus-770-computers-without-docker` (local and remote), the API/E2E worktree and branch `codex/autobyteus-770-api-e2e` (API/E2E's; local only), the extensions worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions` and branch `codex/autobyteus-770-computer-engine` (local and remote), the skills worktree `autobyteus-770-skills` and its branch (local and remote). The ticket folder stays in `tickets/in-progress/`.
+- Ignored build output (`*/dist/` folders, `node_modules`) in the ticket worktree is left in place for T-2.
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
 
@@ -165,4 +185,10 @@ See the Initial Delivery Integration Refresh (the plan and its results) and Veri
 
 ## Final Status
 
-Written before the merge: the final status is recorded here by the record commit that follows the merge.
+- Repository finalization: `Completed` in three repositories (see the table above). `personal` at `fb93de87c9` plus this docs-only record commit; the extensions `main` at `ac4ed3d`; the skills `main` at `9473526`.
+- Release / publication / deployment: `Not required` (no release; nothing tagged, published or deployed).
+- Verification: evidence `Sufficient` (verified from evidence, no user check as a gate). One open user check, not a gate: AC-001's first Install on a clean macOS account, for the founder before the Computer Engine package is published.
+- User's checkouts: all three updated (above); updated again to the record commit after its push.
+- Cleanup: `Completed` as described above, once the record commit is pushed.
+- Blockers: none. Open: FU-770-01, -03, -04, -06 (CI check shows it is local to this Mac's corepack), -07 in `follow-ups.md`; the three rule-file fixes held for the founder (top of this report); T-2.
+- This report, with `handoff-summary.md`, `docs-sync-report.md`, `delivery-revision-record.md` and `release-notes.md`, is the authoritative terminal completion package for round `DR-001`.

@@ -2,7 +2,7 @@
 
 ## State
 
-**T-1 is delivered as round `DR-001`; the ticket stays open for T-2 (Linux).** The ticket folder stays in `tickets/in-progress/` until T-2 is delivered (the Solution Designer's ruling, as with autobyteus-685's rounds). No release was cut: the founder's requirements say "no release in this ticket" and RELEASE.md's default is no release. The finalization states of `personal`, of the two other repositories and of the cleanup are in `release-deployment-report.md` › Repository Finalization and › Final Status.
+**T-1 is delivered as round `DR-001`; the ticket stays open for T-2 (Linux).** The ticket folder stays in `tickets/in-progress/` until T-2 is delivered (the Solution Designer's ruling, as with autobyteus-685's rounds). No release was cut: the founder's requirements say "no release in this ticket" and RELEASE.md's default is no release. **Finalized:** `personal` merged at `fb93de87c9`, the extensions repository's `main` at `ac4ed3d` and the skills repository's `main` at `9473526` (pull request #16); the user's three checkouts are fast-forwarded. The finalization states and the cleanup are in `release-deployment-report.md` › Repository Finalization and › Final Status.
 
 - `task_size` Large, `architectural_risk` High, route `Code Review`: architecture review ARCH-REV-001 Fail, -002 Pass (SR-006), -003 Pass (SR-007), -004 Fail (narrow, on SR-008), -005 Pass (SR-009), source review CRR-001…004 (Pass, 10 in every category), API/E2E `API-REV-001` Fail, `API-REV-002` Pass, `API-REV-003` Pass at 95%, test-code review CRR-005 Fail (two comment findings), CRR-006 Pass.
 - Three repositories (T-1 is built in all three):

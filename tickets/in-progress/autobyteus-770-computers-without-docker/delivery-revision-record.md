@@ -15,7 +15,7 @@ The ticket is delivered in rounds (T-1 now, T-2 later); this file keeps one entr
 - Delivery round and trigger: round 1, the validated and reviewed package for slice T-1 (`task_size` Large, `architectural_risk` High, route `Code Review`).
 - Triggering upstream report, verification, or evidence: `code-review-report.md` (CRR-001…CRR-004), `api-e2e-test-review-report.md` (CRR-005 Fail, CRR-006 Pass), `api-e2e-execution-coverage-report.md` (`API-REV-003`, 95%), `design-review-report.md` (ARCH-REV-005 Pass).
 - Prior authoritative result (`N/A` for `DR-001`): N/A
-- Current authoritative result: see `release-deployment-report.md` › Final Status (merge into `personal`, the extensions repository's `main` and the skills repository's pull request).
+- Current authoritative result: T-1 finalized in three repositories, no release: `personal` merged at `fb93de87c9` (ticket commit `15b2c0212e`, `--no-ff`, tree identical to the ticket's) plus this docs-only record commit; `autobyteus-extensions` `main` fast-forwarded `627cf13..ac4ed3d`; `autobyteus-skills` pull request #16 merged (`9473526f61`). The user's three checkouts are fast-forwarded. Details: `release-deployment-report.md` › Repository Finalization and › Final Status.
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
