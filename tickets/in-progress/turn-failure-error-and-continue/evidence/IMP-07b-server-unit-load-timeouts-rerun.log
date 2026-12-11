@@ -1,0 +1,41 @@
+# IMP-07b server-unit-load-timeouts-rerun
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/secret-management/test-vault-module-graph.test.ts tests/architecture/tracked-imports.test.ts tests/architecture/app-data-migration-boundaries.test.ts tests/architecture/application-framework-boundaries.test.ts --no-watch --maxWorkers=1)
+# commit:   98fc5966b5 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T05:50:49Z .. 2026-12-11T05:51:09Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-07b-server-unit-load-timeouts-rerun.full.log (115 lines; not committed, excerpt below)
+
+ ✓ tests/architecture/application-framework-boundaries.test.ts (26 tests) 10534ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 3096ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 2709ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts (6 tests) 402ms
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Duration  19.23s (transform 311ms, setup 377ms, import 812ms, tests 16.74s, environment 0ms)
+...
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/architecture/application-framework-boundaries.test.ts (26 tests) 10534ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  2076ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  3063ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  2300ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  366ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  1514ms
+     ✓ autobyteus-80: only application-platform/execution calls the owner's Stop; the run services route every other Stop  401ms
+     ✓ autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration  429ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 3096ms
+     ✓ finds no tracked code importing an untracked file in this repository  3018ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 2709ms
+     ✓ allows no import between production code and migration code, nor between migration folders  1434ms
+     ✓ reaches every frozen file from a migration folder  1271ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts (6 tests) 402ms
+     ✓ keeps one owner of the vault format: no crypto, key-file or provider-key naming left in the server  388ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  05:50:50
+   Duration  19.23s (transform 311ms, setup 377ms, import 812ms, tests 16.74s, environment 0ms)

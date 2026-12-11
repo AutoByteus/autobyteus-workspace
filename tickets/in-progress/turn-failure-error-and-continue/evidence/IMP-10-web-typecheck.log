@@ -1,0 +1,21 @@
+# IMP-10 web-typecheck
+# command:  (cd autobyteus-web && env -u NODE_ENV node ./scripts/typecheck.mjs)
+# commit:   664679f5fc (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T05:07:26Z .. 2026-12-11T05:10:50Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-10-web-typecheck.full.log (6 lines; not committed, excerpt below)
+
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 100.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 6.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 95.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+...
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 100.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 6.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 95.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
