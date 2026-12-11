@@ -1,0 +1,844 @@
+{
+  "startedAt": "2026-12-11T20:51:09.088Z",
+  "result": "Pass",
+  "node": "v22.23.5",
+  "servers": {
+    "beta": {
+      "port": 40561,
+      "nodeId": "srv_lHY32cqO56EU29hVDo8KO2-foDYY1K9v",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 42089,
+      "nodeId": "srv_wNCxRF7A3S5k3s22GpVyumX4oRm1A62r",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "foxtrot": {
+      "port": 37451,
+      "nodeId": "srv_wn4XQI89nHorpIlSDmlgv7AZHiFNLGEp",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_e852aa4e3014469294bbe412afb5bfea",
+    "writerRun": "release_notes_writer_0e301f077703429aa16b0fca963e5a66",
+    "squadRun": "docs_review_team_8642036a41fe49948e8dd88c21ac898c",
+    "reviewer": "release_notes_writer_956e5a52f00346c8a01dd3d8e6aedd6a",
+    "memberDelegated": "fact_checker_1534e5c127324c44b84e599fc871d7df",
+    "remoteAgentRun": "publisher_cf37d51eff7c4bcc8635330530cb76e7",
+    "remoteTeamRun": "studio_team_61d2b12f9dbf46b7ad3153b226312498",
+    "plain": [
+      "fact_checker_5fd669f9bc114a8683de28cdc5800422",
+      "fact_checker_7a2f1cfa272d4d94a4b7203ca9d22ae8",
+      "fact_checker_65ae4fdd4fe74efea1af58e8b88c15a8"
+    ],
+    "org": "delivery_org_eb808927f78e435a914768fbbe9ec419",
+    "orgPlanner": "release_notes_writer_12b36cc551844515928dd0eeb1c1386c",
+    "reviewOrg": "review_org_e8cb902e885b4012a000060bf4fb70fe",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_17f505a412d6402da022e03109ff5113",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_c8141169b94148db9269fd8ab95ffeba",
+    "deliveryLead": "fact_checker_1c12db6ee9dd471aaf8aad8f84b58186",
+    "deliveryMate": "release_notes_writer_c1cb7f0fdf2d4df2b2e9b1d6b113a46f",
+    "leadDelegated": "changelog_helper_17a8a01154d64f02ba1389f0734db803",
+    "approver": "approver_3fb09f7555ed4fe3b9f9260bf98107f9",
+    "taskA": "launch-9cedc6-1",
+    "taskB": "launch-9cedc6-2"
+  },
+  "cases": {
+    "MSP-83-1": {
+      "result": "Pass",
+      "seconds": 37.4,
+      "runId": "failing_coder_27736bcf192746628589e06647deac8d",
+      "card": {
+        "turnId": "fake-thread-79639-1-turn-79639-1",
+        "open": "true",
+        "title": "Codex App Server usage limit reached",
+        "reset": "Resets at Dec 12, 12:52 AM",
+        "guidance": "Switch the model, or continue after the reset.",
+        "continueButton": true,
+        "switchButton": true,
+        "runtimeMessage": "You've hit your usage limit. Try again later.",
+        "refusal": null,
+        "picker": false
+      },
+      "header": "Error",
+      "dotLive": "error",
+      "dotStopped": "error",
+      "headerStopped": "Error",
+      "turns": 2
+    },
+    "MSP-83-2": {
+      "result": "Pass",
+      "seconds": 35.6,
+      "teamRunId": "failing_team_140c146a0b7e4774b90f065914964f95",
+      "headerLive": "Error · in Failing Team",
+      "headerStopped": "Error · in Failing Team",
+      "collapsedIdle": "offline",
+      "collapsedLive": "error",
+      "collapsedStopped": "error",
+      "dotStopped": "error",
+      "teamRowDot": "error",
+      "memberRows": [
+        {
+          "key": "team:failing_team_140c146a0b7e4774b90f065914964f95/team_member:failing_team_140c146a0b7e4774b90f065914964f95:failing_lead_40e08459f6564e4d81a626749fc089c1",
+          "depth": 1,
+          "name": "lead",
+          "dot": "error"
+        },
+        {
+          "key": "team:failing_team_140c146a0b7e4774b90f065914964f95/team_member:failing_team_140c146a0b7e4774b90f065914964f95:quiet_mate_3cd983dbb91c49bd8766909fab19d318",
+          "depth": 1,
+          "name": "mate",
+          "dot": "offline"
+        }
+      ],
+      "picker": {
+        "suggested": true,
+        "shown": "turn-failure-fixture:lmstudio@127.0.0.1:41473"
+      },
+      "full": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /tmp/mobil"
+    },
+    "MSP-83-3": {
+      "result": "Pass",
+      "seconds": 16.5,
+      "orgRunId": "failing_org_f1ebf5e7a3c340a7aeff04726fa4b1d1",
+      "dotStopped": "error",
+      "dotRestarted": "error",
+      "orgRowCollapsedStopped": "error",
+      "orgRowUnfoldedStopped": "error",
+      "orgRowUnfoldedRestarted": "error",
+      "unitRows": [
+        {
+          "key": "org:failing_org_f1ebf5e7a3c340a7aeff04726fa4b1d1/org_agent:failing_org_f1ebf5e7a3c340a7aeff04726fa4b1d1:failing_worker_cd82049eb6324083a36c3fe8983780e8",
+          "depth": 1,
+          "name": "worker",
+          "dot": "error"
+        }
+      ],
+      "turns": 5,
+      "shownAfterContinue": "You\nYou\nCASE:MSP-83-3 Ship it.\nW\nworker\nworker\n\nCodex App Server usage limit reached\n\nResets at Dec 12, 12:52 AM\n\nSwitch the model, or continue after the reset.\n\nShow the runtime’s message\nContinued after an error\n\nContinue the task where it was left off.\n\nW\nworker\nworker\n\nCODEX_OK fake-thread-80190-1-turn-80614-1\n\nContext Files (0)\n(drag, paste, or upload)",
+      "storedFrames": [
+        "SYSTEM_INSTRUCTIONS_SUPPLIED:## Agent Identity\n\n- Name: Failing Worke",
+        "TURN_STARTED@turn-80190-1",
+        "USER_MESSAGE@turn-80190-1:CASE:MSP-83-3 Ship it.",
+        "TURN_FAILED@turn-80190-1:You've hit your usage limit. Try again l",
+        "TURN_COMPLETED@turn-80190-1",
+        "TURN_STARTED@turn-80614-1",
+        "SYSTEM_TASK_NOTIFICATION@turn-80614-1:Continue the task where it was left off.",
+        "SEGMENT_START@turn-80614-1",
+        "SEGMENT_CONTENT@turn-80614-1:CODEX_OK fake-thread-80190-1-turn-80614-",
+        "SEGMENT_END@turn-80614-1",
+        "TURN_COMPLETED@turn-80614-1"
+      ]
+    },
+    "MSP-83-4": {
+      "result": "Pass",
+      "seconds": 7.3,
+      "runId": "refused_switcher_515f7214349a480c8704cc6b95e1a56b",
+      "picker": {
+        "suggested": true,
+        "shown": "turn-failure-fixture:lmstudio@127.0.0.1:41473"
+      },
+      "refusal": "Couldn’t switch: turn-failure-fixture:lmstudio@127.0.0.1:41473 can't run now: its runtime does not offer it Nothing changed."
+    },
+    "MSP-83-5": {
+      "result": "Pass",
+      "seconds": 22.8,
+      "outcomes": [
+        {
+          "order": "continue-first",
+          "continued": 1,
+          "a": null,
+          "b": "Already continued."
+        },
+        {
+          "order": "switch-first",
+          "continued": 1,
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    "MSP-83-6": {
+      "result": "Pass",
+      "seconds": 3.5,
+      "runId": "nothing_to_switch_to_6d533f06df7840029803d99b7648f959",
+      "text": "No other model can run now; continue after the reset."
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "turn-failure-setup",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "turn-failure-setup",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-1",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_lead_40e08459f6564e4d81a626749fc089c1?root_kind=agent_team&root_run_id=failing_team_140c146a0b7e4774b90f065914964f95&access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-team/failing_team_140c146a0b7e4774b90f065914964f95?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_lead_40e08459f6564e4d81a626749fc089c1?root_kind=agent_team&root_run_id=failing_team_140c146a0b7e4774b90f065914964f95&access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-team/failing_team_140c146a0b7e4774b90f065914964f95?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-2",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/projects?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_lead_40e08459f6564e4d81a626749fc089c1?root_kind=agent_team&root_run_id=failing_team_140c146a0b7e4774b90f065914964f95&access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-team/failing_team_140c146a0b7e4774b90f065914964f95?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/projects?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_lead_40e08459f6564e4d81a626749fc089c1?root_kind=agent_team&root_run_id=failing_team_140c146a0b7e4774b90f065914964f95&access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-team/failing_team_140c146a0b7e4774b90f065914964f95?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-package-definitions?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/run-status?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_coder_27736bcf192746628589e06647deac8d?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/projects?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent/failing_lead_40e08459f6564e4d81a626749fc089c1?root_kind=agent_team&root_run_id=failing_team_140c146a0b7e4774b90f065914964f95&access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Agent WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: WebSocket connection to 'ws://192.168.77.21:37451/ws/agent-team/failing_team_140c146a0b7e4774b90f065914964f95?access_token=…' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Team WebSocket error: Error: WebSocket error\n    at t.onerror (http://192.168.77.21:37451/mobile/_nuxt/6w4X09dc.js:1070:4918)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-3",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-4",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-4",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-4",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "foxtrot restarted on purpose; the phone reconnects"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-5",
+      "line": "phone-b console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-6",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-6",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    },
+    {
+      "case": "MSP-83-6",
+      "line": "phone-a console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401 /favicon.ico, no credential)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-83-1": "Pass",
+      "MSP-83-2": "Pass",
+      "MSP-83-3": "Pass",
+      "MSP-83-4": "Pass",
+      "MSP-83-5": "Pass",
+      "MSP-83-6": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-11T20:54:09.383Z"
+}

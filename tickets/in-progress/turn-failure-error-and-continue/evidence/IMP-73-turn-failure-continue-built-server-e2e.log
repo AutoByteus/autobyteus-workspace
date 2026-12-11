@@ -1,0 +1,60 @@
+# IMP-73 turn-failure-continue-built-server-e2e
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=/tmp/t83-tfc-evidence node_modules/.bin/vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T20:46:23Z .. 2026-12-11T20:50:16Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-73-turn-failure-continue-built-server-e2e.full.log (124 lines; not committed, excerpt below)
+
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts (25 tests | 2 skipped) 231043ms
+     ✓ TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card  4176ms
+     ✓ TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013)  8466ms
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)  9146ms
+     ✓ TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)  7132ms
+     ✓ TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue  7847ms
+     ✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue  8960ms
+     ✓ TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue  2551ms
+     ✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue  3363ms
+     ✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue  3388ms
+     ✓ TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue  2552ms
+     ✓ TFC-04k an Org running, a direct agent unit: Switch and continue  3315ms
+     ✓ TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out  2287ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  3263ms
+     ✓ TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart  8021ms
+     ✓ TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded)  6785ms
+     ✓ TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again  2017ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  95431ms
+     ✓ TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays  896ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  2961ms
+     ✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)  12371ms
+     ✓ TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt  27312ms
+     ✓ TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files  380ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  1714ms
+ Test Files  1 passed (1)
+      Tests  23 passed | 2 skipped (25)
+...
+     ✓ TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)  7132ms
+     ✓ TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue  7847ms
+     ✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue  8960ms
+     ✓ TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue  2551ms
+     ✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue  3363ms
+     ✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue  3388ms
+     ✓ TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue  2552ms
+     ✓ TFC-04k an Org running, a direct agent unit: Switch and continue  3315ms
+     ✓ TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out  2287ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  3263ms
+     ✓ TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart  8021ms
+     ✓ TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded)  6785ms
+     ✓ TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again  2017ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  95431ms
+     ✓ TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays  896ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  2961ms
+     ✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)  12371ms
+     ✓ TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt  27312ms
+     ✓ TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files  380ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  1714ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed | 2 skipped (25)
+   Start at  20:46:24
+   Duration  232.42s (transform 455ms, setup 274ms, import 368ms, tests 231.04s, environment 0ms)

@@ -1,0 +1,41 @@
+# IMP-67 web-unit-suite
+# command:  (cd autobyteus-web && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run --maxWorkers=2 --no-watch)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T19:41:21Z .. 2026-12-11T20:35:16Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-67-web-unit-suite.full.log (52725 lines; not committed, excerpt below)
+
+stderr | components/projects/__tests__/TaskParts.spec.ts > TaskPartOfPicker (UXJ-004; VIS-011a–e, QR-004) > removes the parent with its labelled ×, returning focus to the search (TR-007)
+stderr | components/projects/__tests__/TaskKeysAndDependencies.spec.ts > TaskDependencyPicker (UXJ-003, VIS-007–009, QR-004) > removes a chosen Task with its labelled ×, returning focus to the search
+   × projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one
+ Test Files  1 failed | 878 passed | 1 skipped (880)
+      Tests  1 failed | 6985 passed | 3 skipped (6989)
+...
+
+(node:64690) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/integration/voice-input-extension.integration.test.ts (2 tests) 481ms
+   ✓ voice input extension integration (renderer → node action route → Extension Manager) > installs (On at once), shows the microphone, and inserts the transcript into the draft, never sent  404ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  stores/__tests__/projectRunsStore.spec.ts > projectRunsStore > keeps one read per Project in flight and one queued; an older answer never replaces a newer one
+AssertionError: expected "spy" to be called 2 times, but got 3 times
+ ❯ stores/__tests__/projectRunsStore.spec.ts:133:19
+    131|     first.resolve(read('P', ['old']))
+    132|     await flush()
+    133|     expect(query).toHaveBeenCalledTimes(2)
+       |                   ^
+    134|     second.resolve(read('P', ['new']))
+    135|     await flush()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 878 passed | 1 skipped (880)
+      Tests  1 failed | 6985 passed | 3 skipped (6989)
+   Start at  19:41:45
+   Duration  3210.42s (transform 61.81s, setup 4547.05s, collect 198.04s, tests 122.79s, environment 909.16s, prepare 422.40s)

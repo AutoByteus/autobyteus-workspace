@@ -1,0 +1,22 @@
+# IMP-67b projectRunsStore.spec.ts: is the one failure of the full web suite (IMP-67) caused by this branch?
+# command:  cd autobyteus-web && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run stores/__tests__/projectRunsStore.spec.ts --no-watch   (repeated)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys; machine load average about 4
+# date:     2026-12-11, after IMP-74
+# how:      the file alone, repeated on HEAD; then once more with the six web production files IR-006 changed put back to 5515538c62
+#           (git checkout 5515538c62 -- RunListRow.vue workspaceHistoryTeamBranchStatus.ts useMobileRunTree.ts mobileRunListRows.ts
+#           localization/messages/en/workspace.ts localization/messages/zh-CN/workspace.ts), then restored with git checkout HEAD -- <the same files>;
+#           `git diff HEAD --stat -- autobyteus-web` was empty afterwards.
+
+## Results (each line is one run of the file alone)
+HEAD 84c86ccc0f, runs 1-4 (before the summary of IMP-67):  4 x  Tests 1 failed | 10 passed (11)   "expected spy to be called 2 times, but got 3 times"
+HEAD 84c86ccc0f, runs 5-6:                                 2 x  Tests 1 failed | 10 passed (11)   "... but got 3 times"
+HEAD 84c86ccc0f, runs 7-12:                                5 x  Tests 1 failed | 10 passed (11)   "... but got 3 times";  1 x  Tests 11 passed (11)
+HEAD total: 11 failed, 1 passed (12 runs). The failing test is always "keeps one read per Project in flight and one queued; an older answer never replaces a newer one" (spec line 133).
+IR-006 web files put back to 5515538c62:                   1 x  Tests 11 passed (11);  1 x  Tests 1 failed | 10 passed (11)  "... but got 4 times"
+
+## Reading
+- The failure is a count of `query` calls that varies between runs (3 on HEAD, 4 once with the files put back) and the file passes at times on HEAD and on the put-back files: a timing race, not a deterministic effect of this round.
+- The spec's `flush` is one `setTimeout(0)`; it runs after `store.show()`, resets the Apollo fake and then counts every `query` call (not only a Project's), so a read from show() that settles after the flush is counted.
+- No file the spec reaches changed since the commit where the full web suite had it passing (IMP-11, aec61ee5c5): `git diff aec61ee5c5 HEAD --stat -- autobyteus-web/stores autobyteus-web/types autobyteus-web/utils/apolloClient.ts` is empty; the spec and `stores/projectRunsStore.ts` are untouched by this ticket (`git diff 5fb7eccc55 HEAD` is empty for both); no store imports any file IR-006 changed (grep of stores, types, utils, composables for the five module names).
+- Recorded as FU-019 in follow-ups.md. Not fixed in this ticket (the test and store are not this ticket's).
