@@ -10,6 +10,7 @@
 | CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 pass | Pass (CRR-003, source review) | Fail (Local Fix, API/E2E) | TR-001 |
 | CRR-005 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-002 (TR-001 fix) | Fail (CRR-004) | Pass | TR-001 resolved |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 4 (Targeted Delta Review) / delivery ESC-001 → IR-004 | Pass (CRR-003) | Pass, 10/10 | None (ESC-001 verified; FU-007, FU-008 added) |
+| CRR-007 | `api-e2e-test-review-report.md` | Test-code review, round 3 / API-REV-003 pass | Pass (CRR-005) | Pass | None |
 
 ## Revision Entries
 
@@ -219,3 +220,33 @@ None open before this round. ESC-001 is delivery's finding; it is recorded as ca
 - Remaining risks or uncertainty:
   - API/E2E reruns the cases that meet the change (LT90-E2E-002, in-turn intake) at the new HEAD.
   - The IR-002 wait risk is withdrawn.
+
+### CRR-007 — Test-code review round 3: LT90-E2E-004 and the stored-trace-ID check (API-REV-003)
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 3
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-09..API-11; LT90-E2E-002, LT90-E2E-004)
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: test review `Pass` (CRR-005)
+- Current authoritative result: test review `Pass`
+- What changed in the review result and why:
+  - One durable test file was updated in `7fd36e1016`.
+  - The shared `startTeam` setup leaves AC-009's assertions unchanged.
+  - The ESC-001 check reads stored traces (unique IDs, `rt_<ms>_<uuid>` for user traces).
+  - LT90-E2E-004 proves QR-001 one-at-a-time intake on the server, `[[0,0],[1,0],[1,1]]` in one turn, which matches QR-001, DEC-011 and design `:539`. The first, stricter expectation was corrected to the approved rule.
+  - The receipts agree with the assertions.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: delivery engineer
+- Remaining risks or uncertainty: as the execution report says (Anthropic-only live coverage; the rewritten stop; FU-004..FU-006).

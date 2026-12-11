@@ -2,8 +2,8 @@
 
 ## Review Meta
 
-- Review Round: `2`
-- Trigger: API/E2E `API-REV-002` sends back the TR-001 fix (`530a64c5c9`). Round 1 was API/E2E `API-REV-001` (Pass), with the tests changed in `a923442636` and reports in `ce8b6774b2`.
+- Review Round: `3`
+- Trigger: API/E2E round 3 (`API-REV-003`, Pass at HEAD `17ae9a5cfc`, after the CRR-006 ESC-001 fix) changed one durable test in `7fd36e1016`; reports and evidence are in `d0f964c1a7`. Round 2: API/E2E `API-REV-002` sent back the TR-001 fix (`530a64c5c9`). Round 1 was API/E2E `API-REV-001` (Pass), with the tests changed in `a923442636` and reports in `ce8b6774b2`.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001..UC-016, REQ-001..REQ-013, AC-001..AC-012)
 - Investigation Notes Reviewed As Context: the parts cited by the coverage investigation
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-007)
@@ -13,14 +13,14 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-001..IR-003)
 - Original Code Review Report: `code-review-report.md` (CRR-003, Pass 10/10)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
+- Current Code Review Revision ID: `CRR-007`
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001, API-REV-002)
+- API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001..API-REV-003)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): `N/A`
 - API/E2E Result: `Pass`
 - Final Validation Confidence: 95.5 %
-- Prior unresolved test-review findings rechecked: TR-001 (CRR-004). Resolved; see the Findings section
+- Prior unresolved test-review findings rechecked: none open (TR-001 resolved in CRR-005)
 - Project testing guideline(s) applied (from the coverage investigation); conflicts or discrepancies: `TESTING.md` (Test layers, Environments, Test vault, Forcing compaction early) and `AGENTS.md`. There is no conflict with this skill. The coverage investigation's note about "Forcing compaction early" is its own and was not reopened here.
 - Supported Product Scenario Basis Confirmed: `Yes`
 
@@ -28,7 +28,7 @@
 
 | Durable Test Path | Change (`Added`/`Updated`/`Removed`) | Related Use Case / Requirement (`UC-*`, AC) | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts` | Added | UC-001/AC-002 (LT90-E2E-001); UC-007..UC-010/AC-009, REQ-008..011 (LT90-E2E-002); UC-006/REQ-003, CR-004 (LT90-E2E-003) | Native long turns on the built server: mid-turn compaction, in-turn intake, size refusal without a token budget | 001 and 002 are gated (`RUN_NATIVE_LONG_TURN_LIVE_E2E=1` + vault). 003 runs whenever `dist` exists, against a local endpoint (passed in API-07: 1 passed, 2 skipped) |
+| `autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts` | Added (round 1); Updated (round 3, `7fd36e1016`) | UC-001/AC-002 (LT90-E2E-001); UC-007..UC-010/AC-009, REQ-008..011 (LT90-E2E-002); UC-006/REQ-003, CR-004 (LT90-E2E-003); round 3: UC-009/QR-001, AC-008 on the server, ESC-001 (LT90-E2E-004 and the stored-trace-ID check in 002 and 004) | Native long turns on the built server: mid-turn compaction, in-turn intake, size refusal without a token budget | 001 and 002 are gated (`RUN_NATIVE_LONG_TURN_LIVE_E2E=1` + vault). 003 runs whenever `dist` exists, against a local endpoint (passed in API-07: 1 passed, 2 skipped) |
 | `autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs` | Added | supports LT90-E2E-001/002 | `NODE_OPTIONS=--import` fetch wrapper that records provider request bodies, timing and usage | Never records headers; drops query strings; local hosts pass through unrecorded; write errors are swallowed |
 | `autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts` | Updated | UC-001 (compaction now inside T3) | Native compaction on the agent's own model with cache reuse | `runToPendingCompaction` becomes `runToCompaction(prefix, maxTokens, beforeT3)`; CCR-E2E-002 rewritten. TR-001 (stale header text) is resolved in `530a64c5c9` |
 | `autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts` | Updated | UC-006, REQ-003 (OLR-E2E-007) | Native output-limit and stop recovery | OLR-E2E-007 now proves stop → hard-cap compaction → one resend → task done |
@@ -37,6 +37,15 @@
 - Review result when no durable test file changed: `N/A`
 
 ## Proportional Test-Code Checks
+
+Round 3 (`7fd36e1016`) adds one case and checks to the file. The added parts were judged as follows:
+- `startTeam` takes over LT90-E2E-002's setup unchanged, so the AC-009 assertions are untouched.
+- `storedTraces` reads the member's `raw_traces_active.jsonl` files under the test-owned runtime root. `expectUniqueTraceIds` asserts that IDs are unique and that user traces have the `rt_<ms>_<uuid>` shape. This sees ESC-001 through the stored product state.
+- LT90-E2E-004 asserts the approved QR-001 behavior: per-request (user, note) counts `[[0,0],[1,0],[1,1]]`, one turn, R2 a tool call, stored rows once and in order. That matches requirements QR-001 (`:151`), DEC-011 (`:196`) and design `:539` ("one dispatch at a time"). The first, stricter assertion (both inputs in R2) was a wrong expectation, and it was corrected to the approved rule, not weakened.
+- `userMessagesWith` counts only user-role messages, so the model quoting a note cannot fake a count.
+- Receipts (`API-09 LT90-receipts.json`): counts `[0,0],[1,0],[1,1]`, turns `turn_0001` ×3, stop reasons `tool_use`, `tool_use`, `end_turn`.
+- The waits are bounded. The test-owned runtime root is removed in `afterAll`.
+
 
 | Check | Result (`Pass`/`Fail`/`N/A`) | Evidence / Notes |
 | --- | --- | --- |
@@ -56,7 +65,9 @@ None open.
 
 | Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
 | --- | --- | --- | --- | --- |
-| TR-001 (resolved, round 2) | `autobyteus-compaction-cache-reuse-live.e2e.test.ts` `:10-14`, `:73-82` | The fix is `530a64c5c9`. The stale `target_unattainable` text is replaced with the current outcomes; the file has 0 matches. The optional item is also done: `autobyteus-native-long-turn-live-built-server.e2e.test.ts:264` now asserts `long.frames.some(TURN_COMPLETED for turnId)` with the message "the turn completed", the same condition as before. Comments and an assertion message only, so no rerun is needed | None | — |
+| TR-001 (resolved, round 2) | `autobyteus-compaction-cache-reuse-live.e2e.test.ts` `:10-14`, `:73-82` | The fix is `530a64c5c9`, which replaces the stale `target_unattainable` text; the file has 0 matches | None | — |
+
+Round 3 adds no finding.
 
 ## Follow-ups
 
@@ -66,18 +77,14 @@ None open.
 
 - Result: `Pass`
 - Changed durable test paths reviewed:
-  - `autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts`
-  - `autobyteus-server-ts/tests/fixtures/provider-call-recorder.mjs`
-  - `autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts`
-  - `autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts`
+  - rounds 1-2: `autobyteus-native-long-turn-live-built-server.e2e.test.ts`, `provider-call-recorder.mjs`, `autobyteus-compaction-cache-reuse-live.e2e.test.ts`, `autobyteus-native-output-limit-recovery-live.e2e.test.ts`
+  - round 3: `autobyteus-native-long-turn-live-built-server.e2e.test.ts` (`7fd36e1016`)
 - Unresolved finding IDs: None
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - TR-001 is resolved.
-  - The package is ready for delivery.
+  - The package is ready for delivery again after ESC-001 (CRR-006 source Pass; API-REV-003 Pass).
   - Residual risks are as the execution report states:
-    - no live mid-turn check on other providers (DEC-009);
-    - the context-window stop is a rewrite of a real response;
-    - FU-004 and FU-005 are pre-existing;
-    - desktop packaging was not run.
-  - The branch is behind `personal`, which delivery integrates.
+    - live coverage is Anthropic only (DEC-009);
+    - the rewritten stop;
+    - FU-004, FU-005 and FU-006 are open;
+    - QR-001's one-at-a-time offers can move a later input to the next turn, which is approved (DEC-011).
