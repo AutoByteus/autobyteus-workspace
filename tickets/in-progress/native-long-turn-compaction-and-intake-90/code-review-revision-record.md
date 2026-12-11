@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix, implementation), 9.2/10 | CR-001, CR-002, CR-003, CR-004, CR-005, CR-006 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review) / IR-002 handoff | Fail, 9.2/10 | Fail (Local Fix, implementation), 9.8/10 | CR-001..CR-006 resolved; CR-007 new |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Targeted Delta Review) / IR-003 handoff | Fail, 9.8/10 | Pass, 10/10 | CR-007 resolved |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 pass | Pass (CRR-003, source review) | Fail (Local Fix, API/E2E) | TR-001 |
 
 ## Revision Entries
 
@@ -120,3 +121,31 @@ None
   - AC-002, AC-009 and the server E2E suite (API/E2E).
   - The branch is behind `personal` (delivery).
   - The 20 s waits in the seeded tests.
+
+### CRR-004 — Proportional review of the API/E2E durable test changes (API-REV-001)
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-02..API-08; LT90-E2E-001..003, CCR-E2E-002, OLR-E2E-007)
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-003, implementation source review)
+- Current authoritative result: test review `Fail`, classified `Local Fix` (API/E2E)
+- What changed in the review result and why:
+  - Four durable test files were reviewed: 2 added, 2 updated.
+  - The assertions prove AC-002, AC-009, REQ-003/CR-004 and the mid-turn compaction behavior through the real triggers.
+  - One finding, TR-001: the cache-reuse file this round edited still describes the removed `target_unattainable` block in two comments.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None (first test review)
+
+- New or remaining finding IDs: TR-001
+- Material score or classification changes: N/A (test review has no scorecard)
+- Recommended recipient: API/E2E engineer
+- Remaining risks or uncertainty: as the execution report says (no live mid-turn check on other providers; the context-window stop is a rewrite; FU-004, FU-005).
