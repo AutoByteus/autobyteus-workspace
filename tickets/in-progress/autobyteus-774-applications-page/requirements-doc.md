@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved` (2026-12-11, SR-004)
-- Current solution revision ID: SR-006 (design rounds; the requirements are unchanged since SR-004)
+- Status: `Approved` (2026-12-11, SR-004; REQ-017 added at SR-007 on the founder's word)
+- Current solution revision ID: SR-009 (REQ-017 release added at SR-007; SR-005, SR-006, SR-008, SR-009 were design rounds)
 - Package identifier: autobyteus-774
 - Request / ticket: Project Task autobyteus-774 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's word
@@ -27,7 +27,7 @@
 | Node owner (desktop) | See, install, update, remove, open apps in one place | All of it on the Applications page | Owner-only operations stay owner-only |
 | Desktop window without the owner credential | Use the node's installed apps | Sees and opens installed apps; is told installing is for the owner | No install/update/remove |
 | Phone (mobile runtime) | — | No Applications, as today | Unchanged |
-| Founder | Simplicity | Sees the page design before it is built | No release without his word |
+| Founder | Simplicity; a release of this work | Sees the page design before it is built; the work is released, step by step | The release follows RELEASE.md step by step (REQ-017) |
 
 ## Use Cases
 
@@ -60,7 +60,7 @@
 
 ### In Scope
 
-UC-001..UC-007, UC-009, UC-010, UC-014 (added by the founder 2026-12-11) (and keeping UC-011, UC-012, UC-013 working without the setting); docs and texts that name the switch or Settings → Applications. For UC-014 also the application package format's agent/team entry (REQ-013, REQ-014, REQ-016: SDK contracts, devkit, the node's manifest reading, the in-repo applications' `application.json` and docs) and the node's handling of saved team member settings (REQ-015).
+UC-001..UC-007, UC-009, UC-010, UC-014 (added by the founder 2026-12-11) (and keeping UC-011, UC-012, UC-013 working without the setting); docs and texts that name the switch or Settings → Applications. For UC-014 also the application package format's agent/team entry (REQ-013, REQ-014, REQ-016: SDK contracts, devkit, the node's manifest reading, the in-repo applications' `application.json` and docs) and the node's handling of saved team member settings (REQ-015). The release after the merge: an AutoByteus beta, then the application SDK packages on npm (REQ-017).
 
 ### Out Of Scope
 
@@ -75,7 +75,7 @@ UC-001..UC-007, UC-009, UC-010, UC-014 (added by the founder 2026-12-11) (and ke
 ### Non-Goals
 
 - No search, categories or ratings for applications.
-- No release (the founder's word).
+- No stable release: the release is a beta (DEC-016); a stable release is the founder's call.
 
 ### Preserved Behavior Boundary
 
@@ -109,6 +109,7 @@ As the template: blocking findings cite a UC/REQ/AC; new behavior is a Requireme
 | REQ-015 | When an application's team changes (e.g. an update adds, removes or swaps a member), the saved settings follow it by themselves: a member still there with the same agent keeps its own settings; settings of a member that is gone or now a different agent are dropped; a new member follows the team. The app is never blocked and the owner never has to repair a "stale" team | UC-014 | Must | Founder direction 2026-12-11 (simplify; no states the user must repair); Read: today the node refuses the whole saved team (`SAVED_MEMBER_TOPOLOGY_STALE`, `application-launch-override-normalizer.ts:242-281`) and the web shows an amber "This saved team topology is stale…" box that locks the fields; design round 10 removed the box | N/A | DEC-014 |
 | REQ-016 | In an app's Configure panel each agent or team is shown once, by its own name (e.g. "Lead Radar", "Brief Studio Team"), followed by its Model, Thinking, Folder and, for a team, Members rows. The app's job name for it (the `application.json` entry's `name`, e.g. "Lead Finder", "Drafting Team") is not shown, here or in the app's readiness notices (which name the agent or team). The node accepts packages that carry the job name and description and ignores them; the SDK and devkit no longer ask for them | UC-014 | Must | Founder 2026-12-11 on "Drafting agent" over "Documentation Writer": "it's just about a configuration of agent, just list the agent name, and that's it … I feel like it's redundant". Read: the two names exist from the chooser era (the job, and who does it); since REQ-014 they always name the same thing | N/A | DEC-015 |
 | REQ-009 | Docs and in-app texts no longer mention the switch or Settings → Applications | all | Must | Task "Done when" | N/A | Task |
+| REQ-017 | After this work is merged into `personal`, it is released: an AutoByteus **beta** (the next free `vX.Y.Z-beta.N`), then the application SDK packages on npm at the next breaking version (from `application-sdk-v0.1.4`; RELEASE.md: a new minor while `0.x`, so `0.2.0`), because this ticket changes the SDK contracts. Each step of RELEASE.md is followed in order, with its checks recorded: the checks before tagging (including the applications listing check), cutting the release, watching the rollout, then the SDK steps 1–5 | all | Must | Founder 2026-12-11: "By the way this ticket includes a release step by step okay it's very important" | N/A | Founder 2026-12-11 (DEC-016) |
 
 ## Acceptance Criteria
 
@@ -132,6 +133,7 @@ As the template: blocking findings cite a UC/REQ/AC; new behavior is a Requireme
 | AC-017 | REQ-015 | UC-014 | An app's saved team settings name members A (own model) and B; the app's team now has A, C (B removed, C added) | Configure shows A with its own model, C following the team, no B, no warning; the app's next run starts with that | A's agent changed: A follows the team | Server unit (normalizer) + web spec + probe |
 | AC-018 | REQ-016 | UC-014 | Owner opens Configure of Lead Radar, and of an app with an agent and a team | Each shows one name per agent or team, its own ("Lead Radar"; "Documentation Writer", "Product Review Team"), no job-name heading; a readiness notice names the agent or team | — | Web spec + probe |
 | AC-012 | — | UC-008 | Phone | No Applications entry | — | Existing mobile gate spec |
+| AC-019 | REQ-017 | all | Delivery after the merge into `personal` | A GitHub pre-release `vX.Y.Z-beta.N` with its rollout watched to green; then `application-sdk-v0.2.0` published (the four packages, `verify-packed --registry` passed); each RELEASE.md step and check recorded in the release report | A failed step stops the release, as RELEASE.md Recovery says | Delivery's release report |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -202,6 +204,8 @@ As the template: blocking findings cite a UC/REQ/AC; new behavior is a Requireme
 | DEC-014 | What happens to saved member settings when an app's team changes | Round 10 removed the stale-team box assuming the node realigns; the node refuses today | (a) keep the amber box with a repair button; (b) the node realigns by member (keep / drop / follow the team) | (b): no state the user must repair; the settings that still fit are kept | Solution Designer within the founder's direction | Decided 2026-12-11 (REQ-015) |
 | DEC-015 | Job name (slot `name`) heading and the agent/team's own name both shown | Founder: duplicated | (1) job name only; (2) the agent/team's own name only | Founder chose (2): "just list the agent name, and that's it" | Founder | Decided 2026-12-11 (REQ-016; supersedes REQ-012's slot-name heading) |
 | DEC-008 | Remove keeps data | Founder decision | — | As today | Founder | Decided (2026-12-10) |
+| DEC-017 | Keep the app pre-start sign-in check with the SR-008/SR-009 fix, or drop the check and rely on run errors | The founder: "as long as the error shows clearly … the user just goes to configure … is it really worth it if we added a lot of quirky logic" | The fix is two small mappings on the existing sign-in reader; removing the check would change the entry gate and notices of every app and needs a check of each app's error display | Keep the fix now; evaluate the removal as follow-up FU-004 | Founder | Decided 2026-12-11: "Yeah if it's a small changes then that's fine then we keep it" |
+| DEC-016 | Which release the founder's "this ticket includes a release step by step" means | He asked for a release without naming its kind | Read: RELEASE.md Release Decision (no release / beta / stable); latest tags `v1.5.16-beta.3`, stable `v1.5.15`, `application-sdk-v0.1.4`. The founder's standing rule (global memory, 2026-12-09: "You decide release you are solution designer"): the Solution Designer decides the release kind; a stable release he has not asked for stays his. This ticket changes the SDK contracts, which ship on npm only after an AutoByteus release carries them | A beta (pre-release, offered to installs with beta updates on), then SDK `0.2.0` on npm; "step by step" = every RELEASE.md step in order, with its checks recorded. No user action is needed in the notes (the switch simply disappears; nothing to do) | Solution Designer under the founder's standing delegation; founder informed, may ask for stable | Decided 2026-12-11 |
 
 ## Traceability
 
@@ -223,6 +227,7 @@ As the template: blocking findings cite a UC/REQ/AC; new behavior is a Requireme
 | REQ-014 | UC-014 | AC-014, AC-016 |
 | REQ-015 | UC-014 | AC-017 |
 | REQ-016 | UC-014 | AC-018 |
+| REQ-017 | all | AC-019 |
 
 ## Architecture Phase Input
 

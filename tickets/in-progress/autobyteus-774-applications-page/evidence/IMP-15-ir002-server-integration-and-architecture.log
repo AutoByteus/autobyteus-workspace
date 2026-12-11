@@ -1,0 +1,9 @@
+# IMP-15 (IR-002) server integration nearest the change (IMP-08's set + tests/integration/application-backend) and tests/architecture
+# Command: (autobyteus-server-ts) pnpm exec vitest run tests/integration/application-backend tests/integration/application-configuration tests/integration/application-platform tests/integration/application-orchestration tests/integration/application-computers tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts tests/integration/run-history/application-run-visibility.integration.test.ts tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts tests/integration/api/run-file-changes-api.integration.test.ts tests/architecture --no-watch
+# Commit: b710b3f65c + the whole IR-002 working tree (committed next); 1-minute load 100.67 at start (integration runs one file at a time)
+# Env: env -u for every inherited AUTOBYTEUS_*, DB_NAME, DATABASE_URL, ENABLE_*, APP_ENV and provider-key variable; HOME kept (no node started)
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+ Test Files  43 passed (43)
+      Tests  182 passed (182)
+   Duration  58.82s (transform 8.13s, setup 1.36s, import 20.98s, tests 32.62s, environment 2ms)
+exit=0

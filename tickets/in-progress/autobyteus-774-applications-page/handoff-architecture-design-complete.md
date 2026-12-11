@@ -60,3 +60,17 @@ Handoff rule matched: "Architecture Design Complete with task_size=Large or arch
 - AR-004: the stored-row check is recorded (AF-22).
 - Also: one resolution per entry (service → builder); design cases 46 and 47 are added to `docs/design-cases.md`.
 - Route: back to `/architecture_reviewer` for re-review (same rule: Large / High).
+
+## Revision SR-008 (after CRR-002 CR-005, 2026-12-11)
+
+- Trigger: API/E2E API-06 failed (the whole server E2E: every app launch was refused with "Credential readiness is unsupported for model runtime 'antigravity_cli'"). The code reviewer's failure-origin review CRR-002 classified it Design Impact (CR-005, High). Reports: `code-review-report.md`, `code-review-revision-record.md`; the API/E2E evidence is in `/private/tmp/api774/wt/tickets/in-progress/autobyteus-774-applications-page/` (`api-e2e-execution-coverage-report.md`, `evidence/api-e2e/API-06/`).
+- Decision: app launch readiness reads Antigravity and Grok sign-in through `AgentRuntimeSignInReader`, like Claude (authority `runtime_sign_in`). The scope is this ticket. The requirements are unchanged. See design-spec.md (file mapping row for `application-provider-credential-readiness-adapter.ts`, Design Walk rows, R-006), AF-25 and SR-008.
+- For API/E2E (QR-003): the scripted Antigravity must answer `agy models` as signed in under a clean HOME. The fake runtime provides that; the node check is not relaxed.
+- Design case 48 was added to `docs/design-cases.md`.
+- Route: `/architecture_reviewer` (revised Large / High package).
+
+## Revision SR-009 (after ARCH-REV-003, 2026-12-11)
+
+- AR-006: the host capability validator maps `availability.signedOut` to `RUNTIME_AUTHENTICATION_UNAVAILABLE` with cause `SIGN_IN_REQUIRED`. A signed-out Antigravity therefore shows "sign in" (`agy`), not "install". The validator has a new file-mapping row and unit test; the walk rows cover its whole sequence; AF-26 is added; Case 48 is widened.
+- AR-007: R-006's wording counts the existing `agy models` runs. R-007 records the relayed-node residual.
+- Route: `/architecture_reviewer`.

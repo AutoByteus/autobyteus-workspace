@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/requirements-doc.md` (Approved, SR-004)
-- Upstream Investigation Notes: `.../investigation-notes.md` (AF-01..AF-19)
-- Upstream Solution Revision Record: `.../solution-revision-record.md` (SR-001..SR-005)
-- Reviewed Design Spec: `.../design-spec.md` (SR-006, Ready); also `docs/design-cases.md` Cases 46, 47
-- Supplemental Task Artifacts Reviewed: Product UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/applications-page-774/ui-ux-spec.md` (VIS-001..VIS-032); `product-design-review-record.md`; `follow-ups.md` (FU-001, FU-002); `mock/` (non-normative)
-- Relevant Solution Revision IDs: SR-004 (requirements), SR-005, SR-006 (design)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/requirements-doc.md` (Approved, SR-004; REQ-017 added by SR-007)
+- Upstream Investigation Notes: `.../investigation-notes.md` (AF-01..AF-26)
+- Upstream Solution Revision Record: `.../solution-revision-record.md` (SR-001..SR-009)
+- Reviewed Design Spec: `.../design-spec.md` (SR-009); also `docs/design-cases.md` Cases 46, 47, 48
+- Supplemental Task Artifacts Reviewed: Product UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/applications-page-774/ui-ux-spec.md` (VIS-001..VIS-032); `product-design-review-record.md`; `follow-ups.md`; `code-review-report.md` (CRR-002, CR-005); API/E2E evidence `/private/tmp/api774/wt/tickets/in-progress/autobyteus-774-applications-page/` (API-06)
+- Relevant Solution Revision IDs: SR-004, SR-007 (requirements), SR-005, SR-006, SR-008, SR-009 (design)
 - Architecture Review Revision Record: `.../architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-006 revision for ARCH-REV-001 (AR-001..AR-004), 2026-12-11
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: worktree `codex/autobyteus-774-applications-page` at base `origin/personal` `f527ea0a18`. `origin/personal` is 2 commits ahead (`a4b9af9bc9`, `5fb7eccc55`), and both touch only `autobyteus-ts/docs/agent_memory_design.md`, so every citation holds. I also read this node's installed data read-only: `~/.autobyteus/server-data/application-packages/registry.json`, Lead Radar's installed `application.json`, and the `__autobyteus_resource_configurations` rows of lead-radar, brief-studio and proofline.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-009 revision for ARCH-REV-003 (AR-006, AR-007), 2026-12-11
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: branch `codex/autobyteus-774-applications-page` at `b710b3f65c` (the SR-006 implementation is on it). Round 3 read the code the SR-008 path runs through: `application-launch-host-capability-validator.ts`, `application-provider-credential-readiness-adapter.ts`, `agent-runtime-sign-in-reader.ts`, `runtime-availability-service.ts`, `model-catalog-service.ts`, `antigravity-cli-capability.ts`, `grok-build-capability.ts`, `create-application-orchestration-services.ts:181-187`, `launch-usability-check.ts:222-250`, `application-definition-runtime-readiness.ts:78-110`, `application-platform-lifecycle.ts:42-80`, and web `applicationLaunchReadinessNotice.ts`.
 
 (`...` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page`)
 
@@ -257,20 +257,22 @@ Vocabulary: `Pass — deviation recorded, reason holds`. `slotKey` and `executio
 
 ## Design Walk Verdict
 
-`Pass` (round 2). Walks (a), (b) and (c) were re-run with W1–W6 against the overlay and `memberNode` and carry through. Round-1 account, kept for history: `Fail`. My walk of UC-014 through DS-007/DS-008 with the saving rules fails for team members (AR-002):
+`Pass` (round 4). I re-walked the validator's whole sequence per leaf (`application-launch-host-capability-validator.ts`: registered `:74-84` → availability `:86-97` → model selection → catalog `:126` → credential `:163-189`) against SR-009's rows (design-spec l.645, l.855-856):
 
-1. The owner opens Configure for Brief Studio (team, two members following the team on `gpt-5.6-luna`).
-2. The owner sets Thinking High on member `/writer`. Rule 2 stores `/writer` `{runtimeKind, llmModelIdentifier: gpt-5.6-luna, llmConfig}`.
-3. The owner chooses team Model M2.
-   - Spec l.190/l.248: `/writer` follows the team, because it has no model of its own.
-   - Design: `/writer` stays on `gpt-5.6-luna`. `memberNode` shows it customized, because its saved values differ from the parent.
-4. If rule 2 does not apply to members, the member saves `llmConfig` alone. Then the overlay applies `/writer`'s Thinking to M2 (`overlay.ts:129-131`), which is the AF-13 problem the rule exists to prevent.
+1. **Antigravity signed out.** Availability runs `agy models` → `{enabled:false, signedOut:true}` (`runtime-availability-service.ts:110-119`). SR-009 makes the availability branch push `RUNTIME_AUTHENTICATION_UNAVAILABLE` with cause `SIGN_IN_REQUIRED` and `continue`. The notice groups it as SIGN_IN and shows `agy` (`applicationLaunchReadinessNotice.ts:12-17,46`). This matches the launch rule in `launch-usability-check.ts:222-228`.
+2. **Antigravity, other `agy` failure.** `enabled:false` without `signedOut` → `RUNTIME_UNAVAILABLE` + `RUNTIME_NOT_AVAILABLE`, as today.
+3. **Antigravity signed in.** Availability → catalog → `runtime_sign_in` read (signed in) → runnable.
+4. **Grok.** Availability is a version probe → catalog (built-in list when the sign-in has expired, `grok-build-capability.ts:116-119`) → sign-in read: signed in → runnable; signed out → `SIGN_IN_REQUIRED` + `grok login --oauth`; unknown → not runnable, no cause.
+5. **Codex, Claude, DeepSeek, AutoByteus.** They reach the credential step unchanged.
+6. **Relayed node + Antigravity.** Recorded as R-007; consistent with normal runs.
 
-The design picks neither path and walks neither. All other walks pass: UC-001..UC-013, UC-014 open/save/reset, old other-team row, team change (AC-017), missing or shared default.
+Round 2 walks (a)–(c) and W1–W6 still pass (unchanged).
+
+Round 3 account, kept for history: `Fail` (AR-006). For a signed-out Antigravity, availability answered "unavailable" before the adapter was reached, and walk l.853 claimed a sign-in prompt.
 
 ## Material Premise Validation
 
-None. AR-002 rests on approved journeys (spec UXJ for UIS-009; REQ-010; AC-013), not on an assumed scenario.
+None needed beyond round 3's trace. The signed-out runtime is an ordinary state on approved paths (REQ-013, REQ-014).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -278,45 +280,42 @@ None.
 
 ## Review Decision
 
-`Pass` (ARCH-REV-002). The behavior basis is confirmed, every category is at least 9.5, and one `Low` finding (AR-005) remains for implementation to fix along the way.
+`Pass` (ARCH-REV-004). The behavior basis is confirmed, every category is at 10, and no finding is open.
 
 ## Findings
 
-Round 2 rechecked the prior findings first. AR-001..AR-004 are resolved, verified in the SR-006 artifacts (see the revision record, ARCH-REV-002). One new finding is open.
+Round 4 rechecked the prior findings first. Both are resolved, verified in the SR-009 artifacts against the code:
 
-### AR-005: Second builder caller and the unresolvable-resource issue not stated (Low)
+- **AR-006 (Medium) — Resolved.**
+  - The validator has its own file-mapping row (design-spec l.645): `availability.signedOut` → `RUNTIME_AUTHENTICATION_UNAVAILABLE` + `{SIGN_IN_REQUIRED, runtimeKind}`, otherwise unchanged. Its unit test covers both branches. It was taken out of the Keep row (l.644).
+  - Walk rows l.855-856 follow the whole sequence per runtime.
+  - AF-26 cites `validator.ts:86-97`, `runtime-availability-service.ts:18-22,110-119` and `launch-usability-check.ts:222-228`. I checked each.
+  - Case 48's "Notice it by" now names the whole sequence and the agreement with existing rules (`docs/design-cases.md:650`).
+- **AR-007 (Low) — Resolved.** R-006 (l.826) counts the two existing `agy models` runs, the third from the sign-in read and the startup prepare. No mechanism is added. R-007 records the relayed-node note.
 
-- Type: Design Impact (writing).
-- Severity: `Low`. Category 9 (Owner-To-File Mapping).
-- Protects: UC-014; DESIGN rule 9 third exception (the `validateStandaloneApplicationPackage` behavior stays unchanged).
-- Scope status: Within Approved Scope. Changes approved behavior: No.
-- Problem: SR-006 moves resource resolution from the builder to the service, so the builder receives a resolved resource and no longer takes the resolver. Two consequences are not written down:
-  - **The builder's second caller.** `application-standalone-package-validator.ts:83-104` builds its own resolver and builder and calls `build` without a resource. Its file-mapping row (design-spec l.614) only says "remove the `required` branch". After the change, the validator must resolve the resource itself and pass it in, as the service does.
-  - **The unresolvable-resource issue.** Today the builder maps a resolver failure to `PACKAGE_RESOURCE_UNAVAILABLE` (`application-launch-resource-baseline-builder.ts:170-180`). That mapping now belongs to the service. The Data Contract keeps the code ("remaining codes unchanged"), and `resourceName` falls back to `localId`. The service's ownership entry (l.411) does not name the mapping.
-  - Line 108 of the Change Scope still says "three run-settings additions"; the design now makes two.
-- Required update: none before implementation. The code is determined by the design's own contract: the validator resolves via its own resolver at `:83` and passes the resource, and the service turns a resolve failure into the existing `PACKAGE_RESOURCE_UNAVAILABLE` package issue with `resourceName = localId`. Implementation applies both. The Solution Designer may correct the three lines when next touching the spec.
+No new findings.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | — |
-| 2 | Data Contract And Persisted Data | 10 | — (AR-004 resolved: AF-22) |
+| 2 | Data Contract And Persisted Data | 10 | — (no contract change: `RUNTIME_AUTHENTICATION_UNAVAILABLE` and `SIGN_IN_REQUIRED` exist) |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 10 | — |
-| 6 | Dependency Graph | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (reuses `availability.signedOut` and `AgentRuntimeSignInReader`; no new read) |
+| 6 | Dependency Graph | 10 | — (no new edge) |
 | 7 | Interface Boundaries | 10 | — |
-| 8 | Shared Structures | 10 | — (AR-003 resolved) |
-| 9 | Owner-To-File Mapping | 9.5 | AR-005 (Low) |
-| 10 | Removal And Legacy | 10 | — (AR-001 resolved) |
-| 11 | Design Walk | 10 | — (AR-002 resolved: W1–W6, walks a–c) |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — (AR-006, AR-007 resolved) |
 
-- Overall: 9.95/10. The pass bar is met in every category.
+- Overall: 10/10. The pass bar is met in every category.
 
 ## Classification
 
-N/A (Pass). AR-005 is a Low writing finding.
+N/A (Pass).
 
 ## Recommended Recipient
 
@@ -324,19 +323,18 @@ N/A (Pass). AR-005 is a Low writing finding.
 
 ## Residual Risks
 
-- Suggestion, not a finding: `resourceName` adds a second `resolveExecutionResource` call per entry on every view, including each `requireRunnable` (DS-009). `resolveExecutionResource` lists all shared agents and teams before filtering (`resolver.ts:64-84,101`). The builder already resolves the same resource (`builder.ts:171`). Returning the resolved name from the builder, or resolving once in the service and passing the resource to the builder, would avoid the second scan. Same owner either way.
-- R-001..R-005 as the design states. R-004 was checked on this node: no installed listing backend reads a removed field or code.
-- The server's existing strongly connected module set is kept, not grown. No follow-up is needed beyond the existing knowledge.
+- R-006: up to three `agy` model reads per Antigravity check, including the startup prepare. These are bounded by time-outs and accepted.
+- R-007: on a relayed node, Antigravity is reported as signed out. A cause of its own for "cannot run relayed" would be a possible follow-up if the founder wants one.
+- R-001..R-005 as the design states. The server's existing strongly connected module set is kept, not grown.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-002, SR-006)
-- Material-Premise Gate: `Pass` (no premise needed)
-- Score: overall 9.95/10. Category 9 at 9.5 (AR-005, Low); every other category at 10.
+- Review Decision: `Pass` (ARCH-REV-004, SR-009)
+- Material-Premise Gate: `Pass`
+- Score: overall 10/10; every category at 10.
 - Notes:
-  - Round 2 verified the SR-006 changes against the code:
-    - `application-platform-runtime-contracts.ts:43-49`, `build-application-platform-runtime.ts:309-320`, host service `:164-171` and the removal of `application-execution-resource-ref.ts` are all in the inventory (AR-001).
-    - W1–W6 hold against `application-launch-override-overlay.ts:96-157` (member/default precedence) and `runMemberTree.memberNode` (customization by comparing values). Walks (a), (b) and (c) carry through. W5 matches spec l.190/l.248, and walk (c) settles the spec's open point (l.414) (AR-002).
-    - Dropping `emptyModelLabel` holds: the builder's first-wins layers (`:58-66`, `:296-306`) plus the scope check in `application-launch-configuration-service.ts:310-319` mean the state cannot be produced. The spec marks it text-only.
-  - The resolver move removes the builder → resolver edge and adds service → resolver inside the existing platform ↔ orchestration module pair. No new module cycle.
-  - Base drift: 2 docs-only commits (`autobyteus-ts/docs/agent_memory_design.md`).
+  - Implementation scope for this round:
+    - the validator's availability-branch change and its unit test (design-spec l.645);
+    - the adapter's `runtime_sign_in` authority and its unit tests (l.646).
+    - The API/E2E fixture note from SR-008 stands: the scripted Antigravity answers `agy models` as signed in under a clean HOME.
+  - Earlier findings AR-001..AR-007 are all resolved.

@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md` round 2 (ARCH-REV-002, Pass) | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented; to code review |
+| IR-002 | Architecture Reviewer, `design-review-report.md` (ARCH-REV-004, Pass on SR-009), after CRR-002 (CR-005) | CR-005; CR-001..CR-004 | `Design Impact` rework (CR-005) + `Local Fix` (CR-001..CR-004) | SR-008, SR-009, ARCH-REV-004, CRR-001, CRR-002, API-REV-001 | Implemented; to code review |
 
 ## Revision Entries
 
@@ -36,3 +37,25 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: see `implementation-handoff.md` › Checks Run.
 - Next recipient or routing: Code Reviewer (Large / High route).
 - Remaining limitations or risks: see `implementation-handoff.md` › Known Risks; two browser probes still drive the old surfaces and are left to API/E2E.
+
+### IR-002 — Launch readiness reads Antigravity and Grok sign-in; the four Low review findings
+
+- Triggering role, report path, and round: Architecture Reviewer, `tickets/in-progress/autobyteus-774-applications-page/design-review-report.md` (ARCH-REV-004 Pass on SR-009), which carries the design built for CRR-002 CR-005 (`code-review-report.md` › Failure-Origin Review); the API/E2E failure behind it is API-REV-001 API-06.
+- Triggering finding IDs: CR-005 (High, Design Impact, resolved by SR-008 and SR-009); CR-001..CR-004 (Low, Local Fix, from CRR-001) fixed in the same round.
+- Classification: `Design Impact` rework for CR-005; `Local Fix` for CR-001..CR-004.
+- Prior authoritative result: IR-001, code review Pass (CRR-001), then API/E2E Fail (API-06) and CRR-002 Design Impact.
+- Current authoritative result: CR-005 built as designed; CR-001..CR-004 fixed; implementation-scoped checks pass (IMP-14..IMP-18).
+- Related solution revision IDs: SR-008, SR-009 (requirements SR-004 with the QR-003 addendum)
+- Related architecture-review revision IDs: ARCH-REV-004 (ARCH-REV-003 AR-006 resolved upstream)
+- Related code-review revision IDs: CRR-001 (CR-001..CR-004), CRR-002 (CR-005)
+- Related API/E2E revision IDs: API-REV-001 (API-06)
+- Related delivery revision IDs: N/A
+- Why this change is recorded: every app agent or team on Antigravity CLI or Grok Build was refused at launch readiness, even when signed in.
+- Approved behavior or requirement IDs affected: REQ-013, REQ-014, UC-014, AC-013; REQ-002 (CR-002); design R-005 (CR-003); UC-009/AC-008 doc (CR-004).
+- Implementation delta:
+  1. `030d00ebc7`: `application-provider-credential-readiness-adapter.ts` — authority `claude_process` → `runtime_sign_in { runtimeKind: CLAUDE_AGENT_SDK | ANTIGRAVITY_CLI | GROK_BUILD }`, read by `signInReader.read(runtimeKind, { cwd: process.cwd() })`, cache key `[kind, runtimeKind]`; `unsupported` only for an AutoByteus model without a credential owner. `application-launch-host-capability-validator.ts` — availability `signedOut` → `RUNTIME_AUTHENTICATION_UNAVAILABLE` + `{ kind: "SIGN_IN_REQUIRED", runtimeKind }`, then `continue`. Unit tests for signed in, signed out, unknown and relayed (adapter) and for signed out vs other disabled (validator); the Grok registration test's old `unsupported` expectation rewritten. `docs/modules/agent_runtimes.md`, `grok_build_runtime.md` (the "not yet runnable" limit removed).
+  2. `a8db055ba1`: CR-001 `file-application-bundle-provider.ts` dead parameter and map removed. CR-002 three localized keys (en, zh-CN) used by `applicationsPageStore.ts` and `ApplicationTeamLaunchProfileEditor.vue`. CR-003 `narrowFullWidth` prop on `RunMemberRow.vue` and `RunMembersSection.vue` (default off: base classes), set only by the application team editor. CR-004 `docs/modules/applications.md`.
+- Changed files or areas: as above; see `implementation-handoff.md` › Commits and Reviewed Behavior Implementation Trace (UC-014 / REQ-013 IR-002 row).
+- Local validation and result: IMP-14..IMP-18 pass (`implementation-handoff.md` › Checks Run, with the IR-002 reuse note). With the two readiness source files set back, 13 of the 56 cases in the changed server test files fail.
+- Next recipient or routing: Code Reviewer (Large / High route).
+- Remaining limitations or risks: R-006 and R-007 as accepted by the design; the E2E fixtures' scripted Antigravity must answer `agy models` as signed in under QR-003's clean HOME (API/E2E).

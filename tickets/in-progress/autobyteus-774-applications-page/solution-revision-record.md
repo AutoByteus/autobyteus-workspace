@@ -10,6 +10,9 @@
 | SR-004 | Requirements | Product Design Completed, Result Correction rounds 9–11 (design `personal` 6e65ef26, final commit 4196021b), confirmed by the founder | none | Ready for Approval | Approved (Solution Designer within the founder's direction, all user decisions answered by him) | UC-014, REQ-010..REQ-016, AC-013..AC-018, DEC-001, DEC-011..DEC-015, Scope, External Contracts | Architecture design starts |
 | SR-005 | Design | Requirements approved (SR-004); architecture investigation AF-01..AF-19 | none | N/A (no design) | Design Ready; Large / High | UC-001..UC-014; REQ-001..REQ-016 (no requirement change) | Handed off per the handoff rules |
 | SR-006 | Design | Architecture review ARCH-REV-001 Fail (Design Impact) | AR-001, AR-002, AR-003, AR-004 | Design Ready (reviewed: Fail) | Design Ready (revised); Large / High | UC-014; REQ-010, REQ-013, REQ-014, REQ-015 (no requirement change) | Returned to the architecture reviewer |
+| SR-007 | Requirements | Founder 2026-12-11: "this ticket includes a release step by step okay it's very important" | DEC-016 | Approved (SR-004) | Approved (REQ-017 added) | REQ-017, AC-019, DEC-016, Non-Goals | Design unaffected; delivery gains the release |
+| SR-008 | Design | Code review failure origin CRR-002 (CR-005, High) of API/E2E API-REV-001 (API-06) | CR-005 | Design Ready (implemented) | Design Ready (revised); Large / High | UC-014; REQ-013, REQ-014 (no requirement change) | Returned to the architecture reviewer |
+| SR-009 | Design | Architecture review ARCH-REV-003 Fail (Design Impact) | AR-006, AR-007 | Design Ready (revised, SR-008) | Design Ready (revised); Large / High | UC-014; REQ-013 (no requirement change) | Returned to the architecture reviewer |
 
 ## Revision Entries
 
@@ -100,3 +103,40 @@
 - Addendum (2026-12-11): architecture re-review ARCH-REV-002 passed (9.95/10), and the reviewer handed off to `/implementation_engineer`. Low finding AR-005 is answered in the design spec with editorial corrections that make no design change: the standalone validator is the builder's second caller and resolves the resource itself; the service owns the `PACKAGE_RESOURCE_UNAVAILABLE` mapping; "two run-settings additions".
 - Addendum (2026-12-11, PM notice about autobyteus-781, the phone): the design spec gains a documentation-only section, "Applications List Model" (the catalog, list and install records, their joins and the derived card states, and which reads are owner-only), so 781 can reuse it. No design or requirement change.
 - Addendum (2026-12-11, FU-003): the implementation engineer reported an urgent follow-up, which was sent to the PM at once; the PM created autobyteus-783. QR-003 was added to the requirements: a verification constraint the PM set (probe nodes strip the inherited environment and use their own HOME; no probe against the founder's live nodes). It changes no product behavior, so the approval basis is unchanged.
+
+### SR-007 (2026-12-11) — Release added to the ticket
+
+- Trigger: the founder in conversation, 2026-12-11: "By the way this ticket includes a release step by step okay it's very important".
+- Changes:
+  - REQ-017, AC-019 and DEC-016 added.
+  - The Non-Goals line "No release" becomes "No stable release". Release kind: an AutoByteus beta, then the application SDK packages at `0.2.0` on npm (this ticket changes the SDK contracts), each RELEASE.md step in order with its checks recorded.
+- Approval: the release itself is the founder's own word. Its kind was decided by the Solution Designer under his standing delegation (global memory, 2026-12-09), and he was told in the conversation. A stable release stays his.
+- Design impact: none; the release is a delivery step. Delivery reads REQ-017 from the requirements.
+
+### SR-008 (2026-12-11) — Credential readiness for Antigravity and Grok (CRR-002 CR-005)
+
+- Trigger: the code reviewer's failure-origin review CRR-002 (`code-review-report.md`) of API/E2E API-06. The whole server E2E (6 files, 12 tests) was refused with "Credential readiness is unsupported for model runtime 'antigravity_cli'".
+- Cause (AF-25):
+  - App launch readiness answers `unsupported` for Antigravity and Grok.
+  - At base it reached only `required: true` entries. REQ-014 makes every entry count, and REQ-013 lets the owner choose any runtime, so every app on these runtimes would be refused even when signed in.
+  - This is a design miss: SR-005 widened the set that the readiness check reaches without walking the check for each runtime newly reached.
+- Decisions:
+  - Option (a): read their sign-in through the one owner, `AgentRuntimeSignInReader`, which Settings › Agent Runtimes already uses. The authority `claude_process` generalizes to `runtime_sign_in` for Claude, Antigravity and Grok.
+  - Option (b), "cannot tell does not block", is rejected: it would weaken a refusal the node can make correctly.
+  - Scope: this ticket. The defect is in the readiness path this ticket changed, and REQ-013 relies on it (ticket-scope.md: not a prerequisite, since the fix is one adapter mapping in code this ticket already touches).
+- Requirements: unchanged. The revision makes REQ-013 and AC-015 hold for every runtime, so there is no renewed approval.
+- Fixture note for API/E2E: the scripted Antigravity must answer `agy models` as signed in under QR-003's clean HOME (the fake runtime's own behavior), not through a relaxed node check.
+- Design case 48 is added to `docs/design-cases.md`.
+
+### SR-009 (2026-12-11) — A signed-out runtime is reported as signed out (ARCH-REV-003)
+
+- AR-006 (Medium): the validator checks availability first. For Antigravity, availability runs `agy models`, and a signed-out answer stops there as "unavailable": the notice says "install", and the SR-008 sign-in read is never reached (AF-26).
+  - Fix: the validator maps `availability.signedOut` to `RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`. This is the existing launch rule (`launch-usability-check.ts:222-228`) applied to apps.
+  - The validator gets a file-mapping row and a unit test.
+  - The walk rows are corrected to the validator's whole sequence.
+  - Case 48's "Notice it by" is widened.
+- AR-007 (Low): R-006 now counts the existing two `agy models` runs per check, plus startup prepare. Wording only.
+- The relayed-node residual is recorded as R-007.
+- Requirements: unchanged.
+- Addendum (2026-12-11): architecture re-review ARCH-REV-004 of SR-009 passed (10/10, no open findings). The reviewer handed off to `/implementation_engineer`.
+- Addendum (2026-12-11, DEC-017): the founder questioned the pre-start sign-in check. Told that the fix is two small mappings, he decided: "if it's a small changes then that's fine then we keep it". FU-004 records the separate question of dropping the pre-start check. No design change.

@@ -61,3 +61,50 @@ None.
 - Score change: 9.5 → 9.95 overall. Categories 10 and 11 go from 8 to 10 (AR-001 and AR-002 resolved); categories 2 and 8 go from 9.5 to 10 (AR-004 and AR-003 resolved); category 9 goes from 10 to 9.5 (AR-005 new).
 - Recommended recipient: `/implementation_engineer`; informational notice to `/solution_designer`.
 - Remaining risks or uncertainty: R-001..R-005 as the design states. R-003 covers old llmConfig-only rows.
+
+### ARCH-REV-003 — Round 3: SR-008 (credential readiness for Antigravity and Grok); Fail, Design Impact
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/design-review-report.md`
+- Review round and trigger: round 3; the Solution Designer's SR-008 revision after code review failure origin CRR-002 (CR-005, High), from API/E2E API-REV-001 (API-06), 2026-12-11.
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-design-complete.md` (Revision SR-008); `code-review-report.md` CR-005.
+- Relevant solution revision IDs: SR-007 (requirements: release, REQ-017), SR-008 (design).
+- Prior authoritative decision: Pass (ARCH-REV-002).
+- Current authoritative decision: Fail (`Design Impact`).
+- What changed: the adapter's `claude_process` becomes `runtime_sign_in {CLAUDE_AGENT_SDK | ANTIGRAVITY_CLI | GROK_BUILD}`, read through `AgentRuntimeSignInReader`, with cache key `[kind, runtimeKind]`. AF-25, R-006, Design Walk l.853-854 and Case 48 were added. The core change is verified: the reader is composed with every strategy, the notice has both commands, and Grok signed out reaches the new read.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (Low) | Resolved | implementation (`implementation-handoff.md` l.74); CRR-001 | `application-standalone-package-validator.ts:83-95` resolves with its own resolver; a resolve failure is `PACKAGE_RESOURCE_UNAVAILABLE` with `resourceName = localId` |
+
+- New or remaining finding IDs:
+  - AR-006 (Medium, category 11): for Antigravity signed out, the validator's availability step (`agy models`, `runtime-availability-service.ts:110-119`) returns `enabled: false, signedOut: true`. The validator turns that into `RUNTIME_NOT_AVAILABLE` (`validator.ts:88-97`) before the adapter is reached, so the notice says "install", not `agy` sign-in. This contradicts walk l.853 and the launch rule in `launch-usability-check.ts:222-228`. Preferred fix: map `availability.signedOut` → `SIGN_IN_REQUIRED` in the validator and add the file-mapping row and test. Also correct l.853 and Case 48's "Notice it by".
+  - AR-007 (Low, category 11): R-006 does not count the existing `agy models` runs (availability and catalog). The sign-in read is a third run per check, including during startup `prepare`.
+- Material classification changes: none (Large / High).
+- Score change: 9.95 → 9.82 overall. Category 9 goes from 9.5 to 10 (AR-005 resolved); category 11 goes from 10 to 8 (AR-006, AR-007).
+- Recommended recipient: `/solution_designer`.
+- Remaining risks or uncertainty: on a relayed node, Antigravity reads as signed out (consistent with normal runs); a possible follow-up is a cause of its own for "cannot run relayed".
+
+### ARCH-REV-004 — Round 4: SR-009 resolves AR-006, AR-007; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page/tickets/in-progress/autobyteus-774-applications-page/design-review-report.md`
+- Review round and trigger: round 4; the Solution Designer's SR-009 revision for ARCH-REV-003, 2026-12-11.
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-design-complete.md` (Revision SR-009); AR-006, AR-007.
+- Relevant solution revision IDs: SR-009 (requirements unchanged).
+- Prior authoritative decision: Fail (ARCH-REV-003).
+- Current authoritative decision: Pass.
+- What changed: the validator maps `availability.signedOut` to `RUNTIME_AUTHENTICATION_UNAVAILABLE` + `SIGN_IN_REQUIRED` (new file-mapping row with a unit test). The walks follow the validator's whole sequence. AF-26 was added; R-006 was corrected; R-007 was added; Case 48 was widened.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open (Medium) | Resolved | SR-009; AF-26; design-spec l.645, l.855-856; Case 48 | Checked against `validator.ts:86-97`, `runtime-availability-service.ts:18-22,110-119`, `launch-usability-check.ts:222-228`, `applicationLaunchReadinessNotice.ts:12-17,46`; the Keep row l.644 no longer covers the validator |
+| AR-007 | Open (Low) | Resolved | SR-009; R-006 l.826, R-007 l.827 | Counts the availability and catalog runs plus the startup prepare |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none (Large / High).
+- Score change: 9.82 → 10. Category 11 goes from 8 to 10.
+- Recommended recipient: `/implementation_engineer`; informational notice to `/solution_designer`.
+- Remaining risks or uncertainty: R-006, R-007 as the design states.
