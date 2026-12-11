@@ -1,0 +1,126 @@
+# Case: API-45 rewritten tests rerun (HEAD)
+# Command: pnpm exec vitest run tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts --no-watch
+# Commit: 5ada810fc6 (branch codex/turn-failure-error-and-continue; product source == 5515538c62)
+# Environment: Linux aarch64 container, root, Node 22, env -i, own temp data roots; no credentials; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+# Date: 2026-12-11
+# Note: After rewriting MH-01 and RS-10: 2 files, 16 tests passed, 134 s
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (10 tests) 109218ms
+     ✓ RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything  2509ms
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced  3994ms
+     ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it  1921ms
+     ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime  1825ms
+     ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart  16733ms
+     ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes  1943ms
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes  4996ms
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice  24016ms
+     ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it  1369ms
+     ✓ RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch  33507ms
+ ✓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests) 23119ms
+     ✓ MH-01: a stopped native run whose model was removed: the menu lists the offered models, Save is a pending model hand-over, the next message hands over to a fresh session of the new model with the marker and the notice, and the chat keeps the earlier messages  1821ms
+     ✓ MH-02: re-edits of a native run: on a model with a verified capacity (a custom endpoint's) an equal model keeps the session; while a hand-over is pending (a) the first model again undoes it, (b) a smaller third model stays pending from the first, (c) an equal third model resumes the first session, (d) another runtime stays pending from the first  1239ms
+     ✓ MH-03: a Team member on a removed model hands over (that member only); the Team's default row on a removed model accepts any offered model directly  1693ms
+     ✓ MH-04: Org members on removed models, a direct Agent and an Agent of a mounted Team, saved in one Org save: UPDATED (no internal error), the session is persisted in the Org's tree, and each hands over by its own first message  2898ms
+     ✓ MH-05: an LM Studio model has no verified capacity in the real catalog, so even an equal-window LM Studio model is a hand-over (the user's rule: unknown capacity hands over)  649ms
+     ✓ MH-06: a pending native model hand-over survives a server restart; a first message whose archive step fails leaves the previous agent's file as it was and the hand-over pending; the retry completes with one marker and one segment  7425ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  15:24:01
+   Duration  134.45s (transform 576ms, setup 335ms, import 728ms, tests 132.34s, environment 0ms)
+
+exit=0

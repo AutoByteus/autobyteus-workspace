@@ -1,0 +1,1578 @@
+# Case: API-45 batch 2 (HEAD)
+# Command: pnpm exec vitest run <7 files> --no-watch
+# Commit: 5ada810fc6 (branch codex/turn-failure-error-and-continue; product source == 5515538c62)
+# Environment: Linux aarch64 container, root, Node 22, env -i, own temp data roots; no credentials; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+# Date: 2026-12-11
+# Note: files: tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts tests/e2e/projects/closed-task-input-fence.e2e.test.ts tests/e2e/projects/collaboration-contract-stories.e2e.test.ts tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts  | Result: 7 files, 20 tests passed, 1441 s
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts (1 test) 70583ms
+     ✓ SRE-01..03: copies delegated from the registered root after a saved edit of the crashed host carry the saved launch; a runtime change is pending on the host and inherited; a live host refuses the edit  63597ms
+(node:6754) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/fence-e2e-4Gwpo0
+Updated config file path to /tmp/fence-e2e-4Gwpo0/.env
+Loading environment from: /tmp/fence-e2e-4Gwpo0/.env
+◇ injected env (2) from ../../../../../../../tmp/fence-e2e-4Gwpo0/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/fence-e2e-4Gwpo0
+DB DIRECTORY: /tmp/fence-e2e-4Gwpo0/db
+LOGS DIRECTORY: /tmp/fence-e2e-4Gwpo0/logs
+DOWNLOAD DIRECTORY: /tmp/fence-e2e-4Gwpo0/download
+MEMORY DIRECTORY: /tmp/fence-e2e-4Gwpo0/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+AgentRunManager initialized.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+[2026-12-11T15:28:04.892Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Creating temp workspace at: /tmp/fence-e2e-4Gwpo0/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/temp_workspace.
+Initialized TempWorkspace at /tmp/fence-e2e-4Gwpo0/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: fence-manager-9b1f47
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: fence-worker-9b1f47
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: fence-mate-9b1f47
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Agent Team Definition created successfully with ID: fence-squad-9b1f47
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Created and registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+AGY compaction detection off for run fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Agent websocket attached for run fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Created agent session 9498c9de-28f2-4d58-9e82-b3d56ae2f708 for run fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8
+Agent WebSocket connected: session=9498c9de-28f2-4d58-9e82-b3d56ae2f708, run=fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_a62453c13c994a1fa4c040ef07ddd1f8/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+AGY compaction detection off for run fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Agent websocket attached for run fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Created agent session b12f0b8d-2357-40c8-8233-41e5c18fa5a2 for run fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a
+Agent WebSocket connected: session=b12f0b8d-2357-40c8-8233-41e5c18fa5a2, run=fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+SEND_MESSAGE command not accepted for agent run fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a: [TASK_AGENT_RESOURCE_CLOSED] Your Task is DONE or CANCELLED, so you can't start new work.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+AGY compaction detection off for run fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_2cc74de41eb1442092f979f1e3b0726a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Closed agent session 9498c9de-28f2-4d58-9e82-b3d56ae2f708
+Agent WebSocket disconnected: 9498c9de-28f2-4d58-9e82-b3d56ae2f708
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+AGY compaction detection off for run fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Agent websocket attached for run fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Created agent session 289444ae-2a95-4bad-aedc-ad7986ba6c80 for run fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122
+Agent WebSocket connected: session=289444ae-2a95-4bad-aedc-ad7986ba6c80, run=fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_82794aabafe04fafbcbab9fe6f140122/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+AGY compaction detection off for run fence_worker_9b1f47_0930a3225d334426b4874bf42f75d5dd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agent_teams/fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502/fence_worker_9b1f47_0930a3225d334426b4874bf42f75d5dd/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Agent team websocket attached for team run fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Created agent session 7aba9a97-3fe1-4328-b887-ea1fce2308dc for run fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Agent Team WebSocket connected: session=7aba9a97-3fe1-4328-b887-ea1fce2308dc, run=fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+AGY compaction detection off for run fence_worker_9b1f47_0930a3225d334426b4874bf42f75d5dd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agent_teams/fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502/fence_worker_9b1f47_0930a3225d334426b4874bf42f75d5dd/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agent_teams/fence_squad_9b1f47_e88ae41651e54883b26e3ee80abdf502/fence_worker_9b1f47_0930a3225d334426b4874bf42f75d5dd/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Closed agent session 289444ae-2a95-4bad-aedc-ad7986ba6c80
+Agent WebSocket disconnected: 289444ae-2a95-4bad-aedc-ad7986ba6c80
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+AGY compaction detection off for run fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Agent websocket attached for run fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Created agent session 7c4812e5-dbdd-44ff-bdb0-df677662ba24 for run fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d
+Agent WebSocket connected: session=7c4812e5-dbdd-44ff-bdb0-df677662ba24, run=fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_manager_9b1f47_fe1be5ac8749410299290d3633326d6d/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+AGY compaction detection off for run fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Agent websocket attached for run fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Created agent session 1f6e624f-18a8-4b5d-b8bb-46b0c358b9fc for run fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131
+Agent WebSocket connected: session=1f6e624f-18a8-4b5d-b8bb-46b0c358b9fc, run=fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Creating new workspace for rootPath: /tmp/fence-e2e-4Gwpo0/workspace
+Created metadata-only FileSystemWorkspace at /tmp/fence-e2e-4Gwpo0/workspace.
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Reusing registered workspace ID: agent_ws_bc953040a99a168d100d129884775ae7f8d45211a3876856000cb57b185bea58
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+AGY compaction detection off for run fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor) > FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message
+Memory file missing: /tmp/fence-e2e-4Gwpo0/memory/agents/fence_worker_9b1f47_3207c8dce8de413eb45980a30c01a131/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Closed agent session 1f6e624f-18a8-4b5d-b8bb-46b0c358b9fc
+Agent WebSocket disconnected: 1f6e624f-18a8-4b5d-b8bb-46b0c358b9fc
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Closed agent session 7aba9a97-3fe1-4328-b887-ea1fce2308dc
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Closed agent session b12f0b8d-2357-40c8-8233-41e5c18fa5a2
+Agent WebSocket disconnected: b12f0b8d-2357-40c8-8233-41e5c18fa5a2
+
+stdout | tests/e2e/projects/closed-task-input-fence.e2e.test.ts > DS-15: a delegated run whose Task is closed takes no user input (real HTTP/WS/scoped MCP, scripted AGY actor)
+Closed agent session 7c4812e5-dbdd-44ff-bdb0-df677662ba24
+Agent WebSocket disconnected: 7c4812e5-dbdd-44ff-bdb0-df677662ba24
+
+ ✓ tests/e2e/projects/closed-task-input-fence.e2e.test.ts (3 tests) 9710ms
+     ✓ FENCE-1 an agent run: refused with base's text while its Task is closed, not restored, no status in the delegator's view; delivered after the assigner continues it  4058ms
+     ✓ FENCE-2 a member of a team run: refused with base's text while its Task is closed, not restored; delivered after the assigner continues it  4033ms
+     ✓ FENCE-3 a run whose Task was deleted is not fenced: it takes the user's message  656ms
+(node:7107) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/collaboration-contract-stories.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1265819ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  875703ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  377100ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  12972ms
+(node:10123) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/delegated-copy-contact-e2e-k2LMjX
+Updated config file path to /tmp/delegated-copy-contact-e2e-k2LMjX/.env
+Loading environment from: /tmp/delegated-copy-contact-e2e-k2LMjX/.env
+◇ injected env (2) from ../../../../../../../tmp/delegated-copy-contact-e2e-k2LMjX/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/delegated-copy-contact-e2e-k2LMjX
+DB DIRECTORY: /tmp/delegated-copy-contact-e2e-k2LMjX/db
+LOGS DIRECTORY: /tmp/delegated-copy-contact-e2e-k2LMjX/logs
+DOWNLOAD DIRECTORY: /tmp/delegated-copy-contact-e2e-k2LMjX/download
+MEMORY DIRECTORY: /tmp/delegated-copy-contact-e2e-k2LMjX/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+AgentRunManager initialized.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+[2026-12-11T15:49:30.297Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Creating temp workspace at: /tmp/delegated-copy-contact-e2e-k2LMjX/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/temp_workspace.
+Initialized TempWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: dcm-manager-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: dcm-lead-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: dcm-reviewer-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: dcm-solo-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Team Definition created successfully with ID: dcm-squad-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Agent Definition created successfully with ID: dcm-outsider-d44e31
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Created and registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+AGY compaction detection off for run dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Agent websocket attached for run dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Created agent session e5711cb8-68de-4b33-b301-398294f9092a for run dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b
+Agent WebSocket connected: session=e5711cb8-68de-4b33-b301-398294f9092a, run=dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+AGY compaction detection off for run dcm_lead_d44e31_2b7fba0d6811456cb550d8a919ad3df1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_lead_d44e31_2b7fba0d6811456cb550d8a919ad3df1/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+AGY compaction detection off for run dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Agent team websocket attached for team run dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Created agent session ebbdc8d6-0233-4f0a-baa2-82fd0b00cf92 for run dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Agent Team WebSocket connected: session=ebbdc8d6-0233-4f0a-baa2-82fd0b00cf92, run=dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+AGY compaction detection off for run dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Agent websocket attached for run dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Created agent session 68e672a6-80be-40f1-ba8d-4eaa48185d80 for run dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945
+Agent WebSocket connected: session=68e672a6-80be-40f1-ba8d-4eaa48185d80, run=dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_solo_d44e31_c7bf69adba11446cacd40befb7f0a945/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+SEND_MESSAGE command not accepted for agent run dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b: [COLLABORATOR_ADD_FAILED] DCM Manager d44e31 is this run's own definition.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Closed agent session e5711cb8-68de-4b33-b301-398294f9092a
+Agent WebSocket disconnected: e5711cb8-68de-4b33-b301-398294f9092a
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Creating new workspace for rootPath: /tmp/delegated-copy-contact-e2e-k2LMjX/workspace
+Created metadata-only FileSystemWorkspace at /tmp/delegated-copy-contact-e2e-k2LMjX/workspace.
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Reusing registered workspace ID: agent_ws_92661a0add557f81ce029f70c3b34282df7f5ae74db63598f62cf145158d8bbf
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+AGY compaction detection off for run dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agent_teams/dcm_squad_d44e31_f121f6ab52054bff8b971d53704f946f/dcm_reviewer_d44e31_5bd8b284d19a4e6d959a9ad0b5c39529/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor) > a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself
+Memory file missing: /tmp/delegated-copy-contact-e2e-k2LMjX/memory/agents/dcm_manager_d44e31_b7d71b9c96524cc9af8f9402c5c1089b/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Closed agent session 68e672a6-80be-40f1-ba8d-4eaa48185d80
+Agent WebSocket disconnected: 68e672a6-80be-40f1-ba8d-4eaa48185d80
+
+stdout | tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts > Delegated copy members contact the Agent-run host (real HTTP/WS/GraphQL/scoped MCP, scripted AGY actor)
+Closed agent session ebbdc8d6-0233-4f0a-baa2-82fd0b00cf92
+
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 3617ms
+     ✓ a Team-copy member and an Agent copy reach the existing host by @, list_available_agents and send_message_to; the host never sees itself  2582ms
+(node:10402) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/own-stream-e2e-DVteEF
+Updated config file path to /tmp/own-stream-e2e-DVteEF/.env
+Loading environment from: /tmp/own-stream-e2e-DVteEF/.env
+◇ injected env (2) from ../../../../../../../tmp/own-stream-e2e-DVteEF/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/own-stream-e2e-DVteEF
+DB DIRECTORY: /tmp/own-stream-e2e-DVteEF/db
+LOGS DIRECTORY: /tmp/own-stream-e2e-DVteEF/logs
+DOWNLOAD DIRECTORY: /tmp/own-stream-e2e-DVteEF/download
+MEMORY DIRECTORY: /tmp/own-stream-e2e-DVteEF/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+AgentRunManager initialized.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[2026-12-11T15:49:39.311Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Creating temp workspace at: /tmp/own-stream-e2e-DVteEF/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/temp_workspace.
+Initialized TempWorkspace at /tmp/own-stream-e2e-DVteEF/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Agent Definition created successfully with ID: own-stream-manager-696153
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Agent Definition created successfully with ID: own-stream-worker-696153
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created and registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+AGY compaction detection off for run own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session 17628258-975a-4365-85d9-e3155bf1365c for run own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d
+Agent WebSocket connected: session=17628258-975a-4365-85d9-e3155bf1365c, run=own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_manager_696153_bfb9c441a29c42249c69e64d728d586d/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+AGY compaction detection off for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session e44e8f49-ffa2-4c72-93bc-d4b8afc7b316 for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=e44e8f49-ffa2-4c72-93bc-d4b8afc7b316, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session b261bc8e-5c45-4b03-b663-c16a49d8e7fe for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=b261bc8e-5c45-4b03-b663-c16a49d8e7fe, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session b261bc8e-5c45-4b03-b663-c16a49d8e7fe
+Agent WebSocket disconnected: b261bc8e-5c45-4b03-b663-c16a49d8e7fe
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session e2ca9c60-381d-4b2e-b852-755bf4363362 for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=e2ca9c60-381d-4b2e-b852-755bf4363362, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session e2ca9c60-381d-4b2e-b852-755bf4363362
+Agent WebSocket disconnected: e2ca9c60-381d-4b2e-b852-755bf4363362
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+AGY compaction detection off for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session e8711a69-9b69-443e-9766-c185f5165353 for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=e8711a69-9b69-443e-9766-c185f5165353, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session e44e8f49-ffa2-4c72-93bc-d4b8afc7b316
+Agent WebSocket disconnected: e44e8f49-ffa2-4c72-93bc-d4b8afc7b316
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session e8711a69-9b69-443e-9766-c185f5165353
+Agent WebSocket disconnected: e8711a69-9b69-443e-9766-c185f5165353
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session c4e159d8-0195-402b-90ae-7cfb6c4f04a9 for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=c4e159d8-0195-402b-90ae-7cfb6c4f04a9, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session c4e159d8-0195-402b-90ae-7cfb6c4f04a9
+Agent WebSocket disconnected: c4e159d8-0195-402b-90ae-7cfb6c4f04a9
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+AGY compaction detection off for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Agent websocket attached for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Created agent session 5119c3c9-db35-48e4-9d5f-fbd752a5614b for run own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+Agent WebSocket connected: session=5119c3c9-db35-48e4-9d5f-fbd752a5614b, run=own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_af710c8170b6446ba566bba1ea699d7a/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+Closed agent session 5119c3c9-db35-48e4-9d5f-fbd752a5614b
+Agent WebSocket disconnected: 5119c3c9-db35-48e4-9d5f-fbd752a5614b
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Creating new workspace for rootPath: /tmp/own-stream-e2e-DVteEF/workspace
+Created metadata-only FileSystemWorkspace at /tmp/own-stream-e2e-DVteEF/workspace.
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Reusing registered workspace ID: agent_ws_021fbb4b2ab1ae795ccf0772d53dd192035c7e2541070455fcece9fcf0cb8ebf
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+AGY compaction detection off for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Agent websocket attached for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Created agent session 8f836426-cdd6-45b8-bd8e-3a3446c82b6c for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+Agent WebSocket connected: session=8f836426-cdd6-45b8-bd8e-3a3446c82b6c, run=own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Agent websocket attached for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Created agent session 17cf2d8d-3dcf-437b-a750-07582748661a for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+Agent WebSocket connected: session=17cf2d8d-3dcf-437b-a750-07582748661a, run=own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Closed agent session 8f836426-cdd6-45b8-bd8e-3a3446c82b6c
+Agent WebSocket disconnected: 8f836426-cdd6-45b8-bd8e-3a3446c82b6c
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Closed agent session 17cf2d8d-3dcf-437b-a750-07582748661a
+Agent WebSocket disconnected: 17cf2d8d-3dcf-437b-a750-07582748661a
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Agent websocket attached for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Created agent session 75285387-a0c4-4314-a74d-d3010e68dbb0 for run own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+Agent WebSocket connected: session=75285387-a0c4-4314-a74d-d3010e68dbb0, run=own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3
+
+stderr | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY) > OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+Memory file missing: /tmp/own-stream-e2e-DVteEF/memory/agents/own_stream_worker_696153_ef6190e6fedd42ffb1501180d714fbe3/raw_traces_manifest.json
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Closed agent session 17628258-975a-4365-85d9-e3155bf1365c
+Agent WebSocket disconnected: 17628258-975a-4365-85d9-e3155bf1365c
+
+stdout | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts > A run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+Closed agent session 75285387-a0c4-4314-a74d-d3010e68dbb0
+Agent WebSocket disconnected: 75285387-a0c4-4314-a74d-d3010e68dbb0
+
+ ✓ tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts (2 tests) 12530ms
+     ✓ OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once  9674ms
+     ✓ OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read  2371ms
+(node:10640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests) 31409ms
+     ✓ USR-1 AC-005: 1,241 zero bytes after the coordinator's last record; 'continue' restores it, the end is cut and logged  365ms
+     ✓ USR-2 AC-005 variant: a torn last record without a newline  300ms
+     ✓ USR-7 CR-461-070 (F-50): the delegator's send_message_to to that Team is refused with base's code and text; nothing is delivered  448ms
+     ✓ USR-8 CR-461-072: the assigner's reactivating message to that Team (its DONE Task set back to IN_PROGRESS) is refused before the reopen: the entry stays closed, nothing is delivered  2401ms
+     ✓ USR-5 SCN-003: a new server process reads every repaired log fresh; another message keeps every record and nothing more is cut  7178ms
+(node:11578) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/agy-unoffered-model-e2e-0N3XIZ
+Updated config file path to /tmp/agy-unoffered-model-e2e-0N3XIZ/.env
+Loading environment from: /tmp/agy-unoffered-model-e2e-0N3XIZ/.env
+◇ injected env (2) from ../../../../../../../tmp/agy-unoffered-model-e2e-0N3XIZ/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/agy-unoffered-model-e2e-0N3XIZ
+DB DIRECTORY: /tmp/agy-unoffered-model-e2e-0N3XIZ/db
+LOGS DIRECTORY: /tmp/agy-unoffered-model-e2e-0N3XIZ/logs
+DOWNLOAD DIRECTORY: /tmp/agy-unoffered-model-e2e-0N3XIZ/download
+MEMORY DIRECTORY: /tmp/agy-unoffered-model-e2e-0N3XIZ/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+[2026-12-11T15:50:33.960Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Creating temp workspace at: /tmp/agy-unoffered-model-e2e-0N3XIZ/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/temp_workspace.
+Initialized TempWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Agent Definition created successfully with ID: uv-agent-da8b56
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-1: a new run on a model the installed agy does not offer is refused, naming the model
+Creating new workspace for rootPath: /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-1: a new run on a model the installed agy does not offer is refused, naming the model
+Created and registered workspace ID: agent_ws_7e64b8af79a845e6a8afe06dc621b3fb69b5e6c570142e9ed33f93e95175b281
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-1: a new run on a model the installed agy does not offer is refused, naming the model
+Creating new workspace for rootPath: /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-1: a new run on a model the installed agy does not offer is refused, naming the model
+Reusing registered workspace ID: agent_ws_7e64b8af79a845e6a8afe06dc621b3fb69b5e6c570142e9ed33f93e95175b281
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-1: a new run on a model the installed agy does not offer is refused, naming the model
+Error in createAgentRun: Error: AGY_MODEL_UNAVAILABLE: uv-never-offered-model
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Creating new workspace for rootPath: /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Reusing registered workspace ID: agent_ws_7e64b8af79a845e6a8afe06dc621b3fb69b5e6c570142e9ed33f93e95175b281
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Creating new workspace for rootPath: /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-unoffered-model-e2e-0N3XIZ/workspace.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Reusing registered workspace ID: agent_ws_7e64b8af79a845e6a8afe06dc621b3fb69b5e6c570142e9ed33f93e95175b281
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+AGY compaction detection off for run uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Memory file missing: /tmp/agy-unoffered-model-e2e-0N3XIZ/memory/agents/uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Agent websocket attached for run uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Created agent session 3c3e54a4-416f-42df-81d1-4627d866a852 for run uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9
+Agent WebSocket connected: session=3c3e54a4-416f-42df-81d1-4627d866a852, run=uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+Memory file missing: /tmp/agy-unoffered-model-e2e-0N3XIZ/memory/agents/uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted) > UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts
+SEND_MESSAGE command not accepted for agent run uv_agent_da8b56_493f7ab1604249ac98803dc6c04f89e9: [ACTIVATION_FAILED] uv-agent-da8b56 can't start: its saved model 'uv-retiring-model' is not offered by Antigravity CLI now. Stop it, then choose a runtime and model for uv-agent-da8b56 in Settings.
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Closed agent session 3c3e54a4-416f-42df-81d1-4627d866a852
+Agent WebSocket disconnected: 3c3e54a4-416f-42df-81d1-4627d866a852
+
+stdout | tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts > What a person sees when an AGY run's model is not offered (scripted)
+Agent Definition with ID uv-agent-da8b56 deleted successfully.
+
+ ✓ tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts (2 tests) 2214ms
+     ✓ UV-2: a stopped run whose model was retired is refused on its next message, saying what to do; nothing starts  1596ms
+
+ Test Files  7 passed (7)
+      Tests  20 passed (20)
+   Start at  15:26:34
+   Duration  1441.44s (transform 14.60s, setup 595ms, import 43.03s, tests 1395.88s, environment 0ms)
+
+exit=0

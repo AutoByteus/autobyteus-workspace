@@ -1,0 +1,554 @@
+# Case: API-45 base (clean base 5fb7eccc55, a self-contained build in /tmp/t83-base)
+# Command: pnpm exec vitest run <the 6 files that failed on HEAD> --no-watch
+# Commit: 5ada810fc6 (branch codex/turn-failure-error-and-continue; product source == 5515538c62)
+# Environment: Linux aarch64 container, root, Node 22, env -i, own temp data roots; no credentials; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+# Date: 2026-12-11
+# Note: Result on the base: Test Files 4 failed | 2 passed (6), Tests 8 failed | 24 passed (32), 1048 s. The same eight tests time out (120 s waiting for a member's turn_completed on a Team/Org root stream); MH-01 and RS-10 pass on the base.
+
+
+ RUN  v4.1.12 /tmp/t83-base/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/t83-base/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts (5 tests | 3 failed) 388860ms
+     × EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments 120410ms
+     ✓ EX-02: an agent copy AGY -> native: the server restarts after the save, the first message fails after the candidate wrote its instruction, the retry completes with one marker and one segment  11587ms
+     ✓ EX-03: Team copies with a Team-level choice of another runtime, woken in different orders: each member switches at its own first input with its own segment and marker; a member that never ran starts plainly  8555ms
+     × EX-04: a configured Team's default runtime edit with its linked members, in one save: every member switches at its own first input, activated lead-first in one Team and worker-first in another 120202ms
+     × EX-05: a Team member's saves before its first input: a second save keeps the first previous binding and session, and selecting the original runtime again undoes the switch (binding and session back, no pending, no marker or segment on the next message) 120210ms
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts (5 tests | 2 failed) 260517ms
+     ✓ LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored  6134ms
+     ✓ LS-04: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)  5990ms
+     × LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005) 120186ms
+     × LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004) 120190ms
+     ✓ LS-03: a different conversation without the not-found warning is still a conflict: the message fails and nothing changes (AC-003)  2330ms
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts (3 tests | 2 failed) 250647ms
+     × SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry 120435ms
+     ✓ SB-02: a delegated copy Antigravity -> native -> Antigravity  4414ms
+     × SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era 120172ms
+ ✓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (10 tests) 82824ms
+     ✓ RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything  2375ms
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced  3901ms
+     ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it  1903ms
+     ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime  1693ms
+     ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart  11840ms
+     ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes  2015ms
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes  4984ms
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice  17319ms
+     ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it  1214ms
+     ✓ RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch  23971ms
+(node:2102) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Platform detection: Windows=false
+App root directory: /tmp/t83-base/autobyteus-server-ts
+App data directory: /tmp/t83-base/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/agy-interrupt-resend-e2e-aeMGqc
+Updated config file path to /tmp/agy-interrupt-resend-e2e-aeMGqc/.env
+Loading environment from: /tmp/agy-interrupt-resend-e2e-aeMGqc/.env
+◇ injected env (2) from ../../agy-interrupt-resend-e2e-aeMGqc/.env // tip: ⌘ suppress logs { quiet: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /tmp/t83-base/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /tmp/t83-base/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/agy-interrupt-resend-e2e-aeMGqc
+DB DIRECTORY: /tmp/agy-interrupt-resend-e2e-aeMGqc/db
+LOGS DIRECTORY: /tmp/agy-interrupt-resend-e2e-aeMGqc/logs
+DOWNLOAD DIRECTORY: /tmp/agy-interrupt-resend-e2e-aeMGqc/download
+MEMORY DIRECTORY: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+[2026-12-11T15:21:44.728Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Creating temp workspace at: /tmp/agy-interrupt-resend-e2e-aeMGqc/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/temp_workspace.
+Initialized TempWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Agent Definition created successfully with ID: agy-interrupt-resend-b19a391b-4efb-4127-a992-c950b44e11c6
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Created and registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+AGY compaction detection off for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Agent websocket attached for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Created agent session aaa3f4bd-cfa5-450f-9a7f-3f7fe481ff3b for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8
+Agent WebSocket connected: session=aaa3f4bd-cfa5-450f-9a7f-3f7fe481ff3b, run=agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+AGY compaction detection off for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_36172dd7a4d94d08971cf2751b7fbbd8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Agent Team Definition created successfully with ID: agy-interrupt-resend-team-a94a1c42-8894-4340-b12a-308950bf76bf
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Agent team websocket attached for team run agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Created agent session e6040a39-f566-4a75-bd13-52c954e60de3 for run agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Agent Team WebSocket connected: session=e6040a39-f566-4a75-bd13-52c954e60de3, run=agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+AGY compaction detection off for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agent_teams/agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+Agent Team Definition with ID agy-interrupt-resend-team-a94a1c42-8894-4340-b12a-308950bf76bf deleted successfully.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+AGY compaction detection off for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Agent websocket attached for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Created agent session c75214b2-0df9-4d5c-9f3f-92423e1e9a9a for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e
+Agent WebSocket connected: session=c75214b2-0df9-4d5c-9f3f-92423e1e9a9a, run=agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Creating new workspace for rootPath: /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-interrupt-resend-e2e-aeMGqc/workspace.
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Reusing registered workspace ID: agent_ws_6676be28713b5935a8789c03e0925fba8854f782c1c83918f0907551e2b6def4
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+AGY compaction detection off for run agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > answers a message sent after the interrupted process has fully stopped (AC-002)
+Memory file missing: /tmp/agy-interrupt-resend-e2e-aeMGqc/memory/agents/agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_28d5b4c949a642678b447e1b617ad73e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Closed agent session c75214b2-0df9-4d5c-9f3f-92423e1e9a9a
+Agent WebSocket disconnected: c75214b2-0df9-4d5c-9f3f-92423e1e9a9a
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Closed agent session e6040a39-f566-4a75-bd13-52c954e60de3
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Closed agent session aaa3f4bd-cfa5-450f-9a7f-3f7fe481ff3b
+Agent WebSocket disconnected: aaa3f4bd-cfa5-450f-9a7f-3f7fe481ff3b
+
+stdout | tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket
+Agent Definition with ID agy-interrupt-resend-b19a391b-4efb-4127-a992-c950b44e11c6 deleted successfully.
+
+ ❯ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests | 1 failed) 27503ms
+     ✓ answers messages sent while the interrupted process is still stopping, with one restart (AC-001, AC-005)  1661ms
+     × restarts a Team member interrupted on AGY when it immediately receives new work (AC-006) 21153ms
+     ✓ answers a message sent after the interrupted process has fully stopped (AC-002)  2055ms
+ ✓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests) 18037ms
+     ✓ MH-01: a stopped native run whose model was removed: the menu lists the offered models, Save is a pending model hand-over, the next message hands over to a fresh session of the new model with the marker and the notice, and the chat keeps the earlier messages  1711ms
+     ✓ MH-02: re-edits of a native run: on a model with a verified capacity (a custom endpoint's) an equal model keeps the session; while a hand-over is pending (a) the first model again undoes it, (b) a smaller third model stays pending from the first, (c) an equal third model resumes the first session, (d) another runtime stays pending from the first  1166ms
+     ✓ MH-03: a Team member on a removed model hands over (that member only); the Team's default row on a removed model accepts any offered model directly  1664ms
+     ✓ MH-04: Org members on removed models, a direct Agent and an Agent of a mounted Team, saved in one Org save: UPDATED (no internal error), the session is persisted in the Org's tree, and each hands over by its own first message  2714ms
+     ✓ MH-05: an LM Studio model has no verified capacity in the real catalog, so even an equal-window LM Studio model is a hand-over (the user's rule: unknown capacity hands over)  600ms
+     ✓ MH-06: a pending native model hand-over survives a server restart; a first message whose archive step fails leaves the previous agent's file as it was and the hand-over pending; the retry completes with one marker and one segment  5591ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+AssertionError: [{"type":"CONNECTED","payload":{"session_id":"e6040a39-f566-4a75-bd13-52c954e60de3","root_team_run_id":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109"}},{"type":"TEAM_EXECUTION_VIEW_SNAPSHOT","payload":{"root_team_run_id":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","base_change_sequence":0,"live_sequence_id":"71522b4e-16b4-4672-b769-e0afbb4dd12a","last_message_change_sequence":0,"execution_tree":{"created_at":"2026-12-11T15:21:46.840Z","archived_at":null,"application_binding":null,"handoffs":[],"root_team":{"address":"/","team_definition_id":"agy-interrupt-resend-team-a94a1c42-8894-4340-b12a-308950bf76bf","team_definition_name":"agy-interrupt-resend-team-a94a1c42-8894-4340-b12a-308950bf76bf","team_run_id":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","coordinator_address":"/alpha","default_launch_configuration":{"runtime_kind":"antigravity_cli","llm_model_identifier":"gemini-3.8-flash-low","llm_config":null,"auto_execute_tools":true,"workspace_root_path":"/tmp/agy-interrupt-resend-e2e-aeMGqc/workspace"},"members":[{"kind":"configured_agent","address":"/alpha","agent_definition_id":"agy-interrupt-resend-b19a391b-4efb-4127-a992-c950b44e11c6","role":null,"description":null,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05","platform_agent_run_id":null,"launch_configuration":{"runtime_kind":"antigravity_cli","llm_model_identifier":"gemini-3.8-flash-low","llm_config":null,"auto_execute_tools":true,"workspace_root_path":"/tmp/agy-interrupt-resend-e2e-aeMGqc/workspace"}}]}},"agent_statuses":[{"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05","member_address":"/alpha","status":"offline","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"recoverableBlock":null}],"agent_input_states":[]}},{"type":"RUN_TREE_SNAPSHOT","payload":{"base_change_sequence":0,"rows":[{"key":"team:agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","parentKey":null,"depth":0,"kind":"team","name":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","address":null,"openTarget":{"runKind":"agent_team","runId":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","agentRunId":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"},"statusIds":["agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109"],"definitionId":"agy-interrupt-resend-team-a94a1c42-8894-4340-b12a-308950bf76bf"},{"key":"team_member:agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109:agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05","parentKey":"team:agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","depth":1,"kind":"team_member","name":"alpha","address":"/alpha","openTarget":{"runKind":"agent_team","runId":"agy_interrupt_resend_team_a94a1c42_8894_4340_b12_efbddf0ee49a4d49a715bd8143db4109","agentRunId":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"},"statusIds":["agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"],"definitionId":"agy-interrupt-resend-b19a391b-4efb-4127-a992-c950b44e11c6"}]}},{"type":"TEAM_RUN_LIFECYCLE","payload":{"is_active":true}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":"member_command","tool_name":null,"error_message":null,"error_details":null,"change_sequence":1,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"initializing","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":2,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}},{"type":"MEMBER_INPUT_MESSAGE","payload":{"change_sequence":3,"recipient_agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05","message_id":"e2e-1da1d97f-30a8-4615-948e-ed9c1d537973","dedupe_key":"agent_run_input:e2e:e2e-1da1d97f-30a8-4615-948e-ed9c1d537973","content":"HOLD the long task","input_origin":"user_message","received_at":"2026-12-11T15:21:47.068Z","context_file_paths":[],"sender_agent_run_id":null,"parent_communication_message_id":null,"sender_peer_node":null}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"running","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":4,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"running","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":5,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"running","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":6,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"running","background_tasks_running":0,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":7,"agent_run_id":"agy_interrupt_resend_b19a391b_4efb_4127_a992_c95_caa98f96dd01494284b70ebae420fc05"}}]: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ until tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:229:53
+    227|         const deadline = Date.now() + ms;
+    228|         while (Date.now() < deadline && !predicate()) await wait(25);
+    229|         expect(predicate(), JSON.stringify(frames)).toBe(true);
+       |                                                     ^
+    230|       };
+    231|       const ofAlpha = (type: string) => frames.filter((f) => f.type ==…
+ ❯ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:246:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry
+Error: Timed out: direct era 1: turn end
+ ❯ until tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:50:9
+     48|   const deadline = Date.now() + ms;
+     49|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     50|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     51| };
+     52| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:167:5
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:261:85
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era
+Error: Timed out: worker era 1: turn end
+ ❯ until tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:50:9
+     48|   const deadline = Date.now() + ms;
+     49|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     50|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     51| };
+     52| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:167:5
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:371:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005)
+Error: Timed out: worker era 1: outcome
+ ❯ until tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:54:9
+     52|   const deadline = Date.now() + ms;
+     53|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     54|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     55| };
+     56| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ send tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:122:5
+ ❯ talk tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:128:21
+ ❯ memberRenewal tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:239:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:271:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)
+Error: Timed out: worker era 1: outcome
+ ❯ until tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:54:9
+     52|   const deadline = Date.now() + ms;
+     53|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     54|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     55| };
+     56| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ send tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:122:5
+ ❯ talk tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:128:21
+ ❯ memberRenewal tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:239:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:275:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments
+Error: Timed out: direct antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:278:101
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-04: a configured Team's default runtime edit with its linked members, in one save: every member switches at its own first input, activated lead-first in one Team and worker-first in another
+Error: Timed out: lead antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ makeTeam tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:484:83
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:488:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-05: a Team member's saves before its first input: a second save keeps the first previous binding and session, and selecting the original runtime again undoes the switch (binding and session back, no pending, no marker or segment on the next message)
+Error: Timed out: worker antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:542:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  4 failed | 2 passed (6)
+      Tests  8 failed | 24 passed (32)
+   Start at  15:05:02
+   Duration  1047.74s (transform 11.92s, setup 493ms, import 17.00s, tests 1028.39s, environment 0ms)
+
+exit=1

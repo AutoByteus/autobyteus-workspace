@@ -1,0 +1,30 @@
+# Case: API-13 (TFC-04h, TFC-04k) failure details
+# Command: as API-10-turn-failure-continue-built-server-round2.log (lines below are its two failure blocks)
+# Commit: 5ada810fc6 (product source == 5515538c62)
+# Environment: as API-10 round 2
+# Date: 2026-12-11
+# Look for: outcome switch_refused, reason "the run's record was not found"; the unit record has containedIn {orgRunId, address}; "listed as a standalone run: false"
+
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_2e7c8c_1e201b8218e34f02a6aeca3392ed9c4e","command_id":"e2e-35995cb9-36f6-4ed3-bd16-e9377a93548c","target_agent_run_id":"worker_2a0c6f_eeb35f231716479db136d0803c2addbb","turn_id":"fake-thread-67724-6-turn-67724-7","outcome":"switch_refused","reason":"the run's record was not found"} :: the unit's record: {"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","containedIn":{"orgRunId":"turn_failure_org_2e7c8c_1e201b8218e34f02a6aeca3392ed9c4e","address":"/worker"},"pendingRuntimeSwitch":null}; listed as a standalone run: false :: the node's log: : expected 'switch_refused' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "switch_refused"
+
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:630:206
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04k an Org running, a direct agent unit: Switch and continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_b29499_d50facaba6d64ebda879bf53bc766cbc","command_id":"e2e-61466b81-1f06-4a1a-9fb6-f7bc1dd3a6d2","target_agent_run_id":"worker_09a9d0_c0a8991649974229bd5ba45e38c1204c","turn_id":"fake-thread-67724-10-turn-67724-12","outcome":"switch_refused","reason":"the run's record was not found"} :: the unit's record: {"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","containedIn":{"orgRunId":"turn_failure_org_b29499_d50facaba6d64ebda879bf53bc766cbc","address":"/worker"},"pendingRuntimeSwitch":null}; listed as a standalone run: false :: the node's log: : expected 'switch_refused' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "switch_refused"
+
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:630:206
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+

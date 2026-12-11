@@ -1,0 +1,123 @@
+{"_header":{"case":"API-44 (TFC-14)","commit":"5ada810fc6","environment":"as API-44-live-claude-tfc14.log","date":"2026-12-11"}}
+{
+  "models-before-sign-in": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+  ],
+  "create-run": {
+    "success": true,
+    "message": "Agent run created successfully.",
+    "runId": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9"
+  },
+  "failure": {
+    "turn_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:3abd8b43-7654-4b7b-a67d-dc29208a7f4f",
+    "code": "RUNTIME_NOT_SIGNED_IN",
+    "message": "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
+    "error_kind": null,
+    "runtime_kind": "claude_agent_sdk",
+    "llm_model_identifier": "haiku",
+    "occurred_at": "2026-12-11T17:36:28.278Z"
+  },
+  "frames-first-turn": [
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "idle",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9"
+      },
+      "sequence": 2
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9"
+      },
+      "sequence": 4
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "status": "error",
+        "background_tasks_running": 0,
+        "last_turn_failed": true,
+        "recoverableBlock": null,
+        "agent_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9"
+      },
+      "sequence": 10
+    },
+    {
+      "type": "TURN_FAILED",
+      "payload": {
+        "turn_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:3abd8b43-7654-4b7b-a67d-dc29208a7f4f",
+        "code": "RUNTIME_NOT_SIGNED_IN",
+        "message": "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
+        "error_kind": null,
+        "runtime_kind": "claude_agent_sdk",
+        "llm_model_identifier": "haiku",
+        "occurred_at": "2026-12-11T17:36:28.278Z"
+      },
+      "sequence": 12
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "RUNTIME_NOT_SIGNED_IN",
+        "message": "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.",
+        "details": "Not logged in · Please run /login",
+        "error_scope": "turn",
+        "error_effect": "terminal",
+        "turn_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:3abd8b43-7654-4b7b-a67d-dc29208a7f4f",
+        "occurred_at": "2026-12-11T17:36:28.278Z"
+      },
+      "sequence": 13
+    }
+  ],
+  "continue-answer": {
+    "agent_run_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9",
+    "turn_id": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:3abd8b43-7654-4b7b-a67d-dc29208a7f4f",
+    "outcome": "accepted",
+    "reason": null
+  },
+  "rows": [
+    {
+      "kind": "message",
+      "role": "user",
+      "content": "CASE:TFC-14 Reply with exactly the word PONG and nothing else.",
+      "messageId": "e2e-922be462-cad4-42de-bb60-93d359c372c1",
+      "turnId": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:3abd8b43-7654-4b7b-a67d-dc29208a7f4f",
+      "dedupeKey": "agent_run_input:e2e:b9ef5e09-2ef8-43cb-a38c-040350b57180"
+    },
+    {
+      "kind": "system_task_notification",
+      "role": null,
+      "content": "Continue the task where it was left off.",
+      "senderId": "system.failed_turn_continue",
+      "messageId": "ddf79231-2fd4-428e-ad51-3f32ca1fd059"
+    },
+    {
+      "kind": "message",
+      "role": "assistant",
+      "content": "PONG",
+      "turnId": "live_claude_56e8c3_49dfd6052ed04938a1c76e8236e024b9:turn:74cd0d68-6119-4682-b9b2-c5e688d5011c"
+    }
+  ]
+}

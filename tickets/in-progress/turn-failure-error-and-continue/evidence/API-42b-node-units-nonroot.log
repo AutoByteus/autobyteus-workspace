@@ -1,0 +1,100 @@
+# API-42b — desktop-package node units, rerun as an unprivileged user
+# case: API-42 (fresh-start build, step node-units)
+# command: cd /tmp/api83-fresh/clone && setpriv --reuid=65534 --regid=65534 --clear-groups env -i PATH=$PATH HOME=<nobody-owned 0700 dir> TMPDIR=<same> USER=nobody CI=true node --test scripts/desktop-package/*.test.mjs
+# commit: 8001605b71 (fresh clone)
+# environment: ENV-5, Linux aarch64 container, uid 65534 (the root run of the same step failed 27 of 84: the provisioning guard requires uid != 0, 'Trusted login home required'; the clean base 5fb7eccc55 fails the same 27 as root)
+# date: 2026-12-11T17:59:06Z
+# look for: '# pass 84' and '# fail 0'
+
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+ok 2 - missing secret refuses
+ok 3 - branch policy refuses
+ok 4 - extra policy refuses
+ok 5 - review gate refuses
+ok 6 - setup claim refuses
+ok 7 - public-only input refuses
+ok 8 - secret updated at job start refuses
+ok 9 - later creation refuses
+ok 10 - recreated env refuses
+ok 11 - anchor overwritten refuses
+ok 12 - job failed refuses
+ok 13 - wrong attempt refuses
+ok 14 - wrong repo refuses
+ok 15 - manual run refuses
+ok 16 - unbound tag refuses
+ok 17 - different signer code refuses
+ok 18 - label only refuses
+ok 19 - missing arch refuses
+ok 20 - wrong version refuses
+ok 21 - superseded asset refuses
+ok 22 - wrong public key refuses
+ok 23 - invalid arm64 signature refuses
+ok 24 - metadata not record refuses
+ok 25 - permission failure refuses
+ok 26 - no successful current witness, including first bootstrap
+ok 27 - (a) a witness that ran an older reviewed version is accepted and names it
+ok 28 - (b) a witness whose files equal no single reviewed version is refused
+ok 29 - (c) the commit to tag with the latest digests passes and returns its reviewedAt
+ok 30 - (d) one changed file at the commit to tag is refused, naming that file
+ok 31 - (e) a commit to tag equal to an older reviewed version only is refused
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 33 - (g) every reviewed version lists exactly the five signing files
+ok 34 - ordered first setup, sole backup, no accidental replacement
+ok 35 - interruption after material write 1 cannot regenerate
+ok 36 - interruption after material write 2 cannot regenerate
+ok 37 - interruption after material write 3 cannot regenerate
+ok 38 - interruption after material write 4 cannot regenerate
+ok 39 - interruption after material write 5 cannot regenerate
+ok 40 - interruption after material write 6 cannot regenerate
+ok 41 - claimed or partial setup refuses before generation
+ok 42 - stdin-only exact destination; child diagnostics not surfaced on failure
+ok 43 - claim race is create-only; second operator cannot create file
+ok 44 - explicit saved confirmation and exact backup identity required
+ok 45 - inventory fails closed on wider declarations, shadow/claim, denied or truncated lists
+ok 46 - disposable rotation checks the prior witness and fingerprint; unused on production
+ok 47 - unsafe directory or existing destination never overwritten
+ok 48 - changed protection or lost claim refuses before upload and preserves custody
+ok 49 - CLI refuses tracing before it can acquire a claim or generate material
+ok 50 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 51 - empty settings do not allow first provisioning: prior signer executed but assets absent
+ok 52 - empty settings do not allow first provisioning: prior ambiguous execution
+ok 53 - empty settings do not allow first provisioning: active managed release
+ok 54 - empty settings do not allow first provisioning: release metadata denied
+ok 55 - empty settings do not allow first provisioning: job metadata denied
+ok 56 - empty settings do not allow first provisioning: release disappeared
+ok 57 - empty settings do not allow first provisioning: previously observed run unavailable
+ok 58 - empty settings do not allow first provisioning: unknown workflow code
+ok 59 - empty settings do not allow first provisioning: partial release page
+ok 60 - empty settings do not allow first provisioning: partial asset listing
+ok 61 - empty settings do not allow first provisioning: attempt mismatch
+ok 62 - empty settings do not allow first provisioning: missing signer
+ok 63 - empty settings do not allow first provisioning: earlier successful attempt later skipped
+ok 64 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 65 - scope conflict appearing during read-only history inspection still refuses before claim
+ok 66 - custody reserved during history inspection is preserved before any provisioning write
+ok 67 - production trust cannot use absent provisioning or a build-only key implicitly
+ok 68 - build-only trust is fresh, separate from supplied production public key
+ok 69 - signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key
+ok 70 - canonical
+ok 71 - duplicate
+ok 72 - unknown
+ok 73 - missing
+ok 74 - float
+ok 75 - channel
+ok 76 - version
+ok 77 - writer
+ok 78 - too-large
+ok 79 - no-newline
+ok 80 - wrong-product
+ok 81 - wrong-signature
+ok 82 - runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent
+ok 83 - a container failure fails the check with the container message
+ok 84 - a missing IMAGE argument or a missing docker fails loudly
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 630.070167

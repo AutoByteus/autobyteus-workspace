@@ -229,7 +229,21 @@ or because Gradle's cache already holds a dependency the runner must download.
   sets `GITHUB_REPOSITORY`, which the updater configuration reads, and a local clone's origin is a
   path). Then the job's "Verify bundled Prisma" and "Verify packaged terminal runtime" steps, from
   the clone's root. Signing, notarization and the other operating systems need the runner: record
-  them as not tested. For Android: in the clone, `cd autobyteus-android` and
+  them as not tested. For desktop on Linux (the job `Build Linux ARM64` / `Build Linux x64`, on
+  the same CPU architecture as the machine), the job's steps after the frozen install are:
+  `node scripts/desktop-package/prepare-build-trust.mjs build-only <dir>`,
+  `node --test scripts/desktop-package/*.test.mjs` and `go test ./...` in `autobyteus-web/linux-install`,
+  `AUTOBYTEUS_BUILD_FLAVOR=personal pnpm build:electron:linux:arm64` (or `:x64`), then the build-only
+  `sign-release.mjs` and `verify-release.mjs`, `verify-layout.mjs`, `file`, `validate_linux_updater_metadata.py`,
+  the Prisma engine files and `autobyteus-web/scripts/verify-packaged-server-startup.mjs`. What the runner
+  provides and a local clone must set, or the build stops early for a reason that is not the code:
+  `GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace` (as above); `AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE` and
+  `AUTOBYTEUS_DESKTOP_TEST_KEY_FILE`, which the trust step writes to `$GITHUB_ENV` (point them at the
+  `desktop-public.pem` and `desktop-test-private.pem` in the trust directory); the pinned Go 1.27.4 first on
+  `PATH` with `GOTOOLCHAIN=local` (the runner's `setup-go`; `go test` downloads that toolchain into the module
+  cache of `HOME`); and a non-root user for the desktop-package node units (the provisioning guard refuses uid 0:
+  27 of 84 fail as root and pass as an unprivileged user). The clean-image step needs Docker: record it as not
+  tested without it. Ticket autobyteus-83 (API-42) ran this on aarch64 and keeps the two scripts in its evidence folder. For Android: in the clone, `cd autobyteus-android` and
   `GRADLE_USER_HOME=<new empty folder> ./gradlew --no-daemon clean :app:assembleDebug` (the job's
   unsigned command; the empty Gradle home makes Gradle download what the runner downloads). The
   signed `:app:assembleRelease` needs the runner's keystore secrets: record it as not tested.

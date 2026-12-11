@@ -1,0 +1,922 @@
+# API-21 round 2 — agy-failure-transport.e2e.test.ts rerun on the current head
+# case: API-21
+# command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<temp> TMPDIR=/tmp USER=root RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/runtime/agy-failure-transport.e2e.test.ts --no-watch
+# commit: 8001605b71 (product source 5515538c62); environment: ENV-1 (built dist/app.js at this commit, scripted AGY CLI)
+# date: 2026-12-11T18:31:59Z
+# result: Tests 14 failed | 10 passed | 1 skipped (25): the same 14 Team and Org scope cases as round 1 (FU-007), the same message "Timed out waiting for attributed terminal error"
+# look for: lines '× team: supplied ... error survives' and '× org: ...' (14); '✓ agent: ...' (7), D01, D02 and 'restores a normally stopped failed Agent' pass; 'Tests  14 failed | 10 passed | 1 skipped (25)'
+# note: the Team and Org cases wait for a member ERROR frame on the ROOT stream, which carries AGENT_STATUS only since autobyteus-688 C-6; older than this ticket (FU-007)
+2026-12-11T18:26:28Z
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:8133) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+AgentFactory (Singleton) initialized.
+
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/agy-runtime-error-e2e-whVQdL
+Updated config file path to /tmp/agy-runtime-error-e2e-whVQdL/.env
+Loading environment from: /tmp/agy-runtime-error-e2e-whVQdL/.env
+◇ injected env (2) from ../../../../../../../tmp/agy-runtime-error-e2e-whVQdL/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/agy-runtime-error-e2e-whVQdL
+DB DIRECTORY: /tmp/agy-runtime-error-e2e-whVQdL/db
+LOGS DIRECTORY: /tmp/agy-runtime-error-e2e-whVQdL/logs
+DOWNLOAD DIRECTORY: /tmp/agy-runtime-error-e2e-whVQdL/download
+MEMORY DIRECTORY: /tmp/agy-runtime-error-e2e-whVQdL/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+AgentRunManager initialized.
+
+[2026-12-11T18:26:57.332Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+Loading workspace packages to trigger registration...
+
+Successfully loaded workspace packages.
+
+Creating temp workspace at: /tmp/agy-runtime-error-e2e-whVQdL/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/temp_workspace.
+Initialized TempWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+Registered required tool unit: Core Tools
+
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+Registered required tool unit: Project Task Tools
+
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+Successfully registered tool definition: 'search_memory'
+
+Registered required tool unit: Memory Tools
+
+Successfully registered tool definition: 'publish_artifacts'
+
+Registered required tool unit: Published Artifact Tools
+
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+Registered required tool unit: Agent Discovery Tools
+
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+Registered required tool unit: Agent Runtime Tools
+
+Registered required tool unit: Browser Tools
+
+Successfully registered tool definition: 'search_web'
+
+Overwriting existing tool definition for name: 'search_web'
+
+Registered required tool unit: Search Tools
+
+Agent Definition created successfully with ID: agy-runtime-error-d8e01bd8-8afe-47ec-b769-7d8d7bd5ce5d
+
+Agent Team Definition created successfully with ID: agy-error-team-0234f626-d395-4332-bae3-17ba49579328
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Created and registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b
+
+Created agent session 7e100532-a33a-4b28-8635-3d514b7a528a for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b
+Agent WebSocket connected: session=7e100532-a33a-4b28-8635-3d514b7a528a, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_d7a73afc2f7141ce944994967d8a2a9b/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481
+
+Created agent session 6eac06f7-0a95-4af4-a4db-996bc9422868 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481
+Agent WebSocket connected: session=6eac06f7-0a95-4af4-a4db-996bc9422868, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_91bbc41e53ea40f6bff1604307a41481/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1
+
+Created agent session 963ad145-2aeb-4730-b1cf-1fcba87025b3 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1
+Agent WebSocket connected: session=963ad145-2aeb-4730-b1cf-1fcba87025b3, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2a99da81a123478b9f0dd305b8ac11b1/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4
+
+Created agent session f2ef2864-fd11-4042-8625-17ca084f139d for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4
+Agent WebSocket connected: session=f2ef2864-fd11-4042-8625-17ca084f139d, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e4863d5a6fba4cbf8f191c529f433fc4/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8
+
+Created agent session 6f0903db-63cc-4a87-af34-080e8b349182 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8
+Agent WebSocket connected: session=6f0903db-63cc-4a87-af34-080e8b349182, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_193e78926c5a4301a06ac1b3d8bdc7b8/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114
+
+Created agent session 5bdf3c98-74db-4a99-a3cc-391ea105948c for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114
+Agent WebSocket connected: session=5bdf3c98-74db-4a99-a3cc-391ea105948c, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ea761c2cdc27472aaae7892c9dbd4114/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c
+
+Created agent session acc2ef50-64ec-4922-aa6a-621d465645ad for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c
+Agent WebSocket connected: session=acc2ef50-64ec-4922-aa6a-621d465645ad, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_6bdf9c98993345d58366c12cc47e7d4c/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8
+
+Created agent session fcfeffed-8ee1-4745-be93-c4e7aac16694 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8
+Agent WebSocket connected: session=fcfeffed-8ee1-4745-be93-c4e7aac16694, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_554ecde17572482696b820d97b7e12d8/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591
+
+Created agent session 3305fa85-b6e5-495e-a25a-55121fb79829 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591
+Agent WebSocket connected: session=3305fa85-b6e5-495e-a25a-55121fb79829, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_e2d11aa1ad104facab476f93bd64e591/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_8e2f6f98a6cf44c1b6756159377b74f3
+
+Created agent session c336fb4b-634e-43ff-ab52-9f3e57d8a188 for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_8e2f6f98a6cf44c1b6756159377b74f3
+
+Agent Team WebSocket connected: session=c336fb4b-634e-43ff-ab52-9f3e57d8a188, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_8e2f6f98a6cf44c1b6756159377b74f3
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_21ecc68b21804fdda016283280f6b599: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_8e2f6f98a6cf44c1b6756159377b74f3/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_21ecc68b21804fdda016283280f6b599/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_62e9366496584fafbec6b9ab0e7de528
+
+Created agent session 33df94d5-a48b-4255-9ab5-85aee9f64e02 for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_62e9366496584fafbec6b9ab0e7de528
+
+Agent Team WebSocket connected: session=33df94d5-a48b-4255-9ab5-85aee9f64e02, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_62e9366496584fafbec6b9ab0e7de528
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2cb5039a01074e89bf129475e5805820: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_62e9366496584fafbec6b9ab0e7de528/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_2cb5039a01074e89bf129475e5805820/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_bb63005e4ac846fca46494a3f54eb8db
+
+Created agent session 390f1559-f136-4394-b373-3d4ad9f1e097 for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_bb63005e4ac846fca46494a3f54eb8db
+
+Agent Team WebSocket connected: session=390f1559-f136-4394-b373-3d4ad9f1e097, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_bb63005e4ac846fca46494a3f54eb8db
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_f43ef12a18ad4f97904f9e3acc00f574: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_bb63005e4ac846fca46494a3f54eb8db/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_f43ef12a18ad4f97904f9e3acc00f574/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_c0755bff3e3843de8fdbf05032a550c4
+
+Created agent session 7c04f9e4-2ee5-4c98-98a7-46e7174f39da for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_c0755bff3e3843de8fdbf05032a550c4
+
+Agent Team WebSocket connected: session=7c04f9e4-2ee5-4c98-98a7-46e7174f39da, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_c0755bff3e3843de8fdbf05032a550c4
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_19996b88aee149d99c9ce42ce03d766d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_c0755bff3e3843de8fdbf05032a550c4/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_19996b88aee149d99c9ce42ce03d766d/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_9370140f0c5d4fd599c981d56b9df297
+
+Created agent session b0eeaacd-48fa-4a30-8a17-95235dffe349 for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_9370140f0c5d4fd599c981d56b9df297
+
+Agent Team WebSocket connected: session=b0eeaacd-48fa-4a30-8a17-95235dffe349, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_9370140f0c5d4fd599c981d56b9df297
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_c914b98f20284f1aa222519433952d39: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_9370140f0c5d4fd599c981d56b9df297/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_c914b98f20284f1aa222519433952d39/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_f539583511364542b31b919fa766ee47
+
+Created agent session f3a55d60-1446-4b20-987b-26259c11ddcc for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_f539583511364542b31b919fa766ee47
+
+Agent Team WebSocket connected: session=f3a55d60-1446-4b20-987b-26259c11ddcc, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_f539583511364542b31b919fa766ee47
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_54bdb0c61a964938a32a0cb603780515: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_f539583511364542b31b919fa766ee47/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_54bdb0c61a964938a32a0cb603780515/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Agent team websocket attached for team run agy_error_team_0234f626_d395_4332_bae3_17ba49579_cf59c7b6de3a4b45b81f76317dde209a
+
+Created agent session b3e1ace8-7b53-47a0-95ec-6f66835a884f for run agy_error_team_0234f626_d395_4332_bae3_17ba49579_cf59c7b6de3a4b45b81f76317dde209a
+
+Agent Team WebSocket connected: session=b3e1ace8-7b53-47a0-95ec-6f66835a884f, run=agy_error_team_0234f626_d395_4332_bae3_17ba49579_cf59c7b6de3a4b45b81f76317dde209a
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_61ac03c3bc054267bd92eb33ea043d47: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_cf59c7b6de3a4b45b81f76317dde209a/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_61ac03c3bc054267bd92eb33ea043d47/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_f1611b06f3ab475494979e6911242de3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_4ba90fc678dc454fba3ba12ad7e91a5b/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_f1611b06f3ab475494979e6911242de3/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_7530cf423ae14942a8eaf92eeb7fbacb: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_d40307fbafd749048692b8daa48d3411/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_7530cf423ae14942a8eaf92eeb7fbacb/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_47330e66fea14b369360b3c9d7f34763: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_ba511c60b82d463786f2fb11077476e1/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_47330e66fea14b369360b3c9d7f34763/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_8240785fc432494491e68e825051693a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_646da31c701c47ea99512c45f22f950c/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_8240785fc432494491e68e825051693a/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_65185895196a4a9480675ad578548924: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_9707d5f05d1145ab9947dc7f5a5e6656/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_65185895196a4a9480675ad578548924/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ab24f75c7522463782d627c3e1db38af: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_ee24cd08ecd24a73a9de2457780de8cd/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_ab24f75c7522463782d627c3e1db38af/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_0f6dcbfb6f9c4073b43bee59509d8118: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agent_teams/agy_error_team_0234f626_d395_4332_bae3_17ba49579_b4d89c307df74261a171aaa690704f4a/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_0f6dcbfb6f9c4073b43bee59509d8118/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+
+Created agent session f8a904ea-be3b-4a98-91a1-89dcb7ccf0d9 for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+Agent WebSocket connected: session=f8a904ea-be3b-4a98-91a1-89dcb7ccf0d9, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-whVQdL/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-whVQdL/workspace.
+
+Reusing registered workspace ID: agent_ws_6e0d90c8749c576476ce543fb0451ad9aaab38fd3e9428e4220b2848235486d5
+
+AGY compaction detection off for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Agent websocket attached for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+
+Created agent session 31d73ab2-4f1d-41dd-a0e6-ead50a611c5a for run agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+Agent WebSocket connected: session=31d73ab2-4f1d-41dd-a0e6-ead50a611c5a, run=agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Memory file missing: /tmp/agy-runtime-error-e2e-whVQdL/memory/agents/agy_runtime_error_d8e01bd8_8afe_47ec_b769_7d8d7b_efd6b1ddf45f4f278df7203204f2992d/raw_traces_manifest.json
+
+Closed agent session 31d73ab2-4f1d-41dd-a0e6-ead50a611c5a
+Agent WebSocket disconnected: 31d73ab2-4f1d-41dd-a0e6-ead50a611c5a
+
+Closed agent session f8a904ea-be3b-4a98-91a1-89dcb7ccf0d9
+Agent WebSocket disconnected: f8a904ea-be3b-4a98-91a1-89dcb7ccf0d9
+
+Closed agent session b3e1ace8-7b53-47a0-95ec-6f66835a884f
+
+Closed agent session f3a55d60-1446-4b20-987b-26259c11ddcc
+
+Closed agent session b0eeaacd-48fa-4a30-8a17-95235dffe349
+
+Closed agent session 7c04f9e4-2ee5-4c98-98a7-46e7174f39da
+
+Closed agent session 390f1559-f136-4394-b373-3d4ad9f1e097
+
+Closed agent session 33df94d5-a48b-4255-9ab5-85aee9f64e02
+
+Closed agent session c336fb4b-634e-43ff-ab52-9f3e57d8a188
+
+Closed agent session 3305fa85-b6e5-495e-a25a-55121fb79829
+Agent WebSocket disconnected: 3305fa85-b6e5-495e-a25a-55121fb79829
+
+Closed agent session fcfeffed-8ee1-4745-be93-c4e7aac16694
+Agent WebSocket disconnected: fcfeffed-8ee1-4745-be93-c4e7aac16694
+
+Closed agent session acc2ef50-64ec-4922-aa6a-621d465645ad
+Agent WebSocket disconnected: acc2ef50-64ec-4922-aa6a-621d465645ad
+
+Closed agent session 5bdf3c98-74db-4a99-a3cc-391ea105948c
+Agent WebSocket disconnected: 5bdf3c98-74db-4a99-a3cc-391ea105948c
+
+Closed agent session 6f0903db-63cc-4a87-af34-080e8b349182
+Agent WebSocket disconnected: 6f0903db-63cc-4a87-af34-080e8b349182
+
+Closed agent session f2ef2864-fd11-4042-8625-17ca084f139d
+Agent WebSocket disconnected: f2ef2864-fd11-4042-8625-17ca084f139d
+
+Closed agent session 963ad145-2aeb-4730-b1cf-1fcba87025b3
+Agent WebSocket disconnected: 963ad145-2aeb-4730-b1cf-1fcba87025b3
+
+Closed agent session 6eac06f7-0a95-4af4-a4db-996bc9422868
+Agent WebSocket disconnected: 6eac06f7-0a95-4af4-a4db-996bc9422868
+
+Closed agent session 7e100532-a33a-4b28-8635-3d514b7a528a
+Agent WebSocket disconnected: 7e100532-a33a-4b28-8635-3d514b7a528a
+
+Agent Team Definition with ID agy-error-team-0234f626-d395-4332-bae3-17ba49579328 deleted successfully.
+
+Agent Definition with ID agy-runtime-error-d8e01bd8-8afe-47ec-b769-7d8d7bd5ce5d deleted successfully.
+
+ ❯ tests/e2e/runtime/agy-failure-transport.e2e.test.ts (25 tests | 14 failed | 1 skipped) 286471ms
+     ✓ retains native-image denial privacy without fabricating tool success  320ms
+     ✓ retains the existing credential-only terminal-error negative without fabricated completion 247ms
+     ✓ agent: supplied quota error survives actual public transport and normal next user turn 275ms
+     ✓ agent: supplied unfamiliar error survives actual public transport and normal next user turn 272ms
+     ✓ agent: supplied structured error survives actual public transport and normal next user turn 272ms
+     ✓ agent: supplied missing error survives actual public transport and normal next user turn 271ms
+     ✓ agent: supplied empty error survives actual public transport and normal next user turn 271ms
+     ✓ agent: supplied malformed error survives actual public transport and normal next user turn  306ms
+     ✓ agent: supplied credential error survives actual public transport and normal next user turn 300ms
+     × team: supplied quota error survives actual public transport and normal next user turn 20130ms
+     × team: supplied unfamiliar error survives actual public transport and normal next user turn 20113ms
+     × team: supplied structured error survives actual public transport and normal next user turn 20078ms
+     × team: supplied missing error survives actual public transport and normal next user turn 20077ms
+     × team: supplied empty error survives actual public transport and normal next user turn 20143ms
+     × team: supplied malformed error survives actual public transport and normal next user turn 20104ms
+     × team: supplied credential error survives actual public transport and normal next user turn 20132ms
+     × org: supplied quota error survives actual public transport and normal next user turn 20215ms
+     × org: supplied unfamiliar error survives actual public transport and normal next user turn 20193ms
+     × org: supplied structured error survives actual public transport and normal next user turn 20189ms
+     × org: supplied missing error survives actual public transport and normal next user turn 20201ms
+     × org: supplied empty error survives actual public transport and normal next user turn 20198ms
+     × org: supplied malformed error survives actual public transport and normal next user turn 20196ms
+     × org: supplied credential error survives actual public transport and normal next user turn 20187ms
+     ✓ restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work  530ms
+     ↓ closes real Agent/Team transport→production streaming service→rendered card gap
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Error: Timed out waiting for attributed terminal error
+ ❯ until tests/e2e/helpers/agy-runtime-error-fixture.ts:22:9
+     20|   const deadline = Date.now() + ms;
+     21|   while (Date.now() < deadline) { if (await predicate()) return; await…
+     22|   throw new Error(`Timed out waiting for ${label}`);
+       |         ^
+     23| };
+     24|
+ ❯ tests/e2e/runtime/agy-failure-transport.e2e.test.ts:66:9
+ ❯ recordCase tests/e2e/helpers/runtime-error-case-evidence.ts:10:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 10 passed | 1 skipped (25)
+   Start at  18:26:30
+   Duration  312.63s (transform 16.97s, setup 303ms, import 25.08s, tests 286.47s, environment 0ms)
+
+exit=1
