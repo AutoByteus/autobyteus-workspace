@@ -114,7 +114,14 @@ try {
     '<!doctype html><html><head><meta charset="utf-8"><title>Probe</title></head><body style="margin:0"><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n');
 
   // The packaged app: this worktree's build, or another checkout's (`--app-web-root=<its autobyteus-web>`), e.g. a fresh-start build.
-  const prepared = await prepareElectronE2ELaunch({ build: false, webRoot: path.resolve(arg('app-web-root', webDir)) });
+  // The fixture's team runs on Antigravity, and since autobyteus-774 every agent or team an application lists is checked
+  // for a signed-in runtime before Enter. The isolated app passes its embedded node only the baseline variables, PATH
+  // among them, so the scripted AGY (`agy models` answers as a signed-in CLI) goes first on PATH as `agy`.
+  const fakeBin = path.join(ownedRoot, 'fake-bin');
+  await fs.mkdir(fakeBin, { recursive: true });
+  await fs.symlink(path.join(root, 'autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs'), path.join(fakeBin, 'agy'));
+  const prepared = await prepareElectronE2ELaunch({ build: false, webRoot: path.resolve(arg('app-web-root', webDir)),
+    extraEnv: { PATH: `${fakeBin}${path.delimiter}${process.env.PATH ?? ''}` } });
   dataRoot = prepared.dataRoot;
   evidence.isolation = { executablePath: prepared.executablePath, dataRoot, port: prepared.port, tempRoot: ownedRoot, linkPort };
   session = await launchPreparedElectronWithPlaywright(prepared, _electron);

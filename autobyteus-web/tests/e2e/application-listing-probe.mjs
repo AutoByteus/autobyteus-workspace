@@ -68,12 +68,19 @@ const BASE_FIELDS = [{ key: 'greeting', label: 'Greeting', kind: 'text', default
 const V11_FIELDS = [...BASE_FIELDS, { key: 'closing', label: 'Closing line', kind: 'text', default: 'bye' }];
 // The refusals the probe provokes (a file that needs a replace confirmation, a broken file, a bad folder, an owner read
 // from a phone's credential).
+/** A cold `nuxt dev` may re-optimize its dependencies on the first page and fail that load ("504 Outdated Optimize Dep");
+ * it is ready after a reload. The probe loads `/` until the main navigation shows; errors of that kind while it
+ * warms up are kept in `evidence.devServerWarmup`, not counted as browser errors (as projects-left-navigation-probe does). */
+const DEV_WARMUP_NOISE = /Outdated Optimize Dep|Failed to fetch dynamically imported module|error caught during app initialization/;
+let warming = false;
 const PROVOKED_REFUSAL = /^console\[(P08|P09|P11)\][^:]*: Failed to load resource: the server responded with a status of (400|401|403|404|409|422)/;
+/** P14 restarts the node on purpose: the open window's sockets are refused until it is back. */
+const RESTART_SOCKETS = /^console\[P14\][^:]*: WebSocket connection to 'ws:\/\/127\.0\.0\.1:\d+\/ws\/[a-z/-]+' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED$/;
 const OWNER_READS = /\b(applicationListing|applicationPackages|installApplicationFromListing|importApplicationPackage|GetApplicationListing|GetApplicationPackages)\b/;
 
 const evidence = {
   startedAt: new Date().toISOString(), result: 'Fail', platform: `${process.platform}-${process.arch}`, node: process.version,
-  browserExecutable: executablePath || 'none', environment: {}, cases: {}, browserErrors: [], cleanup: {}, error: null,
+  browserExecutable: executablePath || 'none', environment: {}, cases: {}, browserErrors: [], devServerWarmup: [], productFindings: [], cleanup: {}, error: null,
 };
 const assert = (condition, message, detail) => {
   if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`);
@@ -227,7 +234,9 @@ try {
     const envText = await fs.readFile(envFile, 'utf8');
     assert(!/ENABLE_APPLICATIONS/.test(envText), 'the .env line is removed at start', envText);
     const write = (await graphql('mutation { updateServerSetting(key: "ENABLE_APPLICATIONS", value: "true") }')).updateServerSetting;
-    assert(/retired/i.test(write), 'writing the retired setting is refused', write);
+    // The node's retired-setting rule throws "has been retired and cannot be set" (`app-config.ts`); the settings
+    // mutation answers it with its generic refusal.
+    assert(/REJECTED|retired/i.test(write) && !/updated successfully/i.test(write), 'writing the retired setting is refused', write);
     const settingKeys = (await graphql('{ getServerSettings { key } }')).getServerSettings.map(item => item.key);
     assert(!settingKeys.includes('ENABLE_APPLICATIONS'), 'the settings do not list it', settingKeys);
     assert(!/ENABLE_APPLICATIONS/.test(await fs.readFile(envFile, 'utf8')), 'the refused write left .env without it');
@@ -251,7 +260,11 @@ try {
   evidence.browserVersion = browser.version();
   const watch = (target, label) => {
     target.on('pageerror', error => evidence.browserErrors.push(`pageerror[${phase}]${label}: ${error.message}`));
-    target.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console[${phase}]${label}: ${message.text()}`); });
+    target.on('console', message => {
+      if (message.type() !== 'error') return;
+      if (warming && DEV_WARMUP_NOISE.test(message.text())) evidence.devServerWarmup.push(`console[${phase}]${label}: ${message.text()}`);
+      else evidence.browserErrors.push(`console[${phase}]${label}: ${message.text()}`);
+    });
   };
   const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
@@ -274,11 +287,26 @@ try {
   };
   const markOf = card => card.locator(t('application-card-mark')).innerText().catch(() => '');
 
+  const warmUp = async (target = page) => {
+    warming = true;
+    try {
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        if (attempt === 1) await target.goto(`${frontendUrl}/`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        else await target.reload({ waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        const ready = await target.locator('[data-test="app-left-panel-primary-nav"]:visible, [data-test="workspace-left-navigation-strip"]:visible').first().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+        evidence.devServerWarmup.push({ phase, attempt, ready });
+        if (ready) return;
+      }
+      throw new Error('the dev server never served the workspace page');
+    } finally { warming = false; }
+  };
+
   await kase('P02', 'Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010)', async () => {
-    // Warm the dev server on a page that does not open the Applications page store (no list fetch).
-    await page.goto(`${frontendUrl}/settings`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-    await page.locator(t('settings-page-layout')).waitFor({ timeout: timeoutMs });
-    const nav = page.locator('[data-nav-key="applications"]').or(page.getByRole('button', { name: 'Applications', exact: true }));
+    // Warm the dev server on the workspace page, which shows the main navigation (the left panel, or its strip when
+    // collapsed) and does not open the Applications page store (no list fetch). Settings has its own layout without it.
+    await warmUp();
+    const nav = page.locator('[data-test="app-left-panel-primary-nav"]').getByRole('button', { name: 'Applications', exact: true })
+      .or(page.locator('[data-test="workspace-left-navigation-strip"] [data-nav-key="applications"]'));
     await nav.first().waitFor({ timeout: timeoutMs });
     assert(listFetches.length === 0, 'opening another page fetched no list', listFetches);
     await nav.first().click();
@@ -397,6 +425,10 @@ try {
     await shot('P06-unverified');
     await installedCard(LISTED.name).getByRole('button', { name: new RegExp(LISTED.name) }).first().click();
     await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
+    // The installed app's page opened: its Enter shows (and the page's own read of the app finished before the next
+    // case navigates away, which would abort it).
+    await page.locator('[data-testid="application-page-enter"]').waitFor({ timeout: timeoutMs });
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     publishList([entry(v11.bytes, '1.1.0'), future()]);
     return { offline, unverified };
   });
@@ -464,7 +496,13 @@ try {
     await shot('P08-file-replace');
     await page.locator(t('application-file-replace-confirm')).click();
     await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
-    await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'));
+    // UXJ-003 / TR-007: the card says "✓ Replaced". A wrong mark is recorded as a product finding and the probe goes on,
+    // so the cases after it still run; the probe's result is Fail while a finding stands.
+    const replacedMark = await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'), 20000).then(() => true).catch(() => false);
+    if (!replacedMark) {
+      evidence.productFindings.push({ case: 'P08', expected: 'the card marked "Replaced" after Replace (UXJ-003, TR-007)', observed: await markOf(card) });
+      await shot('P08-after-replace-mark');
+    }
     const fileId = (await appOf(FILED.id))?.id;
     assert(fileId && 'closing' in await configuration(fileId), 'the replaced file is the new version');
 
@@ -477,8 +515,20 @@ try {
     const refused = await text(t('application-install-error'));
     assert(refused.length > 0, 'the node\'s reason shows');
     await shot('P08-file-refused');
-    await closeInstallDialog();
-    return { warning, replace, refused };
+    // UI spec: "Dialogs: Esc closes (not while installing)". The refusal clears the warning that held the Install the
+    // owner pressed, so focus may have left the dialog; a dialog Esc does not close is a product finding, closed with ✕.
+    const focusAfterRefusal = await page.evaluate(() => {
+      const active = document.activeElement;
+      return { tag: active?.tagName ?? null, testid: active?.getAttribute('data-testid') ?? null, insideDialog: Boolean(active?.closest('[data-testid="application-install-dialog"]')) };
+    });
+    await page.keyboard.press('Escape');
+    const escClosed = await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: 5000 }).then(() => true).catch(() => false);
+    if (!escClosed) {
+      evidence.productFindings.push({ case: 'P08', expected: 'Esc closes the install dialog after a refused file (UI spec: Dialogs: Esc closes)', observed: { escClosed, focusAfterRefusal } });
+      await page.locator(`${t('application-install-dialog')} header button`).click();
+      await page.locator(t('application-install-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
+    }
+    return { warning, replace, replacedMark, refused, focusAfterRefusal, escClosed };
   });
 
   await kase('P09', 'A folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006)', async () => {
@@ -666,9 +716,10 @@ try {
 
   phase = 'finish';
   evidence.listFetches = listFetches;
-  const unexpected = evidence.browserErrors.filter(item => !PROVOKED_REFUSAL.test(item));
+  const unexpected = evidence.browserErrors.filter(item => !PROVOKED_REFUSAL.test(item) && !RESTART_SOCKETS.test(item));
   evidence.unexpectedBrowserErrors = unexpected;
-  assert(unexpected.length === 0, 'browser errors', unexpected);
+  assert(unexpected.length === 0 && evidence.productFindings.length === 0, 'browser errors or product findings',
+    { unexpected, productFindings: evidence.productFindings });
   evidence.result = 'Pass';
   await context.close();
 } catch (error) {

@@ -1,0 +1,208 @@
+{
+  "startedAt": "2026-12-11T12:55:11.062Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "DL-01": {
+      "variant": "row",
+      "oldBar": 0,
+      "pageTopOffset": 0,
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "window": {
+        "width": 1200,
+        "height": 768
+      },
+      "menuItems": [
+        "fullScreen",
+        "activity",
+        "configure",
+        "reload",
+        "stop"
+      ]
+    },
+    "DL-02": {
+      "asked": {
+        "opens": [],
+        "box": true
+      },
+      "boxText": "Open link? Configuration Probe wants to open this address in your browser. http://127.0.0.1:58419/lead-1?q=founders&ref=desktop Don't ask again for Configuration Probe Cancel Open",
+      "afterOpen": [
+        "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop"
+      ],
+      "plain": {
+        "opens": [],
+        "box": true
+      },
+      "afterCancel": [
+        "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop"
+      ]
+    },
+    "DL-03": {
+      "atOnce": {
+        "opens": [
+          "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop"
+        ],
+        "box": false
+      },
+      "twice": {
+        "opens": [
+          "http://127.0.0.1:58419/twice-a"
+        ],
+        "box": false
+      },
+      "all": [
+        "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+        "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+        "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+        "http://127.0.0.1:58419/twice-a"
+      ]
+    },
+    "DL-04": {
+      "opens": [],
+      "box": false
+    },
+    "DL-05": {
+      "direct": {
+        "opened": false
+      },
+      "directJs": {
+        "opened": false
+      },
+      "opensAfter": []
+    },
+    "DL-06": {
+      "stopped": true
+    }
+  },
+  "opened": [
+    "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+    "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+    "http://127.0.0.1:58419/lead-1?q=founders&ref=desktop",
+    "http://127.0.0.1:58419/twice-a"
+  ],
+  "linkServerLog": [],
+  "browserErrors": [],
+  "logLines": [
+    "Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972",
+    "Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972",
+    "Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972",
+    "Applications: opened a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972",
+    "Applications: refused a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972: only http and https links open",
+    "Applications: refused a link for bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972: only http and https links open"
+  ],
+  "cleanup": {
+    "session": {
+      "processTreeCompletion": {
+        "status": "complete",
+        "identity": "posix-process-group:58322",
+        "forced": false,
+        "gracefulError": null
+      },
+      "portObservation": {
+        "status": "available",
+        "port": 58420,
+        "detail": null
+      }
+    },
+    "linkServer": "closed",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "isolation": {
+    "executablePath": "/private/tmp/api774/fresh774/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-e2e-YUXMkH",
+    "port": 58420,
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-links-desktop-p40wkc",
+    "linkPort": 58419
+  },
+  "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d6c696e6b732d6465736b746f702d703430776b632532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+  "logFiles": [
+    "electron/session-data/Local Storage/leveldb/000003.log",
+    "electron/session-data/Session Storage/000003.log",
+    "logs/app.log",
+    "server-data/applications/configuration-probe/logs/worker.stderr.log",
+    "server-data/applications/configuration-probe/logs/worker.stdout.log",
+    "server-data/logs/app-data-migrations/20260517_team_run_metadata_member_tree-2026-12-11T12-55-14-389Z.log",
+    "server-data/logs/app-data-migrations/20260521_run_history_index_v2-2026-12-11T12-55-14-491Z.log",
+    "server-data/logs/app-data-migrations/20260521_team_run_history_index_v2-2026-12-11T12-55-14-470Z.log",
+    "server-data/logs/app-data-migrations/20260617_raw_trace_rotation_layout-2026-12-11T12-55-14-427Z.log",
+    "server-data/logs/app-data-migrations/20260623_remove_self_evolution_run_metadata-2026-12-11T12-55-14-442Z.log",
+    "server-data/logs/app-data-migrations/20260701_team_communication_projection_addresses-2026-12-11T12-55-14-439Z.log",
+    "server-data/logs/app-data-migrations/20260706_remove_global_skill_discovery_mode-2026-12-11T12-55-14-387Z.log",
+    "server-data/logs/app-data-migrations/20260707_raw_trace_active_file_name-2026-12-11T12-55-14-429Z.log",
+    "server-data/logs/app-data-migrations/20260727_custom_provider_v1_secret_migration-2026-12-11T12-55-14-383Z.log",
+    "server-data/logs/app-data-migrations/20260730_token_usage_custom_provider_model_value_backfill-2026-12-11T12-55-14-411Z.log",
+    "server-data/logs/app-data-migrations/20260730_token_usage_provider_name_snapshot_backfill-2026-12-11T12-55-14-415Z.log",
+    "server-data/logs/app-data-migrations/20260731_migrate_native_working_context_snapshots_v5-2026-12-11T12-55-14-435Z.log",
+    "server-data/logs/app-data-migrations/20260731_remove_external_runtime_working_context_snapshots-2026-12-11T12-55-14-424Z.log",
+    "server-data/logs/app-data-migrations/20260803_custom_provider_readable_identity-2026-12-11T12-55-14-505Z.log",
+    "server-data/logs/app-data-migrations/20260814_team_run_execution_tree_v1-2026-12-11T12-55-14-402Z.log",
+    "server-data/logs/app-data-migrations/20260819_token_usage_run_records_v1-2026-12-11T12-55-14-418Z.log",
+    "server-data/logs/app-data-migrations/20260823_repair_team_agent_memory_layout-2026-12-11T12-55-14-405Z.log",
+    "server-data/logs/app-data-migrations/20260824_team_run_execution_tree_v2-2026-12-11T12-55-14-407Z.log",
+    "server-data/logs/app-data-migrations/20260901_agent_org_flat_team_families_v1-2026-12-11T12-55-14-422Z.log",
+    "server-data/logs/app-data-migrations/20260905_agent_org_history_first_message_summary_v1-2026-12-11T12-55-14-437Z.log",
+    "server-data/logs/app-data-migrations/20260924_remove_external_messaging_data-2026-12-11T12-55-14-510Z.log",
+    "server-data/logs/app-data-migrations/20260926_team_context_file_execution_locators_v1-2026-12-11T12-55-14-432Z.log",
+    "server-data/logs/app-data-migrations/20261005_projects_per_folder_v1-2026-12-11T12-55-14-515Z.log",
+    "server-data/logs/app-data-migrations/20261006_remove_built_in_project_task_manager-2026-12-11T12-55-14-527Z.log",
+    "server-data/logs/app-data-migrations/20261015_collaborators_to_delegated_runs_v1-2026-12-11T12-55-14-531Z.log",
+    "server-data/logs/app-data-migrations/20261017_project_task_keys_v1-2026-12-11T12-55-14-519Z.log",
+    "server-data/logs/app-data-migrations/20261017_task_agent_own_run_v1-2026-12-11T12-55-14-534Z.log",
+    "server-data/logs/app-data-migrations/20261018_append_only_message_logs_v1-2026-12-11T12-55-14-541Z.log",
+    "server-data/logs/app-data-migrations/20261019_delegated_copy_own_file_complete_v1-2026-12-11T12-55-14-548Z.log",
+    "server-data/logs/app-data-migrations/20261019_remove_work_trace_exports-2026-12-11T12-55-14-544Z.log",
+    "server-data/logs/app-data-migrations/20261020_remove_skill_improvement_data-2026-12-11T12-55-14-552Z.log",
+    "server-data/logs/app-data-migrations/20261024_memory_sync_source_id_names-2026-12-11T12-55-14-557Z.log",
+    "server-data/logs/app-data-migrations/20261024_node_identity_file_name-2026-12-11T12-55-14-555Z.log",
+    "server-data/logs/app-data-migrations/20261025_project_task_titles-2026-12-11T12-55-14-523Z.log",
+    "server-data/logs/app-data-migrations/20261030_raw_trace_manifest_runtime_names-2026-12-11T12-55-14-560Z.log",
+    "server-data/logs/app-data-migrations/20261111_delegated_runs_own_runs_v1-2026-12-11T12-55-14-564Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_append_only_logs_v1-2026-12-11T12-55-14-573Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-11T12-55-14-584Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_org_flat_team_families_v1-2026-12-11T12-55-14-581Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_own_file_complete_v1-2026-12-11T12-55-14-570Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_remove_skill_improvement_data-2026-12-11T12-55-14-588Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_task_agent_own_run_v1-2026-12-11T12-55-14-568Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v1-2026-12-11T12-55-14-576Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v2-2026-12-11T12-55-14-579Z.log",
+    "server-data/logs/app-data-migrations/20261114_preserved_items_after_team_run_history_index_v2-2026-12-11T12-55-14-586Z.log",
+    "server-data/logs/app-data-migrations/20261118_remove_retired_built_in_agents-2026-12-11T12-55-14-590Z.log",
+    "server-data/logs/app-data-migrations/20261119_delegated_run_own_attachment_links-2026-12-11T12-55-14-592Z.log",
+    "server-data/logs/app-data-migrations/20261119_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-11T12-55-14-594Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_agent_org_history_first_message_summary_v1-2026-12-11T12-55-14-663Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_append_only_message_logs_v1-2026-12-11T12-55-14-607Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_collaborators_to_delegated_runs_v1-2026-12-11T12-55-14-671Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_delegated_copy_own_file_complete_v1-2026-12-11T12-55-14-680Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links-2026-12-11T12-55-14-657Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-11T12-55-14-660Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_delegated_runs_own_runs_v1-2026-12-11T12-55-14-613Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_org_flat_team_families_v1-2026-12-11T12-55-14-601Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1-2026-12-11T12-55-14-624Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-11T12-55-14-637Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1-2026-12-11T12-55-14-634Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1-2026-12-11T12-55-14-620Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data-2026-12-11T12-55-14-643Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1-2026-12-11T12-55-14-616Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1-2026-12-11T12-55-14-627Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2-2026-12-11T12-55-14-630Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2-2026-12-11T12-55-14-640Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_active_file_name-2026-12-11T12-55-14-653Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_rotation_layout-2026-12-11T12-55-14-646Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_run_history_index_v2-2026-12-11T12-55-14-604Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_task_agent_own_run_v1-2026-12-11T12-55-14-674Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_team_communication_projection_addresses-2026-12-11T12-55-14-649Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_after_team_context_file_execution_locators_v1-2026-12-11T12-55-14-668Z.log",
+    "server-data/logs/app-data-migrations/20261122_agent_org_units_own_runs_v1-2026-12-11T12-55-14-597Z.log",
+    "server-data/logs/app-data-migrations/20261130_message_sender_marks-2026-12-11T12-55-14-683Z.log",
+    "server-data/logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-11T12-55-14-685Z.log",
+    "server-data/logs/app-data-migrations/20261204_application_short_folders-2026-12-11T12-55-14-688Z.log",
+    "server-data/logs/app-data-migrations/20261206_extension_private_network_tailscale_id-2026-12-11T12-55-14-690Z.log",
+    "server-data/logs/app-data-migrations/20261206_peer_private_network_provider-2026-12-11T12-55-14-694Z.log",
+    "server-data/logs/app-data-migrations/20261207_sandboxes_to_computers-2026-12-11T12-55-14-697Z.log",
+    "server-data/logs/server.log"
+  ],
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-11T12:55:38.558Z"
+}

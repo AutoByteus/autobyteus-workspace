@@ -2,7 +2,7 @@
 // Configure on the run settings card (autobyteus-774; AC-013, AC-014, AC-015, AC-017, AC-018), in a real browser against a
 // real node. A probe-owned built node runs Codex App Server through the scripted Codex CLI
 // (`autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs` linked as `codex`; models M1, M2, M3, each with
-// Thinking "medium"). It imports one application from a folder: a team slot (members writer and reviewer, team model M1)
+// Thinking "medium"); the same script linked as `agy` and `grok` answers Antigravity's and Grok's sign-in reads. It imports one application from a folder: a team slot (members writer and reviewer, team model M1)
 // whose `application.json` entry still carries every retired key and a `supportedLaunchConfig` that allows nothing, and an
 // agent slot. A Nuxt dev server serves Studio; headless Chrome opens the application's page as the owner. The application's
 // next run is started through its own backend query (`launchProbeRun`) and read back from the node's team run record.
@@ -16,6 +16,10 @@
 //       Thinking. Model Reset on /writer, Save: /writer follows M3 in the stored row and in the next run.
 //   S04 (AC-017) saved writer M2 and reviewer M2 + Thinking; the team becomes writer + editor: the panel shows writer
 //       with its own model, editor following the team, no reviewer, no warning; the next run starts that way.
+//   S05 (CR-005, SR-008/SR-009) the team set to Antigravity, then to Grok, each signed out on this node: the readiness
+//       notice offers that runtime's sign-in (`agy`; Grok: the sign-in button or `grok login --oauth`), never says the
+//       runtime is unavailable, unsupported or not installed; the entry gate under Enter says it isn't signed in and Enter
+//       is off. Grok signed in + "Check again": the notice goes and Enter is on. The sign-in button is never pressed.
 // "Not available for this model" (a model without Thinking): every scripted Codex model has Thinking, so
 // RunSettingsCard.spec covers that row.
 //
@@ -59,14 +63,23 @@ const M2 = 'gpt-774-m2';
 const M3 = 'gpt-774-m3';
 const MEDIUM = { reasoning_effort: 'medium' };
 const APP_ID = 'run-settings-probe';
+const AGY = 'antigravity_cli';
+const AGY_MODEL = 'gemini-3.8-flash-low';
+const GROK = 'grok_build';
+const GROK_MODEL = 'grok-4.7';
 
 const evidence = {
   startedAt: new Date().toISOString(), result: 'Fail', node: process.version, browserExecutable: executablePath || 'none',
-  environment: {}, cases: {}, browserErrors: [], cleanup: {}, error: null,
+  environment: {}, cases: {}, browserErrors: [], devServerWarmup: [], cleanup: {}, error: null,
 };
 const assert = (condition, message, detail) => {
   if (!condition) throw new Error(`${message}${detail === undefined ? '' : `: ${JSON.stringify(detail)}`}`);
 };
+/** A cold `nuxt dev` may re-optimize its dependencies on the first page and fail that load ("504 Outdated Optimize Dep");
+ * it is ready after a reload. The probe loads `/` until the main navigation shows; errors of that kind while it
+ * warms up are kept in `evidence.devServerWarmup`, not counted as browser errors (as projects-left-navigation-probe does). */
+const DEV_WARMUP_NOISE = /Outdated Optimize Dep|Failed to fetch dynamically imported module|error caught during app initialization/;
+let warming = false;
 let phase = 'setup';
 const kase = async (id, title, fn) => {
   phase = id;
@@ -123,11 +136,13 @@ try {
   const fakeBin = path.join(ownedRoot, 'fake-bin');
   const fakeState = path.join(ownedRoot, 'fake-state');
   for (const folder of [home, fakeBin, fakeState, path.join(dataRoot, 'logs'), path.join(dataRoot, 'memory'), path.join(dataRoot, 'temp_workspace')]) await fs.mkdir(folder, { recursive: true });
-  await fs.symlink(FAKE_CLI, path.join(fakeBin, 'codex'));
+  for (const name of ['codex', 'agy', 'grok']) await fs.symlink(FAKE_CLI, path.join(fakeBin, name));
   const fakeStateFile = (name, value) => fs.writeFile(path.join(fakeState, name), value);
   await fakeStateFile('codex-account', 'signedOut');
   await fakeStateFile('codex-models', [M1, M2, M3].join(','));
   await fakeStateFile('codex-turn', 'complete');
+  await fakeStateFile('agy-account', 'signedOut');
+  await fakeStateFile('grok-account', 'signedOut');
 
   // The application: a folder install, so an app update is a change of the folder and a Reload.
   const built = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'package'), applicationId: APP_ID, runtimeKind: CODEX, model: M1, agent: true });
@@ -167,6 +182,7 @@ try {
     APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     CODEX_APP_SERVER_COMMAND: path.join(fakeBin, 'codex'), FAKE_RUNTIME_STATE_DIR: fakeState,
+    ANTIGRAVITY_CLI_COMMAND: path.join(fakeBin, 'agy'), GROK_BUILD_COMMAND: path.join(fakeBin, 'grok'),
     OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
   }));
   evidence.environment.backend = { keys: Object.keys(backendEnv).sort(), home, dataRoot };
@@ -189,9 +205,12 @@ try {
 
   const imported = (await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
     { input: { sourceKind: 'LOCAL_PATH', source: built.packageRoot } })).importApplicationPackage;
-  const packageId = imported.packageId;
-  const applicationId = (await graphql('{ listApplications { id localApplicationId } }')).listApplications.find(app => app.localApplicationId === APP_ID)?.id;
-  assert(applicationId, 'the application was installed');
+  // `importApplicationPackage` answers the node's package list; the installed application names its own package.
+  const installedApp = (await graphql('{ listApplications { id localApplicationId packageId } }')).listApplications.find(app => app.localApplicationId === APP_ID);
+  const applicationId = installedApp?.id;
+  const packageId = installedApp?.packageId;
+  assert(applicationId && packageId, 'the application was installed', installedApp);
+  assert([].concat(imported).some(entry => entry.packageId === packageId), 'the import answered with its package', imported);
   const encodedId = encodeURIComponent(applicationId);
   const view = async () => {
     const response = await rest('GET', `/applications/${encodedId}/execution-resource-configurations`);
@@ -244,7 +263,11 @@ try {
   await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
   const page = await context.newPage();
   page.on('pageerror', error => evidence.browserErrors.push(`pageerror[${phase}]: ${error.message}`));
-  page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console[${phase}]: ${message.text()}`); });
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    if (warming && DEV_WARMUP_NOISE.test(message.text())) evidence.devServerWarmup.push(`console[${phase}]: ${message.text()}`);
+    else evidence.browserErrors.push(`console[${phase}]: ${message.text()}`);
+  });
   const tid = id => `[data-testid="${id}"]`;
   const sel = id => `[data-test="${id}"]`;
   const shot = async name => { await page.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true }); };
@@ -305,14 +328,33 @@ try {
   };
   const noWarnings = async () => page.locator(`${sel('run-member-launch-note')}, ${sel('run-member-note-count')}, ${sel('run-setting-model-unavailable')}`).count();
 
+  const warmUp = async (target = page) => {
+    warming = true;
+    try {
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        if (attempt === 1) await target.goto(`${frontendUrl}/`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        else await target.reload({ waitUntil: 'domcontentloaded', timeout: timeoutMs });
+        const ready = await target.locator('[data-test="app-left-panel-primary-nav"]:visible, [data-test="workspace-left-navigation-strip"]:visible').first().waitFor({ timeout: 45000 }).then(() => true).catch(() => false);
+        evidence.devServerWarmup.push({ phase, attempt, ready });
+        if (ready) return;
+      }
+      throw new Error('the dev server never served the workspace page');
+    } finally { warming = false; }
+  };
+  await warmUp();
+
   await kase('S01', 'Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)', async () => {
     await openConfigure();
     const names = await page.locator(tid('application-slot-resource')).allInnerTexts();
     assert(names.length === 2, 'one heading per agent or team', names);
     const panelText = await text(page.locator(tid('application-launch-setup-panel')));
     assert(!/Drafting Team|Drafts and reviews/.test(panelText), 'no job-name heading from the retired manifest keys', panelText.slice(0, 400));
-    const choosers = await page.locator(`${tid('application-launch-setup-panel')} select, ${tid('application-launch-setup-panel')} input[type="radio"], ${tid('application-launch-setup-panel')} [role="radiogroup"]`).count();
-    assert(choosers === 0, 'no chooser or switch for the agent or team', choosers);
+    // No choice of WHICH agent or team: the Folder row's Default/Custom switch and the app's own configuration fields
+    // are other rows and stay.
+    const choosers = await page.locator(`${tid('application-launch-setup-panel')} select, ${tid('application-launch-setup-panel')} input[type="radio"], ${tid('application-launch-setup-panel')} [role="radiogroup"]`)
+      .evaluateAll(els => els.filter(el => !el.closest('[data-testid="application-folder-row"], [data-testid^="application-configuration-field-"]'))
+        .map(el => el.outerHTML.slice(0, 160)));
+    assert(choosers.length === 0, 'no chooser or switch for the agent or team', choosers);
     assert(await teamCard().locator(sel('run-setting-locked')).count() === 0, 'nothing locked although supportedLaunchConfig allowed nothing (AC-015)');
     assert(await page.locator(tid('application-folder-row')).count() >= 1, 'the Folder row is offered (AC-015)');
     const notice = page.locator(tid('application-launch-readiness-notice'));
@@ -326,7 +368,7 @@ try {
     await page.locator(tid('application-launch-readiness-check-again')).click();
     await notice.waitFor({ state: 'detached', timeout: timeoutMs });
     await shot('S01-signed-in');
-    return { names, noticeText, namedSubjects };
+    return { names, noticeText, namedSubjects, choosers };
   });
 
   await kase('S02', 'Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)', async () => {
@@ -403,6 +445,62 @@ try {
     const launched = await launch('S04');
     assert(same(launched, { writer: { runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: null }, editor: { runtimeKind: CODEX, llmModelIdentifier: M3, llmConfig: null } }), 'the next run', launched);
     return { rows, writerModel, launched };
+  });
+
+  /** The page as the owner sees it with the team on `runtimeKind`, signed out: the notice, its sign-in fix, the entry gate. */
+  const signedOutPage = async (runtimeKind, label) => {
+    await openConfigure();
+    // A running application is entered as it is (REQ-006); the earlier cases started its backend, so the owner stops
+    // it first, as they would to change how it runs.
+    const stopButton = page.locator(tid('application-page-stop'));
+    if (await stopButton.isVisible().catch(() => false)) {
+      await stopButton.click();
+      // Stop asks once (ApplicationStopDialog): its confirm is the dialog's last button (as application-full-mode-probe).
+      await page.locator(tid('application-stop-body')).waitFor({ timeout: timeoutMs });
+      await page.locator('[role="dialog"]').filter({ has: page.locator(tid('application-stop-body')) }).locator('button').last().click();
+      await stopButton.waitFor({ state: 'detached', timeout: timeoutMs });
+    }
+    const notice = page.locator(tid('application-launch-readiness-notice'));
+    await notice.waitFor({ timeout: timeoutMs });
+    const fix = notice.locator(`${tid('application-runtime-sign-in-fix')}[data-runtime-kind="${runtimeKind}"]`);
+    await fix.waitFor({ timeout: timeoutMs });
+    await waitFor(`${label}: the sign-in fix settled`, async () => (await fix.locator(`${tid('application-sign-in-button')}, ${tid('application-sign-in-command')}`).count()) > 0, 60000);
+    const noticeText = await text(notice);
+    const fixText = await text(fix);
+    const command = await fix.locator(tid('application-sign-in-command')).count() ? await text(fix.locator(tid('application-sign-in-command'))) : null;
+    const button = await fix.locator(tid('application-sign-in-button')).count();
+    const fixKinds = await notice.locator('[data-fix]').evaluateAll(els => els.map(el => el.getAttribute('data-fix')));
+    const reason = page.locator(tid('application-page-entry-reason'));
+    await reason.waitFor({ timeout: timeoutMs });
+    const entryReason = await text(reason);
+    const enterDisabled = await page.locator(tid('application-page-enter')).isDisabled();
+    assert(fixKinds.includes('SIGN_IN') && !fixKinds.includes('INSTALL'), 'the fix is the sign-in, not an install', fixKinds);
+    assert(!/unavailable|unsupported|not installed|isn't installed/i.test(noticeText), 'the notice does not call the runtime unavailable', noticeText);
+    assert(/isn.t signed in/i.test(entryReason) && !/unavailable|unsupported|installed/i.test(entryReason), 'the entry gate says it is not signed in', entryReason);
+    assert(enterDisabled, 'Enter is off while signed out');
+    assert(!/antigravity_cli|grok_build|SIGN_IN_REQUIRED|HOST_|RUNTIME_AUTHENTICATION/.test(`${noticeText} ${entryReason}`), 'no identifier or code shown', { noticeText, entryReason });
+    await shot(`S05-${label}-signed-out`);
+    return { notice, noticeText, fixText, command, button, fixKinds, entryReason, enterDisabled };
+  };
+
+  await kase('S05', 'The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never "unavailable"; Grok signed in + Check again: Enter on (CR-005)', async () => {
+    await resetSaved();
+    await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: AGY, llmModelIdentifier: AGY_MODEL }, memberProfiles: [] });
+    const agy = await signedOutPage(AGY, 'antigravity');
+    assert(agy.command === 'agy', 'Antigravity: the command `agy`', agy);
+    await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: GROK, llmModelIdentifier: GROK_MODEL }, memberProfiles: [] });
+    const grok = await signedOutPage(GROK, 'grok');
+    assert(grok.button > 0 || grok.command === 'grok login --oauth', 'Grok: the sign-in button or `grok login --oauth`', grok);
+    await fakeStateFile('grok-account', 'signedIn');
+    await page.locator(tid('application-launch-readiness-check-again')).click();
+    await grok.notice.waitFor({ state: 'detached', timeout: timeoutMs });
+    await waitFor('Enter on', async () => page.locator(tid('application-page-enter')).isEnabled());
+    const reasonLeft = await page.locator(tid('application-page-entry-reason')).count();
+    assert(reasonLeft === 0, 'no entry reason once signed in', reasonLeft);
+    await shot('S05-grok-signed-in');
+    await resetSaved();
+    const strip = ({ notice, ...rest }) => rest;
+    return { antigravity: strip(agy), grok: strip(grok) };
   });
 
   phase = 'finish';

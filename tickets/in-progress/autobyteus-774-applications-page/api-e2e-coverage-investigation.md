@@ -12,16 +12,16 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 - Supplemental Task Artifacts: Product UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/applications-page-774/ui-ux-spec.md` (VIS-001..VIS-032)
 - Design Review Report: `design-review-report.md` (ARCH-REV-002 Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-001)
+- Implementation Handoff: `implementation-handoff.md` (IR-002)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-001 Pass, CR-001..CR-004 Low)
+- Code Review Report: `code-review-report.md` (CRR-003 Pass, Targeted Delta Review; CR-001..CR-005 resolved)
 - Code Review Revision Record: `code-review-revision-record.md`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` (first round)
-- Current Investigation Round: 1
-- Trigger: code review CRR-001 Pass, range `f527ea0a18..01d0276b97`; code last changed at `19d767ec23`; review documents at `1c7177b39f`
-- Prior Investigation Reviewed: N/A
-- Latest Authoritative Investigation: this file, round 1
+- Current API/E2E Revision ID: `API-REV-001` (round 1, Fail); this round writes `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: round 1 — code review CRR-001 Pass, range `f527ea0a18..01d0276b97`; code last changed at `19d767ec23`. Round 2 — CRR-003 Pass (Targeted Delta Review), range `b710b3f65c..bfa2dfe0d6`, code last changed at `a8db055ba1` (CR-005 fix `030d00ebc7`; CR-001..CR-004 `a8db055ba1`), review documents at `8702f3694a`; my clone is rebased onto `11080024f2`
+- Prior Investigation Reviewed: this file, round 1 (AF-API-01)
+- Latest Authoritative Investigation: this file, round 2
 
 ## Current Requirement And Design Basis
 
@@ -37,6 +37,13 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 - Code review: four Low findings (CR-001..CR-004) left for a later implementation round; the reviewer asks for the
   probe rewrites (three, including `projects-feature-probe.mjs`), QR-003 environments, and real-launch proof of
   AC-013/AC-017 (walks a–c), the non-owner window, and the retired `.env` line.
+- Round 2 (SR-008/SR-009, ARCH-REV-004, IR-002, CRR-003): CR-005 resolves AF-API-01. Credential readiness reads Claude,
+  Antigravity and Grok through the node's sign-in reader (authority `runtime_sign_in`); `unsupported` remains only for an
+  AutoByteus model whose runtime has no credential owner. A runtime that reads signed out is a sign-in issue
+  (`RUNTIME_AUTHENTICATION_UNAVAILABLE`, cause `SIGN_IN_REQUIRED`), not "unavailable". Accepted risks R-006 (one more
+  `agy models` run per check) and R-007 (Antigravity on a relayed node reads signed out) stand. The reviewer asks for
+  API-06 again, the Next Round cases, and one real run of an application set to Antigravity or Grok, signed in and out,
+  through Configure and the entry gate.
 
 ## Supported Scenarios And Real Usage
 
@@ -166,13 +173,13 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 | API-R01 | all | web typecheck, web specs, whole web suite, guards, server unit, server typecheck, contracts, server integration (narrow and whole), devkit, R-004 grep | Reused | IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-09, IMP-11, IMP-12, IMP-13 | Ran on `ff42dd316c`..`19d767ec23`; the only later code commit (`2b1e2aa870`) is covered by IMP-13, and `19d767ec23` changed probe scripts only (no suite runs them). Evidence logs have headers and summary lines |
 | API-01 | Removed capability (other ticket's probe) | browser probe on a real node | Durable (update) | `projects-feature-probe.mjs` rewritten; run once with a fresh output dir | Stale after the removal; named by CRR-001 C-05 |
 | API-02 | UC-001..UC-007, UC-009, UC-010, UC-012; AC-001..AC-010; QR-001..QR-003 | browser on a real built node + signed loopback list | Durable (replace) | `application-listing-probe.mjs` rewritten: node started with `ENABLE_APPLICATIONS=false` in `.env`; owner page (Installed/Available, Install, Open, Update, failed update, needs newer, unreachable/unverified, Remove with data kept, file warning/Replace/refused, folder/Reload/bad path, built-in no ⋯, Info); Settings; phone-credential window; zh-CN; publisher fetch count; restarts with `true` and none | The old probe drove Settings → Applications |
-| API-03 | UC-014; AC-013, AC-014, AC-015 (UI), AC-017 (UI), AC-018 | browser on a real built node with the scripted Codex CLI (`agent-runtimes-fake-cli.mjs` as `codex`) | Durable (replace) | `application-setup-without-default-runtime-probe.mjs` rewritten (S01–S04): names only, no chooser, nothing locked, Folder row; the readiness notice names what cannot run (Codex signed out) and goes after Check again; walk (a) in the UI → stored row → the next run's record; walk (c) after an app update, Model Reset on the team and on `/writer`; AC-017 realignment shown in the panel. "Not available for this model" stays with `RunSettingsCard.spec` (every scripted Codex model has Thinking) | The old probe drove the chooser era |
-| API-04 | UC-014; AC-013, AC-015, AC-016, AC-017; walks (a)–(c) | built server, app backend starts its team, scripted Codex app-server (the scripted AGY is refused by credential readiness, see Ambiguities) | Durable (new) | `autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` under `env -i` | The launched configuration after realignment and saved member rows is proven only by unit specs today |
-| API-05 | UC-011 (socket always on) | 11 edited fixture-route probes + 2 header/links probes | Existing Test | each probe once, fresh output dir, one at a time | Edited by the ticket and never run; the default layout now opens `/ws/applications/running` in every window |
-| API-06 | all server behavior | whole server E2E | Existing Test (whole suite) | `env -i PATH HOME=<resolved temp> TMPDIR pnpm test:e2e` | TESTING.md: once per ticket for server source (API/E2E) |
+| API-03 | UC-014; AC-013, AC-014, AC-015 (UI), AC-017 (UI), AC-018; CR-005 (round 2) | browser on a real built node with the scripted Codex CLI (`agent-runtimes-fake-cli.mjs` as `codex`; as `agy` and `grok` from round 2) | Durable (replace) | `application-setup-without-default-runtime-probe.mjs` rewritten (S01–S04; S05 added in round 2: the team on Antigravity, then Grok, signed out → the notice's sign-in fix (`agy`; Grok's button or `grok login --oauth`) and the entry gate "isn't signed in", never unavailable/unsupported/not installed, Enter off; Grok signed in + Check again → Enter on): names only, no chooser, nothing locked, Folder row; the readiness notice names what cannot run (Codex signed out) and goes after Check again; walk (a) in the UI → stored row → the next run's record; walk (c) after an app update, Model Reset on the team and on `/writer`; AC-017 realignment shown in the panel. "Not available for this model" stays with `RunSettingsCard.spec` (every scripted Codex model has Thinking) | The old probe drove the chooser era |
+| API-04 | UC-014; AC-013, AC-015, AC-016, AC-017; walks (a)–(c); CR-005 (round 2, LS-06) | built server, app backend starts its team, scripted Codex app-server; from round 2 the same script as `agy` and `grok` for LS-06 | Durable (new) | `autobyteus-server-ts/tests/e2e/applications/application-launch-settings.e2e.test.ts` under `env -i`; LS-06: team defaults on `antigravity_cli` / `grok_build`, signed in → `RUNNABLE`; signed out → `HOST_REQUIREMENT_MISSING`, every issue `SIGN_IN_REQUIRED` with the runtime's signed-out answer, none unsupported/not installed; the app's backend cannot start the team | The launched configuration after realignment and saved member rows is proven only by unit specs today |
+| API-05 | UC-011 (socket always on) | 11 edited fixture-route probes + 2 header/links probes | Existing Test | each probe once, fresh output dir, one at a time; round 2: the ones that fail are run again at the base commit `f527ea0a18` (same runner) to tell this ticket's failures from earlier ones | Edited by the ticket and never run; the default layout now opens `/ws/applications/running` in every window. Round 2: `standalone-agent-error-stop` passes at base and fails at head only on that socket (Needs Update, below); six others fail at base the same way (FU-005, urgent); header-and-links HL-03+ can't run in headless Chrome 158 (FU-006); `application-links-desktop` runs on API-07's packaged app |
+| API-06 | all server behavior | whole server E2E | Existing Test (whole suite) | `env -i PATH HOME=<resolved temp> TMPDIR pnpm test:e2e`; round 2: the six round-1 failing files first, then the whole suite | TESTING.md: once per ticket for server source (API/E2E). Round 2: `standalone-application-configuration.e2e.test.ts` needs its host to read a signed-in Antigravity (Needs Update, below) |
 | API-07 | packaging | fresh clone + frozen install + desktop build job | Existing Test (fresh-start) | `build:electron:mac -- --arm64` + Verify Prisma / terminal runtime steps | Build inputs changed (generated GraphQL, SDK contracts) |
 | API-08 | SDK/devkit contract | fresh clone + SDK workflow `verify` job | Existing Test (fresh-start) | the job's steps in order | SDK contracts changed |
-| API-09 | AC-011 | docs and localization | Temporary Probe | `git grep` of the switch and Settings → Applications wording at `19d767ec23` | Cheap direct check of the AC's own verification |
+| API-09 | AC-011 | docs and localization | Temporary Probe | `git grep` of the switch and Settings → Applications wording at `19d767ec23`; rerun in round 2 (CR-004 changed `applications.md`) | Cheap direct check of the AC's own verification |
 | API-10 | — | my test edits | Existing Test | `node --check` of probes; `pnpm -C autobyteus-server-ts typecheck` (test baseline) | Gate for durable test edits |
 
 - Test progress log needed: Yes (`api-e2e-test-progress.md`).
@@ -189,7 +196,12 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 | --- | --- | --- | --- |
 | API-01 | `autobyteus-web/tests/e2e/projects-feature-probe.mjs` | Drop the removed `applicationsCapability` query; wait for what Basics renders now | Probe of another ticket; behavior it checks unchanged |
 | API-02 | `autobyteus-web/tests/e2e/application-listing-probe.mjs` | Rewritten for the Applications page (same harness, clean env) | The package script `test:e2e:application-listing` keeps its name |
-| API-03 | `autobyteus-web/tests/e2e/application-setup-without-default-runtime-probe.mjs` | Rewritten for the run settings card | Its package script keeps its name |
+| API-03 | `autobyteus-web/tests/e2e/application-setup-without-default-runtime-probe.mjs` | Rewritten for the run settings card; S05 (round 2) | Its package script keeps its name |
+| API-06 | `autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts` | The host's environment gets `ANTIGRAVITY_CLI_COMMAND` = the scripted AGY (`tests/fixtures/agy-failure-cli.mjs`, answers `agy models` as signed in) | Its team runs on Antigravity; since every listed agent/team is readiness-checked, the host read the real `agy` on PATH, which reads signed out in the test's empty HOME (round-2 narrow rerun). Fixture work, not a product change |
+| API-04 | `application-launch-settings.e2e.test.ts` | LS-06 added; header comment no longer says the scripted AGY is refused | Round 2 |
+| API-05 | `autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs` | Its stub answers `/ws/applications/running` as a node with no running apps (`RUNNING_APPLICATIONS`, empty list) | Made untrue by this ticket: the feed is open in every window now (base passes, head 404) |
+| API-02 | `application-listing-probe.mjs` | Round-2 first runs: refusal wording, warm-up on `/` until the navigation shows, the expanded panel's Applications item, P06 waits for the app page, P14 restart sockets allowed; P08 records product findings and goes on | Probe errors found on its first runs (`evidence/api-e2e/API-02/probe-runs.txt`) |
+| API-03 | `application-setup-without-default-runtime-probe.mjs` | Round-2 first runs: chooser check excludes Folder rows and configuration fields; packageId from `listApplications`; S05 stops the running app first; same warm-up | `evidence/api-e2e/API-03/probe-runs.txt` |
 
 ## Durable Coverage To Remove
 
@@ -229,12 +241,13 @@ scores and the broader-validation decision are in `api-e2e-execution-coverage-re
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| AF-API-01: with `required` retired, readiness now checks every slot (`application-launch-configuration-service.ts:109-122`; base checked `view.slot.required` slots only, and a slot without `required` was `null`, so skipped). Credential readiness answers `unsupported` for `antigravity_cli` and `grok_build` (`application-provider-credential-readiness-adapter.ts:104-106,151-155`, unchanged since autobyteus-55), so an application whose own agent or team runs on Antigravity or Grok can never start. Six server E2E files that launch the configuration fixture on the scripted AGY CLI fail (API-06); the standalone host refuses to start the same way. Shipped apps declared `required: true`, so they were already checked | Design Impact (preliminary; failure-origin review decides) | API-06 log; control `control-required-skip.log` (the old skip in dist: 5/5 pass) | `code_reviewer` (failure-origin review) |
+| F-1, F-2 (round 2, API-02 P08): after a file Replace the card stays "Installed" (UXJ-003/TR-007 want "Replaced"); after a refused file Esc does not close the install dialog (focus falls to `<body>`) | Local Fix (Low), web | `evidence/api-e2e/API-02/result-r2-before-fix.json` | sent straight to `implementation_engineer` at the founder's request; fixed in IR-003 `2183723713`; API-02 rerun Pass |
+| AF-API-01 (round 1; **resolved in round 2** by CR-005 `030d00ebc7`, proven by API-04 LS-06, API-06 and API-03 S05): with `required` retired, readiness now checks every slot (`application-launch-configuration-service.ts:109-122`; base checked `view.slot.required` slots only, and a slot without `required` was `null`, so skipped). Credential readiness answers `unsupported` for `antigravity_cli` and `grok_build` (`application-provider-credential-readiness-adapter.ts:104-106,151-155`, unchanged since autobyteus-55), so an application whose own agent or team runs on Antigravity or Grok can never start. Six server E2E files that launch the configuration fixture on the scripted AGY CLI fail (API-06); the standalone host refuses to start the same way. Shipped apps declared `required: true`, so they were already checked | Design Impact (preliminary; failure-origin review decides) | API-06 log; control `control-required-skip.log` (the old skip in dist: 5/5 pass) | `code_reviewer` (failure-origin review) |
 
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes` (API-01..API-04)
-- Reroute Required Before Validation Execution: `No` (AF-API-01 found during execution: round ends Fail)
+- Reroute Required Before Validation Execution: `No` (round 1: AF-API-01 found during execution, round ended Fail; round 2: none)
 - Recommended Owner If Reroute Required: N/A
-- Notes: Heavy runs are sequenced one at a time under TESTING.md › Machine load (load about 35–60 at the start): the whole server E2E first (alone), then the fresh-start builds, then the probes one by one. Test writing happens while heavy runs go.
+- Notes: Round 2 order: API-06's six files (narrow), the standalone fixture fix, API-04 with LS-06, the whole server E2E alone, then probes one at a time (API-01, API-02, API-03, API-05), then the fresh-start builds (API-07, API-08), API-09/API-10. Heavy runs are sequenced one at a time under TESTING.md › Machine load (load about 35–60 at the start): the whole server E2E first (alone), then the fresh-start builds, then the probes one by one. Test writing happens while heavy runs go.

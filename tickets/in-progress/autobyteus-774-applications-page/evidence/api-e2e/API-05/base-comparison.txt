@@ -1,0 +1,42 @@
+API-05 base comparison (autobyteus-774 round 2). Same probe, same runner settings (cleanenv, own HOME, headless system Chrome 158),
+head = /private/tmp/api774/wt at 11080024f2 (+ test edits), base = clone at f527ea0a18. Exit codes from each side's summary.txt.
+
+agent-org-draft-retention
+  head exit 0: pass
+  base: not run (passes at head, or needs a built server: header-and-links, see fullscreen-check.txt)
+agent-org-task-team-disclosure
+  head exit 0: pass
+  base: not run (passes at head, or needs a built server: header-and-links, see fullscreen-check.txt)
+application-header-and-links
+  head exit 1: error: Error: Timed out waiting for full screen
+  base: not run (passes at head, or needs a built server: header-and-links, see fullscreen-check.txt)
+background-agent-renderer-contention
+  head exit 0: pass
+  base: not run (passes at head, or needs a built server: header-and-links, see fullscreen-check.txt)
+codex-command-failure-detail
+  head exit 1: HARNESS: Browser errors: [{"type":"console:error","text":"WebSocket connection to 'ws://1 sockets=['ws/agent-package-definitions', 'ws/applications/running', 'ws/update-notifications'] stubMissing=['agentOrgDefinitions', 'listCollaborationRootHistory', 'listWorkspaceRunHistory']
+  base exit 1: HARNESS: Browser errors: [{"type":"console:error","text":"WebSocket connection to 'ws://1 sockets=['ws/agent-package-definitions', 'ws/update-notifications'] stubMissing=['agentOrgDefinitions', 'listCollaborationRootHistory', 'listWorkspaceRunHistory']
+composer-mention-discoverability
+  head exit 1: Error: Accepted send clearing/history failed
+  base exit 1: Error: Accepted send clearing/history failed
+projects-primary-navigation
+  head exit 1: error: Error: Timeout: expanded exact order
+  base exit 1: error: Error: Timeout: expanded exact order
+standalone-agent-error-stop
+  head exit 1: HARNESS: Unexpected browser page/console/request errors were observed sockets=['ws/applications/running'] stubMissing=[]
+  base exit 0: pass
+system-instruction-activity
+  head exit 1: BE2E-SI-001A: Expected values to be strictly equal:
+
+'BUTTON' !== 'PRE' sockets=[] stubMissing=[]
+  base exit 1: BE2E-SI-001A: Expected values to be strictly equal:
+
+'BUTTON' !== 'PRE' sockets=[] stubMissing=[]
+task-agent-sibling-sidebar
+  head exit 1: HARNESS: Unexpected browser error sockets=[] stubMissing=['application']
+  base exit 1: HARNESS: Unexpected browser error sockets=[] stubMissing=['application']
+workspaces-sidebar-dock
+  head exit 1: error: Browser errors in asserted window
+  base exit 1: error: Browser errors in asserted window
+
+After the probe fix (its stub answers /ws/applications/running): standalone-agent-error-stop exit 0 (standalone-agent-error-stop-after-fix.json).

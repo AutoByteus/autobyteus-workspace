@@ -1,0 +1,298 @@
+{
+  "startedAt": "2026-12-11T12:10:25.316Z",
+  "result": "Fail",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "environment": {
+    "backend": {
+      "keys": [
+        "APP_ENV",
+        "AUTOBYTEUS_ALLOWED_ORIGINS",
+        "AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY",
+        "AUTOBYTEUS_APPLICATIONS_LISTING_URL",
+        "AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL",
+        "AUTOBYTEUS_SERVER_HOST",
+        "AUTOBYTEUS_TEMP_WORKSPACE_DIR",
+        "HOME",
+        "LANG",
+        "LMSTUDIO_HOSTS",
+        "LOGNAME",
+        "NODE_EXTRA_CA_CERTS",
+        "OLLAMA_HOSTS",
+        "PATH",
+        "TMPDIR",
+        "USER"
+      ],
+      "home": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-mCvo2l/home",
+      "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-mCvo2l/server-data",
+      "note": "allowlist + named; the launch owner credential is the probe's own"
+    },
+    "frontend": {
+      "keys": [
+        "BACKEND_NODE_BASE_URL",
+        "HOME",
+        "LANG",
+        "LOGNAME",
+        "NODE_ENV",
+        "NUXT_TELEMETRY_DISABLED",
+        "PATH",
+        "TMPDIR",
+        "USER"
+      ],
+      "home": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-mCvo2l/home"
+    }
+  },
+  "cases": {
+    "P01": {
+      "title": "Start: the retired line is removed, writing it is refused, no application process, no list fetch (AC-008, AC-010)",
+      "result": "Pass",
+      "ms": 5067,
+      "envAfterStart": [
+        "APP_ENV",
+        "AUTOBYTEUS_SERVER_HOST"
+      ],
+      "refusedWrite": "Error updating server setting: SERVER_SETTING_UPDATE_REJECTED",
+      "backendChildren": [],
+      "listFetches": 0
+    },
+    "P02": {
+      "title": "Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010)",
+      "result": "Pass",
+      "ms": 5823,
+      "meta": "1.0.0 · by Acme Labs",
+      "listFetchesAfterOpen": 1
+    },
+    "P03": {
+      "title": "Install from the list: Installed, Open goes to its page; Info (AC-002)",
+      "result": "Pass",
+      "ms": 1647,
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c697374696e673a61636d652f6c69737465642d70726f6265__6c69737465642d70726f6265",
+      "info": "Version 1.0.0 Publisher Acme Labs"
+    },
+    "P04": {
+      "title": "Update to x: the new version, saved configuration kept; a failed update keeps the version (AC-003)",
+      "result": "Pass",
+      "ms": 2217,
+      "kept": "hola",
+      "failure": "The download of Listed Probe 1.2.0 does not match the application listing (SHA-256). Nothing was installed. Version 1.1.0 is still installed."
+    },
+    "P05": {
+      "title": "The list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003)",
+      "result": "Pass",
+      "ms": 781,
+      "needsNewer": "Version 2.0.0 needs a newer AutoByteus.",
+      "notListed": "No longer in the list. It stays installed until you remove it."
+    },
+    "P06": {
+      "title": "The list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001)",
+      "result": "Pass",
+      "ms": 2529,
+      "offline": "Cannot reach the list of applications. Installed applications keep working. Try again",
+      "unverified": "The list of applications could not be verified, so nothing can be installed or updated. Installed applications keep working. Try again"
+    },
+    "P07": {
+      "title": "Remove… asks first, then the app leaves and its data folder stays (AC-004)",
+      "result": "Pass",
+      "ms": 917,
+      "dialog": "Remove Listed Probe? Listed Probe and its saved secrets leave this node. Its data is kept. Cancel Remove",
+      "dataFoldersKept": [
+        "listed-probe"
+      ]
+    },
+    "P08": {
+      "title": "A file: the warning, Install, the same app → Replace; a refused file shows the reason (AC-005)",
+      "result": "Pass",
+      "ms": 28352,
+      "warning": "Not checked by AutoByteus file-v1.tar.gz is not from the list. Install it only if you trust who sent it. Cancel Install",
+      "replace": "Replace File Probe? File Probe is already installed from a file. Its data and settings are kept. Cancel Replace",
+      "replacedMark": false,
+      "refused": "The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format",
+      "focusAfterRefusal": {
+        "tag": "BODY",
+        "testid": null,
+        "insideDialog": false
+      },
+      "escClosed": false
+    },
+    "P09": {
+      "title": "A folder: a bad path shows the reason, Install, Reload in ⋯, Remove says the folder is not changed (AC-006)",
+      "result": "Pass",
+      "ms": 5276,
+      "badPath": "Application package directory not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-mCvo2l/no-such-folder",
+      "dialog": "Remove Folder Probe? Folder Probe and its saved secrets leave this node. Its data is kept. Your folder is not changed. Cancel Remove"
+    },
+    "P10": {
+      "title": "Settings: no Applications section; ?section=applications opens the default; Show application runs switches (AC-009)",
+      "result": "Pass",
+      "ms": 4656,
+      "defaultSection": "API Keys",
+      "openedSection": "API Keys",
+      "cardText": "Applications Show application runs List the agents applications start in your run history too, for debugging. Each application always shows its own under Agent activity. Show application runs",
+      "before": "false",
+      "stored": "true"
+    },
+    "P11": {
+      "title": "A phone's credential in a browser: installed apps open, the owner note, no owner controls (AC-007)",
+      "result": "Pass",
+      "ms": 831,
+      "note": "This AutoByteus does not control Embedded Node yet. Connect it in Nodes to install, update or remove applications.",
+      "ownerControls": 0,
+      "ownerReadsRefused": [
+        "graphql GetApplicationListing",
+        "graphql GetApplicationPackages"
+      ]
+    },
+    "P12": {
+      "title": "A desktop window bound to a node that needs connecting: the owner note names the node, no owner request (AC-007, DS-001)",
+      "result": "Pass",
+      "ms": 2740,
+      "note": "This AutoByteus does not control Studio Node yet. Connect it in Nodes to install, update or remove applications.",
+      "ownerControls": 0,
+      "requests": [
+        "graphql GetExtensions",
+        "GET /rest/health",
+        "GET /rest/health",
+        "GET /rest/health",
+        "GET /rest/health",
+        "GET /rest/health",
+        "GET /rest/health",
+        "graphql ListApplications",
+        "graphql ListWorkspaceRunHistory",
+        "graphql ListCollaborationRootHistory",
+        "graphql GetAllWorkspaces",
+        "graphql GetAgentDefinitions",
+        "graphql GetAgentTeamDefinitions",
+        "graphql GetAgentOrgDefinitions",
+        "GET /rest/health"
+      ]
+    },
+    "P13": {
+      "title": "zh-CN: the page reads in Chinese with no raw message keys",
+      "result": "Pass",
+      "ms": 911,
+      "sample": "应用程序 从文件或文件夹安装 刷新 已安装 FP File Probe 来自文件 Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret. 打开 可安装 Listed Pro"
+    },
+    "P14": {
+      "title": "A restart with ENABLE_APPLICATIONS=true in .env: the line is removed, the page opens (AC-008)",
+      "result": "Pass",
+      "ms": 3951,
+      "envAfterStart": [
+        "APP_ENV",
+        "AUTOBYTEUS_SERVER_HOST",
+        "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS",
+        "AUTOBYTEUS_SHOW_APPLICATION_RUNS"
+      ]
+    }
+  },
+  "browserErrors": [
+    "console[P08]: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "console[P08]: Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "console[P14]: WebSocket connection to 'ws://127.0.0.1:52301/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+  ],
+  "devServerWarmup": [
+    {
+      "phase": "P02",
+      "attempt": 1,
+      "ready": true
+    }
+  ],
+  "productFindings": [
+    {
+      "case": "P08",
+      "expected": "the card marked \"Replaced\" after Replace (UXJ-003, TR-007)",
+      "observed": "Installed"
+    },
+    {
+      "case": "P08",
+      "expected": "Esc closes the install dialog after a refused file (UI spec: Dialogs: Esc closes)",
+      "observed": {
+        "escClosed": false,
+        "focusAfterRefusal": {
+          "tag": "BODY",
+          "testid": null,
+          "insideDialog": false
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "firstBackend": "terminated:3714",
+    "frontend": "terminated:4062",
+    "backend": "terminated:5131",
+    "tempRoot": "removed"
+  },
+  "error": "Error: browser errors or product findings: {\"unexpected\":[],\"productFindings\":[{\"case\":\"P08\",\"expected\":\"the card marked \\\"Replaced\\\" after Replace (UXJ-003, TR-007)\",\"observed\":\"Installed\"},{\"case\":\"P08\",\"expected\":\"Esc closes the install dialog after a refused file (UI spec: Dialogs: Esc closes)\",\"observed\":{\"escClosed\":false,\"focusAfterRefusal\":{\"tag\":\"BODY\",\"testid\":null,\"insideDialog\":false}}}]}\n    at assert (file:///private/tmp/api774/wt/autobyteus-web/tests/e2e/application-listing-probe.mjs:86:25)\n    at file:///private/tmp/api774/wt/autobyteus-web/tests/e2e/application-listing-probe.mjs:721:3",
+  "isolation": {
+    "tempRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-mCvo2l",
+    "backendPort": 52301,
+    "frontendPort": 52302
+  },
+  "browserVersion": "158.0.8127.108",
+  "listFetches": [
+    {
+      "at": "2026-12-11T12:10:44.188Z",
+      "phase": "P02"
+    },
+    {
+      "at": "2026-12-11T12:10:45.891Z",
+      "phase": "P03"
+    },
+    {
+      "at": "2026-12-11T12:10:48.136Z",
+      "phase": "P04"
+    },
+    {
+      "at": "2026-12-11T12:10:48.255Z",
+      "phase": "P04"
+    },
+    {
+      "at": "2026-12-11T12:10:49.571Z",
+      "phase": "P04"
+    },
+    {
+      "at": "2026-12-11T12:10:49.637Z",
+      "phase": "P04"
+    },
+    {
+      "at": "2026-12-11T12:10:50.274Z",
+      "phase": "P05"
+    },
+    {
+      "at": "2026-12-11T12:10:50.420Z",
+      "phase": "P05"
+    },
+    {
+      "at": "2026-12-11T12:10:51.014Z",
+      "phase": "P06"
+    },
+    {
+      "at": "2026-12-11T12:10:51.153Z",
+      "phase": "P06"
+    },
+    {
+      "at": "2026-12-11T12:10:53.550Z",
+      "phase": "P07"
+    },
+    {
+      "at": "2026-12-11T12:10:54.449Z",
+      "phase": "P08"
+    },
+    {
+      "at": "2026-12-11T12:11:36.543Z",
+      "phase": "P13"
+    },
+    {
+      "at": "2026-12-11T12:11:40.570Z",
+      "phase": "P14"
+    }
+  ],
+  "unexpectedBrowserErrors": [],
+  "failedPhase": "finish",
+  "finishedAt": "2026-12-11T12:11:42.014Z"
+}

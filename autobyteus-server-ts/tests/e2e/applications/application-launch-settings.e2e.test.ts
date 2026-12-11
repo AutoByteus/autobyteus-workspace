@@ -23,10 +23,14 @@
  * - LS-05 (AC-016, REQ-014): a row a released build wrote for an earlier choice of another (shared) team: the app uses
  *   its own team, the team values of the row are kept, the other team's member is dropped, and the run starts so.
  *
+ * - LS-06 (CR-005, SR-008/SR-009): the team set to Antigravity, then to Grok. Signed in, the application is runnable;
+ *   signed out, every readiness issue carries a SIGN_IN_REQUIRED cause with the runtime's own signed-out answer
+ *   (Antigravity: "Run `agy` to sign in"; Grok: "You are not authenticated."), none says unsupported or not
+ *   installed, and the application's backend cannot start the team.
+ *
  * Boundary: `dist/app.js` as a child process on a test-owned runtime root (its own database), a folder-installed
- * application built from the configuration fixture with a two-member team, and the scripted Codex app-server
- * (`tests/fixtures/agent-runtimes-fake-cli.mjs`, signed in, three models; its turns end at once). No model, no
- * account, no key.
+ * application built from the configuration fixture with a two-member team, and the scripted Codex, Antigravity and
+ * Grok CLIs (`tests/fixtures/agent-runtimes-fake-cli.mjs`). No model, no account, no key.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
  * Run (clean environment, resolved temp HOME):
@@ -55,9 +59,10 @@ import {
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Json = Record<string, any>;
 
-// The scripted Codex app-server (`tests/fixtures/agent-runtimes-fake-cli.mjs` linked as `codex`): signed in, its `model/list`
-// offers M1..M3 with a reasoning effort (the Thinking row of a Codex model). The scripted AGY cannot back an application
-// team: the node's credential readiness marks `antigravity_cli` unsupported (application-provider-credential-readiness-adapter).
+// The scripted runtimes (`tests/fixtures/agent-runtimes-fake-cli.mjs`, linked as `codex`, `agy` and `grok`; the link's name
+// picks the runtime). Codex: signed in, its `model/list` offers M1..M3 with a reasoning effort (the Thinking row of a
+// Codex model); its turns end at once. Antigravity and Grok answer their sign-in reads from the state folder
+// (`agy-account`, `grok-account`), which LS-06 switches.
 const FAKE_CLI = path.resolve(import.meta.dirname, "../../fixtures/agent-runtimes-fake-cli.mjs");
 const CODEX = "codex_app_server";
 const M1 = "gpt-5.6-luna";
@@ -248,10 +253,12 @@ describe("what an application's team launches with after its Configure settings 
   beforeAll(async () => {
     fs.mkdirSync(fakeBin, { recursive: true });
     fs.mkdirSync(fakeState, { recursive: true });
-    fs.symlinkSync(FAKE_CLI, path.join(fakeBin, "codex"));
+    for (const name of ["codex", "agy", "grok"]) fs.symlinkSync(FAKE_CLI, path.join(fakeBin, name));
     fs.writeFileSync(path.join(fakeState, "codex-account"), "signedIn");
     fs.writeFileSync(path.join(fakeState, "codex-models"), [M1, M2, M3].join(","));
     fs.writeFileSync(path.join(fakeState, "codex-turn"), "complete");
+    fs.writeFileSync(path.join(fakeState, "agy-account"), "signedIn");
+    fs.writeFileSync(path.join(fakeState, "grok-account"), "signedIn");
     const port = await reserveLoopbackPort();
     const server = await startBuiltTestServer({
       runtimeRoot,
@@ -262,6 +269,8 @@ describe("what an application's team launches with after its Configure settings 
         OLLAMA_HOSTS: "http://127.0.0.1:9",
         LMSTUDIO_HOSTS: "http://127.0.0.1:9",
         CODEX_APP_SERVER_COMMAND: path.join(fakeBin, "codex"),
+        ANTIGRAVITY_CLI_COMMAND: path.join(fakeBin, "agy"),
+        GROK_BUILD_COMMAND: path.join(fakeBin, "grok"),
         FAKE_RUNTIME_STATE_DIR: fakeState,
       }),
     });
@@ -437,6 +446,45 @@ describe("what an application's team launches with after its Configure settings 
       writer: { runtimeKind: CODEX, llmModelIdentifier: M2, llmConfig: null },
       editor: { runtimeKind: CODEX, llmModelIdentifier: M1, llmConfig: null },
     });
+    await reset();
+  }, 300_000);
+  it("LS-06 a team on Antigravity or on Grok: runnable while its runtime is signed in; signed out, the readiness asks for its sign-in, not \"unavailable\", and the team does not start (CR-005)", async () => {
+    const cases = [
+      { runtimeKind: "antigravity_cli", model: "gemini-3.8-flash-low", account: "agy-account", signedOutDetail: /Run `agy` to sign in/ },
+      { runtimeKind: "grok_build", model: "grok-4.7", account: "grok-account", signedOutDetail: /You are not authenticated/ },
+    ];
+    for (const entry of cases) {
+      await save({ kind: "AGENT_TEAM", defaults: { runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model }, memberProfiles: [] });
+      fs.writeFileSync(path.join(fakeState, entry.account), "signedIn");
+      const signedIn = await view();
+      note(`LS-06.${entry.runtimeKind}.signedIn`, { readiness: signedIn.readiness, issues: signedIn.slots[0].issues });
+      expect(signedIn.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+
+      fs.writeFileSync(path.join(fakeState, entry.account), "signedOut");
+      const signedOut = await waitUntil(`LS-06.${entry.runtimeKind}: signed out read`, () => view(),
+        (current) => current.readiness.status !== "RUNNABLE");
+      const issues = signedOut!.readiness.issues as Json[];
+      note(`LS-06.${entry.runtimeKind}.signedOut`, { readiness: signedOut!.readiness });
+      expect(signedOut!.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
+      expect(issues.length).toBeGreaterThan(0);
+      // Every issue is the sign-in one (the web shows its sign-in notice from this cause), none says the runtime is
+      // missing or unsupported.
+      for (const issue of issues) {
+        expect(JSON.stringify(issue)).toContain("SIGN_IN_REQUIRED");
+        expect(JSON.stringify(issue)).toContain(entry.runtimeKind);
+        expect(String(issue.message)).toMatch(entry.signedOutDetail);
+        expect(String(issue.message)).not.toMatch(/unsupported|not installed|runtime is unavailable/i);
+      }
+      const ensured = await studio.rest("POST", `/applications/${encodedId()}/backend/ensure-ready`);
+      const page = ensured.status === 200 ? await studio.rest("GET", `/applications/${encodedId()}/page`) : null;
+      const started = page?.status === 200
+        ? await studio.rest("POST", `${page.body.pagePath as string}/backend/queries/launchProbeRun`,
+          { input: { launchRequestId: `als-${randomBytes(4).toString("hex")}`, text: "signed out" } })
+        : ensured;
+      note(`LS-06.${entry.runtimeKind}.launchSignedOut`, { status: started.status, body: started.body });
+      expect(started.status).not.toBe(200);
+      fs.writeFileSync(path.join(fakeState, entry.account), "signedIn");
+    }
     await reset();
   }, 300_000);
 });
