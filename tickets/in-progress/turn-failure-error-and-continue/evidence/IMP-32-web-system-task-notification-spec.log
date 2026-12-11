@@ -1,0 +1,35 @@
+# IMP-32 web-system-task-notification-spec
+# command:  (cd autobyteus-web && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts --no-watch)
+# commit:   bdb19d4a0b (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T08:01:39Z .. 2026-12-11T08:01:57Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-32-web-system-task-notification-spec.full.log (25 lines; not committed, excerpt below)
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+...
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts (25 tests) 459ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  08:01:44
+   Duration  12.79s (transform 7.03s, setup 11.11s, collect 105ms, tests 459ms, environment 437ms, prepare 271ms)

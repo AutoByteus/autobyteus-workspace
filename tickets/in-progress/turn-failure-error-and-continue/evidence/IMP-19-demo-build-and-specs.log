@@ -1,0 +1,66 @@
+# IMP-19 demo-build-and-specs
+# command:  (cd autobyteus-web && env -u NODE_ENV pnpm build:mobile-web --demo && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run demo scripts/__tests__/mobileBuildChecks.spec.ts scripts/__tests__/demoImportBoundary.spec.ts --no-watch --maxWorkers=2)
+# commit:   47653034fd (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T06:08:29Z .. 2026-12-11T06:09:51Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-19-demo-build-and-specs.full.log (370 lines; not committed, excerpt below)
+
+> autobyteus@1.5.16-beta.3 build:mobile-web /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+> autobyteus@1.5.16-beta.3 generate /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ℹ ✓ 4975 modules transformed.
+ℹ ✓ built in 44.49s
+✔ Client built in 44515ms
+ℹ ✓ 1 modules transformed.
+ℹ ✓ built in 36ms
+✔ Server built in 105ms
+Demo web assets written to /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/dist-mobile-demo/public
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ RUN  v3.2.7 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 513ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  501ms
+ ✓ scripts/__tests__/demoImportBoundary.spec.ts (2 tests) 1071ms
+   ✓ the demo boundary > has no product file importing demo/  1069ms
+ ✓ demo/__tests__/demoWorld.spec.ts (7 tests) 30ms
+ ✓ demo/__tests__/demoStreams.spec.ts (16 tests) 243ms
+ ✓ demo/__tests__/demoParticipantMessages.spec.ts (6 tests) 21ms
+ ✓ demo/__tests__/demoInventory.spec.ts (3 tests) 20ms
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+...
+[demo] no run no-such-member for /ws/agent/no-such-member
+[demo] no run solution_designer_0279a6f2 for /ws/agent/solution_designer_0279a6f2
+
+ ✓ demo/__tests__/demoStreams.spec.ts (16 tests) 243ms
+stderr | demo/__tests__/demoParticipantMessages.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoInventory.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | demo/__tests__/demoParticipantMessages.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoInventory.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ demo/__tests__/demoParticipantMessages.spec.ts (6 tests) 21ms
+ ✓ demo/__tests__/demoInventory.spec.ts (3 tests) 20ms
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  06:09:29
+   Duration  21.54s (transform 7.96s, setup 32.70s, collect 1.97s, tests 1.90s, environment 3.16s, prepare 1.65s)

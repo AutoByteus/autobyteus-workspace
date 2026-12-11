@@ -124,8 +124,8 @@ const turnsOf = async () => (existsSync(turnLog) ? (await fs.readFile(turnLog, '
 /** The run's raw traces, archived segments first and the active file last: failed turns and continues are records of them. */
 const traceRecords = async runId => {
   const runDir = path.join(dataDir, 'memory', 'agents', runId);
-  const archiveDir = path.join(runDir, 'raw_traces_archive');
-  const files = existsSync(archiveDir) ? (await fs.readdir(archiveDir)).filter(name => name.endsWith('.jsonl')).sort().map(name => path.join(archiveDir, name)) : [];
+  // A runtime switch archives the old runtime's records as `raw_traces_<index>.jsonl` segments beside the active file.
+  const files = (await fs.readdir(runDir)).filter(name => /^raw_traces_\d{6}\.jsonl$/.test(name)).sort().map(name => path.join(runDir, name));
   files.push(path.join(runDir, 'raw_traces_active.jsonl'));
   const records = [];
   for (const file of files) if (existsSync(file)) records.push(...(await fs.readFile(file, 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)));

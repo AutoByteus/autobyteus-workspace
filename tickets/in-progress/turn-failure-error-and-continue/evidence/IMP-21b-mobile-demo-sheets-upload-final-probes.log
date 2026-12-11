@@ -1,0 +1,27 @@
+# IMP-21b mobile-demo-sheets-upload-final-probes
+# command:  (cd autobyteus-web && rc=0; for p in sheets upload final; do env -u NODE_ENV node tests/e2e/mobile-demo-$p-probe.mjs || rc=1; done; exit $rc)
+# commit:   a756e3dc3e (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T06:36:54Z .. 2026-12-11T06:39:49Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-21b-mobile-demo-sheets-upload-final-probes.full.log (9 lines; not committed, excerpt below)
+
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-final iphone-440x956: 0 findings, 0 errors
+mobile-demo-final ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-final ipad-landscape-1180x820: 0 findings, 0 errors
+...
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-final iphone-440x956: 0 findings, 0 errors
+mobile-demo-final ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-final ipad-landscape-1180x820: 0 findings, 0 errors

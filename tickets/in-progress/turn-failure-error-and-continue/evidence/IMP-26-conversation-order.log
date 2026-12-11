@@ -1,0 +1,39 @@
+# IMP-26 conversation-order
+# command:  (cd /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue && env -u NODE_ENV pnpm test:conversation-order)
+# commit:   aa64de5dba (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T07:36:43Z .. 2026-12-11T07:38:04Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-26-conversation-order.full.log (21494 lines; not committed, excerpt below)
+
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 5572ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 337ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 50208ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+...
+
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 50208ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run is opened at any step, also while it compacts  2010ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the page reconnects at any step, also while the run compacts  2636ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected  8302ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts  1172ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts  1052ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected  5084ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts  554ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts  684ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected  3670ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run is opened at any step, also while it compacts  1132ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the page reconnects at any step, also while the run compacts  1321ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected  7492ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts  1112ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts  1316ms
+   ✓ autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected  7187ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts  1011ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the page reconnects at any step, also while the run compacts  1195ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run goes on while the page is disconnected  2934ms
+
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  07:36:51
+   Duration  73.22s (transform 17.31s, setup 42.49s, collect 26.83s, tests 56.12s, environment 3.09s, prepare 1.77s)
