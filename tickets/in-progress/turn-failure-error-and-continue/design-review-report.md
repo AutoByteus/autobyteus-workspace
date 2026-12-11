@@ -2,19 +2,36 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-014; DEC-020; behavior unchanged since SR-005)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (SR-015; DEC-020; DEC-021 (B), decided by the Solution Designer on the user's direction of 2026-12-11)
 - Upstream Investigation Notes: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/investigation-notes.md` (rows "Failure record in raw traces (SR-009)", "Tail read cost (SR-009)")
 - Upstream Solution Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/solution-revision-record.md`
-- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-014 as amended, commits `2f2abb80cd`, `9b8014300f`; "SR-014 answers to ARCH-REV-011" wins over the SR-014 text, "SR-014 revision" wins over DS-007's delivery, "SR-013 revision" over the Org carrier rows at `:558` and `:654`, "SR-012 revision" over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
-- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-014.md`; `code-review-report.md` CRR-004 (CR-008 Design Impact); `follow-ups.md` FU-008; `handoff-architecture-review-sr-013.md`; `code-review-report.md` CRR-003 (CR-006 Local Fix, CR-007 Design Impact, from API-REV-001); `docs/design-cases.md` Case 47; `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
-- Relevant Solution Revision IDs: SR-001..SR-014
+- Reviewed Design Spec: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-spec.md` (SR-015, commit `afc5a3a450`; "SR-015 revision" adds to SR-014; SR-014 as amended, commits `2f2abb80cd`, `9b8014300f`; "SR-014 answers to ARCH-REV-011" wins over the SR-014 text, "SR-014 revision" wins over DS-007's delivery, "SR-013 revision" over the Org carrier rows at `:558` and `:654`, "SR-012 revision" over the earlier Dependency Rules, "SR-011 revision" over SR-010, "SR-010 revision" over SR-009's "Derived facts", SR-009 over the earlier sections)
+- Supplemental Task Artifacts Reviewed: `handoff-architecture-review-sr-015.md`; `code-review-report.md` CRR-007 (CR-010 Design Impact, CR-011 Local Fix); requirements-doc.md DEC-021; `tickets/done/usage-limit-fallback-646/requirements-doc.md` DEC-003; `handoff-architecture-review-sr-014.md`; `code-review-report.md` CRR-004 (CR-008 Design Impact); `follow-ups.md` FU-008; `handoff-architecture-review-sr-013.md`; `code-review-report.md` CRR-003 (CR-006 Local Fix, CR-007 Design Impact, from API-REV-001); `docs/design-cases.md` Case 47; `handoff-architecture-review-sr-012.md`; `code-review-report.md` (CRR-001: CR-002 Design Impact; CR-001, CR-003..CR-005 Local Fixes); `evidence/code-review/CRR-001-module-graph*`; `handoff-architecture-review-sr-011.md`, `handoff-architecture-review-sr-010.md`, `handoff-architecture-review-sr-009.md`; Product UI/UX spec (Approved, `0ac618ab`; unaffected); probes (PRB-001 frame order)
+- Relevant Solution Revision IDs: SR-001..SR-015
 - Architecture Review Revision Record: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-012`
-- Current Review Round: `12`
-- Trigger: SR-014 amended for ARCH-REV-011 (AR-017, AR-018 and the three residuals)
-- Prior Review Round Reviewed: 11 (`ARCH-REV-011`, Fail on SR-014)
-- Latest Authoritative Round: 12
+- Current Architecture Review Revision ID: `ARCH-REV-013`
+- Current Review Round: `13`
+- Trigger: SR-015, answer to CRR-007 (CR-010 Design Impact, CR-011 Local Fix) and DEC-021 (B)
+- Prior Review Round Reviewed: 12 (`ARCH-REV-012`, Pass on SR-014 as amended)
+- Latest Authoritative Round: 13
 - Current-State Evidence Basis: branch at `23077c41a4` (merged base `5fb7eccc55`). Opened: `agent-turn-failures.ts`, `lifecycle-status-event-transformer.ts`, `runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`, `run-memory-file-store.ts` (append, rotate for switch, prune), `standalone-agent-run-lifecycle-service.ts:299-330`, `configured-agent-switch-attempt.ts`, `late-usage-limit-classification.ts` with its three runtimes, `memory-ingest-input-processor.ts:62-103`, the current `turn-failure-records.ts` fold, `historical-replay-event-identity.ts`, PRB-001's frame order. Module edges between `agent-memory`, `agent-execution` and `agent-execution/turn-failures` listed by import.
+- Round 13 evidence (head `afc5a3a450`):
+  - **The switch path:**
+    - `standalone-in-place-runtime-switch.ts:85-102` (`plan()` reads `getCatalogRow`; no row means "the run's record was not found");
+    - `agent-run-history-catalog-service.ts:155-162` (`recordPreparedUnit` writes no row) and `:201-219` (`commitRunRuntimeSwitch` derives `cataloged` and `archived` from the row);
+    - `agent-run-runtime-switch-commit.ts` (`not_found` when not cataloged; the commit writes metadata only).
+  - **Org catalog:** `agent-org-run-history-catalog-service.ts:42-66` (its `getCatalogRow` reads `CollaborationRunHistoryCatalogCore`, whose row state is shared per memory folder, `collaboration-run-history-catalog-core.ts:34-62`).
+  - **Construction:** `process-run-supervisor.ts:204` (the agent catalog), `:273` (the Org manager), `:288-296` (the lifecycle gets the supervisor's agent catalog), `:339` (the Org catalog).
+  - **Model Routing:**
+    - `run-events-composition.ts:128-145`: `describeRun` reads the live run, with no catalog or top-level filter, then `LiveAgentRoots` → `liveAgentRootOf`;
+    - `usage-limit-fallback-646` DEC-003 is "(a) every run (started by a person, delegated, Team members)".
+  - **Web:**
+    - `RunListRow.vue:36-39,183` (the Org dot is liveness only; the Org run is held);
+    - `workspaceTeamAggregateStatus.ts:38-40` (`displayedTeamStatus`);
+    - `workspaceHistoryTeamBranchStatus.ts:41-46` (`teamRunStatus` normalizes `initializing`);
+    - `mobileRunListRows.ts:112-131` (the phone's Org row is `Running`/`Offline`);
+    - `useMobileRunTree.ts:53-67` (only shown trees are held).
+  - **The feed's `RunState`:** `run-status-service.ts:157-166` (the Org `status` is the fold over its agents; `lastTurnFailed` comes from offline agents).
 - Round 12 evidence:
   - `agent-run-metadata-types.ts:11` (`memoryDir` is a required stored field).
   - `standalone-agent-run-lifecycle-service.ts:513` (the run is activated with `memoryDir: metadata.memoryDir`, so the binder's stored folder is the folder the run writes).
@@ -42,7 +59,32 @@
 - Round 7 evidence: `run-memory-file-store.ts:182-190` (the two named archive methods exist and are public); `autobyteus-ts/src/memory/store/jsonl-log-file.ts` (`scanJsonlRecordsFromStart`, `readLastJsonlRecord`, private `splitLines`/`parseCompleteRecord`); `usage-limit-switch-listener.ts:138` (R-18 notice has no turn id); the sender list in `system-task-notification-senders.ts`.
 - Review scope: SR-009 changes only where the failure is kept and how "open", "closed" and "continued" are read. Everything else of SR-008 (passed in ARCH-REV-005) is unchanged and was not reopened.
 
-## Round 12 Summary
+## Round 13 Summary
+
+SR-015 answers the code review's CR-010 and CR-011, and DEC-021 (B).
+
+**CR-010: one owner for "this run exists and is not archived".**
+- Verified in code: an Org agent unit has no agent-catalog row (`recordPreparedUnit`). The in-place switch's `plan()` and its commit both treat no row as "not found". So every in-place switch of an agent unit is refused: Continue's "Switch and continue" and Model Routing's switch alike.
+- `standingOf(runId)` on the agent catalog gives one answer:
+  - a run with its own row: that row;
+  - a run without one whose metadata has `containedIn`: its Org's catalog row;
+  - otherwise `absent`.
+  It is right on ownership: a unit is listed, archived and deleted with its Org, so the Org's row is the unit's standing. `plan()` and the commit read the same answer.
+- The Settings updater keeps its own check, and its plan never reaches the commit for a unit, so nothing changes there.
+- The new dependency lies within `run-history/services` (the agent catalog takes the Org catalog), so there is no new module edge.
+- **Scope:** Model Routing reaching Org agent units. 646 DEC-003 chose "(a) every run (started by a person, delegated, Team members)". An Org's agent unit is a run, so "every run" covers it; the design's paraphrase names Orgs, but the decided option is "every run". Model Routing's trigger has no top-level filter (`describeRun` reads the live run). The refusal was a defect inside the approved scope, not a new policy.
+- **The table of contained-unit sources** along the Continue, Switch and Status paths matches what I traced over rounds 10–13. I found no other top-level-only record on these paths. `restart-resume-composition` and the token-usage capturer also read agent rows, but neither is on these paths.
+
+**CR-011** (Local Fix): the phone holds tree state only for shown trees (`useMobileRunTree.ts:59-67`). Holding each shown top-level entry's run, as the desktop does per row (`RunListRow.vue:183`), is the proportionate fix.
+
+**DEC-021 (B)** is recorded as decided by the Solution Designer under the user's explicit hand-over (requirements-doc.md:212). I do not reopen it. The rule reuses the Team rule over the Org's feed `RunState`:
+- The server already folds a live Org's units (`status`) and sets `lastTurnFailed` for offline units, including a stopped Org's units from SR-013.
+- The desktop already holds the Org run. The phone will, by CR-011.
+- The Org row's status must normalize `initializing` to `Running` before `displayedTeamStatus`, as `teamRunStatus` does.
+
+I walked all nine rows of the SR-015 walk, and they hold. No finding.
+
+### Round 12 summary (kept for context)
 
 The SR-014 amendment resolves both findings and takes all three residuals.
 
@@ -236,7 +278,7 @@ Pass. These are removed and nothing is left behind: `TurnFailureRecorder`, `turn
 
 ## Design Walk Verdict
 
-`Pass` (round 12). The corrected rows hold: a stopped standalone run's Continue and Switch-and-continue go through `inputRefusal` → `resolveRoot` → the stored folder → claim → post or switch; the stopped Org agent unit goes `unitRootOf` → `{ kind: "agent", root }` → the stored folder. Round 11 (`Fail`), AR-017. My walk of SR-014's eight rows:
+`Pass` (round 13): SR-015's nine rows hold. TFC-04h/04k go `unitRootOf` → the unit's root → `plan()` (`standingOf` → the Org row) → commit → post. An archived Org gives `archived`. A Team unit and a Settings save are unchanged. Model Routing reaches the same switch. MSP-83-2/3 go through held run states to the Team rule. A live Org with a working unit reads Running by the fold. Round 12: `Pass`. The corrected rows hold: a stopped standalone run's Continue and Switch-and-continue go through `inputRefusal` → `resolveRoot` → the stored folder → claim → post or switch; the stopped Org agent unit goes `unitRootOf` → `{ kind: "agent", root }` → the stored folder. Round 11 (`Fail`), AR-017. My walk of SR-014's eight rows:
 - **Team rows (CR-001):** Pass. `admitForInput` gives a restored `RootTeamRun`, and `memberMemoryDirOf` names a member that has not started.
 - **Stopped Org, agent unit (CR-006):** Fail. `unitRootOf(…, restore)` → `roots.agent(id, true)` → `resolveRoot` registers the root with no agent ready. The `agent` binding then has no memory directory (no accessor; `activeAgentRun()` is null), so the answer is `not_continuable`.
 - **Stopped Org, Team unit member:** Pass.
@@ -286,7 +328,7 @@ Round 6 walk (superseded where marked):
 
 ## Findings
 
-None open (round 12). AR-017 and AR-018 are resolved by the SR-014 amendment, and CRR-004 CR-008 is resolved in design. Round 11 findings (resolved; kept for context):
+None open (round 13). SR-015 resolves CRR-007 CR-010 in design. CR-011 is a Local Fix, and DEC-021 (B) is in the requirements basis. Round 12: none open. AR-017 and AR-018 are resolved by the SR-014 amendment, and CRR-004 CR-008 is resolved in design. Round 11 findings (resolved; kept for context):
 
 ### AR-017: the `agent` root's binding has no memory directory for an agent that has not started, and the standalone row names no root
 
@@ -353,6 +395,11 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Residual Risks
 
+- **Construction order for `standingOf`'s Org catalog** (round 13):
+  - In `process-run-supervisor.ts` the agent catalog is built at `:204`, before the Org manager (`:273`) and the Org catalog (`:339`). So "passed where both are built" needs a lazy accessor (for example `orgCatalog: () => agentOrgRunHistoryCatalogService`) or a reorder.
+  - The other `new AgentRunHistoryCatalogService(memoryDir)` sites, including the lifecycle's default, would answer `absent` for a unit. None of them is on the switch path, but the switch's tests should use the wired instance.
+- **`standingOf` inside the commit's queue** (round 13): the commit computes the answer inside the agent catalog's queue. So the read it shares with the public `standingOf` must not enqueue on that queue again.
+- **The Org row and background tasks** (round 13): the Org row has no background presentation. A stopped Org with an open unit failure and another unit's background task reads Error, while a Team row shows the background first (`teamActivityOf`). That is consistent with DEC-021's dot-only row, and it is noted so that tests do not expect the Team row's activity there.
 - **The `OrgUnitRoot` home** (round 12): it is declared in `agent-org-execution/container`, which adds a depth-2 edge inside the existing component. Declaring it in `agent-org-execution/domain`, which `services/agent-streaming` already imports, would keep the import on an existing edge. This is a suggestion only.
 - **The implementer's graph comparison** must show 114 pairs, equal to base. The component through `agent-org-execution/services` is FU-005's.
 - (Round 11 residuals below are taken by the amendment.)
@@ -373,7 +420,7 @@ Implementation engineer (primary pass handoff); Solution Designer informed.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-012 is answered by the stored folder)
+- Review Decision: `Pass` (round 13)
+- Material-Premise Gate: `Pass`
 - Score: overall 10/10; every category 10
-- Notes (round 12): SR-014, as amended, resolves AR-017, AR-018 and CRR-004 CR-008 (CR-006 by construction). Implementation replaces `restoreUnitRootOf` from `859062b7a7`. No `Low` finding. Round 11: SR-014's cause and rule are accepted. AR-017 and AR-018 go to the Solution Designer. Round 10 notes: SR-013 resolves CRR-003 CR-007. The Local Fix CR-006 goes to implementation in the same round. API/E2E tests at `7b60c7b3c4` must pass unedited (TFC-04, 04b, 04d, 04e, 04f). No `Low` finding.
+- Notes (round 13): SR-015 resolves CRR-007 CR-010. CR-011 (Local Fix) and the DEC-021 Org row go to implementation in the same round. No `Low` finding. Round 12: SR-014, as amended, resolves AR-017, AR-018 and CRR-004 CR-008 (CR-006 by construction). Implementation replaces `restoreUnitRootOf` from `859062b7a7`. No `Low` finding. Round 11: SR-014's cause and rule are accepted. AR-017 and AR-018 go to the Solution Designer. Round 10 notes: SR-013 resolves CRR-003 CR-007. The Local Fix CR-006 goes to implementation in the same round. API/E2E tests at `7b60c7b3c4` must pass unedited (TFC-04, 04b, 04d, 04e, 04f). No `Low` finding.

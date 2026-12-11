@@ -313,3 +313,30 @@ None.
 - Score change: 9.6 → 10
 - Recommended recipient: implementation engineer; Solution Designer informed
 - Remaining risks or uncertainty: the report's Residual Risks (the `OrgUnitRoot` home, a suggestion; the implementer's graph comparison)
+
+### ARCH-REV-013 — Review of SR-015 (answer to CRR-007; DEC-021)
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/tickets/in-progress/turn-failure-error-and-continue/design-review-report.md`
+- Review round and trigger: round 13; SR-015 (commits `b4067f9c55`, `afc5a3a450`), Design Impact from CRR-007 CR-010; CR-011 Local Fix; DEC-021 (B)
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-review-sr-015.md`; Code Reviewer `code-review-report.md` CRR-007 (CR-010, CR-011)
+- Relevant solution revision IDs: SR-015
+- Prior authoritative decision: Pass (ARCH-REV-012)
+- Current authoritative decision: Pass
+- What changed in the review result:
+  - `standingOf` makes "exists, not archived" one answer, with a contained unit taking its Org's row. `plan()` and the commit use it.
+  - Model Routing on Org agent units falls within 646 DEC-003 (a), "every run".
+  - The contained-unit source table checked out.
+  - CR-011 and the DEC-021 Org row were verified against the web code. No new module edge.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CRR-007 CR-010 | Open (Design Impact, from code review) | Resolved in design | SR-015 | `standalone-in-place-runtime-switch.ts:85-102`; `agent-run-history-catalog-service.ts:155-162,201-219`; `agent-run-runtime-switch-commit.ts`; `run-events-composition.ts:128-145`; 646 DEC-003 |
+| AR-001..AR-018, CRR-001 CR-002, CRR-003 CR-007, CRR-004 CR-008 | Resolved | Resolved | — | unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Large` / `High`)
+- Score change: 10 → 10
+- Recommended recipient: implementation engineer, with CR-011 and the DEC-021 Org row; Solution Designer informed
+- Remaining risks or uncertainty: the report's Residual Risks (construction order of the Org catalog, `standingOf` inside the commit's queue, the Org row and background tasks)
