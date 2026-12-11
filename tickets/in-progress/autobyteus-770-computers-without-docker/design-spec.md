@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-006 (design revision after ARCH-REV-001; requirements baseline SR-004 + DEC-011)
+- Current solution revision ID: SR-007 (design revision: the engine's short folder; requirements baseline SR-004 + DEC-011)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 — the founder approved SR-002 ("I trust your technical understanding and recommendation", 2026-12-11) and decided DEC-009 (computers only on the extension) and "work on this ticket, not just the extension" (2026-12-11); SR-004's consequences (UC-003, UC-012, REQ-006, REQ-007, REQ-012, DEC-010) approved by the Solution Designer within that direction and told to the founder the same day.
 - Behavior-defining supplements: none.
 - User approval of the design: not required by the Task; the founder's rule: an architecture review Pass is the design approval (global memory, 2026-12-08). The data contract is shown to him first (his contract-first rule, DESIGN.md rule 13).
-- Design status: `Ready for architecture review` (round 2, SR-006: AR-001…AR-008 of ARCH-REV-001 addressed; see "SR-006 changes" at the end) for T-1 (macOS). T-2 (Linux) is designed here in shape; its host-specific facts (shared-folder roots, QEMU, `/dev/kvm`) wait for P-2 and come back as a narrow revision. The data contract was shown to the founder after P-3 (2026-12-11); DEC-011 (2026-12-11): the install card belongs to the error-card ticket in the 8001 node, this ticket does not wait for it.
+- Design status: `Ready for architecture review` (round 3, SR-007: the engine's short folder `ctx.shortDir`, from implementation's Design Impact on CRR-001 F-1; see "SR-007 changes" at the end). Round 2 (ARCH-REV-002) passed SR-006 for T-1 (macOS). T-2 (Linux) is designed here in shape; its host-specific facts (shared-folder roots, QEMU, `/dev/kvm`) wait for P-2 and come back as a narrow revision. DEC-011 (2026-12-11): the install card belongs to the error-card ticket in the 8001 node.
 - Canonical investigation notes: `investigation-notes.md` (same folder).
 - Authorities read (2026-12-11): `references/design-principles.md` (in full), the worktree's `DESIGN.md` (in full), `references/design-examples.md` (Examples 3, 10–12, Common Bad-Practice Patterns, Case Studies), `references/ticket-scope.md`, `references/project-documents.md`, `references/handoff.md`, `references/finding-the-cause.md`, `templates/design-spec-template.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` (in full), `docs/modules/extensions.md`, `docs/modules/computers.md`, `GLOSSARY.md` (computers, engine).
 - Project design-principle conflicts: none.
@@ -37,7 +37,7 @@ The feature exchanges data across three boundaries and stores none of its own in
 | Field | Value | Meaning | Read by |
 | --- | --- | --- | --- |
 | `id` | `computer-engine` | folder, state key, route segment | Extension Manager (existing) |
-| `name`, `description` | "Computer Engine"; "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed; each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password." | the card | Extensions page (existing) |
+| `name`, `description` | "Computer Engine"; "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password." (and its zh-CN translation; CRR-001 F-2) | the card | Extensions page (existing) |
 | `version` | `1.0.0` | Update when the catalog's is higher | Extension Manager (existing) |
 | `contractVersion` | `3` | new: version 3 = version 2 plus the role `computer-engine` (C-2). An older AutoByteus would install it and keep using Docker Desktop, so it must show "Needs a newer AutoByteus" | `isSupportedContractVersion` |
 | `offeredOn` | `every-node` | the desktop's node and a Linux node not in a container | `isOfferedHere` (existing) |
@@ -79,6 +79,10 @@ What the role guarantees (not fields; P-1, P-1b, P-3 prove them): containers rea
 A `start` that cannot start the engine throws with the reason (core: `COMPUTER_START_FAILED`, "The Computer Engine could not start: <reason>").
 
 **`stop`** — input `{}`, output `{}`: stops the VM; every container in it stops with it. A stopped engine answers at once.
+
+**`ctx.shortDir`** (new context field, given only to a part whose `provides` is `computer-engine`, like `ctx.privateNetwork` is given only to the `private-network` role; SR-007) — a second folder of the extension with a short path, for files whose full path has a length limit: Lima's UNIX sockets must stay under 104 bytes on macOS (`UNIX_PATH_MAX`), measured after symbolic links are resolved, and `ctx.dir` (`<app data>/extensions/computer-engine/data`) leaves too little room (an account name of 9 characters already fails, CRR-001 F-1). Path: `<app data>/vm/<the first 6 hex digits of SHA-256 of the extension id>` (per extension, so Remove of one provider never deletes another's). Core neither creates nor fills it; the part creates it when needed. Kept on Update; deleted by core on Remove and by the start sweep of an unfinished Install, with `ctx.dir`. The Computer Engine keeps there Lima's home (`LIMA_HOME`) with its one instance `c` (its disk and sockets); everything else (downloads, Lima and the Docker CLI, `HOME` for `limactl`, the Docker config, the stamp) stays in `ctx.dir`.
+- Budget with the default app data folder `/Users/<name>/.autobyteus/server-data` (31 + n bytes): the longest socket `<shortDir>/c/ssh.sock.<16 digits>` is 69 + n bytes, so account names up to **34** characters work; the Docker socket `<shortDir>/c/sock/docker.sock` is shorter. A longer name or a longer custom app data folder is refused at Install, before any download, with the folder and its length named (the package's check, IR-002), and `start` checks the same.
+- Rejected: a folder in the user's home outside the app data (`~/.autobyteus/…`): it would put a test node's VM into the user's real AutoByteus folder (TESTING.md) and needs a second rule for custom data folders; shorter folders for every extension (option C): moves every installed extension's storage; a symbolic link: Lima resolves it.
 
 **`status`** (existing contract part 4) — `{ ready, message }` for the card: ready when installed and able to start; message "Stopped: starts when an agent creates a computer" or "Running".
 
@@ -125,7 +129,7 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 | UC-002, UC-010 | the role's guarantees: published port reached on the Mac's `127.0.0.1`; `host.docker.internal` reaches a server on the Mac's `127.0.0.1`; a file written by the container's root is owned by the Mac user (uid 501); the shared folder is read-only; cgroup `memory.max` 6442450944, `cpu.max` 400000 100000 | — | — | Yes |
 | UC-006 | last computer removed → `stop`: VM and all its processes gone; next `start` (warm 7.2 s) → the container left in the stopped engine is listed `exited` and removed by label | C-2 | — | Yes |
 | UC-006 | node stop: the server part's bounded stop | — | — | Yes: 4.05 s (graceful stop cut at 4 s, then forced) |
-| UC-007 | Remove deletes `ctx.dir` (3.7 GiB after use): nothing in `~/.lima` or `~/Library/Caches/lima` | — | — | Yes |
+| UC-007 | Remove deletes `ctx.dir` (3.7 GiB after use): nothing in `~/.lima` or `~/Library/Caches/lima` (SR-007: and `ctx.shortDir`) | — | — | Yes |
 | UC-012 | cleanup reads a released `computers.json` | C-4 | — | unit fixture (build) |
 
 - Checks run: **P-3, 2026-12-11 11:02–11:06**, `probes/p3/engine-part.mjs` (a disposable draft of the server part) and `probes/p3/walk.mjs` (core's side), against Lima 2.3.1 vz, Ubuntu 26.04 cloud image release-20261129, Docker 29.10.2 static (all four files matched their upstream SHA-256), on the founder's Mac in scratch folders only (`/private/tmp/ab770p3`), Docker Desktop untouched; evidence `evidence/P-3/walk.json`, `evidence/P-3/walk.log`. 17 of 18 steps passed; the 18th ("a `start` that cannot start says why") did not fail as planned because Lima creates a missing host folder instead of refusing it (finding 2).
@@ -167,7 +171,7 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 
 **DS-001 Install and Update (existing spine, new package; two framework rules added, AR-002).** Extensions page → `ExtensionManager.install`/`update` → installer (stage, verify package SHA) → `part.install(ctx)` of the staged package → `package/` swapped in → On.
 - **The node stops while a part installs (MP-1).** `stageAndPrepare` keeps the staged part it loaded in `installingParts` (new map, cleared in its `finally`); `stopAll` stops those parts too, each bounded at 5 s like the loaded ones. Generic: any extension whose `install` starts a process. The Computer Engine part's `stop(ctx)` stops (forced at the bound) whatever instance its Lima home holds.
-- **An Install that never finished (MP-1, REQ-004).** `startEnabled` (after the node listens) first sweeps unfinished installs: a folder `<extensions>/<id>/` with no `state.json` entry and no `package/` (Install writes the entry only after the swap, `runInstall` l.414) → if `package.new/` loads, its `stop(ctx)` (5 s), then the folder is deleted. A stale `package.new/` beside an installed `package/` (an Update cut by the node's stop) is deleted after its `stop(ctx)`. When `state.json` cannot be read, the sweep does nothing. So an Install stopped by quitting (stopped at once) or by a crash (stopped at the next start) leaves nothing.
+- **An Install that never finished (MP-1, REQ-004).** `startEnabled` (after the node listens) first sweeps unfinished installs: a folder `<extensions>/<id>/` with no `state.json` entry and no `package/` (Install writes the entry only after the swap, `runInstall` l.414) → if `package.new/` loads, its `stop(ctx)` (5 s), then the folder and the extension's `shortDir` (SR-007) are deleted. A stale `package.new/` beside an installed `package/` (an Update cut by the node's stop) is deleted after its `stop(ctx)`. When `state.json` cannot be read, the sweep does nothing. So an Install stopped by quitting (stopped at once) or by a crash (stopped at the next start) leaves nothing.
 - **The package's own order (MP-1, MP-2)**, in `install(ctx)`: (1) an earlier unfinished run of its own (no stamp `ctx.dir/engine.json`) is cleared: its instance force-stopped and deleted, partial files removed, downloads that match a pin kept; (2) every pin it needs is downloaded and checked into `ctx.dir/downloads/` before anything running is touched; (3) only when the stamp's pins differ from its own: the stamp is deleted, the old instance deleted, the new one created and provisioned offline and stopped, then the stamp `{ pins }` written; (4) downloads of other pins deleted. A network failure in an Update therefore fails in (2) with the old VM untouched.
 - **A failed Update after (3) began (MP-2).** The kept old version finds no stamp of its pins: its `status` says `{ ready: false, message: "Not set up: update it again in Settings → Extensions." }` and its `start` throws the same text (core: `COMPUTER_START_FAILED` "The Computer Engine could not start: Not set up: …"). The card shows the existing "Update to <v> failed: …" and Update stays offered. Rare: (3) is local and offline (VM creation, P-3 149 s).
 
@@ -204,7 +208,8 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 | `ComputerEngineRole` (new, `src/computers/computer-engine-role.ts`) | finding the provider (`enabledProvider("computer-engine")`), calling `start`/`stop`, reading `start`'s answer strictly (strings; `dockerCommand` absolute; `dockerHost` `unix://` + absolute), the refusal for no/unavailable provider from its extension item | engine state |
 | `ComputerDocker` (changed) | every `docker` call; the endpoint (`connect`/`disconnect`); the environment (process env without any `DOCKER_*`, plus `DOCKER_HOST`, `DOCKER_CONFIG`); refusing a call while disconnected ("The Computer Engine is not running.") | when to connect |
 | `computer-folders.ts` (changed) | shared-folder roots per OS, `withinSharedRoots`, the computers folder's real path, `engineHostFolders` | — |
-| `ExtensionManager` (changed) | telling listeners when a part was stopped (`onStopped`); stopping parts that are installing at the node's stop; sweeping unfinished installs at start; `roleUnavailableHere(role)`; the role value `computer-engine`, contract version 3 | what a role means |
+| `ExtensionStateStore` (changed) | the extension folders' paths, now also `shortDir(id)` (`<app data>/vm/<6 hex>`) | creating it (the part does) |
+| `ExtensionManager` (changed) | deleting `shortDir` on Remove and in the unfinished-install sweep (SR-007); telling listeners when a part was stopped (`onStopped`); stopping parts that are installing at the node's stop; sweeping unfinished installs at start; `roleUnavailableHere(role)`; the role value `computer-engine`, contract version 3 | what a role means |
 | `extension-availability.ts` (new, `src/extensions/domain/`) | the one availability rule: `unavailableReason(entry, host)` → `newerAutoByteus` / `container` / `platform` / `null`, and its local part `roleUnavailableReason(role, host)` → `container` when the role needs this computer (`computer-engine`) and the node runs in a container; `container` for an entry = `needsHostNetwork` or its role's local part | — |
 | The Computer Engine package (`autobyteus-extensions/computer-engine/`) | the pinned files, the VM, Docker in it, the stamp `engine.json`, clearing its own unfinished runs, `start`/`stop`/`status`, its own stop at node stop | computers |
 | Migration `20261211_remove_docker_desktop_computers` | removing the released app's Docker Desktop computers once | anything after |
@@ -290,6 +295,8 @@ Effective lines = non-blank, non-comment (L12). Nothing near 500 after the chang
 | `src/computers/computer-platform.ts` | **deleted** | 20 → 0 |
 | `src/compositions/computer-composition.ts` | engine, role, `onStopped` subscription; no platform check | 47 → ~55 |
 | `src/compositions/build-studio-server.ts` | `composeNodeExtensions` moved before `composeComputers`; `extensions` passed | 379 → ~380 |
+| `src/extensions/storage/extension-state-store.ts` | `shortDir(id)`; constructed with the app data folder as well (SR-007) | +4 |
+| `src/extensions/server-parts/server-part-host.ts` | `load(…, shortDir)`; `ctx.shortDir` for `provides === "computer-engine"` (SR-007) | +3 |
 | `src/extensions/services/extension-manager.ts` | `onStopped`; calls in `setEnabled(false)` and `unload`; `installingParts` stopped by `stopAll`; unfinished-install sweep in `startEnabled`; `roleUnavailableHere`; availability through the domain rule in `itemOf`, `verifiedEntry`, `updateOf` | 428 → ~455 |
 | `src/extensions/domain/extension-availability.ts` | new: the one availability rule and its local part | — → ~25 |
 | `src/extensions/domain/extension-description.ts` | versions `[1, 2, 3]`; role `computer-engine`; `provides: "computer-engine"` only with `contractVersion >= 3` | 86 → ~90 |
@@ -351,7 +358,9 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 | Engine start fails | `start_failed` cleanup: container skipped, record deleted, no record left → `stop` (stops a half-started VM) |
 | Provider turned Off during `start` | the part's lifecycle `stop` runs after the action in its queue; `onStopped` → `engineStopped` → `forget` queued after `ensureRunning` → records removed `computer_engine_stopped` |
 | Provider Update with computers running | `unload` stops the VM → `onStopped` → computers removed; the new version's `install` runs; next create starts it again |
-| Remove with computers | as Update, then `ctx.dir` deleted |
+| Remove with computers | as Update, then `ctx.dir` and `ctx.shortDir` deleted |
+| Account name of 35+ characters, or a long custom app data folder | Install refused before any download: "The Computer Engine cannot be installed in <folder>: its path is <n> bytes, and macOS allows sockets of 103 at most." (the package's check); `start` the same |
+| Two installed `computer-engine` providers (one off), the off one removed | each has its own `shortDir` (hash of its id): the other's VM is untouched |
 | Off with no computers | `engineStopped` finds no records; `forget` disconnects; nothing announced |
 | Node stop with computers | `stopAll` stops the VM (no `onStopped`); records stay; next start: DS-006 removes them `node_restarted` |
 | Node crash with VM running | next start: `engine.stop()` stops it; records removed |
@@ -396,3 +405,13 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 | AR-007 | migration folder `remove-docker-desktop-computers/`, ID in the class, prerequisite `20261207_sandboxes_to_computers` |
 | AR-008 | investigation notes and requirements: rootful Docker in the VM |
 | Residual U-5 | R-F, for API/E2E |
+
+## SR-007 changes (implementation Design Impact, CRR-001 F-1)
+
+| Item | Change |
+| --- | --- |
+| Lima's 104-byte socket limit inside `ctx.dir` | `ctx.shortDir` for the `computer-engine` role: `<app data>/vm/<6 hex of SHA-256(id)>`; Lima's home there, instance `c`; deleted on Remove and by the unfinished-install sweep; kept on Update. Account names up to 34 characters with the default data folder; longer ones refused at Install, named |
+| Owners | `ExtensionStateStore.shortDir(id)`; `ServerPartHost` gives it by role; `ExtensionManager` deletes it |
+| Contract docs | `docs/modules/extensions.md`: the role section names `ctx.shortDir` (contract version 3, not yet released, so the field is part of v3) |
+| C-1 | the card's disk text (CRR-001 F-2) |
+| No data migration | the folder is new; contract version 3 is unreleased |

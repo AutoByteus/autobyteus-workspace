@@ -10,6 +10,7 @@
 | SR-004 | Requirements | Founder 2026-12-11: computers only on the extension; build the whole ticket | N/A | Approved (macOS) | Approved (macOS); Linux pending P-2 | UC-003, UC-004 (Removed), UC-005 (Removed), UC-012, REQ-006, REQ-007, REQ-012, AC-005, AC-006, AC-011, DEC-004 (Superseded), DEC-009, DEC-010 | single engine; design starts |
 | SR-005 | Design (+ one requirements decision) | Architecture design; probe P-3; founder 2026-12-11 on the install card | P-3 findings 1–5; FU-770-04 | Approved (macOS); design not started | Requirements Approved (macOS); design Ready for architecture review (T-1) | design-spec.md (all); DEC-011 new; Out Of Scope line; ASM-002 Confirmed | contract C-1…C-4 validated 17/18 (18th explained); design complete for T-1 |
 | SR-006 | Design | Architecture review ARCH-REV-001 Fail (Design Impact) | AR-001…AR-008 | Ready for architecture review | Ready for architecture review (round 2) | design-spec C-3, C-4, DS-001, Ownership, Overlap, Dependency Rules, Interfaces, File Mapping, Design Walk, Risks; investigation-notes and requirements wording (AR-008); FU-770-04 | all findings addressed; no intended behavior changed |
+| SR-007 | Design | Implementation Design Impact (CRR-001 F-1): Lima's socket paths exceed 104 bytes inside `ctx.dir` | CRR-001 F-1, F-2 | Architecture review Pass (ARCH-REV-002) | Ready for architecture review (round 3) | design-spec C-1, C-2 (`ctx.shortDir`), DS-001, Ownership Map, File Mapping, Design Walk | short folder per extension in the app data; account names up to 34 characters |
 
 ## Revision Entries
 
@@ -77,3 +78,11 @@
 - Changes: see design-spec "SR-006 changes". Two generic extension-framework rules are added for REQ-004: `stopAll` also stops a part that is installing, and the start sweeps installs that never finished.
 - Intended behavior changed: No. Every change carries approved requirements: REQ-004 (an interrupted Install leaves nothing behind), REQ-007/REQ-009 (the right refusal), REQ-008. Offline on a host without a build, the refusal says the list of extensions cannot be read rather than guessing the platform; REQ-007 is met when the list can be read.
 - Next action: architecture review round 2
+
+### SR-007 — The engine's short folder (`ctx.shortDir`)
+
+- Phase and classification: Design, Design Impact (from implementation, after code review CRR-001 F-1)
+- Trigger: implementation engineer IR-002, 2026-12-11. Lima 2.3.1 refuses socket paths of 104 bytes or more, measured after resolving symlinks. With the default data folder, Install fails for account names of 9 characters or more. Inside `ctx.dir`, 12 characters is the best possible.
+- Options weighed: A (accept the limit, at most 12 characters: narrows REQ-001 for many real names); B (a short folder outside `ctx.dir`); C (shorter folders for every extension). Chosen: B, inside the app data folder (`<app data>/vm/<6 hex>`), given by role and deleted by core. Up to 34 characters with the default data folder; longer names are refused at Install with the reason.
+- Intended behavior changed: No. REQ-001's "every Apple-silicon Mac" holds for every account name up to 34 characters (macOS short names are typically far shorter). The remainder is refused clearly at Install, which REQ-004's "knows before" supports. The founder is informed.
+- Next action: architecture review round 3 (narrow), then implementation
