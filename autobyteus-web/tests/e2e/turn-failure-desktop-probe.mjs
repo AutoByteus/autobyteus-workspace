@@ -15,7 +15,11 @@
 //                  the model's answer follows, the run leaves Error; a second Continue is not offered.
 //   TF-D-04 AC-004, AC-007  A second failure and a graceful server restart: two cards, Continue on the newest only; the
 //                  stopped run reads Error (not Stopped) in the list and the header, and the cards stay.
-//   TF-D-05        The same card in a dark window.
+//   TF-D-05        The same card, with its Switch model form open, in a dark window.
+//   TF-D-06 AC-012, AC-013  Switch model on the latest card (the node's runtimes: the scripted Antigravity CLI is the one other
+//                  runtime that can run): the form lists only what can run now (not the failed, blocked Codex model),
+//                  "Switch and continue" switches the run in place and continues once: the switch marker row, then the
+//                  continue notice, the answer on the new runtime, the run's launch changed, no Codex turn, the run out of Error.
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `node tests/e2e/turn-failure-desktop-probe.mjs`
 // (`--output-dir=<dir>`, `--browser-executable=<path>`). About 3 minutes.
@@ -37,6 +41,7 @@ const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const serverDir = path.join(path.dirname(webDir), 'autobyteus-server-ts');
 const appEntry = path.join(serverDir, 'dist', 'app.js');
 const codexFake = path.join(serverDir, 'tests', 'fixtures', 'codex-usage-limit-app-server.mjs');
+const agyFake = path.join(serverDir, 'tests', 'fixtures', 'agy-failure-cli.mjs');
 const arg = (name, fallback) => {
   const value = process.argv.find(item => item.startsWith(`--${name}=`));
   return value ? value.slice(name.length + 3) : fallback;
@@ -90,7 +95,8 @@ const startServer = async () => {
     cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'test', LOG_LEVEL: 'WARN', HTTP_ACCESS_LOG_MODE: 'off',
       AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, CODEX_APP_SERVER_COMMAND: codexFake, CODEX_FAKE_STATE: stateFile,
-      CODEX_FAKE_LOG: turnLog, CODEX_FAKE_MODEL: MODEL, CODEX_FAKE_RESET_AT: RESET_AT, ...probeNodeEnvironment() } });
+      CODEX_FAKE_LOG: turnLog, CODEX_FAKE_MODEL: MODEL, CODEX_FAKE_RESET_AT: RESET_AT,
+      ANTIGRAVITY_CLI_COMMAND: agyFake, AGY_FAKE_CASE: 'linked_skills', ...probeNodeEnvironment() } });
   child.stdout.pipe(log); child.stderr.pipe(log);
   child.once('close', () => log.end());
   children.add(child);
@@ -297,12 +303,64 @@ try {
       const previous = page;
       page = dark.page;
       await selectRun();
-      await shot('TF-D-05-dark-card', dark.page);
-      const colors = await dark.page.locator('[data-testid="turn-failure-card"]').last().evaluate(card => ({ background: getComputedStyle(card).backgroundColor, color: getComputedStyle(card).color }));
+      await page.locator('[data-testid="turn-failure-switch"]').click();
+      await page.locator('[data-testid="turn-failure-picker-submit"]').waitFor({ timeout: 30_000 });
+      await sleep(500);
+      await shot('TF-D-05-dark-card-and-picker', dark.page);
+      const colors = await dark.page.evaluate(() => {
+        const read = (selector) => { const el = [...document.querySelectorAll(selector)].at(-1); return el ? { background: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color } : null; };
+        return { card: read('[data-testid="turn-failure-card"]'), picker: read('[data-testid="turn-failure-picker"]') };
+      });
       page = previous;
-      assert(colors.background !== 'rgb(254, 242, 242)', 'the dark card does not keep the light red background', colors);
+      assert(colors.card.background !== 'rgb(254, 242, 242)', 'the dark card does not keep the light red background', colors);
+      assert(colors.picker && colors.picker.background !== 'rgb(255, 255, 255)', 'the dark picker is not white', colors);
       return { colors };
     } finally { await dark.context.close(); }
+  });
+
+  await runCase('TF-D-06', async () => {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await selectRun();
+    const turnsBefore = (await turnsOf()).length;
+    const latest = cards().last();
+    await latest.locator('[data-testid="turn-failure-switch"]').click();
+    const picker = latest.locator('[data-testid="turn-failure-picker"]');
+    await picker.locator('[data-testid="turn-failure-picker-submit"]').waitFor({ timeout: 30_000 });
+    await picker.locator('[data-testid="turn-failure-model-row"]').waitFor({ timeout: 30_000 });
+    const triggerText = (await picker.locator('[data-test="chat-model-trigger"]').innerText()).replace(/\s+/g, ' ').trim();
+    await shot('TF-D-06-picker-open');
+    // The menu: only what can run now; Codex's failed, blocked model is not offered (a runtime with none left is not listed).
+    await picker.locator('[data-test="chat-model-trigger"]').click();
+    await page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 10_000 });
+    const runtimeRows = await page.locator('[data-test^="chat-runtime-"]').evaluateAll(list => list.map(row => row.getAttribute('data-test').replace('chat-runtime-', '')));
+    await shot('TF-D-06-model-menu');
+    assert(!runtimeRows.includes('codex_app_server'), 'Codex has no model that can run (its one model failed and is blocked): it is not listed', runtimeRows);
+    assert(runtimeRows.includes('antigravity_cli'), 'the Antigravity CLI is offered', runtimeRows);
+    await page.locator('[data-test="chat-runtime-antigravity_cli"]').click();
+    await sleep(500);
+    const offered = await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]').allInnerTexts();
+    assert(offered.length > 0, 'the runtime offers models', offered);
+    await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]').first().click();
+    await sleep(300);
+    const picked = (await picker.locator('[data-test="chat-model-trigger"]').innerText()).replace(/\s+/g, ' ').trim();
+    await shot('TF-D-06-model-picked');
+    await picker.locator('[data-testid="turn-failure-picker-submit"]').click();
+    await waitFor('the switch marker row', async () => (await conversationText()).includes('Agent runtime changed from Codex App Server (gpt-e2e) to Antigravity'), 60_000);
+    await waitFor('the answer on the new runtime', async () => (await turnsOf()).length === turnsBefore && /OK|CALLED/.test((await conversationText()).split('Continue the task where it was left off.').pop() ?? ''), 90_000);
+    await waitFor('the run leaves Error', async () => await headerStatus() !== 'error', 60_000);
+    await sleep(1_000);
+    const text = await conversationText();
+    const facts = await cardFacts();
+    const metadata = JSON.parse(await fs.readFile(path.join(dataDir, 'memory', 'agents', runId, 'run_metadata.json'), 'utf8'));
+    await shot('TF-D-06-after-switch');
+    assert(text.indexOf('Agent runtime changed from') < text.lastIndexOf('Continued after an error'), 'the switch marker row comes before the continue notice', text.slice(-700));
+    assert(text.split('Continue the task where it was left off.').length === 3, 'two continue notices in all: the first Continue, and this one', text.slice(-700));
+    assert((await turnsOf()).length === turnsBefore, 'no turn on Codex for the continue', await turnsOf());
+    assert(metadata.runtimeKind === 'antigravity_cli', "the run's launch is the picked runtime", metadata);
+    assert(facts.length === 2 && facts.every(card => !card.continueButton) && (await page.locator('[data-testid="turn-failure-picker"]').count()) === 0, 'no buttons and no form left', facts);
+    const lines = await failuresLines(runId);
+    assert(lines.filter(line => line.record === 'continued').length === 2, 'two failures, each continued once', lines);
+    return { triggerBefore: triggerText, picked, runtimesOffered: runtimeRows, modelsOffered: offered.slice(0, 5), headerStatus: await headerStatus(), launch: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier } };
   });
 
   // A refused socket is expected from the moment the server stops until its sockets reconnect (20 s after it is back).

@@ -214,12 +214,15 @@ export class DemoWorld {
   }
 
   private buildAgent(run: DemoRun, agentName: string, memberName: string | null, status: DemoStatus, minutes: number, key: string, failed = false): DemoAgent {
+    // An agent whose turn failed is launched on the model that failed (the failure names its launch).
+    const failure = failed && this.options.failedTurns === true
+      ? { message: DEMO_USAGE_LIMIT.message, runtimeKind: DEMO_USAGE_LIMIT.runtimeKind, llmModelIdentifier: DEMO_USAGE_LIMIT.llmModelIdentifier } : null;
     const agent: DemoAgent = {
       agentRunId: run.kind === 'agent' ? run.runId : `${snake(agentName)}_${hex(key)}`,
       key, agentName, definitionId: this.define('agent', agentName), memberName, status,
-      launch: { ...DEMO_DEFAULT_LAUNCH, workspaceRootPath: DEMO_WORKSPACE_ROOT },
+      launch: { ...DEMO_DEFAULT_LAUNCH, ...(failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : {}), workspaceRootPath: DEMO_WORKSPACE_ROOT },
       createdAt: this.minutesAgo(minutes + 30), lastActivityAt: this.minutesAgo(minutes), run, delegated: [],
-      failure: failed && this.options.failedTurns === true ? { message: DEMO_USAGE_LIMIT.message, runtimeKind: DEMO_USAGE_LIMIT.runtimeKind, llmModelIdentifier: DEMO_USAGE_LIMIT.llmModelIdentifier } : null,
+      failure,
     };
     this.agentsById.set(agent.agentRunId, agent);
     return agent;

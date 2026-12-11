@@ -60,6 +60,7 @@ await runDemoProbe('turn-failure-demo', async (tools) => {
   expect('Continue', (await continueButton.innerText()).trim() === 'Continue', 'the Continue button');
   const height = (await continueButton.boundingBox())?.height ?? 0;
   record.log.push({ where: 'Continue height', height });
+  expect('Continue is a phone touch target', height >= 44, `the button is ${height}px high`);
   const subtitleBefore = (await page.locator('[data-testid="mobile-run-subtitle"]').first().innerText()).trim();
   expect('run screen status', /^Error/.test(subtitleBefore), `the run screen reads "${subtitleBefore}", expected Error`);
   await shot('card-with-continue');
@@ -79,4 +80,69 @@ await runDemoProbe('turn-failure-demo', async (tools) => {
   await back();
   expect('list after Continue: the run is no longer Error', (await dotOf('Codex')) !== 'error', `Codex dot is "${await dotOf('Codex')}"`);
   await shot('run-list-after-continue');
+}, phone, { path: '/?scenario=failed-turn' });
+
+// Switch model and continue on the phone (autobyteus-83 REQ-009/010, UI spec UXJ-003, VIS-018/019): a fresh demo, the failed Codex
+// run. "Switch model" opens the form under the card's buttons; the node's suggestion is preselected with its pill; the product's
+// model menu is a bottom sheet on the phone and lists only what can run now (the failed, blocked model is not there); a pick and
+// "Switch and continue" give the switch marker row, then the continue notice, and the run leaves Error.
+await runDemoProbe('turn-failure-switch-demo', async (tools) => {
+  const { page, sleep, shot, expect, record } = tools;
+  const older = page.locator('[data-testid="mobile-run-list-show-older"]');
+  if (await older.count()) { await older.first().click(); await sleep(400); }
+  await page.locator('[data-test="mobile-run-row"]', { has: page.locator('[data-testid="mobile-run-name"]', { hasText: /^Codex$/i }) }).first()
+    .locator('[data-testid="mobile-run-open"]').click();
+  await page.locator('[data-testid="mobile-run-conversation"]').waitFor({ timeout: 15_000 });
+  const card = page.locator('[data-testid="turn-failure-card"]');
+  await card.waitFor({ timeout: 10_000 });
+
+  const switchButton = card.locator('[data-testid="turn-failure-switch"]');
+  expect('Switch model beside Continue', (await switchButton.innerText()).trim() === 'Switch model', 'the Switch model button');
+  const touch = (await switchButton.boundingBox())?.height ?? 0;
+  record.log.push({ where: 'Switch model height', height: touch });
+  expect('Switch model is a phone touch target', touch >= 44, `the button is ${touch}px high`);
+  await shot('card-with-switch');
+
+  await switchButton.click();
+  const picker = card.locator('[data-testid="turn-failure-picker"]');
+  await picker.waitFor({ timeout: 10_000 });
+  await picker.locator('[data-testid="turn-failure-model-row"]').waitFor({ timeout: 10_000 });
+  const trigger = picker.locator('[data-test="chat-model-trigger"]');
+  const triggerText = (await trigger.innerText()).replace(/\s+/g, ' ').trim();
+  record.log.push({ where: 'picker trigger', triggerText });
+  expect('the suggestion is preselected, with its pill', /sample-model/i.test(triggerText) && (await picker.locator('[data-testid="turn-failure-suggested-chip"]').innerText()).trim() === 'Suggested', `trigger reads "${triggerText}"`);
+  expect('the explanation', (await picker.locator('[data-testid="turn-failure-picker-explain"]').innerText()).startsWith('Switches this run to the model you pick'), 'the picker explanation');
+  await shot('picker-open');
+
+  // The product's model menu, as a sheet: Suggested first, then runtimes; the failed (blocked) model is not offered.
+  await trigger.click();
+  await page.locator('[data-test="chat-model-menu"]').waitFor({ timeout: 5_000 });
+  const menuText = (await page.locator('[data-test="chat-model-menu"]').innerText()).replace(/\s+/g, ' ');
+  expect('the menu lists Suggested before Runtimes', menuText.indexOf('Suggested') >= 0 && menuText.indexOf('Suggested') < menuText.indexOf('Runtimes'), menuText.slice(0, 200));
+  await shot('model-menu-sheet');
+  await page.locator('[data-test="chat-runtime-codex_app_server"]').click();
+  await sleep(400);
+  const codexModels = (await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+  record.log.push({ where: 'Codex models offered', codexModels });
+  expect('the failed, blocked model is not offered', !codexModels.some((text) => /Sample Codex model/.test(text)) && codexModels.some((text) => /Sample Codex mini/.test(text)), `Codex offers ${JSON.stringify(codexModels)}`);
+  await shot('model-menu-codex-models');
+  await page.locator('[data-test="chat-model-menu"] [role="menuitemradio"]', { hasText: /Sample Codex mini/ }).click();
+  await sleep(300);
+  expect('the pill shows only on the suggested model', (await picker.locator('[data-testid="turn-failure-suggested-chip"]').count()) === 0, 'no pill on a picked model');
+  await shot('picked-model');
+
+  // Switch and continue: the marker row, then the continue notice; the card loses its buttons; the run is not Error.
+  await picker.locator('[data-testid="turn-failure-picker-submit"]').click();
+  await page.getByText('Model changed from demo/sample-codex-model to demo/sample-codex-mini.', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await page.getByText('Continued after an error', { exact: true }).first().waitFor({ timeout: 10_000 });
+  await card.locator('[data-testid="turn-failure-actions"]').waitFor({ state: 'detached', timeout: 10_000 });
+  expect('the form is gone with the buttons', (await page.locator('[data-testid="turn-failure-picker"]').count()) === 0, 'no picker after the switch');
+  const body = await page.locator('[data-testid="mobile-run-conversation"]').innerText();
+  const marker = body.indexOf('Model changed from');
+  const notice = body.indexOf('Continue the task where it was left off.');
+  expect('marker row before the continue notice', marker >= 0 && notice > marker, `marker at ${marker}, notice at ${notice}`);
+  await shot('after-switch');
+  await sleep(9000);
+  const subtitle = (await page.locator('[data-testid="mobile-run-subtitle"]').first().innerText()).trim();
+  expect('after the switch the status left Error', !/^Error/.test(subtitle), `the run screen reads "${subtitle}"`);
 }, phone, { path: '/?scenario=failed-turn' });

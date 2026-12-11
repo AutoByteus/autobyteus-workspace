@@ -9,7 +9,7 @@
  * world's change bus; a Team or Org stream maps it to its contract. The world keeps the turn in the agent's conversation
  * and Activity, as a node keeps them.
  */
-import { agentPresentationPayloadSchemas } from '@autobyteus/agent-presentation-contracts';
+import { agentPresentationPayloadSchemas, agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agentStreaming/protocol/messageParser';
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
 import { replyFor, words } from './world/content/replies';
@@ -181,17 +181,32 @@ export class DemoRuntime {
   /**
    * The user's Continue on the agent's failed turn (`CONTINUE_TURN`, autobyteus-83): the failure is taken (one continue per
    * failure), a stopped run starts, the continue notice shows as its own row (no message of the person's), and the scripted
-   * turn follows. A failure that is not open is not continuable.
+   * turn follows. With `switchTo` (Switch and continue) the agent's launch changes first and the switch's marker row
+   * comes before the continue notice. A failure that is not open is not continuable.
    */
-  continueFailed(agent: DemoAgent): 'accepted' | 'not_continuable' {
+  continueFailed(agent: DemoAgent, switchTo: { runtimeKind: string; llmModelIdentifier: string } | null = null): 'accepted' | 'not_continuable' {
     if (!agent.failure) return 'not_continuable';
     agent.failure = null;
     if (this.world.statusOf(agent.run) === 'offline') this.start(agent.run);
     const content = 'Continue the task where it was left off.';
     const messageId = nextId('demo-notice');
+    const marker = switchTo ? this.switchLaunch(agent, switchTo) : null;
     conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.failed_turn_continue', content, messageId, ts: Math.floor(Date.now() / 1000) });
-    this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId } });
+    this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId }, ...(marker ? { marker } : {}) });
     return 'accepted';
+  }
+
+  /** The agent's launch becomes the picked one; the marker row says so as the node's does (a model change within one runtime, or a runtime change). */
+  private switchLaunch(agent: DemoAgent, to: { runtimeKind: string; llmModelIdentifier: string }): { sender_id: string; content: string; message_id: string } {
+    const from = { runtimeKind: agent.launch.runtimeKind, llmModelIdentifier: agent.launch.llmModelIdentifier };
+    const label = (side: { runtimeKind: string; llmModelIdentifier: string }) => `${agentRuntimeName(side.runtimeKind)} (${side.llmModelIdentifier})`;
+    const content = from.runtimeKind === to.runtimeKind && from.llmModelIdentifier !== to.llmModelIdentifier
+      ? `Model changed from ${from.llmModelIdentifier} to ${to.llmModelIdentifier}.`
+      : `Agent runtime changed from ${label(from)} to ${label(to)}.`;
+    agent.launch = { ...agent.launch, runtimeKind: to.runtimeKind, llmModelIdentifier: to.llmModelIdentifier };
+    const messageId = nextId('demo-notice');
+    conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.runtime_handover', content, messageId, ts: Math.floor(Date.now() / 1000) });
+    return { sender_id: 'system.runtime_handover', content, message_id: messageId };
   }
 
   /** The scripted turn; `attached` holds the names of the files the message carries. */
@@ -208,6 +223,8 @@ export class DemoRuntime {
         // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3); a platform
         // notice (the continue) is its own row, never the person's message.
         const notice = input.notice as { sender_id: string; message_id: string } | undefined;
+        const marker = input.marker as { sender_id: string; content: string; message_id: string } | undefined;
+        if (marker) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { ...marker, turn_id: turnId });
         if (notice) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { sender_id: notice.sender_id, content, message_id: notice.message_id, turn_id: turnId });
         else this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
         stream.inputRevision += 1;

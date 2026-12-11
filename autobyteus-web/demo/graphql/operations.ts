@@ -18,6 +18,7 @@ export type DemoOperations = {
   CollaborationParticipantMessages: [{ rootKind: string; rootRunId: string; agentRunId: string; before?: CollaborationParticipantMessagesCursor | null }, { collaborationParticipantMessages: CollaborationParticipantMessagesDto }];
   CreateWorkspace: [G.CreateWorkspaceMutationVariables, G.CreateWorkspaceMutation];
   EnsureProviderModelCatalog: [G.EnsureProviderModelCatalogMutationVariables, G.EnsureProviderModelCatalogMutation];
+  FallbackLaunchSuggestion: [G.FallbackLaunchSuggestionQueryVariables, G.FallbackLaunchSuggestionQuery];
   GetAgentDefinitionAvatars: [G.GetAgentDefinitionAvatarsQueryVariables, G.GetAgentDefinitionAvatarsQuery];
   GetAgentDefinitions: [G.GetAgentDefinitionsQueryVariables, G.GetAgentDefinitionsQuery];
   GetAgentOrgDefinitionAvatars: [G.GetAgentOrgDefinitionAvatarsQueryVariables, G.GetAgentOrgDefinitionAvatarsQuery];

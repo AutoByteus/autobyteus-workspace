@@ -79,6 +79,37 @@ describe('the demo streams', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
+  // autobyteus-83: Switch and continue: the agent's launch changes, the marker row comes before the continue notice.
+  it('/ws/agent: a Continue with switch_to changes the launch, writes the switch marker before the continue notice, and takes the failure once', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'demo/sample-claude-model' } } });
+    playOut();
+    const after = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(after.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toMatchObject({ outcome: 'accepted' });
+    const notices = after.filter((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION').map((frame) => [frame.payload.sender_id, frame.payload.content]);
+    expect(notices).toEqual([
+      ['system.runtime_handover', 'Agent runtime changed from Codex App Server (demo/sample-codex-model) to Claude Agent SDK (demo/sample-claude-model).'],
+      ['system.failed_turn_continue', 'Continue the task where it was left off.'],
+    ]);
+    expect(run.coordinator.launch).toMatchObject({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'demo/sample-claude-model' });
+    expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
+  });
+
+  it('/ws/agent: a switch within one runtime says the model changed', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-mini' } } });
+    playOut();
+    const marker = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.runtime_handover');
+    expect(marker!.payload.content).toBe('Model changed from demo/sample-codex-model to demo/sample-codex-mini.');
+  });
+
   it('the default demo has no failed turn: no run reads Error and no history holds a failure', () => {
     const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
     const stream = open(world, `/ws/agent/${world.allRuns().find((item) => item.key === 'codex-1')!.runId}`);

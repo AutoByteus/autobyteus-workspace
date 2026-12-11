@@ -70,6 +70,15 @@ describe('the demo world', () => {
     expect(blockedOf(report)).toEqual([['codex_app_server', 'demo/sample-codex-model', { until: '2026-11-19T15:00:00.000Z', by: 'Usage limit' }]]);
   });
 
+  // autobyteus-83: the picker's suggested model.
+  it('suggests a model of another runtime that can run now, never the failed model or one a usage limit holds', async () => {
+    const failing = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const suggest = async (runtimeKind: string, model: string) => (await demoGraphqlHandlers.FallbackLaunchSuggestion(
+      { agentDefinitionId: 'any', failedRuntimeKind: runtimeKind, failedLlmModelIdentifier: model }, failing)).fallbackLaunchSuggestion;
+    expect(await suggest('codex_app_server', 'demo/sample-codex-model')).toMatchObject({ runtimeKind: 'autobyteus', llmModelIdentifier: 'demo/sample-model' });
+    expect(await suggest('autobyteus', 'demo/sample-model')).toMatchObject({ runtimeKind: 'codex_app_server', llmModelIdentifier: 'demo/sample-codex-mini' });
+  });
+
   it('keeps a stopped run\'s Settings in memory, and refuses a live run\'s as the node does', async () => {
     const stopped = world.allRuns().find((run) => run.key === 'codex-1')!;
     const live = world.showcaseRun;

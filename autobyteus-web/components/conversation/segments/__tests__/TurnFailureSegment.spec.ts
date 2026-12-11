@@ -4,13 +4,15 @@ import { reactive } from 'vue';
 import type { TurnFailureSegment } from '~/types/segments';
 
 const active = reactive({
-  activeAgentContext: { state: { conversation: { messages: [{}, {}] } } } as unknown,
+  activeAgentContext: { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } } as unknown,
   canContinue: true,
   continueFailedTurnOf: vi.fn(async (_card: TurnFailureSegment, _switchTo: unknown) => undefined),
   canContinueFailedTurn(_runId: string) { return this.canContinue; },
 });
 vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => active }));
 const reading = vi.hoisted(() => vi.fn());
+const suggestion = vi.hoisted(() => vi.fn());
+vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
 }));
@@ -22,11 +24,16 @@ const segment = (overrides: Partial<TurnFailureSegment> = {}): TurnFailureSegmen
   runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5', pending: null, refusal: null, continued: false, ...overrides,
 }) as TurnFailureSegment;
 const mountCard = (card: TurnFailureSegment, messageIndex = 1) => mount(TurnFailureSegmentCard, { props: { segment: card, runId: 'run-1', messageIndex } });
-const REPORT = { checkedAt: 'x', agentRuntimes: [{ runtime: 'codex_app_server', name: 'Codex', limits: 'not reported', models: [{ id: 'gpt-5.5', name: 'GPT', blocked: { until: '2026-12-10T12:50:00.000Z', by: 'Weekly' } }] }] };
+const REPORT = { checkedAt: 'x', agentRuntimes: [
+  { runtime: 'codex_app_server', name: 'Codex', limits: 'not reported', models: [{ id: 'gpt-5.5', name: 'GPT', blocked: { until: '2026-12-10T12:50:00.000Z', by: 'Weekly' } }] },
+  { runtime: 'claude_agent_sdk', name: 'Claude', limits: 'not reported', models: [{ id: 'sonnet', name: 'Sonnet' }] },
+] };
 
 beforeEach(() => {
   active.canContinue = true;
-  active.activeAgentContext = { state: { conversation: { messages: [{}, {}] } } };
+  active.activeAgentContext = { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } };
+  suggestion.mockReset();
+  suggestion.mockResolvedValue({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
   active.continueFailedTurnOf.mockClear();
   reading.mockReset();
   reading.mockResolvedValue(REPORT);
@@ -100,6 +107,69 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     const line = wrapper.get('[data-testid="turn-failure-refusal"]');
     expect(line.text()).toBe(text);
     expect(line.attributes('role')).toBe('status');
+  });
+
+  it('the latest failed turn offers Switch model beside Continue, as a real button with its own name; the form is closed until it is clicked', () => {
+    const wrapper = mountCard(segment());
+    const button = wrapper.get('[data-testid="turn-failure-switch"]');
+    expect(button.text()).toBe('Switch model');
+    expect(button.attributes('aria-label')).toBe('Switch model and continue');
+    expect(button.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid="turn-failure-actions"] button').map((item) => item.text())).toEqual(['Continue', 'Switch model']);
+  });
+
+  it('Switch model opens the form under the buttons (the agent and the failed launch are what the node is asked about); a second click closes it', async () => {
+    const wrapper = mountCard(segment());
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-switch"]').attributes('aria-expanded')).toBe('true');
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(true);
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith('agent-def-1', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' });
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+  });
+
+  it('Switch and continue sends the picked model once, through the shown run; Cancel closes the form and sends nothing', async () => {
+    const card = segment();
+    const wrapper = mountCard(card);
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="turn-failure-picker-cancel"]').trigger('click');
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(active.continueFailedTurnOf).not.toHaveBeenCalled();
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(active.continueFailedTurnOf).toHaveBeenCalledExactlyOnceWith(card, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+  });
+
+  it('while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal closes the form and is one line on the card', async () => {
+    const card = segment();
+    const wrapper = mountCard(card);
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    card.pending = 'switch';
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-continue"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-testid="turn-failure-switch"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').text()).toBe('Switching…');
+    card.pending = null;
+    card.refusal = { outcome: 'switch_refused', reason: 'the model is not available.' };
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="turn-failure-refusal"]').text()).toBe('Couldn’t switch: the model is not available. Nothing changed.');
+  });
+
+  it('the form goes with the buttons: once the failure is continued (here or elsewhere) it is closed', async () => {
+    const card = segment();
+    const wrapper = mountCard(card);
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    card.continued = true;
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="turn-failure-actions"]').exists()).toBe(false);
   });
 
   it('the card is a group named by its title', () => {

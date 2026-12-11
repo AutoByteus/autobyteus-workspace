@@ -27,6 +27,13 @@ export type DemoAgentStreamOptions = {
   member: boolean;
 };
 
+/** A Continue's picked model (`switch_to`, autobyteus-83): the runtime and model it names, or null for a plain Continue. */
+const switchToOf = (value: unknown): { runtimeKind: string; llmModelIdentifier: string } | null => {
+  const wire = value as { runtime_kind?: unknown; llm_model_identifier?: unknown } | null | undefined;
+  return typeof wire?.runtime_kind === 'string' && typeof wire.llm_model_identifier === 'string'
+    ? { runtimeKind: wire.runtime_kind, llmModelIdentifier: wire.llm_model_identifier } : null;
+};
+
 export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent, options: DemoAgentStreamOptions = { member: false }): DemoStreamSession => {
   const { world } = context;
   const runtime = world.runtime;
@@ -76,7 +83,7 @@ export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent, op
       } else if (message.type === 'CONTINUE_TURN') {
         // The user's Continue (autobyteus-83): the answer goes to this socket only, as the node's does.
         send({ type: 'CONTINUE_TURN_RESULT', payload: {
-          agent_run_id: agent.agentRunId, turn_id: String(payload.turn_id ?? ''), outcome: runtime.continueFailed(agent), reason: null,
+          agent_run_id: agent.agentRunId, turn_id: String(payload.turn_id ?? ''), outcome: runtime.continueFailed(agent, switchToOf(payload.switch_to)), reason: null,
         } });
       } else if (message.type === 'INTERRUPT_GENERATION') {
         send({ type: 'AGENT_COMMAND_ACK', payload: {

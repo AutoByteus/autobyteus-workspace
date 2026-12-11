@@ -22,9 +22,8 @@
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
-          <button
-            type="button"
-            class="tf-btn tf-btn-primary"
+          <TurnFailureButton
+            variant="primary"
             :disabled="busy"
             :aria-label="t('turnFailure.continueAria')"
             :aria-busy="segment.pending === 'continue' ? 'true' : undefined"
@@ -33,13 +32,33 @@
           >
             <Icon v-if="segment.pending === 'continue'" icon="heroicons:arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             {{ segment.pending === 'continue' ? t('turnFailure.continuing') : t('turnFailure.continue') }}
-          </button>
+          </TurnFailureButton>
+          <TurnFailureButton
+            variant="secondary"
+            :disabled="busy"
+            :aria-label="t('turnFailure.switchModelAria')"
+            aria-haspopup="true"
+            :aria-expanded="pickerOpen ? 'true' : 'false'"
+            data-testid="turn-failure-switch"
+            @click="pickerOpen = !pickerOpen"
+          >
+            {{ t('turnFailure.switchModel') }}
+          </TurnFailureButton>
         </div>
 
         <p v-if="refusalText" class="mt-2 flex items-start gap-1.5 text-sm font-medium text-red-900 dark:text-red-200" role="status" data-testid="turn-failure-refusal">
           <Icon icon="heroicons:information-circle-20-solid" class="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
           <span>{{ refusalText }}</span>
         </p>
+
+        <TurnFailureSwitchPicker
+          v-if="open && pickerOpen"
+          :agent-definition-id="agentDefinitionId"
+          :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
+          :submitting="segment.pending === 'switch'"
+          @submit="onSwitch"
+          @cancel="pickerOpen = false"
+        />
 
         <details v-if="isUsageLimit && segment.message" class="mt-2 text-xs">
           <summary class="cursor-pointer font-medium text-red-700 dark:text-red-400">{{ t('turnFailure.showMessage') }}</summary>
@@ -51,14 +70,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
+import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
+import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
 import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { localTime } from '~/components/settings/model-routing/availableAgentRuntimesPresentation';
 import { readNodeRuntimes, resetOf } from '~/services/runContinuation/nodeRuntimeReading';
+import type { FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 
 const props = defineProps<{
   segment: TurnFailureSegment;
@@ -116,14 +138,11 @@ const refusalText = computed(() => props.segment.refusal
   : '');
 
 const onContinue = () => { void active.continueFailedTurnOf(props.segment, null); };
-</script>
 
-<style scoped>
-/* Buttons: the product's primary (blue) and secondary (white, grey border) buttons. */
-.tf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; border-radius: 0.375rem; padding: 0.375rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
-.tf-btn:focus { outline: none; }
-.tf-btn:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6; }
-.tf-btn:disabled { cursor: not-allowed; opacity: 0.6; }
-.tf-btn-primary { background: #2563eb; color: #fff; }
-.tf-btn-primary:hover:not(:disabled) { background: #1d4ed8; }
-</style>
+/** "Switch model": the picker below the buttons; its pick is sent as one Switch and continue, and the form closes when the node answers. */
+const pickerOpen = ref(false);
+const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
+const onSwitch = (launch: FailedLaunch) => { void active.continueFailedTurnOf(props.segment, launch); };
+watch(() => props.segment.pending, (pending, previous) => { if (previous === 'switch' && pending === null) pickerOpen.value = false; });
+watch(open, (value) => { if (!value) pickerOpen.value = false; });
+</script>

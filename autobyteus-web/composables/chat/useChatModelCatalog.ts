@@ -195,3 +195,6 @@ export function useChatModelCatalog() {
     isSearching,
   }
 }
+
+/** The catalog the Chat model menu reads: the chat's own, or another source of the same shape (the failed-turn picker's). */
+export type ChatModelCatalog = ReturnType<typeof useChatModelCatalog>

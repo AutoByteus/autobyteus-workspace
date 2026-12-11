@@ -1315,6 +1315,12 @@ export type ExtensionProgressGql = {
   percent?: Maybe<Scalars['Float']['output']>;
 };
 
+export type FallbackLaunchSuggestion = {
+  __typename?: 'FallbackLaunchSuggestion';
+  llmModelIdentifier: Scalars['String']['output'];
+  runtimeKind: Scalars['String']['output'];
+};
+
 export type FoundMachineGql = {
   __typename?: 'FoundMachineGql';
   account?: Maybe<Scalars['String']['output']>;
@@ -3111,6 +3117,7 @@ export type Query = {
   embeddingModelsStatus: EmbeddingModelsStatus;
   extensionLog: Array<Scalars['String']['output']>;
   extensions: ExtensionListGql;
+  fallbackLaunchSuggestion?: Maybe<FallbackLaunchSuggestion>;
   fileContent: Scalars['String']['output'];
   folderChildren: Scalars['String']['output'];
   foundNodes: FoundNodesGql;
@@ -3321,6 +3328,13 @@ export type QueryExtensionLogArgs = {
 
 export type QueryExtensionsArgs = {
   refreshCatalog?: Scalars['Boolean']['input'];
+};
+
+
+export type QueryFallbackLaunchSuggestionArgs = {
+  agentDefinitionId: Scalars['String']['input'];
+  failedLlmModelIdentifier: Scalars['String']['input'];
+  failedRuntimeKind: Scalars['String']['input'];
 };
 
 
@@ -5875,6 +5889,15 @@ export type GetExtensionLogQueryVariables = Exact<{
 
 
 export type GetExtensionLogQuery = { __typename?: 'Query', extensionLog: Array<string> };
+
+export type FallbackLaunchSuggestionQueryVariables = Exact<{
+  agentDefinitionId: Scalars['String']['input'];
+  failedRuntimeKind: Scalars['String']['input'];
+  failedLlmModelIdentifier: Scalars['String']['input'];
+}>;
+
+
+export type FallbackLaunchSuggestionQuery = { __typename?: 'Query', fallbackLaunchSuggestion?: { __typename?: 'FallbackLaunchSuggestion', runtimeKind: string, llmModelIdentifier: string } | null };
 
 export type GetFileContentQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -12565,6 +12588,43 @@ export function useGetExtensionLogLazyQuery(variables?: GetExtensionLogQueryVari
   return VueApolloComposable.useLazyQuery<GetExtensionLogQuery, GetExtensionLogQueryVariables>(GetExtensionLogDocument, variables, options);
 }
 export type GetExtensionLogQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetExtensionLogQuery, GetExtensionLogQueryVariables>;
+export const FallbackLaunchSuggestionDocument = gql`
+    query FallbackLaunchSuggestion($agentDefinitionId: String!, $failedRuntimeKind: String!, $failedLlmModelIdentifier: String!) {
+  fallbackLaunchSuggestion(
+    agentDefinitionId: $agentDefinitionId
+    failedRuntimeKind: $failedRuntimeKind
+    failedLlmModelIdentifier: $failedLlmModelIdentifier
+  ) {
+    runtimeKind
+    llmModelIdentifier
+  }
+}
+    `;
+
+/**
+ * __useFallbackLaunchSuggestionQuery__
+ *
+ * To run a query within a Vue component, call `useFallbackLaunchSuggestionQuery` and pass it any options that fit your needs.
+ * When your component renders, `useFallbackLaunchSuggestionQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useFallbackLaunchSuggestionQuery({
+ *   agentDefinitionId: // value for 'agentDefinitionId'
+ *   failedRuntimeKind: // value for 'failedRuntimeKind'
+ *   failedLlmModelIdentifier: // value for 'failedLlmModelIdentifier'
+ * });
+ */
+export function useFallbackLaunchSuggestionQuery(variables: FallbackLaunchSuggestionQueryVariables | VueCompositionApi.Ref<FallbackLaunchSuggestionQueryVariables> | ReactiveFunction<FallbackLaunchSuggestionQueryVariables>, options: VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>(FallbackLaunchSuggestionDocument, variables, options);
+}
+export function useFallbackLaunchSuggestionLazyQuery(variables?: FallbackLaunchSuggestionQueryVariables | VueCompositionApi.Ref<FallbackLaunchSuggestionQueryVariables> | ReactiveFunction<FallbackLaunchSuggestionQueryVariables>, options: VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>(FallbackLaunchSuggestionDocument, variables, options);
+}
+export type FallbackLaunchSuggestionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>;
 export const GetFileContentDocument = gql`
     query GetFileContent($workspaceId: String!, $filePath: String!) {
   fileContent(workspaceId: $workspaceId, filePath: $filePath)
