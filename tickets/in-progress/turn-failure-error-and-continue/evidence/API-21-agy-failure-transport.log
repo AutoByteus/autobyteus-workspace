@@ -1,0 +1,823 @@
+Case: API-21 (existing gated suite agy-failure-transport.e2e.test.ts, run to see whether this ticket made it stale)
+Command: cd autobyteus-server-ts && env -i PATH="$PATH" HOME=<tmp> TMPDIR=/tmp USER=root RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/runtime/agy-failure-transport.e2e.test.ts --no-watch
+Commit tested: b370c5009d (product code == ab42c4f080); environment: Linux aarch64 container, Node 22, scripted AGY CLI (tests/fixtures/agy-failure-cli.mjs), built server dist from this commit
+Date: 2026-12-11
+Result: 10 passed | 14 failed | 1 skipped. Every Team and Org scope case fails with "Timed out waiting for attributed terminal error" (the test waits for a member ERROR frame on the ROOT stream).
+Why this is older than the ticket: autobyteus-688 C-6 (commit 809acffadb, "Team and Org stream contracts narrowed: no member conversation frames") removed member ERROR frames from Team and Org root streams; the 688 whole-suite runs left this file skipped (gate off: evidence/API-B/APIB-05-server-e2e-ungated-whole.log:228 in tickets/done/conversation-order-688). This ticket's diff touches no forwarding of member events on the root streams (git diff origin/personal...HEAD over agent-team-stream-handler.ts, agent-org-stream-handler.ts, agent-collaboration-stream-handler.ts, team-agent-status-websocket-projector.ts, agent-org-execution-view-projector.ts: only CONTINUE_TURN handling and last_turn_failed). NOT RUN on the base commit (no base build here); the cause above is from reading the code and history.
+Look for: lines "× team: supplied ... error survives actual public transport" and "× org: ..." (14), and "✓ agent: ..." (7) + D01, D02, restore (3); "Tests  14 failed | 10 passed | 1 skipped (25)".
+================================================================================
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+Database reset successful
+(node:52331) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts
+AgentFactory (Singleton) initialized.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /tmp/agy-runtime-error-e2e-xAsva1
+Updated config file path to /tmp/agy-runtime-error-e2e-xAsva1/.env
+Loading environment from: /tmp/agy-runtime-error-e2e-xAsva1/.env
+◇ injected env (2) from ../../../../../../../tmp/agy-runtime-error-e2e-xAsva1/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/agy-runtime-error-e2e-xAsva1
+DB DIRECTORY: /tmp/agy-runtime-error-e2e-xAsva1/db
+LOGS DIRECTORY: /tmp/agy-runtime-error-e2e-xAsva1/logs
+DOWNLOAD DIRECTORY: /tmp/agy-runtime-error-e2e-xAsva1/download
+MEMORY DIRECTORY: /tmp/agy-runtime-error-e2e-xAsva1/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+AgentRunManager initialized.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+[2026-12-11T10:39:57.818Z] [WARN] [computers] The computer start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Loading workspace packages to trigger registration...
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully loaded workspace packages.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Creating temp workspace at: /tmp/agy-runtime-error-e2e-xAsva1/temp_workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/temp_workspace.
+Initialized TempWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Core Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Project Task Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'publish_artifacts'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Published Artifact Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Agent Discovery Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'search_memory'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Memory Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Agent Runtime Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Browser Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Successfully registered tool definition: 'search_web'
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Overwriting existing tool definition for name: 'search_web'
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Registered required tool unit: Search Tools
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Agent Definition created successfully with ID: agy-runtime-error-910dc642-00b4-4490-9721-1fbe87fcfd49
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Agent Team Definition created successfully with ID: agy-error-team-9869344a-97f2-4a1e-af7a-bb718c7e2a50
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Created and registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Created agent session c993ac85-7aaa-4bcd-a347-4a0e7692d523 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8
+Agent WebSocket connected: session=c993ac85-7aaa-4bcd-a347-4a0e7692d523, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains native-image denial privacy without fabricating tool success
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_ea7d191f2e6f4c289a4db9f8dde982d8/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Created agent session b1dead6e-d2d7-4d24-97a8-e1c00f5e9663 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a
+Agent WebSocket connected: session=b1dead6e-d2d7-4d24-97a8-e1c00f5e9663, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > retains the existing credential-only terminal-error negative without fabricated completion
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_af2869e3b6e64fb6a6149fbdd571e83a/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Created agent session 5b469ed6-ca26-42c4-912b-6bc621885f72 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844
+Agent WebSocket connected: session=5b469ed6-ca26-42c4-912b-6bc621885f72, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_802d3327f4f84c50b2b2995519d20844/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Created agent session 86a25b27-099f-4834-a20e-2ba314a4d128 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14
+Agent WebSocket connected: session=86a25b27-099f-4834-a20e-2ba314a4d128, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1aac65535f914ba1a499503098846b14/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Created agent session 27242cc1-1843-47c4-8348-0798de2cae97 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4
+Agent WebSocket connected: session=27242cc1-1843-47c4-8348-0798de2cae97, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_9dd966ce5f314bc891ab495b30e6f0f4/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Created agent session c95cc1cc-3d5d-4b69-88c3-345152e248d7 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2
+Agent WebSocket connected: session=c95cc1cc-3d5d-4b69-88c3-345152e248d7, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f9110b22aeaf4932bf385c12c03eabd2/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Created agent session 8f9aa7f0-de62-451d-8b07-367e71d22cc6 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7
+Agent WebSocket connected: session=8f9aa7f0-de62-451d-8b07-367e71d22cc6, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_374716a5d8bb4906afba440d2c0228c7/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Created agent session 60f0986d-3753-4594-873f-fa6ea62639e9 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97
+Agent WebSocket connected: session=60f0986d-3753-4594-873f-fa6ea62639e9, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f4bf148d889c477dbc3e03df1e921f97/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Created agent session ea2af6ef-b274-4bce-bd1e-c11aa300d78d for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382
+Agent WebSocket connected: session=ea2af6ef-b274-4bce-bd1e-c11aa300d78d, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > agent: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_1258f4d09e0b4e3db093d6dcb2368382/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e8583cba07534d579746ed4e200b5501
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Created agent session f923424c-2a41-4df4-a38c-6ef1c67adc5a for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e8583cba07534d579746ed4e200b5501
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=f923424c-2a41-4df4-a38c-6ef1c67adc5a, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e8583cba07534d579746ed4e200b5501
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_bf62d6a177f4450589f608cb13a52df9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e8583cba07534d579746ed4e200b5501/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_bf62d6a177f4450589f608cb13a52df9/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_641211f08eae4ffa9f4fef86e0428554
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Created agent session dd432170-5ad2-4e9a-8e79-ae8f53b4c810 for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_641211f08eae4ffa9f4fef86e0428554
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=dd432170-5ad2-4e9a-8e79-ae8f53b4c810, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_641211f08eae4ffa9f4fef86e0428554
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_df04cc050c18484e80e8b455e9e49238: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_641211f08eae4ffa9f4fef86e0428554/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_df04cc050c18484e80e8b455e9e49238/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_92fe785ba4ce48cca78894da0a9d7079
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Created agent session 4456a156-5c31-4e1b-bd43-5bfb0c55f703 for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_92fe785ba4ce48cca78894da0a9d7079
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=4456a156-5c31-4e1b-bd43-5bfb0c55f703, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_92fe785ba4ce48cca78894da0a9d7079
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_b69cc0daf483483f81e4d9a9f02c74a4: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_92fe785ba4ce48cca78894da0a9d7079/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_b69cc0daf483483f81e4d9a9f02c74a4/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_a82f934335554129af9ba78888f04201
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Created agent session f0bd4c09-06a4-44f7-90cd-057db43457a7 for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_a82f934335554129af9ba78888f04201
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=f0bd4c09-06a4-44f7-90cd-057db43457a7, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_a82f934335554129af9ba78888f04201
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_cc62fad6fcd245b599a1bf5b8fdc3f8f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_a82f934335554129af9ba78888f04201/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_cc62fad6fcd245b599a1bf5b8fdc3f8f/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_7d1f20e4cd1d4497887e029d07d76ca5
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Created agent session 8785c329-9419-4ebe-b198-d410614edaa3 for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_7d1f20e4cd1d4497887e029d07d76ca5
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=8785c329-9419-4ebe-b198-d410614edaa3, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_7d1f20e4cd1d4497887e029d07d76ca5
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_64e9a6fc7432440ca3854d810f4053e1: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_7d1f20e4cd1d4497887e029d07d76ca5/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_64e9a6fc7432440ca3854d810f4053e1/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e301e09ce8f940c5aa1f75fb1409d125
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Created agent session 74e35182-1b89-4b93-9333-8963beae58cd for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e301e09ce8f940c5aa1f75fb1409d125
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=74e35182-1b89-4b93-9333-8963beae58cd, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e301e09ce8f940c5aa1f75fb1409d125
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_d784b5b8630c46839dd4b89348ebff9b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_e301e09ce8f940c5aa1f75fb1409d125/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_d784b5b8630c46839dd4b89348ebff9b/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Agent team websocket attached for team run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_c81cc148b0de497bb9cc38cafaec5ef3
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Created agent session 5d0f552a-c2a8-4701-bd78-8d64a6c646a2 for run agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_c81cc148b0de497bb9cc38cafaec5ef3
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Agent Team WebSocket connected: session=5d0f552a-c2a8-4701-bd78-8d64a6c646a2, run=agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_c81cc148b0de497bb9cc38cafaec5ef3
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_538aa69cb932496893bbdd7b9ef1093b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_c81cc148b0de497bb9cc38cafaec5ef3/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_538aa69cb932496893bbdd7b9ef1093b/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_cea8d7f2b4a645febf4f3f0dfac3c7fb: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_8e3164770f7245708bb290d6ddde9a9f/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_cea8d7f2b4a645febf4f3f0dfac3c7fb/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_14fd6f0be64a4a199769f0b93eb30db9: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_a161e4dabb2c411486d949971e1b36d6/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_14fd6f0be64a4a199769f0b93eb30db9/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_7513f1f1e2d4451e8ccd259a94b3478b: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_53f2edd2f4924d4f8eaa234157fbb6da/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_7513f1f1e2d4451e8ccd259a94b3478b/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_8dc08a60bdf44eca90da40f3d0f04ec3: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_f56fce5c1e1149f68959b9bff8fe57a3/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_8dc08a60bdf44eca90da40f3d0f04ec3/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_2204d42b384d4df2af196435e88fabf8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_0c24a397bed84ff8872f75f886d61c3f/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_2204d42b384d4df2af196435e88fabf8/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_51c1c5d3213949ca858407d08cb1d9c8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_f744da1593a744c8b81b17d431b6d02c/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_51c1c5d3213949ca858407d08cb1d9c8/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_42ea4d03cc9949f480a1f7a046edcb81: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agent_teams/agy_error_team_9869344a_97f2_4a1e_af7a_bb718c7e2_1074a6995070452e8aa5aea7b1d52a9d/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_42ea4d03cc9949f480a1f7a046edcb81/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Created agent session 2fbbace4-d52a-4be0-93a1-897f1185ac9f for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+Agent WebSocket connected: session=2fbbace4-d52a-4be0-93a1-897f1185ac9f, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Creating new workspace for rootPath: /tmp/agy-runtime-error-e2e-xAsva1/workspace
+Created metadata-only FileSystemWorkspace at /tmp/agy-runtime-error-e2e-xAsva1/workspace.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Reusing registered workspace ID: agent_ws_0f66671fe60c4a370ce4f12a2456dec538c00a73492cc4d8066ba93f6bdebdd9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+AGY compaction detection off for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Agent websocket attached for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Created agent session dc4d3685-6f11-4144-92a6-03a065c73dc8 for run agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+Agent WebSocket connected: session=dc4d3685-6f11-4144-92a6-03a065c73dc8, run=agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stderr | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work
+Memory file missing: /tmp/agy-runtime-error-e2e-xAsva1/memory/agents/agy_runtime_error_910dc642_00b4_4490_9721_1fbe87_f2745d8604024b1fabbdb64d0dab7b37/raw_traces_manifest.json
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session dc4d3685-6f11-4144-92a6-03a065c73dc8
+Agent WebSocket disconnected: dc4d3685-6f11-4144-92a6-03a065c73dc8
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 2fbbace4-d52a-4be0-93a1-897f1185ac9f
+Agent WebSocket disconnected: 2fbbace4-d52a-4be0-93a1-897f1185ac9f
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 5d0f552a-c2a8-4701-bd78-8d64a6c646a2
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 74e35182-1b89-4b93-9333-8963beae58cd
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 8785c329-9419-4ebe-b198-d410614edaa3
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session f0bd4c09-06a4-44f7-90cd-057db43457a7
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 4456a156-5c31-4e1b-bd43-5bfb0c55f703
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session dd432170-5ad2-4e9a-8e79-ae8f53b4c810
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session f923424c-2a41-4df4-a38c-6ef1c67adc5a
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session ea2af6ef-b274-4bce-bd1e-c11aa300d78d
+Agent WebSocket disconnected: ea2af6ef-b274-4bce-bd1e-c11aa300d78d
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 60f0986d-3753-4594-873f-fa6ea62639e9
+Agent WebSocket disconnected: 60f0986d-3753-4594-873f-fa6ea62639e9
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 8f9aa7f0-de62-451d-8b07-367e71d22cc6
+Agent WebSocket disconnected: 8f9aa7f0-de62-451d-8b07-367e71d22cc6
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session c95cc1cc-3d5d-4b69-88c3-345152e248d7
+Agent WebSocket disconnected: c95cc1cc-3d5d-4b69-88c3-345152e248d7
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 27242cc1-1843-47c4-8348-0798de2cae97
+Agent WebSocket disconnected: 27242cc1-1843-47c4-8348-0798de2cae97
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 86a25b27-099f-4834-a20e-2ba314a4d128
+Agent WebSocket disconnected: 86a25b27-099f-4834-a20e-2ba314a4d128
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session 5b469ed6-ca26-42c4-912b-6bc621885f72
+Agent WebSocket disconnected: 5b469ed6-ca26-42c4-912b-6bc621885f72
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session b1dead6e-d2d7-4d24-97a8-e1c00f5e9663
+Agent WebSocket disconnected: b1dead6e-d2d7-4d24-97a8-e1c00f5e9663
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Closed agent session c993ac85-7aaa-4bcd-a347-4a0e7692d523
+Agent WebSocket disconnected: c993ac85-7aaa-4bcd-a347-4a0e7692d523
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Agent Team Definition with ID agy-error-team-9869344a-97f2-4a1e-af7a-bb718c7e2a50 deleted successfully.
+stdout | tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport
+Agent Definition with ID agy-runtime-error-910dc642-00b4-4490-9721-1fbe87fcfd49 deleted successfully.
+ ❯ tests/e2e/runtime/agy-failure-transport.e2e.test.ts (25 tests | 14 failed | 1 skipped) 285675ms
+     ✓ retains native-image denial privacy without fabricating tool success 245ms
+     ✓ retains the existing credential-only terminal-error negative without fabricated completion 206ms
+     ✓ agent: supplied quota error survives actual public transport and normal next user turn 270ms
+     ✓ agent: supplied unfamiliar error survives actual public transport and normal next user turn 251ms
+     ✓ agent: supplied structured error survives actual public transport and normal next user turn 253ms
+     ✓ agent: supplied missing error survives actual public transport and normal next user turn 255ms
+     ✓ agent: supplied empty error survives actual public transport and normal next user turn 255ms
+     ✓ agent: supplied malformed error survives actual public transport and normal next user turn 263ms
+     ✓ agent: supplied credential error survives actual public transport and normal next user turn  303ms
+     × team: supplied quota error survives actual public transport and normal next user turn 20127ms
+     × team: supplied unfamiliar error survives actual public transport and normal next user turn 20104ms
+     × team: supplied structured error survives actual public transport and normal next user turn 20105ms
+     × team: supplied missing error survives actual public transport and normal next user turn 20088ms
+     × team: supplied empty error survives actual public transport and normal next user turn 20078ms
+     × team: supplied malformed error survives actual public transport and normal next user turn 20092ms
+     × team: supplied credential error survives actual public transport and normal next user turn 20093ms
+     × org: supplied quota error survives actual public transport and normal next user turn 20148ms
+     × org: supplied unfamiliar error survives actual public transport and normal next user turn 20149ms
+     × org: supplied structured error survives actual public transport and normal next user turn 20185ms
+     × org: supplied missing error survives actual public transport and normal next user turn 20179ms
+     × org: supplied empty error survives actual public transport and normal next user turn 20181ms
+     × org: supplied malformed error survives actual public transport and normal next user turn 20153ms
+     × org: supplied credential error survives actual public transport and normal next user turn 20203ms
+     ✓ restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work  461ms
+     ↓ closes real Agent/Team transport→production streaming service→rendered card gap
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied quota error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied unfamiliar error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied structured error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied missing error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied empty error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied malformed error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > team: supplied credential error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied quota error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied unfamiliar error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied structured error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied missing error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied empty error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied malformed error survives actual public transport and normal next user turn
+ FAIL  tests/e2e/runtime/agy-failure-transport.e2e.test.ts > controlled AGY failure through real Agent/Team/Org public transport > org: supplied credential error survives actual public transport and normal next user turn
+Error: Timed out waiting for attributed terminal error
+ ❯ until tests/e2e/helpers/agy-runtime-error-fixture.ts:22:9
+     20|   const deadline = Date.now() + ms;
+     21|   while (Date.now() < deadline) { if (await predicate()) return; await…
+     22|   throw new Error(`Timed out waiting for ${label}`);
+       |         ^
+     23| };
+     24|
+ ❯ tests/e2e/runtime/agy-failure-transport.e2e.test.ts:66:9
+ ❯ recordCase tests/e2e/helpers/runtime-error-case-evidence.ts:10:24
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+ Test Files  1 failed (1)
+      Tests  14 failed | 10 passed | 1 skipped (25)
+   Start at  10:39:41
+   Duration  301.50s (transform 11.29s, setup 205ms, import 14.96s, tests 285.67s, environment 0ms)
+exit=1

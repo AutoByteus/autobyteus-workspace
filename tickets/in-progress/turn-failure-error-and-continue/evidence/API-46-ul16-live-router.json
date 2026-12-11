@@ -1,0 +1,128 @@
+{
+ "_header": {
+  "case": "API-46 (UL-16 live Model Router, W2)",
+  "command": "cd autobyteus-server-ts && env -i PATH=\"$PATH\" HOME=<tmp> TMPDIR=/tmp USER=root RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch -t UL-16",
+  "commit": "b370c5009d (product code == ab42c4f080)",
+  "environment": "Linux 6.12 aarch64 container, Node 22, env -i with temp HOME, built dist/app.js of this worktree, scripted Codex limit, live Model Router on Claude Agent SDK (haiku) with the Anthropic key from the test vault only (no key printed or stored)",
+  "date": "2026-12-11",
+  "look_for": "UL-16.records holds the router's submit_runtime_switch; log line 'UL-16 live router (W2) ... passed'"
+ },
+ "evidence": {
+  "resetAt": "2026-12-11T13:58:00.000Z",
+  "UL-16": {
+   "routerModel": "haiku",
+   "routerRunId": "model_router_bbd4aadd8dff435bb7261adc82b33757",
+   "runId": "writer_3d4735_86545de42d854c8384a3d999c8c95eb5",
+   "records": [
+    {
+     "at": "2026-12-11T10:57:44.896Z",
+     "agentRunId": "writer_3d4735_86545de42d854c8384a3d999c8c95eb5",
+     "agentDefinitionId": "writer-3d4735",
+     "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+     },
+     "routerFailure": null,
+     "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet"
+     },
+     "chosenBy": "model_router",
+     "reason": "Codex hit its usage limit until 2026-12-11 13:58 UTC, and Claude Agent SDK Sonnet is a capable, unaffected writing runtime that is usable now.",
+     "outcome": "switched"
+    }
+   ],
+   "eventAt": "2026-12-11T10:57:38.416Z",
+   "request": "Switch request sw_20c3648d. An agent's runtime cannot continue and it needs another runtime now. Choose one runtime and model from the usable list below and answer with submit_runtime_switch (requestId \"sw_20c3648d\"), with a one-sentence reason.\n\nAgent: writer-3d4735: writer (usage limit E2E)\nWhy: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-11 13:58 UTC.\nUsable now:\n- claude_agent_sdk: opus, claude-fable-5-2[1m], sonnet, haiku\n- antigravity_cli: gemini-3.8-flash-low\n- autobyteus: claude-fable-5, claude-fable-5-1, claude-haiku-5-5, claude-opus-5, claude-opus-5-5, claude-sonnet-5, claude-sonnet-5-5, usage-limit-fixture:lmstudio@127.0.0.1:36505\nThis agent's launches in the last 30 days: codex_app_server / gpt-e2e (1 run, last 2026-12-11); autobyteus / usage-limit-fixture:lmstudio@127.0.0.1:36505 (1 run, last 2026-12-11).\nIt has no earlier switches.\n\nYour knowledge.md is empty.",
+   "routerConversation": [
+    {
+     "kind": "system_task_notification",
+     "role": null,
+     "content": "Switch request sw_20c3648d. An agent's runtime cannot continue and it needs another runtime now. Choose one runtime and model from the usable list below and answer with submit_runtime_switch (requestId \"sw_20c3648d\"), with a one-sentence reason.\n\nAgent: writer-3d4735: writer (usage limit E2E)\nWhy: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-11 13:58 UTC.\nUsable now:\n- claude_agent_sdk: opus, claude-fable-5-2[1m], sonnet, haiku\n- antigravity_cli: gemini-3.8-flash-low\n- autobyteus: claude-fable-5, claude-fable-5-1, claude-haiku-5-5, claude-opus-5, claude-opus-5-5, claude-sonnet-5, claude-sonnet-5-5, usage-limit-fixture:lmstudio@127.0.0.1:36505\nThis agent's launches in the last 30 days: codex_app_server / gpt-e2e (1 run, last 2026-12-11); autobyteus / usage-limit-fixture:lmstudio@127.0.0.1:36505 (1 run, last 2026-12-11).\nIt has no earlier switches.\n\nYour knowledge.md is empty.",
+     "senderId": "system.model_router",
+     "messageId": "8faee759-a85a-459c-bf9a-a1d264702977"
+    },
+    {
+     "kind": "tool_call",
+     "role": null,
+     "content": null,
+     "invocationId": "toolu_011mvmpNWru87CifjK4hw1tR",
+     "toolName": "Bash",
+     "toolArgs": {
+      "command": "echo test",
+      "description": "No-op check"
+     },
+     "toolResult": "test",
+     "toolError": null,
+     "toolStatus": "success",
+     "turnId": "model_router_bbd4aadd8dff435bb7261adc82b33757:turn:47512a6b-8080-432c-8de6-fc3148d41857"
+    },
+    {
+     "kind": "tool_call",
+     "role": null,
+     "content": null,
+     "invocationId": "toolu_01Ya5XPKVbudVU1nZ3SAZdtG",
+     "toolName": "submit_runtime_switch",
+     "toolArgs": {
+      "requestId": "sw_20c3648d",
+      "runtime": "claude_agent_sdk",
+      "model": "sonnet",
+      "reason": "Codex hit its usage limit until 2026-12-11 13:58 UTC, and Claude Agent SDK Sonnet is a capable, unaffected writing runtime that is usable now."
+     },
+     "toolResult": [
+      {
+       "type": "text",
+       "text": "Accepted: switch request sw_20c3648d continues on claude_agent_sdk \u00b7 sonnet."
+      }
+     ],
+     "toolError": null,
+     "toolStatus": "success",
+     "turnId": "model_router_bbd4aadd8dff435bb7261adc82b33757:turn:47512a6b-8080-432c-8de6-fc3148d41857"
+    }
+   ]
+  },
+  "events": [
+   {
+    "at": "2026-12-11T10:57:38.416Z",
+    "kind": "usage_limit_reached",
+    "agentRunId": "writer_3d4735_86545de42d854c8384a3d999c8c95eb5",
+    "data": {
+     "runtimeKind": "codex_app_server",
+     "llmModelIdentifier": "gpt-e2e",
+     "blockedModels": [
+      "gpt-e2e"
+     ],
+     "resetAt": "2026-12-11T13:58:00.000Z"
+    }
+   }
+  ],
+  "switches": [
+   {
+    "at": "2026-12-11T10:57:44.896Z",
+    "agentRunId": "writer_3d4735_86545de42d854c8384a3d999c8c95eb5",
+    "agentDefinitionId": "writer-3d4735",
+    "from": {
+     "runtimeKind": "codex_app_server",
+     "llmModelIdentifier": "gpt-e2e"
+    },
+    "routerFailure": null,
+    "to": {
+     "runtimeKind": "claude_agent_sdk",
+     "llmModelIdentifier": "sonnet"
+    },
+    "chosenBy": "model_router",
+    "reason": "Codex hit its usage limit until 2026-12-11 13:58 UTC, and Claude Agent SDK Sonnet is a capable, unaffected writing runtime that is usable now.",
+    "outcome": "switched"
+   }
+  ],
+  "codexTurns": [
+   {
+    "threadId": "fake-thread-80525-1",
+    "turnId": "fake-thread-80525-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:UL-16 Write a one-line release note.",
+    "mode": "limit"
+   }
+  ]
+ }
+}

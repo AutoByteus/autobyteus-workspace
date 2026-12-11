@@ -1,0 +1,23 @@
+Case: API-47 (stale-assertion search: tests this ticket's change made untrue)
+Command: the searches below, from the worktree root (git grep over tracked files, tickets and *.md excluded)
+Commit tested: b370c5009d (product code == ab42c4f080); date: 2026-12-11
+Result: no stale reference found; no test was rewritten or removed by this round.
+Look for: groups 1-3 print "(no match)". Group 4 lists declarations that the ticket EDITED or MOVED (a changed signature shows as a removed '-export' line in the diff) and that still exist with their tests: not stale.
+================================================================================
+--- 1. old store names (a separate failure store was dropped in SR-009..SR-011)
+(no match)
+--- 2. the old continue sentence (now: Continue the task where it was left off.)
+(no match)
+--- 3. declarations and files the ticket removed or renamed away (git diff --name-status origin/personal...HEAD: R run-runtime-switcher.ts -> live-agent-roots.ts; R standalone-automatic-runtime-switch.ts -> standalone-in-place-runtime-switch.ts; automaticSwitchRefusal, automaticSwitchLaunchSource removed)
+(no match)
+--- 4. declarations the ticket edited in place or moved (still exist; number of tracked non-doc files that mention each; all compiled by IMP-34 and run by IMP-35 / IMP-41)
+CONTINUE_TEXT                9 files
+RunAgentStatusEntry          10 files
+runAgentStatusFrame          3 files
+RunAgentAnswer               1 files
+RuntimeSwitchableRoot        0 files  (removed with run-runtime-switcher.ts: no reference remains = group 3 holds)
+UnitAgentStatus              1 files
+TeamAgentStreamMessage       2 files
+treeDisplayRowsOf            3 files
+storedTeamPackageSnapshot    3 files
+readLastJsonlRecord          3 files
