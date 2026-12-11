@@ -619,3 +619,19 @@ Principle 11 (break 1: a module cycle; the misplaced piece).
 - **Why it mattered:** the two modules formed a cycle that this change created: each later change in either module had to read both, and a refactor that moved one file could have turned it into a file-level cycle that breaks loading order.
 - **Notice it by:** a planned graph that allows `A → B` for some owners and `B → A` for others; an interface whose callers are in another module than its file; a file-level checker passing while the module graph has a loop (check the module graph too). The direct cycle is the change's to remove; longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up (752: FU-752-08).
 
+
+### Case 46: A Setting "Read From The Environment Only" That Startup Had Already Filled From The `.env` (autobyteus-779, IR-001 DI-001)
+
+Principles 1 and 3: trace each premise through the real dependency, not through the call you change.
+
+- **The design said:** the opt-in `AUTOBYTEUS_EDIT_TEST_VAULT` must not be turned on by the data folder's `.env`, which generic Settings writes. So server-runtime reads it from `process.env`, never `AppConfig.get`. The premise was checked against `AppConfig.get` (`process.env ?? .env data`), and stopped there.
+- **What the code does:** `app.ts` runs `AppConfig.initialize()` first, and its `dotenv.config` copies every unset `.env` name into `process.env`. By the time server-runtime reads `process.env`, a Settings-written line is already there. A probe showed it: a selector-only instance became editable after a Settings write, and a node without a selector failed every start.
+- **The fix:** a launch intake, an import-free module imported second in `app.ts` (precedent: `node-access/launch-credential-intake.ts`). It takes the value from the launch environment and deletes it before any configuration loads. Server-runtime reads the captured value.
+
+  ```text
+  ❌ app.ts → AppConfig.initialize (dotenv fills process.env) → server-runtime reads process.env
+  ✅ app.ts → test-vault-edit-intake (capture + delete) → AppConfig.initialize → server-runtime reads the captured value
+  ```
+
+- **Why it mattered:** the setting enables writes to the one store that holds the founder's test keys. An invariant the code does not enforce is worse than none, because the docs say it holds.
+- **Notice it by:** "read X only from the environment" in a process that loads a `.env` (dotenv, config loaders) at startup. Ask *when* the value is read and what has written the environment before then. A setting that must come only from whoever launched the process needs an intake that runs first.

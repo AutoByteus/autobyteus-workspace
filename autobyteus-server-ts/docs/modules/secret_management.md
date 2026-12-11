@@ -466,8 +466,13 @@ The vault is an ordinary current-schema application database plus key:
   directory, as they are the server's own vault files.
 - **Editable test instance.** An isolated instance started with
   `pnpm isolated-app start --edit-test-vault` (the selector set) gets
-  `AUTOBYTEUS_EDIT_TEST_VAULT=true` from the launcher; only `server-runtime.ts`
-  reads it, from the process environment (never a data folder's `.env`), and
+  `AUTOBYTEUS_EDIT_TEST_VAULT=true` from the launcher in the node's launch
+  environment. `test-vault/test-vault-edit-intake.ts`, imported second by
+  `app.ts`, takes the value when the process loads, before `AppConfig` copies
+  the data folder's `.env` into `process.env`, and deletes it: a `.env` line
+  (written by Settings or by hand) never turns editing on, and no program the
+  node starts (agent shells, runtimes) inherits it. `server-runtime.ts` passes
+  the captured value (`launchTestVaultEditSetting()`) to the source selection;
   standalone hosts and live suites pass none. Any other non-blank value stops
   startup (`TEST_VAULT_EDIT_SETTING_INVALID`), as does `true` without a
   selector (`TEST_VAULT_EDIT_WITHOUT_SELECTOR`). The name avoids the

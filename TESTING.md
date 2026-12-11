@@ -559,7 +559,9 @@ environment variables: test setups delete inherited `*_API_KEY` variables.
   credits or stopped working is replaced. Deleting a custom provider in such an instance removes
   that provider's key for every worktree. Other secrets stay refused, and secrets without a
   Settings screen (the Claude login token, the GitHub test token) still go through
-  `test-vault setup`. No test sets it: test setups and built test servers drop the setting.
+  `test-vault setup`. Test setups and built test servers drop an inherited value; only
+  `autobyteus-server-ts/tests/e2e/secret-management/test-vault-editing.e2e.test.ts` sets it, for servers it
+  starts itself on a throwaway vault.
 - **Scripts need only the variable.** autobyteus-ts reads it itself: in a script run with
   `node` or `tsx`, `new XLLM(model, config)` and `LLMFactory.createLLM(id)` get keys without a
   resolver or setup code (Gemini still takes its mode explicitly).
