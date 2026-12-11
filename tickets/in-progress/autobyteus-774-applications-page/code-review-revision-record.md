@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass (9.8/10) | CR-001, CR-002, CR-003, CR-004 (all Low) |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-001, API-06) | Pass (CRR-001) | Design Impact → Solution Designer | CR-005 (High, new) |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002) | Design Impact (CRR-002) | Pass (10/10) | CR-001..CR-005 resolved |
 
 ## Revision Entries
 
@@ -65,3 +66,39 @@ CR-001..CR-004: unchanged, still open, all Low.
   - It decides the scope: this ticket (my reading) or a prerequisite.
   - With (a), API/E2E must make the scripted Antigravity read as signed in under a clean HOME.
 - Remaining risks or uncertainty: after the fix, the standalone host's sign-in refusal of the scripted Antigravity still needs a fixture answer.
+
+### CRR-003 — Round 3 review of IR-002: Pass, all findings resolved
+
+- Canonical review report updated: `code-review-report.md`. The new top section is "Implementation Review (round 3, CRR-003)"; rounds 1 and 2 are kept below it.
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` (`b710b3f65c..bfa2dfe0d6`). Every changed source file belongs to a prior finding's files or behavior. No shared contract or persisted data changes.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-002); CR-001..CR-005
+- Relevant solution revision IDs: SR-008, SR-009 (and SR-007, REQ-017 release, delivery-only)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Design Impact (CRR-002)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: CR-005 is built as SR-008 and SR-009 design it.
+  - Claude, Antigravity and Grok are read through the one sign-in reader.
+  - A signed-out availability now reports a sign-in issue, not "unavailable".
+  - CR-001..CR-004 are fixed; each fix was verified in the code at `bfa2dfe0d6`.
+- Supported product scenario / material-premise basis changes: none. One candidate was rejected: the "once per process" wording, which describes scope, not a cache.
+
+#### Prior Finding Resolution
+
+| Finding | Status |
+| --- | --- |
+| CR-001 | Resolved (dead parameter and map removed) |
+| CR-002 | Resolved (three localized keys, en and zh-CN) |
+| CR-003 | Resolved (`narrowFullWidth`, default off = the base class; only the app team editor sets it) |
+| CR-004 | Resolved (applications doc corrected; the runtime docs updated) |
+| CR-005 | Resolved (adapter `runtime_sign_in`; validator signed-out branch; unit tests with a reverted-source control in IMP-14) |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: categories 1, 6 and 10 return to 10; overall 10/10
+- Recommended recipient: API/E2E (primary); implementation engineer (informational)
+- Remaining risks or uncertainty:
+  - R-006 and R-007 are accepted.
+  - The API-06 rerun needs the scripted Antigravity to answer `agy models` as signed in under a clean HOME.

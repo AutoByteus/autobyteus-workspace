@@ -1,6 +1,75 @@
 # Code Review Report — autobyteus-774
 
-## Failure-Origin Review (round 2, CRR-002): the latest result
+## Implementation Review (round 3, CRR-003): the latest result
+
+- Review Entry Point: `Implementation Review`
+- Trigger: implementation IR-002 (CR-005 built as designed in SR-008 and SR-009, ARCH-REV-004 Pass; Low findings CR-001..CR-004 fixed)
+- Range reviewed: `b710b3f65c..bfa2dfe0d6`. Code commits: `030d00ebc7` (CR-005) and `a8db055ba1` (CR-001..CR-004). Ticket documents: `bfa2dfe0d6`.
+- Relevant revisions: SR-008, SR-009 (design); requirements SR-004 plus REQ-017 (release, SR-007, delivery-only); ARCH-REV-004; IR-002.
+- Classification: `Large` / `High`, unchanged.
+- Review Scope: `Targeted Delta Review`. Evidence:
+  - The code delta is 7 source files. Each one belongs to a prior finding's files or behavior:
+    - the readiness adapter and validator (CR-005, whose origin review already read them);
+    - the bundle provider (CR-001);
+    - the page store, the team editor and the localization files (CR-002);
+    - `RunMemberRow` and `RunMembersSection` (CR-003);
+    - three server docs (CR-004, plus CR-005's doc lines).
+  - No data shape outside the adapter changes. The authority union is internal to the adapter and its one caller, the validator. No REST, SDK or GraphQL contract and no persisted data changes.
+  - The unaffected checks of round 1 carry forward.
+
+### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-005 (High, Design Impact) | Resolved as designed | Adapter: Claude, Antigravity and Grok resolve to `runtime_sign_in { runtimeKind }`, read through `signInReader.read(runtimeKind, { cwd: process.cwd() })` with cache key `[kind, runtimeKind]`, as design line 646 says. `unsupported` remains only for an AutoByteus model whose runtime has no credential owner (adapter `:177, :188`). Validator: availability `{ enabled: false, signedOut: true }` → `RUNTIME_AUTHENTICATION_UNAVAILABLE` + `SIGN_IN_REQUIRED`, then `continue`; any other disabled runtime is unchanged (design line 645, SR-009). The issue code and cause are the ones the credential branch already gives for a missing sign-in (validator `:190-202`), so the web notice shows `agy` and `grok login --oauth` (`applicationLaunchReadinessNotice.ts:12-17`). This follows the normal launch rule "a signed-out runtime is never unavailable" (`launch-usability-check.ts:222-231`). No `claude_process` reference remains in source or docs |
+| CR-001 (Low) | Resolved | The parameter and the map are gone (`file-application-bundle-provider.ts:273-275, 337-345`); oxlint is clean on the file |
+| CR-002 (Low) | Resolved | `applicationsPage.card.reloadFailed` / `removeFailed` through `localizationRuntime.translate` (the stores' existing pattern, e.g. `appUpdateStore.ts`); `ApplicationLaunchSetupPanel.modelsNotVerified` through `useLocalization` (the components' pattern, 23 files); en and zh-CN keys added together |
+| CR-003 (Low) | Resolved | The `narrowFullWidth` prop on `RunMembersSection` and `RunMemberRow` defaults to `false`. Off gives `pl-[3.25rem]`, exactly the base class (`f527ea0a18` `RunMemberRow.vue:118`), and nested rows pass it on (`:174`). Only `ApplicationTeamLaunchProfileEditor.vue:30` sets it, so design R-005 holds |
+| CR-004 (Low) | Resolved | `applications.md:299` now says the line "is removed at start and never read". `grok_build_runtime.md` › Known limits drops "Application launch is not yet runnable". `agent_runtimes.md` › Application Launch Readiness describes the new rule. A search of the docs for the old "unsupported" claim (outside `tickets/`) finds none |
+
+### Delta Checks
+
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness of the widened readiness check | 1 | Pass | Each newly reached runtime, traced through the validator's whole sequence (registered → availability → catalog → credential):<br>• Antigravity signed in: runnable. Signed out: stops at availability with the sign-in issue, without reading the catalog (the test asserts `catalog` is not called). Another `agy` failure: unavailable, as before.<br>• Grok: availability is not sign-in based, so the credential read decides. Signed out → `SIGN_IN`; unknown → no cause.<br>• Relayed node: the reader's relayed reading decides (R-007, accepted). |
+| One owner per fact | 4 | Pass | Sign-in is read only by `AgentRuntimeSignInReader` (the adapter passes it through; no new command runs in the adapter); a signed-out verdict reuses the launch rule's meaning, not a copy of its code |
+| Dependency graph | 5 | Pass | No new module pair. The source imports added are `stores → localization/runtime` and `components/applications → composables`, which earlier modules already use (`appUpdateStore.ts`, 23 components). The adapter already imported `RuntimeKind` and the reader type. The tests import `AgentRuntimeSignInReader` (test code). |
+| Interface | 6 | Pass | `SignInRuntimeKind` narrows the authority to the three login-owned runtimes; the `switch` statements stay exhaustive (Codex per workspace and DeepSeek key unchanged) |
+| Dead code / legacy | 9, 10 | Pass | oxlint `no-unused-vars` over the 7 changed source files: no hits. No compatibility branch: the old `claude_process` kind is replaced, not aliased |
+| Tests | 11 | Pass | Adapter: signed in, signed out and unknown for both runtimes; distinct cache keys; the relayed reading through a real `AgentRuntimeSignInReader`. Validator: signed out vs another disabled runtime; no cause for an unknown reading or a runtime without an owner. The Grok registration expectation was rewritten. Web specs cover the prop default and the localized texts. The handoff records 13 of the 56 cases failing with the two readiness files set back (IMP-14 control) |
+| Recorded checks reused | — | Reused, not rerun | IMP-14..IMP-18 ran on the delta's code (`bfa2dfe0d6` changes only ticket documents after `a8db055ba1`). My checks: reading the diff, oxlint on the changed files, and greps for stale references |
+
+Candidate rejected: the adapter comment and `agent_runtimes.md` say "read once per process", while the cache is per check (R-006). In context the phrase contrasts process scope with Codex's per-workspace scope (`cwd: process.cwd()`). It does not claim a process-wide cache, so there is no material consequence: Reject.
+
+### Review Scorecard (round 3)
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — |
+| 2 | Data Contract And Data-Model Tightness | 10 | — |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
+| 5 | Dependency Graph And Direction | 10 | — |
+| 6 | API / Interface / Query / Command Clarity | 10 | — |
+| 7 | Separation Of Concerns And File Placement | 10 | — |
+| 8 | Naming Quality And Local Readability | 10 | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
+| 10 | Cleanup Completeness | 10 | — |
+| 11 | Tests And API/E2E Readiness | 10 | — |
+
+Overall: 10/10. Each score rose only because its cited finding is resolved and verified in the code at `bfa2dfe0d6`.
+
+### Latest Result
+
+- Review Decision: `Pass`. No open findings.
+- Recommended Recipient: API/E2E (primary); implementation engineer (informational).
+- API/E2E readiness:
+  - Rerun API-06 (the whole server E2E). It needs the scripted Antigravity to answer `agy models` as signed in under QR-003's clean HOME; the standalone host's "Not signed in" refusal came from that read.
+  - Then run the Next Round cases API-01, API-02, API-03, API-05, API-07 and API-08.
+  - Readiness behavior worth a real run: an app whose team is set to Antigravity or Grok, signed in → runnable; signed out → the sign-in notice (`agy` / `grok login --oauth`), not "unavailable".
+- Follow-ups added by this review: none. FU-004 (whether to keep the pre-start check) was recorded by the Solution Designer.
+
+## Failure-Origin Review (round 2, CRR-002): resolved by round 3
 
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Trigger: API-REV-001 Fail, case API-06: the whole server E2E. Branch `codex/autobyteus-774-api-e2e` at `5ea061bc80`; it validated `1c7177b39f`, whose code is `19d767ec23`.
@@ -332,7 +401,7 @@ Overall: 9.8/10. Every category is at or above 9.2.
 
 ## Latest Authoritative Result
 
-- **Superseded by the failure-origin review (CRR-002) at the top of this report.** Latest result: Design Impact (CR-005, High), routed to the Solution Designer.
+- **Superseded.** The latest result is round 3 (CRR-003) at the top of this report: Pass, 10/10, with CR-001..CR-005 resolved.
 
 Round 1 implementation-review result, kept as a record:
 
