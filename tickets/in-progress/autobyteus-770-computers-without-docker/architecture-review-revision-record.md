@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: Architecture Design Complete for T-1 (macOS) | SR-005 (SR-004 baseline) | N/A | Fail (Design Impact) | 9.3; 8 (categories 5, 6, 11) | AR-001…AR-008 |
 | ARCH-REV-002 | Round 2: SR-006 answers ARCH-REV-001 | SR-006 | Fail (Design Impact) | Pass | 10; 10 | AR-001…AR-008 resolved |
+| ARCH-REV-003 | Round 3: SR-007, the engine's short folder (CRR-001 F-1) | SR-007 | Pass | Pass | 10; 10 | none |
 
 ## Revision Entries
 
@@ -72,3 +73,23 @@ None.
   - the 752 starting-removal race, unchanged;
   - an install step that runs after `stopAll` is cleaned up at the next start;
   - implementation notes 1–3 in the report.
+
+### ARCH-REV-003 — Round 3: SR-007, `ctx.shortDir` for the engine
+
+- Canonical design review report: `tickets/in-progress/autobyteus-770-computers-without-docker/design-review-report.md` (section "SR-007 Delta Review")
+- Review round and trigger: round 3; SR-007 @ `2f756f87de`, from implementation's Design Impact on CRR-001 F-1 (Lima's 104-byte socket path limit)
+- Triggering role, report path, and finding IDs: Implementation Engineer through the Solution Designer; `code-review-report.md` CRR-001 F-1 (and F-2 for the C-1 text)
+- Relevant solution revision IDs: SR-007
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed in the review result: only the delta was reviewed. One new optional field in the unreleased contract v3, three existing owners extended, no new module edge; the budget arithmetic was verified (69 + n bytes, n ≤ 34); nothing in core lists the app data root. Two implementation notes were added (4: delete `shortDir` before `<id>/`; 5: test nodes need an app data real path of at most 65 bytes).
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 10 → 10
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty: custom app data folders longer than 65 bytes (or account names over 34 characters) are refused with a named reason; R-F (U-5) unchanged.

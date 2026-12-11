@@ -4,16 +4,16 @@
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved for macOS, SR-004 baseline + DEC-011)
 - Upstream Investigation Notes: `investigation-notes.md` (P-1, P-1b, P-3)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-006)
-- Reviewed Design Spec: `design-spec.md` (SR-006, branch `codex/autobyteus-770-computers-without-docker` @ `55ff9c5bf7`)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-007)
+- Reviewed Design Spec: `design-spec.md` (SR-007, branch `codex/autobyteus-770-computers-without-docker` @ `2f756f87de`)
 - Supplemental Task Artifacts Reviewed: `follow-ups.md`; `evidence/P-3/walk.log`; `probes/p3/engine-part.mjs`; `handoff-architecture-review-SR-005.md`
-- Relevant Solution Revision IDs: SR-006 (design revision after ARCH-REV-001), SR-005, SR-004 (requirements baseline)
+- Relevant Solution Revision IDs: SR-007 (the engine's short folder, from CRR-001 F-1), SR-006, SR-005, SR-004 (requirements baseline)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-006, the Solution Designer's revision answering ARCH-REV-001 (2026-12-11)
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, 9.3)
-- Latest Authoritative Round: ARCH-REV-002
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-007, a narrow design revision from implementation's Design Impact on code review CRR-001 F-1 (Lima's 104-byte socket limit); also reviewed `code-review-report.md` (CRR-001) and `implementation-handoff.md`
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 10)
+- Latest Authoritative Round: ARCH-REV-003 (only the SR-007 delta is re-reviewed; every other verdict is carried from ARCH-REV-002, which the implementation's code review confirmed use case by use case)
 - Current-State Evidence Basis: worktree base `526161cb80`. `origin/personal` is 81 commits ahead, but nothing under `autobyteus-server-ts/src/{computers,extensions,compositions,application-computers,app-data-migrations}` changed, so the cited lines are current. Code opened at every cited line: `computer-manager.ts`, `computer-docker.ts`, `computer-folders.ts`, `computer-inputs.ts`, `computer-pairing.ts`, `computer-composition.ts`, `build-studio-server.ts`, `extensions-composition.ts`, `extension-manager.ts`, `extension-description.ts`, `extension-item.ts`, `server-part-host.ts`, `signed-list.ts`, `private-network-role.ts`, `application-computer-event-relay.ts`, `computer-lifecycle.ts`, the sandboxes-to-computers migration, the computer-desk app, the web consumers of `provides`, and `autobyteus-extensions` (`627cf13`). Round 2 also opened `extension-state-store.ts` (folder layout), the existing extensions' `stop` (`voice-input`, `private-network-tailscale`, `private-network-own-vpn`: each tolerates a stop without a start), and `tests/architecture/app-data-migration-boundaries.test.ts`.
 
 ## Routing Classification Review
@@ -23,6 +23,32 @@
 - Classification rationale reviewed: a new provider role in a frozen contract (DESIGN.md rule 9, second exception), two queues whose order matters, removal of the only engine path, a migration that acts on external state, and two second repositories.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none
+
+## SR-007 Delta Review (ARCH-REV-003)
+
+The change: the role `computer-engine` gets a second folder, `ctx.shortDir` = `<app data>/vm/<first 6 hex of SHA-256(id)>`.
+- The package keeps Lima's home there (instance `c`); everything else stays in `ctx.dir`.
+- Owners: `ExtensionStateStore.shortDir(id)` gives the path; `ServerPartHost` passes it by role, like `ctx.privateNetwork`; `ExtensionManager` deletes it on Remove and in the unfinished-install sweep.
+- The folder is kept on Update.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Behavior basis | Pass | CRR-001 F-1 (`code-review-report.md` C-1): Lima refuses a `hostSocket` of 104 bytes or more (`pkg/limayaml/validate.go`); with the old layout the path is 86 + n bytes. REQ-001 (every Apple-silicon Mac) needs the fix. No intended behavior changes. |
+| Data contract (C-2 context field) | Pass | One field with one meaning (a short folder for length-limited paths), one writer (core gives the path; the part creates the folder) and one reader (the Computer Engine package). Contract v3 is unreleased, so the field belongs to v3 under rule 9's extension exception; no migration (the folder is new). |
+| Budget | Pass | `/Users/<n>/.autobyteus/server-data` is 31 + n bytes. Adding `/vm/xxxxxx` (10) and `/c/ssh.sock.<16>` (28) gives 69 + n, so 69 + n ≤ 103 → n ≤ 34. In general the app data folder's real path must be at most 65 bytes. A longer one is refused at Install before any download, and by `start`. |
+| Ownership | Pass | The store already owns every extension path (`extension-state-store.ts:18-27`). The host already gives role-specific context (`server-part-host.ts:131-134`). The manager already deletes extension folders on Remove and in the sweep. No second owner. |
+| Separation between providers | Pass | The ID's hash keeps two providers' folders apart (collision 1 in 16.7 M). Deleting the folder for an extension that never used it is a no-op. |
+| Collisions in the app data root | Pass | No code in `src` lists the app data folder's root (searched `readdir` over app data paths, and `"vm"`). The only listings are inside `<extensions>/` (`extension-state-store.ts:33, 44`). |
+| Dependency graph | Pass | No new module edge: store → `node:path`/`crypto`; manager → store, host (existing). |
+| Rejected options | Pass, reasons hold | A folder in the user's home would put a test node's VM into the real AutoByteus folder (TESTING.md). Moving every extension's storage is a larger change. Symbolic links don't help, because Lima resolves them. |
+| Design walk | Pass | New rows: Remove deletes both folders; a long path is refused at Install; two providers stay separate. The sweep deletes `shortDir` with the unfinished install's folder. Update keeps it, and the package's install order (stamp) replaces the instance inside it. |
+| C-1 card text (CRR-001 F-2) | Pass | States the download, the disk use (about 4 GB, up to 100 GB), and that Remove frees it, in both languages: REQ-004. |
+
+Implementation notes for SR-007 (not findings):
+4. Delete `shortDir` before `<extensions>/<id>/`, in Remove and in the sweep. The sweep finds leftovers by `<id>/`; with that order, a Remove cut off between the two deletions leaves an extension that can be removed again, never an untracked VM disk under `<app data>/vm/`.
+5. API/E2E test nodes need an app data folder whose real path is at most 65 bytes. The macOS `TMPDIR` (`/private/var/folders/xx/…/T/`, about 49 bytes) leaves about 16. P-1b used `/private/tmp/ab770t`.
+
+Residual: a custom app data folder longer than 65 bytes, or an account name over 34 characters, cannot run the engine; the refusal names the folder and its length. The desktop app's data folder is fixed, so this reaches only unusual setups.
 
 ## Use Cases And Behavior Basis
 
@@ -314,7 +340,7 @@ Implementation Engineer (primary); Solution Designer (informational)
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Pass` (ARCH-REV-003, SR-007)
 - Material-Premise Gate: `Pass`. MP-1…MP-3 are carried by the design; MP-4 is unsupported and drives no machinery.
-- Score: overall 10/10; no category below 10.
-- Notes: ARCH-REV-002 resolves AR-001…AR-008 of ARCH-REV-001, each verified in `design-spec.md` @ `55ff9c5bf7` and against the code.
+- Score: overall 10/10; no category below 10 (SR-007 delta scored in its own section; other categories carried from ARCH-REV-002).
+- Notes: ARCH-REV-002 resolved AR-001…AR-008. ARCH-REV-003 passes SR-007's `ctx.shortDir`, with implementation notes 4 and 5.

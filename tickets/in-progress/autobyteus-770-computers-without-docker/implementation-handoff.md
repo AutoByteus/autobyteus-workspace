@@ -4,15 +4,15 @@ All paths are relative to the worktree `/Users/normy/autobyteus_org/autobyteus-w
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: Large / High → independent architecture review. ARCH-REV-002 **Pass** (SR-006, 10/10, no open findings). The architecture reviewer sent "Please implement T-1". Under the founder's rule, that Pass counts as design approval.
+- Upstream review applicability and handoff-rule result: Large / High → independent architecture review. ARCH-REV-002 **Pass** (SR-006, 10/10, no open findings). The architecture reviewer sent "Please implement T-1". Under the founder's rule, that Pass counts as design approval. Round 3: ARCH-REV-003 **Pass** for SR-007 (`ctx.shortDir`, from my Design Impact on CRR-001 F-1), 10/10, "go ahead with SR-007 and IR-002's code review round".
 - Requirements doc: `tickets/in-progress/autobyteus-770-computers-without-docker/requirements-doc.md`
 - Investigation notes: `tickets/in-progress/autobyteus-770-computers-without-docker/investigation-notes.md`
-- Solution revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/solution-revision-record.md` (SR-006)
+- Solution revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/solution-revision-record.md` (SR-007)
 - Design spec: `tickets/in-progress/autobyteus-770-computers-without-docker/design-spec.md`
 - Supplemental task artifacts: `probes/` (P-1, P-1b, P-3), `evidence/` (the designer's probe evidence), `follow-ups.md`
 - Design review report: `tickets/in-progress/autobyteus-770-computers-without-docker/design-review-report.md`
-- Architecture review revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/architecture-review-revision-record.md` (ARCH-REV-002)
-- Triggering rework report: N/A (initial round)
+- Architecture review revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/architecture-review-revision-record.md` (ARCH-REV-003)
+- Triggering rework report: `tickets/in-progress/autobyteus-770-computers-without-docker/code-review-report.md` (CRR-001 Fail: F-1, F-2, F-3) and `code-review-revision-record.md`
 
 ## Current Implementation Summary
 
@@ -20,8 +20,8 @@ T-1 is built in three repositories. All commits are local; nothing is pushed, re
 
 | Repository | Worktree | Branch | Commits |
 | --- | --- | --- | --- |
-| this superrepo | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker` | `codex/autobyteus-770-computers-without-docker` | a43d212707 core, 9b5fe9dfb2 migration, 9000867e74 web, 464c44e0d7 docs, 9f646363f6 registry-tail tests, 8ac3b063f8 and ceed7e2364 size splits; this handoff and the evidence follow in the next commit, named in the handoff message |
-| `AutoByteus/autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions` | `codex/autobyteus-770-computer-engine` (from origin/main 627cf13) | b6a52ca the Computer Engine extension 1.0.0; 3c198f0 README release order; 2950057 CRR-001: the card's disk figure, too-long paths refused before download |
+| this superrepo | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker` | `codex/autobyteus-770-computers-without-docker` | a43d212707 core, 9b5fe9dfb2 migration, 9000867e74 web, 464c44e0d7 docs, 9f646363f6 registry-tail tests, 8ac3b063f8 and ceed7e2364 size splits; IR-002: c8481d8492 `ctx.shortDir` (SR-007); the handoff and evidence follow in the next commit, named in the handoff message |
+| `AutoByteus/autobyteus-extensions` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions` | `codex/autobyteus-770-computer-engine` (from origin/main 627cf13) | b6a52ca the Computer Engine extension 1.0.0; 3c198f0 README release order; 2950057 CRR-001: the card's disk figure, too-long paths refused before download; c41988b SR-007: the machine in `ctx.shortDir` |
 | `AutoByteus/autobyteus-skills` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-skills` | `codex/autobyteus-770-computer-engine` (from origin/main a3599a3) | 6145f6a `autobyteus-computers/SKILL.md` refusal table and removal sentence |
 
 **Base:** the branch is based on `origin/personal` @ 526161cb80. `origin/personal` has since moved to 1177e7fe60. It is **not merged** in this round.
@@ -34,6 +34,7 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
    - `installingParts` holds staged parts, and `stopAll` stops them too.
    - The start sweep `sweepUnfinishedInstalls` (`services/extension-install-sweep.ts`, called first by `startEnabled`) runs each extension under its `busy` reservation and skips a busy one. It only looks at folders whose name passes `isExtensionId`, and does nothing when `state.json` is unreadable.
    - The Install/Update refusal texts are `notAvailableText` in `extension-availability.ts`.
+   - SR-007 (IR-002): `ExtensionStateStore.shortDir(id)` = `<app data>/vm/<first 6 hex of SHA-256(id)>`; `ServerPartHost.load(…, shortDir)` gives it as `ctx.shortDir` only when the part provides `computer-engine`. The manager passes it to every load, keeps it on Update, and deletes it before `<id>/` on Remove and in the sweep of an unfinished Install. The sweep now loads a staged part with its own description, so a `computer-engine` part's stop reaches its machine.
 3. `computer-folders.ts` has the shared-folder roots `/Users`, `/Volumes` and `/private`, the computers folder's real path, and `engineHostFolders`. `computer-inputs.ts` refuses a shared folder outside the roots.
 4. New classes:
    - `ComputerEngineRole` (`computer-engine-role.ts`) reads the provider strictly. `unavailable()` holds the C-3 refusal rule.
@@ -65,12 +66,12 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
 - Implementation cycle: `Rework` (IR-002, after CRR-001 Fail: F-1, F-2, F-3)
 - Implementation revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/implementation-revision-record.md`
 - Current implementation revision ID: `IR-002` (baseline IR-001)
-- Related solution revision IDs: SR-006
-- Related architecture-review revision IDs: ARCH-REV-002
+- Related solution revision IDs: SR-006, SR-007
+- Related architecture-review revision IDs: ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CRR-001 F-1 (part done, rest open as Design Impact), F-2 (done), F-3 (done)
+- Triggering finding IDs: CRR-001 F-1 (done: the refusal, then SR-007's `ctx.shortDir`), F-2 (done), F-3 (done)
 
 ## Routing Classification (Mandatory)
 
@@ -83,15 +84,15 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
   - two queues;
   - the removal of the only engine path;
   - a migration acting on external state.
-- Selected route: `Code Review` for IR-002, held until the Solution Designer decides the F-1 Design Impact below
+- Selected route: `Code Review` (IR-002: CRR-001 F-1…F-3 and SR-007)
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: **Design Impact (IR-002, CRR-001 F-1).** No layout inside `ctx.dir` lets Lima run for an account short name of 13 or more characters with the default data folder; the current one stops at 9. Supporting every normal account name needs a folder outside `ctx.dir` (REQ-008, REQ-010) or a core change. The options are under Known Risks. Otherwise none. Four deviations are listed under Legacy / Compatibility → Deviations. None changes behaviour or which class owns what. The fourth adds four small files to keep two files under the size limit.
+- New design impact or escalation trigger: `None` open. The Design Impact raised in IR-002 (CRR-001 F-1: no layout inside `ctx.dir` fits Lima's socket limit) was resolved by SR-007 and passed by ARCH-REV-003; it is implemented. Four deviations are listed under Legacy / Compatibility → Deviations. None changes behaviour or which class owns what. The fourth adds four small files to keep two files under the size limit.
 
 ## Reviewed Behavior Implementation Trace
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-001 | Install brings everything, with pins and offline provisioning | extensions repo `computer-engine/server/index.mjs` `install(ctx)`. Order: (1) clear an earlier unfinished install with no stamp; (2) download and SHA-256-check all four pinned files into `downloads/`, removing `.part` files on failure; (3) only when the stamp's pins differ: delete the VM, `limactl create` (vz), provision Docker offline from the files, stop, write `engine.json`; (4) delete downloads of other pins. Core: `ExtensionManager.install` (unchanged) and `installingParts`; the start sweep (DS-001, MP-1) | Unit: extensions `computer-engine.test.mjs` 12/12 with a scripted limactl and docker; core `extension-manager.test.ts` sweep cases. The real VM install was **not run** (it needs the founder's yes on his Mac). IMP-11: the pins match upstream checksums. IR-002: the card states the disk (F-2), and a `ctx.dir` whose socket paths pass macOS's limit is refused before any download (F-1, part; IMP-14). **Open:** with the default data folder, an account name of 9 or more characters is refused. Supporting it is with the Solution Designer |
+| UC-001 | Install brings everything, with pins and offline provisioning | extensions repo `computer-engine/server/index.mjs` `install(ctx)`. Order: (1) clear an earlier unfinished install with no stamp; (2) download and SHA-256-check all four pinned files into `downloads/`, removing `.part` files on failure; (3) only when the stamp's pins differ: delete the VM, `limactl create` (vz), provision Docker offline from the files, stop, write `engine.json`; (4) delete downloads of other pins. Core: `ExtensionManager.install` (unchanged) and `installingParts`; the start sweep (DS-001, MP-1) | Unit: extensions `computer-engine.test.mjs` 12/12 with a scripted limactl and docker; core `extension-manager.test.ts` sweep cases. The real VM install was **not run** (it needs the founder's yes on his Mac). IMP-11: the pins match upstream checksums. IR-002: the card states the disk (F-2), and a `ctx.dir` whose socket paths pass macOS's limit is refused before any download (F-1, part; IMP-14). SR-007 (c8481d8492, c41988b): the machine is in core's `ctx.shortDir` (`<app data>/vm/<6 hex>`), so account names up to 34 characters work with the default data folder; longer ones are refused at Install, before any download (IMP-15, IMP-17) |
 | UC-002 | Create starts the engine and uses only its endpoint | `ComputerManager.create` → `ComputerEngine.availability` → record write and `ensureRunning` in the same step → `ComputerEngineRole.start(engineHostFolders)` → provider `start` → `ComputerDocker.connect(endpoint)` → this node's old containers are removed → today's start. Files: `S/src/computers/computer-engine.ts`, `computer-engine-role.ts`, `computer-docker.ts`, `computer-manager.ts` | Unit: computer-engine, engine-role, docker-endpoint, manager "start and stop" describe. Live: not run (API/E2E) |
 | UC-003 | No engine → `COMPUTER_ENGINE_UNAVAILABLE` | `ComputerEngineRole.unavailable()` (C-3: local container decision; one catalog fetch when there is no item; `verified` vs not) → `ComputerRefusal` | Unit: computer-engine-role.test.ts (the C-3 rows), manager refusal test |
 | UC-004 / UC-005 | Docker Desktop present: never used | `ComputerDocker` runs only after `connect(endpoint)`. Every `DOCKER_*` is stripped from the inherited environment. `computer-platform.ts` (the Docker Desktop path) is deleted | Unit: computer-docker-endpoint.test.ts ("refuses every call until connected, and again after disconnect"; "runs the endpoint's client with its host and config, and no other DOCKER_* setting of this process") |
@@ -110,7 +111,8 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
 - Core, extensions:
   - `S/src/extensions/domain/extension-availability.ts` (new) and `extension-description.ts`
   - `S/src/extensions/services/extension-manager.ts` and `extension-install-sweep.ts` (new)
-  - `S/src/extensions/storage/extension-state-store.ts` and `installed-extension.ts` (new)
+  - `S/src/extensions/storage/extension-state-store.ts` (with `shortDir(id)`, SR-007) and `installed-extension.ts` (new)
+  - `S/src/extensions/server-parts/server-part-host.ts` (`ctx.shortDir` by role, SR-007); `S/src/compositions/extensions-composition.ts`
 - Core, computers:
   - `S/src/computers/computer-engine.ts` (new), `computer-engine-role.ts` (new), `computer-calls.ts` (new, the moved call types)
   - `computer-docker.ts`, `computer-manager.ts`
@@ -130,13 +132,15 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
 
 ## Known Risks
 
-- **Unix socket path length (CRR-001 F-1; open as Design Impact, IR-002).** macOS limits a socket path to 104 bytes, counting its NUL. Lima 2.3.1 checks two paths against that limit, both measured after resolving symlinks:
+- **Unix socket path length (CRR-001 F-1; fixed by SR-007, IR-002).** macOS limits a socket path to 104 bytes, counting its NUL. Lima 2.3.1 checks two paths against that limit, both measured after resolving symlinks:
   - `instance.Create` refuses an instance when `<instance dir>/ssh.sock.1234567890123456` reaches 104 bytes;
   - `limayaml` validation refuses a `hostSocket` that reaches 104 bytes.
 
   The instance check is the tighter one. With the default data folder, `ctx.dir` is `/Users/<name>/.autobyteus/server-data/extensions/computer-engine/data`, which is 63 + n bytes for an n-character short name. With the current layout (`vm/ce`), the instance check reaches 95 + n bytes, so Install fails for **n ≥ 9** (not 18, as CRR-001 and my IR-001 text said). Even the shortest layout inside `ctx.dir` (LIMA_HOME = `ctx.dir`, instance `c`) fails for n ≥ 13.
 
-  Since 2950057, Install and start check the real path first. A path that is too long is refused before anything is downloaded or created, with `TEXT.pathTooLong`. Supporting every normal account name needs a folder outside `ctx.dir` or a core change, which is with the Solution Designer.
+  SR-007 moved the machine out of `ctx.dir`. Core gives this role `ctx.shortDir` = `<app data>/vm/<first 6 hex of SHA-256(id)>`. The package keeps Lima's home there, with instance `c`, and everything else in `ctx.dir`. The longest socket is then 69 + n bytes, so account names up to **34** characters work with the default data folder; in general, the app data folder's real path may be at most 65 bytes.
+
+  Install and start check the short folder's real path first. A path that is too long is refused before anything is downloaded or created, with `TEXT.pathTooLong`, naming the folder and the length. Remaining risk: an account name over 34 characters, or a custom app data folder longer than 65 bytes, gets that refusal instead of a working engine.
 - **A lifecycle stop queued behind a start (corrected, CRR-001 F-3).** The part's `stop(ctx)` waits in the package's one queue behind a running `start`, which takes about 8 s cold. Core cuts some of these stops at 5 s, and where the VM then goes depends on why the part was stopped:
   - **Node stop:** the VM keeps running until the next node start. There, `sweepAtStart`'s `role.stop` reaches the provider, which is installed and on, and stops it.
   - **Update:** the VM keeps running. The new version keeps a VM whose pins did not change, and the next `start` finds it running and uses it; a VM with changed pins is deleted by force in `setUp`. Its computers were already removed by `engineStopped`.
@@ -214,7 +218,12 @@ What was built, in the design's change order (design-spec "Change sequence", T-1
 
 ## Checks Run
 
-Evidence folder: `tickets/in-progress/autobyteus-770-computers-without-docker/evidence/implementation/`. Every text file starts with its command, commit, environment and date. Environment for all rows: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1. HEAD of the code is ceed7e2364.
+Evidence folder: `tickets/in-progress/autobyteus-770-computers-without-docker/evidence/implementation/`. Every text file starts with its command, commit, environment and date. Environment for all rows: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1. HEAD of the code is c8481d8492 (extensions c41988b).
+
+IR-002 reran only what its changes reach, as the team's reusing-test-results rule allows:
+- SR-007 changed the extension store, the server-part host, the manager, the sweep and the composition. IMP-15 covers them (typecheck, plus the unit tests of extensions, private network, extension routes, computers and architecture), and IMP-16 reruns the whole integration suite.
+- The package changes are covered by IMP-14 and IMP-17.
+- IMP-02 (unit suite), IMP-03 and IMP-06…IMP-09 exercise code that IR-002 did not change, so they stand.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -229,9 +238,12 @@ Evidence folder: `tickets/in-progress/autobyteus-770-computers-without-docker/ev
 | IMP-09 | `pnpm check:contract-dist` | 464c44e0d7 | as above | tracked contract dist | — | Pass | `IMP-09-contract-dist.log` | `PASS: the tracked dist/ of 3 contract packages matches their source.` |
 | IMP-10 | `npm test` in the extensions worktree | autobyteus-extensions 3c198f0 (code b6a52ca) | as above | the Computer Engine package (scripted limactl and docker), the package validator, every other extension's tests | UC-001, UC-002, UC-006, UC-007 (AC-009's licence notices are in `ui/index.html` but no test checks them) | Pass | `IMP-10-extensions-npm-test.log` | `# tests 49`, `# pass 49`, `# fail 0` |
 | IMP-11 | the four pinned SHA-256 values against upstream (Lima and Ubuntu SHA256SUMS; Docker static archives hashed while streamed, nothing saved) | autobyteus-extensions b6a52ca | as above | `PINS` in `computer-engine/server/index.mjs` | REQ-004 | Pass | `IMP-11-pins-upstream.txt` | `All four equal PINS.lima/image/engine/cli.sha256.`, with the four upstream lines above it |
-| IMP-12 | regex import graph at HEAD and at base: edges of changed files, the design's forbidden edges, new cycles | ceed7e2364 | as above | all of `S/src` | Dependency Rules | Pass | `IMP-12-import-edges.txt` | `Forbidden edges … 0 found`; `… 0 at HEAD, 0 new against base` |
-| IMP-13 | non-blank line count of each changed source file at base and HEAD, with `git diff --numstat` | ceed7e2364 | as above | changed source files | size guardrail | Pass | `IMP-13-file-sizes.txt` | `largest: 492 (limit 500) -> PASS` |
+| IMP-12 | regex import graph at HEAD and at base: edges of changed files, the design's forbidden edges, new cycles | c8481d8492 | as above | all of `S/src` | Dependency Rules | Pass | `IMP-12-import-edges.txt` | `Forbidden edges … 0 found`; `… 0 at HEAD, 0 new against base` |
+| IMP-13 | non-blank line count of each changed source file at base and HEAD, with `git diff --numstat` | c8481d8492 (extensions c41988b) | as above | changed source files | size guardrail | Pass | `IMP-13-file-sizes.txt` | `largest: 495 (limit 500) -> PASS` |
 | IMP-14 | `npm test` in the extensions worktree (IR-002) | autobyteus-extensions 2950057 | as above | the package with the disk text, the socket-path check (Install and start, real path, symlink), every other extension | UC-001, REQ-001, REQ-004, AC-001 | Pass | `IMP-14-extensions-npm-test-r2.log` | `# tests 50`, `# pass 50`, `# fail 0`; the new test is "a folder whose socket paths pass macOS's limit: Install refused before any download, start refused too (CRR-001 F-1)" |
+| IMP-15 | `pnpm -C autobyteus-server-ts typecheck`; vitest on tests/unit/extensions, unit/private-network, unit/api/rest/extensions-routes, unit/computers, unit/application-computers, tests/architecture | c8481d8492 | as above | SR-007: store `shortDir`, host by role, manager Remove/Update, sweep, composition | UC-001, UC-007, REQ-001, REQ-004, REQ-008 | Pass | `IMP-15-server-typecheck-r2.log`, `IMP-15-server-unit-reach.log` | `production errors: 0; test-file errors: 871 in 284 files (baseline 871 in 284 files)`; `Tests  296 passed (296)`; new tests "autobyteus-770 SR-007: ctx.shortDir only for the computer-engine role…", "…shortDir is <app data>/vm/<first 6 hex…", "…a computer-engine part gets its short folder; Update keeps it; Remove deletes it…", "…an unfinished computer-engine install: its staged part stops with its short folder, then both folders go" |
+| IMP-16 | `pnpm test:integration` in `autobyteus-server-ts`; then the one INCONCLUSIVE file alone | c8481d8492 | as above (load spiked to 80 from macOS's mediaanalysisd during the run) | whole server integration layer (every server is built through the changed `composeExtensions`) | — | Pass. The full run had one failure, the file watcher test, which labels itself `INCONCLUSIVE: the watcher saw no change; a fresh fs.watch stream did. Under load the OS can drop one stream's events (FU-500-06)`. That file passes alone, 14/14 | `IMP-16-server-integration-suite-r2.log`, `IMP-16-watcher-rerun.log` | `Tests  1 failed \| 595 passed \| 72 skipped (668)` with the INCONCLUSIVE line; then `Tests  14 passed (14)` |
+| IMP-17 | `npm test` in the extensions worktree (SR-007) | autobyteus-extensions c41988b | as above | the package with the machine in `ctx.shortDir`; a long `ctx.dir` installs; the 103/104-byte boundary; a symlink; no `ctx.shortDir` | UC-001, UC-002, REQ-001, REQ-004 | Pass | `IMP-17-extensions-npm-test-r3.log` | `# tests 52`, `# pass 52`, `# fail 0` |
 
 - Base merged this round: `No`. `origin/personal` moved from 526161cb80 to 1177e7fe60 and is not merged.
 - Not run, and why:
@@ -260,6 +272,8 @@ Evidence folder: `tickets/in-progress/autobyteus-770-computers-without-docker/ev
 - AC-011 on a test-owned Docker only: a released `computers.json` with a plain and a node-kind record, labelled containers.
 - Interrupted Install: quit during the download, during VM create, during provisioning. Then start again: the sweep leaves nothing.
 - R-F: a shared folder on `/Volumes`.
+- **Test nodes' app data folder (ARCH-REV-003 note 5):** its real path must be at most 65 bytes, or the Computer Engine refuses Install. The macOS `TMPDIR` (`/private/var/folders/…/T/`, about 49 bytes) leaves about 16; P-1b used `/private/tmp/ab770t`.
+- SR-007: after Remove, both `<app data>/extensions/computer-engine/` and `<app data>/vm/<6 hex>/` are gone; an interrupted Install leaves neither after the next start; Update keeps the machine.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 

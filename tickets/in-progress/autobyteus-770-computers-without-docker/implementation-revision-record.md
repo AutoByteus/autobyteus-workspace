@@ -7,7 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md` (ARCH-REV-002 Pass), T-1 | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented T-1 (macOS); ready for code review |
-| IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail) | F-1, F-2, F-3 | `Local Fix` (F-1 in part, then `Design Impact`) | SR-006, ARCH-REV-002, CRR-001 | F-2 and F-3 done; F-1: a too-long path is refused before any download; the remaining F-1 part (account names of 9 or more characters) is with the Solution Designer |
+| IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail) | F-1, F-2, F-3 | `Local Fix`, with a `Design Impact` for F-1 resolved by SR-007 | SR-006, SR-007, ARCH-REV-002, ARCH-REV-003, CRR-001 | F-1, F-2, F-3 done; ready for code review |
 
 ## Revision Entries
 
@@ -54,6 +54,11 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 
   In the superrepo, only `implementation-handoff.md` changes (Known Risks, routing, UC-001, Checks Run). No core code changed.
 - Local validation and result: IMP-14. Extensions `npm test` gives 50/50.
-- Next recipient or routing: the Solution Designer, for the F-1 Design Impact. Code review of IR-002 follows that decision.
-- Remaining limitations or risks: until the decision, an account name of 9 or more characters with the default data folder gets a clear refusal at Install instead of a working engine. `design-spec.md` C-1 still has the old card text; it is the Solution Designer's document.
+- F-1, completed after the Design Impact: SR-007 (ARCH-REV-003 Pass) gives the `computer-engine` role `ctx.shortDir` = `<app data>/vm/<first 6 hex of SHA-256(id)>`.
+  - Core, superrepo c8481d8492: `ExtensionStateStore.shortDir(id)`, with the store also taking the app data folder. `ServerPartHost` gives the folder only to the `computer-engine` role. The manager passes it to every load, keeps it on Update, and deletes it before `<id>/` on Remove and in the unfinished-install sweep (ARCH-REV-003 note 4). The sweep now loads a staged part with its own description. Plus tests, the fixture, and `docs/modules/extensions.md`.
+  - Package, extensions c41988b: LIMA_HOME is `ctx.shortDir` with instance `c`; everything else stays in `ctx.dir`. The check now measures the short folder's real path. A missing `ctx.shortDir` is refused. Plus tests and the README.
+  - Result: account names up to 34 characters work with the default data folder; longer ones are refused before any download.
+- Validation for the SR-007 part: IMP-15 (typecheck; unit tests 296/296), IMP-16 (integration 595/596, the one INCONCLUSIVE watcher file then 14/14 alone), IMP-17 (extensions 52/52), and IMP-12/IMP-13 rerun (0 forbidden edges, 0 new cycles; largest file 495).
+- Next recipient or routing: code reviewer (Large / High), for F-1…F-3 and SR-007.
+- Remaining limitations or risks: an account name over 34 characters, or an app data folder whose real path is over 65 bytes, is refused at Install. Test nodes need a short app data folder (ARCH-REV-003 note 5, passed to API/E2E in the handoff). Nothing was run on a real VM.
 

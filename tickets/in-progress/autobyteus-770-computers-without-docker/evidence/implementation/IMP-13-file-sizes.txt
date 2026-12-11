@@ -1,6 +1,6 @@
 # IMP-13 non-blank line counts of changed source files (tests excluded); limit 500 effective non-empty lines, >220 changed-line delta flag
-# Command: python3: lines with any non-space character (comments counted) at HEAD and at base 526161cb80, over `git diff --name-only --diff-filter=AM 526161cb80..HEAD` source paths; delta from `git diff --numstat`; plus the extension package source
-# Commit: superrepo ceed7e2364; autobyteus-extensions 3c198f0; macOS 26 arm64; 2026-12-11
+# Command: python3: lines with any non-space character (comments counted) at HEAD and at base 526161cb80; delta from `git diff --numstat`; plus the extension package source
+# Commit: superrepo c8481d8492; autobyteus-extensions c41988b; macOS 26 arm64; 2026-12-11
 
   base  head    +add/-del  file
     76    78     +3/-1    autobyteus-application-sdk-contracts/src/application-computers.ts
@@ -11,6 +11,7 @@
     57    57     +1/-1    autobyteus-server-ts/src/application-computers/application-computer-event-relay.ts
    412   413     +3/-2    autobyteus-server-ts/src/compositions/build-studio-server.ts
     57    71    +19/-5    autobyteus-server-ts/src/compositions/computer-composition.ts
+    60    60     +1/-1    autobyteus-server-ts/src/compositions/extensions-composition.ts
    new    35    +42/-0    autobyteus-server-ts/src/computers/computer-calls.ts
    137   148    +26/-13   autobyteus-server-ts/src/computers/computer-docker.ts
    new   104   +116/-0    autobyteus-server-ts/src/computers/computer-engine-role.ts
@@ -22,16 +23,16 @@
     18    18     +1/-1    autobyteus-server-ts/src/computers/computer-refusal.ts
    new    31    +37/-0    autobyteus-server-ts/src/extensions/domain/extension-availability.ts
    113   118    +11/-6    autobyteus-server-ts/src/extensions/domain/extension-description.ts
-   new    32    +35/-0    autobyteus-server-ts/src/extensions/services/extension-install-sweep.ts
-   471   492    +78/-54   autobyteus-server-ts/src/extensions/services/extension-manager.ts
-    76    91    +24/-6    autobyteus-server-ts/src/extensions/storage/extension-state-store.ts
+   159   168    +14/-5    autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts
+   new    38    +41/-0    autobyteus-server-ts/src/extensions/services/extension-install-sweep.ts
+   471   495    +83/-56   autobyteus-server-ts/src/extensions/services/extension-manager.ts
+    76    99    +33/-7    autobyteus-server-ts/src/extensions/storage/extension-state-store.ts
    new    25    +27/-0    autobyteus-server-ts/src/extensions/storage/installed-extension.ts
    221   221     +1/-1    autobyteus-web/components/settings/extensions/ExtensionCard.vue
     94    94     +1/-1    autobyteus-web/localization/messages/en/extensions.ts
     94    94     +1/-1    autobyteus-web/localization/messages/zh-CN/extensions.ts
     44    45     +3/-2    autobyteus-web/types/extensions.ts
-   new   392             autobyteus-extensions/computer-engine/server/index.mjs
+   new   429             autobyteus-extensions/computer-engine/server/index.mjs
      -    49             autobyteus-extensions/scripts/lib/extension-package.mjs
 
-largest: 492 (limit 500) -> PASS
-largest changed-line delta in an existing file: see +add/-del (flag >220)
+largest: 495 (limit 500) -> PASS
