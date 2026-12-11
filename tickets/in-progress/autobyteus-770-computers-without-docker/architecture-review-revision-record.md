@@ -93,3 +93,50 @@ None open.
 - Score change and the resolved or new findings behind it: 10 → 10
 - Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
 - Remaining risks or uncertainty: custom app data folders longer than 65 bytes (or account names over 34 characters) are refused with a named reason; R-F (U-5) unchanged.
+
+### ARCH-REV-004 — Round 4: SR-008, the provider's stop order
+
+- Canonical design review report: `tickets/in-progress/autobyteus-770-computers-without-docker/design-review-report.md` (section "SR-008 Delta Review")
+- Review round and trigger: round 4; SR-008 @ `bb5ca6f3c7`, from code review CRR-003 FO-1 (Design Impact) and FO-2 (Unclear) after API/E2E round 1
+- Triggering role, report path, and finding IDs: Code Reviewer through the Solution Designer; `autobyteus-770-api-e2e` worktree `code-review-report.md` (CRR-003 FO-1, FO-2) and `api-e2e-execution-coverage-report.md` (CEL-10, CEL-11)
+- Relevant solution revision IDs: SR-008
+- Prior authoritative decision: Pass (ARCH-REV-003)
+- Current authoritative decision: Fail
+- What changed in the review result: SR-008's direction holds (notice before the stop, `release()` at once, cancelling `stop`, Remove/Update stop on a failed stop). Tracing the awaited listener against the code found that its removals go through the queued `whenRunning`, behind the start that only the part's later stop cancels.
+
+#### Prior Finding Resolution
+
+None open before this round.
+
+- New or remaining finding IDs:
+  - AR-009 (Medium, Design Impact): `engineStopping` → `removeClaimed` → `engine.whenRunning` is enqueued behind the `ensureRunning` in flight (`computer-engine.ts:45-49`, `computer-manager.ts:451`). During a VM boot that start ends only when the part's `stop` cancels it, and the part stops only after the awaited listener. So every Off/Update/Remove during a boot waits out the 5 s bound and logs an overrun; the walk rows (Off during boot, CEL-10) assert an order that does not run. Fix: `engineStopping`'s removals skip the container without the engine queue (or `release()` makes later `whenRunning` calls resolve at once); state "nothing an `onStopping` listener awaits waits on the engine queue".
+  - AR-010 (Low, Design Impact): the lifecycle `stop` still queues behind a `stop` action (graceful up to 60 s + 10 s), which step 5 now turns into a spurious `EXTENSION_STOP_FAILED`. Fix: the lifecycle stop never waits behind any action in flight.
+  - AR-011 (Low): stale `engineStopped` (Interfaces) and `onStopped` (Tests row).
+- Material classification changes: none (Material-Premise Gate Pass)
+- Score change and the resolved or new findings behind it: 10 → 9.7 average (Data-Flow Spines 9.0, Interface Boundaries 9.4, Design Walk 9.2)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: implementation notes 6–8 (epoch captured at enqueue; C-2's cancel covers `waitForDocker`; keep the part loaded and not restarted after a failed stop); R-F (U-5) unchanged.
+
+### ARCH-REV-005 — Round 5: SR-009, answers ARCH-REV-004
+
+- Canonical design review report: `tickets/in-progress/autobyteus-770-computers-without-docker/design-review-report.md` (section "SR-009 Resolution Review")
+- Review round and trigger: round 5; SR-009 @ `56942e4dd5`, the Solution Designer's answer to ARCH-REV-004
+- Triggering role, report path, and finding IDs: Architecture Reviewer (ARCH-REV-004: AR-009, AR-010, AR-011)
+- Relevant solution revision IDs: SR-009, SR-008
+- Prior authoritative decision: Fail (ARCH-REV-004)
+- Current authoritative decision: Pass
+- What changed in the review result: `whenRunning` resolves at once outside the queue when not running and no current-epoch start is queued, and the rule "nothing an `onStopping` listener awaits waits on the engine queue" is stated and walked (Off during the boot with a later create; Remove during the boot). The lifecycle stop never waits behind any action. Names are fixed.
+
+#### Prior Finding Resolution
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| AR-009 | Resolved | DS-004 step 3, interface comment on `whenRunning`, re-walked rows; the normal unreleased case still waits for a start in flight |
+| AR-010 | Resolved | C-2 sentence; walk row "Remove or Update clicked while a `stop` action runs" |
+| AR-011 | Resolved | Interfaces `engineStopping(): Promise<void>`; Tests row `onStopping` cases |
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 9.7 → 10
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty: implementation note 9 (the start in flight counts as queued for `whenRunning`'s at-once rule), note 10 (editorial clause in DS-004 step 3); notes 6–8 carried; R-F (U-5) unchanged.
