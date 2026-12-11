@@ -1,0 +1,65 @@
+# IMP-62 mutation-checks
+# command:  python3 IMP-62-mutation-script.py (M27..M29, new for CR-009) and python3 IMP-55-mutation-script.py M19 M20 (rerun: the file they mutate, live-agent-root-of.ts, was edited); for each rule a control run of the unmutated code, then the rule broken, the tests run, the file restored by git checkout
+# commit:   5515538c62 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11
+# exit:     0
+# note:     the scripts' 'tree clean' lines print False because the ticket documents were being edited (tracked, uncommitted); no product file was modified before or after (git status of autobyteus-server-ts, autobyteus-web, autobyteus-ts is empty, checked after the runs)
+
+## M27..M29 (CR-009)
+# commit 5515538c62; tree clean before: False
+
+== M27: Model Routing's switch on a live root does nothing (liveAgentRootOf no longer switches through the root)
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts
+   control (unmutated): exit 0; Tests  11 passed (11)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  2 failed | 9 passed (11)
+     failing: a Team root switches the member through the root 1ms
+     failing: a standalone agent root switches its agent through the root, and does nothing else 6ms
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > a Team root switches the member through the root
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > a standalone agent root switches its agent through the root, and does nothing else
+
+== M28: the live root offered to Model Routing can post a notice again (the removed second delivery path returns)
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts
+   control (unmutated): exit 0; Tests  11 passed (11)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 10 passed (11)
+     failing: a standalone agent root switches its agent through the root, and does nothing else 6ms
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > a standalone agent root switches its agent through the root, and does nothing else
+
+== M29: the lookup of live roots does not ask the root that holds the agent to switch (LiveAgentRoots.switchAgentRuntime)
+   file: src/agent-collaboration/execution/services/live-agent-roots.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts
+   control (unmutated): exit 0; Tests  11 passed (11)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 10 passed (11)
+     failing: switches through the live root that holds the agent 4ms
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > LiveAgentRoots.switchAgentRuntime > switches through the live root that holds the agent
+
+# tree clean after: False
+
+## M19, M20 rerun
+# commit 5515538c62; tree clean before: False
+
+== M19: an agent root binds any agent it is asked for, not only its own (the binder checks no holder)
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts
+   control (unmutated): exit 0; Tests  14 passed (14)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 1 passed (2) | Tests  1 failed | 13 passed (14)
+     failing: binds no other agent, and none whose run has no stored folder 4ms
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a standalone agent root > binds no other agent, and none whose run has no stored folder
+
+== M20: a Team member is bound to the standalone folder, not the one its root places it in
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  57 passed (57)
+   mutated: exit 1 (CAUGHT); Test Files  3 failed (3) | Tests  9 failed | 48 passed (57)
+     failing: Continue restores the team, posts the continue notice to the member through the restored root, once 7ms
+     failing: Switch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice 5ms
+     failing: a continuation that throws is still answered: nothing changed, try again 2ms
+     failing: a stopped team is restored like a message to it: the view goes live, then the continue 3ms
+     failing: an Org agent unit's root is bound to the stored folder; a Team root's member to the root's placement 11ms
+     failing: an input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time 3ms
+     failing: binds the member it places, in the member's own folder, and posts it a `post_message` command 5ms
+     failing: continues the member's failed turn in its own folder and answers the client with the outcome 12ms
+
+# tree clean after: False

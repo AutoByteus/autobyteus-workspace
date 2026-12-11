@@ -1,0 +1,47 @@
+# IMP-61 module-graph-compare
+# command:  git archive HEAD autobyteus-server-ts/src | tar -x -C /tmp/t83-mg5/head; for D in 1 2: DEPTH=$D node evidence/code-review/CRR-001-module-graph.cjs <typescript.js> <src> <out.json> (head; the base graphs are those of IMP-46); node evidence/code-review/CRR-001-module-graph-compare.cjs <base.json> <head.json>
+# commit:   5515538c62 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user; no provider keys
+# date:     2026-12-11
+# exit:     0
+# base:     origin/personal 5fb7eccc55; head: autobyteus-server-ts/src of 5515538c62 (CR-009 removed code only: the output equals IMP-46's apart from the two 'files/edges' header lines)
+
+#### depth 1
+== NEW module edges (head only)
+remote-collaboration -> config {"value":1,"type":0,"samples":["remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts"]}
+== REMOVED module edges (base only)
+== two-way pairs base 82 head 82
+== NEW two-way pairs
+== REMOVED two-way pairs
+== SCC sizes base [ 88 ] head [ 88 ]
+== modules entering a cycle
+== modules leaving a cycle
+#### depth 2
+== NEW module edges (head only)
+agent-collaboration/execution -> agent-execution/turn-failures {"value":6,"type":1,"samples":["agent-collaboration/execution/backends/configured-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts","agent-collaboration/execution/backends/configured-agent-status-overlay
+agent-execution/events -> agent-execution/turn-failures {"value":1,"type":0,"samples":["agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts -> agent-execution/turn-failures/turn-failure-records.ts"]}
+agent-execution/services -> agent-execution/turn-failures {"value":3,"type":0,"samples":["agent-execution/services/agent-run-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts","agent-execution/services/agent-run-resource-manager.ts -> agent-execution/turn-failu
+agent-execution/turn-failures -> agent-execution/domain {"value":5,"type":0,"samples":["agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/continue-notice-text.ts","agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/system-task-notification-senders.ts"
+agent-execution/turn-failures -> agent-execution/input {"value":1,"type":1,"samples":["agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/agent-run-input-contract.ts (type)","agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/post-as-notice.ts"]}
+agent-memory/store -> agent-execution/domain {"value":1,"type":1,"samples":["agent-memory/store/external-runtime-memory-writer.ts -> agent-execution/domain/agent-run-event.ts","agent-memory/store/external-runtime-memory-writer.ts -> agent-execution/domain/turn-failure-payload.ts (type)"]}
+agent-org-execution/container -> agent-execution/turn-failures {"value":1,"type":0,"samples":["agent-org-execution/container/org-view-composition.ts -> agent-execution/turn-failures/turn-failure-records.ts"]}
+agent-team-execution/domain -> agent-execution/turn-failures {"value":2,"type":0,"samples":["agent-team-execution/domain/team-agent-status.ts -> agent-execution/turn-failures/turn-failure-records.ts","agent-team-execution/domain/team-leaf-agent-statuses.ts -> agent-execution/turn-failures/turn-failu
+agent-team-execution/local -> agent-execution/turn-failures {"value":2,"type":0,"samples":["agent-team-execution/local/flat-team-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts","agent-team-execution/local/flat-team-execution-manager.ts -> agent-execution/turn-fail
+agent-team-execution/services -> agent-execution/turn-failures {"value":2,"type":0,"samples":["agent-team-execution/services/member-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts","agent-team-execution/services/team-run-agent-access.ts -> agent-execution/tur
+compositions -> agent-execution/turn-failures {"value":2,"type":2,"samples":["compositions/build-studio-server.ts -> agent-execution/turn-failures/turn-failure-claims.ts","compositions/collaboration-composition.ts -> agent-execution/turn-failures/turn-failure-records.ts","compositions/failed-turn-co
+compositions -> agent-execution/input {"value":1,"type":0,"samples":["compositions/live-agent-root-of.ts -> agent-execution/input/post-as-notice.ts"]}
+remote-collaboration/inbound -> config {"value":1,"type":0,"samples":["remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts"]}
+remote-collaboration/inbound -> agent-memory/services {"value":1,"type":0,"samples":["remote-collaboration/inbound/remote-run-view-provider.ts -> agent-memory/services/agent-memory-location-service.ts"]}
+remote-collaboration/inbound -> agent-execution/turn-failures {"value":1,"type":0,"samples":["remote-collaboration/inbound/remote-run-view-provider.ts -> agent-execution/turn-failures/turn-failure-records.ts"]}
+run-events/listeners -> agent-execution/turn-failures {"value":0,"type":1,"samples":["run-events/listeners/usage-limit-switch-listener.ts -> agent-execution/turn-failures/turn-failure-claims.ts (type)"]}
+run-history/services -> agent-execution/turn-failures {"value":1,"type":0,"samples":["run-history/services/team-run-history-service.ts -> agent-execution/turn-failures/turn-failure-records.ts"]}
+services/agent-streaming -> agent-org-execution/container {"value":0,"type":1,"samples":["services/agent-streaming/agent-org-stream-handler.ts -> agent-org-execution/container/live-agent-org-container.ts (type)"]}
+services/agent-streaming -> agent-execution/turn-failures {"value":2,"type":0,"samples":["services/agent-streaming/agent-stream-members.ts -> agent-execution/turn-failures/turn-failure-records.ts","services/agent-streaming/stored-team-package-snapshot.ts -> agent-execution/turn-failures/turn-failure
+== REMOVED module edges (base only)
+== two-way pairs base 114 head 114
+== NEW two-way pairs
+== REMOVED two-way pairs
+== SCC sizes base [ 240 ] head [ 241 ]
+== modules entering a cycle
+agent-execution/turn-failures
+== modules leaving a cycle
