@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review) / IR-002 handoff | Fail, 9.2/10 | Fail (Local Fix, implementation), 9.8/10 | CR-001..CR-006 resolved; CR-007 new |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Targeted Delta Review) / IR-003 handoff | Fail, 9.8/10 | Pass, 10/10 | CR-007 resolved |
 | CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 pass | Pass (CRR-003, source review) | Fail (Local Fix, API/E2E) | TR-001 |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-002 (TR-001 fix) | Fail (CRR-004) | Pass | TR-001 resolved |
 
 ## Revision Entries
 
@@ -149,3 +150,34 @@ None (first test review)
 - Material score or classification changes: N/A (test review has no scorecard)
 - Recommended recipient: API/E2E engineer
 - Remaining risks or uncertainty: as the execution report says (no live mid-turn check on other providers; the context-window stop is a rewrite; FU-004, FU-005).
+
+### CRR-005 — Test-code review round 2: TR-001 fix (API-REV-002)
+
+- Canonical review report updated: `tickets/in-progress/native-long-turn-compaction-and-intake-90/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-revision-record.md` (API-REV-002; TR-001)
+- Relevant solution revision IDs: `SR-007`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: test review `Fail` (CRR-004)
+- Current authoritative result: test review `Pass`
+- What changed in the review result and why:
+  - TR-001 is fixed in `530a64c5c9` with comments and an assertion message only, so no rerun is needed.
+  - The reworded "no input budget" clause was checked against `token-budget.ts:89`: the budget is floored at 0, and the planner answers `cannot_fit`.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (Local Fix, API/E2E) | Resolved | API-REV-002 `530a64c5c9` | `grep -c target_unattainable` in the cache-reuse file returns 0. Header `:10-14` and comment `:73-82` name `no_recent`/`partial`/cannot-fit. The optional `:264` clean-up is also done, with the condition unchanged |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: delivery engineer
+- Remaining risks or uncertainty:
+  - As the execution report says: no live mid-turn check on other providers; the context-window stop is a rewrite; FU-004 and FU-005; desktop packaging not run.
+  - The branch is behind `personal`.
