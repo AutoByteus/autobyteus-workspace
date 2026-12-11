@@ -619,3 +619,22 @@ Principle 11 (break 1: a module cycle; the misplaced piece).
 - **Why it mattered:** the two modules formed a cycle that this change created: each later change in either module had to read both, and a refactor that moved one file could have turned it into a file-level cycle that breaks loading order.
 - **Notice it by:** a planned graph that allows `A → B` for some owners and `B → A` for others; an interface whose callers are in another module than its file; a file-level checker passing while the module graph has a loop (check the module graph too). The direct cycle is the change's to remove; longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up (752: FU-752-08).
 
+
+### Case 46: A Saving Rule Written For One Scope, Used By Three (autobyteus-774, ARCH-REV-001 AR-002)
+
+Principle 19 (walk the design against its use cases), applied to **every scope a rule edits**.
+
+- **The design said (SR-005):** in an app's Configure panel, "a Thinking change stores `llmConfig` together with the current runtime and model", so that an app update cannot apply the settings to a model they were not chosen for. The rule was written and walked for one profile (an agent or a team).
+- **What the code does:** the same card edits three scopes: the agent, the team, and each team member. A member's model comes from the team. Applied to a member, the rule pinned it to the team's current model, so a later team Model change no longer reached it, against the approved spec ("Members follow the team when it changes"). Without the rule, the overlay applies the member's settings to the new model (`application-launch-override-overlay.ts:129-131`). The design also justified the rule by "normal runs pin", which `memberOverrides.ts` does not do. Normal runs save a member's Thinking alone, because a run draft is used once.
+- **The fix (SR-006, W1–W6):** the rule is stated for every scope with its parent. A scope whose model equals its parent's reads as following, and when the team's model changes, members whose model equals the team's previous model follow and drop their settings. Three walks are added (change in one session, after reopening, after an app update).
+- **Why it mattered:** the implementation would have had to choose between breaking the approved spec and reintroducing the bug the rule fixed.
+- **Notice it by:** a rule for "a profile" in a UI that edits nested profiles (agent, team, member; root, placed team, member). Name each scope's parent and walk the rule with the parent changing afterwards. Check a "same as X" basis by opening X's code.
+
+### Case 47: A Removed Route Whose Transport Contract Stayed (autobyteus-774, ARCH-REV-001 AR-001)
+
+Principle 17 (no dead code), applied to **the layers between a route and its service**.
+
+- **The design said (SR-005):** remove the REST routes `selection-preview` and `available-execution-resources`. It kept the host service's `listAvailableExecutionResources` for app backends, and cited `build-application-platform-runtime.ts:315` as that app-backend use.
+- **What the code does:** `:315` is the REST binding. The routes reach the host service through `ApplicationExecutionResourceRestContract` (`application-platform-runtime-contracts.ts:43-49`) and that binding. App backends use another path (`application-engine-context-capability-handler.ts:61`). Following the design would have left a contract entry and a binding that nothing reads. The compiler forces only the removal of the preview, whose service method goes away.
+- **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
+- **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
