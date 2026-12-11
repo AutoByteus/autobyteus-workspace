@@ -125,3 +125,15 @@
 - Note (2026-12-10, SR-008, no new revision): DEC-019, from the implementation engineer's question: on the native runtime, a failed call's kept input keeps its text and drops its media. It is within REQ-006's direction, and the user is informed.
 
 - Note (2026-12-11, SR-008, no new revision): base refresh. `origin/personal` `f527ea0a18` (with autobyteus-90) merged in, at the user's request ("make sure your worktree is based on the latest"). The native kept-input rule (REQ-006, DEC-019) is now owned by 90's `LlmRequestRecovery.restore` (REQ-013); 83's duplicate in the assembler was dropped in the merge. No change to behavior or to the design's other parts. See design-spec.md, "SR-008 note: base refresh onto autobyteus-90".
+
+### SR-009 — A failed turn is a record of the run's raw traces (the user's decision, 2026-12-11)
+
+- Phase: Design (Design Impact); intended behavior unchanged (every REQ, AC and UC as approved)
+- Triggering evidence: the user's decision in the Solution Designer's conversation (2026-12-11): "each [raw trace] file … only belong[s] to a certain specific runtime … what's the point of having a separate … turn failure"; DEC-020. It reverses the choice to keep `turn_failures.jsonl` from the ARCH-REV-003 round (SR-007)
+- Investigation: investigation-notes.md, "Failure record in raw traces (SR-009)" and "Tail read cost (SR-009)"
+- Change: the `turn_failure` raw trace (data contract first); one decider (`AgentTurnFailures`) and one writer (`AgentRunMemoryRecorder`: the accumulator for Codex and Claude, a failure-only listener for the native runtime); "closed" and "continued" read from the traces; `TurnFailureStore` becomes memory-only `TurnFailureClaims`; `TurnFailureRecorder`, `turn-failures-into-replay.ts` and the file format removed; the not-live reader keeps its signatures and reads the file's tail
+- Canonical sections changed: design-spec.md "SR-009 revision" (authoritative where it differs); requirements-doc.md DEC-020; investigation-notes.md
+- Approval: the requirements stay Approved (no behavior change); the storage decision is the user's (DEC-020)
+- Classification: unchanged, `Large` / `High`
+- Implementation impact: the engineer holds the server storage work since 2026-12-11 (built at `23f5931e34`); the web side continues unchanged
+- Handoff: `/architecture_reviewer`

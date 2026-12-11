@@ -812,3 +812,105 @@ The architecture reviewer accepted it as a deviation recorded in the implementat
 - `LlmRequestRecovery.restore` removes those inputs' media, unless `acceptedInputMedia: 'keep'`, and persists the working context.
 
 Resolution: in `autobyteus-ts/src/agent/llm-request-assembler.ts` and its two unit tests (`tests/unit/agent/llm-request-assembler.test.ts`, `tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts`), personal's version is taken as is. 83's `withoutAcceptedInputMedia` (commit `1d8ea66ca6`) is dropped: it was the same rule with a second owner. REQ-006 and DEC-019 are unchanged as behavior; their one owner is now 90's recovery restore. 83's live check `tests/integration/agent/failed-call-keeps-input-live.test.ts` stays, as the evidence for REQ-006 on the merged code. Rebuilt contract `dist` maps were regenerated from the merged source.
+
+## SR-009 revision: a failure is a raw trace record of the run's own traces (the user's decision, 2026-12-11; authoritative where it differs from the sections above)
+
+The user decided on 2026-12-11 that a failed turn is recorded in the run's raw traces, not in a separate `turn_failures.jsonl`. This reverses the choice to keep the separate file (ARCH-REV-003 round, SR-007). His reasoning: the raw traces are the run's one source; each raw trace file belongs to one runtime (a runtime switch archives the old file and starts a new one), so a failure is written where it happened, and each consumer reads only the record types it needs. Intended behavior is unchanged (REQ-001..REQ-013 and every UC). This is a Design Impact.
+
+What stays: the failure rule (`AgentTurnFailures`, DS-002), the run event and wire `TURN_FAILED`, `last_turn_failed` on every carrier and the web's display functions (SR-006..SR-008), `CONTINUE_TURN` / `CONTINUE_TURN_RESULT`, the claims (DEC-016), the continuation's sequence, the picker, the suggestion and the preface. Only where the failure is kept, and how "closed" and "continued" are known, change.
+
+### Data contract: the `turn_failure` raw trace
+
+| Record | Stored Where | Field | Meaning | Written By | Read By |
+| --- | --- | --- | --- | --- | --- |
+| Raw trace `turn_failure` | the run's active raw trace file (`<memoryDir>/raw_traces_active.jsonl`); later archived with its turn like any record | `id`, `ts`, `turn_id`, `seq`, `source_event` (`"TURN_FAILED"`) | the common raw trace fields; `turn_id` is the failed turn | `AgentRunMemoryRecorder` (server), for every runtime (below) | history replay; the open-failure reader; the continuation (`from` of a switch); the work journal shows it as a plain record line |
+| | | `trace_type` | `"turn_failure"` (`TURN_FAILURE_TRACE_TYPE`, autobyteus-ts `memory/turn-failure-trace.ts`, beside `OUTPUT_LIMIT_RECOVERY_TRACE_TYPE`) | | |
+| | | `content` | the error message, as on the wire (QR-001) | | card |
+| | | `error_code` | as the old `code` | | card (removes the turn's error rows) |
+| | | `error_kind` | `"usage_limit"` or `null` | | card text (REQ-003) |
+| | | `runtime_kind`, `llm_model_identifier` | the launch the turn failed on | | card; continuation (`from`) |
+
+- A later classification (usage limit found afterwards) appends a second `turn_failure` record for the same `turn_id`; a reader takes the latest record of a turn. The same rule the old file had, append-only.
+- `RawTraceItem` gains the four fields on `turn_failure` only, the way `preface` is kept on `user` and `system_task_notification` only (`toDict`, `fromDict`, `RawTraceItemOptions`); `ExternalRuntimeMemoryWriter.buildRawTrace` and `RuntimeMemoryTraceInput` gain the branch; `raw-trace-record-normalizer.ts` reads them.
+- Not stored any more: the `closed` and `continued` lines. Both are read from the traces themselves (below).
+- Example (a Claude failure, classified later; the Continue notice of the next turn follows):
+
+```jsonl
+{"id":"rt_1765292926002_…","ts":1765292926.002,"turn_id":"turn_c41","seq":7,"trace_type":"turn_failure","content":"Claude AI usage limit reached","source_event":"TURN_FAILED","error_code":"CLAUDE_TURN_FAILED","error_kind":null,"runtime_kind":"claude_agent_sdk","llm_model_identifier":"opus"}
+{"id":"rt_1765292927410_…","ts":1765292927.41,"turn_id":"turn_c41","seq":8,"trace_type":"turn_failure","content":"Claude AI usage limit reached","source_event":"TURN_FAILED","error_code":"CLAUDE_TURN_FAILED","error_kind":"usage_limit","runtime_kind":"claude_agent_sdk","llm_model_identifier":"opus"}
+{"id":"rt_1765293100000_…","ts":1765293100.0,"turn_id":"turn_d07","seq":1,"trace_type":"system_task_notification","content":"Continue the task where it was left off.","source_event":"SYSTEM_TASK_NOTIFICATION","sender_id":"system.failed_turn_continue","message_id":"…"}
+```
+
+### Derived facts (one reader: `turn-failure-records.ts`, rewritten over raw traces)
+
+- **Open failure.** The run's latest turn ended with a `turn_failure` record, and no record of a newer turn follows it. "Newer turn" means a record with another real turn id; the runtime-switch marker (turn id `runtime_switch`), `system_instruction` records and the turn's own later records do not count.
+- **Continued.** The first record of the newer turn is a `system_task_notification` from a continue sender: `FAILED_TURN_CONTINUE_SENDER_ID` (the user's Continue) or `USAGE_LIMIT_NOTICE_SENDER_ID` (Model Routing's continue). Both runtimes already record these notices with their sender: the server's accumulator for Codex and Claude (`RECORDED_SYSTEM_NOTICE_SENDER_IDS`), and the native input ingest for the native runtime. Model Routing's no-fallback notice (R-18) is not a turn record: it is published with no turn and, after the turn ended, recorded under no newer turn, so it does not close the failure.
+- **Closed, not continued.** The newer turn began with anything else, such as a typed message.
+- **After a runtime switch.** The old runtime's failure is the last turn record of the archived file, and the new active file starts with the marker. When the active file holds no turn record (marker and `system_instruction` only), the reader reads the end of the latest archive segment (the manifest names it). A switch with Continue writes the Continue notice into the new file, which closes the failure. A switch without one leaves it open, as before, since nothing ran since it failed.
+
+The reader keeps its signatures, so the ~11 not-live status callers (`turnFailedOf(status, memoryDir)`, `openTurnFailureOf(memoryDir)`, `flagOnFirstRead`) do not change:
+- `openTurnFailureOf(memoryDir)` reads the active file **backwards from its end**. It stops at a `turn_failure` (open), at a record of another turn, or at a `user`, `assistant`, `reasoning` or `tool_call` record of the latest turn (not open: the failure record is written after these, see the writer's ordering). It never parses the whole file.
+- `readTurnFailures(rawTraces)` takes the trace list history already reads (archives and the active file) and folds the latest record per turn.
+- Cost, measured on this node's 707 active files (`/tmp/tailprobe2.mjs`, investigation notes): reading the last turn record takes 0.56 ms median and 1.94 ms p99 per file. It reads 64 KB at most (one chunk), all 707 together in 430 ms. A whole-file parse of the largest file (30 MB) takes 160 ms; a scan of its whole last turn takes 120 ms. The stop rule above keeps the read to the tail.
+
+### Writers: one decider, one writer of this record, every runtime
+
+- The decider stays `AgentTurnFailures` (server) for every runtime. The native runtime has no `TURN_FAILED` of its own: the rule derives it from the native diagnostic `ERROR` and the error answer, and the usage-limit classification is found on the server.
+- The writer is `AgentRunMemoryRecorder`, in its existing per-run queue. Its `whenPersisted(runId)` already orders the stream sequence and the claim:
+  - **Codex and Claude:** `RuntimeMemoryEventAccumulator.recordRunEvent` gains `TURN_FAILED`. It first flushes the turn's open segments, then appends the `turn_failure` record, so the record follows every assistant and reasoning record of its turn.
+  - **Native:** the recorder today skips native runs (`isRecordable`), since the native runtime writes its own traces. For a native run it attaches a failure-only listener that appends `turn_failure` on `TURN_FAILED` through an `ExternalRuntimeMemoryWriter`. The writer is created on the first failure, so attaching a run reads nothing. Its writes go into the same per-run queue, so `whenPersisted(runId)` now covers a native run's failure record too (today it resolves at once for a native run). The native runtime has written the turn's records by then: it writes a call when the call settles, before it reports the error answer (`agent-run-memory-recorder.ts` comment on `whenPersisted`, `llm-phase.ts` restore before the notify).
+- Why the server appends into the native runtime's file, rather than the native runtime writing it, is a correction to what the Solution Designer told the user in conversation. The fact is decided on the server, including the later classification, which the native runtime never sees. The server already writes into native files: `RuntimeSwitchRecorder` writes the marker and rotates them. Every native store operation is synchronous in the same process, and its rewrites (`pruneRawTracesById`, `prunePreparedCompactionArchive`, `rewriteActiveWithoutTraceIds`) re-read the file from disk and remove by id. An appended record is therefore kept: never lost, never selected by compaction (selection comes from working-context message ids). The record belongs to the file's runtime, written once, in order.
+- The native request builder never reads it: working-context messages are built from inputs and answers, not from raw trace types, and compaction selects by message raw trace ids. This is the same as `llm_request_recovery`.
+
+### Claims, restore and the continuation
+
+- `TurnFailureStore` becomes `TurnFailureClaims` (`turn-failure-claims.ts`): memory only, no file. It keeps:
+  - `claim(runId, turnId)` and `claimOpen(runId)`, which first await `AgentRunMemoryRecorder.whenPersisted(runId)` so that a just-emitted failure is visible, then read the open failure through the reader;
+  - `release`;
+  - `markContinued(runId, turnId)`, which moves the turn into a small per-run set of continued turns. A second click in this process answers "Already continued." even before the Continue notice's record is written. After a restart it is answered from the traces ("Continued", above).
+  `bind`, `appendFailure`, `appendClosed` and the file queue are removed.
+- `TurnFailureRecorder` is removed. Writing moves to the memory recorder; `closed` is derived; and `attachToRun`'s open turn (lifecycle `error` restored after a restart) becomes a call to `openTurnFailureOf(memoryDir)` at attach, in `agent-run-resource-manager.ts` where the recorder was attached.
+- `FailedTurnContinuation.failureOf` reads the failure record of the turn from the run's traces (default: `readTurnFailures` over the active file, then the latest archive segment). Its sequence and outcomes are unchanged.
+- History: `turn-failures-into-replay.ts` and the merge in `local-memory-run-view-projection-provider.ts` are removed. `raw-trace-to-historical-replay-events.ts` turns each turn's latest `turn_failure` record into the existing `HistoricalReplayTurnFailureEvent` where it stands in the traces: after the turn's rows, since it is written after them. `history-run-events.ts` is unchanged. `team-run-history-service.ts` keeps its `turnFailedOf` call.
+- `AgentMemoryService`'s doc comment loses `turn_failures.jsonl`.
+
+### Persisted data
+
+- Additive record type in existing files. Old traces have no `turn_failure` and read as "no failures" (tolerant reader); readers that do not know the type skip it (checked: replay, hand-over reader, activity inspector and native selection pick by type; the work journal shows unknown types as "Record (type)").
+- `turn_failures.jsonl` never shipped (83 is unmerged and unpushed), so there is nothing to migrate and no reader of it is kept. Decision: `Directly Usable — No Migration`.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `autobyteus-ts/src/memory/turn-failure-trace.ts` | new: `TURN_FAILURE_TRACE_TYPE` |
+| `autobyteus-ts/src/memory/models/raw-trace-item.ts` | the four fields on `turn_failure` |
+| `autobyteus-server-ts/src/agent-memory/domain/memory-recording-models.ts`, `store/external-runtime-memory-writer.ts`, `services/raw-trace-record-normalizer.ts` | the trace input branch and the normalized fields |
+| `autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts` | `TURN_FAILED`: flush the turn's segments, append the record |
+| `autobyteus-server-ts/src/agent-memory/services/agent-run-memory-recorder.ts` | the native failure-only listener |
+| `autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts` | rewritten over raw traces; same exported readers, plus the trace fold |
+| `.../turn-failures/turn-failure-store.ts` → `turn-failure-claims.ts` | memory only |
+| `.../turn-failures/turn-failure-recorder.ts` | removed |
+| `.../turn-failures/failed-turn-continuation.ts` | `failureOf` default over the traces |
+| `autobyteus-server-ts/src/run-history/projection/transformers/turn-failures-into-replay.ts` | removed |
+| `.../transformers/raw-trace-to-historical-replay-events.ts`, `providers/local-memory-run-view-projection-provider.ts` | the `turn_failure` case; the merge removed |
+| `agent-run-resource-manager.ts`, `compositions/{failed-turn-continuation,collaboration,run-events,build-studio-server}-composition.ts`, `usage-limit-switch-listener.ts`, `standalone-application-host/start-standalone-application-host.ts` | wiring: claims instead of store and recorder; restore through the reader |
+| `tests/integration/run-history/application-run-visibility.integration.test.ts` | the fixture's `statusPayload` (IMP-08) |
+
+### SR-009 walk
+
+| UC | Path | Result |
+| --- | --- | --- |
+| UC-001/002 (Codex limit) | ERROR → `TURN_FAILED` → accumulator flushes, appends `turn_failure` → stream confirms after `whenPersisted` | the card live; on reload the replay places it after the turn's rows |
+| UC-003 (native) | diagnostic ERROR + error answer → `TURN_FAILED` → failure-only listener appends to the native file | the same; the native request never contains it |
+| UC-007 (stopped run in a list) | `turnFailedOf("offline", dir)` → tail read | Error while open; ≤ 64 KB read |
+| UC-004/005, UC-011 | claim after `whenPersisted` → notice posted → `markContinued` (memory) → the notice's record opens a newer turn | a second click: "Already continued." from memory; after a restart, from the notice's sender |
+| UC-010 (typed message) | the `user` record of a newer turn | closed; Continue answers "This turn can no longer be continued." |
+| UC-012 (continue fails again) | a new `turn_failure` of the continue's turn | that one is open |
+| UC-013 (Switch and continue) | `failureOf` reads `runtime_kind`/`llm_model_identifier` from the active file → switch archives it → the Continue notice in the new file | the card stays where it was (replay reads archive then active); closed by the notice |
+| Switch without Continue | active holds only the marker → the reader reads the latest archive segment's end | still open, as before |
+| UC-008 (Model Routing) | `claimOpen` → switch → its continue notice (`USAGE_LIMIT_NOTICE_SENDER_ID`) in the new file | continued; R-18's no-fallback notice closes nothing |
+| Restart | `openTurnFailureOf(dir)` at attach → lifecycle `error` | as before |
+| QR-003 (old run) | no `turn_failure` records | no failures |
+
+- Classification: unchanged, `Large` / `High`, since the scope of the ticket is the same. This round shrinks the server's storage by one file format, one writer class and one merge.
