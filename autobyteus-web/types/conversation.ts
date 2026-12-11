@@ -87,6 +87,8 @@ export interface UserMessage extends Message {
    * "Owner of node <name>" and the default icon, never this node's person's picture or "You". Absent for the person's own.
    */
   peerOwnerNode?: string;
+  /** The platform text the agent read in front of this message (the runtime hand-over, autobyteus-83 REQ-011); shown under "Show the full message". */
+  preface?: string;
   promptTokens?: number;
   promptCost?: number;
 }

@@ -13,6 +13,7 @@ import { agentPresentationPayloadSchemas, agentRuntimeName } from '@autobyteus/a
 import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agentStreaming/protocol/messageParser';
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
 import { replyFor, words } from './world/content/replies';
+import { DEMO_HANDOVER_PREFACE } from './world/content/runs';
 import { conversationOf } from './world/conversations';
 import { lastTurnFailedOf, type DemoAgent, type DemoRun, type DemoStatus, type DemoWorld } from './world/DemoWorld';
 
@@ -191,8 +192,10 @@ export class DemoRuntime {
     const content = 'Continue the task where it was left off.';
     const messageId = nextId('demo-notice');
     const marker = switchTo ? this.switchLaunch(agent, switchTo) : null;
-    conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.failed_turn_continue', content, messageId, ts: Math.floor(Date.now() / 1000) });
-    this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId }, ...(marker ? { marker } : {}) });
+    // After a switch the agent read the hand-over in front of the continue sentence: the row shows it (REQ-011).
+    const preface = marker ? DEMO_HANDOVER_PREFACE : undefined;
+    conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.failed_turn_continue', content, messageId, preface, ts: Math.floor(Date.now() / 1000) });
+    this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId, preface }, ...(marker ? { marker } : {}) });
     return 'accepted';
   }
 
@@ -222,10 +225,10 @@ export class DemoRuntime {
         this.publish(agent, 'TURN_STARTED', { turn_id: turnId });
         // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3); a platform
         // notice (the continue) is its own row, never the person's message.
-        const notice = input.notice as { sender_id: string; message_id: string } | undefined;
+        const notice = input.notice as { sender_id: string; message_id: string; preface?: string } | undefined;
         const marker = input.marker as { sender_id: string; content: string; message_id: string } | undefined;
         if (marker) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { ...marker, turn_id: turnId });
-        if (notice) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { sender_id: notice.sender_id, content, message_id: notice.message_id, turn_id: turnId });
+        if (notice) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { sender_id: notice.sender_id, content, message_id: notice.message_id, turn_id: turnId, ...(notice.preface ? { preface: notice.preface } : {}) });
         else this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
         stream.inputRevision += 1;
         this.publish(agent, 'AGENT_INPUT_STATE', this.inputState(agent));

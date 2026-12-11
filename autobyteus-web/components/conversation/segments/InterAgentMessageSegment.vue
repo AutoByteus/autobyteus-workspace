@@ -39,6 +39,7 @@
             @file-path-action="emit('file-path-action', $event)"
           />
         </div>
+        <FullMessageToggle :preface="segment.preface" :text="segment.content" />
       </div>
       <button
         type="button"
@@ -78,6 +79,7 @@ import { hasLongUnbrokenRun } from '~/utils/text/longUnbrokenRun';
 import { computed, ref } from 'vue';
 import type { InterAgentMessageSegment } from '~/types/segments';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
+import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 
 const props = withDefaults(defineProps<{

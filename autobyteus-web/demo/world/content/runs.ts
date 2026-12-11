@@ -18,6 +18,21 @@ export const DEMO_USAGE_LIMIT = {
   resetsInMinutes: 180,
 } as const;
 
+/**
+ * The text the agent reads in front of its next input after the run's runtime changed (the node's runtime hand-over notice,
+ * autobyteus-83 REQ-011): the row of that input shows it under "Show the full message". Invented, in the node's shape.
+ */
+export const DEMO_HANDOVER_PREFACE = [
+  '[System: runtime hand-over]',
+  'Another agent worked on this run before you and kept a work journal as it went. You are taking over.',
+  '',
+  'The journals are in /demo/memory/work_journal/:',
+  '- work_journal_000001.md (4 KB, closed)',
+  '',
+  'Each entry is one line, such as "[HH:MM:SS] User: …", "Agent: …" or "Command: … → ok", and ends with a',
+  'link to the full record. Long output is shortened.',
+].join('\n');
+
 /** A Team or Org member: its member name (the address `/name`), the agent it runs, and the runs it delegated. */
 export type DemoMemberSpec = { name: string; agent: string; status: DemoStatus; minutes?: number; delegated?: DemoRunSpec[]; failed?: boolean };
 

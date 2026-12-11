@@ -21,20 +21,22 @@ export const historyFrame = {
     ({ type: 'TURN_COMPLETED', payload: { turn_id: turnId, reason: null, occurred_at: at(ts) } }),
   user: (input: {
     turnId?: string | null; messageId: string; content: string; dedupeKey?: string | null; ts?: number;
-    files?: Array<{ uri: string; fileType: string; fileName?: string | null }>; senderPeerNode?: string | null;
+    files?: Array<{ uri: string; fileType: string; fileName?: string | null }>; senderPeerNode?: string | null; preface?: string;
   }): HistoryFrame => ({ type: 'USER_MESSAGE', payload: {
     turn_id: input.turnId ?? null, message_id: input.messageId, dedupe_key: input.dedupeKey ?? null, content: input.content,
     context_file_paths: (input.files ?? []).map((file) => ({ uri: file.uri, file_type: file.fileType, file_name: file.fileName ?? null })),
-    image_urls: [], sender_peer_node: input.senderPeerNode ?? null, occurred_at: at(input.ts),
+    image_urls: [], sender_peer_node: input.senderPeerNode ?? null, ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
   } }),
-  interAgent: (input: { turnId?: string | null; messageId: string; senderAgentId: string; content: string; ts?: number }): HistoryFrame =>
+  interAgent: (input: { turnId?: string | null; messageId: string; senderAgentId: string; content: string; ts?: number; preface?: string }): HistoryFrame =>
     ({ type: 'INTER_AGENT_MESSAGE', payload: {
       turn_id: input.turnId ?? null, message_id: input.messageId, sender_agent_id: input.senderAgentId, sender_agent_name: null,
-      recipient_role_name: '', content: input.content, message_type: 'agent_message', reference_files: [], occurred_at: at(input.ts),
+      recipient_role_name: '', content: input.content, message_type: 'agent_message', reference_files: [],
+      ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
     } }),
-  notice: (input: { turnId?: string | null; messageId: string; senderId: string; content: string; ts?: number }): HistoryFrame =>
+  notice: (input: { turnId?: string | null; messageId: string; senderId: string; content: string; ts?: number; preface?: string }): HistoryFrame =>
     ({ type: 'SYSTEM_TASK_NOTIFICATION', payload: {
-      sender_id: input.senderId, content: input.content, message_id: input.messageId, turn_id: input.turnId ?? null, occurred_at: at(input.ts),
+      sender_id: input.senderId, content: input.content, message_id: input.messageId, turn_id: input.turnId ?? null,
+      ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
     } }),
   /** A turn that ended with an error and without an answer (autobyteus-83): the failure frame, before the error that ends the turn. */
   turnFailed: (input: { turnId: string; code?: string; message?: string; errorKind?: 'usage_limit' | null; runtimeKind?: string; model?: string; ts?: number }): HistoryFrame => ({

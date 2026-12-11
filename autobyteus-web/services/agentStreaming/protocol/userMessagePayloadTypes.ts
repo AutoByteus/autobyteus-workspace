@@ -31,4 +31,6 @@ export interface UserMessageProjectionPayload {
   context_file_paths?: UserMessageContextFilePathPayload[];
   /** The peer node whose owner wrote it (autobyteus-677); null or absent for this node's person. */
   sender_peer_node?: string | null;
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string | null;
 }

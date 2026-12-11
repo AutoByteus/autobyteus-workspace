@@ -30,6 +30,7 @@
           @file-path-action="emit('file-path-action', $event)"
         />
       </div>
+      <FullMessageToggle :preface="segment.preface" :text="segment.content" />
     </div>
   </div>
 </template>
@@ -39,6 +40,7 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
+import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import { useLocalization } from '~/composables/useLocalization';
 import {

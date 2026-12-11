@@ -42,8 +42,11 @@ export interface ChatModelOptionInput {
   runtimeKind: string
   llmModelIdentifier: string
   providerName: string
-  /** The runtime catalog record; without it the row is labeled by its identifier. */
-  catalogModel?: ModelInfo | null
+  /**
+   * The runtime catalog record (or what the node's runtimes reading knows of a model, autobyteus-83: its identifier and name);
+   * without it the row is labeled by its identifier.
+   */
+  catalogModel?: (ModelSelectionLabelModel & Pick<ModelInfo, 'selectionPresentation'>) | null
 }
 
 /** The only place Chat builds `{ label, secondary, recommended }`. */

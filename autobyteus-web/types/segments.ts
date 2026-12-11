@@ -78,11 +78,15 @@ export interface SystemTaskNotificationSegment {
    * its block's (autobyteus-688 C-5: a notice of no turn is its own unit).
    */
   turnId?: string | null;
+  /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface InterAgentMessageSegment {
   type: 'inter_agent_message';
   messageId?: string;
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
   senderAgentRunId: string;
   recipientRoleName: string;
   messageType: string;

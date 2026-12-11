@@ -12,6 +12,7 @@ import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agen
 import { DEMO_ORIGIN } from '../demoIdentity';
 import { openDemoStream } from '../streams';
 import { createDemoWorld, type DemoAgent, type DemoRun, type DemoWorld } from '../world/DemoWorld';
+import { DEMO_HANDOVER_PREFACE } from '../world/content/runs';
 import { addressOf } from '../world/projections';
 
 type Opened = { sent: string[]; send: (message: unknown) => void };
@@ -67,7 +68,10 @@ describe('the demo streams', () => {
     playOut();
     const after = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
     expect(after.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toEqual({ agent_run_id: run.runId, turn_id: 'turn-1', outcome: 'accepted', reason: null });
-    expect(after.some((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')).toBe(true);
+    const plainNotice = after.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue');
+    expect(plainNotice).toBeDefined();
+    // A plain Continue (no switch) carries no hand-over: no preface (REQ-011).
+    expect(plainNotice!.payload).not.toHaveProperty('preface');
     expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
     expect(after.filter((frame) => frame.type === 'AGENT_STATUS').every((frame) => frame.payload.last_turn_failed === false)).toBe(true);
     expect(after.some((frame) => frame.type === 'TURN_COMPLETED')).toBe(true);
@@ -95,6 +99,14 @@ describe('the demo streams', () => {
       ['system.failed_turn_continue', 'Continue the task where it was left off.'],
     ]);
     expect(run.coordinator.launch).toMatchObject({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'demo/sample-claude-model' });
+    // After a switch the continue row carries the hand-over the agent read in front of it, live and in the stored history (REQ-011).
+    const continued = after.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')!;
+    expect(continued.payload.preface).toBe(DEMO_HANDOVER_PREFACE);
+    const reopened = open(world, `/ws/agent/${run.runId}`);
+    const snapshot = reopened.sent.map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .find((frame) => frame.type === 'AGENT_STREAM_SNAPSHOT')!.payload as { frames: Array<{ type: string; payload: Record<string, unknown> }> };
+    expect(snapshot.frames.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')!.payload.preface)
+      .toBe(DEMO_HANDOVER_PREFACE);
     expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
   });
 

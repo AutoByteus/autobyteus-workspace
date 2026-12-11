@@ -247,6 +247,8 @@ export interface InterAgentMessagePayload extends ServerTimed {
   content: string;
   message_type: string;
   reference_files?: string[];
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -263,6 +265,8 @@ export interface UserMessageRowPayload extends ServerTimed {
   context_file_paths: Array<{ uri: string; file_type: string; file_name: string | null }>;
   image_urls: string[];
   sender_peer_node: string | null;
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface SystemTaskNotificationPayload extends ServerTimed {
@@ -272,6 +276,8 @@ export interface SystemTaskNotificationPayload extends ServerTimed {
   message_id: string | null;
   /** The turn the notice is a row of; absent for one of no turn (a runtime switch's marker, a restart notice). */
   turn_id?: string | null;
+  /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface ArtifactPersistedPayload {

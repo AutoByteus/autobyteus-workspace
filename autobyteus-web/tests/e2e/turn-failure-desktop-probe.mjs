@@ -20,6 +20,7 @@
 //                  runtime that can run): the form lists only what can run now (not the failed, blocked Codex model),
 //                  "Switch and continue" switches the run in place and continues once: the switch marker row, then the
 //                  continue notice, the answer on the new runtime, the run's launch changed, no Codex turn, the run out of Error.
+//                  REQ-011: the continue row carries the hand-over under "Show the full message" (live, in the stored trace, after a reload).
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `node tests/e2e/turn-failure-desktop-probe.mjs`
 // (`--output-dir=<dir>`, `--browser-executable=<path>`). About 3 minutes.
@@ -360,7 +361,30 @@ try {
     assert(facts.length === 2 && facts.every(card => !card.continueButton) && (await page.locator('[data-testid="turn-failure-picker"]').count()) === 0, 'no buttons and no form left', facts);
     const lines = await failuresLines(runId);
     assert(lines.filter(line => line.record === 'continued').length === 2, 'two failures, each continued once', lines);
-    return { triggerBefore: triggerText, picked, runtimesOffered: runtimeRows, modelsOffered: offered.slice(0, 5), headerStatus: await headerStatus(), launch: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier } };
+    // REQ-011: the continue row after the switch carries the hand-over the agent read, collapsed under "Show the full message"
+    // (the first, plain Continue has none): live, as stored in the run's trace, and after a reload.
+    const fullMessage = async () => {
+      const toggles = page.locator('[data-testid="agent-event-monitor"] [data-testid="full-message"]');
+      assert(await toggles.count() === 1, 'one row offers the full message: the continue after the switch', await toggles.count());
+      assert(await toggles.first().getAttribute('open') === null, 'the full message starts collapsed');
+      await toggles.first().locator('[data-testid="full-message-toggle"]').click();
+      return toggles.first().locator('[data-testid="full-message-text"]').innerText();
+    };
+    const liveFull = await fullMessage();
+    await shot('TF-D-06-full-message-open');
+    assert(liveFull.startsWith('[System: runtime hand-over]') && liveFull.endsWith(`\n\n${CONTINUE_TEXT}`), 'the full message is the hand-over, a blank line, the continue sentence', liveFull.slice(0, 200));
+    const memoryDir = path.join(dataDir, 'memory', 'agents', runId);
+    const traces = (await Promise.all((await fs.readdir(memoryDir)).filter(name => /^raw_traces.*\.jsonl$/.test(name))
+      .map(name => fs.readFile(path.join(memoryDir, name), 'utf8')))).join('\n').split('\n').filter(Boolean).map(line => JSON.parse(line));
+    const continues = traces.filter(trace => trace.trace_type === 'system_task_notification' && trace.sender_id === 'system.failed_turn_continue');
+    assert(continues.length === 2 && continues.filter(trace => typeof trace.preface === 'string').length === 1
+      && continues.find(trace => trace.preface).preface === liveFull.slice(0, liveFull.length - CONTINUE_TEXT.length - 2), 'the run\'s trace of the switch continue keeps the hand-over as its preface; the plain one has none', continues);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await selectRun();
+    await waitFor('the reloaded conversation', async () => (await conversationText()).includes('Agent runtime changed from'), 60_000);
+    const reloadedFull = await fullMessage();
+    assert(reloadedFull === liveFull, 'after a reload the row offers the same full message', reloadedFull.slice(0, 200));
+    return { fullMessageStart: liveFull.split('\n')[0], storedPreface: true, triggerBefore: triggerText, picked, runtimesOffered: runtimeRows, modelsOffered: offered.slice(0, 5), headerStatus: await headerStatus(), launch: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier } };
   });
 
   // A refused socket is expected from the moment the server stops until its sockets reconnect (20 s after it is back).

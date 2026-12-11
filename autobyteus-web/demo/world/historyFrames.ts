@@ -24,6 +24,8 @@ export interface DemoStoredEntry {
   senderId?: string | null;
   senderAgentRunId?: string | null;
   senderAddress?: string | null;
+  /** The platform text the agent read in front of this row's input (autobyteus-83 REQ-011). */
+  preface?: string;
   ts?: number | null;
 }
 
@@ -62,18 +64,18 @@ export const demoHistoryFrames = (runId: string, entries: readonly DemoStoredEnt
       frames.push({ type: 'USER_MESSAGE', payload: {
         turn_id: turn, message_id: entry.messageId ?? id, dedupe_key: entry.dedupeKey ?? null, content: entry.content ?? '',
         context_file_paths: (entry.fileAttachments ?? []).map((file: { uri: string; fileType: string; fileName?: string | null }) => ({ uri: file.uri, file_type: file.fileType, file_name: file.fileName ?? null })),
-        image_urls: [], sender_peer_node: null, occurred_at: occurredAt,
+        image_urls: [], sender_peer_node: null, ...(entry.preface ? { preface: entry.preface } : {}), occurred_at: occurredAt,
       } });
     } else if (entry.kind === 'inter_agent_message') {
       frames.push({ type: 'INTER_AGENT_MESSAGE', payload: {
         turn_id: turn, message_id: entry.messageId ?? id, sender_agent_id: entry.senderAgentRunId ?? entry.senderId ?? '',
         sender_agent_name: entry.senderAddress ?? null, recipient_role_name: '', content: entry.content ?? '',
-        message_type: 'agent_message', reference_files: [], occurred_at: occurredAt,
+        message_type: 'agent_message', reference_files: [], ...(entry.preface ? { preface: entry.preface } : {}), occurred_at: occurredAt,
       } });
     } else if (entry.kind === 'system_task_notification') {
       frames.push({ type: 'SYSTEM_TASK_NOTIFICATION', payload: {
         sender_id: entry.senderId ?? 'system', content: entry.content ?? '', message_id: entry.messageId ?? null, turn_id: turn,
-        occurred_at: occurredAt,
+        ...(entry.preface ? { preface: entry.preface } : {}), occurred_at: occurredAt,
       } });
     } else if (entry.kind === 'turn_failure') {
       // The failure, then the error that ends the turn: the node's order (autobyteus-83 DS-002).

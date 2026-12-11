@@ -289,3 +289,22 @@ describe('SystemTaskNotificationSegment', () => {
   });
 });
 
+
+describe('SystemTaskNotificationSegment: Show the full message (autobyteus-83 REQ-011)', () => {
+  const HANDOVER = '[Platform notice — runtime changed]\n\nYour earlier work is in the journals.';
+  const mountWith = (preface?: string) => mount(SystemTaskNotificationSegment, { props: { segment: {
+    type: 'system_task_notification', senderId: 'system.failed_turn_continue', content: 'Continue the task where it was left off.',
+    messageId: 'n1', ...(preface ? { preface } : {}) } } });
+
+  it('offers the preface, a blank line, then the notice\'s text, under the unchanged row', () => {
+    const wrapper = mountWith(HANDOVER);
+    expect(wrapper.get('[data-testid="system-task-notification-body"]').text()).toBe('Continue the task where it was left off.');
+    expect(wrapper.get('[data-testid="full-message-toggle"]').text()).toBe('Show the full message');
+    expect(wrapper.get('[data-testid="full-message-text"]').text())
+      .toBe(`${HANDOVER}\n\nContinue the task where it was left off.`);
+  });
+
+  it('offers nothing on a notice without a preface (a plain Continue)', () => {
+    expect(mountWith().find('[data-testid="full-message"]').exists()).toBe(false);
+  });
+});

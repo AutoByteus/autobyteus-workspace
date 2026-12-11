@@ -142,6 +142,24 @@ await runDemoProbe('turn-failure-switch-demo', async (tools) => {
   const notice = body.indexOf('Continue the task where it was left off.');
   expect('marker row before the continue notice', marker >= 0 && notice > marker, `marker at ${marker}, notice at ${notice}`);
   await shot('after-switch');
+
+  // REQ-011: the continue row after a switch carries the hand-over, collapsed under "Show the full message"; opened it wraps
+  // inside the phone and shows the hand-over, a blank line, then the sentence.
+  const toggle = page.locator('[data-testid="full-message"]').first();
+  await toggle.waitFor({ timeout: 10_000 });
+  expect('the toggle reads "Show the full message" and starts collapsed',
+    (await toggle.locator('[data-testid="full-message-toggle"]').innerText()).trim() === 'Show the full message'
+      && (await toggle.getAttribute('open')) === null, 'the collapsed toggle');
+  expect('only the continue row has the toggle (the marker row has none)', (await page.locator('[data-testid="full-message"]').count()) === 1, 'one toggle');
+  await toggle.locator('[data-testid="full-message-toggle"]').click();
+  const fullText = await toggle.locator('[data-testid="full-message-text"]').innerText();
+  record.log.push({ where: 'full message', fullText });
+  expect('the full message is the hand-over, a blank line, the sentence',
+    fullText.startsWith('[System: runtime hand-over]') && fullText.endsWith('\n\nContinue the task where it was left off.'), fullText.slice(-120));
+  const box = await toggle.locator('[data-testid="full-message-text"]').boundingBox();
+  const viewport = page.viewportSize();
+  expect('the full message fits the phone width', !!box && !!viewport && box.x >= 0 && box.x + box.width <= viewport.width, `box ${JSON.stringify(box)}`);
+  await shot('full-message-open');
   await sleep(9000);
   const subtitle = (await page.locator('[data-testid="mobile-run-subtitle"]').first().innerText()).trim();
   expect('after the switch the status left Error', !/^Error/.test(subtitle), `the run screen reads "${subtitle}"`);
