@@ -38,10 +38,9 @@
         v-if="configurationViews.length"
         data-testid="application-agents-section"
         :class="sectionClasses"
+        :aria-label="$t('applications.components.applications.ApplicationLaunchSetupPanel.heading')"
       >
-        <h2 :class="sectionHeadingClasses">
-          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.heading') }}
-        </h2>
+        <!-- autobyteus-774 (UI spec): no "Agents" title; each agent or team is named once, as its entry's heading. -->
 
         <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
         <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
@@ -53,21 +52,13 @@
           class="border-t border-slate-100 pt-5 first-of-type:border-t-0 first-of-type:pt-0"
           :class="configurationViews.length > 1 ? '' : 'border-t-0 pt-0'"
         >
-          <!-- autobyteus-732: the slot's manifest description is developer wording ("Team resource used
-               when…"), so it is not shown; the agent line below already says what the app uses. The slot name stays as a
-               heading only when the app has more than one slot. -->
-          <h3 v-if="configurationViews.length > 1" class="mb-4 text-sm font-semibold text-slate-900">{{ view.slot.name }}</h3>
-
           <ApplicationExecutionResourceSlotEditor
             v-if="drafts[view.slot.slotKey]"
             :view="view"
             :draft="drafts[view.slot.slotKey]"
-            :available-resources="availableResources"
             :default-folder="defaultWorkspaceRootPath"
-            :selection-preview-state="selectionPreviewBySlot[view.slot.slotKey] ?? null"
             :disabled="isSaving(view.slot.slotKey)"
-            @update:selection="updateSelection(view.slot.slotKey, $event)"
-            @update:launch-profile="updateLaunchProfile(view.slot.slotKey, $event)"
+            @update:draft="updateDraft(view.slot.slotKey, $event)"
             @readiness-change="updateSlotReadiness(view.slot.slotKey, $event)"
           />
 
@@ -138,9 +129,6 @@ import type {
   ApplicationLaunchConfigurationView,
   ApplicationLaunchReadiness,
   ApplicationLaunchSlotView,
-  ApplicationLaunchSelectionPreview,
-  ApplicationExecutionResourceRef,
-  ApplicationExecutionResourceSummary,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
@@ -151,16 +139,13 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
-import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
 import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import {
-  MANIFEST_DEFAULT_SELECTION,
   adoptCheckedLaunchView,
   buildDraftFromView,
   buildLaunchProfile,
   hasUnsavedDraftChanges,
-  resolveSelectedResourceRef,
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
@@ -195,7 +180,6 @@ const isPanel = computed(() => props.presentation === 'panel')
 const sectionClasses = computed(() => isPanel.value
   ? 'space-y-5'
   : 'space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm')
-const sectionHeadingClasses = 'text-base font-semibold text-slate-900'
 const isSlotDirty = (view: ApplicationLaunchSlotView): boolean => hasUnsavedDraftChanges(view, drafts.value[view.slot.slotKey])
 
 const loading = ref(false)
@@ -204,7 +188,6 @@ const configurationViews = ref<ApplicationLaunchSlotView[]>([])
 const launchReadiness = ref<ApplicationLaunchReadiness | null>(null)
 /** Record L (autobyteus-732, SR-009): the app's own folder, the "Default folder" of its agents and teams. */
 const defaultWorkspaceRootPath = ref<string | null>(null)
-const availableResources = ref<ApplicationExecutionResourceSummary[]>([])
 const drafts = ref<Record<string, ApplicationSlotDraft>>({})
 const slotReadinessByKey = ref<Record<string, ApplicationSlotEditorReadiness>>({})
 const savingSlotKeys = ref<string[]>([])
@@ -215,26 +198,6 @@ const restBaseUrl = computed(() => windowNodeContextStore.getBoundEndpoints().re
 
 const fetchJson = <T>(path: string, init?: RequestInit): Promise<T> => fetchApplicationJson<T>(restBaseUrl.value, path, init)
 const configuration = useApplicationConfiguration({ applicationId: computed(() => props.applicationId.trim()), restBaseUrl })
-
-const {
-  stateBySlot: selectionPreviewBySlot,
-  clearAll: clearSelectionPreviews,
-  clearSlot: clearSelectionPreview,
-  requestForSelection,
-} = useApplicationLaunchSelectionPreviews({
-  applicationId: computed(() => props.applicationId),
-  fetchPreview: (applicationId, slotKey, executionResourceRef) =>
-    fetchJson<ApplicationLaunchSelectionPreview>(
-      `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/${encodeURIComponent(slotKey)}/selection-preview`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ executionResourceRef } satisfies {
-          executionResourceRef: ApplicationExecutionResourceRef
-        }),
-      },
-    ),
-})
 
 const resetTransientMessages = (): void => {
   saveMessages.value = {}; saveErrors.value = {}
@@ -263,7 +226,6 @@ const loadSetup = async (): Promise<void> => {
     loadError.value = $t('applications.components.applications.ApplicationLaunchSetupPanel.applicationIdMissing')
     configurationViews.value = []
     launchReadiness.value = null
-    availableResources.value = []
     drafts.value = {}
     slotReadinessByKey.value = {}
     return
@@ -272,32 +234,21 @@ const loadSetup = async (): Promise<void> => {
   loading.value = true
   loadError.value = null
   void configuration.load()
-  clearSelectionPreviews()
   resetTransientMessages()
 
   try {
-    const [launchView, resources] = await Promise.all([
-      fetchJson<ApplicationLaunchConfigurationView>(
-        `/applications/${encodeURIComponent(normalizedApplicationId)}/execution-resource-configurations`,
-      ),
-      fetchJson<ApplicationExecutionResourceSummary[]>(
-        `/applications/${encodeURIComponent(normalizedApplicationId)}/available-execution-resources`,
-      ),
-    ])
+    const launchView = await fetchJson<ApplicationLaunchConfigurationView>(
+      `/applications/${encodeURIComponent(normalizedApplicationId)}/execution-resource-configurations`,
+    )
 
     configurationViews.value = launchView.slots
     launchReadiness.value = launchView.readiness
     defaultWorkspaceRootPath.value = launchView.defaultWorkspaceRootPath
-    availableResources.value = resources
     drafts.value = Object.fromEntries(
       launchView.slots.map((view) => [view.slot.slotKey, buildDraftFromView(view)]),
     )
     slotReadinessByKey.value = Object.fromEntries(
-      launchView.slots.map((view) => [view.slot.slotKey, {
-        isReady: false,
-        blockingReason: null,
-        hasEffectiveResource: false,
-      }]),
+      launchView.slots.map((view) => [view.slot.slotKey, { isReady: false, blockingReason: null }]),
     )
   } catch (error) {
     launchReadiness.value = null
@@ -323,7 +274,6 @@ const checkAgain = async (): Promise<void> => {
     const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
     configurationViews.value = adopted.views
     drafts.value = adopted.drafts
-    adopted.refreshedSlotKeys.forEach((slotKey) => clearSelectionPreview(slotKey))
     launchReadiness.value = next.readiness
     defaultWorkspaceRootPath.value = next.defaultWorkspaceRootPath
   } catch {
@@ -333,14 +283,13 @@ const checkAgain = async (): Promise<void> => {
   }
 }
 
-const updateDraft = (slotKey: string, updater: (draft: ApplicationSlotDraft) => ApplicationSlotDraft): void => {
-  const currentDraft = drafts.value[slotKey]
-  if (!currentDraft) {
+const updateDraft = (slotKey: string, draft: ApplicationSlotDraft): void => {
+  if (!drafts.value[slotKey]) {
     return
   }
   drafts.value = {
     ...drafts.value,
-    [slotKey]: updater(currentDraft),
+    [slotKey]: draft,
   }
   saveMessages.value = {
     ...saveMessages.value,
@@ -350,30 +299,6 @@ const updateDraft = (slotKey: string, updater: (draft: ApplicationSlotDraft) => 
     ...saveErrors.value,
     [slotKey]: null,
   }
-}
-
-const updateSelection = (slotKey: string, selection: string): void => {
-  const currentDraft = drafts.value[slotKey]
-  const view = configurationViews.value.find((candidate) => candidate.slot.slotKey === slotKey)
-  if (!currentDraft || !view) return
-  const nextDraft = {
-    ...currentDraft,
-    selection,
-  }
-  updateDraft(slotKey, () => ({
-    ...nextDraft,
-  }))
-  void requestForSelection(view, nextDraft, availableResources.value)
-}
-
-const updateLaunchProfile = (
-  slotKey: string,
-  launchProfile: ApplicationSlotDraft['launchProfile'],
-): void => {
-  updateDraft(slotKey, (draft) => ({
-    ...draft,
-    launchProfile,
-  }))
 }
 
 const updateSlotReadiness = (slotKey: string, readiness: ApplicationSlotEditorReadiness): void => {
@@ -408,20 +333,12 @@ const saveConfiguration = async (view: ApplicationLaunchSlotView): Promise<void>
           'content-type': 'application/json',
           accept: 'application/json',
         },
-        body: JSON.stringify({
-          executionResourceRef: draft.selection === ''
-            ? null
-            : draft.selection === MANIFEST_DEFAULT_SELECTION
-              ? null
-              : resolveSelectedResourceRef(draft.selection, availableResources.value),
-          launchOverride: buildLaunchProfile(draft.launchProfile),
-        }),
+        body: JSON.stringify({ launchOverride: buildLaunchProfile(draft) }),
       },
     )
 
     configurationViews.value = nextLaunchView.slots
     launchReadiness.value = nextLaunchView.readiness
-    clearSelectionPreviews()
     drafts.value = Object.fromEntries(
       nextLaunchView.slots.map((slotView) => [slotView.slot.slotKey, buildDraftFromView(slotView)]),
     )
@@ -450,7 +367,6 @@ const resetPackageDefaults = async (view: ApplicationLaunchSlotView): Promise<vo
     )
     configurationViews.value = nextLaunchView.slots
     launchReadiness.value = nextLaunchView.readiness
-    clearSelectionPreviews()
     drafts.value = Object.fromEntries(
       nextLaunchView.slots.map((slotView) => [slotView.slot.slotKey, buildDraftFromView(slotView)]),
     )
@@ -477,7 +393,6 @@ const resetDraft = (slotKey: string): void => {
     ...drafts.value,
     [slotKey]: buildDraftFromView(view),
   }
-  clearSelectionPreview(slotKey)
   saveMessages.value = {
     ...saveMessages.value,
     [slotKey]: null,

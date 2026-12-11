@@ -131,7 +131,7 @@
 
 <script setup lang="ts">
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
-import { computed, nextTick, onMounted } from 'vue';
+import { computed, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import RunSectionPanel from '~/components/workspace/history/RunSectionPanel.vue';
@@ -157,7 +157,6 @@ const {
   resolvePrimaryRoute,
   isPrimaryNavActive,
   isWorkspacesActive,
-  ensurePrimaryNavigationReady,
 } = useShellPrimaryNavigation();
 
 const route = useRoute();
@@ -253,10 +252,6 @@ const onRunningRunSelected = async (selection: RunSelectionRouteInput): Promise<
   if (isCurrentRoute(target)) return;
   await pushRoute(target);
 };
-
-onMounted(() => {
-  void ensurePrimaryNavigationReady().catch(() => undefined);
-});
 </script>
 
 <style scoped>

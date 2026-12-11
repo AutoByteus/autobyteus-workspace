@@ -115,7 +115,8 @@
       </button>
     </div>
 
-    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-[3.25rem] pr-3 pt-1.5" data-test="run-member-detail">
+    <!-- autobyteus-774: below 640 px the opened member's rows use the full width (no avatar indent), so the model stays readable. -->
+    <div v-if="expanded" class="border-t border-gray-100 pb-2.5 pl-3 pr-3 pt-1.5 sm:pl-[3.25rem]" data-test="run-member-detail">
       <!-- A copy Team: its own (Team-level) notes once, then its agents. -->
       <p
         v-for="(note, index) in notesInDetail ? noteTexts : []"
@@ -243,7 +244,8 @@ const summary = computed(() => {
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
   if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
   parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
-  parts.push(presentation.approvalLabel(values))
+  // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
+  if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)
   if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')

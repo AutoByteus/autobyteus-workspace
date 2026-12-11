@@ -9,16 +9,11 @@ import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useLeftPanel } from '~/composables/useLeftPanel'
 
 const {
-  applicationsCapabilityStoreMock,
   routeMock,
   routerMock,
   runStartMock,
   beginSelectionIntent,
 } = vi.hoisted(() => ({
-  applicationsCapabilityStoreMock: {
-    isEnabled: false,
-    ensureResolved: vi.fn().mockResolvedValue(null),
-  },
   routeMock: {
     path: '/agents',
     query: {} as Record<string, string>,
@@ -50,10 +45,6 @@ vi.mock('~/stores/agentSelectionStore', async (importOriginal) => {
   }
 })
 
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => applicationsCapabilityStoreMock,
-}))
-
 vi.mock('~/components/workspace/history/RunSectionPanel.vue', () => ({
   default: {
     name: 'RunSectionPanel',
@@ -65,8 +56,6 @@ vi.mock('~/components/workspace/history/RunSectionPanel.vue', () => ({
 
 describe('AppLeftPanel Component', () => {
   beforeEach(() => {
-    applicationsCapabilityStoreMock.isEnabled = false
-    applicationsCapabilityStoreMock.ensureResolved.mockResolvedValue(null)
     routeMock.path = '/agents'
     routeMock.query = {}
     vi.clearAllMocks()
@@ -151,30 +140,8 @@ describe('AppLeftPanel Component', () => {
     })
   })
 
-  it('hides Applications link when the capability is disabled', () => {
-    const wrapper = mount(AppLeftPanel, {
-      global: {
-        stubs: {
-          Icon: true,
-          RunSectionPanel: true,
-        },
-        mocks: {
-          $route: routeMock,
-          $router: routerMock,
-        },
-      },
-    })
-
-    const text = wrapper.text()
-    expect(text).not.toContain('Applications')
-    expect(text).toContain('Agents')
-    expect(text).toContain('Agent Teams')
-    expect(applicationsCapabilityStoreMock.ensureResolved).toHaveBeenCalledOnce()
-  })
-
-  it('shows Applications link when the capability is enabled', () => {
-    applicationsCapabilityStoreMock.isEnabled = true
-
+  // autobyteus-774 (REQ-001): Applications needs no setting; it is always in the navigation.
+  it('always shows the Applications link', () => {
     const wrapper = mount(AppLeftPanel, {
       global: {
         stubs: {

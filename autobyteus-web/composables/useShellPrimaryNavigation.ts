@@ -2,7 +2,6 @@ import { computed, type ComputedRef } from 'vue';
 import { useRoute, type LocationQuery, type RouteLocationRaw } from 'vue-router';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore';
 import {
   chatRouteRunId,
   isAgentOrgLaunchRoute,
@@ -104,10 +103,8 @@ export function useShellPrimaryNavigation(): {
   resolvePrimaryRoute: (key: ShellPrimaryNavKey) => RouteLocationRaw;
   isPrimaryNavActive: (key: ShellPrimaryNavKey) => boolean;
   isWorkspacesActive: ComputedRef<boolean>;
-  ensurePrimaryNavigationReady: () => Promise<unknown>;
 } {
   const route = useRoute();
-  const applicationsCapabilityStore = useApplicationsCapabilityStore();
   const agentContextsStore = useAgentContextsStore();
   const selectionStore = useAgentSelectionStore();
 
@@ -127,7 +124,7 @@ export function useShellPrimaryNavigation(): {
   const primaryNavItems = computed(() => {
     return allShellPrimaryNavItems.filter((item) => {
       if (item.key === 'applications') {
-        return applicationsCapabilityStore.isEnabled && isFeatureAvailableInRuntime('applicationIframe');
+        return isFeatureAvailableInRuntime('applicationIframe');
       }
       if (item.key === 'nodes' || item.key === 'integrations') {
         // Node administration (Integrations holds tokens, as the Settings card did): not in the mobile runtime.
@@ -145,8 +142,5 @@ export function useShellPrimaryNavigation(): {
     resolvePrimaryRoute: resolveShellPrimaryRoute,
     isPrimaryNavActive: (key: ShellPrimaryNavKey) => isShellPrimaryRouteActive(key, route),
     isWorkspacesActive,
-    ensurePrimaryNavigationReady: () => Promise.allSettled([
-      applicationsCapabilityStore.ensureResolved(),
-    ]),
   };
 }

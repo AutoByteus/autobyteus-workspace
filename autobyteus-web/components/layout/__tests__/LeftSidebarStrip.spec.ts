@@ -6,17 +6,12 @@ import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 
 const {
-  applicationsCapabilityStoreMock,
   appLayoutStoreMock,
   routeMock,
   routerMock,
   registeredRunIds,
   selectionMock,
 } = vi.hoisted(() => ({
-  applicationsCapabilityStoreMock: {
-    isEnabled: false,
-    ensureResolved: vi.fn().mockResolvedValue(null),
-  },
   appLayoutStoreMock: {
     isMobileMenuOpen: false,
     openMobileMenu: vi.fn(),
@@ -36,10 +31,6 @@ const {
 vi.mock('vue-router', () => ({
   useRoute: () => routeMock,
   useRouter: () => routerMock,
-}))
-
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => applicationsCapabilityStoreMock,
 }))
 
 vi.mock('@iconify/vue', () => ({
@@ -64,8 +55,6 @@ vi.mock('~/stores/agentSelectionStore', () => ({
 
 describe('LeftSidebarStrip Component', () => {
   beforeEach(() => {
-    applicationsCapabilityStoreMock.isEnabled = false
-    applicationsCapabilityStoreMock.ensureResolved.mockResolvedValue(null)
     appLayoutStoreMock.isMobileMenuOpen = false
     appLayoutStoreMock.openMobileMenu.mockClear()
     appLayoutStoreMock.closeMobileMenu.mockClear()
@@ -98,7 +87,8 @@ describe('LeftSidebarStrip Component', () => {
     expect(strip.classes()).not.toContain('z-[60]')
   })
 
-  it('hides Applications link when the capability is disabled', () => {
+  // autobyteus-774 (REQ-001): Applications needs no setting; it is always in the strip.
+  it('always shows the Applications link with the other destinations', () => {
     const wrapper = mount(LeftSidebarStrip, {
       props: { stripActivation: 'open-drawer' },
       global: {
@@ -111,12 +101,11 @@ describe('LeftSidebarStrip Component', () => {
     const items = wrapper.findAll('button[title]')
     const labels = items.map((item) => item.attributes('title'))
 
-    expect(labels).not.toContain('Applications')
+    expect(labels).toContain('Applications')
     expect(labels).toContain('Agents')
     expect(labels).toContain('Agent Teams')
     expect(labels).toContain('Nodes')
     expect(labels).not.toContain('Media')
-    expect(applicationsCapabilityStoreMock.ensureResolved).toHaveBeenCalledOnce()
   })
 
   it('navigates to the top-level nodes page from the promoted Nodes item', async () => {
@@ -183,27 +172,8 @@ describe('LeftSidebarStrip Component', () => {
     expect(appLayoutStoreMock.openMobileMenu).not.toHaveBeenCalled()
   })
 
-  it('shows Applications link when the capability is enabled', () => {
-    applicationsCapabilityStoreMock.isEnabled = true
-
-    const wrapper = mount(LeftSidebarStrip, {
-      props: { stripActivation: 'open-drawer' },
-      global: {
-        stubs: {
-          Icon: true,
-        },
-      },
-    })
-
-    const items = wrapper.findAll('button[title]')
-    const labels = items.map((item) => item.attributes('title'))
-
-    expect(labels).toContain('Applications')
-  })
-
   // autobyteus-732 (REQ-005): a running application marks the Applications icon; its tooltip names the running apps.
   it('marks the Applications icon while applications run, and names them in its tooltip', async () => {
-    applicationsCapabilityStoreMock.isEnabled = true
     const wrapper = mount(LeftSidebarStrip, { props: { stripActivation: 'open-drawer' }, global: { stubs: { Icon: true } } })
     const applications = () => wrapper.get('button[data-nav-key="applications"]')
     expect(wrapper.find('[data-test="strip-applications-running-dot"]').exists()).toBe(false)
@@ -227,7 +197,6 @@ describe('LeftSidebarStrip Component', () => {
   // autobyteus-749 (VIS-011, VIS-012, VIS-014): the application on screen has its tile right under Applications, which
   // opens its controls; none while it stops; none when no application is shown.
   it('shows the shown application\'s tile under Applications, opening its controls; none while it stops', async () => {
-    applicationsCapabilityStoreMock.isEnabled = true
     const host = useApplicationHostStore()
     const wrapper = mount(LeftSidebarStrip, {
       props: { stripActivation: 'open-drawer' },

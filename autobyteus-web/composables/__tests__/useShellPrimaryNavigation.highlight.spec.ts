@@ -7,9 +7,6 @@ const { route, contexts, selection } = vi.hoisted(() => ({
 }));
 
 vi.mock('vue-router', () => ({ useRoute: () => route }));
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: false, ensureResolved: vi.fn() }),
-}));
 vi.mock('~/stores/agentContextsStore', () => ({
   useAgentContextsStore: () => ({
     getRun: (id: string) => (contexts.registered.has(id) ? { state: { runId: id } } : undefined),

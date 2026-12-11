@@ -49,15 +49,14 @@ export const signedOutIssue = (slotKey: string, runtimeKind = 'codex_app_server'
   cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind },
 } as ApplicationLaunchIssue)
 
-/** One slot as the launch view returns it: an agent slot (or a team slot) with the application's own default selected. */
+/** One entry as the launch view returns it: the application's own agent (or team, with one member `/writer`), named `name`. */
 export const slotViewFixture = (
   slotKey: string,
   name: string,
-  options: { kind?: 'AGENT' | 'AGENT_TEAM'; issues?: ApplicationLaunchIssue[]; runtimeKind?: string; model?: string; workspace?: boolean } = {},
+  options: { kind?: 'AGENT' | 'AGENT_TEAM'; issues?: ApplicationLaunchIssue[]; runtimeKind?: string; model?: string } = {},
 ): ApplicationLaunchSlotView => {
   const kind = options.kind ?? 'AGENT'
   const ref = kind === 'AGENT' ? bundleAgent(`${slotKey}-agent`) : bundleTeam(`${slotKey}-team`)
-  const supports = { runtimeKind: true, llmModelIdentifier: true, workspaceRootPath: options.workspace ?? false, llmConfig: false }
   const leaf = {
     memberAddress: kind === 'AGENT' ? null : '/writer', displayName: 'Writer', agentDefinitionId: 'writer-agent',
     runtimeKind: options.runtimeKind ?? 'codex_app_server', llmModelIdentifier: options.model ?? 'gpt-5', llmConfig: null,
@@ -65,22 +64,22 @@ export const slotViewFixture = (
       runtimeKind: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'writer-agent' },
       llmModelIdentifier: { kind: 'PACKAGE_AGENT_DEFAULT', agentDefinitionId: 'writer-agent' },
       llmConfig: null,
-      workspaceRootPath: 'APPLICATION_RUNTIME',
     },
   }
+  const team = {
+    teamAddress: '/', displayName: name, teamDefinitionId: `${slotKey}-team-definition`,
+    runtimeKind: leaf.runtimeKind, llmModelIdentifier: leaf.llmModelIdentifier, llmConfig: null,
+    provenance: { runtimeKind: null, llmModelIdentifier: null, llmConfig: null },
+  }
   return {
-    slot: {
-      slotKey, name, description: `${name} description`, required: true,
-      allowedExecutionResourceKinds: [kind], allowedExecutionResourceSources: ['bundle', 'shared'],
-      defaultExecutionResourceRef: ref,
-      supportedLaunchConfig: kind === 'AGENT'
-        ? { AGENT: supports }
-        : { AGENT_TEAM: { ...supports, memberOverrides: { runtimeKind: true, llmModelIdentifier: true, llmConfig: false } } },
+    slot: { slotKey, defaultExecutionResourceRef: ref },
+    resourceName: name,
+    packageBaseline: {
+      slotKey, executionResourceRef: ref, resourceDefinitionId: `${slotKey}-definition`, resourceKind: kind, leaves: [leaf],
+      ...(kind === 'AGENT_TEAM' ? { teamScopes: [team] } : {}),
     },
-    packageBaseline: null,
-    selectedResourceBaseline: { executionResourceRef: ref, resourceKind: kind, leaves: [leaf] },
     savedOverride: null,
-    savedOverrideState: 'NONE',
+    savedOverrideState: 'ABSENT',
     effectiveConfiguration: { leaves: [leaf] },
     issues: options.issues ?? [],
     canResetToPackageDefaults: false,
@@ -121,20 +120,14 @@ export type FakeNode = {
   /** Every request as `METHOD path` (without the application id) in order. */
   requests: () => string[]
   setLaunchView: (view: ApplicationLaunchConfigurationView) => void
-  /** The shared agents the node offers (summaries as `available-execution-resources` returns them). */
-  setResources: (resources: unknown[]) => void
-  /** Makes every selection preview answer `INVALID` with this server sentence (`null`: resolve again). */
-  setInvalidPreview: (message: string | null) => void
   /** Makes the next request whose `METHOD path` starts with `route` fail with `detail`. */
   failNext: (route: string, detail: string) => void
 }
 
-/** A fake node for one application: serves the launch view, the resources and the settings; PUT and DELETE answer with the current views. */
+/** A fake node for one application: serves the launch view and the settings; PUT and DELETE answer with the current views. */
 export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch: ApplicationLaunchConfigurationView; settings: ApplicationConfigurationView }): FakeNode => {
   let launch = initial.launch
   const settings = initial.settings
-  let resources: unknown[] = []
-  let invalidPreview: string | null = null
   const log: string[] = []
   const failures: Array<{ route: string; detail: string }> = []
   // A fresh object for every answer, as a real response body parses to.
@@ -149,23 +142,6 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
       return { ok: false, status: 409, json: async () => ({ detail }) }
     }
     if (route === 'GET /execution-resource-configurations') return json(launch)
-    if (route === 'GET /available-execution-resources') return json(resources)
-    if (route.endsWith('/selection-preview')) {
-      const { executionResourceRef } = JSON.parse(String(init?.body)) as { executionResourceRef: { kind: 'AGENT' | 'AGENT_TEAM' } }
-      const slotKey = decodeURIComponent(route.split('/')[2]!)
-      const previewView = launch.slots.find((view) => view.slot.slotKey === slotKey)!
-      const applicationId = decodeURIComponent(path.split('/')[2] ?? '')
-      if (invalidPreview) {
-        return json({
-          applicationId, slotKey, executionResourceRef, status: 'INVALID', selectedResourceBaseline: null,
-          issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey, memberAddress: null, message: invalidPreview }],
-        })
-      }
-      return json({
-        applicationId, slotKey, executionResourceRef, status: 'RESOLVED', issues: [],
-        selectedResourceBaseline: { ...previewView.selectedResourceBaseline, executionResourceRef, resourceKind: executionResourceRef.kind },
-      })
-    }
     if (route === 'GET /configuration' || route === 'PUT /configuration') return json(settings)
     if (route.startsWith('PUT /execution-resource-configurations/') || route.startsWith('DELETE /execution-resource-configurations/')) return json(launch)
     throw new Error(`unexpected request ${route}`)
@@ -174,8 +150,6 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
     fetch,
     requests: () => [...log],
     setLaunchView: (view) => { launch = view },
-    setResources: (next) => { resources = next },
-    setInvalidPreview: (message) => { invalidPreview = message },
     failNext: (route, detail) => { failures.push({ route, detail }) },
   }
 }

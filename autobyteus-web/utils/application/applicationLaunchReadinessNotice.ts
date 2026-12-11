@@ -18,7 +18,7 @@ const SIGN_IN_COMMANDS: Readonly<Record<string, string>> = {
 
 export type ApplicationNoticeProblemKind = 'SIGN_IN' | 'KEY_PROVIDER' | 'KEY_RUNTIME' | 'RUNTIME' | 'MODEL' | 'SAVED' | 'OTHER'
 
-/** One line of the notice: identical problems of several members or slots are one line (DEC-005). */
+/** One line of the notice: identical problems of several members or agents and teams are one line (DEC-005). */
 export type ApplicationNoticeProblem = Readonly<{ kind: ApplicationNoticeProblemKind; text: string }>
 
 /** A way to fix it, in the order the user should try them; the view renders each kind with its control. */
@@ -38,29 +38,22 @@ export type ApplicationLaunchReadinessNoticeModel = Readonly<{
   entryReason: string
 }>
 
-type Group = { kind: ApplicationNoticeProblemKind; runtimeKind: string; providerName: string | null; slotNames: string[] }
+type Group = { kind: ApplicationNoticeProblemKind; runtimeKind: string; providerName: string | null; resourceNames: string[] }
 
-const groupOf = (issue: ApplicationLaunchIssue, slotName: string): Group => {
+const groupOf = (issue: ApplicationLaunchIssue, resourceName: string): Group => {
   const cause = issue.cause
-  if (cause?.kind === 'SIGN_IN_REQUIRED') return { kind: 'SIGN_IN', runtimeKind: cause.runtimeKind, providerName: null, slotNames: [slotName] }
+  if (cause?.kind === 'SIGN_IN_REQUIRED') return { kind: 'SIGN_IN', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
   if (cause?.kind === 'API_KEY_REQUIRED') {
-    return { kind: cause.providerName ? 'KEY_PROVIDER' : 'KEY_RUNTIME', runtimeKind: cause.runtimeKind, providerName: cause.providerName, slotNames: [slotName] }
+    return { kind: cause.providerName ? 'KEY_PROVIDER' : 'KEY_RUNTIME', runtimeKind: cause.runtimeKind, providerName: cause.providerName, resourceNames: [resourceName] }
   }
-  if (cause?.kind === 'RUNTIME_NOT_AVAILABLE') return { kind: 'RUNTIME', runtimeKind: cause.runtimeKind, providerName: null, slotNames: [slotName] }
-  if (cause?.kind === 'MODEL_NOT_OFFERED') return { kind: 'MODEL', runtimeKind: cause.runtimeKind, providerName: null, slotNames: [slotName] }
-  if (issue.scope === 'HOST_OVERRIDE' && issue.code.startsWith('SAVED_')) return { kind: 'SAVED', runtimeKind: '', providerName: null, slotNames: [slotName] }
-  return { kind: 'OTHER', runtimeKind: '', providerName: null, slotNames: [slotName] }
+  if (cause?.kind === 'RUNTIME_NOT_AVAILABLE') return { kind: 'RUNTIME', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
+  if (cause?.kind === 'MODEL_NOT_OFFERED') return { kind: 'MODEL', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
+  if (issue.scope === 'HOST_OVERRIDE' && issue.code.startsWith('SAVED_')) return { kind: 'SAVED', runtimeKind: '', providerName: null, resourceNames: [resourceName] }
+  return { kind: 'OTHER', runtimeKind: '', providerName: null, resourceNames: [resourceName] }
 }
 
 const groupKey = (group: Group): string =>
-  group.kind === 'SAVED' ? `SAVED:${group.slotNames[0]}` : `${group.kind}:${group.runtimeKind}:${group.providerName ?? ''}`
-
-/** Whether the slot's agent or team lets the user choose another runtime or model for it (the page's runtime and model fields). */
-const slotLetsUserChoose = (view: ApplicationLaunchSlotView | undefined): boolean => {
-  const supported = view?.slot.supportedLaunchConfig
-  return Boolean(supported?.AGENT?.runtimeKind || supported?.AGENT?.llmModelIdentifier
-    || supported?.AGENT_TEAM?.runtimeKind || supported?.AGENT_TEAM?.llmModelIdentifier)
-}
+  group.kind === 'SAVED' ? `SAVED:${group.resourceNames[0]}` : `${group.kind}:${group.runtimeKind}:${group.providerName ?? ''}`
 
 /**
  * The page's plain account of a launch readiness that is not runnable (autobyteus-55): the host issues grouped by what
@@ -75,16 +68,16 @@ export const buildLaunchReadinessNotice = (input: {
 }): ApplicationLaunchReadinessNoticeModel | null => {
   if (!input.readiness || input.readiness.status === 'RUNNABLE') return null
   const { t, appName } = input
-  const nameOf = (slotKey: string): string => input.views.find((view) => view.slot.slotKey === slotKey)?.slot.name ?? slotKey
+  const nameOf = (slotKey: string): string => input.views.find((view) => view.slot.slotKey === slotKey)?.resourceName ?? slotKey
 
   const groups = new Map<string, Group>()
   for (const issue of input.readiness.issues) {
     const group = groupOf(issue, nameOf(issue.slotKey))
     const known = groups.get(groupKey(group))
-    if (known) known.slotNames.push(...group.slotNames)
+    if (known) known.resourceNames.push(...group.resourceNames)
     else groups.set(groupKey(group), group)
   }
-  if (groups.size === 0) groups.set('OTHER::', { kind: 'OTHER', runtimeKind: '', providerName: null, slotNames: [] })
+  if (groups.size === 0) groups.set('OTHER::', { kind: 'OTHER', runtimeKind: '', providerName: null, resourceNames: [] })
 
   const problems: ApplicationNoticeProblem[] = []
   const shortReasons: string[] = []
@@ -95,7 +88,7 @@ export const buildLaunchReadinessNotice = (input: {
   for (const group of groups.values()) {
     const runtime = group.runtimeKind ? agentRuntimeName(group.runtimeKind) : ''
     const provider = group.providerName ?? runtime
-    const slot = group.slotNames[0] ?? ''
+    const resourceName = group.resourceNames[0] ?? ''
     switch (group.kind) {
       case 'SIGN_IN':
         problems.push({ kind: 'SIGN_IN', text: t(`${KEY}.problemSignIn`, { app: appName, runtime }) })
@@ -132,7 +125,7 @@ export const buildLaunchReadinessNotice = (input: {
         shortReasons.push(t(`${KEY}.shortModel`))
         break
       case 'SAVED':
-        problems.push({ kind: 'SAVED', text: t(`${KEY}.problemSaved`, { app: appName, slot }) })
+        problems.push({ kind: 'SAVED', text: t(`${KEY}.problemSaved`, { app: appName, slot: resourceName }) })
         shortReasons.push(t(`${KEY}.shortSaved`))
         addFix('SAVED', { kind: 'SAVED', text: t(`${KEY}.fixSaved`) })
         break
@@ -143,14 +136,12 @@ export const buildLaunchReadinessNotice = (input: {
     }
   }
 
-  // "Choose another" comes first, and only for slots whose runtime or model cannot run here (a stale saved choice has its
-  // own fix) and can be chosen by the user. An application with one slot needs no slot name (the page shows none then);
-  // with several, the fix names the slots (TXT-FIX-CHOOSE-SLOT).
+  // "Choose another" comes first, for the agents and teams whose runtime or model cannot run here (a stale saved choice
+  // has its own fix); the owner can always choose another (REQ-013). An application with one agent or team needs no
+  // name; with several, the fix names them (TXT-FIX-CHOOSE-SLOT).
   const choosable = [...new Set(input.readiness.issues
     .filter((issue) => issue.scope === 'HOST_CAPABILITY')
-    .map((issue) => input.views.find((view) => view.slot.slotKey === issue.slotKey))
-    .filter((view): view is ApplicationLaunchSlotView => slotLetsUserChoose(view))
-    .map((view) => view.slot.name))]
+    .map((issue) => nameOf(issue.slotKey)))]
   const chooseFix: ApplicationNoticeFix[] = choosable.length === 0
     ? []
     : [{

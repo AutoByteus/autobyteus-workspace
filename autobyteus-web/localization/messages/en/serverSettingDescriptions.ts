@@ -14,7 +14,6 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_FEATURED_CATALOG_ITEMS": "Versioned JSON list of featured catalog agents and agent teams shown on the Agents and Agent Teams pages.",
   "settings.server.description.AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "Optional effective context ceiling override in tokens for compaction budgeting",
   "settings.server.description.AUTOBYTEUS_COMPACTION_DEBUG_LOGS": "Enable detailed compaction and token-budget diagnostic logs",
-  "settings.server.description.ENABLE_APPLICATIONS": "Controls whether the Applications module is available for this node at runtime.",
   "settings.server.description.ENABLE_UPDATE_CHECKS": "Controls whether this node checks its imported GitHub agent packages and skill sources (and, on the desktop's own node, its agent runtimes) for updates in the background, and applies automatic updates. Defaults to enabled.",
   "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES": "How often this node checks agent package updates, in minutes (15 to 1440). Set in Server Settings → Basics → Update checks.",
   "settings.server.description.UPDATE_CHECK_INTERVAL_SKILL_SOURCES_MINUTES": "How often this node checks skill source updates, in minutes (15 to 1440). Set in Server Settings → Basics → Update checks.",

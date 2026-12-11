@@ -10,9 +10,6 @@ vi.mock('~/composables/useLocalization', () => ({
     t: (key: string, params?: Record<string, unknown>) => (params ? `${key}(${Object.values(params).join(',')})` : key),
   }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,

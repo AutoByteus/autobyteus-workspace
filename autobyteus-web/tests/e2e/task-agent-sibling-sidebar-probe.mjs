@@ -143,9 +143,6 @@ const state = (page) => page.evaluate(() => window.__siblingSidebarProbe.state()
 const graphQlData = (operationName, query, variables = {}) => {
   if (operationName === 'GetAgentDefinitions' || query.includes('agentDefinitions')) return { agentDefinitions: [] };
   if (operationName === 'GetAgentTeamDefinitions' || query.includes('agentTeamDefinitions')) return { agentTeamDefinitions: [] };
-  if (operationName === 'GetApplicationsCapability' || query.includes('applicationsCapability')) {
-    return { applicationsCapability: { enabled: false, scope: 'BOUND_NODE', settingKey: 'ENABLE_APPLICATIONS', source: 'INITIALIZED_EMPTY_CATALOG' } };
-  }
   if (operationName === 'GetAllWorkspaces' || query.includes('workspaces')) return { workspaces: [] };
   if (operationName === 'GetServerSettings' || query.includes('serverSettings')) return { serverSettings: [] };
   // The opened run's Files tab reads its file changes (added after this probe); the fixture runs have none.

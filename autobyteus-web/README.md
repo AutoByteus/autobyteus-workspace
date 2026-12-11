@@ -30,9 +30,6 @@ BACKEND_AGENT_WS_ENDPOINT=ws://localhost:8000/ws/agent
 BACKEND_TEAM_WS_ENDPOINT=ws://localhost:8000/ws/agent-team
 BACKEND_TERMINAL_WS_ENDPOINT=ws://localhost:8000/ws/terminal
 BACKEND_FILE_EXPLORER_WS_ENDPOINT=ws://localhost:8000/ws/file-explorer
-
-# Feature Flags (Optional)
-ENABLE_APPLICATIONS=false
 ```
 
 > **Note for Electron App**: A normal Electron launch configures these endpoints
@@ -400,8 +397,8 @@ pnpm -C autobyteus-web test:e2e:projects-navigation --output-dir <fresh-evidence
 
 The durable `tests/e2e/projects-primary-navigation-probe.mjs` CLI uses a free-port
 Nuxt server, fresh headless Chrome and temporary fixture pages. It checks the
-real default layout and both navigation consumers: exact Applications on/off
-order, disabled Projects omission, Projects routing/new-subroute active state
+real default layout and both navigation consumers: the exact order with
+Projects and Applications always shown, Projects routing/new-subroute active state
 and folder icon, fitting compact redock, 390px transient drawer interaction, and
 existing mobile-prefix eligibility. See [Projects navigation](docs/projects.md#primary-navigation).
 

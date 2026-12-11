@@ -10,7 +10,6 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_FEATURED_CATALOG_ITEMS": "带版本的 JSON 列表，列出在“智能体”和“智能体团队”页面上展示的精选目录智能体与智能体团队。",
   "settings.server.description.AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "可选：压缩预算使用的有效上下文上限覆盖值，以 token 计",
   "settings.server.description.AUTOBYTEUS_COMPACTION_DEBUG_LOGS": "启用详细的压缩与 token 预算诊断日志",
-  "settings.server.description.ENABLE_APPLICATIONS": "控制此节点运行时是否提供“应用”模块。",
   "settings.server.description.ENABLE_UPDATE_CHECKS": "控制此节点是否在后台检查其导入的 GitHub 智能体包和技能源（在桌面应用自身的节点上，还包括其智能体运行时）的更新，并应用自动更新。默认开启。",
   "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES": "此节点检查智能体包更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
   "settings.server.description.UPDATE_CHECK_INTERVAL_SKILL_SOURCES_MINUTES": "此节点检查技能源更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",

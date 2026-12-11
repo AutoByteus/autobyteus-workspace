@@ -100,7 +100,7 @@ const stop = async child => {
   return `terminated:${child.pid}`;
 };
 
-// A fresh node must not inherit feature flags from the developer's shell (e.g. ENABLE_APPLICATIONS).
+// A fresh node must not inherit feature flags from the developer's shell (`ENABLE_*`).
 const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('ENABLE_')));
 
 // ---------------------------------------------------------------- backend nodes

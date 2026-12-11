@@ -116,16 +116,6 @@
             </li>
             <li class="w-full">
               <button
-                @click="activeSection = 'applications'"
-                data-testid="settings-nav-applications"
-                class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
-                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'applications' }"
-              >
-                <span class="text-left">{{ $t('settings.page.sections.applications') }}</span>
-              </button>
-            </li>
-            <li class="w-full">
-              <button
                 @click="activeSection = 'agent-packages'"
                 data-testid="settings-nav-agent-packages"
                 class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
@@ -264,7 +254,6 @@
           v-if="activeSection === 'mcp-servers'"
           initial-root-section="mcp-servers"
         />
-        <ApplicationsManager v-if="activeSection === 'applications'" @open-server-settings="selectServerSettings('quick')" />
         <AgentPackagesManager v-if="activeSection === 'agent-packages'" />
         <div
           v-if="activeSection === 'server-settings'"
@@ -294,7 +283,6 @@ import ServerSettingsManager from '~/components/settings/ServerSettingsManager.v
 import ExtensionsManager from '~/components/settings/ExtensionsManager.vue';
 import AboutSettingsManager from '~/components/settings/AboutSettingsManager.vue';
 import AgentPackagesManager from '~/components/settings/AgentPackagesManager.vue';
-import ApplicationsManager from '~/components/settings/ApplicationsManager.vue';
 import DisplaySettingsManager from '~/components/settings/DisplaySettingsManager.vue';
 import LanguageSettingsManager from '~/components/settings/LanguageSettingsManager.vue';
 import ToolsManagementWorkspace from '~/components/tools/ToolsManagementWorkspace.vue';
@@ -322,7 +310,6 @@ type SettingsSection =
   | 'updates'
   | 'local-tools'
   | 'mcp-servers'
-  | 'applications'
   | 'agent-packages'
   | 'server-settings';
 type ServerSettingsMode = 'quick' | 'embedding' | 'advanced' | 'migrations';
@@ -360,7 +347,6 @@ const validSections = new Set<SettingsSection>([
   'updates',
   'local-tools',
   'mcp-servers',
-  'applications',
   'agent-packages',
   'server-settings',
 ]);

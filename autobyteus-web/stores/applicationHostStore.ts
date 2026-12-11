@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { useApplicationsCapabilityStore } from '~/stores/applicationsCapabilityStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { createApplicationIframeLaunchId } from '~/utils/application/applicationLaunchDescriptor'
 import { createApplicationFullScreen } from '~/utils/application/applicationFullScreen'
@@ -169,16 +168,6 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
 
     const launchRequestToken = registerLaunchRequest(normalizedApplicationId)
     const bindingRevisionAtStart = windowNodeContextStore.bindingRevision
-    const applicationsCapabilityStore = useApplicationsCapabilityStore()
-    await applicationsCapabilityStore.ensureResolved()
-
-    if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
-      throw new Error('Application host launch was interrupted by a backend rebinding.')
-    }
-
-    if (!applicationsCapabilityStore.isEnabled) {
-      throw new Error('Applications are disabled in the current runtime configuration.')
-    }
 
     if (!isActiveLaunchRequest(normalizedApplicationId, launchRequestToken)) {
       return getLaunchState.value(normalizedApplicationId)
@@ -377,8 +366,6 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
       return
     }
 
-    const applicationsCapabilityStore = useApplicationsCapabilityStore()
-
     // Esc (the screen's own way out) or any other end of the screen's full screen ends Full screen here too.
     screen?.onChange((active) => {
       fullScreen.value = active && shownApplicationId.value !== null
@@ -390,16 +377,6 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
         resetLaunches()
       },
       { flush: 'sync' },
-    )
-
-    watch(
-      () => [applicationsCapabilityStore.status, applicationsCapabilityStore.isEnabled] as const,
-      ([statusValue, isEnabledValue]) => {
-        if (statusValue !== 'resolved' || !isEnabledValue) {
-          resetLaunches()
-        }
-      },
-      { immediate: true, flush: 'sync' },
     )
 
     watcherRegistered = true

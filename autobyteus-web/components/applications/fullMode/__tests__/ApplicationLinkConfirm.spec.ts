@@ -11,9 +11,6 @@ const mocks = vi.hoisted(() => ({ fetchMock: vi.fn() }))
 vi.mock('~/composables/useLocalization', () => ({
   useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,

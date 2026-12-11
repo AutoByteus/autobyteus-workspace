@@ -129,7 +129,7 @@
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { useRunSectionModeStore } from '~/stores/runSectionModeStore';
@@ -156,7 +156,6 @@ const {
   resolvePrimaryRoute,
   isPrimaryNavActive,
   isWorkspacesActive,
-  ensurePrimaryNavigationReady,
 } = useShellPrimaryNavigation();
 
 const route = useRoute();
@@ -253,8 +252,4 @@ const handleSettingsClick = async (event: MouseEvent): Promise<void> => {
 
   await pushRoute('/settings');
 };
-
-onMounted(() => {
-  void ensurePrimaryNavigationReady().catch(() => undefined);
-});
 </script>
