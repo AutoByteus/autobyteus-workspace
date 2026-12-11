@@ -10,6 +10,7 @@ import type { DesktopTarget } from "../desktop-streams/desktop-stream.js";
 import type { ComputerDocker } from "./computer-docker.js";
 import type { ComputerEngine } from "./computer-engine.js";
 import { computersFolder, DATA_IN_COMPUTER, MEMORY_IN_COMPUTER, SHARED_FOLDER_ROOT_IN_COMPUTER, WORKSPACE_IN_COMPUTER } from "./computer-folders.js";
+import type { CollaboratorAddress, ComputerCaller, ComputerCommandResult, CreateComputerInput, CreatedComputer, RunComputer } from "./computer-calls.js";
 import { resolveAgentPackages, resolveSharedFolders, type SharedFolder } from "./computer-inputs.js";
 import type { ComputerLifecycleEvent, ComputerLifecycleListener, ComputerRemovalReason, ComputerSummary } from "./computer-lifecycle.js";
 import { ComputerPairingError, type ComputerPairing } from "./computer-pairing.js";
@@ -33,42 +34,6 @@ const USE_THROTTLE_MS = 60_000;
 const IDLE_SWEEP_INTERVAL_MS = 60_000;
 /** The base image's switch that starts Chromium without its own sandbox (DEC-003). */
 const CHROMIUM_NO_SANDBOX_SWITCH = { CHROMIUM_NO_SANDBOX: "1" } as const;
-
-/** Who asks: the run of an agent that has the tools (the only way a computer is created, used or removed). */
-export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
-
-export type CreateComputerInput = Readonly<{
-  sharedFolders: readonly SharedFolder[];
-  /** Present: a computer with AutoByteus, with these agent packages imported into its node. */
-  autobyteus: Readonly<{ agentPackages: readonly string[] }> | null;
-}>;
-
-type CollaboratorAddress = Readonly<{ name: string; address: string }>;
-
-/** data-contract §1.1. */
-export type CreatedComputer = Readonly<{
-  computerId: string;
-  workspaceFolder: string;
-  sharedFolders: readonly Readonly<{ name: string; pathInComputer: string }>[];
-  node: Readonly<{
-    peerName: string;
-    runMemoryFolder: string;
-    agents: readonly CollaboratorAddress[];
-    teams: readonly CollaboratorAddress[];
-  }> | null;
-}>;
-
-/** data-contract §1.2: `timedOut` means the command was stopped inside the computer at its limit. */
-export type ComputerCommandResult = Readonly<{
-  exitCode: number | null;
-  timedOut: boolean;
-  stdout: string;
-  stderr: string;
-  truncated: boolean;
-}>;
-
-/** One computer of a run as Studio lists it (data-contract §2). */
-export type RunComputer = Readonly<{ computerId: string; state: "starting" | "ready" }>;
 
 const freeLoopbackPort = (): Promise<number> => new Promise((resolve, reject) => {
   const server = createServer();
