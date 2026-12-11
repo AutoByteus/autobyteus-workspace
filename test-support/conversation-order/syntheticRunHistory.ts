@@ -97,6 +97,8 @@ export class HistoryBuilder {
     sender?: Readonly<{ runId: string; name: string }>;
     /** A platform notice the input carries (`combinePreface`), published as the run's notice once forwarded. */
     preface?: Readonly<{ senderId: string; content: string }>;
+    /** The turn ends in a failure with this message (autobyteus-83) instead of completing. */
+    fails?: string;
     /** `queue`: the person sends the next input here, while this turn runs; it waits in the input state for its turn. */
     parts: readonly (Readonly<{ tool: string; command: string; result: string }> | Readonly<{ text: string }> | Readonly<{ queue: string }>
       /** A provider compaction inside the turn: its COMPACTION_STATUS payloads, as the runtime's own code builds them. */
@@ -158,10 +160,24 @@ export class HistoryBuilder {
       if (index === Math.floor(input.parts.length / 2)) this.midTurns.push(this.steps.length);
       this.event(AgentRunEventType.SEGMENT_END, { id, turn_id: turnId });
     });
+    if (input.fails) return this.failTurn(input.fails);
     this.event(AgentRunEventType.TURN_COMPLETED, { turnId, turn_id: turnId });
     this.inputState(this.queuedNext ? [this.queuedNext.entry] : []);
     this.status('idle');
     return this;
+  }
+
+  /**
+   * The run's last turn failed (autobyteus-83): the lifecycle's one `TURN_FAILED`, then the error that ends the turn, as
+   * Claude's usage limit reaches the run. The turn gets no `TURN_COMPLETED`; the run is idle again, its failure open.
+   */
+  failTurn(message: string): this {
+    const turnId = `turn-${this.turns}`;
+    this.event(AgentRunEventType.TURN_FAILED, { turn_id: turnId, code: 'CLAUDE_USAGE_LIMIT', message, error_kind: 'usage_limit',
+      runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet' });
+    this.event(AgentRunEventType.ERROR, { code: 'CLAUDE_USAGE_LIMIT', message, error_scope: 'turn', error_effect: 'terminal', turn_id: turnId });
+    this.inputState(this.queuedNext ? [this.queuedNext.entry] : []);
+    return this.status('idle');
   }
 
   /** A notice the platform publishes on its own, outside any input (it opens no turn: the run's active turn holds it). */
@@ -264,4 +280,25 @@ export const hQueued = (): SyntheticHistory => {
   return b.build('H-queued', { boundary: b.turnBoundaries[2]!, midTurn: b.midTurns[1]! });
 };
 
-export const HISTORIES = { hLong, hHandover, hToolHeavy, hMixed, hQueued } as const;
+/**
+ * H-failed (autobyteus-83): a turn that fails part-way (text, a tool call, then the usage limit), the person's next
+ * message after it, a second failure whose turn also holds a provider compaction, and a last failure left open. Each failure
+ * is one card at its turn, in every way a conversation is opened; no failed turn reads as completed.
+ */
+export const hFailed = (): SyntheticHistory => {
+  const b = new HistoryBuilder('run-failed');
+  ordinaryTurn(b, 1);
+  b.turn({ text: 'Send the release notes to the pilot customers.', fails: 'You have hit your usage limit. Try again later.',
+    parts: [{ text: 'Preparing the mail.' }, call(2, 1)] });
+  b.turn({ text: 'Try again with the short version.', parts: [{ text: 'Sending the short version.' }, call(3, 1), { text: 'Sent.' }] });
+  b.turn({ text: 'Now the changelog.', fails: 'You have hit your usage limit. Try again later.',
+    parts: [{ text: 'Reading the changelog.' }, { compact: (turnId) => [{ kind: 'provider_compaction_boundary', semantic_compaction: false,
+      rotation_eligible: false, turn_id: turnId, runtime_kind: 'claude_agent_sdk', provider: 'claude', source_surface: 'claude.compact_boundary',
+      boundary_key: `claude:session-1:claude.compact_boundary:${turnId}`, provider_session_id: 'session-1', provider_event_id: `boundary-${turnId}`,
+      status: 'compacted', trigger: 'auto', pre_tokens: 128_000 }] },
+      { text: 'Writing the summary.' }] });
+  b.turn({ text: 'And the migration guide.', fails: 'You have hit your usage limit. Try again later.', parts: [{ text: 'Opening the guide.' }] });
+  return b.build('H-failed', { boundary: b.turnBoundaries[3]!, midTurn: b.midTurns[1]! });
+};
+
+export const HISTORIES = { hLong, hHandover, hToolHeavy, hMixed, hQueued, hFailed } as const;

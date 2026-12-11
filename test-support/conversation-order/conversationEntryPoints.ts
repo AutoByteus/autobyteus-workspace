@@ -6,6 +6,8 @@ import { AgentRunEventType, type AgentRunEvent } from '../../autobyteus-server-t
 import { ExternalRuntimeMemoryWriter } from '../../autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer';
 import { RuntimeMemoryEventAccumulator } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator';
 import { RuntimeSwitchRecorder } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-switch-recorder';
+import { TurnFailureRecorder } from '../../autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-recorder';
+import { TurnFailureStore } from '../../autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-store';
 import { LocalMemoryRunViewProjectionProvider } from '../../autobyteus-server-ts/src/run-history/projection/providers/local-memory-run-view-projection-provider';
 import { AgentStreamSequence, readStoredTurnIds } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-sequence';
 import { getAgentRunEventMessageMapper, isClientRunEvent } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper';
@@ -61,6 +63,7 @@ const segmentRow = (segment: AIResponseSegment, turn: string | null): Row | null
     case 'system_task_notification': return ['notice', segment.senderId ?? null, segment.content.trim(), null, turn];
     case 'inter_agent_message': return ['inter_agent', segment.senderAgentRunId ?? null, segment.content.trim(), null, turn];
     case 'error': return ['error', null, segment.message, null, turn];
+    case 'turn_failure': return ['failure', null, `${segment.code}: ${segment.message}`, null, segment.turnId];
     case 'media': return ['media', null, segment.urls.join(','), null, turn];
     default: return null;
   }
@@ -94,6 +97,9 @@ export class SyntheticNode {
   private writer!: ExternalRuntimeMemoryWriter;
   private accumulator!: RuntimeMemoryEventAccumulator;
   private readonly switches = new RuntimeSwitchRecorder();
+  /** The run's failure resource (autobyteus-83): the real recorder and store, fed the run's events as its run publishes them. */
+  private readonly failures = new TurnFailureRecorder(new TurnFailureStore());
+  private readonly failureListeners = new Set<(event: AgentRunEvent) => void>();
 
   private constructor(private readonly root: string, readonly runId: string) {
     this.memoryDir = path.join(root, runId);
@@ -104,8 +110,14 @@ export class SyntheticNode {
     const node = new SyntheticNode(root, runId);
     await fs.mkdir(node.memoryDir, { recursive: true });
     node.activate();
+    node.failures.attachToRun({ runId, config: { memoryDir: node.memoryDir },
+      subscribeToEvents: (listener: (event: AgentRunEvent) => void) => { node.failureListeners.add(listener); return () => node.failureListeners.delete(listener); },
+    } as never);
     return node;
   }
+
+  /** Resolves once every failure line asked so far is written: what the stream sequence waits for at a turn's end. */
+  whenPersisted = (): Promise<void> => this.failures.whenPersisted(this.runId);
 
   /** The run's resources at an activation (start or runtime switch): the recorder reads the file's tool lifecycle. */
   private activate(): void {
@@ -116,7 +128,11 @@ export class SyntheticNode {
 
   /** Records one step as the node does: the memory recorder sees every event before any stream (it subscribes first). */
   record(step: HistoryStep): void {
-    if (step.kind === 'event') { this.accumulator.recordRunEvent(step.event); return; }
+    if (step.kind === 'event') {
+      this.accumulator.recordRunEvent(step.event);
+      this.failureListeners.forEach((listener) => listener(step.event));
+      return;
+    }
     // The input's forwarded fact: its user trace comes from its row event, which follows its turn's start (C-3).
     if (step.kind === 'input') return;
     const side = (llmModelIdentifier: string, runtimeKind: RuntimeKind) => ({ runtimeKind, llmModelIdentifier }) as never;
@@ -134,8 +150,12 @@ export class SyntheticNode {
       platformRunId: null, metadata };
   }
 
-  private read = (page: HistoryPageAt | null): Promise<HistoryRead> => new LocalMemoryRunViewProjectionProvider('/unused')
-    .readHistory({ source: this.source(), subject: { agentRunId: this.runId, root: null }, page });
+  /** The stored read: the failure lines are written first, as the node confirms a turn only after they are (`whenPersisted`). */
+  private read = async (page: HistoryPageAt | null): Promise<HistoryRead> => {
+    await this.whenPersisted();
+    return new LocalMemoryRunViewProjectionProvider('/unused')
+      .readHistory({ source: this.source(), subject: { agentRunId: this.runId, root: null }, page });
+  };
 
   /** The stored window as replay events, as the node serves it to the agent stream snapshot (autobyteus-688 C-1, C-5). */
   readWindow = async (): Promise<HistoryRead> => this.read(null);
@@ -148,7 +168,11 @@ export class SyntheticNode {
 
   storedTurnIds(): ReadonlySet<string> { return readStoredTurnIds(this.memoryDir); }
 
-  async dispose(): Promise<void> { await fs.rm(this.root, { recursive: true, force: true }); }
+  /** The run's own writes are done before its folder goes (the failure lines queue behind the events). */
+  async dispose(): Promise<void> {
+    await this.whenPersisted();
+    await fs.rm(this.root, { recursive: true, force: true });
+  }
 }
 
 /** Sets the node's clock: every stamp the node writes (trace `ts`, `occurredAt`) is the step's time. */
@@ -185,7 +209,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
     const activate = () => {
       sequence?.dispose();
       sequence = new AgentStreamSequence(history.runId, { storedTurnIds: () => node.storedTurnIds(),
-        whenPersisted: async () => undefined, map: (event) => mapper.map(event) });
+        whenPersisted: node.whenPersisted, map: (event) => mapper.map(event) });
       sequence.recordPredating();
     };
     let windowAtOpen: HistoryRead | undefined;
