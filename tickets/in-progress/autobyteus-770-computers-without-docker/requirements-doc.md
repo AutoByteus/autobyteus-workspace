@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` for macOS (founder 2026-12-11); REQ-011 (Linux) approved in intent, its feasibility evidence waits for P-2
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Package identifier: autobyteus-770-computers-without-docker
 - Request / ticket: Project Task autobyteus-770
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Requirements owner: Solution Designer
 - Date: 2026-12-10
 - Approved by and reference: User (the founder), 2026-12-11, in the Solution Designer's conversation: "I trust your technical understanding and recommendation", after the recommendation, the Lima/Podman and microVM comparisons; with his scope words on Intel ("We don't have to consider Intel…"), Linux ("many people have Linux machine as well…") and Windows ("Windows I'm not sure…")
-- Exact approved requirements baseline / solution revision: SR-002
+- Exact approved requirements baseline / solution revision: SR-004 (SR-002 approved by the founder; SR-004 is his decision DEC-009 and its consequences)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -35,9 +35,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | User | Owner opens Settings → Extensions on a Mac node | sees the engine extension's card with what it downloads, the disk it may use and that it needs no Docker; Install → progress → On, status Ready | download or check fails → card Failed with the reason, nothing half-installed; catalog not verified → Install refused (existing rule) | New | No current supported behavior | as steps | Supported Normal Scenario: founder's request 2026-12-09 |
 | UC-002 | System | Agent calls `create_computer` (plain or with AutoByteus) with the extension On | the engine starts if it is not running; the computer starts in it; the result is the same as with Docker Desktop | engine cannot start → `COMPUTER_START_FAILED` with the reason; other refusals as today | New | refused without Docker Desktop | computer ready, same features (REQ-003) | Supported Normal Scenario |
-| UC-003 | System | Agent calls `create_computer`, no engine available (no Docker Desktop running, extension not installed or Off) | refused | refusal tells the agent (and through it the user) both ways: turn on the extension in Settings → Extensions, or start Docker Desktop | Changed | "start Docker Desktop and try again" | names both ways | Supported Normal Scenario |
-| UC-004 | System | Docker Desktop present, extension not installed or Off | computers run on Docker Desktop | as today | Passing through | computers.md | Same as current | Supported Normal Scenario |
-| UC-005 | System | Docker Desktop present and the extension On | computers run on the extension's engine (DEC-004) | — | New | — | as steps | Supported Normal Scenario |
+| UC-003 | System | Agent calls `create_computer` and the Computer Engine is not installed, Off, or cannot run here | refused | `COMPUTER_ENGINE_UNAVAILABLE`: turn on Computer Engine in Settings → Extensions (or, where it is not offered, `COMPUTER_PLATFORM_NOT_SUPPORTED` with the reason) | Changed | `COMPUTER_DOCKER_UNAVAILABLE` "start Docker Desktop and try again" | names the extension only (DEC-009, DEC-010) | Supported Normal Scenario |
+| UC-004 | System | Docker Desktop installed and running, Computer Engine not installed or Off | refused as UC-003; no Docker call is made | as UC-003 | Removed | computers run on Docker Desktop (computers.md) | Docker Desktop is never used for computers (Founder 2026-12-11 (DEC-009)) | Supported Normal Scenario |
+| UC-005 | System | Docker Desktop present and the Computer Engine On | computers run on the engine, as UC-002 | as UC-002 | Removed (merged into UC-002) | — | Docker Desktop plays no part (Founder 2026-12-11 (DEC-009)) | Supported Normal Scenario |
 | UC-006 | Operational | idle removal, destroy, node stop and start, application stop/remove/run delete | each removes the computer from the engine that runs it; the engine VM stops when no computer is left and at node stop | removal failure as today's lifecycle rule | Changed | Docker Desktop only | same rules on both engines | Supported Normal Scenario |
 | UC-007 | User | Owner turns the extension Off, Updates or Removes it while computers exist | Off: its computers are removed (reason announced to applications as `node_restarted`-like removal, DEC in design), the VM stops; Update: computers removed, engine replaced, next creation works; Remove: also deletes the VM, its images and all its files | — | New | — | as steps | Supported Normal Scenario |
 | UC-008 | User | Owner opens Extensions on Windows, an Intel Mac, or a node in a container | the card says it is not available here and why | — | New | — | as steps | Supported Normal Scenario (extension contract `platforms`, `container` reason) |
@@ -45,6 +45,7 @@
 | UC-010 | System | A computer with AutoByteus on the engine pairs with this node and uses its relay | reaches this node on the Mac's loopback; pairing, relay, delegation, package import work | as today | Changed (new engine) | Docker Desktop only | Same as current on the new engine | Supported Normal Scenario |
 
 | UC-011 | User / System | Owner of a Linux node (x86_64 or arm64, not in a container) turns on the extension; an agent creates a computer | Install brings the engine; computers run in its VM and reach this node on the host's loopback, as on the Mac | the host lacks what the extension cannot bring (`/dev/kvm` access, QEMU when not bundled): the card names exactly what is missing and how to add it; computers refuse until then | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` on every Linux host (computer-platform.ts; FU-581-02) | computers work on Linux through the extension's engine | Supported Normal Scenario: founder 2026-12-11 "many people have Linux machine as well" |
+| UC-012 | Operational | First start of a node after the update, with computers that ran on Docker Desktop (records, peers, containers) | their records and `computer` peers are removed and their containers in Docker Desktop are removed once, when Docker answers then; result folders kept | Docker not answering at that start: records and peers are still removed, the leftover containers are named in the log and left (stopped containers do not restart) | New | the start sweep removes this node's computers through Docker Desktop at every start | one cleanup at the update, then the node never calls Docker Desktop | Supported Normal Scenario: computers are in beta (739, 752) on Docker Desktop |
 
 ### Rejected Or Unclear Scenarios
 
@@ -62,7 +63,7 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-005, UC-006, UC-007, UC-008, UC-010 on macOS hosts with Apple silicon (DEC-008), and UC-011 with the same use cases on Linux hosts (DEC-002).
+UC-001, UC-002, UC-003, UC-004 (Removed), UC-005 (Removed), UC-006, UC-007, UC-008, UC-010, UC-012 on macOS hosts with Apple silicon (DEC-008), and UC-011 with the same use cases on Linux hosts (DEC-002).
 
 ### Out Of Scope
 
@@ -78,7 +79,7 @@ UC-001, UC-002, UC-003, UC-005, UC-006, UC-007, UC-008, UC-010 on macOS hosts wi
 
 ### Preserved Behavior Boundary
 
-UC-004, UC-009; every computers.md rule: tools and their results, refusal codes, limits (4 per node; 6 GiB and 4 CPUs each), idle removal, lifecycle rule, application events, folders kept after removal, file ownership, screen in Studio.
+UC-009; Docker nodes on Docker Desktop (untouched); every computers.md rule except the engine: tools and their results, refusal codes, limits (4 per node; 6 GiB and 4 CPUs each), idle removal, lifecycle rule, application events, folders kept after removal, file ownership, screen in Studio.
 
 ### Prerequisites
 
@@ -97,12 +98,13 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | REQ-003 | On the engine, every computer feature works as with Docker Desktop: both kinds, desktop screen in Studio (View/Control), Chromium, `run_in_computer` with its time limit and caps, workspace/run-memory/shared folders, files owned by the user, the node kind's pairing, relay and package import, limits, idle removal, destroy, start sweep, applications' computers and events. | UC-002, UC-006, UC-009, UC-010 | Must | preserved behavior | P-1 2026-12-11: 739 computer-flow probe passes unchanged on the engine; host loopback, limits, ownership, node kind health. P-1b: 739's three live suites (plain; with AutoByteus incl. pairing, relay, delegation, restart; screen and idle) 19/19 on the engine, product code unchanged (investigation-notes) | computers.md |
 | REQ-004 | The extension's card states the download size and the disk it may use before Install; Install shows progress; every download is pinned and checked by SHA-256; an interrupted Install leaves nothing behind. | UC-001 | Must | user knows the cost | existing extension rules | extensions.md |
 | REQ-005 | The engine runs only while a computer needs it: it starts at the first `create_computer` and stops when its last computer is removed and when the node stops; with no computer it uses no memory or CPU. | UC-002, UC-006 | Must | two VMs would compete with the user's apps | P-1: warm start 8 s, stop 3 s; memory is freed only by stopping the VM | R-3 |
-| REQ-006 | When the extension is On, computers use its engine; otherwise Docker Desktop as today. A computer is always removed from the engine that runs it. | UC-004, UC-005, UC-006 | Must | predictable choice | — | DEC-004 |
-| REQ-007 | With no engine available, the refusal (`COMPUTER_DOCKER_UNAVAILABLE` keeps its code) says: turn on the extension in Settings → Extensions, or start Docker Desktop. The agents' skill (`autobyteus-computers`) says the same. | UC-003 | Must | today's text names only Docker Desktop | — | Task point 4 |
+| REQ-006 | Computers run only on the Computer Engine's engine; the node never calls Docker Desktop (or any other Docker on the host) for computers. A computer is always removed from the engine that runs it. | UC-002, UC-004, UC-005, UC-006 | Must | one engine: one install, one code path, one test setup | P-1b: the product's Docker CLI calls work unchanged against the engine's socket | Founder 2026-12-11 (DEC-009) |
+| REQ-007 | With no engine available the refusal is `COMPUTER_ENGINE_UNAVAILABLE` (replacing `COMPUTER_DOCKER_UNAVAILABLE`) and says: turn on Computer Engine in Settings → Extensions; on a host where the extension is not offered, `COMPUTER_PLATFORM_NOT_SUPPORTED` names why. The agents' skill (`autobyteus-computers`) says the same. | UC-003 | Must | today's text names Docker Desktop | — | DEC-009, DEC-010 |
 | REQ-008 | Off removes the extension's computers and stops the VM; Update removes them, replaces the engine and keeps working; Remove also deletes the VM, its images and every file of the extension. Docker Desktop's computers are not touched by any of these. | UC-007 | Must | clean lifecycle | extension Remove deletes `<id>/` | extensions.md |
 | REQ-009 | Windows, an Intel Mac and a node in a container show the card as not available here with the reason; computers there refuse as today. | UC-008 | Must | honest offer | contract `platforms`, `container` reason | extensions.md |
 | REQ-010 | Only redistributable open-source components are shipped (licence notices included); nothing of Docker Desktop. The engine keeps its own folders and never uses or changes the user's Docker Desktop, Docker contexts, or a Lima/Podman the user installed. | UC-001, UC-004 | Must | licence and coexistence | Apache-2.0 (Lima, Moby, Docker CLI), Ubuntu image | investigation-notes |
 | REQ-011 | On Linux hosts (x86_64 and arm64, a node not in a container) the same extension brings the engine and computers work there as on the Mac (REQ-002…REQ-008, REQ-010). What the extension cannot bring itself (access to `/dev/kvm`; QEMU, unless the design bundles it) is checked before Install and named on the card with the exact step; nothing else needs an administrator. Without the extension's engine, computers on Linux refuse with the extension named. | UC-011, UC-003 | Must | founder 2026-12-11 | Lima on Linux uses QEMU + KVM (Lima docs); P-2 on a Linux machine | DEC-002 |
+| REQ-012 | At the first start after the update, computers that ran on Docker Desktop leave nothing behind: their records and `computer` peers are removed and their containers in Docker Desktop removed once (bounded wait; when Docker does not answer, the containers are named in the log and left); result folders are kept. It runs once; afterwards no Docker Desktop call is made. Docker nodes and every other Docker Desktop container are untouched. | UC-012 | Must | computers are in beta on Docker Desktop | sandboxes→computers migration precedent (`20261207_sandboxes_to_computers`) | DEC-009 |
 
 ## Acceptance Criteria
 
@@ -112,12 +114,13 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | AC-002 | REQ-002, REQ-003 | UC-002, UC-010 | `create_computer` plain and with AutoByteus | ready computers; Chromium answers; screen View/Control; command with time limit; folders; node paired, relay call works, package imported | engine start failure → `COMPUTER_START_FAILED` | 739's computer-flow and packaged-app probes against the engine |
 | AC-003 | REQ-002 | UC-002 | inside a computer | host folders other than its own and its shared folders are not visible; it runs in a VM | — | probe lists mounts in the container and in the VM |
 | AC-004 | REQ-005 | UC-002, UC-006 | last computer removed; node stop | VM stopped; no engine process left | — | process listing before/after |
-| AC-005 | REQ-006 | UC-004, UC-005 | Docker Desktop present, extension Off / On | Off: Docker Desktop; On: engine; each computer removed from its own engine | — | probe with both |
-| AC-006 | REQ-007 | UC-003 | no engine | refusal text names both ways; skill table updated | — | unit + skill diff |
+| AC-005 | REQ-006 | UC-004, UC-005, UC-002 | Docker Desktop running; Computer Engine Off, then On | Off: `COMPUTER_ENGINE_UNAVAILABLE` and no Docker Desktop call (no container created there); On: computer on the engine, none in Docker Desktop | — | probe with both |
+| AC-006 | REQ-007 | UC-003 | no engine; a host where the extension is not offered | `COMPUTER_ENGINE_UNAVAILABLE` naming the extension; `COMPUTER_PLATFORM_NOT_SUPPORTED` with the reason; skill table updated | — | unit + skill diff |
 | AC-007 | REQ-008 | UC-007 | Off / Update / Remove with a live computer | computers removed, VM stopped; Remove leaves no extension file; Docker Desktop's computers untouched | — | probe |
 | AC-008 | REQ-009 | UC-008 | Windows, an Intel Mac, node in a container | card not available, reason shown | — | unit over platform/container |
 | AC-009 | REQ-010 | UC-001 | package content | licence notices present; no Docker Desktop part; own folders only | — | package listing review |
 | AC-010 | REQ-011 | UC-011 | Linux host with KVM | Install; computers of both kinds ready; same checks as AC-002…AC-004, AC-007 | no `/dev/kvm` access or no QEMU → card names the missing step, no computer starts | P-2 on the Linux machine the PM arranges (founder's yes needed for that machine) |
+| AC-011 | REQ-012 | UC-012 | upgrade test data: a released computers.json with a plain and a node-kind record, a `computer` peer, labelled containers in a test-owned Docker (never the user's) | records and peers gone, containers removed, folders kept, a Docker node container and an unlabelled container untouched; a second start does nothing; Docker not answering: records/peers gone, containers named in the log | — | migration test on synthesized data (TESTING.md) |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -138,8 +141,8 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 ## Data Continuity And Acceptable Loss
 
 - Persisted data affected: Yes (computer records may need the engine; the extension's folder).
-- Must be preserved: computers' result folders; Docker Desktop state; existing computer records on upgrade.
-- Acceptable loss: running computers, the VM and its images on Off/Update/Remove.
+- Must be preserved: computers' result folders; Docker nodes and every Docker Desktop container that is not a computer of this node.
+- Acceptable loss: running computers, the VM and its images on Off/Update/Remove; at the update, the computers that ran on Docker Desktop (records, peers, containers; disposable by design). Their pulled images stay in Docker Desktop as the user's Docker data.
 
 ## External Contracts And Dependencies
 
@@ -165,11 +168,13 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | DEC-001 | Which engine does the extension bring on macOS? | cost, coverage, risk | Lima + Docker Engine; Podman 6; Apple `container`; own vfkit tooling | Lima covers Apple silicon and Intel, needs no admin, reaches the host's loopback under the name core already uses and speaks the Docker CLI core already calls: the smallest core change. Podman 6 dropped Intel Macs; Apple `container` needs `sudo` for host access (and turns off Private Relay) and runs only on macOS 26 Apple silicon; own vfkit tooling re-implements Lima. **Recommend Lima + Docker Engine in one VM.** Revisit Apple `container` when it reaches host services without admin. Founder 2026-12-11 (after the Lima/Podman and microVM comparisons): "I trust your technical understanding and recommendation". | Founder | Decided |
 | DEC-002 | Hosts in this ticket (founder 2026-12-11: "many people have Linux machine as well … Linux part on Linux machine"; proposed: Mac + Linux here, Windows later; Linux with Docker still uses a VM unless he says otherwise; awaiting his confirmation and a Linux test machine with KVM; founder on Windows 2026-12-11: "Windows I'm not sure, because our product currently do not even support Powershell I think". Fact: on Windows the agent's terminal runs through WSL, not PowerShell (`autobyteus-ts/src/tools/terminal/session-factory.ts`, `wsl-utils.ts:6` "WSL is not available. Install it with `wsl --install` and reboot"), so a Windows user with a working terminal already has WSL; Windows stays a later Task) | scope | macOS only; + Windows; + Linux | Windows needs WSL enabled once (admin + restart; Microsoft's own WSLC engine since 2026-09) and computers are not implemented on Windows at all (FU-581-02); a Linux VM needs KVM and the distribution's QEMU. Founder chose: Apple-silicon Macs and Linux in this ticket, Windows later (2026-12-11, quotes above; "I trust your technical understanding and recommendation" for the proposed scope). | Founder | Decided |
 | DEC-003 | FU-739-02 (computers on a paired node) | scope | fold in / own Task | A one-machine user without Docker gains nothing; it needs remote folders and a remote screen through the peer channel. **Recommend its own later Task.** Founder 2026-12-11: "I trust your technical understanding and recommendation". | Founder | Decided |
-| DEC-004 | Docker Desktop and the extension both present | predictability | prefer Docker Desktop / prefer extension | Turning the extension on is the user's explicit choice; one engine at a time keeps removal simple. **Extension On wins.** | Solution Designer | Decided |
+| DEC-004 | Docker Desktop and the extension both present | predictability | prefer Docker Desktop / prefer extension | Superseded by DEC-009 (only the extension). | Solution Designer | Superseded |
 | DEC-005 | Linux without a VM | isolation | native containers / VM | Task direction excludes it. | Solution Designer (Task) | Decided |
 | DEC-006 | The extension's name | visible product | "Computer Engine", "Computers", "Computer VM" | The feature is already called Computers; the extension is what runs them without Docker. **Recommend "Computer Engine"** ("Run agents' computers without Docker Desktop. Downloads about 650 MB."). Founder 2026-12-11: "I trust your technical understanding and recommendation". | Founder | Decided |
 | DEC-007 | Probe P-1 on the founder's Mac | install rule | yes / no | Without it start time, disk, memory and four unknowns (U-1…U-4) stay unmeasured. Scratch folder only, no admin, Docker Desktop untouched, all deleted afterwards. **Recommend yes.** Founder 2026-12-11: "I trust your technical understanding and recommendation" (P-1 run the same day, Lima only). Linux P-2: on `ryan-ai-linux` only after the PM relays the founder's yes for that machine and the QEMU install. | Founder | Decided (P-1); P-2 pending |
 | DEC-008 | Intel Macs | scope | support / drop | Founder 2026-12-11: "We don't have to consider Intel, because Mac don't even produce I tell anymore it's all M chips". The extension offers `darwin-arm64` only; an Intel Mac shows it as not available. Removes Podman 6's and Apple `container`'s Intel disadvantage from DEC-001; Lima stays recommended (no admin, Docker CLI, same tool on Linux). | Founder | Decided |
+| DEC-009 | Keep Docker Desktop as a second engine for computers? | one or two engine paths | keep both / only the extension | One install for everyone, one code path and test setup, a narrower VM view of the host, no dependency on Docker Desktop's terms; costs: users with Docker Desktop download the engine too (about 1 GB plus images), beta users install it once, old Docker Desktop computers cleaned up once. Founder 2026-12-11: "I think this solution may be better right instead of using docker for the computers because then user can directly install the extension", then "Okay since your data investigation and you also think it's better now I think we can start to work on it" and "I mean work on this ticket maybe not just the extension". | Founder | Decided |
+| DEC-010 | Refusal code when no engine | agents and the skill read it | keep `COMPUTER_DOCKER_UNAVAILABLE` / rename | Docker is no longer what is missing; the founder prefers clean names over keeping a misleading one. **Rename to `COMPUTER_ENGINE_UNAVAILABLE`**, skill table updated in the same ticket. | Solution Designer | Decided |
 
 ## Traceability
 
@@ -180,12 +185,13 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | REQ-003 | UC-002, UC-006, UC-009, UC-010 | AC-002 |
 | REQ-004 | UC-001 | AC-001 |
 | REQ-005 | UC-002, UC-006 | AC-004 |
-| REQ-006 | UC-004, UC-005, UC-006 | AC-005 |
+| REQ-006 | UC-002, UC-004, UC-005, UC-006 | AC-005 |
 | REQ-007 | UC-003 | AC-006 |
 | REQ-008 | UC-007 | AC-007 |
 | REQ-009 | UC-008 | AC-008 |
 | REQ-010 | UC-001, UC-004 | AC-009 |
 | REQ-011 | UC-011, UC-003 | AC-010 |
+| REQ-012 | UC-012 | AC-011 |
 
 ## Architecture Phase Input
 

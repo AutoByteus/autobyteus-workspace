@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline from the Task and investigation | N/A | N/A | Ready for Approval | UC-001…UC-010, REQ-001…REQ-010, AC-001…AC-009, DEC-001…DEC-007 | presented to the founder 2026-12-10 |
 | SR-002 | Mixed (requirements + evidence) | Founder's answers 2026-12-11; probe P-1 | N/A | Ready for Approval | Approved (macOS); Linux feasibility pending P-2 | DEC-001…DEC-008, UC-008, UC-011, REQ-001, REQ-009, REQ-011, AC-001, AC-008, AC-010, QR-002…QR-005 | approved; Mac measured |
 | SR-003 | Evidence | Founder 2026-12-11 "please have a full test for example the pairing"; probe P-1b | FU-770-02, FU-770-03 | Approved (macOS) | Approved (macOS); Linux pending P-2 | REQ-003, AC-002, UC-002, UC-006, UC-009, UC-010 | 739 live suites 19/19 on Lima |
+| SR-004 | Requirements | Founder 2026-12-11: computers only on the extension; build the whole ticket | N/A | Approved (macOS) | Approved (macOS); Linux pending P-2 | UC-003, UC-004 (Removed), UC-005 (Removed), UC-012, REQ-006, REQ-007, REQ-012, AC-005, AC-006, AC-011, DEC-004 (Superseded), DEC-009, DEC-010 | single engine; design starts |
 
 ## Revision Entries
 
@@ -46,3 +47,11 @@
 - Canonical sections changed: investigation-notes (P-1b), requirements-doc REQ-003 feasibility
 - Remaining gaps: P-2 on Linux (waits for the founder's yes through the PM)
 - Next action: P-2 when approved; then the result to the PM
+
+### SR-004 — Computers only on the Computer Engine; the ticket goes on to design and build
+
+- Phase and classification: Requirements, Refinement (the founder's change of intended behavior)
+- Trigger: founder 2026-12-11: "I think this solution may be better right instead of using docker for the computers because then user can directly install the extension you know"; after my answer (benefits and costs, one confirmation question): "Okay since your data investigation and you also think it's better now I think we can start to work on it now work on this extension"; "I mean work on this ticket maybe not just the extension right"
+- Changed: UC-004 and UC-005 Removed (Docker Desktop no longer used for computers); UC-003, REQ-006, REQ-007, AC-005, AC-006 rewritten; UC-012, REQ-012, AC-011 new (one-time cleanup of Docker Desktop computers at the update); DEC-004 superseded by DEC-009; DEC-010 (refusal renamed `COMPUTER_ENGINE_UNAVAILABLE`)
+- Intended behavior changed: Yes; approved by the founder (his words above). PM informed 2026-12-11 that the Task's "no build" is replaced by his decision.
+- Next action: architecture design (contract first), then the team's route
