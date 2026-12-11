@@ -192,6 +192,9 @@ class TestNode {
     fs.writeFileSync(path.join(EVIDENCE_DIR, `${this.name}-node-output-${++this.outputs}.log`), `${lines.join("\n")}\n`);
   }
 
+  /** This node process's output lines that match `pattern`. */
+  outputMatching(pattern: RegExp): string[] { return this.node ? this.node.output().split("\n").filter((line) => pattern.test(line)) : []; }
+
   /** Stops the node as the app does at quit (SIGTERM), or crashes it (SIGKILL); resolves when its process is gone. */
   async halt(signal: "SIGTERM" | "SIGKILL" = "SIGTERM"): Promise<Json> {
     const child = this.child;
@@ -410,6 +413,25 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     }
   };
   const machineStopped = () => until(() => machineProcesses().length === 0, "no machine process left", 120_000);
+  /**
+   * Lists this node's engine processes every 250 ms for `ms` (C-15: Lima's host agent runs in its own session, so only
+   * the forced stop through its pid file ends it): every line seen, when the listing first was empty, and the last one.
+   */
+  const watchProcesses = async (ms: number) => {
+    const started = Date.now();
+    const seen = new Set<string>();
+    let emptyAfterMs: number | null = null;
+    while (Date.now() - started < ms) {
+      const listed = machineProcesses();
+      listed.forEach((line) => seen.add(line));
+      if (listed.length === 0 && emptyAfterMs === null) emptyAfterMs = Date.now() - started;
+      if (listed.length > 0) emptyAfterMs = null;
+      await wait(250);
+    }
+    return { seen: [...seen], emptyAfterMs, last: machineProcesses() };
+  };
+  const isLimactlStart = (line: string) => line.includes("/bin/limactl start c");
+  const isHostAgent = (line: string) => line.includes(`/vm/${SHORT_HEX}/c/ha.pid`);
   const extensionLog = async (): Promise<string[]> => (await node.gql("query($id: String!) { extensionLog(id: $id) }", { id: COMPUTER_ENGINE_ID })).extensionLog;
   const create = async (args: Json = {}) => {
     const started = Date.now();
@@ -618,12 +640,17 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     const stopMs = Date.now() - destroyedAt;
     const item = await extensionItem(node.url, COMPUTER_ENGINE_ID);
     const listed = JSON.parse((await limactl("list", "--json")).stdout.trim().split("\n")[0]!);
+    // C-15 (CRR-004): a stop that cancelled a start stops the machine by force even when it is listed stopped, so a
+    // forced stop of a stopped machine must succeed, or Remove would refuse with EXTENSION_STOP_FAILED.
+    const forcedOnStopped = await limactl("stop", "--force", "c");
     const next = await create();
     first = next;
-    evidence("CEL-04", { processesBefore: before, stopMs, status: item?.message, limaStatus: listed.status, nextReadyMs: next.readyMs,
+    evidence("CEL-04", { processesBefore: before, stopMs, status: item?.message, limaStatus: listed.status,
+      forcedStopOfStopped: { code: forcedOnStopped.code, stderr: forcedOnStopped.stderr.trim().split("\n").slice(-3) }, nextReadyMs: next.readyMs,
       records: node.records().length, hostDockerCalls: node.hostDockerCalls() });
     expect(before).toBeGreaterThan(0);
     expect(listed.status).toBe("Stopped");
+    expect(forcedOnStopped.code, "`limactl stop --force` of a stopped machine succeeds").toBe(0);
     expect(item?.message).toBe(TEXT.stopped);
     expect(next.readyMs, "QR-002: the first computer with the engine stopped and its image present, in at most 30 s").toBeLessThanOrEqual(30_000);
   }, VM_CASE);
@@ -682,6 +709,68 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(log.some((line) => /creating the virtual machine/.test(line))).toBe(false);
   }, VM_CASE);
 
+  it("CEL-12 (AC-007 Update; SR-009 AR-010): Update right after the last computer went joins the machine's stop: no EXTENSION_STOP_FAILED", async () => {
+    expect(node.records().length).toBe(1);
+    await publishEngine(["1.0.2"]);
+    expect(await extensionItem(node.url, COMPUTER_ENGINE_ID)).toMatchObject({ update: "available" });
+    const logBefore = (await extensionLog()).length;
+    // The last computer's destroy stops the machine (the package's `stop` action); Update follows at once, as the owner's
+    // click can, so its lifecycle stop meets that stop action in flight.
+    await destroy(first!.computerId);
+    first = null;
+    const atUpdate = machineProcesses();
+    const begun = await extensionMutation(node.url, "updateExtension", COMPUTER_ENGINE_ID);
+    expect(begun.errors ?? []).toEqual([]);
+    const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
+    await machineStopped();
+    const log = (await extensionLog()).slice(logBefore);
+    evidence("CEL-12", { processesAtUpdate: atUpdate, item: { state: item.state, installedVersion: item.installedVersion, ready: item.ready,
+      message: item.message, failureMessage: item.failureMessage }, log, records: node.recordStates(), hostDockerCalls: node.hostDockerCalls() });
+    expect(atUpdate.length, "the machine still ran when Update began").toBeGreaterThan(0);
+    expect(item).toMatchObject({ state: "installed", installedVersion: "1.0.2", enabled: true, ready: true });
+    expect(item.failureMessage ?? null).toBeNull();
+    expect(log.filter((line) => /could not be stopped|failed/.test(line))).toEqual([]);
+    expect(node.records()).toEqual([]);
+    expect(node.hostDockerCalls()).toEqual([]);
+  }, VM_CASE);
+
+  it("CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update while the machine boots for a computer cancels the start; the new version installs and starts at the next create", async () => {
+    expect(node.records()).toEqual([]);
+    await machineStopped();
+    const machinesBefore = virtualMachineCount();
+    await publishEngine(["1.0.3"]);
+    const logBefore = (await extensionLog()).length;
+    const creating = node.callTool("create_computer", {});
+    // The boot: `limactl start c` has launched the host agent, which runs the machine.
+    await until(() => machineProcesses().some(isHostAgent), "the machine boots: its host agent runs", 120_000);
+    const atUpdate = { processes: machineProcesses(), records: node.recordStates() };
+    const began = Date.now();
+    const begun = await extensionMutation(node.url, "updateExtension", COMPUTER_ENGINE_ID);
+    expect(begun.errors ?? []).toEqual([]);
+    const refused = await creating;
+    const refusedMs = Date.now() - began;
+    const recordsAfterRefusal = node.recordStates();
+    const watched = await watchProcesses(20_000);
+    const item = await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000);
+    const machinesAfter = virtualMachineCount();
+    const log = (await extensionLog()).slice(logBefore);
+    const next = await create();
+    first = next;
+    evidence("CEL-13", { atUpdate, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs, recordsAfterRefusal,
+      processesAfterUpdate: watched, virtualMachines: { before: machinesBefore, after: machinesAfter },
+      item: { state: item.state, installedVersion: item.installedVersion, ready: item.ready, message: item.message, failureMessage: item.failureMessage },
+      log, nextReadyMs: next.readyMs, hostDockerCalls: node.hostDockerCalls() });
+    expect(atUpdate.processes.some(isHostAgent)).toBe(true);
+    expect(refused).toMatchObject({ ok: false, code: "COMPUTER_REMOVED_WHILE_STARTING" });
+    expect(recordsAfterRefusal, "no computer record is left, none `removing`").toEqual([]);
+    expect(watched.last, "no limactl or host agent is left after the cancelled boot").toEqual([]);
+    expect(machinesAfter, "no virtual machine of this node is left").toBe(machinesBefore);
+    expect(item).toMatchObject({ state: "installed", installedVersion: "1.0.3", enabled: true, ready: true });
+    expect(item.failureMessage ?? null).toBeNull();
+    expect(next.readyMs, "the next create starts the new version's machine").toBeLessThanOrEqual(30_000);
+    expect(node.hostDockerCalls()).toEqual([]);
+  }, VM_CASE);
+
   it("CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file", async () => {
     expect(node.records().length).toBe(1);
     const begun = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
@@ -698,7 +787,7 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
     expect(node.hostDockerCalls()).toEqual([]);
   }, VM_CASE);
 
-  it("CEL-11 (AC-007 Off; design DS-004 step 3): Off while a computer starts (its image downloading) leaves no computer", async () => {
+  it("CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): Off while a computer starts (its image downloading) removes it at once: no record left, none `removing`", async () => {
     // A fresh engine has no image: the first computer's start downloads it (minutes), the window this case needs.
     await publishEngine(["1.0.1"]);
     const begun = await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID);
@@ -709,28 +798,80 @@ describe.skipIf(!VM_READY)("the Computer Engine end to end on this Mac (autobyte
       "a computer is starting: its container is being created in the running engine", 300_000);
     await wait(10_000);
     const recordsAtOff = node.recordStates();
+    const began = Date.now();
     const off = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, false);
+    const offMs = Date.now() - began;
     try {
       expect(off.errors ?? []).toEqual([]);
+      // DS-004 step 3: `engineStopping` released the engine and removed the starting record (no Docker call) before the
+      // machine stopped, so the record is gone when Off answers, and the create ends as removed while it started.
+      const recordsWhenOffAnswered = node.recordStates();
       const refused = await creating;
-      let gone = true;
-      try { await recordsGone("Off during a start removes the record", 120_000); } catch { gone = false; }
+      const refusedMs = Date.now() - began;
+      const recordsAfterRefusal = node.recordStates();
       await machineStopped();
-      evidence("CEL-11", { recordsAtOff, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, recordsAfter: node.recordStates(), gone,
-        machineProcesses: machineProcesses() });
-      // Design DS-004 step 3: the start in flight fails (at its next Docker call, or as removed while it started), and
-      // `engineStopped` removes every record, the starting one too.
-      expect(refused.ok).toBe(false);
-      expect(["COMPUTER_START_FAILED", "COMPUTER_REMOVED_WHILE_STARTING"]).toContain(refused.code);
-      expect(gone, "no computer record is left after Off").toBe(true);
+      const cleanupFailures = node.outputMatching(/could not be cleaned up|not removed as the Computer Engine stopped/);
+      evidence("CEL-11", { recordsAtOff, offMs, recordsWhenOffAnswered, createResult: { ok: refused.ok, code: refused.code, message: refused.message }, refusedMs,
+        recordsAfterRefusal, cleanupFailures, machineProcesses: machineProcesses(), hostDockerCalls: node.hostDockerCalls() });
+      if (recordsAfterRefusal.length > 0 || cleanupFailures.length > 0) node.keepOutput();
+      expect(recordsAtOff.some((r) => r.endsWith(":starting"))).toBe(true);
+      expect(recordsWhenOffAnswered, "the starting record is removed before Off answers").toEqual([]);
+      expect(refused).toMatchObject({ ok: false, code: "COMPUTER_REMOVED_WHILE_STARTING" });
+      expect(recordsAfterRefusal, "no computer record is left, none `removing`").toEqual([]);
+      expect(cleanupFailures).toEqual([]);
+      expect(node.hostDockerCalls()).toEqual([]);
     } finally {
-      // Whatever happened, the test's engine ends removed through the product (DEC-012): On, then Remove, as CEL-08 checks.
+      // The engine is turned on again for CEL-10, which ends it removed through the product (DEC-012).
       const on = await setExtensionEnabled(node.url, COMPUTER_ENGINE_ID, true);
       expect(on.errors ?? []).toEqual([]);
-      await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000);
-      await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
-      await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "Remove finishes", 300_000);
-      expect({ extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir) }).toEqual({ extension: false, machine: false });
+      expect(await settledExtension(node.url, COMPUTER_ENGINE_ID, 120_000)).toMatchObject({ state: "installed", enabled: true, ready: true });
+    }
+  }, VM_CASE);
+
+  it("CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for a computer answers within seconds and leaves no process, folder or computer", async () => {
+    let removed = false;
+    try {
+      await machineStopped();
+      expect(node.records()).toEqual([]);
+      const machinesBefore = virtualMachineCount();
+      const creating = node.callTool("create_computer", {});
+      // As early in the boot as the owner can click: `limactl start c` runs; its host agent may not have its pid file yet.
+      await until(() => machineProcesses().some(isLimactlStart), "the machine boots: `limactl start c` runs", 120_000);
+      const atRemove = { processes: machineProcesses(), records: node.recordStates() };
+      const began = Date.now();
+      const answer = await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
+      const removeMs = Date.now() - began;
+      removed = !(answer.errors?.length);
+      const refused = await creating;
+      const recordsAfterRefusal = node.recordStates();
+      const watched = await watchProcesses(20_000);
+      const item = await extensionItem(node.url, COMPUTER_ENGINE_ID);
+      const left = { extension: fs.existsSync(node.extensionFolder), machine: fs.existsSync(node.shortDir) };
+      const machinesAfter = virtualMachineCount();
+      const refusedAfter = await node.callTool("create_computer", {});
+      evidence("CEL-10", { atRemove, removeMs, answer: { errors: answer.errors ?? [], state: answer.data?.removeExtension?.state ?? null },
+        createResult: { ok: refused.ok, code: refused.code, message: refused.message }, recordsAfterRefusal, processesAfterRemove: watched,
+        item: item?.state, left, virtualMachines: { before: machinesBefore, after: machinesAfter },
+        refusedAfter: { code: refusedAfter.code, message: refusedAfter.message },
+        nodeHomeLima: [lima(".lima"), lima("Library/Caches/lima")].map(([, e]) => e), hostDockerCalls: node.hostDockerCalls() });
+      expect(atRemove.processes.some(isLimactlStart)).toBe(true);
+      expect(answer.errors ?? [], "Remove is not refused with EXTENSION_STOP_FAILED").toEqual([]);
+      expect(removeMs, "Remove answers within the part's 5 s stop bound and the folders' deletion").toBeLessThanOrEqual(10_000);
+      expect(refused).toMatchObject({ ok: false, code: "COMPUTER_REMOVED_WHILE_STARTING" });
+      expect(recordsAfterRefusal, "no computer record is left, none `removing`").toEqual([]);
+      expect(watched.last, "no limactl or host agent is left (C-15)").toEqual([]);
+      expect(machinesAfter, "no virtual machine of this node is left").toBe(machinesBefore);
+      expect(item?.state).toBe("notInstalled");
+      expect(left).toEqual({ extension: false, machine: false });
+      expect(refusedAfter).toMatchObject({ ok: false, code: "COMPUTER_ENGINE_UNAVAILABLE", message: TEXT.notInstalled });
+      expect(node.hostDockerCalls()).toEqual([]);
+    } finally {
+      // Whatever happened, the test's engine ends removed through the product (DEC-012).
+      for (let attempt = 0; !removed && attempt < 3; attempt += 1) {
+        if ((await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled") break;
+        removed = !((await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID)).errors?.length);
+        if (!removed) await wait(5_000);
+      }
     }
   }, VM_CASE);
 });

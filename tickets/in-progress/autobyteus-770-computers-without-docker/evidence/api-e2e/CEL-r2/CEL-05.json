@@ -1,0 +1,13 @@
+{
+  "halted": {
+    "signal": "SIGTERM",
+    "exitCode": 0,
+    "signalCode": null,
+    "tookMs": 3318
+  },
+  "recordsAfterStart": 0,
+  "nextReadyMs": 9471,
+  "oldContainerLeft": false,
+  "folderKept": true,
+  "hostDockerCalls": []
+}

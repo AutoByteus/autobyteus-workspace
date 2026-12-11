@@ -2,28 +2,28 @@
 
 The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results, confidence scores and the broader-validation decision are in `api-e2e-execution-coverage-report.md`.
 
-Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone --no-local` of the ticket worktree at `59ea856b4c`; code `c8481d8492`) unless they are absolute. `S/` = `autobyteus-server-ts/`; `EXT/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e-extensions` (clone at `c41988b`); `SK/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e-skills` (clone at `6145f6a`).
+Paths are relative to the validation clone `/private/tmp/ab770w` unless they are absolute. Round 1: a `git clone --no-local` of the ticket worktree at `59ea856b4c` (code `c8481d8492`), extensions at `c41988b`. Round 2: the API/E2E branch `codex/autobyteus-770-api-e2e` with the ticket branch merged at `188e13049a` (code `5c8e5f0a48`), extensions at `ac4ed3d`. `S/` = `autobyteus-server-ts/`; `EXT/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e-extensions`; `SK/` = `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-api-e2e-skills` (clone at `6145f6a`).
 
 ## Investigation Meta
 
 - Requirements Doc: `requirements-doc.md` (SR-004 basis + DEC-011)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-007)
-- Design Spec (required on every route): `design-spec.md` (SR-007)
+- Solution Revision Record: `solution-revision-record.md` (SR-009)
+- Design Spec (required on every route): `design-spec.md` (SR-009)
 - Supplemental Task Artifacts: `probes/` (P-1, P-1b, P-3), `evidence/P-1`, `evidence/P-1b`, `evidence/P-3`, `follow-ups.md`
-- Design Review Report: `design-review-report.md` (ARCH-REV-003 Pass; implementation notes 4 and 5)
+- Design Review Report: `design-review-report.md` (ARCH-REV-005 Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-002)
+- Implementation Handoff: `implementation-handoff.md` (IR-003)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-002 Pass, F-4 Low; C-4 held as Unclear)
+- Code Review Report: `code-review-report.md` (CRR-004 Pass; FO-1, FO-2, F-4 resolved; C-15 held for API/E2E)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: `/code_reviewer` CRR-002 Pass, 2026-12-11 ("ready for API/E2E and executable coverage")
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002` (round 2; round 1 = `API-REV-001`, Fail)
+- Current Investigation Round: 2
+- Trigger: `/code_reviewer` CRR-004 Pass, 2026-12-11 (round 3 source review of IR-003: SR-008/009 answering CRR-003 FO-1/FO-2)
+- Prior Investigation Reviewed: round 1 of this file
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -34,13 +34,13 @@ Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone -
 - Refusals (C-3):
   - No engine available: `COMPUTER_ENGINE_UNAVAILABLE`, with the texts for not installed, off, installing, failed, cannot read the list, and busy.
   - Not offered here: `COMPUTER_PLATFORM_NOT_SUPPORTED`, for a container, a platform without a build, a newer contract, or not offered.
-- Off/Update/Remove stop the server part. `onStopped` → `ComputerManager.engineStopped` → every record is removed with `computer_engine_stopped` (DS-004).
+- Off/Update/Remove stop the server part. **SR-008 (round 2):** before the part's stop, `onStopping` listeners are awaited (5 s each) → `ComputerManager.engineStopping`: `ComputerEngine.release()` at once (disconnect, not running, epoch advanced), then every `starting | ready` record removed with `computer_engine_stopped`, container skipped, so no Docker call on a dying socket; a create in flight ends `COMPUTER_REMOVED_WHILE_STARTING` (DS-004 steps 1-3). The package's `stop` action and lifecycle `stop(ctx)` cancel a start (process group killed, Docker wait ended, VM stopped by force, also when listed stopped). Remove/Update go on only after a finished stop, else `EXTENSION_STOP_FAILED` and nothing deleted (DS-004 step 5).
 - Remove also deletes `ctx.dir` and `ctx.shortDir` (`<app data>/vm/<6 hex>`, which holds Lima's home and instance `c`; SR-007).
 - An unfinished Install is swept at the next start (MP-1).
 - One-time sealed migration `20261211_remove_docker_desktop_computers` (C-4, REQ-012). It removes the released app's Docker Desktop computer containers once, calling PATH `docker` only when records exist. It names the containers when Docker does not answer. Records and peers go in the start sweep.
 - Test nodes need an app data folder whose real path is at most 65 bytes (ARCH-REV-003 note 5).
-- **F-4 (Low; the handoff text):** an Update cut during a running `start` does not leave the VM running. The old module's queued stop stops it once the start ends, and the next start boots it again. AC-007's Update case is planned from this.
-- **C-4 (held, Unclear):** Remove during an engine start may leave the VM running from deleted folders. This is observed once, not scored.
+- **F-4 (Low):** resolved in round 2 by SR-008/009 (a stop cancels the start).
+- **C-4 → FO-2 → C-15:** Off/Update/Remove during a computer start and during the VM's boot are supported (SR-008). C-15 (CRR-004, held for API/E2E): Lima's host agent runs in its own session, so only the forced `limactl stop --force c` (through `c/ha.pid`) ends it; a host agent between launch and its pid file could be missed; `stop --force` on a stopped instance must succeed. Only a real VM shows it.
 
 ## Supported Scenarios And Real Usage
 
@@ -50,7 +50,8 @@ Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone -
   - **UC-001: the app crashes during Install.** The process is killed; at the next start the sweep loads `package.new/`, stops its VM, and deletes both folders (DS-001 MP-1).
   - **UC-002, AC-005:** the user's shell carries Docker settings meant for Docker Desktop (`DOCKER_HOST`, `DOCKER_CONTEXT`, `~/.docker/config.json` with `credsStore: desktop` and `currentContext`). Computers still run on the engine and never reach a host `docker` (C-2 "User's own Docker env" walk row).
   - **UC-006: a create after the last removal.** It restarts the stopped engine, and the containers left in the stopped engine are removed at its start (DS-002 `removeLeftovers`).
-  - **UC-007, F-4: Update while the engine starts.** It is observed once in the Update case if the timing can be produced by real use (an agent's create, then the owner's Update within about 8 s). If not, the queued-stop behaviour is recorded from the logs of the Update case.
+  - **UC-007, F-4: Update while the engine starts.** Round 2: CEL-13 (Update while the VM boots for an agent's create).
+  - **UC-007 (round 2, handoff hints): Remove while the VM boots** (CEL-10, durable), **Update right after the last computer went** (CEL-12: the lifecycle stop joins the package's `stop` action), **Off while a computer's image downloads** (CEL-11 rerun).
 - Scenarios that fit no listed use case: None.
 - Scenarios the designer rejected as `Technically Possible but Unsupported/Contrived` (not tested): running the browser directly on the host; native Linux containers; Podman as a second engine; Linux on the host's own Docker; Windows hosts. Apple `container` and paired-node computers (FU-739-02) are Unclear or scope-excluded and not tested.
 
@@ -191,8 +192,11 @@ Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone -
 | CEL-07 | UC-007, AC-007 (Update), F-4 | extension lifecycle | Durable | CEL-07: catalog 1.0.1 with the same pins; live computer, Update → record gone, VM stopped, machine kept (no new VM create in the log), next create works | VM |
 | CEL-08 | UC-007, AC-007 (Remove), SR-007 | extension lifecycle | Durable | CEL-08: live computer, Remove → record gone, no VM process, `extensions/computer-engine` and `vm/<6 hex>` gone; create → "install it" | VM |
 | CEL-09 | UC-001 (quit/crash during Install), DS-001 MP-1 | lifecycle | Durable | CEL-09: Install, node SIGTERM while "Creating the virtual machine" → no VM process; restart → both folders gone, item `notInstalled`; same with SIGKILL | VM |
-| CEL-10 | C-4 (Unclear) | lifecycle | Temporary Probe | Install again; create (engine starting) and Remove at once; process listing; leftover VM stopped by its exact instance folder | observation for the Solution Designer only; it ran as an `it` gated by a probe setting and was removed from the suite afterwards (kept as `evidence/api-e2e/CEL-10-probe/probe-case.ts.txt`) |
-| CEL-11 | UC-007, AC-007 (Off), DS-004 step 3 | extension lifecycle | Durable (added during execution) | after CEL-08, Install 1.0.1 fresh (no image); `create_computer` without awaiting; once the record is `starting` and the engine's `docker run` runs (the image pull), wait 10 s, Off → the create fails, no record within 120 s, machine stopped; then On and Remove through the product | the real-use order an owner produces (turns the engine off while an agent's first computer starts); found from PROBE-TOOL60 |
+| CEL-10 | UC-007, AC-007 (Remove), SR-008 FO-2, C-15 | extension lifecycle, Lima processes | Round 1: Temporary Probe (kept as `evidence/api-e2e/CEL-10-probe/probe-case.ts.txt`). Round 2: **Durable** | after CEL-11 (engine on, VM stopped): `create_computer` without awaiting; as soon as `limactl start c` runs, Remove → the mutation answers without errors within 10 s (5 s stop bound + deletion); the create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record; the engine processes listed every 250 ms for 20 s, none left at the end (C-15); the count of Virtualization VM processes back to before; item `notInstalled`, both folders gone, a create refused "install it"; `finally` removes through the product if not yet | the reviewer's plan: the probe becomes a durable case with a process listing |
+| CEL-11 | UC-007, AC-007 (Off), DS-004 step 3, SR-008 FO-1 | extension lifecycle | Durable (added in round 1; round 2: tightened) | after CEL-08, Install 1.0.1 fresh (no image); `create_computer` without awaiting; once the record is `starting` and the engine's `docker run` runs (the image pull), wait 10 s, Off → no record when Off answers; the create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record (none `removing`); no "could not be cleaned up" line in the node output; no host Docker call; `finally`: On (CEL-10 removes) | the real-use order an owner produces (turns the engine off while an agent's first computer starts); found from PROBE-TOOL60 |
+| CEL-12 | UC-007, AC-007 (Update), SR-009 AR-010 | extension lifecycle | Durable (round 2) | after CEL-07 (one computer, 1.0.1): catalog 1.0.2; destroy the last computer, at once Update → machine still running at Update; Update settles `installed` 1.0.2, on, ready, no failure; no "could not be stopped"/"failed" in the extension log; no record | handoff hint: Update right after the last computer went: no spurious `EXTENSION_STOP_FAILED` |
+| CEL-13 | UC-007, AC-007 (Update), SR-008 FO-2, C-15 | extension lifecycle, Lima processes | Durable (round 2) | after CEL-12 (machine stopped): catalog 1.0.3; `create_computer` without awaiting; once the host agent runs (`c/ha.pid` in its command line), Update → create ends `COMPUTER_REMOVED_WHILE_STARTING`; no record; process listing 20 s, none left; VM count back; Update settles 1.0.3 ready; the next create ready ≤ 30 s (the new version starts it) | handoff hint: Update during the boot; a second, later moment of the boot for C-15 |
+| CEL-04 (round 2 addition) | C-15 | Lima | Durable | in CEL-04, with the machine stopped: `limactl stop --force c` exits 0 | C-15: a stop that cancelled a start forces a stop also when the machine is listed stopped; a failure would refuse Remove |
 | PROBE-VM60 | UC-002 | engine lifecycle | Temporary Probe (added) | `test-engine-host.mjs` in plain Node, a 2-minute pull with the engine's Docker, the host agent watched 4 minutes | the VM died about 60 s after a start under the node in runs 1–2: is it the VM or the node? |
 | PROBE-TOOL60 / PROBE-TOOL60b | UC-002, UC-007 | node + engine | Temporary Probe (added) | CEL-02+03 with the evaluator's tool timeout at 60 s, Lima logs kept; then with a spawn trace outside the repo (`NODE_OPTIONS --import`) to find who ran `limactl stop` | finds the caller of the stop; led to CEL-11 |
 | RDC-01…03 | UC-012, AC-011 | built node + migration + real Docker | Durable | `remove-docker-desktop-computers-live.e2e.test.ts`: (01) upgrade removes recorded+labelled containers, untouched Docker node and unlabelled ones, records/peers gone, folders kept, ledger SUCCEEDED; (02) second start makes no Docker call; (03) Docker not answering → SUCCEEDED_WITH_WARNINGS naming them, records/peers gone | needs a test-owned Docker (the shared engine) |
@@ -205,6 +209,26 @@ Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone -
 
 - Test progress log needed: `Yes` (`api-e2e-test-progress.md`).
 
+### Round 2 (API-REV-002): what reruns and what is reused
+
+Changed since round 1 (`git diff --name-only 59ea856b4c 188e13049a`, code): `S/src/computers/computer-engine.ts`, `computer-manager.ts`, `S/src/extensions/services/extension-manager.ts`, new `extension-stopping-listeners.ts`, `extension-error.ts`, `S/src/api/rest/extensions.ts`, `S/src/compositions/computer-composition.ts`, two docs, the steerable fixture (`stopError`), unit tests and the run-binding integration test; `EXT/computer-engine/server/index.mjs` (`c41988b..ac4ed3d`: process groups, cancel, forced stop). No manifest, lockfile, workflow, web, contracts, migration or skill file. My merge adds only my test files over the ticket branch (no overlap: the run-binding test and the `forget`/`engineStopped` names are not in my files; the one comment naming `engineStopped`, CEL-11, is rewritten).
+
+| Case | Round 2 decision | Why |
+| --- | --- | --- |
+| Prior failures CEL-11 (F-1) and the CEL-10 probe (F-2) | rerun first, as durable cases | the round's purpose |
+| CEL-01…09, CEL-12, CEL-13 | rerun (whole gated file, one run) | the engine, manager, extension manager and package all changed; the reviewer asks for the VM suite around the change |
+| AE-01/IMP-18 server typecheck | Reused + rerun on the merge (`node scripts/typecheck.mjs`: 871/284 baseline) | my test file changed |
+| AE-02/AE-06 unit + integration | Reused: IMP-19 (unit folders of extensions, private-network, extension routes, computers, application-computers, architecture; run-binding integration) and IMP-20 (whole integration: 101 passed, 21 skipped files) on `5c8e5f0a48`; my round-1 AE-06 for the unchanged rest | the merge adds only gated e2e files over `5c8e5f0a48` |
+| AE-03 extensions `npm test` | Reused: IMP-21 (`ac4ed3d`, 56/56) | same commit |
+| AE-04, AE-05, AE-07, AE-08, AE-09 | Reused (round 1) | migration, web, contracts unchanged |
+| AE-10 server E2E | rerun: the non-live E2E of the changed areas (`tests/e2e/extensions`, `tests/e2e/computers`, `tests/e2e/applications`, `tests/e2e/shutdown`) | extension manager and REST errors changed; the whole suite ran in round 1 and the rest of the server is unchanged |
+| AE-11 fresh-start build | Reused (round 1) | no build-input path changed (no manifest, lockfile, workflow, config, codegen; source-only changes) |
+| AE-12 static | rerun on the package's README/diff only (`ac4ed3d`): pins unchanged | the package changed |
+| PLC, CMP, CFA, RDC | rerun on a new shared engine (`ac4ed3d`) and a node image rebuilt from this build | every create/destroy/last-computer stop goes through the changed `ComputerEngine` queue (`ensureRunning`/`whenRunning`/epochs) and `ComputerManager` |
+| DSK, MIG | Reused (round 1) | DSK: the desktop surface and its routes are unchanged; its engine paths (create, destroy, idle sweep removal) are the ones PLC, CMP and CEL-03/04 rerun; MIG: the released migration and its Docker calls are unchanged |
+| UI-01 | Reused (round 1) | web and the desktop shell unchanged; the card calls the same `removeExtension`/`installExtension` mutations CEL-08/CEL-10 rerun |
+
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
@@ -214,6 +238,7 @@ Paths are relative to the validation clone `/private/tmp/ab770w` (a `git clone -
 | (helper) | `S/tests/e2e/computers/helpers/test-engine.ts` | one place for the test engine's endpoint, its Docker runner, the stand-in provider package and its catalog |
 | (helper) | `S/tests/e2e/computers/helpers/test-engine-host.mjs` | the shared test engine from the real package, outside any node, for the 739/752 suites |
 | CEL-11 | `computer-engine-live.e2e.test.ts` | Off during a computer's start (DS-004 step 3), found during execution |
+| CEL-10, CEL-12, CEL-13 (round 2) | `computer-engine-live.e2e.test.ts` (helpers `watchProcesses`, `isLimactlStart`, `isHostAgent`, `TestNode.outputMatching`) | Remove/Update during the boot and Update right after the last computer (SR-008/009); C-15's process listing |
 
 ## Durable Coverage To Update
 
@@ -274,8 +299,9 @@ None beyond the implementation's removal of the Docker Desktop gate tests (check
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| C-4: Remove during an engine start may leave the VM running | observed: it does (CEL-10 probe) | CRR-002 Residual Risks; `evidence/api-e2e/CEL-10-probe/` | failure-origin review (code reviewer) |
-| Off during a computer's start leaves its record `removing` (DS-004 step 3 not met) | product failure (CEL-11) | `evidence/api-e2e/CEL/CEL-11.json`, `cel-node-output-4.log` l.180 | failure-origin review (code reviewer) |
+| C-4: Remove during an engine start may leave the VM running | round 1: observed (CEL-10 probe); CRR-003 FO-2, resolved in code by SR-008; round 2 reruns as durable CEL-10 | `evidence/api-e2e/CEL-10-probe/` | — |
+| Off during a computer's start leaves its record `removing` (DS-004 step 3 not met) | round 1: product failure (CEL-11); CRR-003 FO-1, resolved in code by SR-008; round 2 reruns CEL-11 | `evidence/api-e2e/CEL-run4/` (round 1) | — |
+| Two follow-ups shared the ID FU-770-05 (the Solution Designer's Windows idea, sent as autobyteus-792, and my R-B row) | bookkeeping | `follow-ups.md` | renumbered mine FU-770-07 in round 2; `code-review-revision-record.md` (CRR-002/003 text) still names R-B as FU-770-05: the reviewer's document, told in the handoff |
 | The first computer on a fresh engine takes about 2 minutes; agents whose tool call gives up at 60 s lose it (R-B) | follow-up FU-770-07 | CEL-03, PROBE-TOOL60 | Solution Designer |
 | TESTING.md § Computers still describes Docker Desktop setup | project document lesson | TESTING.md l.493-501 | Solution Designer → founder (report "Lessons for the project documents") |
 
@@ -286,3 +312,4 @@ None beyond the implementation's removal of the Docker Desktop gate tests (check
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: —
 - Notes: DEC-012 received; the VM cases ran in the arranged environment. No Docker Desktop command was run in this round. Added during execution: CEL-11, PROBE-VM60, PROBE-TOOL60/60b; CEL-10 ran as a temporary probe and left the suite.
+- Round 2: Proceed `Yes`. Durable changes: CEL-10 (durable), CEL-12, CEL-13 added, CEL-11 tightened, CEL-04's C-15 check. Order: CEL file (one run) → shared engine + node image → PLC, RDC, CFA, CMP → non-live E2E of the changed areas. DEC-012 still governs the VM runs.
