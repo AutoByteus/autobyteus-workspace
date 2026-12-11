@@ -58,6 +58,18 @@ describe('the demo world', () => {
     await expect(Promise.all(answers)).resolves.toHaveLength(answers.length);
   });
 
+  // autobyteus-83: the failed-turn card reads when a usage limit resets from the node's runtimes reading.
+  it('reads the runtimes with every model able to run, and in the failed-turn scenario the failed model blocked until its reset', async () => {
+    const blockedOf = (report: { agentRuntimes: Array<{ runtime: string; models?: Array<{ id: string; blocked?: unknown }> }> }) =>
+      report.agentRuntimes.flatMap((entry) => (entry.models ?? []).filter((model) => model.blocked).map((model) => [entry.runtime, model.id, model.blocked]));
+    const plain = (await demoGraphqlHandlers.AvailableAgentRuntimes({}, world)).availableAgentRuntimes;
+    expect(plain.agentRuntimes.map((entry: { runtime: string }) => entry.runtime)).toEqual(['autobyteus', 'codex_app_server', 'claude_agent_sdk']);
+    expect(blockedOf(plain)).toEqual([]);
+    const failing = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const report = (await demoGraphqlHandlers.AvailableAgentRuntimes({}, failing)).availableAgentRuntimes;
+    expect(blockedOf(report)).toEqual([['codex_app_server', 'demo/sample-codex-model', { until: '2026-11-19T15:00:00.000Z', by: 'Usage limit' }]]);
+  });
+
   it('keeps a stopped run\'s Settings in memory, and refuses a live run\'s as the node does', async () => {
     const stopped = world.allRuns().find((run) => run.key === 'codex-1')!;
     const live = world.showcaseRun;

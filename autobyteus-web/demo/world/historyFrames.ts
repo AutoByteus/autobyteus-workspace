@@ -3,6 +3,8 @@
  * stored window: each turn opened and closed, an input's row right after its turn's start, then its output. The demo
  * stores no turns, so a new turn begins at each input that follows output.
  */
+import { DEMO_USAGE_LIMIT } from './content/runs';
+
 type Frame = { type: string; payload: Record<string, unknown> };
 
 /** One stored row of the demo's conversation, in the shape its content is written in. */
@@ -26,7 +28,7 @@ export interface DemoStoredEntry {
 }
 
 const at = (ts: number | null | undefined): string => new Date((ts ?? 0) * 1000).toISOString();
-const FAILED_ON = { runtime_kind: 'codex_app_server', llm_model_identifier: 'gpt-5.5' } as const;
+const FAILED_ON = { runtime_kind: DEMO_USAGE_LIMIT.runtimeKind, llm_model_identifier: DEMO_USAGE_LIMIT.llmModelIdentifier } as const;
 const isInput = (entry: DemoStoredEntry): boolean =>
   (entry.kind === 'message' && entry.role === 'user') || entry.kind === 'inter_agent_message' || entry.kind === 'system_task_notification';
 

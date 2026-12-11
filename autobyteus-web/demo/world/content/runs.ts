@@ -8,8 +8,15 @@
  */
 export type DemoStatus = 'running' | 'idle' | 'offline';
 
-/** An agent whose latest turn ended with a usage limit and was not continued (autobyteus-83): it shows Error while it is offline. */
-export const DEMO_USAGE_LIMIT = { message: 'You have hit your usage limit. Try again later.', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' } as const;
+/**
+ * An agent whose latest turn ended with a usage limit and was not continued (autobyteus-83): it shows Error while it is offline.
+ * The limit stays in force for `resetsInMinutes` after the demo starts: the node's runtimes reading shows the model blocked until
+ * then (the card's reset time), whether or not the turn was continued.
+ */
+export const DEMO_USAGE_LIMIT = {
+  message: 'You have hit your usage limit. Try again later.', runtimeKind: 'codex_app_server', llmModelIdentifier: 'demo/sample-codex-model',
+  resetsInMinutes: 180,
+} as const;
 
 /** A Team or Org member: its member name (the address `/name`), the agent it runs, and the runs it delegated. */
 export type DemoMemberSpec = { name: string; agent: string; status: DemoStatus; minutes?: number; delegated?: DemoRunSpec[]; failed?: boolean };

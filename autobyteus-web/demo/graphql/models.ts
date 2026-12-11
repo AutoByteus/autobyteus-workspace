@@ -3,6 +3,7 @@
  * (`run-model-selection-service.ts`: the current model, and the runtime's other models as replacements), the runtime
  * catalogs (one ready, static catalog per runtime), and every runtime the demo offers enabled.
  */
+import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import type { GetProviderModelCatalogSnapshotsQuery } from '~/generated/graphql';
 import { DEMO_PROVIDER, DEMO_RUNTIME_KINDS, demoModel, demoModelsOf, type DemoModel } from '../world/content/models';
 import { runLaunchOf, type DemoLaunch, type DemoRun, type DemoWorld } from '../world/DemoWorld';
@@ -56,7 +57,25 @@ const snapshotOf = (runtimeKind: string): Snapshot => {
 
 const isDemoRuntime = (runtimeKind: string): boolean => (DEMO_RUNTIME_KINDS as readonly string[]).includes(runtimeKind);
 
+/**
+ * The node's reading of what each runtime can run now (autobyteus-83: the failed-turn card's reset time, its picker's
+ * options): every sample model can run, except the one a usage limit holds, with when the limit resets.
+ */
+const runtimesReport = (world: DemoWorld) => {
+  const modelsOf = (runtimeKind: string) => demoModelsOf(runtimeKind).map((model) => {
+    const blocked = world.usageLimitBlockOf(runtimeKind, model.identifier);
+    return { id: model.identifier, name: model.name, ...(blocked ? { blocked } : {}) };
+  });
+  return {
+    checkedAt: new Date().toISOString(),
+    agentRuntimes: DEMO_RUNTIME_KINDS.map((runtime) => runtime === 'autobyteus'
+      ? { runtime, name: 'AutoByteus', providers: [{ provider: DEMO_PROVIDER.name, models: modelsOf(runtime) }] }
+      : { runtime, name: agentRuntimeName(runtime), limits: 'not reported', models: modelsOf(runtime) }),
+  };
+};
+
 export const modelHandlers = {
+  AvailableAgentRuntimes: (_variables, world) => ({ __typename: 'Query', availableAgentRuntimes: runtimesReport(world) }),
   AgentRunModelOptions: ({ agentRunId }, world) => ({
     __typename: 'Query', agentRunModelOptions: { __typename: 'RunModelOptionsObject', ...optionsOf(runOf(world, agentRunId, 'agent').coordinator.launch) },
   }),

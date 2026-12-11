@@ -121,6 +121,15 @@ export class DemoWorld {
   /** The files the user attached (in memory). */
   readonly contextFiles = new DemoContextFiles();
 
+  /**
+   * Until when the node's runtimes reading shows a model blocked (autobyteus-83): the usage limit of the demo's failed turns
+   * holds for `DEMO_USAGE_LIMIT.resetsInMinutes` after the demo starts, continued or not; null for a model that can run.
+   */
+  usageLimitBlockOf(runtimeKind: string, llmModelIdentifier: string): { until: string; by: string } | null {
+    if (this.options.failedTurns !== true || runtimeKind !== DEMO_USAGE_LIMIT.runtimeKind || llmModelIdentifier !== DEMO_USAGE_LIMIT.llmModelIdentifier) return null;
+    return { until: new Date(this.startedAt.getTime() + DEMO_USAGE_LIMIT.resetsInMinutes * 60_000).toISOString(), by: 'Usage limit' };
+  }
+
   constructor(readonly startedAt: Date, private readonly options: DemoWorldOptions = {}) {
     for (const spec of DEMO_RUN_SPECS) this.topLevelRuns.push(this.buildRun(spec, null));
     this.runtime = new DemoRuntime(this);
