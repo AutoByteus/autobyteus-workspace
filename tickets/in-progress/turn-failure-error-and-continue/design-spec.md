@@ -914,3 +914,54 @@ The reader keeps its signatures, so the ~11 not-live status callers (`turnFailed
 | QR-003 (old run) | no `turn_failure` records | no failures |
 
 - Classification: unchanged, `Large` / `High`, since the scope of the ticket is the same. This round shrinks the server's storage by one file format, one writer class and one merge.
+
+## SR-010 revision: the derived facts by turn identity, and the archive walk (answers to ARCH-REV-006 AR-014, AR-015; authoritative where it differs from SR-009's "Derived facts")
+
+Both findings were verified against the code:
+- AR-014: `AgentTurnFailures.classify` re-emits a turn's failure with no check for a newer turn (`agent-turn-failures.ts:113-120`). A late classification of turn T is therefore appended after a newer turn's records, possibly into the next runtime's active file after a switch.
+- AR-015: the switch rotation archives everything through the watermark as one segment (`run-memory-file-store.ts:300-312`), so a second switch with no turn in between leaves a newest segment that holds only the first marker.
+
+Decision: keep the late classification, so the stored card keeps its usage-limit text (REQ-003), and define every derived fact by turn id, not by position in the file. The reviewer's alternative, dropping a classification once a newer turn started, was not chosen: it loses `usage_limit` on the card, and it still leaves the after-a-switch case, where no newer turn exists but the record lands in the next file.
+
+### The rules (`turn-failure-records.ts`, the one reader)
+
+The reader works over the run's trace records in order: the archive segments in manifest order, then the active file. A **turn record** is any record except a `turn_failure`, a switch marker (turn id `runtime_switch`) or a `system_instruction`.
+
+- **The latest turn L** is the turn of the last turn record.
+- **The open failure** is L's latest `turn_failure` record, if L has one. A `turn_failure` of another turn, wherever it stands, never makes that turn open. It only updates that turn's fields (the old fold's sticky `closed`, now implied by the turn's identity).
+- **The turn after T** is the turn of the first turn record after T's last turn record.
+- **Continued (T)**: T is not L, and the turn after T has, *among its records*, a `system_task_notification` from a continue sender (`FAILED_TURN_CONTINUE_SENDER_ID` or `USAGE_LIMIT_NOTICE_SENDER_ID`). It need not be the turn's first record, because a recorded preface such as the restart notice can come first (MP-011).
+- **Closed, not continued (T)**: T is not L, and the turn after T has no such notice.
+- **A turn's failure fields** come from its latest `turn_failure` record (a classification replaces the first).
+
+### The backward read (open failure, `turnFailedOf`, restore at attach)
+
+`openTurnFailureOf(memoryDir)` reads backwards, chunk by chunk, with no size cap. It first reads the active file. When the active file has no turn record, it reads the archive segments from newest to oldest, in the manifest's order. On the way back it:
+1. collects `turn_failure` records by turn id, and skips markers and `system_instruction` records;
+2. takes the first turn record it meets as L's;
+3. keeps reading L's records until it meets L's `turn_failure` (open, with the latest such record's fields, collected or found later on the way back), a record of another turn, or a `user`, `assistant`, `reasoning` or `tool_call` record of L. L's first `turn_failure` is written after all of these (the writer flushes the turn first), so meeting one before any of L's `turn_failure` records means L did not fail.
+
+The 64 KB from the measurement is what the read takes on this node's files, not a cap. The read is bounded by L's records after its last conversation record, plus any segments that hold only markers.
+
+The archive read uses autobyteus-ts `RawTraceArchiveManager` through `RunMemoryFileStore`:
+- `listCompleteSegments()` gives the manifest's complete segments in order;
+- `getCompleteSegmentPathByFileName(fileName)` gives each segment's path for the same backward read;
+- a pending segment is skipped, as every reader of the archive does today.
+That adds a new edge: `agent-execution/turn-failures` → `autobyteus-ts/memory/store`, already imported by `agent-memory/store` and `agent-memory/services`. A small backward-line reader (`readJsonlRecordsBackwards(filePath)`, a generator of parsed records, last line first, skipping a damaged end line under `jsonl-log-file.ts`'s line rule) is added beside the reader in `agent-execution/turn-failures/`. Nothing else reads backwards today.
+
+### Claims after a restart, and the replay
+
+- `claim(runId, T)`, with nothing in memory for T: open if T is L's open failure; `already_continued` if Continued (T); otherwise `not_continuable`. In-process, the memory set from `markContinued` answers first, as in SR-009.
+- The replay folds `turn_failure` records by turn id first. It emits one `HistoricalReplayTurnFailureEvent` per failed turn, with the latest record's fields, in that turn's group (`buildReplayTurnGroupId(turnId)`) after its last turn record. A late record, even in a later segment or the next runtime's file, never opens a second group and never moves the card. A turn with no turn record (none written before it failed) is placed at its first `turn_failure` record.
+
+### Walk rows added (the SR-009 walk stays; these are the AR-014/AR-015 cases)
+
+| Case | Records (in file order) | Reader | Result |
+| --- | --- | --- | --- |
+| Late classification after a newer turn, T2 succeeds | T…, `turn_failure(T)`, Continue notice (T2), T2…, `turn_failure(T, usage_limit)`, T2… | L = T2, no failure | not Error; T's card shows the usage-limit text in T's group; after a restart, `claim(T)` → `already_continued` (the notice is among T2's records) |
+| UC-012, T2 fails, then T is classified | …, `turn_failure(T2)`, `turn_failure(T, usage_limit)` | L = T2 (T's record is skipped as another turn's) | T2 open; `claim(T2)` claimed; `claim(T)` → `already_continued` |
+| UC-012, T classified before the Continue | `turn_failure(T)`, `turn_failure(T, usage_limit)`, Continue (T2) …, `turn_failure(T2)` | L = T2 | T2 open |
+| Restart preface before Continue | `turn_failure(T)`, restart notice (T2), Continue notice (T2), T2… | turn after T = T2; a continue sender among its records | `already_continued` |
+| A typed message after the failure | `turn_failure(T)`, `user` (T2) … | turn after T has no continue sender | `not_continuable` ("This turn can no longer be continued.") |
+| Two switches after `switched_not_continued` | segment k: T…, `turn_failure(T)`; segment k+1: marker 1 (+ `system_instruction`); active: marker 2 (+ `system_instruction`) | active and segment k+1 have no turn record → segment k → L = T | T open: Error, and Continue works |
+| Late classification after a switch, no newer turn | segment: T…, `turn_failure(T)`; active: marker, `turn_failure(T, usage_limit)` | the active record is collected; L = T from the segment | T open with `usage_limit` |

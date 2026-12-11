@@ -137,3 +137,17 @@
 - Classification: unchanged, `Large` / `High`
 - Implementation impact: the engineer holds the server storage work since 2026-12-11 (built at `23f5931e34`); the web side continues unchanged
 - Handoff: `/architecture_reviewer`
+
+### SR-010 — The derived facts by turn identity; the archive walk (ARCH-REV-006)
+
+- Phase: Design (Design Impact); intended behavior unchanged
+- Triggering evidence: `design-review-report.md` ARCH-REV-006, AR-014 (Medium) and AR-015 (Medium), both verified (`agent-turn-failures.ts:113-120`; `run-memory-file-store.ts:300-312`)
+- Change:
+  - open, continued, closed and the replay position are defined by turn id;
+  - the late classification is kept;
+  - "continued" means a continue sender's notice is among the next turn's records;
+  - the backward read has no cap, and when the active file has no turn record it walks the archive segments newest to oldest, through `RawTraceArchiveManager` (`listCompleteSegments`, `getCompleteSegmentPathByFileName`) with a backward line reader;
+  - seven walk rows added
+- Canonical sections changed: design-spec.md "SR-010 revision"
+- Approval: unchanged. Classification: `Large` / `High`
+- Handoff: `/architecture_reviewer`
