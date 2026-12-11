@@ -1,0 +1,21 @@
+# API-10 real iOS app (iPhone 17 Simulator, iOS 26.1, app built from this worktree) against native-apps-node.mjs
+# command: evidence/api-e2e/ios-run.sh API-10-ios-iphone iphone <stack root> test0PairsAndListsTheApplications testAOpensLeadRadar testBStartsProoflineAndReloadsIt testCAnOutsideLinkOpensInSafari
+# commit: 7100a85c0d + API/E2E test files; date 2026-12-11; before the run Proofline and Phone Probe were stopped by the owner, Lead Radar running; fresh pairing link
+# lines below: the MARK and result lines of the xcodebuild log (the full log stays out of evidence: XCTest prints the pairing link)
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications]' passed (18.291 seconds).
+MARK lead-radar-open 1797023171107
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar]' passed (10.682 seconds).
+MARK proofline-tap 1797023178549
+MARK proofline-open 1797023179628
+MARK proofline-dossier 1797023182686
+MARK proofline-live-run-answered 1797023183887
+MARK proofline-reload 1797023186772
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt]' passed (16.885 seconds).
+MARK link-open 1797023218553
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari]' passed (33.747 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 79.605 (79.608) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 79.605 (79.609) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 79.605 (79.613) seconds
+
+# node facts after the run (control endpoint; link hit ms after the Open tap's MARK 1797023218553)
+{"running":["Lead Radar","Proofline","Phone Probe"],"devices":2,"lastHit":{"at":1797023219481,"path":"/781-link/lead?q=phone","userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1","msAfterOpen":928}}

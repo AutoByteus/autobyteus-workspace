@@ -1,0 +1,16 @@
+# API-12 real iOS app on iPad (iPad Pro 13-inch (M5) Simulator, iOS 26.1, landscape via TEST_RUNNER_AUTOBYTEUS_781_LANDSCAPE=1) against native-apps-node.mjs
+# command: evidence/api-e2e/ios-run.sh API-12-ipad ipad <stack root> test0PairsAndListsTheApplications testAOpensLeadRadar testBStartsProoflineAndReloadsIt (fresh pairing link; the iPad pairs as its own phone)
+# commit: 7100a85c0d + API/E2E test files; date 2026-12-11; screenshots turned upright (stored rotated by XCTest)
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications]' passed (19.696 seconds).
+MARK lead-radar-open 1797023350813
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar]' passed (13.850 seconds).
+MARK proofline-tap 1797023357342
+MARK proofline-open 1797023358422
+MARK proofline-dossier 1797023361802
+MARK proofline-live-run-answered 1797023363113
+MARK proofline-reload 1797023366043
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt]' passed (16.524 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 50.071 (50.072) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 50.071 (50.073) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 50.071 (50.074) seconds
+# evidence images: frames of the simctl recording at 56.5 s and 68 s, turned upright (XCTest's landscape screenshots were clipped to a portrait canvas and were dropped)

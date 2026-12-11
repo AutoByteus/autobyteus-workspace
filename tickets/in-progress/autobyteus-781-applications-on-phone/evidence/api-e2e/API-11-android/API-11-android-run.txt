@@ -1,0 +1,45 @@
+API-11 — the real Android app against an isolated node (autobyteus-781 API/E2E, 2026-12-11)
+
+Commit under test: 7100a85c0d (code 46f2736aba), my worktree autobyteus-781-api-e2e.
+Emulator: my own AVD api781_api35 (Android 15, google_apis_playstore arm64, Pixel 7, headless, port 5560),
+Android System WebView 124.0.6367.219, Chrome 124 as the system browser.
+App: autobyteus-android debug APK built from this worktree (org.autobyteus.mobile, appId 10207).
+Node: evidence/api-e2e/native-apps-node.mjs --phone-host=10.0.2.2 --port=61100 --link-port=61117
+  (own HOME and data root under /private/tmp/api781/native-android; scripted AGY runtime; made-up secret values;
+  Lead Radar 1.1.0 and Proofline 0.2.2 from the public signed list, Phone Probe; Lead Radar running, the others stopped).
+Steps: real touch input (adb shell input tap on the WebView's accessibility node bounds, android-step.mjs);
+  reads over the WebView's DevTools socket (DOM only; the frame through an isolated world). The pairing link went to the
+  app as a shared text (ACTION_SEND), read from a mode-600 file and never printed.
+
+1. Pairing: share of the one-time link -> "Connecting to Apps Test Node" (API-11-a01) -> run list
+   "Apps Test Node Connected No runs yet".
+2. Applications (tap): path /mobile/?screen=applications; rows "Lead Radar Running …", "PP Phone Probe …", "Proofline …"
+   (API-11-a02). Only Lead Radar carries Running.
+3. Lead Radar (tap): screen "open", title "Lead Radar", one frame
+   /rest/application-pages/<lead radar id>/pp.…/assets/ui/index.html?…iframe-launch-1…; inside the frame:
+   "Lead Radar Runs on your own runtime · nothing is posted Find people who need your product. …" (API-11-a03).
+4. Proofline (tap, stopped before): opened; node running afterwards: ["Lead Radar","Proofline"].
+   Typed KRAS into the target field (adb input text), tapped "Build dossier":
+   frame text "Proofline How we measure KRAS Edit Model service returned HTTP 401. …" (API-11-a04): the page's live run
+   reached Proofline's backend over its page WebSocket, and the backend's answer (the provider refusing the made-up key)
+   came back to the page.
+   ⋮ More -> Reload page: iframe-launch-1 -> iframe-launch-2, page shown again.
+5. Phone Probe (tap, stopped before): node running ["Lead Radar","Proofline","Phone Probe"].
+   Ping, Echo, Notify (taps inside the frame): #out = {"n":1,"ping":{"pong":true,"echo":"from the phone","pid":23843},"echo":"echo:hello-781"}
+   (API-11-a05): backend query, the /echo route over a page WebSocket, one backend notification over the notifications socket.
+6. "Open the outside link" (tap inside the frame): sheet "Open 10.0.2.2:61117 in your browser?" with Cancel / Open (API-11-a06).
+   Cancel: no activity start, no link hit (control: linkHits []).
+   After 3.5 s, asked again, Open: logcat
+     22:17:43.528 START {act=android.intent.action.VIEW dat=http://10.0.2.2:61117/... cmp=com.android.chrome/…IntentDispatcher} from uid 10207
+   (uid 10207 = org.autobyteus.mobile). Chrome opened on its first-run screen (a fresh emulator); after "Use without an
+   account" it loaded the page: link hit /781-link/lead?q=phone, UA "… Android 10; K … Chrome/124.0.0.0 Mobile Safari/537.36".
+7. Again as a user does it: "Open the outside link" -> Open -> Chrome in front showing "Outside link 781" at
+   10.0.2.2:61117/781-link/… (API-11-a08; VIEW intent from uid 10207 at 22:19:24.971; second link hit) -> Back ->
+   the app in front with Phone Probe still open: same load (iframe-launch-1 before and after), #out unchanged, no sheet
+   (API-11-a09).
+
+Test-side detour (not a product finding): between 6 and 7 I brought the app back with `am start -n …/.MainActivity`,
+which starts a second MainActivity instance (standard launch mode) on its own run list; Back closed it and showed the
+original instance with Phone Probe. Step 7 is the real return path.
+
+Result: Pass.

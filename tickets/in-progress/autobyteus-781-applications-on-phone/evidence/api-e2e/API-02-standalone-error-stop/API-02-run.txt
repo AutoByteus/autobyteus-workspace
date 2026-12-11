@@ -1,0 +1,4 @@
+# API-02 (autobyteus-781 API/E2E, 2026-12-11), commit 7100a85c0d, macOS arm64, Node 22.23.1, system Chrome headless
+# cmd: env -i PATH HOME=<own> TMPDIR=<own> pnpm -C autobyteus-web test:e2e:standalone-agent-error-stop --output-dir=<own>   (lines with Pass/passed/exit)
+Standalone Error Stop browser probe passed. Evidence: /private/tmp/api781/api02/evidence.json
+exit 0
