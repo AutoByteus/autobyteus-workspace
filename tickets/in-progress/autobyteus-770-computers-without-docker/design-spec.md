@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-007 (design revision: the engine's short folder; requirements baseline SR-004 + DEC-011)
+- Current solution revision ID: SR-008 (design revision: core lets go of the engine before its provider stops; requirements baseline SR-004 + DEC-011, DEC-012)
 - Approved requirements baseline: `requirements-doc.md` at SR-004 — the founder approved SR-002 ("I trust your technical understanding and recommendation", 2026-12-11) and decided DEC-009 (computers only on the extension) and "work on this ticket, not just the extension" (2026-12-11); SR-004's consequences (UC-003, UC-012, REQ-006, REQ-007, REQ-012, DEC-010) approved by the Solution Designer within that direction and told to the founder the same day.
 - Behavior-defining supplements: none.
 - User approval of the design: not required by the Task; the founder's rule: an architecture review Pass is the design approval (global memory, 2026-12-08). The data contract is shown to him first (his contract-first rule, DESIGN.md rule 13).
-- Design status: `Ready for architecture review` (round 3, SR-007: the engine's short folder `ctx.shortDir`, from implementation's Design Impact on CRR-001 F-1; see "SR-007 changes" at the end). Round 2 (ARCH-REV-002) passed SR-006 for T-1 (macOS). T-2 (Linux) is designed here in shape; its host-specific facts (shared-folder roots, QEMU, `/dev/kvm`) wait for P-2 and come back as a narrow revision. DEC-011 (2026-12-11): the install card belongs to the error-card ticket in the 8001 node.
+- Design status: `Ready for architecture review` (round 4, SR-008: the provider's stop order, from code review CRR-003 FO-1 and FO-2 after API/E2E round 1; see "SR-008 changes" at the end). Rounds 2 and 3 passed SR-006 and SR-007 for T-1 (macOS). T-2 (Linux) waits for P-2. DEC-011: the install card belongs to the error-card ticket in the 8001 node.
 - Canonical investigation notes: `investigation-notes.md` (same folder).
 - Authorities read (2026-12-11): `references/design-principles.md` (in full), the worktree's `DESIGN.md` (in full), `references/design-examples.md` (Examples 3, 10–12, Common Bad-Practice Patterns, Case Studies), `references/ticket-scope.md`, `references/project-documents.md`, `references/handoff.md`, `references/finding-the-cause.md`, `templates/design-spec-template.md`, `autobyteus-server-ts/docs/design/data_migration_guideline.md` (in full), `docs/modules/extensions.md`, `docs/modules/computers.md`, `GLOSSARY.md` (computers, engine).
 - Project design-principle conflicts: none.
@@ -48,7 +48,7 @@ Removed from the first draft: a field `needsHost`. The container rule already ex
 
 ### C-2. The role `computer-engine` (contract part 4: the provider's actions)
 
-Core calls these through `ExtensionManager.callAction(id, action, { json, bytes: null })` (existing route of a role). The provider answers in call order: a `stop` during a `start` stops what that `start` started.
+Core calls these through `ExtensionManager.callAction(id, action, { json, bytes: null })` (existing route of a role). A `stop` (the action, or the part's lifecycle `stop(ctx)`) never waits behind a `start` in flight (SR-008, FO-2): it cancels it (the start's `limactl` process group is killed and the instance force-stopped), so the `start` rejects and the `stop` answers within the 5 s bound even during the VM's boot. Otherwise calls are answered in call order.
 
 **`start`** — the engine is running when it answers; it starts the VM if it is stopped (warm start, P-1: 8 s), and answers at once when it runs.
 
@@ -155,7 +155,7 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 | UC-003 no engine | `ComputerManager.create` → `ComputerEngine.availability` → `ComputerEngineRole.unavailable()` reads the provider's item → `ComputerRefusal` | DS-002 (refusal branch) |
 | UC-004/005 Docker Desktop present | same as UC-002/UC-003: core has no other Docker path (`ComputerDocker` never runs without an endpoint) | DS-002 |
 | UC-006 last computer removed; node stop | any removal → `ComputerManager.removeClaimed` → container removed through the engine queue → record deleted; when no record is left, `ComputerEngine.stop` enqueued in the same step → provider `stop`. Node stop: `ExtensionManager.stopAll` (existing) → the part's `stop(ctx)` stops the VM | DS-003 |
-| UC-007 Off / Update / Remove | `ExtensionManager` stops the part (existing) → `onStopped` listeners (new) → `ComputerManager.engineStopped` → `ComputerEngine.forget` → every record removed with `computer_engine_stopped` | DS-004 |
+| UC-007 Off / Update / Remove | `ExtensionManager` marks it busy/off → `onStopping` listeners, awaited (new) → `ComputerManager.engineStopping` → `ComputerEngine.release` (at once) → every record removed with `computer_engine_stopped` | DS-004 |
 | UC-008 not offered | catalog entry → `extension-availability.ts` (new domain rule: platform, contract version, container) → item `notAvailableHere` → `ComputerEngineRole.unavailable()` → `COMPUTER_PLATFORM_NOT_SUPPORTED` | DS-002 (refusal branch) |
 | UC-010 folders | `computer-folders.ts`: shared folder must be inside a shared-folder root; computers folder real path; `engineHostFolders` | DS-002 |
 | UC-011 Linux | T-2: the same spines; the provider's Linux build; roots for Linux | all |
@@ -190,10 +190,12 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 - `ComputerEngine.stop()` (its queue): `docker.disconnect()`; `role.stop()` (no provider on → nothing to stop; failure logged, never thrown to the remover).
 - Order: the manager enqueues `ensureRunning` and `stop` only inside its serialized steps, so the engine queue sees them in the order the records changed: a create after the last removal enqueues its start after that stop.
 
-**DS-004 The provider stops while computers exist.**
-1. `ExtensionManager`: after Off stopped the part (`setEnabled`), and after `unload` stopped a loaded part (Update, Remove, Install again): `stoppedListeners` called with `{ id, provides }` (new `onStopped`). Not at `stopAll` (node stop: computers go at the next start, as today).
-2. Composition: `extensions.onStopped(({ provides }) => provides === "computer-engine" && void computers.manager.engineStopped())`.
-3. `ComputerManager.engineStopped()`: `engine.forget()` (enqueued: after any start in flight; disconnects without calling the provider, which already stopped) → for each record: `claimRemoval` → `removeClaimed(claimed, "computer_engine_stopped")` (container skipped: engine not running; peer removed; record deleted; `removed` announced for `ready` ones). A start in flight fails at its next Docker call or at `updateStarting` (`COMPUTER_REMOVED_WHILE_STARTING`, existing rule).
+**DS-004 The provider stops while computers exist (SR-008: core lets go first, then the provider stops).**
+1. `ExtensionManager`, in Off (`setEnabled(false)`), and in `unload` for Update, Remove and Install again: the extension is already marked (busy, or `enabled: false` written), so no new action reaches it (`callAction` → `EXTENSION_BUSY` / `EXTENSION_OFF`). Then, **before** its part's `stop`: `stoppingListeners` are called with `{ id, provides }` and awaited (new `onStopping`; each bounded at 5 s; a listener that fails or runs over is logged and the stop goes on). Not at `stopAll` (node stop: computers go at the next start, as today).
+2. Composition: `extensions.onStopping(({ provides }) => provides === "computer-engine" ? computers.manager.engineStopping() : undefined)`.
+3. `ComputerManager.engineStopping()` (never rejects; logs): `engine.release()` first, which takes effect **at once**, not in the engine queue: `ComputerDocker` disconnected, `running = false`, and the engine's epoch advanced. So from here on every removal skips its container (`whenRunning` sees not running), and an `ensureRunning` in flight that gets its endpoint later does not connect: it rejects "The Computer Engine was turned off, updated or removed while it started." (`COMPUTER_ENGINE_UNAVAILABLE`). Then every `starting | ready` record is claimed and removed with `computer_engine_stopped` (container skipped; peer removed; record deleted; `removed` announced for `ready` ones). A create in flight finds its record claimed and ends `COMPUTER_REMOVED_WHILE_STARTING` (its own cleanup's claim returns `null`, existing rule), or, when its record step comes later, its `ensureRunning` is refused by the busy/off provider and its own cleanup removes the record with the container skipped. No removal calls Docker on a socket that is going away, so no `starting` record is left `removing` (FO-1).
+4. Only then the part stops: the VM and every container in it go.
+5. **Remove and Update need the part stopped (FO-2).** `unload` reports whether the part's `stop` finished within its bound. When it did not (it failed or ran over 5 s), Remove stops there: nothing is deleted, the part stays loaded (so a later attempt stops it again), and Remove fails with `EXTENSION_STOP_FAILED` "<name> could not be stopped, so nothing was removed: try again." Update likewise records "Update to <v> failed: <name> could not be stopped; the installed version stays." Off keeps today's rule (stop failure logged; the state is off). The computers were already removed in step 3 in every case. With the package's cancelling `stop` (C-2), a run over the bound is not expected; this rule keeps files from being deleted under a running VM if it happens. Remove deletes `shortDir` before `<id>/` (ARCH-REV-003 note).
 
 **DS-005 Upgrade cleanup.** Migration runner → `20261211_remove_docker_desktop_computers/migration.ts` → frozen records reader → own Docker caller (PATH `docker`, `DOCKER_*` of the process as Docker Desktop's CLI would use) → `ps -a --filter label=autobyteus.computer.host=<nodeId> --format {{.Names}}` → `rm -f -v` each → result. Writes no app data.
 
@@ -204,12 +206,12 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 | Owner | Owns | Does not own |
 | --- | --- | --- |
 | `ComputerManager` (changed) | records, lifecycle, when the engine must run (records exist) and must stop (none left), reasons | how the engine starts; the Docker address |
-| `ComputerEngine` (new, `src/computers/computer-engine.ts`) | whether the engine is running for core, its one queue (start, stop, forget, removals waiting on a start), connecting `ComputerDocker`, removing old containers at an engine start, the host folders it passes | records; which extension provides the role |
+| `ComputerEngine` (new, `src/computers/computer-engine.ts`) | whether the engine is running for core, its one queue (start, stop, removals waiting on a start), `release()` at once with an epoch so a start in flight does not connect after it, connecting `ComputerDocker`, removing old containers at an engine start, the host folders it passes | records; which extension provides the role |
 | `ComputerEngineRole` (new, `src/computers/computer-engine-role.ts`) | finding the provider (`enabledProvider("computer-engine")`), calling `start`/`stop`, reading `start`'s answer strictly (strings; `dockerCommand` absolute; `dockerHost` `unix://` + absolute), the refusal for no/unavailable provider from its extension item | engine state |
 | `ComputerDocker` (changed) | every `docker` call; the endpoint (`connect`/`disconnect`); the environment (process env without any `DOCKER_*`, plus `DOCKER_HOST`, `DOCKER_CONFIG`); refusing a call while disconnected ("The Computer Engine is not running.") | when to connect |
 | `computer-folders.ts` (changed) | shared-folder roots per OS, `withinSharedRoots`, the computers folder's real path, `engineHostFolders` | — |
 | `ExtensionStateStore` (changed) | the extension folders' paths, now also `shortDir(id)` (`<app data>/vm/<6 hex>`) | creating it (the part does) |
-| `ExtensionManager` (changed) | deleting `shortDir` on Remove and in the unfinished-install sweep (SR-007); telling listeners when a part was stopped (`onStopped`); stopping parts that are installing at the node's stop; sweeping unfinished installs at start; `roleUnavailableHere(role)`; the role value `computer-engine`, contract version 3 | what a role means |
+| `ExtensionManager` (changed) | deleting `shortDir` on Remove and in the unfinished-install sweep (SR-007); telling listeners, and waiting for them (bounded), before a part stops (`onStopping`); Remove and Update go on only when the part's stop finished; stopping parts that are installing at the node's stop; sweeping unfinished installs at start; `roleUnavailableHere(role)`; the role value `computer-engine`, contract version 3 | what a role means |
 | `extension-availability.ts` (new, `src/extensions/domain/`) | the one availability rule: `unavailableReason(entry, host)` → `newerAutoByteus` / `container` / `platform` / `null`, and its local part `roleUnavailableReason(role, host)` → `container` when the role needs this computer (`computer-engine`) and the node runs in a container; `container` for an entry = `needsHostNetwork` or its role's local part | — |
 | The Computer Engine package (`autobyteus-extensions/computer-engine/`) | the pinned files, the VM, Docker in it, the stamp `engine.json`, clearing its own unfinished runs, `start`/`stop`/`status`, its own stop at node stop | computers |
 | Migration `20261211_remove_docker_desktop_computers` | removing the released app's Docker Desktop computers once | anything after |
@@ -241,7 +243,7 @@ Sealed app-data migration `migrations/remove-docker-desktop-computers/` (ID `202
 | removed | `computer-manager.ts → computer-platform.ts`, `computer-composition.ts → computer-platform.ts` | — | — |
 
 - Forbidden: `computer-manager.ts → computer-engine-role.ts` and `→ extensions/**` (the manager reaches the provider only through `ComputerEngine`); any `computers/** → extensions/**` other than `computer-engine-role.ts` (and the composition's type); `extensions/** → computers/**`; `computer-docker.ts → computer-engine*.ts` (Docker holds the endpoint it is given); the migration → `computers/**` or `extensions/**` (frozen layer). Code review checks the real graph against this table (madge on `src`).
-- Composition order (`build-studio-server.ts`): `composeNodeExtensions` (l.338, synchronous, needs only the data dir) moves before `composeComputers` (l.273), which receives `extensions`; the `onStopped` subscription is made in `composeComputers` and released with it.
+- Composition order (`build-studio-server.ts`): `composeNodeExtensions` (l.338, synchronous, needs only the data dir) moves before `composeComputers` (l.273), which receives `extensions`; the `onStopping` subscription is made in `composeComputers` and released with it.
 
 ## Interfaces (new or changed)
 
@@ -261,10 +263,10 @@ export class ComputerEngine {
   ensureRunning(): Promise<void>;
   whenRunning(operation: () => Promise<void>): Promise<void>; // skipped when not running
   stop(): Promise<void>;
-  forget(): Promise<void>;
+  release(): void;                                          // at once: disconnect, not running, epoch advanced
 }
 // extension-manager.ts
-onStopped(listener: (stopped: Readonly<{ id: string; provides: ExtensionRole | null }>) => void): () => void;
+onStopping(listener: (stopping: Readonly<{ id: string; provides: ExtensionRole | null }>) => Promise<void> | void): () => void; // awaited before the part stops, 5 s each
 roleUnavailableHere(role: ExtensionRole): "container" | null; // the availability rule's local part
 // extension-availability.ts
 export const unavailableReason: (entry: ExtensionCatalogEntry, host: { platform: string; runsInContainer: boolean }) => "newerAutoByteus" | "container" | "platform" | null;
@@ -276,7 +278,7 @@ export const computersFolder: (appDataDir: string) => Promise<string>; // create
 export const engineHostFolders: (appDataDir: string) => Promise<readonly HostFolder[]>;
 ```
 
-`ComputerManager` deps: `checkPlatform` removed; `engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "forget">` added; `docker` loses `remove` and `listHostComputers` (they go through the engine); new public `engineStopped(): Promise<void>`. The workspace and run-memory folders are built from `computersFolder(appDataDir)` (real path, finding 3).
+`ComputerManager` deps: `checkPlatform` removed; `engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "release">` added; `docker` loses `remove` and `listHostComputers` (they go through the engine); new public `engineStopped(): Promise<void>`. The workspace and run-memory folders are built from `computersFolder(appDataDir)` (real path, finding 3).
 
 ## File Mapping (T-1)
 
@@ -286,18 +288,18 @@ Effective lines = non-blank, non-comment (L12). Nothing near 500 after the chang
 | --- | --- | --- |
 | `src/computers/computer-engine.ts` | new | — → ~80 |
 | `src/computers/computer-engine-role.ts` | new | — → ~90 |
-| `src/computers/computer-manager.ts` | `checkPlatform` → `engine.availability`; `ensureRunning` in the record step; removal through `whenRunning`; `stop` when none left; `sweepAtStart`; `engineStopped`; computers folder real path | 418 → ~440 |
+| `src/computers/computer-manager.ts` | `checkPlatform` → `engine.availability`; `ensureRunning` in the record step; removal through `whenRunning`; `stop` when none left; `sweepAtStart`; `engineStopping`; computers folder real path | 418 → ~440 |
 | `src/computers/computer-docker.ts` | endpoint, env, refuse while disconnected; `info()` removed | 114 → ~120 |
 | `src/computers/computer-folders.ts` | roots, `withinSharedRoots`, `computersFolder`, `engineHostFolders` | 43 → ~70 |
 | `src/computers/computer-inputs.ts` | shared folder inside a root | 32 → ~35 |
 | `src/computers/computer-refusal.ts` | `COMPUTER_DOCKER_UNAVAILABLE` → `COMPUTER_ENGINE_UNAVAILABLE` | 12 → 12 |
 | `src/computers/computer-lifecycle.ts` | reason `computer_engine_stopped` | 14 → 14 |
 | `src/computers/computer-platform.ts` | **deleted** | 20 → 0 |
-| `src/compositions/computer-composition.ts` | engine, role, `onStopped` subscription; no platform check | 47 → ~55 |
+| `src/compositions/computer-composition.ts` | engine, role, `onStopping` subscription; no platform check | 47 → ~55 |
 | `src/compositions/build-studio-server.ts` | `composeNodeExtensions` moved before `composeComputers`; `extensions` passed | 379 → ~380 |
 | `src/extensions/storage/extension-state-store.ts` | `shortDir(id)`; constructed with the app data folder as well (SR-007) | +4 |
 | `src/extensions/server-parts/server-part-host.ts` | `load(…, shortDir)`; `ctx.shortDir` for `provides === "computer-engine"` (SR-007) | +3 |
-| `src/extensions/services/extension-manager.ts` | `onStopped`; calls in `setEnabled(false)` and `unload`; `installingParts` stopped by `stopAll`; unfinished-install sweep in `startEnabled`; `roleUnavailableHere`; availability through the domain rule in `itemOf`, `verifiedEntry`, `updateOf` | 428 → ~455 |
+| `src/extensions/services/extension-manager.ts` | `onStopping`, awaited before the stop in `setEnabled(false)` and `unload`; `unload` reports whether the part stopped, Remove/Update stop there when it did not (`EXTENSION_STOP_FAILED`); `installingParts` stopped by `stopAll`; unfinished-install sweep in `startEnabled`; `roleUnavailableHere`; availability through the domain rule in `itemOf`, `verifiedEntry`, `updateOf` | 428 → ~455 |
 | `src/extensions/domain/extension-availability.ts` | new: the one availability rule and its local part | — → ~25 |
 | `src/extensions/domain/extension-description.ts` | versions `[1, 2, 3]`; role `computer-engine`; `provides: "computer-engine"` only with `contractVersion >= 3` | 86 → ~90 |
 | `src/application-computers/application-computer-event-relay.ts` | `computer_engine_stopped` in `REPORTED_REASONS` | 48 → 48 |
@@ -305,7 +307,7 @@ Effective lines = non-blank, non-comment (L12). Nothing near 500 after the chang
 | `src/app-data-migrations/migrations/remove-docker-desktop-computers/` (`remove-docker-desktop-computers-migration.ts` with ID `20261211_remove_docker_desktop_computers` and prerequisite `20261207_sandboxes_to_computers`, frozen records reader, own Docker caller, predecessors classification) + registry entry appended last | new | — → ~110 |
 | `autobyteus-web/types/extensions.ts` | role union adds `'computer-engine'` | +1 |
 | `autobyteus-web/localization/messages/{en,zh-CN}/extensions.ts`, `ExtensionCard.vue` | `notAvailableContainer` generic: "This node runs in Docker; {{name}} works for AutoByteus running directly on a computer." | ±2 |
-| Tests (server): `computer-manager.test.ts` (platform cases → engine cases; new: engine start once for two creates, stop after the last removal, create after last removal restarts, `engineStopped`, start sweep), new `computer-engine.test.ts`, `computer-engine-role.test.ts`, `extension-availability.test.ts`, `extension-manager` cases (`onStopped`; `stopAll` stops an installing part; the start sweep deletes an unfinished install's folder after its staged part's stop, keeps an installed one, does nothing when `state.json` is unreadable; `updateOf` through the rule), `extension-availability.test.ts` (incl. `roleUnavailableReason`), `computer-engine-role.test.ts` (each refusal row, catalog in memory / fetched / not verified), migration fixture tests; `run-binding-deletion-computers.integration.test.ts` (fake engine instead of the Docker Desktop check) | changed/new | — |
+| Tests (server): `computer-manager.test.ts` (platform cases → engine cases; new: engine start once for two creates, stop after the last removal, create after last removal restarts, `engineStopping` with a `starting` record whose container start fails after the release (FO-1), a start in flight whose endpoint comes after the release, start sweep), new `computer-engine.test.ts`, `computer-engine-role.test.ts`, `extension-availability.test.ts`, `extension-manager` cases (`onStopped`; `stopAll` stops an installing part; the start sweep deletes an unfinished install's folder after its staged part's stop, keeps an installed one, does nothing when `state.json` is unreadable; `updateOf` through the rule), `extension-availability.test.ts` (incl. `roleUnavailableReason`), `computer-engine-role.test.ts` (each refusal row, catalog in memory / fetched / not verified), migration fixture tests; `run-binding-deletion-computers.integration.test.ts` (fake engine instead of the Docker Desktop check) | changed/new | — |
 | Live tests (`plain-computer-live`, `computer-desktop-live`, `computer-live`, `application-computers-live`, `sandboxes-migration-live`): header text and setup — they install the Computer Engine package into the test node from a test-signed catalog (the existing extension test setup) instead of requiring Docker Desktop | changed | API/E2E owns |
 | Docs: `docs/modules/computers.md` (l.33, 77, 89 and the engine section), `docs/modules/extensions.md` (contract v3, role `computer-engine` section with C-2), custom-application-development docs (new reason), `GLOSSARY.md` (Computer Engine; reason), `applications/computer-desk/README.md:18` | changed | Delivery syncs; the implementation writes the contract sections |
 | `autobyteus-extensions` repo: `computer-engine/` (`extension.json` C-1, `server/index.mjs` from P-3's draft made production grade, licence notices), `scripts/lib/extension-package.mjs` (`provides: computer-engine` only with `contractVersion >= 3`), `tests/computer-engine.test.mjs` (scripted `limactl`/`docker`: install with a bad SHA leaves nothing; an install after an unfinished one clears it first; a download failure in an Update leaves the old VM and stamp; a failure after the old VM was deleted leaves `status` not ready "Not set up" and `start` throwing it; start/stop in call order; stop bounded; start that fails says why; update with changed pins recreates the VM, with the same pins keeps it), catalog entry (signed at release only) | new | second repository |
@@ -335,7 +337,7 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 
 ## Change Sequence
 
-- **T-1 (macOS)**, in order: (1) `extension-availability.ts` refactor with its tests, behavior unchanged; (2) contract v3 and the role value, `onStopped`; (3) `computer-folders.ts` roots and real path; (4) `ComputerEngineRole`, `ComputerEngine`, `ComputerDocker` endpoint; (5) `ComputerManager` changes, removal of the platform gate; (6) composition move and subscription; (7) reason in SDK and relay; (8) migration; (9) web text; (10) the extension package in `autobyteus-extensions` with its tests; (11) skill PR; (12) contract docs.
+- **T-1 (macOS)**, in order: (1) `extension-availability.ts` refactor with its tests, behavior unchanged; (2) contract v3 and the role value, `onStopping`; (3) `computer-folders.ts` roots and real path; (4) `ComputerEngineRole`, `ComputerEngine`, `ComputerDocker` endpoint; (5) `ComputerManager` changes, removal of the platform gate; (6) composition move and subscription; (7) reason in SDK and relay; (8) migration; (9) web text; (10) the extension package in `autobyteus-extensions` with its tests; (11) skill PR; (12) contract docs.
 - **T-2 (Linux)** after P-2 on the machine the PM arranges: Linux roots in `SHARED_FOLDER_ROOTS`; the package's Linux builds (QEMU bundled or required, `/dev/kvm` check named on the card), `platforms` widened. A narrow design revision before it.
 
 ## Risks
@@ -346,7 +348,7 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 - R-D: Machine load in tests: one VM at a time; the live suites run serially (TESTING.md machine-load rule).
 - R-E: The 8001 node's error-card ticket may want different data; DEC-011 keeps the code as the only key, so a later change is theirs.
 - R-F (U-5): a shared folder on an external drive under `/Volumes` (another file system) is not yet shown visible in the VM. API/E2E shares one such folder once; if it is not visible, the design comes back (the root check would admit a folder the computer cannot see).
-- Implementation notes from ARCH-REV-001: `engineStopped` is called with `void` from the listener, so it logs and never rejects (like `sweepAtStart`); `ensureRunning`'s leftover-container pass catches and logs (a failed listing does not fail the create); an engine `stop` that fails (`EXTENSION_BUSY`, `ACTION_FAILED`) is logged and leaves the VM to the next stop or the part's lifecycle stop.
+- Implementation notes from ARCH-REV-001: `engineStopping` is awaited by the listener call (bounded there); it logs and never rejects (like `sweepAtStart`); `ensureRunning`'s leftover-container pass catches and logs (a failed listing does not fail the create); an engine `stop` that fails (`EXTENSION_BUSY`, `ACTION_FAILED`) is logged and leaves the VM to the next stop or the part's lifecycle stop.
 
 ## Design Walk (L11: every state of a new caller)
 
@@ -356,13 +358,16 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 | Create while the last computer is being removed | removal's step enqueues `stop`; the create's later step enqueues `ensureRunning`: stop, then start (8 s); correct, rare |
 | Removal of a `starting` record while its engine start is in flight (idle can't; application removal can) | `whenRunning` waits only for the engine start; the container is created later by `startComputer`, outside both queues, so a `docker rm` that ran first can leave that container (the 752 race, unchanged, AR-005). The start ends `COMPUTER_REMOVED_WHILE_STARTING` (existing). The leftover goes when the engine stops (no record left) or at the next engine start's label pass |
 | Engine start fails | `start_failed` cleanup: container skipped, record deleted, no record left → `stop` (stops a half-started VM) |
-| Provider turned Off during `start` | the part's lifecycle `stop` runs after the action in its queue; `onStopped` → `engineStopped` → `forget` queued after `ensureRunning` → records removed `computer_engine_stopped` |
-| Provider Update with computers running | `unload` stops the VM → `onStopped` → computers removed; the new version's `install` runs; next create starts it again |
+| Provider turned Off during the engine's `start` (VM booting) | `enabled: false` written; `onStopping` → `engineStopping`: `release()` at once, records removed `computer_engine_stopped`; then the part's `stop` cancels the boot (C-2); the `start` action rejects; the `ensureRunning` in flight rejects (epoch changed) → its create's cleanup finds the record already claimed → `COMPUTER_REMOVED_WHILE_STARTING` |
+| Provider turned Off while a computer's container starts (FO-1, CEL-11) | `onStopping` → `release()` at once → the `starting` record is claimed by `engineStopping` and removed (container skipped) → the part stops, the VM goes → the computer's `docker run` or a later step fails → its cleanup's claim returns `null` → `COMPUTER_REMOVED_WHILE_STARTING`; no record left `removing`; the limit counts nothing |
+| Remove during the engine's VM boot (FO-2, CEL-10) | busy → `onStopping` → computers removed → the part's `stop` cancels the boot within 5 s (C-2) → `shortDir`, then `<id>/`, then the `state.json` entry deleted; no `limactl` or hostagent left |
+| Remove whose part's stop runs over 5 s anyway | `EXTENSION_STOP_FAILED`, nothing deleted, the part stays loaded; the extension stays installed and off/on as it was; a later Remove tries again |
+| Provider Update with computers running | busy → `onStopping` → computers removed → `unload` stops the VM → the new version's `install` runs; next create starts it again |
 | Remove with computers | as Update, then `ctx.dir` and `ctx.shortDir` deleted |
 | Account name of 35+ characters, or a long custom app data folder | Install refused before any download: "The Computer Engine cannot be installed in <folder>: its path is <n> bytes, and macOS allows sockets of 103 at most." (the package's check); `start` the same |
 | Two installed `computer-engine` providers (one off), the off one removed | each has its own `shortDir` (hash of its id): the other's VM is untouched |
-| Off with no computers | `engineStopped` finds no records; `forget` disconnects; nothing announced |
-| Node stop with computers | `stopAll` stops the VM (no `onStopped`); records stay; next start: DS-006 removes them `node_restarted` |
+| Off with no computers | `engineStopping` finds no records; `release()` disconnects; nothing announced |
+| Node stop with computers | `stopAll` stops the VM (no `onStopping`); records stay; next start: DS-006 removes them `node_restarted` |
 | Node crash with VM running | next start: `engine.stop()` stops it; records removed |
 | Two engine providers | `EXTENSION_ROLE_TAKEN` (existing one-per-role rule) |
 | User's own Docker env (`DOCKER_HOST`, contexts) | removed from `ComputerDocker`'s env; `DOCKER_CONFIG` the provider's (P-3) |
@@ -415,3 +420,13 @@ No compatibility path: Docker Desktop is never used for computers again (DEC-009
 | Contract docs | `docs/modules/extensions.md`: the role section names `ctx.shortDir` (contract version 3, not yet released, so the field is part of v3) |
 | C-1 | the card's disk text (CRR-001 F-2) |
 | No data migration | the folder is new; contract version 3 is unreleased |
+
+## SR-008 changes (code review CRR-003 FO-1, FO-2, after API/E2E round 1)
+
+| Item | Change |
+| --- | --- |
+| Root | core treated the provider's stop as done when it stopped waiting, and acted on Docker and the folders while the part's own start still ran |
+| FO-1 (Design Impact) | the stop notice comes **before** the part stops (`onStopping`, awaited, 5 s each) instead of after (`onStopped`); `ComputerEngine.release()` at once (disconnect, not running, epoch) replaces the queued `forget()`; `engineStopping` claims and removes every record before the VM goes, so no removal calls Docker on a dead socket and no `starting` record stays `removing` |
+| FO-2 (Unclear → decided) | Off, Update and Remove during an agent's computer start, and during the VM's boot, are supported (AC-007; the user can click them at any time). The package's `stop` cancels a start in flight instead of waiting behind it. Remove and Update go on only when the part's stop finished; otherwise `EXTENSION_STOP_FAILED` and nothing deleted or replaced |
+| Tests | CEL-11 rerun; the CEL-10 probe becomes a durable case (API/E2E); unit cases in `computer-manager.test.ts`, `computer-engine.test.ts`, `extension-manager` (listener before stop, awaited and bounded; Remove/Update stop there on a stop failure), the package's tests (stop during start cancels it within the bound) |
+| No requirement changed | AC-007's "Remove leaves no extension file" and the Off/Update/Remove rows now hold during a start |

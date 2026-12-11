@@ -11,6 +11,7 @@
 | SR-005 | Design (+ one requirements decision) | Architecture design; probe P-3; founder 2026-12-11 on the install card | P-3 findings 1–5; FU-770-04 | Approved (macOS); design not started | Requirements Approved (macOS); design Ready for architecture review (T-1) | design-spec.md (all); DEC-011 new; Out Of Scope line; ASM-002 Confirmed | contract C-1…C-4 validated 17/18 (18th explained); design complete for T-1 |
 | SR-006 | Design | Architecture review ARCH-REV-001 Fail (Design Impact) | AR-001…AR-008 | Ready for architecture review | Ready for architecture review (round 2) | design-spec C-3, C-4, DS-001, Ownership, Overlap, Dependency Rules, Interfaces, File Mapping, Design Walk, Risks; investigation-notes and requirements wording (AR-008); FU-770-04 | all findings addressed; no intended behavior changed |
 | SR-007 | Design | Implementation Design Impact (CRR-001 F-1): Lima's socket paths exceed 104 bytes inside `ctx.dir` | CRR-001 F-1, F-2 | Architecture review Pass (ARCH-REV-002) | Ready for architecture review (round 3) | design-spec C-1, C-2 (`ctx.shortDir`), DS-001, Ownership Map, File Mapping, Design Walk | short folder per extension in the app data; account names up to 34 characters |
+| SR-008 | Design | Code review CRR-003 (failure origin of API/E2E round 1): FO-1 Design Impact, FO-2 Unclear | FO-1, FO-2 | Architecture review Pass (ARCH-REV-003) | Ready for architecture review (round 4) | design-spec C-2 (stop cancels a start), DS-004, UC table, Ownership, Interfaces, File Mapping, Design Walk | core lets go of the engine before its provider stops; Remove/Update only after a finished stop |
 
 ## Revision Entries
 
@@ -86,3 +87,12 @@
 - Options weighed: A (accept the limit, at most 12 characters: narrows REQ-001 for many real names); B (a short folder outside `ctx.dir`); C (shorter folders for every extension). Chosen: B, inside the app data folder (`<app data>/vm/<6 hex>`), given by role and deleted by core. Up to 34 characters with the default data folder; longer names are refused at Install with the reason.
 - Intended behavior changed: No. REQ-001's "every Apple-silicon Mac" holds for every account name up to 34 characters (macOS short names are typically far shorter). The remainder is refused clearly at Install, which REQ-004's "knows before" supports. The founder is informed.
 - Next action: architecture review round 3 (narrow), then implementation
+
+### SR-008 — Core lets go of the engine before its provider stops
+
+- Phase and classification: Design, Design Impact (code review CRR-003 on API/E2E API-REV-001)
+- Trigger: API/E2E on a real VM. CEL-11: Off while a computer starts leaves its record `removing` until the next node start. The CEL-10 probe: Remove during the VM's boot deletes the booting instance, leaves `<id>/` and the `state.json` entry, and leaves `limactl hostagent` running.
+- Root: DS-004 announced the stop after the part stopped, and `unload` went on after a stop that only ran out of time.
+- Decision: listeners before the stop, awaited and bounded; `release()` at once with an epoch; the package's stop cancels a start; Remove and Update only after a finished stop. FO-2's authority question: Off, Update and Remove during a computer's start or the VM's boot are supported workflows (AC-007; the user may click them at any time).
+- Intended behavior changed: No (AC-007 now holds in these cases)
+- Next action: architecture review round 4; then implementation, source review, API/E2E reruns CEL-11 and makes CEL-10 durable
