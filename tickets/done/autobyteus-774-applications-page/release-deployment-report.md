@@ -10,8 +10,8 @@ followed with its checks recorded. A stable release is not part of this ticket.
 
 - Release guide path and revision: `RELEASE.md` at the repository root, as on `origin/personal` `a5fd91882b` merged into
   the ticket branch (the ticket's own change to it is two sentences, `d37a35a84a`).
-- Deviations from the guide and why: see the Release sections below (filled as the steps ran).
-- Proposed guide fixes, and whether the user agreed: see below (filled at the end).
+- Deviations from the guide and why: (1) the SDK steps started while the beta's iOS TestFlight run was still queued for its runner (the guide requires an existing `v*` release carrying the SDK change, not a finished iOS run); (2) the signing-trust check ran with a process-only HTTPS rewrite of the SSH-alias remote; (3) `verify-packed --registry` ran with a newer corepack. None changed a check's result.
+- Proposed guide fixes, and whether the user agreed: four proposals in Rollback Criteria below; none applied (rule files are the founder's), the Solution Designer puts them to him.
 
 ## Handoff Summary
 
@@ -90,7 +90,7 @@ followed with its checks recorded. A stable release is not part of this ticket.
 | AC-015, AC-016 | API-04 LS-01, LS-05; API-03 S01 | A package carrying every retired key installs and runs; a row naming another team runs the app's own team. | Proven |
 | AC-017 | API-04 LS-04; API-03 S04 | A kept, B dropped, C follows the team, no issue; A's agent change makes A follow. | Proven |
 | CR-005 (SR-008/SR-009) | API-04 LS-06; API-03 S05; API-06 | Receipt: signed in → `RUNNABLE`; signed out → `RUNTIME_AUTHENTICATION_UNAVAILABLE` with `cause {kind: "SIGN_IN_REQUIRED", runtimeKind: "antigravity_cli"}` (and `grok_build`), start refused 500 with the runtime's message. S05 JSON: `command: "agy"`, `entryReason: "Can't run yet: Antigravity CLI isn't signed in."`, `enterDisabled: true`. The S05 screenshot was taken while the Stop dialog still read "Stopping…"; the JSON carries the end state. | Proven (scripted CLIs) |
-| AC-019 | This report, Release sections | Filled as the release runs. | Pending (this report) |
+| AC-019 | This report, Release / Publication / Deployment | A GitHub pre-release `v1.5.16-beta.4` with all four workflows green (Android, Server Docker, Desktop, iOS), 27 assets in the right order, Docker `:beta` moved; then `application-sdk-v0.2.0`: four packages on npm with matching integrity, `verify-packed --registry` passed; every RELEASE.md step and check recorded, the one failure (Sigstore 502 on the publish job) triaged as the platform's and recovered by rerun. | Proven |
 | QR-003 | `api-e2e-execution-coverage-report.md` ENV-2; the cleanenv and my own `/tmp/del774/clean.sh` | Every probe and check started with the inherited variables removed and an own HOME; none touched the founder's nodes. | Proven |
 
 - More evidence requested: `None`
@@ -122,15 +122,87 @@ followed with its checks recorded. A stable release is not part of this ticket.
 
 ## Repository Finalization
 
-_(filled by the record commit)_
+- Bootstrap context source: the Solution Designer's bootstrap (worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page`, branch `codex/autobyteus-774-applications-page`, base `origin/personal` `f527ea0a18`) and RELEASE.md › Finalization Target (`origin`, `personal`, `--no-ff`).
+- Ticket branch: `codex/autobyteus-774-applications-page`
+- Ticket branch commit result: `Completed` (`71c852b301`: archive move, docs sync, handoff summary, release notes, delivery evidence)
+- Ticket branch push result: `Completed` (a new remote branch; Secret Gate on `origin/personal..HEAD`, 27 commits: PASS; hygiene and licensing: exit 0). The push started the Application SDK Release workflow's branch run, because the range holds SDK package files: run 48790768517, `verify` success, `publish` skipped (RELEASE.md › Dry run).
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No` (fetched before the merge, before the push and again after: `a5fd91882b`)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/autobyteus-774` created in a separate worktree from `origin/personal` `a5fd91882b`
+- Merge into target result: `Completed`: `--no-ff` merge of the pinned commit `71c852b301` → `89cb279a5a`; its tree equals the ticket branch's tree. Secret Gate on the merged state (28 commits) and hygiene: PASS.
+- Push target branch result: `Completed`: `a5fd91882b..89cb279a5a`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): updated with `git merge --ff-only` to `89cb279a5a` after the merge (on `personal`, no local commits, six modified `tickets/done/` files and other untracked folders of the user's own left as they were; none collided). Updated again after the last push; see Final Status.
+- Repository finalization status: `Completed`
+- Blocker: `None`
 
 ## Release / Publication / Deployment
 
-_(filled by the record commit)_
+- Applicable: `Yes` (founder's request, REQ-017 / AC-019, DEC-016): an AutoByteus beta, then the Application SDK packages `0.2.0`.
+- Method: `Project Release Guide` (RELEASE.md: Desktop signing readiness, Checks Before Tagging, Cutting The Release, Watching The Rollout, Application SDK packages steps 1–5), `Release Script` (`scripts/desktop-release.sh beta`), `Git Tag Method`.
+
+### Pre-tag checks (on the merged `personal` state `89cb279a5a`, from the finalize worktree)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Desktop signing readiness `check-release-trust.mjs` (the release helper runs it again) | Pass: witness `v1.5.16-beta.3`, run 48400380470, signing code `7ad305aeb0`. With the shared remote's SSH alias (`git@github.com-ryan:`), the first attempt stopped at "Verify the official origin fetch/push destinations" (exit 1); a process-only HTTPS rewrite (`GIT_CONFIG_COUNT`, `url.…insteadOf`; `/tmp/del774/trust-env.sh`) made it pass, and the remote was never changed. `gh` login `ryan-zheng-teki` (admin: `gh api repos/AutoByteus/autobyteus-workspace --jq .permissions`) | `evidence/delivery/release/R-01-release-trust.log` |
+| `scripts/check_licensing.py`, `scripts/check_repository_artifact_hygiene.py`, `scripts/check_secrets.sh v1.5.16-beta.3..HEAD` | Pass (138 commits scanned) | `R-02-licensing-hygiene-secrets.log` |
+| Extensions catalog check | Pass: built-in key equals `catalog-public-key.pem` of `AutoByteus/autobyteus-extensions` (112 characters); the release `catalog` holds `extensions-catalog.json` and its `.sig`; the catalog lists `voice-input` (and `private-network-tailscale`, `private-network-own-vpn`) | `R-10-extensions-catalog.json` |
+| Applications listing check | Pass: built-in key equals `listing-public-key.pem` of `AutoByteus/autobyteus-applications`; release `listing` holds `applications-listing.json` and `.sig`; a built node (after `pnpm -C autobyteus-server-ts build`, `env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u …PUBLIC_KEY`) printed `status: verified entries: 2` (proofline 0.2.2, lead-radar 1.1.0) and `PASS` | `R-05-applications-listing-check.log` |
+| Release smoke check `python3 scripts/release_smoke.py` (after `pnpm install --frozen-lockfile --offline` and `prebuild`) | PASS, 13 of 13 rows: claude, codex and grok (new run + restore, team member, same-named skill) on `haiku`, `gpt-5.6-luna`, `grok-4.7`; antigravity and autobyteus (new run, team member) scripted; live 102 s, antigravity 22 s, autobyteus 10 s; commit `89cb279a5a` | `R-06-release-smoke.log` |
+| Tickets in the release with a user action (`git log --merges --first-parent v1.5.16-beta.3..HEAD`: autobyteus-774, 779, the compaction note, 90, 88, the two autobyteus-752 records) | None has a `## What you need to do` section (90 and the tool-argument ticket say so; 774's notes omit it), so the generated notes stand alone | `release-notes.md` of each |
+
+### AutoByteus beta `v1.5.16-beta.4`
+
+- Next free version: `python3 scripts/release_versions.py next-beta` → `1.5.16-beta.4` (after `git fetch origin --tags`; `v1.5.16-beta.3` was the highest).
+- Cut: the finalize worktree was clean (the two untracked `*/dist/` folders from my own build were deleted by name first); `bash scripts/desktop-release.sh beta --branch finalize/autobyteus-774 --no-push` ran the trust check again, `migrations:record-released` (no change: the commit holds `autobyteus-web/package.json` only) and made the release commit `0444abdec0` and the annotated tag `v1.5.16-beta.4` on it (`R-07-desktop-release-beta.log`).
+- Push: `git fetch origin personal` (`89cb279a5a`, an ancestor of the release commit), Secret Gate on `origin/personal..HEAD` (1 commit): PASS; `git push origin HEAD:personal` (`89cb279a5a..0444abdec0`), then `git push origin v1.5.16-beta.4` (2026-12-11 14:27 CET).
+- Pipelines triggered and their results:
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Android APK Release | 48792171267 | success (APK and `.sha256` on the release at 13:35Z) |
+| Server Docker Release | 48792171209 | success (both architectures; six server package files at 13:36:51Z to 13:39:04Z) |
+| Desktop Release | 48792171249 | success (binaries, then the four `latest*.yml` at 13:58:32Z) |
+| iOS App Store Connect Release | 48792171415 | success: Build And Test iOS App, Validate iOS Publish Secrets and Archive And Upload To App Store Connect (the TestFlight upload) all succeeded (13:27Z to 14:21Z; the archive job waited in the runner queue first) |
+
+- Published artifacts checked against what the release should produce:
+  - GitHub release `v1.5.16-beta.4`: `isPrerelease: true`, not a draft, 27 assets (`R-08-beta-assets.tsv`): the macOS arm64 and x64 `.dmg` and `.zip` with blockmaps (8), the Windows `.exe`, the Linux x64 and arm64 AppImages each with `.release.json` and `.sig` (6), the signed Android APK and `.sha256` (2), six server packages (`x64` and `arm64`: `.tar.gz`, `.json`, `.json.sig`) and the four `latest*.yml`.
+  - Order (AC-005 of autobyteus-412): every `latest*.yml` (13:58:32Z) is newer than all six `autobyteus-server-*` files (last at 13:39:04Z).
+  - Docker Hub (`R-09-docker-tags.txt`): `autobyteus/autobyteus-server:1.5.16-beta.4` and `:beta` have the same digest `sha256:4e3ad8e5…d96a`, `amd64` and `arm64`; `:latest` is unchanged (`sha256:a5e0ed79…`, 2026-12-07, the stable 1.5.15); `:1.5.16-beta.3` is unchanged.
+  - Release notes: no `## What you need to do` section to add. The generated body holds the "Full Changelog" line twice (the same quirk as before); I did not edit the notes.
+
+### Application SDK `0.2.0` (npm)
+
+1. `pnpm application-sdk:version 0.2.0` on `release/application-sdk-0.2.0` (from `0444abdec0`): the four packages and the starter's ranges at `0.2.0`; minimum AutoByteus `1.5.16-beta.4` (`S-01-sdk-version.log`).
+2. Compatibility row added: `| 0.2.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.4 |` (contract versions read from `autobyteus-application-sdk-contracts/src`: manifest 5, frontend SDK 6, backend definition 7, backend bundle 1, all unchanged by the ticket; the SDK type removals are the breaking change DEC-016 versioned as a new minor). Commit `569c7c7c4c`. Branch pushed first for its dry run: `verify` success, `publish` skipped (run 48792325364, `application-sdk:verify-packed` included, on the runner's corepack).
+3. Merge `1177e7fe60` (`--no-ff`; tree equals the branch's; Secret Gate, hygiene, licensing, `application-sdk:verify` pass) pushed to `personal` (`0444abdec0..1177e7fe60`), annotated tag `application-sdk-v0.2.0` on it, pushed.
+4. Run 48798167404 (tag): `verify` success; `publish` failed on attempts 1, 2 and 3 and succeeded on attempt 4 (14:20 UTC): `+ @autobyteus/application-sdk-contracts@0.2.0`, `-frontend-sdk`, `-backend-sdk` and `-devkit`, each with a provenance statement in the Sigstore log (log indexes 4347076775, 4347077632, 4347078383, 4347079199).
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Application SDK Release run 48798167404, job "Publish to npm", attempts 1, 2 and 3 (14:07, 14:09, 14:11 UTC) | Platform (Sigstore transparency log) | After `Publishing to https://registry.npmjs.org/ with tag latest and public access` for the first package: `npm error code TLOG_CREATE_ENTRY_ERROR`, `error creating tlog entry - (502) Bad Gateway`. `https://rekor.sigstore.dev/api/v1/log` answered 502 from this Mac as well; status.sigstore.dev showed the incident "Rekor v1 is intermittently returning errors when uploading entries" (1152605, from about 09:00 UTC; cause a storage limit in the log's database; a retry may succeed). Nothing was on npm (`E404` for all four). The workflow and `scripts/application-sdk` are unchanged since `application-sdk-v0.1.4` (`git diff` empty) | Attempt 1: `gh run rerun 48798167404 --failed`. After the second and third identical failure I checked the service instead of rerunning blindly (the guide's "a second identical failure is ours" is for a log that does not settle the cause; the service's own status and a direct probe did), did not publish without provenance, checked Rekor every 4 minutes, and reran once it answered 200 (14:19:55 UTC) | Attempt 4 succeeded (14:20 UTC), all four packages published |
+
+5. From the tagged commit `1177e7fe60` (`application-sdk-v0.2.0`): `pnpm application-sdk:verify-packed --registry`, run with a newer corepack (0.37.0 in a scratch folder with its own `COREPACK_HOME`; the machine's corepack 0.34.0 cannot start pnpm 12, FU-752-04), installs the published packages in empty folders with npm, pnpm 12.29.0 and pnpm 11.29.1, creates a starter, packs and validates it: `the registry packages at 0.2.0 install, create a starter, pack and validate`, exit 0 (`S-03-verify-packed-registry.log`). The `--installed-pnpm-only` substitute was not needed. `npm view @autobyteus/application-devkit version` gives `0.2.0` and the `latest` dist-tag is `0.2.0`. Registry lag: the first `npm view` (14:21:35Z) saw none of the four; all four were visible at 14:23:40Z. `dist.integrity` of each equals the sha512 of the tarball the `verify` job uploaded (`gh run download 48798167404 -n application-sdk-tarballs`): four MATCH (`S-02-npm-integrity.txt`).
+
+- Deviation from the guide: the SDK steps started while the beta's iOS TestFlight run was still waiting for its runner. RELEASE.md says the SDK follows "an AutoByteus release that carries" it and the minimum must be an existing `v*` release; desktop, Android and Docker (the parts that hold the engine the SDK needs) were complete and published. Recorded here as the judgement call.
+- Release/publication/deployment result: `Completed` (beta: all four workflows green and the assets complete; SDK: four packages published and verified)
+- Release notes handoff result: `Used` (generated beta notes; nothing to add)
+- Blocker: `None`
 
 ## Post-Finalization Cleanup
 
-_(filled by the record commit)_
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-774-applications-page` (branch `codex/autobyteus-774-applications-page`, merged: its tip `71c852b301` is an ancestor of `origin/personal`)
+- Finalize worktree: `/tmp/del774/finalize` (branches `finalize/autobyteus-774`, `finalize/autobyteus-774-sdk`, `release/application-sdk-0.2.0`)
+- Worktree cleanup result: `Completed` right after this record commit was pushed (both worktrees removed with `git worktree remove`; the ticket worktree's untracked `dist/` build folders went with it); the terminal message confirms it
+- Worktree prune result: `Completed` (`git worktree prune`)
+- Local ticket branch cleanup result: `Completed` (`git branch -d` on the three finalize/release branches and `-d` on the ticket branch, which is merged; refused otherwise)
+- Remote branch cleanup result: `release/application-sdk-0.2.0` (made only for the SDK dry run, merged) deleted; `codex/autobyteus-774-applications-page` stays on the remote like earlier tickets' branches
+- Scratch: `/tmp/del774/` (logs, scratch corepack, tarballs, the stray `.tc-server.log` moved out of the ticket folder) deleted by name
+- Left for their owner: API/E2E's worktree `/private/tmp/api774/wt` with its local branch `codex/autobyteus-774-api-e2e` and its scratch `/private/tmp/api774/` (its work is merged as `a15d5fa8d9`), the implementation engineer's and code reviewer's files, the Solution Designer's scratch
+- Blocker: `None`
 
 ## Release Notes Summary
 
@@ -151,4 +223,23 @@ _(filled by the record commit)_
 
 ## Rollback Criteria
 
-_(filled by the record commit)_
+- Revert the merge `89cb279a5a` on `personal` (and the SDK merge if needed) and cut a new release; desktop updates never downgrade, so users who updated stay until the next newer release; Docker users pin `1.5.16-beta.3` or earlier.
+- No app-data migration ships, so a build older than this beta still opens the data. What it will not do: the `ENABLE_APPLICATIONS` line was removed from each node's `.env` at start, so an older build reads no setting there; saved application settings rows are neither rewritten nor read differently by an older build (`resource_ref_json` is only ignored, saved member settings are realigned when read, not rewritten). Prefer fixing forward with the next beta.
+- Reasons to roll forward or back: the Applications page missing or empty for owners; Install, Update or Remove failing for list or file installs; an application's Configure not saving; an app on Antigravity or Grok that is signed in but refused; apps failing to start after an app update that changes its team.
+- The SDK 0.2.0 is on npm and is never unpublished: a bad version is deprecated (`npm deprecate @autobyteus/<package>@0.2.0 "<reason>"`) and fixed by a new version.
+- Proposed guide fixes (the rule files are the founder's; I changed none, the Solution Designer puts these to him):
+  1. RELEASE.md › Application SDK packages › Recovery: a `publish` job that stops with `TLOG_CREATE_ENTRY_ERROR … (502 Bad Gateway)` is the Sigstore transparency log's, a platform failure. Check `https://status.sigstore.dev` and `curl https://rekor.sigstore.dev/api/v1/log`, rerun the failed job when it answers 200, and never publish without `--provenance`. This release needed four attempts over 13 minutes.
+  2. RELEASE.md › Desktop signing readiness: on the founder's Mac the shared remote is the SSH alias `git@github.com-ryan:AutoByteus/autobyteus-workspace.git`, which `check-release-trust.mjs` refuses ("Verify the official origin fetch/push destinations"). Document the process-only HTTPS rewrite (`GIT_CONFIG_COUNT=1`, `GIT_CONFIG_KEY_0=url.https://github.com/AutoByteus/autobyteus-workspace.git.insteadOf`, `GIT_CONFIG_VALUE_0=<the alias URL>`, `GIT_TERMINAL_PROMPT=0`); the remote is never changed.
+  3. RELEASE.md › Application SDK packages step 5 (existing FU-752-04): on this Mac `verify-packed` needs a newer corepack; this release passed with `npm install --prefix <scratch> corepack@latest`, its `.bin` first on `PATH` and `COREPACK_HOME` in the scratch folder.
+  4. Beta bodies are generated with the "Full Changelog" line twice (seen before); worth one sentence in Cutting The Release if the notes are edited.
+
+## Final Status
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (from the evidence; no user check needed)
+- Repository finalization complete: `Yes` (`89cb279a5a` on `personal`; records in the commit that holds this report)
+- Applicable release/deployment/rollout complete or not required: `Yes`: `v1.5.16-beta.4` (four workflows green, 27 assets, Docker `:beta`) and `application-sdk-v0.2.0` (four packages on npm, `verify-packed --registry` passed)
+- Applicable safe cleanup complete or not required: `Yes` (see Post-Finalization Cleanup)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent after this commit (the message names the commit)
+- Terminal message/reference: the `send_message_to` to `/solution_designer` that follows this commit

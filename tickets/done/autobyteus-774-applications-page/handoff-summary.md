@@ -2,8 +2,8 @@
 
 ## State
 
-**Verified and being delivered** (this file is completed by the final record commit: `release-deployment-report.md` ›
-Final Status has the finished state).
+**Delivered and released.** Merged into `personal` (`89cb279a5a`); `v1.5.16-beta.4` (all four workflows green) and
+Application SDK `0.2.0` (four packages on npm) are published (`release-deployment-report.md`).
 
 - `task_size` Large, `architectural_risk` High, route `Code Review` (architecture review ARCH-REV-001..004, source code
   review CRR-001..CRR-004, test-code review CRR-005, API/E2E API-REV-001 Fail → API-REV-002 Pass at 96%).
@@ -11,6 +11,8 @@ Final Status has the finished state).
   (`b1a5a5a52f`) merged in (`a15d5fa8d9`) and `origin/personal` `a5fd91882b` merged (`ba200a6fea`).
 - Ticket folder moved to `tickets/done/autobyteus-774-applications-page/` at finalization; `tickets/in-progress/` paths in
   earlier records were true when written.
+- Release: beta `v1.5.16-beta.4` (release commit `0444abdec0`), then `application-sdk-v0.2.0` (merge `1177e7fe60`). The SDK
+  publish job needed four attempts: a Sigstore transparency log outage (502) on the platform's side, recovered by rerun.
 
 ## What The Change Does
 
@@ -53,4 +55,4 @@ vault units, a server build, the two server E2E files): all pass.
 
 - `follow-ups.md`: FU-001, FU-002 and FU-004 are the Solution Designer's to send when the ticket leaves the team;
   FU-003 → Task autobyteus-783; FU-005 and FU-006 → Task autobyteus-784.
-- Proposed rule changes: none for the rule files; see `release-deployment-report.md` › Proposed guide fixes.
+- Proposed guide fixes (four, for RELEASE.md; none applied, the rule files are the founder's): `release-deployment-report.md` › Rollback Criteria.
