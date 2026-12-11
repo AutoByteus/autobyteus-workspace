@@ -5,7 +5,6 @@ import { ServerSettingsResolver } from './types/server-settings.js';
 import { PersonProfileResolver } from './types/person-profile.js';
 import { ApplicationResolver } from './types/application.js';
 import { ApplicationAgentActivityResolver } from './types/application-agent-activity.js';
-import { ApplicationCapabilityResolver } from './types/application-capability.js';
 import { SkillResolver } from './types/skills.js';
 import { AgentRunResolver } from './types/agent-run.js';
 import { AgentTeamRunResolver } from './types/agent-team-run.js';
@@ -65,7 +64,6 @@ export async function buildGraphqlSchema() {
       PersonProfileResolver,
       ApplicationResolver,
       ApplicationAgentActivityResolver,
-      ApplicationCapabilityResolver,
       SkillResolver,
       AgentRunResolver,
       AgentBackgroundTaskViewResolver,

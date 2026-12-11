@@ -14,24 +14,6 @@
   "executionResourceSlots": [
     {
       "slotKey": "lessonTutorTeam",
-      "name": "Lesson Tutor Team",
-      "description": "Team resource used when the app starts a new long-lived lesson conversation.",
-      "allowedExecutionResourceKinds": ["AGENT_TEAM"],
-      "allowedExecutionResourceSources": ["bundle", "shared"],
-      "required": true,
-      "supportedLaunchConfig": {
-        "AGENT_TEAM": {
-          "runtimeKind": true,
-          "llmModelIdentifier": true,
-          "llmConfig": true,
-          "workspaceRootPath": true,
-          "memberOverrides": {
-            "runtimeKind": true,
-            "llmModelIdentifier": true,
-            "llmConfig": true
-          }
-        }
-      },
       "defaultExecutionResourceRef": {
         "source": "bundle",
         "kind": "AGENT_TEAM",

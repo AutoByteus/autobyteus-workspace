@@ -4,7 +4,7 @@
 
 Discovers self-contained application bundles, validates both the bundle UI contract and the bundle-owned backend contract, exposes transport-neutral catalog metadata plus bundled execution resources, and serves bundle-owned `ui/` assets for the generic frontend Applications host.
 
-Application-owned runtime orchestration, backend transport, worker lifecycle, and storage ownership are documented separately in [`application_orchestration.md`](./application_orchestration.md), [`application_backend_api_gateway.md`](./application_backend_api_gateway.md), [`application_engine.md`](./application_engine.md), and [`application_storage.md`](./application_storage.md). Runtime module availability is documented separately in [`application_capability.md`](./application_capability.md).
+Application-owned runtime orchestration, backend transport, worker lifecycle, and storage ownership are documented separately in [`application_orchestration.md`](./application_orchestration.md), [`application_backend_api_gateway.md`](./application_backend_api_gateway.md), [`application_engine.md`](./application_engine.md), and [`application_storage.md`](./application_storage.md). Applications are always on: there is no switch for the module (autobyteus-774; `ENABLE_APPLICATIONS` is a retired setting).
 
 ## TS Source
 
@@ -211,12 +211,12 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   platform tool.
 - GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`) plus `bundleResources[]` and manifest-declared `executionResourceSlots[]` rather than host-usable absolute URLs or launch-time runtime state.
 - An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy.
-- `Application.executionResourceSlots` gives the frontend enough contract detail to summarize required host-managed setup on catalog cards and host pages without promoting raw execution-resource identities into the primary catalog UX.
+- The catalog does not carry the agents and teams an application uses; the setup view (`GET …/execution-resource-configurations`) names each with `resourceName` (autobyteus-774).
 - Backend exposures are not surfaced as raw public URLs in the catalog; they stay behind the platform-owned backend API gateway and iframe bootstrap transport. The standard application-bound agent connection is a separate direct host capability and does not traverse that gateway or the application worker.
 - The standard application-agent target is logical and binding-owned: `{ bindingId, memberAddress: null }` selects the bound Agent or Team root, while a canonical rooted member address selects one configured Team member. Packages and SDKs never use a physical run ID as the public selector; orchestration authorization performs the sole translation to exact runtime identities.
 - Bundles may expose zero or more bundled execution resources. Application backends can also choose shared agents/teams later through `context.agentResources`.
 - Discovery now produces a diagnostic-aware catalog snapshot: valid bundles remain visible while invalid bundles are quarantined with per-application diagnostics instead of aborting the whole catalog refresh.
-- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A slot that cannot run for a host reason (the runtime is not signed in, its key is missing, the runtime or model is not available, the saved choice no longer works) does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until the slot can run. Each such issue carries an optional `cause` (`ApplicationLaunchIssue.cause`: what is missing for which runtime or provider) so a client can explain it and offer the fix. The standalone host keeps failing at startup on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
+- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A slot that cannot run for a host reason (the runtime is not signed in, its key is missing, the runtime or model is not available, a saved run setting no longer works) does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until the slot can run. Each such issue carries an optional `cause` (`ApplicationLaunchIssue.cause`: what is missing for which runtime or provider) so a client can explain it and offer the fix. The standalone host keeps failing at startup on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
 - When a package is removed or temporarily undiscoverable but platform state still exists, persisted-known reconciliation keeps the real canonical `applicationId` under `QUARANTINED` ownership instead of dropping admission ownership or falling back to the hashed storage-key identity.
 
 ## Application Configuration
@@ -293,17 +293,16 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Default list rows hide empty platform-owned built-in packages, show non-empty built-ins as `Platform Applications`, and keep raw internal built-in paths behind explicit details.
 - Linked local package rows may show the user-chosen root path directly; `LISTING` rows are named by the listing, `FILE` rows by the application and the file name; the managed folders AutoByteus owns for them (`<data>/application-packages/{listing,file}/…`) stay in details/debug-only surfaces.
 
-## Runtime Availability Boundary
+## Always On
 
-- Whether the Applications module is available at all is no longer a baked frontend build flag.
-- The backend answers that question through the typed runtime Applications capability documented in [`application_capability.md`](./application_capability.md).
-- Bundle discovery only participates in one place: first-time capability initialization when `ENABLE_APPLICATIONS` has not been persisted yet.
-- After initialization, bundle discovery and bundle serving remain distinct from the steady-state runtime capability authority.
+- The Applications module is always available (autobyteus-774). There is no capability query, no switch and no
+  `ENABLE_APPLICATIONS` setting: it is retired (`retiredSettingNames`), an existing `.env` line is left untouched and
+  not read, and a write of it is refused.
 
 ## Runtime Handoff
 
 - The applications module owns discovery, validation, catalog metadata, app-scoped availability diagnostics, and asset serving only; it does not own live run bindings, event journals, backend request handling, worker lifecycle, or per-app storage.
-- After a catalog entry is selected, the generic host loads the application's saved launch setup for declared `executionResourceSlots[]`, blocks entry until required setup is launch-ready, and only then ensures the application backend is ready and boots the iframe.
+- After a catalog entry is selected, the generic host loads the application's saved launch setup for declared `executionResourceSlots[]`, blocks entry until every agent and team it uses is launch-ready, and only then ensures the application backend is ready and boots the iframe.
 - If the application backend later wants runtime work, it calls the named `context.agentExecution`, `context.agentResources`, or `context.publishedArtifacts` capability through the application-orchestration boundary.
 - Selected application-owned tool names are resolved against the exact
   application's immutable declaration snapshot. Claude/Codex receive those
@@ -499,7 +498,6 @@ allow-list.
 
 ## Related Docs
 
-- [`application_capability.md`](./application_capability.md)
 - [`application_orchestration.md`](./application_orchestration.md)
 - [`application_backend_api_gateway.md`](./application_backend_api_gateway.md)
 - [`application_engine.md`](./application_engine.md)

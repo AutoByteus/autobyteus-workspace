@@ -2,7 +2,6 @@ import type { AgentDefinitionService } from "../../agent-definition/services/age
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import type { AgentOrgDefinitionService } from "../../agent-org-definition/services/agent-org-definition-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
-import type { ApplicationCapabilityService } from "../../application-capability/services/application-capability-service.js";
 import type { ApplicationListingService } from "../../application-packages/listing/application-listing-service.js";
 import type { ApplicationPackageCommandService } from "../../application-packages/services/application-package-command-service.js";
 import type { ApplicationPackageRegistryService } from "../../application-packages/services/application-package-registry-service.js";
@@ -34,7 +33,6 @@ type StudioApplicationApiServices = Readonly<{
   /** Each run's one view stream (SR-062): a checkpoint answers its sequence, a stopped run's too. */
   runViewStreams: Pick<RunViewStreams, "streamOf">;
   bundleService: ApplicationBundleService;
-  capabilityService: ApplicationCapabilityService;
   packageQueries: ApplicationPackageRegistryService;
   packageCommands: ApplicationPackageCommandService;
   applicationListing: ApplicationListingService;
@@ -61,7 +59,6 @@ export const configureStudioApplicationApiServices = (
     || !services.delegatedRunAgents
     || !services.runViewStreams
     || !services.bundleService
-    || !services.capabilityService
     || !services.packageQueries
     || !services.packageCommands
     || !services.applicationListing
@@ -95,9 +92,6 @@ const requireConfiguredServices = (): StudioApplicationApiServices => {
 
 export const getStudioApplicationBundleService = (): ApplicationBundleService =>
   requireConfiguredServices().bundleService;
-
-export const getStudioApplicationCapabilityService =
-(): ApplicationCapabilityService => requireConfiguredServices().capabilityService;
 
 export const getStudioAgentDefinitionService = (): AgentDefinitionService =>
   requireConfiguredServices().agentDefinitionService;

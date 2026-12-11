@@ -81,8 +81,6 @@ describe("route permissions", () => {
       ["GET", "/rest/applications/:applicationId/page"],
       ["GET", "/rest/applications/:applicationId/configuration"],
       ["GET", "/rest/applications/:applicationId/execution-resource-configurations"],
-      ["GET", "/rest/applications/:applicationId/available-execution-resources"],
-      ["POST", "/rest/applications/:applicationId/execution-resource-configurations/:slotKey/selection-preview"],
     ] as const) {
       expect(permitted(http(method, route)), `${method} ${route}`).toEqual(["owner", "phone"]);
     }

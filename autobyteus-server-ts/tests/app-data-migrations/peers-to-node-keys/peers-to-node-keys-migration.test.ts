@@ -33,7 +33,6 @@ const ENV = [
   "# AutoByteus settings",
   "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:29695",
   "ENABLE_REMOTE_COLLABORATION=true",
-  "ENABLE_APPLICATIONS=false",
   "",
 ].join("\n");
 

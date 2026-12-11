@@ -1,12 +1,7 @@
 import type {
   ApplicationAgentLaunchOverride,
   ApplicationExecutionResourceKind,
-  ApplicationExecutionResourceSlotDeclaration,
-  ApplicationLaunchIssue,
   ApplicationLaunchOverride,
-  ApplicationSupportedAgentLaunchConfigDeclaration,
-  ApplicationSupportedTeamLaunchConfigDeclaration,
-  ApplicationSupportedTeamMemberOverrideDeclaration,
   ApplicationTeamLaunchOverride,
   ApplicationTeamLaunchOverrideDefaults,
   ApplicationTeamMemberLaunchOverride,
@@ -33,9 +28,8 @@ const TEAM_MEMBER_KEYS = new Set([
 
 export class ApplicationLaunchOverrideValidationError extends Error {
   constructor(
-    readonly code: "SAVED_OVERRIDE_MALFORMED" | "SAVED_MEMBER_TOPOLOGY_STALE",
+    readonly code: "SAVED_OVERRIDE_MALFORMED",
     message: string,
-    readonly staleMembers: ApplicationLaunchIssue["staleMembers"] = null,
   ) {
     super(message);
     this.name = "ApplicationLaunchOverrideValidationError";
@@ -110,19 +104,6 @@ const optionalLlmConfig = (
   return { present: true, value: asRecord(record.llmConfig, `${fieldName}.llmConfig`) };
 };
 
-const assertSupported = (
-  condition: boolean,
-  fieldName: string,
-  slotKey: string,
-): void => {
-  if (!condition) {
-    throw new ApplicationLaunchOverrideValidationError(
-      "SAVED_OVERRIDE_MALFORMED",
-      `Application slot '${slotKey}' does not support ${fieldName}.`,
-    );
-  }
-};
-
 type LaunchOverrideFields = {
   llmModelIdentifier?: string | null;
   runtimeKind?: string | null;
@@ -132,8 +113,6 @@ type LaunchOverrideFields = {
 
 const normalizeFields = (input: {
   record: Record<string, unknown>;
-  declaration: ApplicationSupportedAgentLaunchConfigDeclaration;
-  slotKey: string;
   fieldName: string;
   includeWorkspace: boolean;
 }): LaunchOverrideFields => {
@@ -143,18 +122,6 @@ const normalizeFields = (input: {
     ? optionalString(input.record.workspaceRootPath)
     : null;
   const llmConfig = optionalLlmConfig(input.record, input.fieldName);
-  if (llmModelIdentifier) {
-    assertSupported(input.declaration.llmModelIdentifier === true, `${input.fieldName}.llmModelIdentifier`, input.slotKey);
-  }
-  if (runtimeKind) {
-    assertSupported(input.declaration.runtimeKind === true, `${input.fieldName}.runtimeKind`, input.slotKey);
-  }
-  if (llmConfig.present) {
-    assertSupported(input.declaration.llmConfig === true, `${input.fieldName}.llmConfig`, input.slotKey);
-  }
-  if (workspaceRootPath) {
-    assertSupported(input.declaration.workspaceRootPath === true, `${input.fieldName}.workspaceRootPath`, input.slotKey);
-  }
   return {
     ...(llmModelIdentifier ? { llmModelIdentifier } : {}),
     ...(runtimeKind ? { runtimeKind } : {}),
@@ -163,65 +130,30 @@ const normalizeFields = (input: {
   };
 };
 
-const normalizeAgentOverride = (
-  slot: ApplicationExecutionResourceSlotDeclaration,
-  value: unknown,
-): ApplicationAgentLaunchOverride | null => {
-  const declaration = slot.supportedLaunchConfig?.AGENT ?? null;
-  if (!declaration) {
-    throw new ApplicationLaunchOverrideValidationError(
-      "SAVED_OVERRIDE_MALFORMED",
-      `Application slot '${slot.slotKey}' does not support agent launch overrides.`,
-    );
-  }
+const normalizeAgentOverride = (value: unknown): ApplicationAgentLaunchOverride | null => {
   const record = asRecord(value, "launchOverride");
   assertKnownKeys(record, AGENT_KEYS, "launchOverride");
   if (requiredString(record.kind, "launchOverride.kind") !== "AGENT") {
     throw new ApplicationLaunchOverrideValidationError(
       "SAVED_OVERRIDE_MALFORMED",
-      "Saved launch override kind does not match the selected AGENT resource.",
+      "Saved launch override kind does not match the application's AGENT resource.",
     );
   }
-  const fields = normalizeFields({
-    record,
-    declaration,
-    slotKey: slot.slotKey,
-    fieldName: "launchOverride",
-    includeWorkspace: true,
-  });
+  const fields = normalizeFields({ record, fieldName: "launchOverride", includeWorkspace: true });
   return Object.keys(fields).length === 0 ? null : { kind: "AGENT", ...fields };
 };
 
-const normalizeTeamDefaults = (
-  slot: ApplicationExecutionResourceSlotDeclaration,
-  declaration: ApplicationSupportedTeamLaunchConfigDeclaration,
-  value: unknown,
-): ApplicationTeamLaunchOverrideDefaults | null => {
+const normalizeTeamDefaults = (value: unknown): ApplicationTeamLaunchOverrideDefaults | null => {
   if (value === undefined || value === null) return null;
   const record = asRecord(value, "launchOverride.defaults");
   assertKnownKeys(record, TEAM_DEFAULT_KEYS, "launchOverride.defaults");
-  const fields = normalizeFields({
-    record,
-    declaration,
-    slotKey: slot.slotKey,
-    fieldName: "launchOverride.defaults",
-    includeWorkspace: true,
-  });
+  const fields = normalizeFields({ record, fieldName: "launchOverride.defaults", includeWorkspace: true });
   return Object.keys(fields).length === 0 ? null : fields;
 };
 
-const normalizeMemberOverride = (
-  slot: ApplicationExecutionResourceSlotDeclaration,
-  declaration: ApplicationSupportedTeamMemberOverrideDeclaration | null,
-  value: unknown,
-): ApplicationTeamMemberLaunchOverride => {
+const normalizeMemberOverride = (value: unknown): ApplicationTeamMemberLaunchOverride => {
   const record = asRecord(value, "launchOverride.memberProfiles[]");
   assertKnownKeys(record, TEAM_MEMBER_KEYS, "launchOverride.memberProfiles[]");
-  const fieldDeclaration: ApplicationSupportedAgentLaunchConfigDeclaration = {
-    llmModelIdentifier: declaration?.llmModelIdentifier,
-    runtimeKind: declaration?.runtimeKind,
-    llmConfig: declaration?.llmConfig,
-  };
   return {
     memberAddress: requiredMemberAddress(record.memberAddress),
     displayName: requiredString(record.displayName, "launchOverride.memberProfiles[].displayName"),
@@ -229,77 +161,46 @@ const normalizeMemberOverride = (
       record.agentDefinitionId,
       "launchOverride.memberProfiles[].agentDefinitionId",
     ),
-    ...normalizeFields({
-      record,
-      declaration: fieldDeclaration,
-      slotKey: slot.slotKey,
-      fieldName: "launchOverride.memberProfiles[]",
-      includeWorkspace: false,
-    }),
+    ...normalizeFields({ record, fieldName: "launchOverride.memberProfiles[]", includeWorkspace: false }),
   };
 };
 
-const assertCurrentTopology = (
+/**
+ * Saved member settings follow the application's team: a member is kept while the team still has a member at the
+ * same address with the same agent; any other saved member is dropped. A current member without saved settings
+ * follows the team (the overlay falls back to the team for it). Duplicate addresses are still malformed.
+ */
+const realignSavedMembers = (
   slotKey: string,
   saved: ApplicationTeamMemberLaunchOverride[],
   current: TeamLeafIdentity[],
-): void => {
-  const savedByAddress = new Map<string, ApplicationTeamMemberLaunchOverride>();
+): ApplicationTeamMemberLaunchOverride[] => {
+  const seenAddresses = new Set<string>();
   for (const member of saved) {
-    if (savedByAddress.has(member.memberAddress)) {
+    if (seenAddresses.has(member.memberAddress)) {
       throw new ApplicationLaunchOverrideValidationError(
         "SAVED_OVERRIDE_MALFORMED",
         `Application slot '${slotKey}' has duplicate memberAddress '${member.memberAddress}'.`,
       );
     }
-    savedByAddress.set(member.memberAddress, member);
+    seenAddresses.add(member.memberAddress);
   }
-  const currentByAddress = new Map(current.map((member) => [member.memberAddress, member]));
-  const staleMembers: NonNullable<ApplicationLaunchIssue["staleMembers"]> = [];
-  for (const member of saved) {
-    const currentMember = currentByAddress.get(member.memberAddress);
-    if (!currentMember) {
-      staleMembers.push({ ...member, reason: "MISSING_FROM_TEAM" });
-    } else if (currentMember.agentDefinitionId !== member.agentDefinitionId) {
-      staleMembers.push({
-        ...member,
-        reason: "AGENT_CHANGED",
-        currentAgentDefinitionId: currentMember.agentDefinitionId,
-      });
-    }
-  }
-  for (const member of current) {
-    if (!savedByAddress.has(member.memberAddress)) {
-      staleMembers.push({ ...member, reason: "MISSING_FROM_TEAM" });
-    }
-  }
-  if (staleMembers.length > 0) {
-    throw new ApplicationLaunchOverrideValidationError(
-      "SAVED_MEMBER_TOPOLOGY_STALE",
-      `Application slot '${slotKey}' has a saved member topology that no longer matches the selected team.`,
-      staleMembers,
-    );
-  }
+  return saved.filter((member) => current.some((currentMember) =>
+    currentMember.memberAddress === member.memberAddress
+    && currentMember.agentDefinitionId === member.agentDefinitionId));
 };
 
 const normalizeTeamOverride = (
-  slot: ApplicationExecutionResourceSlotDeclaration,
+  slotKey: string,
   value: unknown,
   currentTeamMembers: TeamLeafIdentity[],
 ): ApplicationTeamLaunchOverride => {
-  const declaration = slot.supportedLaunchConfig?.AGENT_TEAM ?? null;
-  if (!declaration) {
-    throw new ApplicationLaunchOverrideValidationError(
-      "SAVED_OVERRIDE_MALFORMED",
-      `Application slot '${slot.slotKey}' does not support team launch overrides.`,
-    );
-  }
   const record = asRecord(value, "launchOverride");
   assertKnownKeys(record, TEAM_KEYS, "launchOverride");
   if (requiredString(record.kind, "launchOverride.kind") !== "AGENT_TEAM") {
     throw new ApplicationLaunchOverrideValidationError(
       "SAVED_OVERRIDE_MALFORMED",
-      "Saved launch override kind does not match the selected AGENT_TEAM resource.",
+      "Saved launch override kind does not match the application's AGENT_TEAM resource.",
     );
   }
   if (!Array.isArray(record.memberProfiles)) {
@@ -308,25 +209,27 @@ const normalizeTeamOverride = (
       "launchOverride.memberProfiles must be an array.",
     );
   }
-  const memberProfiles = record.memberProfiles.map((member) =>
-    normalizeMemberOverride(slot, declaration.memberOverrides ?? null, member));
-  assertCurrentTopology(slot.slotKey, memberProfiles, currentTeamMembers);
+  const memberProfiles = realignSavedMembers(
+    slotKey,
+    record.memberProfiles.map(normalizeMemberOverride),
+    currentTeamMembers,
+  );
   return {
     kind: "AGENT_TEAM",
-    defaults: normalizeTeamDefaults(slot, declaration, record.defaults),
+    defaults: normalizeTeamDefaults(record.defaults),
     memberProfiles: memberProfiles.sort((left, right) =>
       left.memberAddress.localeCompare(right.memberAddress)),
   };
 };
 
 export const normalizeApplicationLaunchOverride = (input: {
-  slot: ApplicationExecutionResourceSlotDeclaration;
+  slotKey: string;
   resourceKind: ApplicationExecutionResourceKind;
   launchOverride: unknown;
   currentTeamMembers?: TeamLeafIdentity[];
 }): ApplicationLaunchOverride | null => {
   if (input.launchOverride === null || input.launchOverride === undefined) return null;
   return input.resourceKind === "AGENT"
-    ? normalizeAgentOverride(input.slot, input.launchOverride)
-    : normalizeTeamOverride(input.slot, input.launchOverride, input.currentTeamMembers ?? []);
+    ? normalizeAgentOverride(input.launchOverride)
+    : normalizeTeamOverride(input.slotKey, input.launchOverride, input.currentTeamMembers ?? []);
 };

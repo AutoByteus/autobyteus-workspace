@@ -86,27 +86,15 @@ export const validateStandaloneApplicationPackage = async (input: {
     agentTeamDefinitionService,
   });
   const baselineBuilder = new ApplicationLaunchResourceBaselineBuilder({
-    executionResourceResolver: resolver,
     agentDefinitionService,
     agentTeamDefinitionService,
   });
   for (const slot of selectionResult.selection.bundle.executionResourceSlots) {
-    const defaultRef = slot.defaultExecutionResourceRef ?? null;
-    if (!defaultRef) {
-      if (slot.required) {
-        throw new Error(`Required application slot '${slot.slotKey}' has no package default.`);
-      }
-      continue;
-    }
-    if (defaultRef.source !== "bundle") {
-      throw new Error(`Application slot '${slot.slotKey}' package default must be bundle-owned.`);
-    }
-    const baseline = await baselineBuilder.build({
-      applicationId: selectionResult.selection.applicationId,
-      slot,
-      executionResourceRef: defaultRef,
-      provenance: "PACKAGE",
-    });
+    const resource = await resolver.resolveExecutionResource(
+      selectionResult.selection.applicationId,
+      slot.defaultExecutionResourceRef,
+    );
+    const baseline = await baselineBuilder.build({ slot, resource });
     const subjects = baseline.resourceKind === "AGENT_TEAM"
       ? [...baseline.teamScopes, ...baseline.leaves]
       : baseline.leaves;

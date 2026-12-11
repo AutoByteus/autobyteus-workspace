@@ -153,9 +153,6 @@ const validateManifestExecutionResourceSlotDefaults = (record: ScannedBundleReco
   const bundleTeamIds = new Set(record.bundle.localTeamIds);
   for (const slot of record.bundle.executionResourceSlots) {
     const defaultExecutionResourceRef = slot.defaultExecutionResourceRef;
-    if (!defaultExecutionResourceRef || defaultExecutionResourceRef.source !== "bundle") {
-      continue;
-    }
     if (
       (defaultExecutionResourceRef.kind === "AGENT" && !bundleAgentIds.has(defaultExecutionResourceRef.localId))
       || (defaultExecutionResourceRef.kind === "AGENT_TEAM" && !bundleTeamIds.has(defaultExecutionResourceRef.localId))

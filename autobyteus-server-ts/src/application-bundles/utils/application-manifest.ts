@@ -5,13 +5,8 @@ import {
   APPLICATION_MANIFEST_VERSION,
   type ApplicationManifest,
   type ApplicationExecutionResourceSlotDeclaration,
+  type ApplicationBundleExecutionResourceRef,
   type ApplicationExecutionResourceKind,
-  type ApplicationExecutionResourceSource,
-  type ApplicationExecutionResourceRef,
-  type ApplicationSupportedAgentLaunchConfigDeclaration,
-  type ApplicationSupportedLaunchConfigDeclaration,
-  type ApplicationSupportedTeamLaunchConfigDeclaration,
-  type ApplicationSupportedTeamMemberOverrideDeclaration,
   type ApplicationAgentToolDeclaration,
   type ApplicationConfigurationFieldDeclaration,
   parseApplicationAgentToolDeclarations,
@@ -22,65 +17,6 @@ export const APPLICATION_MANIFEST_FILE_NAME = "application.json";
 
 const SLOT_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const EXECUTION_RESOURCE_KINDS = new Set<ApplicationExecutionResourceKind>(["AGENT", "AGENT_TEAM"]);
-const EXECUTION_RESOURCE_SOURCES = new Set<ApplicationExecutionResourceSource>(["bundle", "shared"]);
-const DEFAULT_ALLOWED_EXECUTION_RESOURCE_SOURCES: ApplicationExecutionResourceSource[] = ["bundle", "shared"];
-const SUPPORTED_AGENT_LAUNCH_KEYS = new Set<keyof ApplicationSupportedAgentLaunchConfigDeclaration>([
-  "llmModelIdentifier",
-  "runtimeKind",
-  "llmConfig",
-  "workspaceRootPath",
-]);
-const SUPPORTED_TEAM_MEMBER_OVERRIDE_KEYS =
-  new Set<keyof ApplicationSupportedTeamMemberOverrideDeclaration>([
-    "llmModelIdentifier",
-    "runtimeKind",
-    "llmConfig",
-  ]);
-const SUPPORTED_TEAM_LAUNCH_KEYS = new Set<keyof ApplicationSupportedTeamLaunchConfigDeclaration>([
-  "llmModelIdentifier",
-  "runtimeKind",
-  "llmConfig",
-  "workspaceRootPath",
-  "memberOverrides",
-]);
-
-const normalizeFlagMap = <TKey extends string>(input: {
-  value: unknown;
-  fieldName: string;
-  allowedKeys: ReadonlySet<TKey>;
-}): Partial<Record<TKey, true>> | null => {
-  if (input.value === undefined || input.value === null) {
-    return null;
-  }
-  if (!input.value || typeof input.value !== "object" || Array.isArray(input.value)) {
-    throw new ApplicationManifestParseError(`${input.fieldName} must be an object when provided.`);
-  }
-
-  const record = input.value as Record<string, unknown>;
-  const unknownKeys = Object.keys(record).filter((key) => !input.allowedKeys.has(key as TKey));
-  if (unknownKeys.length > 0) {
-    throw new ApplicationManifestParseError(
-      `${input.fieldName} contains unsupported key '${unknownKeys[0]}'.`,
-    );
-  }
-
-  const normalized: Partial<Record<TKey, true>> = {};
-  for (const key of input.allowedKeys) {
-    const candidate = record[key];
-    if (candidate === undefined || candidate === null) {
-      continue;
-    }
-    if (typeof candidate !== "boolean") {
-      throw new ApplicationManifestParseError(`${input.fieldName}.${key} must be a boolean when provided.`);
-    }
-    if (candidate) {
-      normalized[key] = true;
-    }
-  }
-
-  return Object.keys(normalized).length > 0 ? normalized : null;
-};
-
 type ParsedManifest = {
   id: string;
   name: string;
@@ -178,146 +114,28 @@ const normalizeBundleRelativePath = (
   return normalizedRelative;
 };
 
-const normalizeUniqueStringList = <TValue extends string>(input: {
-  value: unknown;
-  fieldName: string;
-  allowedValues: ReadonlySet<TValue>;
-  defaultValue?: TValue[];
-}): TValue[] => {
-  if (input.value === undefined || input.value === null) {
-    return [...(input.defaultValue ?? [])];
-  }
-  if (!Array.isArray(input.value) || input.value.length === 0) {
-    throw new ApplicationManifestParseError(`${input.fieldName} must be a non-empty array.`);
-  }
-  const normalized: TValue[] = [];
-  const seen = new Set<string>();
-  for (const candidate of input.value) {
-    if (typeof candidate !== "string") {
-      throw new ApplicationManifestParseError(`${input.fieldName} entries must be strings.`);
-    }
-    const nextValue = candidate.trim() as TValue;
-    if (!input.allowedValues.has(nextValue)) {
-      throw new ApplicationManifestParseError(`${input.fieldName} contains unsupported value '${candidate}'.`);
-    }
-    if (seen.has(nextValue)) {
-      continue;
-    }
-    seen.add(nextValue);
-    normalized.push(nextValue);
-  }
-  if (normalized.length === 0) {
-    throw new ApplicationManifestParseError(`${input.fieldName} must contain at least one supported value.`);
-  }
-  return normalized;
-};
-
-const normalizeExecutionResourceRef = (
+/**
+ * The entry's agent or team must be the application's own (`source: "bundle"`): an application always uses its own
+ * agent or team, so an entry without one, or naming a shared definition, is refused.
+ */
+const normalizeBundleExecutionResourceRef = (
   value: unknown,
   fieldName: string,
-): ApplicationExecutionResourceRef => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new ApplicationManifestParseError(`${fieldName} must be an object.`);
+): ApplicationBundleExecutionResourceRef => {
+  const record = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+  if (!record || record.source !== "bundle") {
+    throw new ApplicationManifestParseError(
+      `${fieldName} must name the application's own agent or team (source "bundle").`,
+    );
   }
-  const record = value as Record<string, unknown>;
-  rejectLegacyField(record, fieldName, "owner", "source");
-  const source = normalizeRequiredString(record.source, `${fieldName}.source`) as ApplicationExecutionResourceSource;
-  if (!EXECUTION_RESOURCE_SOURCES.has(source)) {
-    throw new ApplicationManifestParseError(`${fieldName}.source must be 'bundle' or 'shared'.`);
-  }
+  rejectUnknownFields(record, ["source", "kind", "localId"], fieldName);
   const kind = normalizeRequiredString(record.kind, `${fieldName}.kind`) as ApplicationExecutionResourceKind;
   if (!EXECUTION_RESOURCE_KINDS.has(kind)) {
     throw new ApplicationManifestParseError(`${fieldName}.kind must be 'AGENT' or 'AGENT_TEAM'.`);
   }
-  if (source === "bundle") {
-    rejectUnknownFields(record, ["source", "kind", "localId"], fieldName);
-    return {
-      source,
-      kind,
-      localId: normalizeRequiredString(record.localId, `${fieldName}.localId`),
-    } as ApplicationExecutionResourceRef;
-  }
-  rejectUnknownFields(record, ["source", "kind", "definitionId"], fieldName);
-  return {
-    source,
-    kind,
-    definitionId: normalizeRequiredString(record.definitionId, `${fieldName}.definitionId`),
-  } as ApplicationExecutionResourceRef;
-};
-
-const normalizeSupportedLaunchConfig = (
-  value: unknown,
-  fieldName: string,
-  allowedExecutionResourceKinds: ApplicationExecutionResourceKind[],
-): ApplicationSupportedLaunchConfigDeclaration | null => {
-  if (value === undefined || value === null) {
-    return null;
-  }
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new ApplicationManifestParseError(`${fieldName} must be an object when provided.`);
-  }
-
-  const record = value as Record<string, unknown>;
-  const normalized: ApplicationSupportedLaunchConfigDeclaration = {};
-  const unknownKinds = Object.keys(record).filter((key) => !EXECUTION_RESOURCE_KINDS.has(key as ApplicationExecutionResourceKind));
-  if (unknownKinds.length > 0) {
-    throw new ApplicationManifestParseError(`${fieldName} contains unsupported key '${unknownKinds[0]}'.`);
-  }
-
-  if (record.AGENT !== undefined) {
-    if (!allowedExecutionResourceKinds.includes("AGENT")) {
-      throw new ApplicationManifestParseError(
-        `${fieldName}.AGENT is not allowed when ${fieldName.replace(/\.supportedLaunchConfig$/, ".allowedExecutionResourceKinds")} does not include 'AGENT'.`,
-      );
-    }
-    normalized.AGENT = normalizeFlagMap({
-      value: record.AGENT,
-      fieldName: `${fieldName}.AGENT`,
-      allowedKeys: SUPPORTED_AGENT_LAUNCH_KEYS,
-    }) as ApplicationSupportedAgentLaunchConfigDeclaration | null;
-  }
-
-  if (record.AGENT_TEAM !== undefined) {
-    if (!allowedExecutionResourceKinds.includes("AGENT_TEAM")) {
-      throw new ApplicationManifestParseError(
-        `${fieldName}.AGENT_TEAM is not allowed when ${fieldName.replace(/\.supportedLaunchConfig$/, ".allowedExecutionResourceKinds")} does not include 'AGENT_TEAM'.`,
-      );
-    }
-    if (!record.AGENT_TEAM || typeof record.AGENT_TEAM !== "object" || Array.isArray(record.AGENT_TEAM)) {
-      throw new ApplicationManifestParseError(`${fieldName}.AGENT_TEAM must be an object when provided.`);
-    }
-    const teamRecord = record.AGENT_TEAM as Record<string, unknown>;
-    const unknownKeys = Object.keys(teamRecord).filter((key) => !SUPPORTED_TEAM_LAUNCH_KEYS.has(
-      key as keyof ApplicationSupportedTeamLaunchConfigDeclaration,
-    ));
-    if (unknownKeys.length > 0) {
-      throw new ApplicationManifestParseError(
-        `${fieldName}.AGENT_TEAM contains unsupported key '${unknownKeys[0]}'.`,
-      );
-    }
-
-    const teamBase = normalizeFlagMap({
-      value: Object.fromEntries(
-        Object.entries(teamRecord).filter(([key]) => key !== "memberOverrides"),
-      ),
-      fieldName: `${fieldName}.AGENT_TEAM`,
-      allowedKeys: SUPPORTED_AGENT_LAUNCH_KEYS,
-    }) as ApplicationSupportedTeamLaunchConfigDeclaration | null;
-
-    const memberOverrides = normalizeFlagMap({
-      value: teamRecord.memberOverrides,
-      fieldName: `${fieldName}.AGENT_TEAM.memberOverrides`,
-      allowedKeys: SUPPORTED_TEAM_MEMBER_OVERRIDE_KEYS,
-    }) as ApplicationSupportedTeamMemberOverrideDeclaration | null;
-
-    const normalizedTeam: ApplicationSupportedTeamLaunchConfigDeclaration = {
-      ...(teamBase ?? {}),
-      ...(memberOverrides ? { memberOverrides } : {}),
-    };
-    normalized.AGENT_TEAM = Object.keys(normalizedTeam).length > 0 ? normalizedTeam : null;
-  }
-
-  return Object.keys(normalized).length > 0 ? normalized : null;
+  return { source: "bundle", kind, localId: normalizeRequiredString(record.localId, `${fieldName}.localId`) };
 };
 
 const normalizeExecutionResourceSlots = (value: unknown): ApplicationExecutionResourceSlotDeclaration[] => {
@@ -334,20 +152,9 @@ const normalizeExecutionResourceSlots = (value: unknown): ApplicationExecutionRe
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
       throw new ApplicationManifestParseError(`${fieldName} must be an object.`);
     }
+    // Only `slotKey` and `defaultExecutionResourceRef` have a meaning. Published packages are frozen and may still
+    // carry older keys (`name`, `required`, `supportedLaunchConfig`, ...): they are ignored, not refused.
     const record = entry as Record<string, unknown>;
-    rejectLegacyField(record, fieldName, "allowedResourceKinds", "allowedExecutionResourceKinds");
-    rejectLegacyField(record, fieldName, "allowedResourceOwners", "allowedExecutionResourceSources");
-    rejectLegacyField(record, fieldName, "defaultResourceRef", "defaultExecutionResourceRef");
-    rejectUnknownFields(record, [
-      "slotKey",
-      "name",
-      "description",
-      "allowedExecutionResourceKinds",
-      "allowedExecutionResourceSources",
-      "required",
-      "supportedLaunchConfig",
-      "defaultExecutionResourceRef",
-    ], fieldName);
     const slotKey = normalizeRequiredString(record.slotKey, `${fieldName}.slotKey`);
     if (!SLOT_KEY_PATTERN.test(slotKey)) {
       throw new ApplicationManifestParseError(
@@ -359,48 +166,12 @@ const normalizeExecutionResourceSlots = (value: unknown): ApplicationExecutionRe
     }
     seenSlotKeys.add(slotKey);
 
-    const allowedExecutionResourceKinds = normalizeUniqueStringList<ApplicationExecutionResourceKind>({
-      value: record.allowedExecutionResourceKinds,
-      fieldName: `${fieldName}.allowedExecutionResourceKinds`,
-      allowedValues: EXECUTION_RESOURCE_KINDS,
-    });
-    const allowedExecutionResourceSources = normalizeUniqueStringList<ApplicationExecutionResourceSource>({
-      value: record.allowedExecutionResourceSources,
-      fieldName: `${fieldName}.allowedExecutionResourceSources`,
-      allowedValues: EXECUTION_RESOURCE_SOURCES,
-      defaultValue: DEFAULT_ALLOWED_EXECUTION_RESOURCE_SOURCES,
-    });
-    const defaultExecutionResourceRef = record.defaultExecutionResourceRef === undefined
-      || record.defaultExecutionResourceRef === null
-      ? null
-      : normalizeExecutionResourceRef(record.defaultExecutionResourceRef, `${fieldName}.defaultExecutionResourceRef`);
-
-    if (defaultExecutionResourceRef) {
-      if (!allowedExecutionResourceKinds.includes(defaultExecutionResourceRef.kind)) {
-        throw new ApplicationManifestParseError(
-          `${fieldName}.defaultExecutionResourceRef.kind must be allowed by ${fieldName}.allowedExecutionResourceKinds.`,
-        );
-      }
-      if (!allowedExecutionResourceSources.includes(defaultExecutionResourceRef.source)) {
-        throw new ApplicationManifestParseError(
-          `${fieldName}.defaultExecutionResourceRef.source must be allowed by ${fieldName}.allowedExecutionResourceSources.`,
-        );
-      }
-    }
-
     return {
       slotKey,
-      name: normalizeRequiredString(record.name, `${fieldName}.name`),
-      description: normalizeOptionalString(record.description),
-      allowedExecutionResourceKinds,
-      allowedExecutionResourceSources,
-      required: typeof record.required === "boolean" ? record.required : null,
-      supportedLaunchConfig: normalizeSupportedLaunchConfig(
-        record.supportedLaunchConfig,
-        `${fieldName}.supportedLaunchConfig`,
-        allowedExecutionResourceKinds,
+      defaultExecutionResourceRef: normalizeBundleExecutionResourceRef(
+        record.defaultExecutionResourceRef,
+        `${fieldName}.defaultExecutionResourceRef`,
       ),
-      defaultExecutionResourceRef,
     } satisfies ApplicationExecutionResourceSlotDeclaration;
   });
 };

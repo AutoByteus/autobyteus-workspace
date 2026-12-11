@@ -22,8 +22,6 @@ const linkSettings = { getLinkSettings: answer({ askBeforeOpening: true }), setL
 const configuration = { getView: answer({ fields: [] }), saveChanges: answer({ fields: [] }) };
 const executionResources = {
   getApplicationLaunchConfigurationView: answer({ slots: [] }),
-  previewSelectedApplicationResource: answer({ preview: true }),
-  listAvailableExecutionResources: answer([]),
   upsertApplicationLaunchOverride: answer({ slots: [] }),
   removeApplicationLaunchOverride: answer({ slots: [] }),
 };
@@ -34,7 +32,7 @@ const OWNER_ACTIONS: ReadonlyArray<readonly [string, string, unknown?]> = [
   ["POST", `${APP}/backend/stop`],
   ["POST", `${APP}/backend/reload`],
   ["PUT", `${APP}/configuration`, { changes: [] }],
-  ["PUT", `${APP}/execution-resource-configurations/writer`, { executionResourceRef: null }],
+  ["PUT", `${APP}/execution-resource-configurations/writer`, { launchOverride: null }],
   ["DELETE", `${APP}/execution-resource-configurations/writer`],
   ["GET", `${APP}/link-settings`],
   ["PUT", `${APP}/link-settings`, { askBeforeOpening: false }],
@@ -43,8 +41,6 @@ const PHONE_READS: ReadonlyArray<readonly [string, string, unknown?]> = [
   ["GET", `${APP}/backend/status`],
   ["GET", `${APP}/configuration`],
   ["GET", `${APP}/execution-resource-configurations`],
-  ["GET", `${APP}/available-execution-resources`],
-  ["POST", `${APP}/execution-resource-configurations/writer/selection-preview`, { executionResourceRef: { kind: "agent" } }],
 ];
 
 describe("application owner actions behind the node access gate", () => {

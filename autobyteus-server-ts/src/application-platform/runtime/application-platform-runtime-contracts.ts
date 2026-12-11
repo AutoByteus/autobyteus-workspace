@@ -43,8 +43,6 @@ export type ApplicationLinkSettingsRestContract = Pick<ApplicationLinkTrustServi
 export type ApplicationExecutionResourceRestContract = Pick<
   ApplicationOrchestrationHostService,
   | "getApplicationLaunchConfigurationView"
-  | "previewSelectedApplicationResource"
-  | "listAvailableExecutionResources"
   | "upsertApplicationLaunchOverride"
   | "removeApplicationLaunchOverride"
 >;

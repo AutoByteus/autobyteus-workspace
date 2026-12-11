@@ -132,23 +132,6 @@ test('pack builds a Team slot package without the engine\'s standalone Team-scop
   await rewriteApplicationManifest(target, {
     executionResourceSlots: [{
       slotKey: 'team',
-      name: 'Team',
-      allowedExecutionResourceKinds: ['AGENT_TEAM'],
-      allowedExecutionResourceSources: ['bundle'],
-      required: true,
-      supportedLaunchConfig: {
-        AGENT_TEAM: {
-          runtimeKind: true,
-          llmModelIdentifier: true,
-          llmConfig: true,
-          workspaceRootPath: true,
-          memberOverrides: {
-            runtimeKind: true,
-            llmModelIdentifier: true,
-            llmConfig: true,
-          },
-        },
-      },
       defaultExecutionResourceRef: {
         source: 'bundle',
         kind: 'AGENT_TEAM',
