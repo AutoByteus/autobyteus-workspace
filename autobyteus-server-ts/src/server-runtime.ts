@@ -18,9 +18,9 @@ import { installRuntimeMcpSecretResolver } from "./secret-management/resolution/
 import {
   selectedTestVaultPaths,
   selectSecretVaultSource,
-  TEST_VAULT_EDIT_SETTING_NAME,
   type SecretVaultSource,
 } from "./secret-management/secret-vault-source.js";
+import { launchTestVaultEditSetting } from "./secret-management/test-vault/test-vault-edit-intake.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { configureFileToolDeniedPaths } from "autobyteus-ts/tools/file/workspace-path-utils.js";
 import { RootRunPackageReadinessIndex } from "./run-history/services/root-run-package-readiness-index.js";
@@ -125,8 +125,8 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
   try {
     vaultSource = selectSecretVaultSource({
       testVaultSetting: config.get(TEST_VAULT_SETTING_NAME),
-      // The process environment only: a data folder's `.env` must never turn editing on.
-      testVaultEditSetting: process.env[TEST_VAULT_EDIT_SETTING_NAME],
+      // The launch value only (captured before AppConfig loads the data folder's `.env`, DI-001).
+      testVaultEditSetting: launchTestVaultEditSetting(),
       appDataDir: config.getAppDataDir(),
       databaseLocation,
     });

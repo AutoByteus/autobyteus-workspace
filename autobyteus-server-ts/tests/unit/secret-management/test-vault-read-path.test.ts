@@ -12,9 +12,9 @@ import {
   isRealAppServerDataDir,
   selectedTestVaultPaths,
   selectSecretVaultSource,
-  TEST_VAULT_EDIT_SETTING_NAME,
   TEST_VAULT_IGNORED_ON_REAL_APP_DATA,
 } from '../../../src/secret-management/secret-vault-source.js';
+import { TEST_VAULT_EDIT_SETTING_NAME } from '../../../src/secret-management/test-vault/test-vault-edit-intake.js';
 import { openReadOnlyTestVault } from '../../../src/secret-management/test-vault/read-only-test-vault.js';
 import {
   forbiddenTestVaultRoots,

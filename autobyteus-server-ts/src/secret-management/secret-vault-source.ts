@@ -8,17 +8,9 @@ import {
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import type { ApplicationDatabaseLocation } from "../config/application-database-location.js";
+import { TEST_VAULT_EDIT_SETTING_NAME } from "./test-vault/test-vault-edit-intake.js";
 
 export const TEST_VAULT_IGNORED_ON_REAL_APP_DATA = "TEST_VAULT_IGNORED_ON_REAL_APP_DATA";
-
-/**
- * The launch setting that makes the selected test vault editable. Only the
- * isolated launcher sets it (`pnpm isolated-app start --edit-test-vault`), and
- * only `server-runtime.ts` reads it, from the process environment. The name
- * deliberately avoids the `AUTOBYTEUS_TEST_` prefix: the server test setup keeps
- * those names as test knobs, and this one must never reach a test server.
- */
-export const TEST_VAULT_EDIT_SETTING_NAME = "AUTOBYTEUS_EDIT_TEST_VAULT";
 
 /** True when `dataDir` is the real desktop app's server data folder, `~/.autobyteus/server-data`. */
 export const isRealAppServerDataDir = (
@@ -45,7 +37,14 @@ export type SecretVaultSource =
 export type SecretVaultSourceInput = Readonly<{
   /** The `AUTOBYTEUS_TEST_VAULT` value, if any. */
   testVaultSetting: string | undefined;
-  /** The raw `AUTOBYTEUS_EDIT_TEST_VAULT` value from the process environment; `undefined` where editing never applies. */
+  /**
+   * The `AUTOBYTEUS_EDIT_TEST_VAULT` launch value. Only the isolated launcher sets it
+   * (`pnpm isolated-app start --edit-test-vault`); `test-vault-edit-intake.ts` captures it before
+   * `AppConfig` loads the data folder's `.env`, and `server-runtime.ts` passes
+   * `launchTestVaultEditSetting()`. `undefined` where editing never applies. The name avoids the
+   * `AUTOBYTEUS_TEST_` prefix: the server test setup keeps those names as test knobs, and this one
+   * must never reach a test server.
+   */
   testVaultEditSetting: string | undefined;
   appDataDir: string;
   databaseLocation: ApplicationDatabaseLocation;
