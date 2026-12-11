@@ -25,14 +25,22 @@ export type ApplicationProviderCredentialReadiness = Readonly<{
 export type ApplicationCredentialAuthority =
   | Readonly<{ kind: "provider"; providerId: string }>
   | Readonly<{ kind: "codex_workspace"; workspaceRootPath: string }>
-  | Readonly<{ kind: "claude_process" }>
+  /** A runtime whose own login decides (`claude auth status`, `agy models`, Grok's login), read once per process. */
+  | Readonly<{ kind: "runtime_sign_in"; runtimeKind: SignInRuntimeKind }>
   /** The DeepSeek key in the AutoByteus vault, which the credential proxy adds to dsh's model calls. */
   | Readonly<{ kind: "deepseek_harness_key" }>
   | Readonly<{
       kind: "no_credential";
       runtime: LLMRuntime.OLLAMA | LLMRuntime.LMSTUDIO;
     }>
+  /** An AutoByteus model whose runtime has no credential owner. */
   | Readonly<{ kind: "unsupported"; runtime: string }>;
+
+/** The runtimes signed in by their own login, not per workspace (Codex) and not by a vault key (DeepSeek Harness). */
+export type SignInRuntimeKind =
+  | RuntimeKind.CLAUDE_AGENT_SDK
+  | RuntimeKind.ANTIGRAVITY_CLI
+  | RuntimeKind.GROK_BUILD;
 
 export type ApplicationCredentialAuthorityInput = Readonly<{
   runtimeKind: RuntimeKind;
@@ -84,7 +92,7 @@ export class ApplicationProviderCredentialReadinessAdapter
 implements ApplicationProviderCredentialReadinessPort {
   constructor(private readonly dependencies: {
     llmProviderService: Pick<LlmProviderService, "getProviderCredentialSetting">;
-    /** The one owner of runtime sign-in reads (Codex `account/read`, `claude auth status`). */
+    /** The one owner of runtime sign-in reads (Codex `account/read`, `claude auth status`, `agy models`, Grok's login). */
     signInReader: Pick<AgentRuntimeSignInReader, "read">;
   }) {}
 
@@ -98,12 +106,11 @@ implements ApplicationProviderCredentialReadinessPort {
           workspaceRootPath: resolvePath(input.workspaceRootPath.trim()),
         });
       case RuntimeKind.CLAUDE_AGENT_SDK:
-        return Object.freeze({ kind: "claude_process" });
-      case RuntimeKind.DEEPSEEK_HARNESS:
-        return Object.freeze({ kind: "deepseek_harness_key" });
       case RuntimeKind.ANTIGRAVITY_CLI:
       case RuntimeKind.GROK_BUILD:
-        return Object.freeze({ kind: "unsupported", runtime: input.runtimeKind });
+        return Object.freeze({ kind: "runtime_sign_in", runtimeKind: input.runtimeKind });
+      case RuntimeKind.DEEPSEEK_HARNESS:
+        return Object.freeze({ kind: "deepseek_harness_key" });
       case RuntimeKind.AUTOBYTEUS:
         return this.resolveAutoByteusAuthority(input.model);
     }
@@ -115,7 +122,8 @@ implements ApplicationProviderCredentialReadinessPort {
         return JSON.stringify([authority.kind, authority.providerId]);
       case "codex_workspace":
         return JSON.stringify([authority.kind, authority.workspaceRootPath]);
-      case "claude_process":
+      case "runtime_sign_in":
+        return JSON.stringify([authority.kind, authority.runtimeKind]);
       case "deepseek_harness_key":
         return JSON.stringify([authority.kind]);
       case "no_credential":
@@ -136,9 +144,9 @@ implements ApplicationProviderCredentialReadinessPort {
           RuntimeKind.CODEX_APP_SERVER,
           { cwd: authority.workspaceRootPath },
         ), SIGN_IN_MISSING);
-      case "claude_process":
-        return toReadiness(agentRuntimeName(RuntimeKind.CLAUDE_AGENT_SDK), await this.dependencies.signInReader.read(
-          RuntimeKind.CLAUDE_AGENT_SDK,
+      case "runtime_sign_in":
+        return toReadiness(agentRuntimeName(authority.runtimeKind), await this.dependencies.signInReader.read(
+          authority.runtimeKind,
           { cwd: process.cwd() },
         ), SIGN_IN_MISSING);
       case "deepseek_harness_key":

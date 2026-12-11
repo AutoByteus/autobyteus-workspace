@@ -420,12 +420,6 @@ migrated.
 
 ## Known limits
 
-- **Application launch is not yet runnable.** The wiring exists in both
-  run execution profiles. However, the application credential authority for
-  `GROK_BUILD` is `unsupported`, as it is for AGY, so application launch
-  preflight always reports `RUNTIME_AUTHENTICATION_UNAVAILABLE`. Grok and AGY
-  application launches therefore cannot become RUNNABLE. This is deferred to
-  a future ticket.
 - **Web search.** Grok web search runs on the provider side and is not a
   function tool, so its live use depends on the user's plan.
 - **Protocol drift.** Grok CLI updates can change `_x.ai/*` shapes (the
