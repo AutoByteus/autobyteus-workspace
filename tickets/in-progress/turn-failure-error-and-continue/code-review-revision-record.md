@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (Full Review); implementation handoff `IR-002` | N/A | `Fail` (Design Impact CR-002; implementation Local Fixes CR-001, CR-003, CR-004, CR-005) | CR-001, CR-002, CR-003, CR-004, CR-005 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (Targeted Delta Review); implementation handoff `IR-003` (with `SR-012` / `ARCH-REV-009`) | `Fail` (CRR-001) | `Pass`, 10/10 | CR-001..CR-005 resolved |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review of `API-REV-001` (Fail) | `Pass` (CRR-002) | `Fail` — F-1 implementation defect plus a review gap (CR-006, Local Fix); F-2 Design Impact (CR-007); API-21 pre-existing (FU-007) | CR-006, CR-007 |
 
 ## Revision Entries
 
@@ -80,3 +81,35 @@ None.
 - Recommended recipient: `/api_e2e_engineer`, then an informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: Team-member and Org-unit Continue after a stop or restart, on a real stack (PRB-002, AC-012 b, AC-016 b); ARCH-REV-009's named frame difference; the CRR-001 residuals carry.
 - Evidence: `evidence/code-review/CRR-002-module-graph-result.txt`, `CRR-002-module-pairs-and-cycles.cjs`
+
+### CRR-003 — Failure-origin review of API-REV-001: a stopped Org's units cannot be continued, and their rows cannot read Error
+
+- Canonical review report updated: `tickets/in-progress/turn-failure-error-and-continue/code-review-report.md` (new section "API/E2E Failure-Origin Review (CRR-003)"; meta and Latest Authoritative Result updated)
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer (`/api_e2e_engineer`), `api-e2e-execution-coverage-report.md`, `API-REV-001`. Failing cases: API-13 (TFC-04, 04d, 04e, 04f) and API-13b (TFC-04b). Test committed in `7b60c7b3c4`; product source `ab42c4f080`.
+- Relevant solution revision IDs: `SR-006`..`SR-008` (carriers), `SR-012`
+- Relevant architecture-review revision IDs: `ARCH-REV-009`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-002)
+- Current authoritative result: `Fail`
+- What changed in the review result and why:
+  - F-1: the Org `CONTINUE_TURN` path restores the container but not the unit root. `LiveAgentRoots.placeOf` then finds no live root, so a plain Continue gives `not_accepted` and a switch gives `switch_refused` "no live run on this node holds the agent".
+  - A typed message restores the unit root (`live-agent-org-container.ts:84-97`). The design names the step (design-spec:51, :286). This is an implementation defect, and an earlier review gap: CRR-002 verified the claim but not the post/switch on the Org path, and accepted a handler test with fake roots.
+  - F-2: the web's Org rows read the run-status feed. For a stopped Org, the feed lists no agents (`run-own-agents-reader.ts:82-85`), so it answers `not_found`. The design's carrier for Org rows (`org-view-composition.ts`) feeds only the Org stream. Design Impact.
+  - API-21: `809acffadb` is on the base. Pre-existing; FU-007.
+- Supported product scenario / material-premise basis changes: SC-06 (Continue on a stopped Org's unit) and SC-07 (a stopped Org's rows read Error) added, both supported normal scenarios from REQ-004, REQ-005 and REQ-009.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved (CRR-002) | Resolved for the claim; its Org-unit scenario reopened as CR-006 | `API-REV-001` | TFC-04, 04d, 04e, 04f |
+| CR-002..CR-005 | Resolved | Resolved (unaffected) | — | 13 passing built-server cases, including TFC-08 (refused switch) |
+
+- New or remaining finding IDs: CR-006 (High, cat 1, Local Fix, implementation); CR-007 (High, cat 1, Design Impact, Solution Designer)
+- Material score or classification changes: not re-scored (failure-origin round); category 1 now carries two open High findings
+- Recommended recipient: `/solution_designer`, with CR-006 for the same implementation round
+- Remaining risks or uncertainty: TFC-10 did not provably hit ARCH-REV-009's window (API/E2E's honest limit).

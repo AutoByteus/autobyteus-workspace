@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-003). The implementation-review sections below are CRR-002's, kept as the last full source review, and annotated where this round changes them.
 - Requirements Doc Reviewed As Context: `tickets/in-progress/turn-failure-error-and-continue/requirements-doc.md` (REQ-001..REQ-011, UC-001..UC-015, AC-001..AC-017, DEC-001..DEC-020)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (as cited by the design)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
@@ -16,9 +16,9 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: `3` (failure-origin; the last implementation-review round is `2`, CRR-002)
+- Review Scope: `N/A` (failure-origin round). CRR-002's was `Targeted Delta Review`.
 - Review Scope Evidence (round >1):
   - `git diff --stat 929e92fa8c..2ce75157db` (CRR-001's commit to IR-003's head) changes only:
     - the files of CR-001..CR-005
@@ -31,10 +31,107 @@
   - autobyteus-ts and the contract packages are unchanged since `aa64de5dba`.
   - Every structural check that the delta touches was rerun, including the module graph at depth 1 and 2. The other checks carry from CRR-001.
 - Trigger: implementation handoff `IR-003` from `/implementation_engineer`, answering CRR-001 and ARCH-REV-009 (SR-012); HEAD `2ce75157db`; product source last changed in `e95b0a074d` (server) and `ab42c4f080` (web); base `origin/personal` `5fb7eccc55`
-- Prior Review Round Reviewed: `1` (CRR-001, Fail)
-- Latest Authoritative Round: `2`
-- Coverage Investigation / Execution Coverage / API/E2E Revision Record / Delivery Revision Record: N/A (implementation review)
-- Failing Case IDs / Exact Failing Commands / Failure Evidence Paths: N/A
+- Prior Review Round Reviewed: `2` (CRR-002, Pass)
+- Latest Authoritative Round: `3`
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: `API-REV-001` (Fail, 74%)
+- Delivery Revision Record Reviewed: N/A
+- Failing Case IDs:
+  - API-13 = TFC-04, TFC-04d, TFC-04e, TFC-04f (AC-012, AC-013; REQ-005, REQ-009; PRB-002)
+  - API-13b = TFC-04b (REQ-004; AC-002, AC-003 on an Org)
+- Exact Failing Commands / Execution Mode: from `autobyteus-server-ts`, after `pnpm build`: `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch [-t "TFC-04"]`. It runs a built server with scripted Codex and LM Studio. Product source `ab42c4f080`; test committed in `7b60c7b3c4`.
+- Failure Evidence Paths: `evidence/API-13-stopped-org-focused-run21.log`, `.json`; `evidence/API-10-turn-failure-continue-built-server-run20.log`, `.json`
+
+## API/E2E Failure-Origin Review (CRR-003)
+
+### Basis
+
+Both failing scenarios are approved behavior, from the user's side through the production entry points. The tests are valid and must not be edited.
+
+| Failure | Supported scenario | Independent trigger | Approved basis |
+| --- | --- | --- | --- |
+| F-1 (API-13) | SC-06: the user continues, or switches and continues, a failed unit of an Org that was stopped (with or without a server restart) | the user clicks the card's Continue / Switch and continue on the Org stream (`/ws/agent-org/<id>`) | REQ-005 ("works on a live and on a stopped run (restoring it as a sent message does)"); REQ-009 ("standalone, Team member or Org unit; live or stopped"); design-spec.md:51 ("restores the run like a message") and :286 (Org `CONTINUE_TURN` gets the admission and restore of its `SEND_MESSAGE`) |
+| F-2 (API-13b) | SC-07: the user looks at a stopped Org's tree after a restart, and a unit whose latest turn failed reads Error | opening the Org's runs in the run tree, with no Org stream opened | REQ-004 ("everywhere the run's status shows … team member rows, whether the run is live or stopped, and after a server restart"); design-spec carrier table row "Org unit rows (`org-view-composition.ts:46`)" |
+
+### F-1: a stopped Org's unit cannot be continued — origin: implementation defect, and an earlier review gap of mine
+
+The forward path:
+1. `agent-org-stream-handler.ts:250-256` restores the Org container only (`getActive ?? restoreForInput`).
+2. It then resolves the unit's memory dir and calls `continuation.continueTurn`.
+3. The claim succeeds; since CR-001, the claim reads the handler's folder.
+4. The continuation then posts through `LiveAgentRoots` (`live-agent-roots.ts:33,42`), which needs `roots.placeOf(agentRunId)`, a live root holding the agent.
+5. An Org container claims no unit agent (`compositions/live-agent-root-of.ts`, `case "agent_org": return null`), and a stopped Org's unit roots are not restored by the container restore.
+6. So `postNotice` answers `{accepted:false, reason:"no live run on this node holds the agent"}`, giving `not_accepted`. `switchAgentRuntime` answers `failed` with the same reason, giving `switch_refused`.
+7. The claim is released, so Continue stays offered and always fails.
+
+This matches the observed outcomes exactly.
+
+A typed message does restore the unit's root: `LiveAgentOrgContainer.executeAgentCommandWithExecutionKind` (`live-agent-org-container.ts:84-97`) calls `roots.agent(unit.run.rootRunId, restore)` / `roots.team(…, restore)` with `restore = command.kind === "post_message"`. Continue has no such step. TFC-04g (a typed message starts the units) and TFC-04c (a running Org) pass, which confirms this.
+
+Why a stopped Team passes (TFC-02, TFC-03): the Team root is itself the live root that `placeOf` finds for its members, and `RootTeamRun.executeAgentCommand` starts a member on its first input.
+
+Classification:
+- **`Local Fix`, implementation.** The design names the step ("the admission and restore of their `SEND_MESSAGE`"). The owner exists: the Org container already restores a unit root for an input. The Continue path skips it.
+- Proportionate fix: before `continueTurn`, restore the target's unit root through the container, the same restore a `post_message` does. For example, the container exposes the unit-root restore it already has (`roots.agent/team(…, true)`) for one agent, and the handler calls it after `restoreForInput` and before `memberMemoryDir`.
+- After the restore, `placeOf` finds the unit's own Agent or Team root, as in the running-Org control TFC-04c.
+- The suite's five cases are the regression check. A unit test of the Org handler should use real `LiveAgentRoots` over a stopped Org. The current handler test fakes `roots.postNotice`, so it could not see this (`agent-org-stream-handler.test.ts:224-228`).
+
+Review gap:
+- **This was detectable in source review, and I missed it.** In CRR-001 I noted that `liveAgentRootOf` returns null for an Org and that the Org handler had the same gap as the Team's. My CR-001 offered two fixes: pass the handler's folder, or make the member ready first.
+- The fix chose the first. That repairs the claim, but on the Org path the post and the switch still need a live unit root.
+- In CRR-002 I verified only the claim on the Org path. I did not trace `postNotice` / `switchAgentRuntime` through `LiveAgentRoots.placeOf` for a stopped Org. I also accepted a handler test whose roots are fakes as proof.
+- CR-001's Org part is therefore reopened as **CR-006** (below).
+
+### F-2: a stopped Org's rows never read Error — origin: design impact (the planned carrier is not the one the rows read)
+
+The forward path:
+1. The web builds the Org tree's rows from GraphQL `runTree(kind:"agent_org")`. Every row's `openTarget.runKind` is `agent_org`, so `runTreeStore.statusRunsOf` holds only the Org run in the run-status feed (`stores/runTreeStore.ts:37,160`).
+2. Row status words come from `runStatusStore.turnFailed` / statuses by `statusIds` (`runStatusStore.ts:51`).
+3. For a stopped Org, the feed enumerates `RunStatusSources.agentsOf(root)`. That ends in `RunOwnAgentsReader.partsOf`, which returns `agents: []` for `agent_org` (`run-history/store/run-own-agents-reader.ts:82-85`: "An Org container hosts no agent"; unchanged by this ticket).
+4. So `answers` is empty and nothing registered gives `answer = "not_found"` (`run-status-service.ts:243-249`). No agent answer exists to carry `lastTurnFailed`, and every row reads not-Error.
+5. Evidence: TFC-04b `snapshots[0]` has `answer:"not_found"`, `agents:[]`, `lastTurnFailed:false`, and `shownFailed:false` on all four rows.
+
+Why it is the design's:
+- The carrier table assigns Org unit rows to `org-view-composition.ts:46`. That is the Org *view* composition, and it does compute `lastTurnFailed` for units that are not live (`offline(agentRunId, memoryDir)`).
+- It only feeds the Org's own stream, while a container is composed: a running Org, or an Org view that was opened. It does not feed the run tree's rows of a stopped Org, which read the run-status feed.
+- The feed row of the same table assumes `agentsOf(root)` lists the run's agents, which is not true for an Org container.
+- No owner was chosen for "a stopped Org's unit agents in the feed". Choosing one changes a pre-existing census rule (an Org container hosts no agent; its units' agents are their own runs'). The options include listing the container's units' agents for `agent_org` in `agentsOf`, or holding each unit's own run from the Org rows. That rule decision is the Solution Designer's.
+
+Classification:
+- **`Design Impact`, Solution Designer.** Revise the carrier for a stopped Org's unit rows, then implement both sides.
+- Recorded as **CR-007**.
+- Not detected in CRR-001/CRR-002. I reviewed the carriers against the design's table and did not trace the web's Org-row reader to its feed census. It was detectable only by questioning the design's carrier choice, so it is primarily a design gap.
+
+### Out-of-scope failure confirmed: FU-007 (API-21)
+
+The `agy-failure-transport` Team/Org scope cases wait for a member's `ERROR` on the root stream. autobyteus-688 C-6 (`809acffadb`) removed that, and that commit is on the base `5fb7eccc55` (`git merge-base --is-ancestor`). This ticket does not change that test file or root-stream event forwarding. It is pre-existing and unrelated, correctly recorded by API/E2E as FU-007 and already sent. No action here.
+
+### Affected findings
+
+- **CR-006**
+  - Severity / category: `High`, category 1 (reopens CR-001's Org part).
+  - Protects: REQ-005, REQ-009, UC-004, UC-005, UC-013, AC-012, AC-013.
+  - Problem: a stopped Org's unit cannot be continued or switched-and-continued. The Org `CONTINUE_TURN` path restores the container but not the target's unit root, so `LiveAgentRoots` finds no live root.
+  - Evidence: F-1 above.
+  - Required action: restore the unit root as `post_message` does, before the continuation. Add a handler-level test with real `LiveAgentRoots` over a stopped Org. TFC-04/04d/04e/04f must pass unedited.
+  - Classification / owner: `Local Fix`, implementation.
+- **CR-007**
+  - Severity / category: `High`, category 1.
+  - Protects: REQ-004, UC-007, AC-002, AC-003 on an Org.
+  - Problem: a stopped Org's unit rows never read Error. The design's carrier for Org rows (the Org view composition) is not what the run tree reads, and the run-status feed lists no agents for a stopped Org.
+  - Evidence: F-2 above.
+  - Required action: the Solution Designer chooses the carrier and owner for a stopped Org's unit agents in the feed (or another row source) and records it in the design; then implementation. TFC-04b must pass unedited.
+  - Classification / owner: `Design Impact`, Solution Designer.
+
+Score rationale: not re-scored in a failure-origin round. Category 1 of CRR-002's scorecard is no longer 10: it now carries two open `High` findings (CR-006, CR-007). The next implementation review re-scores it.
+
+### Routing
+
+- One recipient: `/solution_designer` (rule: Design Impact). CR-007 needs a design decision first.
+- CR-006 is an implementation Local Fix that touches the same Org handler and container, so it should go to implementation in the same round as CR-007's change.
+- After the fix: implementation review (targeted, CR-006 and CR-007), then an API/E2E rerun of the built-server suite, then the planned next-round checks.
 
 ## Routing Classification Review
 
@@ -183,6 +280,8 @@ None new.
 
 ## Review Scorecard (Mandatory)
 
+This is CRR-002's scorecard. CRR-003 (failure-origin) does not re-score it, but category 1 now carries the open findings CR-006 and CR-007, so its 10 no longer stands.
+
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-001, CR-005 resolved) |
@@ -201,22 +300,24 @@ Overall: 10 / 10. No open finding.
 
 ## Findings
 
-None open. CR-001..CR-005 are resolved; the CRR-002 entry in `code-review-revision-record.md` gives the per-finding verification.
+- Open: CR-006 (`High`, cat 1, `Local Fix`, implementation) and CR-007 (`High`, cat 1, `Design Impact`, Solution Designer), from the failure-origin review. See the "Affected findings" subsection above.
+- CR-001..CR-005: resolved (CRR-002). CR-006 reopens the Org part of CR-001's scenario.
 
 ## Follow-ups
 
-- Follow-ups this review added: None.
+- Follow-ups this review added: None. CRR-003 confirms FU-007, which API/E2E added, as pre-existing.
 - Kept: `FU-005` (kept module cycles, now also holding the leaf's membership of the depth-2 component, C-13); `FU-006` (mobile-demo crawl on the base; recorded on autobyteus-16 per `a10128e8e6`).
 
 ## Classification
 
-- N/A (Pass).
+- CRR-003: `Design Impact` (CR-007); `Local Fix`, implementation-owned (CR-006).
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (primary pass rule), then an informational notice to `/implementation_engineer`.
+- CRR-003: `/solution_designer` (Design Impact CR-007), carrying CR-006 for the same implementation round.
+- CRR-002's routing (to API/E2E) is superseded.
 
-Routing note: API/E2E next; after its pass, the proportional test-code review.
+Routing note: after the fixes, the work returns to implementation review, then to an API/E2E rerun.
 
 ## Residual Risks
 
@@ -231,11 +332,14 @@ Routing note: API/E2E next; after its pass, the proportional test-code review.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail` (failure-origin review of API-REV-001 confirmed both failures)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (SC-06, SC-07 are supported normal scenarios)
 - Material-Premise Gate: `Pass`
-- Score: overall `10/10`; no category below 10.
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: all five CRR-001 findings are verified resolved in the current code; the module graph matches SR-012's leaf rule; the review passes with no `Low` findings.
+- Score: not re-scored in a failure-origin round. Category 1 now has open `High` findings CR-006 and CR-007; the next implementation review re-scores.
+- Failure Origin:
+  - F-1 (API-13): implementation defect plus an earlier review gap (CR-006, `Local Fix`).
+  - F-2 (API-13b): design impact (CR-007, `Design Impact`).
+  - API-21: pre-existing and unrelated (FU-007).
+- Recommended Recipient: `/solution_designer`
+- Notes: the API/E2E tests are valid and must not be edited; the other 13 built-server cases pass. The CRR-002 implementation-review content above is kept as the last full source review.
