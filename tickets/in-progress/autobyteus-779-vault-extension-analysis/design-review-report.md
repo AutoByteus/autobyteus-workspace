@@ -1,20 +1,20 @@
-# Design Review Report — autobyteus-779 (SR-008)
+# Design Review Report — autobyteus-779 (SR-009)
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md) (Approved, SR-008)
-- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md) (S-01…S-33, P-1)
+- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md) (S-01…S-34, P-1)
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
-- Reviewed Design Spec: [design-spec.md](design-spec.md) (SR-007/SR-008, status Ready)
-- Supplemental Task Artifacts Reviewed: [analysis-report.md](analysis-report.md) (as linked), [prototype/editable-test-vault-write.log](prototype/editable-test-vault-write.log), [handoff-sr006-design.md](handoff-sr006-design.md)
-- Relevant Solution Revision IDs: SR-003 (REQ-001 dropped), SR-004, SR-005, SR-006, SR-007 (fixes), SR-008 (DEC-005)
+- Reviewed Design Spec: [design-spec.md](design-spec.md) (SR-009, status Ready)
+- Supplemental Task Artifacts Reviewed: [analysis-report.md](analysis-report.md) (as linked), [prototype/editable-test-vault-write.log](prototype/editable-test-vault-write.log), [handoff-sr006-design.md](handoff-sr006-design.md) (§Round 3), [evidence/implementation/DI-001-probe.log](evidence/implementation/DI-001-probe.log)
+- Relevant Solution Revision IDs: SR-003 (REQ-001 dropped), SR-004, SR-005, SR-006, SR-007 (fixes), SR-008 (DEC-005), SR-009 (DI-001: launch intake)
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: Solution Designer, revised package SR-007 + SR-008 after ARCH-REV-001 (handoff-sr006-design.md §Round 2)
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, Requirement Gap)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: base unchanged (`HEAD` = `origin/personal` = `f527ea0a18`), so the round-1 code reads and module graph are reused; worktree `codex/autobyteus-779-vault-extension-analysis` at `f527ea0a18` (= `origin/personal`), code read at the cited lines; import graph built with the TypeScript `preProcessFile` parser (typescript 5.9.3) over `autobyteus-server-ts/src`, `autobyteus-ts/src/secrets`, `test-support/test-vault`.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: Solution Designer, SR-009 design revision after implementation IR-001 DI-001 (handoff-sr006-design.md §Round 3)
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: round 3. The base is still `f527ea0a18`; the ticket branch holds implementation commits db13ef5bdf, 34faf39327 and 2816a4f7e2. I read `app.ts` L1–7 and L60–84, `app-config.ts` L72–133 and L220–230, `node-access/launch-credential-intake.ts`, `index.ts` L1–2, and the module-graph guard diff in db13ef5bdf. Earlier rounds: worktree `codex/autobyteus-779-vault-extension-analysis` at `f527ea0a18` (= `origin/personal`), code read at the cited lines; import graph built with the TypeScript `preProcessFile` parser (typescript 5.9.3) over `autobyteus-server-ts/src`, `autobyteus-ts/src/secrets`, `test-support/test-vault`.
 
 ## Routing Classification Review
 
@@ -69,7 +69,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Launch option `--edit-test-vault` | Pass | Pass | Pass | N/A | Pass | Pass |
 | Instance record `editTestVault` | Pass | Pass | Pass (restart walk) | Pass (old records read as `false`) | Pass | Pass |
-| Launch env `AUTOBYTEUS_EDIT_TEST_VAULT` | Pass | Pass | Pass | Pass (S-28 harness rules verified) | Pass | Pass |
+| Launch env `AUTOBYTEUS_EDIT_TEST_VAULT` | Reader column stale: still `server-runtime.ts` (reads `process.env` only); now the intake (AR-007) | Pass (captured and deleted at module evaluation, SR-009) | Pass (`.env` line walk added) | Pass (S-28 harness rules; S-34 probe) | Pass | Pass with AR-007 (Low) |
 | `isolatedBaselineEnv.json` `testVaultEditSetting` | Pass | Pass | Pass | N/A | Pass | Pass |
 | App marker `isolatedLaunchContract: 2` | Pass | Pass | Pass | Pass | Pass | Pass |
 | `SecretVaultSource` test variant `access` | Pass | Pass | Pass | N/A | Pass | Pass |
@@ -125,6 +125,8 @@
 
 Module graph: TypeScript `preProcessFile` over the three trees at `f527ea0a18`, type-only imports included. No edge the design adds closes a cycle: `secret-management-service.ts`, `provider-credential-catalog.ts`, `open-test-vault.ts`, `secret-vault-store.ts` and `provider-secret-id.ts` do not reach `secret-vault-runtime.ts`, `test-vault/*` or `live-provider-test.ts`. No module pairs in the area import each other. At the module level (top folder or package), the new server edges stay inside `secret-management`. The cross-package edges (server → autobyteus-ts; test-support → autobyteus-ts) follow directions that already exist: autobyteus-ts imports neither the server nor test-support, and `live-provider-test.ts` already imports autobyteus-ts `test-vault-setting.ts`. So no module cycle is created or extended.
 
+Round 3: the new edges `app.ts` → `test-vault/test-vault-edit-intake.ts` and `server-runtime.ts` → intake cannot close a cycle, because the intake imports nothing (same shape as `node-access/launch-credential-intake.ts`). The live-test guard narrowing in db13ef5bdf (`test-vault-module-graph.test.ts`) allows only `provider-secret-id.ts`, `secret-id.ts` and `secret-vault-types.ts`, all import-free (checked), plus a no-`node:sqlite` check. `provider-secret-id.ts` imports `provider-api-key-resolver.ts` type-only, and that file imports only its error and the setting name. This matches the design's new Forbidden row.
+
 The planned graph is explicit: `Pass` (round 2: the `editable-test-vault.ts` row now lists `node:sqlite`, `secret-vault-records.js`, `test-vault-location.js`; AR-003 resolved).
 
 | Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause | Verdict |
@@ -177,6 +179,8 @@ Vocabulary: `Pass` (`editable`, `access`, `editTestVault`, `--edit-test-vault`, 
 | File | Singular? | Matches Owner? | Re-tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `test-vault/editable-test-vault.ts` (Add) | Pass | Pass | N/A | Pass | store + opener are one concern |
+| `test-vault/test-vault-edit-intake.ts` (Add, SR-009) | Pass | Pass (owns the launch value and its name) | N/A | Pass | Suggestion: have `secret-vault-source.ts` import the name rather than re-export it, so the name has one import path |
+| `app.ts` (Modify, SR-009) | Pass | Pass | N/A | Pass | second import, before `appConfigProvider`; `AppConfig.initialize()` runs at runtime (L61–64), before `await import("./server-runtime.js")` (L82) |
 | `secret-vault-source.ts`, `secret-vault-runtime.ts`, `server-runtime.ts`, `standalone-data-dir.ts` | Pass | Pass | N/A | Pass | `server-runtime.ts`: wrap in place before `configureFileToolDeniedPaths` (AR-004 resolved) |
 | web launcher and Electron files | Pass | Pass | N/A | Pass | — |
 | autobyteus-ts `secret-vault-types.ts`, `secret-vault-store.ts` | Pass | Pass | N/A | Pass | In the inventory (AR-003 resolved) |
@@ -215,10 +219,15 @@ Vocabulary: `Pass` (`editable`, `access`, `editTestVault`, `--edit-test-vault`, 
 
 ## Design Walk Verdict
 
-`Pass` with AR-005 (Low). Round-2 walks (round-1 walks carried; base unchanged):
+`Pass` with AR-008 (Low). Round-3 walk first, then the carried walks:
+
+- `.env` line `AUTOBYTEUS_EDIT_TEST_VAULT=true` written by generic Settings (S-34), with no launch value: the intake has already captured `undefined` before `AppConfig.initialize` copies the `.env` into `process.env`. `selectSecretVaultSource` gets `undefined`, so a selector-only instance stays read-only and a node without a selector starts normally. The DI-001 consequences are gone.
+- Launch value present (editable instance): captured, then deleted. Agent shells and other children of the server no longer inherit it, which also closes MP-4.
+- `index.ts` (package main) imports `app.js` first, so the intake evaluates there too.
+
 
 - UC-005 save, each Settings writer (`llm-provider-service.ts` L207 built-in; L156 custom provider; L238 Qwen; `gemini-configuration-service.ts` L78/L83; `search-provisioning-service.ts` L88): all resolve to `isKnownSecretId` IDs and reach `EditableTestVaultStore.saveEntry`. MCP (`mcp-server-secret-fields.ts` L145), app config (`application-configuration-secrets.ts` L38), integration (`integration-connection-service.ts` L69): refused as designed.
-- UC-005 remove: only `deleteCustomProvider` (L184–196) and the rollbacks in `createCustomProvider` (L164–171) and `saveQwenConfiguration` (L248–254) reach `removeEntry` with known IDs; the design's lifecycle and validation row now say so (AR-002 resolved). The Intended Change sentence still says "clearing" (AR-005).
+- UC-005 remove: only `deleteCustomProvider` (L184–196) and the rollbacks in `createCustomProvider` (L164–171) and `saveQwenConfiguration` (L248–254) reach `removeEntry` with known IDs; the design's lifecycle and validation row now say so (AR-002 resolved).
 - UC-005 start/restart/contract-1 app/no selector: carried by DS-001 and the record field.
 - UC-003: server test setup removes the setting (not a `TEST_KNOBS` match); built test servers get explicit env; web probes either build an explicit env (`model-list-journeys-probe.mjs` L96–97) or spread `process.env` and delete the selector (`application-listing-probe.mjs` L152–160), where an exported edit setting fails startup loudly (`TEST_VAULT_EDIT_WITHOUT_SELECTOR`). In-process live vault passes `undefined`.
 - UC-004: nine provider names in use all map; Gemini gets both IDs.
@@ -252,6 +261,13 @@ Vocabulary: `Pass` (`editable`, `access`, `editTestVault`, `--edit-test-vault`, 
 - Reachability: `Technically Possible but Unsupported`; the design already records the hand-started-server case as accepted and documented.
 
 
+### MP-5 — A data-folder `.env` line turns editing on (DI-001)
+
+- Initiating basis kind: `User`. Generic server Settings accepts the name (`ServerSettingsService.updateSetting` L411–440), and a person can also edit the `.env` by hand.
+- Forward path: `.env` line → `AppConfig.initialize` → `dotenv.config` (`app-config.ts` L220–223) → `process.env` → (old design) `server-runtime.ts`.
+- Reachability: `Reachable` (probe S-34, `evidence/implementation/DI-001-probe.log`).
+- Review consequence: under round 2's design, this broke the invariant that only the launcher turns editing on. I accepted S-29's "process.env only" claim in round 1 without checking when `.env` reaches `process.env`; that miss is mine. SR-009's launch intake removes the path. Verified above.
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
@@ -262,45 +278,45 @@ None.
 
 ## Findings
 
-Round-1 findings AR-001…AR-004 are resolved (see the revision record). Open:
+AR-001…AR-006 are resolved (see the revision record). Open, all `Low` and written-only, for implementation to fix in passing:
 
-### AR-005 — Two design-spec sentences contradict its corrected sections
+### AR-007 — Data contract reader column still names `process.env`
 
-- Type: `Design Impact` (written)
-- Severity: `Low`, category 11 `Design Walk`
-- Protects: UC-005, UC-003
-- Scope status: `Within Approved Scope`; changes approved behavior: `No`
-- Problems:
-  1. §Intended Change (L64) still says "Saving or clearing a provider key in its Settings writes the test vault", but §Lifecycle (L157) correctly says there is no clear action. Also, the `TESTING.md` mapping row (L430) does not list the custom-provider delete effect that §Lifecycle (L158) says TESTING.md documents.
-  2. R-1 (L489–494) says a torn read gives a "`SECRET_VAULT_CORRUPT`-class error" and that the worst case is "one failed test read". But `SecretManagementService.resolveForUse` turns a `CORRUPT_VAULT` read into `markCorrupt` (`secret-management-service.ts` L117–120, L183–190). The node's vault then stays `CORRUPT`, and every later resolve fails until the node restarts. This is still bounded and acceptable for a throwaway test node; the text should say so.
-- Required update (implementation may make it in passing; no new structure): replace "or clearing" in §Intended Change; add the custom-provider delete effect to the TESTING.md row; in R-1, say a torn read marks that node's vault CORRUPT until it restarts.
+- Severity: `Low`, category 2 `Data Contract And Persisted Data`; protects UC-005, UC-003
+- Problem: design-spec L133, "Launch environment" row, Read By still says "`server-runtime.ts` (reads `process.env` only)". The reader is now `test-vault-edit-intake.ts` (captures and deletes), and `server-runtime.ts` calls `launchTestVaultEditSetting()`.
+- Required update: correct the row. The `secret-vault-source.ts` L17 comment ("only `server-runtime.ts` reads it, from the process environment") needs the same correction in code.
 
-### AR-006 — Stale baseline and status lines
+### AR-008 — Guidance does not name the DI-001 regression tests
 
-- Type: `Design Impact` (written)
+- Severity: `Low`, category 11 `Design Walk`; protects UC-005, UC-003
+- Problem: §Guidance's test list predates SR-009. DI-001 slipped through for lack of exactly this test, yet the list still names no intake test.
+- Required update: add two tests.
+  1. An intake unit test after `tests/unit/node-access/launch-credential-intake.test.ts`: captures, trims and deletes.
+  2. A regression test: with a data-folder `.env` line and no launch value, `AppConfig.initialize` plus the intake give `testVaultEditSetting` = `undefined`. A selector-only start stays read-only, and a node without a selector still starts. The DI-001 probe is the template.
+
+### AR-009 — Investigation-notes inventory lags one revision
+
 - Severity: `Low`, category 1 `Use Cases And Behavior Basis`
-- Problems:
-  - design-spec.md L6 ends with "Requirements baseline SR-006." although the same line names SR-008.
-  - investigation-notes.md L129 still lists the design as "SR-007 … DEC-005 open".
-- Required update: correct both lines to SR-008, with DEC-005 decided.
+- Problem: `investigation-notes.md` L130 lists the design as SR-008 / ARCH-REV-002 Pass; the design is now SR-009, under re-review.
+- Required update: update the line.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-006 (Low) |
-| 2 | `Data Contract And Persisted Data` | 10 | — (AR-002 resolved) |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-009 (Low) |
+| 2 | `Data Contract And Persisted Data` | 9.5 | AR-007 (Low) |
 | 3 | `Data-Flow Spines` | 10 | — |
 | 4 | `Boundary Encapsulation` | 10 | — |
 | 5 | `Ownership Overlap And Reuse` | 10 | — |
 | 6 | `Dependency Graph` | 10 | — |
 | 7 | `Interface Boundaries` | 10 | — |
 | 8 | `Shared Structures` | 10 | — |
-| 9 | `Owner-To-File Mapping` | 10 | — (AR-003 resolved) |
+| 9 | `Owner-To-File Mapping` | 10 | — |
 | 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 9.5 | AR-005 (Low) |
+| 11 | `Design Walk` | 9.5 | AR-008 (Low) |
 
-Overall: 9.9 / 10. Every category is at or above the 9.5 bar.
+Overall: 9.9 / 10 (9.86). Every category is at or above the 9.5 bar.
 
 ## Classification
 
@@ -312,17 +328,18 @@ N/A (Pass).
 
 ## Residual Risks
 
-- **R-1:** a Docker test node may read during a write. It is accepted in the design; the consequence is described more precisely in AR-005.
+- **R-1:** a Docker test node may read during a write (accepted). A torn read marks that node's vault CORRUPT until it restarts.
 - **Saves wait on a reader mid-statement** (`busy_timeout`).
-- **Deleting a custom provider in an editable instance deletes its key for every worktree.** This is documented and accepted.
-- The design's Guidance carries the implementation notes:
-  - marker test L51;
-  - the contract ≥ 2 check on restart;
-  - the marker doc comment.
+- **Deleting a custom provider in an editable instance deletes its key for every worktree.** This is documented in TESTING.md (34faf39327).
+- **A stale `AUTOBYTEUS_EDIT_TEST_VAULT=true` line in a data-folder `.env`** stays visible in generic Settings but has no effect. That is harmless, so no refusal is needed (design option B rejected for this reason).
+- **Suggestion:** `secret-vault-source.ts` should import the name constant from the intake rather than re-export it.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.9/10. Category 1 = 9.5 (AR-006); category 11 = 9.5 (AR-005); all others 10.
-- Notes: AR-001…AR-004 are resolved, verified in the current artifacts. The implementation engineer may fix the two Lows in passing.
+- Score: overall 9.9/10. Category 1 = 9.5 (AR-009); category 2 = 9.5 (AR-007); category 11 = 9.5 (AR-008); all others 10.
+- Notes:
+  - SR-009's launch intake closes DI-001 (MP-5).
+  - The narrowed live-test guard matches the planned graph.
+  - AR-001…AR-006 are resolved.

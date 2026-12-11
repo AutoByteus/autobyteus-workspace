@@ -1,7 +1,7 @@
 # IMP-03 web launcher node tests
 # command: (cd autobyteus-web) node --test scripts/electron-launch/__tests__/*.node-test.mjs scripts/electron-e2e/__tests__/*.node-test.mjs scripts/isolated-app/__tests__/*.node-test.mjs
-# commit: f527ea0a18 + IR-001 working tree
-# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T05:58:59Z; load { 52.56 54.94 61.73 }
+# commit: 2816a4f7e2 + IR-002 working tree
+# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T06:07:35Z; load { 36.96 39.68 50.20 }
 ok 1 - direct adapter spawns the exact artifact in a controllable process tree
 ok 2 - direct launch failure preserves its primary error and retains the root when tree completion fails
 ok 3 - maps each host platform to its own build script, never the all-platform one

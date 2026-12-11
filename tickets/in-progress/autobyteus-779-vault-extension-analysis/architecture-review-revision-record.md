@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (SR-006) | SR-003, SR-004, SR-005, SR-006 | N/A | Fail (Requirement Gap) | 9.6; category 1 = 7 | AR-001, AR-002, AR-003, AR-004 |
 | ARCH-REV-002 | Round 2 / revised package after ARCH-REV-001 | SR-007, SR-008 | Fail | Pass | 9.9; categories 1 and 11 = 9.5 | AR-001…AR-004 resolved; AR-005, AR-006 new (Low) |
+| ARCH-REV-003 | Round 3 / SR-009 after implementation DI-001 | SR-009 | Pass | Pass | 9.9; categories 1, 2 and 11 = 9.5 | AR-005, AR-006 resolved; AR-007, AR-008, AR-009 new (Low) |
 
 ## Revision Entries
 
@@ -69,3 +70,29 @@ None.
 - Score change: 9.6 → 9.9. Category 1 moves 7 → 9.5 (AR-001 resolved, AR-006 open). Category 2 moves 9.5 → 10 and category 9 moves 9.5 → 10. Category 11 stays at 9.5 (AR-004 resolved, AR-005 open).
 - Recommended recipient: `/implementation_engineer`, then `/solution_designer` (informational).
 - Remaining risks or uncertainty: R-1 (accepted).
+
+### ARCH-REV-003 — Launch intake for the edit setting (DI-001)
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 3. Solution Designer, SR-009, after implementation IR-001 DI-001 (probe S-34).
+- Relevant solution revision IDs: SR-009
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed:
+  - The round-2 design read the edit setting from `process.env`, but `AppConfig.initialize` copies the data-folder `.env` there first. So a Settings write could turn editing on, or fail a node's startup.
+  - My round-1 review accepted S-29 without checking when the `.env` reaches `process.env`.
+  - SR-009 adds an import-free launch intake as the second import of `app.ts`.
+  - Verified: initialize runs at runtime before the dynamic import of `server-runtime` (app.ts L61–64, L82); `index.ts` imports `app.js` first; the intake adds no cycle; the narrowed live-test guard (db13ef5bdf) allows only import-free naming leaves plus a no-`node:sqlite` check, matching the design.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (Low) | Resolved | SR-009 / 34faf39327 | design-spec no longer says "clearing"; TESTING.md row L434 and TESTING.md text name the custom-provider delete; R-1 L495 states the CORRUPT-until-restart consequence |
+| AR-006 | Open (Low) | Resolved | SR-009 | design-spec L6 says baseline SR-008. The investigation-notes line was updated, and is again one revision behind (AR-009) |
+
+- New finding IDs: AR-007 (Low, category 2), AR-008 (Low, category 11), AR-009 (Low, category 1).
+- Material classification changes: none (Medium / High).
+- Score change: 9.9 → 9.9. Category 2 moves 10 → 9.5 (AR-007). Categories 1 and 11 stay at 9.5 (findings replaced).
+- Recommended recipient: `/implementation_engineer`, then `/solution_designer` (informational).
+- Remaining risks: R-1 (accepted).

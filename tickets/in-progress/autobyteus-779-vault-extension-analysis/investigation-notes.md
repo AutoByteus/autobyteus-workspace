@@ -68,6 +68,7 @@
 | S-31 | root `package.json` L8; `provisioning/writable-vault-target.ts` L1–6; no `tsx` in the workspace | Read | `pnpm test-vault` builds the server first; `setup` needs Prisma + migrations, so a no-build path would mean running another version's CLI |
 | S-32 | `llm-provider-service.ts` L164–171, L184–196, L199–212, L248–254 (via ARCH-REV-001 AR-002) | Read | Built-in keys have no clear action; `removeEntry` is reached only by custom-provider delete and save rollbacks |
 | S-33 | `grep login-token|loginToken|setup-token` in `autobyteus-web` (2026-12-11) | Measured | No Settings screen writes `provider.anthropic.login-token`; only the import alias `CLAUDE_CODE_OAUTH_TOKEN` does. No screen writes `test.github.token` |
+| S-34 | IR-001 DI-001: `app.ts` runs `AppConfig.initialize` before server-runtime; `app-config.ts` L220–223 `dotenv.config` copies unset `.env` names into `process.env`; `ServerSettingsService.updateSetting` L411–440 accepts the name; probe [evidence/implementation/DI-001-probe.log](evidence/implementation/DI-001-probe.log) | Measured (by implementation) | A data-folder `.env` line makes `process.env.AUTOBYTEUS_EDIT_TEST_VAULT=true`; S-29's premise was wrong. Precedent fix: `node-access/launch-credential-intake.ts` (first import of `app.ts`) |
 | P-1 | [prototype/editable-test-vault-write.mjs](prototype/editable-test-vault-write.mjs) → [log](prototype/editable-test-vault-write.log), Node 22.23.1, synthetic DB from the real migration DDL in a temp folder (deleted by the script) | Measured | A separate reader process (readOnly + query_only, connection held open) saw a replace and an insert made through a read-write connection; its own write failed "attempt to write a readonly database"; no lock-up; no journal left behind |
 
 Out-of-scope Task reads (310, 330, 392, 566, 37) are refused for this Task (`TASK_READ_OUT_OF_SCOPE`); their content
@@ -126,5 +127,5 @@ was taken from memory search and the merged docs.
 | --- | --- | --- | --- | --- | --- |
 | [analysis-report.md](analysis-report.md) | The plain-words answer, options table, the seven questions | Solution Designer | DEC-001, UC-001…UC-007 | Ready for the founder | Yes, DEC-001 |
 | [handoff.md](handoff.md) | Result file for the PM | Solution Designer | — | Current | No |
-| [design-spec.md](design-spec.md) | Architecture design (SR-008) | Solution Designer | UC-001…UC-005, REQ-003, REQ-004 | ARCH-REV-002 Pass; DEC-005 decided (N) | Design: architecture review Pass |
+| [design-spec.md](design-spec.md) | Architecture design (SR-009) | Solution Designer | UC-001…UC-005, REQ-003, REQ-004 | ARCH-REV-003 Pass (SR-009, launch intake) | Design: architecture review Pass |
 | [prototype/](prototype/) | P-1 write-while-readers probe and log | Solution Designer | REQ-003 | Evidence, disposable | No |

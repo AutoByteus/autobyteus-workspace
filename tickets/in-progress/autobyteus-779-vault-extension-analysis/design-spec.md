@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-008`
+- Current solution revision ID: `SR-009`
 - Approved requirements baseline: SR-008 (UC-002 narrowed by the founder, DEC-005); earlier SR-004, approved by the founder 2026-12-11 ("Yes, let's keep it in the scope of this ticket"). REQ-002 was dropped in SR-006 (DEC-004, founder: "Okay, then why do we need this environment variable? … If it's useful, then keep it. I mean, you're the solution designer. I trust you can have reasonable solution design."). Requirements baseline SR-008.
 - Behavior-defining supplements: [analysis-report.md](analysis-report.md) (SR-001), recommendation accepted.
 - User approval of the design: `Not required` (the founder's rule: an architecture review Pass counts as design approval). The data contract below is shown to him in the SR-005 message.
@@ -54,7 +54,7 @@
 | S-26 | `appExecutable.mjs` L17–27; `isolatedLaunchMarker.ts` L11 | Apps state an isolated-launch contract number | Contract 2 = "forwards the test-vault edit setting"; `--edit-test-vault` needs ≥ 2 | — |
 | S-27 | `cli.mjs` L9–20, L45–99; `instanceLifecycle.mjs` L79, L226–251, L320, L413 | `restart` replays the record's settings (`testUpdateFeedUrl` stored in the record) | Store `editTestVault` in the instance record; restart replays it | — |
 | S-28 | `test-environment-isolation.ts` L121–122, L135; `test-runtime-bootstrap.mjs` L256–266 | `AUTOBYTEUS_TEST_*` survives as a test knob; every other `AUTOBYTEUS_*` is removed; built servers get explicit env only | Name the setting `AUTOBYTEUS_EDIT_TEST_VAULT` (not `AUTOBYTEUS_TEST_…`), so harnesses drop it | — |
-| S-29 | `app-config.ts` L457–459, L466–472 | `AppConfig.get` also reads the data folder's `.env`, which generic Settings writes | The server reads the edit setting from `process.env` only, never `AppConfig.get` | — |
+| S-29 | `app-config.ts` L457–459, L466–472 | `AppConfig.get` also reads the data folder's `.env`, which generic Settings writes | Superseded in SR-009 (DI-001, S-34): `process.env` alone is not enough, because `AppConfig.initialize` copies the `.env` into it first. The server takes the value through a launch intake that runs before AppConfig | — |
 | S-30 | `live-provider-test.ts` L43–48; autobyteus-ts `provider-secret-id.ts` L42–55; `test-vault-policy.test.ts` L45–49 | Refusal message has no key name; Gemini maps to two IDs by slot | REQ-004 message design | — |
 | S-31 | root `package.json` L8; `writable-vault-target.ts` L1–6; no `tsx` in the workspace | `pnpm test-vault` builds the server first; `setup` needs Prisma migrations | REQ-002 cannot be met for `setup` without running another version's CLI (DEC-004) | Founder's answer |
 | P-1 | [prototype/editable-test-vault-write.mjs](prototype/editable-test-vault-write.mjs), [log](prototype/editable-test-vault-write.log) | Real `node:sqlite` (Node 22.23.1), synthetic DB with the real migration DDL. A separate reader process (readOnly + query_only, connection held open) sees an upsert and an insert from a read-write connection; the reader's own write fails "attempt to write a readonly database"; no lock-up; only `test-vault.db` remains after the write (rollback journal removed) | Writes while other worktrees hold read-only connections are safe | Not measured: a write during a reader's open statement (it waits up to `busy_timeout`, as in SQLite's documented behavior) |
@@ -130,11 +130,11 @@ An isolated instance started with `--edit-test-vault` opens the test vault edita
 | --- | --- | --- | --- | --- | --- |
 | Launch option | `pnpm isolated-app start` command line | `--edit-test-vault` (flag) | This instance may save keys into the selected test vault | The person (or the Solution Designer for the founder) | `cli.mjs` `parseArgs` |
 | Instance record | isolated-app instance registry (JSON, launcher-owned) | `editTestVault: boolean` (always written) | Replayed by `restart` | `instanceLifecycle.mjs` start | `instanceLifecycle.mjs` restart, list |
-| Launch environment | Launcher → Electron main → server process env | `AUTOBYTEUS_EDIT_TEST_VAULT` = `true` | Editing requested. Only `true` is valid; any other non-blank value fails server startup | `launchEnvironment.mjs` (only from `launch.editTestVault`; an inherited value is dropped) | `serverRuntimeEnv.ts` `pickBaselineEnv` (forwards by name), `server-runtime.ts` (reads `process.env` only) |
+| Launch environment | Launcher → Electron main → server process env | `AUTOBYTEUS_EDIT_TEST_VAULT` = `true` | Editing requested. Only `true` is valid; any other non-blank value fails server startup | `launchEnvironment.mjs` (only from `launch.editTestVault`; an inherited value is dropped) | `serverRuntimeEnv.ts` `pickBaselineEnv` (forwards by name), `test-vault-edit-intake.ts` (captures and deletes it at module evaluation, before `AppConfig`); `server-runtime.ts` calls `launchTestVaultEditSetting()` (SR-009). The `secret-vault-source.ts` L17 comment is corrected in code to say the same, and it imports the name constant from the intake rather than re-exporting it |
 | Shared name list | `electron/server/isolatedBaselineEnv.json` | `testVaultEditSetting: "AUTOBYTEUS_EDIT_TEST_VAULT"` | The one place the web side names the setting | — | `launchEnvironment.mjs`, `serverRuntimeEnv.ts` |
 | App capability marker | `<resources>/isolated-launch.json` | `isolatedLaunchContract: 2` | This build forwards the edit setting (contract 1 + edit) | `isolatedLaunchMarker.ts` | `appExecutable.mjs` (`--edit-test-vault` needs ≥ 2; plain launches still need ≥ 1) |
 | Vault source (in-process) | `selectSecretVaultSource` → `SecretVaultRuntime.initialize` | test variant gains `access: "read-only" \| "editable"` | How the runtime opens the test vault | `selectSecretVaultSource` (only decider) | `SecretVaultRuntime` |
-| Source input (in-process) | Callers → `selectSecretVaultSource` | `testVaultEditSetting: string \| undefined` (required field) | The raw launch value | `server-runtime.ts` (`process.env`), `standalone-data-dir.ts` and `live-server-vault.ts` (explicit `undefined`: never editable) | `selectSecretVaultSource` |
+| Source input (in-process) | Callers → `selectSecretVaultSource` | `testVaultEditSetting: string \| undefined` (required field) | The raw launch value | `server-runtime.ts` (`launchTestVaultEditSetting()` from the launch intake), `standalone-data-dir.ts` and `live-server-vault.ts` (explicit `undefined`: never editable) | `selectSecretVaultSource` |
 | Vault entry | `<vault>/test-vault.db` `secret_entries` | `secret_id, nonce, ciphertext, authentication_tag` (unchanged) | One encrypted key | `setup` import (unchanged) **and now** `EditableTestVaultStore` | Every test server |
 | Live refusal message | test output (skip reason / strict failure) | text | See example | `liveUnavailableReason` | Founder, agents |
 
@@ -142,7 +142,7 @@ An isolated instance started with `--edit-test-vault` opens the test vault edita
   - A vault entry is identified by `secret_id`; the editable store accepts exactly `isKnownSecretId`.
   - An instance record by its instance ID (unchanged).
 - **Invariants:**
-  - `access: "editable"` exists only when all three hold: the selector is set, the data folder is not the real app data, and `AUTOBYTEUS_EDIT_TEST_VAULT=true` came from the process environment.
+  - `access: "editable"` exists only when all three hold: the selector is set, the data folder is not the real app data, and `AUTOBYTEUS_EDIT_TEST_VAULT=true` was in the process's **launch** environment. It is captured by `test-vault-edit-intake.ts` before `AppConfig` loads the data folder's `.env` (SR-009, DI-001), so a `.env` line, whether written by generic Settings or by hand, never turns editing on and never fails startup.
   - Order of checks in `selectSecretVaultSource` (AR-004):
     1. A blank selector with no edit setting gives `application`.
     2. On the real app data folder, the selector and the edit setting are both ignored (application, existing notice), even when the edit value is invalid, so REQ-005 holds and the desktop never fails to start because of it.
@@ -355,6 +355,8 @@ liveUnavailableReason (test-support/test-vault/live-provider-test.ts; existing, 
 | --- | --- | --- | --- |
 | server `secret-vault-runtime.ts` | server `test-vault/editable-test-vault.ts` | DS-001 open | Allowed |
 | server `test-vault/editable-test-vault.ts` | autobyteus-ts `secrets/vault/open-test-vault.js`, `read-only-secret-vault-store.js` (type), `secret-vault-store.js`, `secret-vault-types.js`, `secret-vault-records.js` (types), `test-vault-location.js` (types/policy); `node:sqlite` | verify, reads, writer connection, errors | Allowed (all leaves; AR-003) |
+| server `app.ts`, `server-runtime.ts` | server `test-vault/test-vault-edit-intake.ts` | DS-001 launch value | Allowed (the intake imports nothing) |
+| test-support `live-provider-test.ts` | autobyteus-ts `secrets/vault/` other than the import-free naming leaves (`provider-secret-id.ts` and its leaves) and anything loading `node:sqlite` | — | Forbidden (the module-graph guard was narrowed to this in IR-001; confirmed) |
 | server `test-vault/editable-test-vault.ts` | server `catalog/provider-credential-catalog.ts` | known-ID policy | Allowed |
 | server `test-vault/editable-test-vault.ts` | server `services/secret-management-service.ts` | creates the service | Allowed (as read-only-test-vault.ts does) |
 | server `test-vault/editable-test-vault.ts` | Prisma, migrations, the vault runtime, the importer | — | Forbidden (same rule as read-only-test-vault.ts) |
@@ -412,7 +414,9 @@ None beyond the existing store interface (a second implementation).
 | `autobyteus-server-ts/src/secret-management/secret-vault-runtime.ts` | Modify | branch on `access`; announce `(read-only)` / `(editable: provider keys)` | write policy |
 | `autobyteus-server-ts/src/secret-management/test-vault/editable-test-vault.ts` | Add | `openEditableTestVault`, `EditableTestVaultStore` (reads delegated; upsert/delete on known IDs; batch refused; writer closed with the vault) | Prisma, migrations, importer, file creation, chmod |
 | `autobyteus-server-ts/src/secret-management/test-vault/read-only-test-vault.ts` | Keep | read-only opener | — |
-| `autobyteus-server-ts/src/server-runtime.ts` | Modify | pass `process.env[TEST_VAULT_EDIT_SETTING_NAME]`; wrap the `selectSecretVaultSource` call **in place** (L122, before `configureFileToolDeniedPaths` L127–134) in a try that calls `fatalAfterPrerequisiteUnwind` with `SECRET_VAULT_INITIALIZATION_FAILED`; do not move it (AR-004) | — |
+| `autobyteus-server-ts/src/secret-management/test-vault/test-vault-edit-intake.ts` | Add (SR-009) | Imports nothing. At module evaluation it takes `process.env.AUTOBYTEUS_EDIT_TEST_VAULT` and deletes it. It exports `launchTestVaultEditSetting(): string \| undefined` and owns the name constant; `secret-vault-source.ts` re-exports or imports it. The precedent is `node-access/launch-credential-intake.ts` | Any other import, validation (the source decider owns that) |
+| `autobyteus-server-ts/src/app.ts` | Modify (SR-009) | Import the intake as its second line, right after `launch-credential-intake.js` and before anything that loads `AppConfig` | — |
+| `autobyteus-server-ts/src/server-runtime.ts` | Modify | pass `launchTestVaultEditSetting()` (from the intake below; never `process.env` or `AppConfig.get`); wrap the `selectSecretVaultSource` call **in place** (L122, before `configureFileToolDeniedPaths` L127–134) in a try that calls `fatalAfterPrerequisiteUnwind` with `SECRET_VAULT_INITIALIZATION_FAILED`; do not move it (AR-004) | — |
 | `autobyteus-server-ts/src/standalone-application-host/standalone-data-dir.ts` | Modify | pass `testVaultEditSetting: undefined` (standalone hosts never edit) | — |
 | `test-support/test-vault/live-server-vault.ts` | Modify | pass `testVaultEditSetting: undefined` | — |
 | `test-support/test-vault/live-provider-test.ts` | Modify | replace hint for `invalid_or_missing_credentials` and `quota_or_billing_blocked` | classification |
@@ -459,14 +463,14 @@ N/A.
 | --- | --- | --- | --- |
 | Let `--edit-test-vault` launch any contract-1 app and let it start read-only | Installed app predates the change | Rejected | Refuse with `APP_TEST_VAULT_EDIT_UNSUPPORTED`; use a worktree build until a release carries contract 2 |
 | Run the installed app's bundled CLI from `pnpm test-vault` to avoid a build (REQ-002) | No build | Rejected (DESIGN rule 9: another version's code on the current vault) | REQ-002 dropped (DEC-004) |
-| Read the edit setting through `AppConfig.get` like the selector | Symmetry | Rejected | `process.env` only, so a data-folder `.env` (generic Settings writes it) cannot turn editing on |
+| Read the edit setting through `AppConfig.get` like the selector | Symmetry | Rejected | A launch intake captures and deletes the value before `AppConfig` loads the `.env` (SR-009). A `.env` line is ignored, and the server's child processes (agent shells) never inherit the launch value |
 
 ## Concrete Examples / Shape Guidance
 
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
 | Write policy | `saveEntry`: `if (!providerCredentialCatalog.isKnownSecretId(entry.secretId)) throw readOnly(); upsert(...)` | Allowing every ID because the service already authorized the consumer | MCP/app-config/integration secrets are per-instance and would pollute the shared vault |
-| Setting read | `selectSecretVaultSource({ ..., testVaultEditSetting: process.env[TEST_VAULT_EDIT_SETTING_NAME] })` in server-runtime only | `config.get(...)` | S-29 |
+| Setting read | `selectSecretVaultSource({ ..., testVaultEditSetting: launchTestVaultEditSetting() })` in server-runtime only | `config.get(...)` or `process.env[...]` after AppConfig | S-29, S-34 (DI-001) |
 
 ## Change / Refactor Sequence
 
@@ -508,7 +512,7 @@ N/A.
 | Order of checks on real data with an invalid edit value | Fixed | Order stated; real-data ignore first (REQ-005) |
 | UC-005 remove triggers | Fixed | Real triggers named (custom-provider delete, save rollbacks); shared-vault effect documented |
 | UC-006 desktop on real data with the setting exported | Pass | Selector and setting ignored, existing notice |
-| Data-folder `.env` holding the setting | Fixed | Read from `process.env` only |
+| Data-folder `.env` holding the setting | Fixed (SR-009) | `process.env` alone failed: dotenv copies the `.env` into it before server-runtime (DI-001 probe). A launch intake now runs first; a `.env` line is ignored on every node |
 | UC-004 Gemini (two IDs), unknown provider | Pass | Both IDs named; an unmapped provider gets the steps without an ID |
 | UC-007 normal node | Pass | Application source unchanged |
 | Overlap check settled; each dependency used; inventory covers the area | Pass | — |
@@ -533,6 +537,9 @@ N/A.
     - `pickBaselineEnv` forwards the setting.
   - The marker integration test expects 2.
   - The server test-environment isolation test: `AUTOBYTEUS_EDIT_TEST_VAULT` is removed in unit and e2e folders.
+- **DI-001 regression tests (SR-009, AR-008):**
+  1. An intake unit test, modeled on `tests/unit/node-access/launch-credential-intake.test.ts`: it captures, trims and deletes the value.
+  2. A regression test from the DI-001 probe: a data-folder `.env` with `AUTOBYTEUS_EDIT_TEST_VAULT=true` and no launch value. After the intake and `AppConfig.initialize`, `testVaultEditSetting` is `undefined`; a selector-only start stays read-only; a node without a selector still starts.
 - **Validation (AC-003):** an isolated instance from a worktree build on a **throwaway** test vault, created with `pnpm test-vault setup` from a fake-keys file in a scratch folder:
   - save a fake key, then check `pnpm test-vault status` on that vault shows it CONFIGURED;
   - a server started without the option refuses a save;

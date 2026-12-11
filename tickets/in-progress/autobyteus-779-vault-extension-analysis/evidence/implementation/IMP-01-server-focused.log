@@ -1,17 +1,24 @@
 # IMP-01 focused server unit tests
-# command: (cd autobyteus-server-ts) pnpm exec vitest run tests/unit/secret-management/editable-test-vault.test.ts tests/unit/secret-management/test-vault-read-path.test.ts tests/unit/secret-management/test-vault-module-graph.test.ts tests/unit/secret-management/test-vault-policy.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts --no-watch --maxWorkers=2 --reporter=verbose
-# commit: f527ea0a18 + IR-001 working tree
-# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T05:58:40Z; load { 56.04 55.73 62.16 }
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > parses an absolute or home-relative directory and refuses relative values 8ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses the production app data folders on darwin ({}) 4ms
+# command: (cd autobyteus-server-ts) pnpm exec vitest run tests/unit/secret-management/test-vault-edit-intake.test.ts tests/unit/secret-management/editable-test-vault.test.ts tests/unit/secret-management/test-vault-read-path.test.ts tests/unit/secret-management/test-vault-module-graph.test.ts tests/unit/secret-management/test-vault-policy.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+# commit: 2816a4f7e2 + IR-002 working tree
+# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T06:07:16Z; load { 24.15 37.73 49.78 }
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > detects Prisma where it is loaded (control: the vault runtime) 4ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the server read-only test-vault entry free of Prisma, the runtime, migrations and the importer 1ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the server editable test-vault entry free of Prisma, the runtime, migrations and the importer (autobyteus-779) 1ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the autobyteus-ts vault (format and read side) free of server and test-support code 3ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the policy facade that live test files import free of server and vault code (naming only) 1ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > loads no server or vault code from autobyteus-ts test setup (naming only) 1ms
+ ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps one owner of the vault format: no crypto, key-file or provider-key naming left in the server 361ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > parses an absolute or home-relative directory and refuses relative values 1ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses the production app data folders on darwin ({}) 3ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses the production app data folders on linux ({}) 1ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses the production app data folders on linux ({"XDG_CONFIG_HOME":"/xdg"}) 1ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses the production app data folders on win32 ({"APPDATA":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/test-vault-policy-home-never-created/AppData/Roaming"}) 1ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > matches folders case-insensitively where the file system is (macOS, Windows) 0ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses a location that reaches app data through a symlink 2ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > refuses a location that reaches app data through a symlink 1ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > test-vault location policy > keeps the real-app-data guard a separate predicate: exactly ~/.autobyteus/server-data 1ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > selects the application vault when the selector is unset or blank (today's behavior) 1ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > selects the test vault read-only when the selector is set without the edit setting 1ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > selects the test vault read-only when the selector is set without the edit setting 0ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > selects the test vault editable only with the selector and the edit setting `true` 0ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > refuses the edit setting "yes" (TEST_VAULT_EDIT_SETTING_INVALID) 0ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > refuses the edit setting "1" (TEST_VAULT_EDIT_SETTING_INVALID) 0ms
@@ -22,24 +29,34 @@
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > selectSecretVaultSource > puts only a valid selected test vault directory off-limits to agent file tools 0ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > resolves secrets read-only: writes fail with SECRET_VAULT_READ_ONLY and the bytes never change 10ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > marks the vault CORRUPT when a stored entry cannot be decrypted (CORRUPT_VAULT → markCorrupt) 5ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > opens the selected test vault at runtime initialization and announces it (location only) 5ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a relative selector (read-only), opens nothing and never falls back 4ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a relative selector (editable), opens nothing and never falls back 3ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a forbidden location (read-only), opens nothing and never falls back 4ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > opens the selected test vault at runtime initialization and announces it (location only) 4ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a relative selector (read-only), opens nothing and never falls back 5ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a relative selector (editable), opens nothing and never falls back 4ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a forbidden location (read-only), opens nothing and never falls back 3ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a forbidden location (editable), opens nothing and never falls back 3ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a missing vault (read-only), opens nothing and never falls back 5ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a missing vault (read-only), opens nothing and never falls back 3ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a missing vault (editable), opens nothing and never falls back 4ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a mismatched key (read-only), opens nothing and never falls back 7ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a mismatched key (read-only), opens nothing and never falls back 4ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a mismatched key (editable), opens nothing and never falls back 4ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for an unsafe key file (read-only), opens nothing and never falls back 4ms
- ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for an unsafe key file (editable), opens nothing and never falls back 5ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for an unsafe key file (read-only), opens nothing and never falls back 3ms
+ ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for an unsafe key file (editable), opens nothing and never falls back 3ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a corrupt database (read-only), opens nothing and never falls back 4ms
  ✓ tests/unit/secret-management/test-vault-read-path.test.ts > read-only test vault > fails initialization for a corrupt database (editable), opens nothing and never falls back 4ms
- ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > saves a new and a replaced provider key; a separate read-only open reads them back 14ms
- ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > a reader that holds the vault open (another worktree) sees the saved key 6ms
+ ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > saves a new and a replaced provider key; a separate read-only open reads them back 29ms
+ ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > a reader that holds the vault open (another worktree) sees the saved key 7ms
  ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > removes a custom provider key (custom-provider delete and save rollbacks) 9ms
  ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > refuses per-instance secrets and batch writes with SECRET_VAULT_READ_ONLY; the database bytes never change 6ms
  ✓ tests/unit/secret-management/editable-test-vault.test.ts > editable test vault > opens editable at runtime initialization and announces it (location and access only) 6ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > test-vault edit intake > captures the launch value when it loads, trims it and deletes it from process.env 2ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > test-vault edit intake > holds undefined for an absent or blank launch value 0ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > test-vault edit intake > is imported by app.ts second, right after the launch credential intake and before AppConfig 1ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > test-vault edit intake > is the only reader of the setting: server-runtime passes launchTestVaultEditSetting(), nothing else reads it 140ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a .env line with no launch value gives undefined, although AppConfig copied it into process.env 6ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a selector-only start with the .env line stays read-only 3ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a node without a selector still starts on the application vault with the .env line (any value) 4ms
+ ✓ tests/unit/secret-management/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > the launch value still makes a selected start editable (the .env plays no part) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > lets strict live mode through 1ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > keeps the app's settings, the vault selector and credentials out 0ms
  ✓ tests/unit/setup/test-environment-isolation.test.ts > isolateTestEnvironment > a file in tests/e2e loses the live-data variables and keeps the test knobs and gates 2ms
  ✓ tests/unit/setup/test-environment-isolation.test.ts > isolateTestEnvironment > a file in tests/real-release loses the live-data variables and keeps the test knobs and gates 0ms
  ✓ tests/unit/setup/test-environment-isolation.test.ts > isolateTestEnvironment > a file in tests/release loses the live-data variables and keeps the test knobs and gates 0ms
@@ -52,15 +69,6 @@
  ✓ tests/unit/secret-management/test-vault-policy.test.ts > test-vault test policy > reports a missing key or a classified refusal as a reason, and nothing else 0ms
  ✓ tests/unit/secret-management/test-vault-policy.test.ts > test-vault test policy > names the test-vault key and the replace steps for credential and credit refusals only 0ms
  ✓ tests/unit/secret-management/test-vault-policy.test.ts > test-vault test policy > names a key for every provider the live tests use 0ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > detects Prisma where it is loaded (control: the vault runtime) 3ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the server read-only test-vault entry free of Prisma, the runtime, migrations and the importer 1ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the server editable test-vault entry free of Prisma, the runtime, migrations and the importer (autobyteus-779) 1ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the autobyteus-ts vault (format and read side) free of server and test-support code 1ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps the policy facade that live test files import free of server and vault code (naming only) 1ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > loads no server or vault code from autobyteus-ts test setup (naming only) 1ms
- ✓ tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps one owner of the vault format: no crypto, key-file or provider-key naming left in the server 405ms
- ✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > lets strict live mode through 3ms
- ✓ tests/unit/test-setup/test-environment-isolation.test.ts > test environment allowlist > keeps the app's settings, the vault selector and credentials out 0ms
- Test Files  6 passed (6)
-      Tests  59 passed (59)
+ Test Files  7 passed (7)
+      Tests  67 passed (67)
 # exit 0

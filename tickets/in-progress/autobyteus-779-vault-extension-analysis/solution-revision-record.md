@@ -12,6 +12,7 @@
 | SR-006 | Requirements (approval) | Founder, conversation 2026-12-11 | DEC-004 | Approved SR-004 + design Ready (DEC-004 open) | Approved SR-006; design Ready | REQ-002, AC-002 dropped | Edit setting kept (founder: useful, keep it); route to architecture review |
 | SR-007 | Requirements + Design | ARCH-REV-001 (Fail, Requirement Gap) | AR-001…AR-004 | Approved SR-006; design Ready | UC-002 Ready for Approval (DEC-005); design revised | UC-002, UC-005 lifecycle | AR-002…AR-004 fixed in the design; AR-001 put to the founder (recommend narrow UC-002) |
 | SR-008 | Requirements | Founder's answer to DEC-005, 2026-12-11 | AR-001 | UC-002 Ready for Approval | Approved SR-008; design Ready | UC-002 | (N): the test instance updates what the product's Settings can; the rest stays on the file import; back to architecture review |
+| SR-009 | Design | IR-001 DI-001 (implementation) | DI-001 | Design approved (ARCH-REV-002) | Design revised; re-review | UC-005, UC-003 (invariant enforcement) | Launch intake captures the edit setting before AppConfig loads `.env` (option A) |
 
 ## Revision Entries
 
@@ -98,3 +99,20 @@
 
 - `/architecture_reviewer`: Pass on SR-007/SR-008, Medium / High, 9.9/10; AR-001…AR-004 resolved. Two Low findings (AR-005 Design Walk, AR-006 Use Cases) are left for implementation to fix in passing; see design-review-report.md. The Pass counts as design approval (founder rule). The reviewer routes the package to `/implementation_engineer`; there is no Solution Designer forward.
 - AR-005 and AR-006 (written Lows) were fixed by the Solution Designer in its own documents the same day, so implementation need not touch them. There is no structural change.
+
+### SR-009 — DI-001: edit setting taken by a launch intake
+
+- Trigger: implementation IR-001 DI-001, with a probe (S-34). Reading `AUTOBYTEUS_EDIT_TEST_VAULT` from `process.env` did not keep a data-folder `.env` out: `AppConfig.initialize` copies the `.env` into `process.env` before server-runtime runs.
+- Consequence as built:
+  - a Settings write of the name makes a selector-only instance editable;
+  - a non-real-data node without a selector fails startup and cannot be fixed from Settings.
+- Decision (Solution Designer, Design Impact; intended behavior unchanged): option A.
+  - New `test-vault/test-vault-edit-intake.ts`, imported second in `app.ts`. It captures and deletes the launch value; server-runtime uses `launchTestVaultEditSetting()`.
+  - A `.env` line is ignored. B (forbid the generic setting) is not needed once the `.env` is ignored. C (accept) was rejected because it breaks the invariant.
+- Also confirmed: implementation's narrowing of the live-test module-graph guard (exactly the import-free naming leaves, plus no `node:sqlite`) matches the design's Dependency Rules and is now written there.
+- Classification: Medium / High (unchanged). Route: Architecture Design Complete → `/architecture_reviewer` (a High-risk design revision before dependent implementation).
+- Design case: docs/design-cases.md Case 46 added (the number is final at merge, per that file's rule).
+
+### Review note — ARCH-REV-003 Pass (SR-009), 2026-12-11
+
+- Pass, 9.9/10. The reviewer routes to `/implementation_engineer`. AR-007 (data-contract reader row), AR-008 (DI-001 regression tests in the Guidance) and AR-009 (inventory line) were fixed by the Solution Designer in its own documents. The code-comment part of AR-007 and the two tests are implementation's, and are named in the Guidance.

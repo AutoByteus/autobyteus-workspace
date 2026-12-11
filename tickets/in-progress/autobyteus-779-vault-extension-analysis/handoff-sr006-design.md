@@ -71,3 +71,11 @@ The route is recorded below after `get_handoff_rules`.
 - AR-002…AR-004: fixed in design-spec.md (SR-007).
 - Requirements: Approved, SR-008.
 - Route: Architecture Design Complete (Medium / High) → `/architecture_reviewer`.
+
+## Round 3 (SR-009), after IR-001 DI-001
+
+- DI-001 (data-folder `.env` turns editing on) is fixed in the design by option A: a launch intake module, imported second in `app.ts`, captures and deletes `AUTOBYTEUS_EDIT_TEST_VAULT` before `AppConfig` loads the `.env`.
+- Intended behavior unchanged; no new user decision.
+- Implementation commits so far: db13ef5bdf (code), 34faf39327 (docs), 2816a4f7e2 (ticket) on the ticket branch.
+- Route: `/architecture_reviewer` (High risk; design revision).
+- Also: `docs/design-cases.md` Case 46 (this design mistake) was added by the Solution Designer and is uncommitted in the worktree; commit it with the ticket.

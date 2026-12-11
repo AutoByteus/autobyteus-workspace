@@ -1,11 +1,11 @@
 # IMP-02 Electron server env spec + marker integration test
 # command: (cd autobyteus-web) pnpm exec vitest run --config electron/vitest.config.ts electron/server/__tests__/serverRuntimeEnv.spec.ts; NUXT_TEST=true pnpm exec vitest run tests/integration/isolated-launch-marker.integration.test.ts
-# commit: f527ea0a18 + IR-001 working tree
-# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T05:58:47Z; load { 54.59 55.43 62.02 }
+# commit: 2816a4f7e2 + IR-002 working tree
+# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T06:07:23Z; load { 27.34 38.16 49.87 }
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly 1ms
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001) 1ms
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available 0ms
- ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > passes no location of the server's state, own or inherited (autobyteus-623 REQ-010) 1ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > passes no location of the server's state, own or inherited (autobyteus-623 REQ-010) 0ms
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > merges runtime override values last 0ms
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005) 0ms
  ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values 0ms
