@@ -13,6 +13,7 @@ import {
   readJsonlRecords,
   readLastJsonlRecord,
   repairJsonlDamagedEnd,
+  scanJsonlRecordsFromEnd,
   scanJsonlRecordsFromStart,
   serializeJsonlRecords,
 } from '../../../src/memory/store/jsonl-log-file.js';
@@ -247,5 +248,59 @@ describe('scanJsonlRecordsFromStart and readLastJsonlRecord (bounded, read-only)
     expect(readLastJsonlRecord(fileWith(line(A), line(big('long'))))).toEqual(big('long'));
     expect(readLastJsonlRecord(fileWith(''))).toBeNull();
     expect(readLastJsonlRecord(path.join(os.tmpdir(), 'no-such-jsonl-file'))).toBeNull();
+  });
+});
+
+describe('scanJsonlRecordsFromEnd (bounded, read-only; the mirror of the forward scan, autobyteus-83 SR-011)', () => {
+  const big = (id: string) => ({ id, content: 'ü日本語✓'.repeat(9000) });
+  const idsFromEnd = (filePath: string, stopAt?: string): unknown[] => {
+    const seen: unknown[] = [];
+    scanJsonlRecordsFromEnd(filePath, (record) => { seen.push(record.id); return record.id !== stopAt; });
+    return seen;
+  };
+
+  it('visits the complete records last first across chunk boundaries and stops when told to', () => {
+    const records = [big('a'), { id: 'b' }, big('c'), big('d'), { id: 'e' }];
+    const filePath = fileWith(...records.map(line));
+    expect(idsFromEnd(filePath)).toEqual(['e', 'd', 'c', 'b', 'a']);
+    expect(idsFromEnd(filePath, 'c')).toEqual(['e', 'd', 'c']);
+    const all: unknown[] = [];
+    scanJsonlRecordsFromEnd(filePath, (record) => { all.push(record); return true; });
+    expect(all).toEqual([...records].reverse());
+  });
+
+  it('joins a line split across a chunk edge, also when one record is longer than a chunk', () => {
+    const filePath = fileWith(line(A), line(big('long')), line(B));
+    const seen: unknown[] = [];
+    scanJsonlRecordsFromEnd(filePath, (record) => { seen.push(record); return true; });
+    expect(seen).toEqual([B, big('long'), A]);
+  });
+
+  it('counts a last record whose newline never landed and skips zero bytes after the last record', () => {
+    expect(idsFromEnd(fileWith(line(A), JSON.stringify(B)))).toEqual(['b', 'a']);
+    expect(idsFromEnd(fileWith(line(A), line(B), zeros(40)))).toEqual(['b', 'a']);
+  });
+
+  it('skips a damaged end, and ends at damage before it (the forward scan stops there too)', () => {
+    expect(idsFromEnd(fileWith(line(A), line(B), '{"id":"cu'))).toEqual(['b', 'a']);
+    const damagedBefore = fileWith(line(A), '{"id":"cu\n', line(B));
+    expect(idsFromEnd(damagedBefore)).toEqual(['b']);
+    const before = fs.readFileSync(damagedBefore);
+    idsFromEnd(damagedBefore);
+    expect(fs.readFileSync(damagedBefore).equals(before)).toBe(true);
+  });
+
+  it('visits nothing for an empty or a missing file, and never throws for one', () => {
+    expect(idsFromEnd(fileWith(''))).toEqual([]);
+    expect(idsFromEnd(fileWith(zeros(10)))).toEqual([]);
+    expect(() => scanJsonlRecordsFromEnd(path.join(os.tmpdir(), 'no-such-jsonl-file'), () => true)).not.toThrow();
+    expect(idsFromEnd(path.join(os.tmpdir(), 'no-such-jsonl-file'))).toEqual([]);
+  });
+
+  it('visits what the forward scan visits, in reverse', () => {
+    const filePath = fileWith(...[big('a'), { id: 'b' }, big('c'), { id: 'd' }, big('e')].map(line));
+    const forward: unknown[] = [];
+    scanJsonlRecordsFromStart(filePath, (record) => { forward.push(record.id); return true; });
+    expect(idsFromEnd(filePath)).toEqual(forward.reverse());
   });
 });

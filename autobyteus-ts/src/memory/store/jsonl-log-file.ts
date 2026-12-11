@@ -206,30 +206,67 @@ export const scanJsonlRecordsFromStart = (
 };
 
 /**
- * Read-only: the last complete record of the file (null when there is none). It reads the end of the file in growing
- * windows, so a long log is not read whole; a damaged end is skipped, as the next append would cut it.
+ * Read-only and bounded by what `visit` asks for: the mirror of `scanJsonlRecordsFromStart`. It reads the file's end in
+ * chunks and visits the complete records last first, until `visit` returns `false` or the start of the file is reached. A
+ * line split across a chunk edge is joined before it is parsed. A damaged end (the last non-empty line, when it is not a
+ * complete record) is skipped, as the next append would cut it; any other line that is not a complete record is damage the
+ * line rule never repairs and ends the scan, as it does the forward scan. Nothing is cut or rewritten; a missing file visits
+ * nothing.
  */
-export const readLastJsonlRecord = (filePath: string): Record<string, unknown> | null => {
-  if (!fs.existsSync(filePath)) return null;
+export const scanJsonlRecordsFromEnd = (
+  filePath: string,
+  visit: (record: Record<string, unknown>) => boolean,
+): void => {
+  if (!fs.existsSync(filePath)) return;
   const size = fs.statSync(filePath).size;
-  if (size === 0) return null;
+  if (size === 0) return;
   const fd = fs.openSync(filePath, 'r');
   try {
-    for (let window = Math.min(size, TAIL_CHECK_BYTES); ; window = Math.min(size, window * 2)) {
-      const tail = Buffer.alloc(window);
-      fs.readSync(fd, tail, 0, window, size - window);
-      // Unless the window is the whole file, its first line may be partial.
-      const firstLineStart = window === size ? 0 : tail.indexOf(NEWLINE) + 1;
-      const lines = firstLineStart > 0 || window === size ? splitLines(tail.subarray(firstLineStart)) : [];
+    const chunk = Buffer.alloc(SCAN_CHUNK_BYTES);
+    // The bytes after the current chunk that start a line the chunk does not begin: that line's own start is further back.
+    let carry: Buffer = Buffer.alloc(0);
+    let end = size;
+    let atFileEnd = true;
+    while (end > 0) {
+      const start = Math.max(0, end - SCAN_CHUNK_BYTES);
+      const length = end - start;
+      fs.readSync(fd, chunk, 0, length, start);
+      const bytes = Buffer.concat([chunk.subarray(0, length), carry]);
+      // Unless this chunk begins the file, its first line may be partial: it waits for the chunk before.
+      const firstNewline = start === 0 ? -1 : bytes.indexOf(NEWLINE);
+      if (start > 0 && firstNewline === -1) {
+        carry = bytes;
+        end = start;
+        continue;
+      }
+      const whole = start === 0 ? bytes : bytes.subarray(firstNewline + 1);
+      carry = start === 0 ? Buffer.alloc(0) : Buffer.from(bytes.subarray(0, firstNewline + 1));
+      const lines = splitLines(whole);
       for (let index = lines.length - 1; index >= 0; index -= 1) {
         const line = lines[index]!;
         if (line.trimmed.length === 0) continue;
         const record = parseCompleteRecord(line.trimmed);
-        if (record) return record;
+        const damagedEnd = !record && atFileEnd;
+        atFileEnd = false;
+        if (damagedEnd) continue;
+        if (!record || !visit(record)) return;
       }
-      if (window === size) return null;
+      end = start;
     }
   } finally {
     fs.closeSync(fd);
   }
+};
+
+/**
+ * Read-only: the last complete record of the file (null when there is none). It reads the end of the file in chunks, so a
+ * long log is not read whole; a damaged end is skipped, as the next append would cut it.
+ */
+export const readLastJsonlRecord = (filePath: string): Record<string, unknown> | null => {
+  let last: Record<string, unknown> | null = null;
+  scanJsonlRecordsFromEnd(filePath, (record) => {
+    last = record;
+    return false;
+  });
+  return last;
 };
