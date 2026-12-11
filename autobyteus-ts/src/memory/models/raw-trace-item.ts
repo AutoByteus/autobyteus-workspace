@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { contextFileReferenceToDict, type ContextFileReference } from '../../agent/message/context-file-reference.js';
 import { parseRawTraceFileAttachments, validateFileAttachments } from './raw-trace-attachments.js';
 
@@ -31,6 +32,12 @@ export type RawTraceItemOptions = {
   /** On a `user` trace: the peer node whose owner wrote it (autobyteus-677 REQ-003); absent for this node's person. */
   peerOwnerNode?: string | null;
 };
+
+/**
+ * A new raw-trace id: the time it was observed plus a random part. Several traces can be written in one
+ * millisecond (a turn takes several inputs at one request boundary), and a compaction refuses duplicate ids.
+ */
+export const createRawTraceId = (observedAtMs: number = Date.now()): string => `rt_${observedAtMs}_${randomUUID()}`;
 
 export class RawTraceItem {
   id: string;

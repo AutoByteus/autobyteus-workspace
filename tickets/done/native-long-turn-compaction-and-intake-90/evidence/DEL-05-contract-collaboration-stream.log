@@ -1,0 +1,250 @@
+# command: pnpm -C autobyteus-collaboration-stream-contracts test
+# commit: 479c19d9c0
+# date: 2026-12-11T01:35:08Z
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-collaboration-stream-contracts
+> pnpm build && node --test tests/*.test.mjs
+
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: an Org's view shows an agent's status (autobyteus-688 C-6)
+ok 1 - an Org's view shows an agent's status (autobyteus-688 C-6)
+  ---
+  duration_ms: 2.507583
+  type: 'test'
+  ...
+# Subtest: an Org's view carries no agent conversation and no content batch (autobyteus-688 C-6)
+ok 2 - an Org's view carries no agent conversation and no content batch (autobyteus-688 C-6)
+  ---
+  duration_ms: 0.744125
+  type: 'test'
+  ...
+# Subtest: an Agent root view is its own agent's: the runs it delegated, their statuses and input are not in it (autobyteus-461 SR-083, SR-084)
+ok 3 - an Agent root view is its own agent's: the runs it delegated, their statuses and input are not in it (autobyteus-461 SR-083, SR-084)
+  ---
+  duration_ms: 2.770792
+  type: 'test'
+  ...
+# Subtest: an Agent root view correlates its agent, and carries no message log (autobyteus-358)
+ok 4 - an Agent root view correlates its agent, and carries no message log (autobyteus-358)
+  ---
+  duration_ms: 0.618959
+  type: 'test'
+  ...
+# Subtest: an Agent root view names its live sequence, or null for a stored view; the field is required (autobyteus-358)
+ok 5 - an Agent root view names its live sequence, or null for a stored view; the field is required (autobyteus-358)
+  ---
+  duration_ms: 0.693542
+  type: 'test'
+  ...
+# Subtest: Agent root events, lifecycle and commands use root kind 'agent'; SEND_MESSAGE takes mentions
+ok 6 - Agent root events, lifecycle and commands use root kind 'agent'; SEND_MESSAGE takes mentions
+  ---
+  duration_ms: 1.527292
+  type: 'test'
+  ...
+# Subtest: Org trees have their own parts only: no collaborators list, no delegated runs (SR-084)
+ok 7 - Org trees have their own parts only: no collaborators list, no delegated runs (SR-084)
+  ---
+  duration_ms: 1.065167
+  type: 'test'
+  ...
+# Subtest: an Agent root's message event carries its two parties; each names its run ID, its address and its node when another (autobyteus-565)
+ok 8 - an Agent root's message event carries its two parties; each names its run ID, its address and its node when another (autobyteus-565)
+  ---
+  duration_ms: 1.556792
+  type: 'test'
+  ...
+# Subtest: participant messages carry stored messages of every root kind; a Team message may be empty (autobyteus-358)
+ok 9 - participant messages carry stored messages of every root kind; a Team message may be empty (autobyteus-358)
+  ---
+  duration_ms: 2.716833
+  type: 'test'
+  ...
+# Subtest: a page is at most 50, says whether older ones follow, and starts after a strict cursor (autobyteus-565)
+ok 10 - a page is at most 50, says whether older ones follow, and starts after a strict cursor (autobyteus-565)
+  ---
+  duration_ms: 0.968209
+  type: 'test'
+  ...
+# Subtest: counterparts name each other agent the tree does not: past (autobyteus-469 D-5), another local run, another node (autobyteus-565)
+ok 11 - counterparts name each other agent the tree does not: past (autobyteus-469 D-5), another local run, another node (autobyteus-565)
+  ---
+  duration_ms: 1.251208
+  type: 'test'
+  ...
+# Subtest: current versionless Org snapshot carries exact live held/queued state
+ok 12 - current versionless Org snapshot carries exact live held/queued state
+  ---
+  duration_ms: 13.443625
+  type: 'test'
+  ...
+# Subtest: rejects duplicate/unowned input projections and missing live input field
+ok 13 - rejects duplicate/unowned input projections and missing live input field
+  ---
+  duration_ms: 6.948833
+  type: 'test'
+  ...
+# Subtest: live projection is strict and has no durable outbox or retired child fields
+ok 14 - live projection is strict and has no durable outbox or retired child fields
+  ---
+  duration_ms: 1.589209
+  type: 'test'
+  ...
+# Subtest: a wire Org tree of members without a pending switch is valid
+ok 15 - a wire Org tree of members without a pending switch is valid
+  ---
+  duration_ms: 8.168708
+  type: 'test'
+  ...
+# Subtest: a direct Agent that carries pendingRuntimeSwitch is not a wire tree
+ok 16 - a direct Agent that carries pendingRuntimeSwitch is not a wire tree
+  ---
+  duration_ms: 2.1445
+  type: 'test'
+  ...
+# Subtest: an Agent of a mounted Team that carries pendingRuntimeSwitch is not a wire tree
+ok 17 - an Agent of a mounted Team that carries pendingRuntimeSwitch is not a wire tree
+  ---
+  duration_ms: 4.412709
+  type: 'test'
+  ...
+# Subtest: a view carries no remote rows or their summaries: a peer run is a row of the run's tree (autobyteus-461 SR-084)
+ok 18 - a view carries no remote rows or their summaries: a peer run is a row of the run's tree (autobyteus-461 SR-084)
+  ---
+  duration_ms: 2.138625
+  type: 'test'
+  ...
+# Subtest: a view takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)
+ok 19 - a view takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)
+  ---
+  duration_ms: 0.231041
+  type: 'test'
+  ...
+# Subtest: requires explicit family and exact matching branch
+ok 20 - requires explicit family and exact matching branch
+  ---
+  duration_ms: 4.645667
+  type: 'test'
+  ...
+# Subtest: parses a native AGY Org snapshot at root, direct Agent, nested Team and nested Agent scopes
+ok 21 - parses a native AGY Org snapshot at root, direct Agent, nested Team and nested Agent scopes
+  ---
+  duration_ms: 3.359833
+  type: 'test'
+  ...
+# Subtest: keeps all pre-existing Org snapshot runtime kinds valid
+ok 22 - keeps all pre-existing Org snapshot runtime kinds valid
+  ---
+  duration_ms: 0.515375
+  type: 'test'
+  ...
+# Subtest: requires sequenced events and an exact Org-root client command
+ok 23 - requires sequenced events and an exact Org-root client command
+  ---
+  duration_ms: 0.974167
+  type: 'test'
+  ...
+# Subtest: requires one correlated status for every live own Agent; the runs it delegated are its tree's rows (SR-083, SR-084)
+ok 24 - requires one correlated status for every live own Agent; the runs it delegated are its tree's rows (SR-083, SR-084)
+  ---
+  duration_ms: 1.308584
+  type: 'test'
+  ...
+# Subtest: rejects duplicate and sidecar AgentOrg member identities
+ok 25 - rejects duplicate and sidecar AgentOrg member identities
+  ---
+  duration_ms: 0.463292
+  type: 'test'
+  ...
+# Subtest: requires each configured Team coordinator to be one of that Team's direct Agents
+ok 26 - requires each configured Team coordinator to be one of that Team's direct Agents
+  ---
+  duration_ms: 0.545625
+  type: 'test'
+  ...
+# Subtest: an Org's own agents are correlated by run identity and address
+ok 27 - an Org's own agents are correlated by run identity and address
+  ---
+  duration_ms: 0.562375
+  type: 'test'
+  ...
+# Subtest: autobyteus-448: an Org's own agent status carries the required running background task count
+ok 28 - autobyteus-448: an Org's own agent status carries the required running background task count
+  ---
+  duration_ms: 0.800417
+  type: 'test'
+  ...
+# Subtest: run-status: a client subscribes and unsubscribes by run (kind and ID)
+ok 29 - run-status: a client subscribes and unsubscribes by run (kind and ID)
+  ---
+  duration_ms: 2.673625
+  type: 'test'
+  ...
+# Subtest: run-status: the server's snapshot, change and tree notice
+ok 30 - run-status: the server's snapshot, change and tree notice
+  ---
+  duration_ms: 1.629791
+  type: 'test'
+  ...
+# Subtest: run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node
+ok 31 - run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node
+  ---
+  duration_ms: 1.132875
+  type: 'test'
+  ...
+# Subtest: run-status (SR-090): a client asks the nodes of held peer runs again, by run ID
+ok 32 - run-status (SR-090): a client asks the nodes of held peer runs again, by run ID
+  ---
+  duration_ms: 0.462
+  type: 'test'
+  ...
+# Subtest: run-tree (autobyteus-461 SR-084): a row with its launch and peer answer; a row error has no target; unknown fields are refused
+ok 33 - run-tree (autobyteus-461 SR-084): a row with its launch and peer answer; a row error has no target; unknown fields are refused
+  ---
+  duration_ms: 3.95975
+  type: 'test'
+  ...
+# Subtest: run-tree (autobyteus-669 S-4): a row names its run's definition, optionally; an empty one is refused
+ok 34 - run-tree (autobyteus-669 S-4): a row names its run's definition, optionally; an empty one is refused
+  ---
+  duration_ms: 0.52625
+  type: 'test'
+  ...
+# Subtest: run-tree: the view stream's tree snapshot and a numbered change event (agent and org views)
+ok 35 - run-tree: the view stream's tree snapshot and a numbered change event (agent and org views)
+  ---
+  duration_ms: 1.198958
+  type: 'test'
+  ...
+# Subtest: run-tree: a client applies a change to the rows it has, in display order (a new row under its parent, siblings in the order they came)
+ok 36 - run-tree: a client applies a change to the rows it has, in display order (a new row under its parent, siblings in the order they came)
+  ---
+  duration_ms: 0.326666
+  type: 'test'
+  ...
+# Subtest: the one task-execution key: agent:<id> or team:<id> (autobyteus-435)
+ok 37 - the one task-execution key: agent:<id> or team:<id> (autobyteus-435)
+  ---
+  duration_ms: 0.399459
+  type: 'test'
+  ...
+# Subtest: the shared team status fold ranks offline < idle < error < initializing < running
+ok 38 - the shared team status fold ranks offline < idle < error < initializing < running
+  ---
+  duration_ms: 0.469541
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 409.719
+=== exit=0

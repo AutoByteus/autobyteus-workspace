@@ -1,0 +1,10 @@
+# IMP-03
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 12516feb7f
+# Environment: Linux 6.12 (container, root), pnpm 10.28.2
+# Date: 2026-12-10
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.5s
+[typecheck] server tests (tsconfig.tests.json): 870 errors, exit 2, 57.2s
+[typecheck] production errors: 0; test-file errors: 870 in 283 files (baseline 870 in 283 files)
+[typecheck] PASS

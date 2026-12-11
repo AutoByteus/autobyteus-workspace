@@ -24,7 +24,6 @@ export type AgentRunCompactionRecoveryCapability =
       readonly kind: "supported";
       getSnapshot(): CompactionRecoveryBlock | null;
       authorize(input: CompactionRetryRequest): Promise<"accepted" | "stale" | "stopped">;
-      revokeUnused(input: CompactionRetryRequest & { reason: string }): Promise<"revoked" | "stale" | "in_use">;
     };
 
 /**

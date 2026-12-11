@@ -15,6 +15,13 @@ export type CompactionThresholdEpisode =
       postCompactionTargetTokens: number;
       firstObservedPromptTokens: number;
       diagnosticEmitted: true;
+    }
+  | {
+      /** A proactive attempt failed: the next automatic attempt waits for growth or the hard cap (QR-002). */
+      kind: 'failed_awaiting_growth';
+      budgetKey: string;
+      failedOperationId: string;
+      failedAtObservedPromptTokens: number;
     };
 
 export type CompactionPressure = 'none' | 'proactive' | 'hard_input_cap';
@@ -58,6 +65,14 @@ export class CompactionThresholdGate {
 
     if (planningBudget.observedPromptTokens < planningBudget.triggerThresholdTokens) {
       return { episode: { kind: 'ready' }, action: 'reset' };
+    }
+
+    if (episode.kind === 'failed_awaiting_growth') {
+      const grown = planningBudget.observedPromptTokens - episode.failedAtObservedPromptTokens
+        >= Math.ceil(0.10 * planningBudget.triggerThresholdTokens);
+      return grown
+        ? { episode: { kind: 'ready' }, action: 'request', requestKind: 'threshold_crossing' }
+        : { episode, action: 'none' };
     }
 
     if (episode.kind === 'awaiting_below_observation') {

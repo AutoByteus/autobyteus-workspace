@@ -1,3 +1,4 @@
+import { AgentTurn } from '../../../src/agent/agent-turn.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -89,7 +90,7 @@ describe('user raw file attachment facts', () => {
     const processed = AgentInputUserMessage.fromDict(original.toDict());
     processed.content = 'processed';
     processed.contextFiles = [new ContextFile('/provider/image.png', ContextFileType.IMAGE)];
-    const context = { state: { memoryManager: manager, activeTurn: { turnId } }, agentId: 'agent' } as any;
+    const context = { state: { memoryManager: manager, activeTurn: new AgentTurn(turnId) }, agentId: 'agent' } as any;
     await new MemoryIngestInputProcessor().process(processed, context, new UserMessageReceivedEvent(original));
     let rows = store.listTurnRawTracesOrdered();
     expect(rows).toHaveLength(1);

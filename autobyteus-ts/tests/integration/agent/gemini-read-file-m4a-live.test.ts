@@ -26,6 +26,7 @@ import { registerReadFileTool } from '../../../src/tools/file/read-file.js';
 import { defaultToolRegistry } from '../../../src/tools/registry/tool-registry.js';
 import type { GeminiRuntimeResolver } from '../../../src/utils/gemini-runtime.js';
 import { liveProviderTest } from '../../../../test-support/test-vault/test-vault.js';
+import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
 
 const LIVE_FLAG_ENV = 'AUTOBYTEUS_RUN_GEMINI_M4A_LIVE';
 const LIVE_MODEL_ENV = 'AUTOBYTEUS_GEMINI_M4A_LIVE_MODEL';
@@ -129,7 +130,7 @@ runLiveM4aIntegration('Gemini read_file .m4a live integration (env gated)', () =
     expect(pipelineResult.llmUserMessage).not.toBeNull();
     expect(pipelineResult.llmUserMessage?.audio_urls).toEqual([workspaceAudioPath]);
 
-    const request = await new LLMRequestAssembler(memoryManager).prepareRequest(
+    const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager), 
       pipelineResult.llmUserMessage,
       { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1` } as any,
       'You are validating direct Gemini audio input. Follow the user transcription instruction.',

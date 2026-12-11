@@ -8,7 +8,7 @@ import {
 const budget = (observedPromptTokens: number, triggerThresholdTokens = 1_000) =>
   resolveCompactionPlanningBudget(
     { inputBudget: 5_000, triggerThresholdTokens },
-    observedPromptTokens,
+    observedPromptTokens, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
   );
 
 const acceptedEpisode = (): CompactionThresholdEpisode => ({

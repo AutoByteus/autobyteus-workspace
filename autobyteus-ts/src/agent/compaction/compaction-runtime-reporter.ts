@@ -54,6 +54,11 @@ export class CompactionRuntimeReporter {
     console.info('compaction_budget_skipped_no_usage', { agent_id: this.agentId, ...payload });
   }
 
+  /** One failed summary attempt of a compaction (the attempt continues with the next one, or fails). */
+  logSummaryAttemptFailed(payload: { compaction_operation_id: string; mode: string; attempt: number; code: string | null }): void {
+    console.warn('compaction_summary_attempt_failed', { agent_id: this.agentId, ...payload });
+  }
+
   reportInadequateReduction(input: {
     turnId: string;
     completedOperationId: string | null;

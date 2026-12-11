@@ -341,7 +341,11 @@ attempt.
 an application's terminate) first runs the same fence
 (`fenceInputAndInterruptForRootShutdown`): it interrupts the active turn and
 cancels queued input that has not started, then prepares and finishes the
-termination as before. `stopAllAgentRuns` (server shutdown) fences every run
+termination as before. An input a backend returns undelivered after the fence
+(a native message offered to the turn the fence interrupts) is cancelled the
+same way (`AGENT_RUN_TERMINATED_BEFORE_INPUT_FORWARD`) instead of requeued, so
+no new turn starts (autobyteus-90 AR-002). Without the fence such an input is
+requeued as above. `stopAllAgentRuns` (server shutdown) fences every run
 at once, then finishes them one by one. A fence that is not accepted leaves the
 run root-fenced but active: Terminate reports the existing not-found/rejected
 result, a retry runs a new fence attempt, and shutdown reports that run as not
@@ -577,8 +581,19 @@ sets `undeliveredRetryAsStart` (Claude `CLAUDE_APPEND_TURN_MISMATCH`, Codex
 entry then returns to its FIFO position, marked as never to be appended into T
 again. It starts the next turn after T's terminal, or appends into a different
 later turn. An RPC-level steer rejection or a post-RPC steer id mismatch stays a
-visible failure. Native AutoByteus declares append unsupported, so its input
-waits for the canonical terminal and becomes one later `start_turn`.
+visible failure.
+
+Native AutoByteus also declares append support (autobyteus-90). The backend
+offers the message to the running turn (`Agent.appendToActiveTurn(T, message)`);
+the turn takes it at its next request boundary, after that boundary's
+compaction step and before the request is sent, and the dispatch then resolves
+as forwarded into T. A turn that ends, is stopped, or whose runtime stops before
+taking the message refuses it, and the backend reports it undelivered
+(`AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT`, "Turn 'T' ended before it took this
+message.", `undeliveredRetryAsStart`): nothing of it was recorded or sent, so
+the entry returns to its FIFO place and starts the next turn. The dispatch stays
+claimed while the offer waits, so a second message waits for the first, as for
+every backend.
 
 A runtime that cannot take a message into a running turn (ACP, Grok Build)
 refuses a `start_turn` that meets a turn it started on its own as undelivered:

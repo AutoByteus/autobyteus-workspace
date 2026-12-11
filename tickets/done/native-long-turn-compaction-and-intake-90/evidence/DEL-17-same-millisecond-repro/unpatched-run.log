@@ -1,0 +1,42 @@
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/compaction-target-unattainable-recovery/autobyteus-ts
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > DEL-90 deterministic: turn input and taken message ingested in the same millisecond
+Registered AgentContext for agent_id 'golden_tester_1822'. Total registered contexts: 1
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > DEL-90 deterministic: turn input and taken message ingested in the same millisecond
+Unregistered AgentContext for agent_id 'golden_tester_1822'.
+
+stdout | tests/integration/agent/zz-del90-diag.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/integration/agent/zz-del90-diag.test.ts (41 tests | 1 failed | 40 skipped) 8209ms
+         × DEL-90 deterministic: turn input and taken message ingested in the same millisecond 8207ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent/zz-del90-diag.test.ts > agent loop golden event sequences > messages offered to a running turn (DS-006) > a message taken with the turn input into a failing call (AC-012, REQ-013) > DEL-90 deterministic: turn input and taken message ingested in the same millisecond
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/agent/zz-del90-diag.test.ts:869:20
+    867|         fs.appendFileSync('/tmp/ab90-del/diag/deterministic.txt', JSON…
+    868|           errors: h.log.filter((e: any) => e.kind === 'event.agent_err…
+    869|         expect(ok).toBe(true);
+       |                    ^
+    870|         await expect(offered).resolves.toEqual({ kind: 'taken', turnId…
+    871|       }, 30_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 40 skipped (41)
+   Start at  01:48:18
+   Duration  9.82s (transform 1.06s, setup 63ms, import 1.38s, tests 8.21s, environment 0ms)
+

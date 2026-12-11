@@ -1,0 +1,15 @@
+# IMP-33
+# Command: cd autobyteus-ts && npx tsc --noEmit -p . --noUnusedLocals --noUnusedParameters | grep TS6133/6192/6196/6198/6205 | grep -F -f <src files changed in 3c3c1dc497..HEAD>; same for autobyteus-server-ts with tsconfig.build.json
+# Commit: cad6c0be93
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# CR-007. Before the fix (32514ac7de) the autobyteus-ts sweep listed exactly the three names CRR-002 named; after it, nothing.
+
+== autobyteus-ts at 32514ac7de (before):
+src/agent/runtime/agent-worker.ts(9,3): error TS6133: 'ShutdownRequestedEvent' is declared but its value is never read.
+src/memory/memory-manager.ts(33,8): error TS6133: 'PendingCompactionRequest' is declared but its value is never read.
+src/memory/memory-manager.ts(61,43): error TS6133: 'OPERATION_BOUNDARY_TRACE_TYPE' is declared but its value is never read.
+== autobyteus-ts at cad6c0be93 (38 touched src files):
+hits in touched files: 0
+== autobyteus-server-ts at cad6c0be93 (8 touched src files):
+hits in touched files: 0

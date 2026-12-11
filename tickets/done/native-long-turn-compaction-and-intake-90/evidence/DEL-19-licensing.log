@@ -1,0 +1,4 @@
+# DEL-19-licensing (DR-002), commit 9f523c80e8, 2026-12-11T03:06:57Z
+# command: python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9531

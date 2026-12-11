@@ -247,25 +247,24 @@ describe("AgentRun input preface (DS-003)", () => {
     warn.mockRestore();
   });
 
-  it("never puts a notice in front of the compaction-recovery dispatch", async () => {
+  it("dispatches nothing and takes no notice while a compaction block holds the turn", async () => {
     const port = createPrefacePort();
     let block = {
-      operationId: "op-1", failureEpoch: 1, position: { kind: "next_turn", failedTurnId: "turn-0" },
+      operationId: "op-1", failureEpoch: 1, heldTurnId: "turn-0",
       state: "awaiting_user", code: "COMPACTION_FAILED", message: "Compaction failed.",
     };
     const compactionRecovery = {
       kind: "supported" as const,
       getSnapshot: () => block,
       authorize: vi.fn(async () => { block = { ...block, state: "authorized" }; return "accepted"; }),
-      revokeUnused: vi.fn(async () => undefined),
     };
     const harness = createHarness({ inputPreface: port, compactionRecovery });
 
-    await harness.run.postUserMessage(new AgentInputUserMessage("continue after the failed compaction"));
+    await harness.run.postUserMessage(new AgentInputUserMessage("retry the compaction"));
 
-    await vi.waitFor(() => expect(harness.backend.dispatchUserInput).toHaveBeenCalledOnce());
-    expect(compactionRecovery.authorize).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(compactionRecovery.authorize).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(harness.backend.dispatchUserInput).not.toHaveBeenCalled();
     expect(port.takePreface).not.toHaveBeenCalled();
-    expect(dispatchedMessage(harness).content).toBe("continue after the failed compaction");
   });
 });

@@ -31,8 +31,6 @@ export type AgentRunBackendInputDispatchResult = Readonly<{
    *   reconciled from the backend's snapshot before every claim, holds it while that turn runs.
    */
   undeliveredRetryAsStart?: true;
-  /** Native recovery dispatch failures distinguish proof from uncertainty. */
-  delivery?: "not_delivered" | "uncertain";
 }>;
 
 export type AgentRunInputRejectionCode =

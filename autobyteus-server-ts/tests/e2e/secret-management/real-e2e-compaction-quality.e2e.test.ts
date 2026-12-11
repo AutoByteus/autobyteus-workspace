@@ -6,6 +6,7 @@ import type { CompleteResponse } from 'autobyteus-ts/llm/utils/response-types.js
 import { CompactionContentBuilder } from 'autobyteus-ts/memory/compaction/compaction-content-builder.js';
 import type { CompactionExecutionMetadata } from 'autobyteus-ts/memory/compaction/compaction-execution.js';
 import { CompactionSummarizer } from 'autobyteus-ts/memory/compaction/compaction-summarizer.js';
+import { resolveCompactionPlanningBudget } from 'autobyteus-ts/memory/compaction/compaction-planning-budget.js';
 import { COMPACTION_SUMMARY_HEADINGS } from 'autobyteus-ts/memory/compaction/compaction-summary-parser.js';
 import { LlmPhaseSummaryPort } from 'autobyteus-ts/agent/loop/llm-phase-summary-port.js';
 import { resolveLlmRequestCapacity } from 'autobyteus-ts/agent/token-budget.js';
@@ -93,6 +94,9 @@ const assertEssentialRetention = (summary: string) => {
             baselineMessages: [new Message(MessageRole.SYSTEM, { content: AGENT_SYSTEM_PROMPT }), ...units.flatMap(u => u.messages)],
             transcriptContent: new CompactionContentBuilder().build(units),
             operationId: `quality-${phase}`, executionTurnId: `quality-${phase}`,
+            // No observation: the summary-fit estimate uses its uncalibrated estimate (scale 1).
+            budget: resolveCompactionPlanningBudget({ inputBudget: 1, triggerThresholdTokens: 1 }, 0,
+              { messageEstimateTokens: 0, requestOverheadTokens: 0 }),
             signal: AbortSignal.timeout(400_000),
             observe: event => { if (event.outcome === 'succeeded') execution = event.execution; },
           });

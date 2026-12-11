@@ -1,0 +1,15 @@
+# IMP-22
+# Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run <the 3 web files this ticket changed>
+# Commit: 651551827b
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+
+components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+composables/agentCollaboration/__tests__/useAgentRunCollaborationSync.spec.ts
+services/agentStreaming/handlers/__tests__/agentInputStateHandler.spec.ts
+
+ ✓ composables/agentCollaboration/__tests__/useAgentRunCollaborationSync.spec.ts (1 test) 3ms
+ ✓ services/agentStreaming/handlers/__tests__/agentInputStateHandler.spec.ts (3 tests) 10ms
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 345ms
+ Test Files  3 passed (3)
+      Tests  24 passed (24)

@@ -7,7 +7,7 @@ import { parseServerMessage } from '../../protocol/messageParser';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 vi.mock('~/stores/runHistoryStore',()=>({useRunHistoryStore:()=>({applyRunNavigationEffect:vi.fn()})}));
-const block={operationId:'operation',failureEpoch:1,position:{kind:'held_turn' as const,turnId:'A-turn'},state:'awaiting_user' as const,code:'failed',message:'failed'};
+const block={operationId:'operation',failureEpoch:1,heldTurnId:'A-turn',state:'awaiting_user' as const,code:'failed',message:'failed'};
 const snapshot=(revision:number,entries:AgentInputStateDto['entries'],recovery:AgentInputStateDto['recoverableBlock']=block):AgentInputStateDto=>({run_instance_id:'live-1',revision,entries,recoverableBlock:recovery});
 const entry=(id:string,state:'held'|'queued'|'forwarded'):AgentInputStateDto['entries'][number]=>({sequence:id==='A'?1:2,message_id:id,dedupe_key:`input:${id}`,turn_id:state==='queued'?null:`${id}-turn`,content:`real ${id}`,state,sender_type:'user', accepted_at: '2026-11-23T16:55:09.000Z',file_attachments:[{uri:'/workspace/plan.md',file_type:'Markdown',file_name:'plan.md'}]});
 const context=()=>({state:{runId:'run',currentStatus:AgentStatus.Idle,recoverableBlock:null,inputProjection:null,conversation:{messages:[],updatedAt:''},pendingMessages:[],markEventMonitorPresentationChanged(){}},requirement:'real A',contextFilePaths:[],requestedSkillNames:[],submissionPending:false,get conversation(){return this.state.conversation}} as any);
@@ -30,10 +30,9 @@ describe('live compaction input projection',()=>{
   // The input state no longer holds them: they leave the tray (A's row would have come with its turn).
   handleAgentInputState(snapshot(3,[],null),c);expect(c.state.pendingMessages).toEqual([]);
  });
- it('preserves consumed A and run-level error with no active input; a new runtime clears stale badges without replay',()=>{
+ it('keeps earlier rows and shows the run-level error while a turn is held; a new runtime clears stale badges without replay',()=>{
   const c=context();c.conversation.messages=[{type:'user',messageId:'A',text:'real A',timestamp:new Date()},{type:'ai',text:'actual answer',segments:[],isComplete:true,timestamp:new Date()}];
-  const next={...block,position:{kind:'next_turn' as const,failedTurnId:'A-turn'}};
-  handleAgentInputState(snapshot(1,[entry('B','queued')],next),c);
+  handleAgentInputState(snapshot(1,[entry('B','queued')],block),c);
   expect(c.state.currentStatus).toBe(AgentStatus.Error);expect(c.conversation.messages[0].pendingInput).toBeUndefined();
   expect(c.conversation.messages[1]).toMatchObject({text:'actual answer',isComplete:true});
   expect(c.state.pendingMessages.map((m:any)=>[m.messageId,m.pendingInput.state])).toEqual([['B','queued']]);

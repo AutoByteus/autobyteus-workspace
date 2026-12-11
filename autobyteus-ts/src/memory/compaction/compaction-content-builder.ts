@@ -12,6 +12,15 @@ export type CompactionContentBuildOptions = {
 const TARGET_HISTORY_INTRODUCTION = 'Here is the conversation history of the target agent whose conversation history needs to be compacted. This conversation history is contained between the START and END separators below.';
 const TARGET_HISTORY_START_SEPARATOR = '---------------- START OF TARGET AGENT CONVERSATION HISTORY ----------------';
 const TARGET_HISTORY_END_SEPARATOR = '----------------- END OF TARGET AGENT CONVERSATION HISTORY -----------------';
+const HISTORY_OPEN_TAG = '<target_agent_conversation_history>';
+const HISTORY_CLOSE_TAG = '</target_agent_conversation_history>';
+
+/** The fixed text a transcript request carries around the rendered history (for its size bound). */
+export const TRANSCRIPT_FRAME_TEXT = [
+  TARGET_HISTORY_INTRODUCTION, '', TARGET_HISTORY_START_SEPARATOR, HISTORY_OPEN_TAG, HISTORY_CLOSE_TAG,
+  TARGET_HISTORY_END_SEPARATOR,
+].join('\n');
+
 type ProviderSafeTextBoundary = Pick<
   ProviderSafeCompactionText,
   'finalize' | 'isProviderSafeText'

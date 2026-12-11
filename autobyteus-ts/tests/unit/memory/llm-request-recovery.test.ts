@@ -40,12 +40,11 @@ describe('LLM request recovery boundary', () => {
       content: 'Failed image-bearing continuation',
       image_urls: ['data:image/png;base64,'],
     }), { turnId: 'turn-failed' });
-    manager.requestCompaction({
+    manager.requestHardCapCompaction({
       requestedTurnId: 'turn-failed',
-      requestKind: 'threshold_crossing',
       planningBudget: resolveCompactionPlanningBudget(
         { inputBudget: 10_000, triggerThresholdTokens: 8_000 },
-        9_000,
+        9_000, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
       ),
     });
 
@@ -58,7 +57,7 @@ describe('LLM request recovery boundary', () => {
       'System prompt',
       'Earlier user turn',
     ]);
-    expect(manager.getPendingCompactionRequest()).toBeNull();
+    expect(manager.hasPendingCompaction()).toBe(false);
     expect(manager.hasPendingCompaction()).toBe(false);
     expect(manager.listTurnRawTracesOrdered().map((trace) => trace.traceType)).toEqual([
       'user',

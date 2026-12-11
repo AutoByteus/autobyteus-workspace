@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RootExecutionViewDtoSchema, CollaborationStreamServerMessageSchema } from '../dist/index.js';
 const launch={runtimeKind:'autobyteus',llmModelIdentifier:'parent',llmConfig:null,autoExecuteTools:false,workspaceRootPath:null};
-const block={operationId:'op',failureEpoch:1,position:{kind:'held_turn',turnId:'turn-A'},state:'awaiting_user',code:'failed',message:'retry required'};
+const block={operationId:'op',failureEpoch:1,heldTurnId:'turn-A',state:'awaiting_user',code:'failed',message:'retry required'};
 const state={run_instance_id:'instance',revision:2,recoverableBlock:block,entries:[{sequence:1,message_id:'A',dedupe_key:'input:A',turn_id:'turn-A',state:'held',content:'real A',sender_type:'user',file_attachments:[],accepted_at:'2026-11-23T16:55:09.000Z'}]};
 const snapshot=()=>({root_subject_kind:'agent_org',root_run_id:'org',root_org:{
  base_change_sequence:0,live_sequence_id: 'live-1', last_message_change_sequence: 0,is_active:true,
@@ -14,9 +14,6 @@ const snapshot=()=>({root_subject_kind:'agent_org',root_run_id:'org',root_org:{
 test('current versionless Org snapshot carries exact live held/queued state',()=>{
  const value=snapshot();const parsed=RootExecutionViewDtoSchema.parse(value);assert.deepEqual(parsed,value);
  assert.deepEqual(CollaborationStreamServerMessageSchema.parse({type:'ROOT_EXECUTION_VIEW_SNAPSHOT',payload:value}).payload,value);
- const next=snapshot();next.root_org.agent_input_states[0].state.recoverableBlock.position={kind:'next_turn',failedTurnId:'A-completed'};
- next.root_org.agent_input_states[0].state.entries=[];
- assert.equal(RootExecutionViewDtoSchema.parse(next).root_org.agent_input_states[0].state.recoverableBlock.position.kind,'next_turn');
 });
 test('rejects duplicate/unowned input projections and missing live input field',()=>{
  const duplicate=snapshot();duplicate.root_org.agent_input_states.push(duplicate.root_org.agent_input_states[0]);
@@ -27,7 +24,8 @@ test('rejects duplicate/unowned input projections and missing live input field',
  assert.throws(()=>RootExecutionViewDtoSchema.parse(missing));
 });
 test('live projection is strict and has no durable outbox or retired child fields',()=>{
- for(const mutate of [s=>s.root_org.agent_input_states[0].state.outbox=[],s=>s.root_org.agent_input_states[0].state.revision=-1,s=>s.root_org.agent_statuses[0].recoverableBlock.childRunId='child']){
+ for(const mutate of [s=>s.root_org.agent_input_states[0].state.outbox=[],s=>s.root_org.agent_input_states[0].state.revision=-1,s=>s.root_org.agent_statuses[0].recoverableBlock.childRunId='child',
+  s=>{s.root_org.agent_input_states[0].state.recoverableBlock.position={kind:'held_turn',turnId:'turn-A'};}]){
   const value=snapshot();mutate(value);assert.throws(()=>RootExecutionViewDtoSchema.parse(value));
  }
 });

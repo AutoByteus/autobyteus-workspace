@@ -1,0 +1,22 @@
+# IMP-38
+# Command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; autobyteus-ts tsc --noEmit; unused-name sweep of the 4 changed src files
+# Commit: a3afdbeb06
+# Environment: Linux arm64 container (root), Node 22 via pnpm 10.28.2, no provider keys
+# Date: 2026-12-11
+
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.5s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 56.7s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS
+web:
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 72.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 42.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web exit=0
+errors: 202
+errors in src: 0
+unused names in changed files: 0

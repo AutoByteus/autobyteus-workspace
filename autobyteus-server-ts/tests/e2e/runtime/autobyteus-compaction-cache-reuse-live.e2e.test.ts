@@ -8,10 +8,11 @@
  * Compaction is placed the way a user's Settings change places it: each case starts with a high trigger, and after two
  * turns Settings lowers it, sized from the observed prompt H: context-size override = the model's max output + 256 + 4H
  * and trigger ratio 0.2125, so the trigger sits at 0.85H with room for the planner's target. (An override at or below
- * the model's max output leaves no input budget and hangs the run, a pre-existing defect reported separately; a budget
- * too small for the history is refused as `target_unattainable`.) The core reads these settings on every LLM phase, so the third turn's first
- * (tool-calling) response crosses the trigger mid-turn; compaction is then pending and runs at the start of the fourth
- * turn, before its own request (`before_parent_request`), on the agent's settled history.
+ * the model's max output leaves no input budget, so no compaction can be planned; a budget too small for the history
+ * compacts with a `no_recent` or `partial` plan, or ends the turn with the "cannot fit" message, autobyteus-90 REQ-005,
+ * REQ-007.) The core reads these settings on every LLM phase, so the third turn's first
+ * (tool-calling) response crosses the trigger mid-turn; compaction then runs inside that turn, before its next model
+ * request, after the tool result is in the history (autobyteus-90 REQ-001), and the turn continues on the compacted context.
  *
  * Cases (each needs its provider key; a skip is not a pass):
  *   CCR-E2E-001  Opus 5.5 (strict): the summary request is the agent's previous request (system, tools, settings,
@@ -20,7 +21,7 @@
  *                Token Meter feed has the `autobyteus_compaction` call with the provider's cache read, and the run summary
  *                equals the provider usage (AC-001 live, AC-002, AC-007, QR-001)
  *   CCR-E2E-002  Opus 5.5 (strict): Settings → default image model changed after the thinking tool cycles and before
- *                the compaction turn leaves the request tools unchanged (native tool search, autobyteus-515: generate_image
+ *                the turn that compacts leaves the request tools unchanged (native tool search, autobyteus-515: generate_image
  *                is searchable, its definition is not in `tools`); the summary request keeps the thinking and the same
  *                tools, and is accepted (no 400); the turn continues (AC-006, REQ-006)
  *   CCR-E2E-003  Gemini (Vertex Express): Gemini's catalog mode is the transcript summary (REQ-002), so compaction goes
@@ -76,8 +77,8 @@ const GEMINI_MODEL = process.env.COMPACTION_CACHE_E2E_GEMINI_MODEL?.trim() || "g
  * budget of 4H and ratio 0.2125 put the trigger at 0.85H and the post-compaction target at ~0.77H, which holds the
  * system prompt, tools, the 8K replacement reserve and the protected recent messages. The context override also holds the
  * model's reserved output (its max output tokens + 256 safety margin). (Fixed small values either leave no positive input
- * budget, where planning fails and the run never returns to idle — a pre-existing defect reported separately — or end in
- * `target_unattainable`, a correct block.)
+ * budget, where no compaction can be planned, or make the planner fall back to a `no_recent` or `partial` plan or end
+ * the turn with the "cannot fit" message (autobyteus-90 REQ-005, REQ-007), which is not what these cases test.)
  */
 /**
  * Each case first sets these explicit starting values (no compaction while the history is built). The compaction settings
@@ -196,13 +197,14 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
 
   /**
    * T1 and T2 build a thinking tool-cycle history above ~17.6K tokens under the default settings; Settings then lowers the
-   * trigger; T3's first (tool-call) response crosses it, so compaction becomes pending and is not run inside the turn.
+   * trigger; T3's first (tool-call) response crosses it, so compaction runs inside T3 before its next model request
+   * (autobyteus-90 REQ-001). `beforeT3` is a Settings change made after the trigger is lowered and before T3 is sent.
    */
   let triggerSettings: Record<string, string> = {};
   /** The agent's resolved output limit R in the current case (configured max_tokens, else the model maximum). */
   let agentOutputLimit: number | null = null;
   let anthropicModelMaxOutput: number | null = null;
-  const runToPendingCompaction = async (prefix: string, maxTokens?: number): Promise<RunSession> => {
+  const runToCompaction = async (prefix: string, maxTokens?: number, beforeT3?: () => Promise<unknown>): Promise<RunSession> => {
     const model = await harness.catalogModel("ANTHROPIC", ANTHROPIC_MODEL);
     anthropicModelMaxOutput = model.maxOutputTokens;
     agentOutputLimit = maxTokens ?? model.maxOutputTokens;
@@ -214,6 +216,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     turnOk(`${prefix}-T2`, await runTurn(session, `${prefix}-T2`, `Continue the audit with chunk-13.txt through chunk-20.txt using the read_file tool, one file per tool call, in order. ${AUDIT} At the end, reply with any new cycles in one sentence.`));
     triggerSettings = lowTrigger(agentOutputLimit, observedPrompt(harness.callsOf(`${prefix}-T2`)));
     for (const [key, value] of Object.entries(triggerSettings)) await setSetting(key, value);
+    if (beforeT3) await beforeT3();
     turnOk(`${prefix}-T3`, await runTurn(session, `${prefix}-T3`, `Continue the audit with chunk-21.txt and chunk-22.txt using the read_file tool, one file per tool call. ${AUDIT} At the end, reply with any new cycles in one sentence.`));
     return session;
   };
@@ -231,7 +234,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
 
   it("CCR-E2E-001: the cached-mode Anthropic model (default Opus 5.5; COMPACTION_CACHE_E2E_ANTHROPIC_MODEL) compacts with a cached summary request (>= 90 % cache read), continues, and meters the call", async (testContext) => {
     await requireKey(testContext, "ANTHROPIC_API_KEY");
-    const session = await runToPendingCompaction("CCR1");
+    const session = await runToCompaction("CCR1");
     const t3Summaries = harness.callsOf("CCR1-T3").filter((call) => summaryRequestMode(call.body) !== null);
     const t4 = await runTurn(session, "CCR1-T4", T4_MESSAGE);
     const { summaryCalls, first: cached, lastBefore, after } = compactionView(["CCR1-T3", "CCR1-T4"]);
@@ -241,7 +244,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     const summary = await runSummary(session.runId);
     const okCalls = harness.calls.filter((call) => call.phase.startsWith("CCR1-") && call.status === 200 && call.usage);
     harness.recordCase("CCR-E2E-001", {
-      triggerSettings, compactionSite: t3Summaries.length ? "after_final_response (T3)" : "before_parent_request (T4)",
+      triggerSettings, compactionSite: t3Summaries.length ? "inside T3 (mid-turn)" : "T4",
       modes: summaryCalls.map((call) => summaryRequestMode(call.body)),
       summaryCalls: summaryCalls.map((call) => ({ ...harness.summarize(call), phase: call.phase, cacheShare: cacheShare(call), thinkingBlocks: thinkingBlocks(call.body) })),
       lastAgentCallBefore: lastBefore ? { ...harness.summarize(lastBefore), thinkingBlocks: thinkingBlocks(lastBefore.body) } : null,
@@ -284,37 +287,40 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
     await harness.stopRun(session);
   }, CASE_TIMEOUT_MS);
 
-  it("CCR-E2E-002: a Settings image-model change before the compaction turn leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)", async (testContext) => {
+  it("CCR-E2E-002: a Settings image-model change before the turn that compacts leaves the tools unchanged: the summary request keeps the thinking and is accepted (strict)", async (testContext) => {
     await requireKey(testContext, "ANTHROPIC_API_KEY");
-    const session = await runToPendingCompaction("CCR2");
-    const t3Summaries = harness.callsOf("CCR2-T3").filter((call) => summaryRequestMode(call.body) !== null);
-    const lastT3 = harness.callsOf("CCR2-T3").at(-1)!;
-    const settingMessage = await setSetting(DEFAULT_IMAGE_GENERATION_MODEL_SETTING_KEY, CHANGED_IMAGE_MODEL);
-    const t4 = await runTurn(session, "CCR2-T4", T4_MESSAGE);
-    const t4Calls = harness.callsOf("CCR2-T4");
-    const summaryCalls = t4Calls.filter((call) => summaryRequestMode(call.body) !== null);
-    const agentCalls = t4Calls.filter((call) => summaryRequestMode(call.body) === null);
-    const statuses = compactionFrames(t4.frames);
+    let settingMessage: unknown = null;
+    const session = await runToCompaction("CCR2", undefined, async () => {
+      settingMessage = await setSetting(DEFAULT_IMAGE_GENERATION_MODEL_SETTING_KEY, CHANGED_IMAGE_MODEL);
+    });
+    // The last request before the change: T2's final agent request (its thinking tool cycles are the history the summary extends).
+    const lastBeforeChange = harness.callsOf("CCR2-T2").filter((call) => summaryRequestMode(call.body) === null).at(-1)!;
+    const t3Calls = harness.callsOf("CCR2-T3");
+    const summaryCalls = t3Calls.filter((call) => summaryRequestMode(call.body) !== null);
+    const agentCalls = t3Calls.filter((call) => summaryRequestMode(call.body) === null);
+    const firstAfterChange = agentCalls[0];
+    const statuses = compactionFrames(session.frames);
     harness.recordCase("CCR-E2E-002", {
-      settingMessage, compactionInT3: t3Summaries.length, thinkingBlocksInLastRequestBefore: thinkingBlocks(lastT3.body),
+      settingMessage, thinkingBlocksInLastRequestBefore: thinkingBlocks(lastBeforeChange.body),
       summaryCalls: summaryCalls.map((call) => ({ ...harness.summarize(call), thinkingBlocks: thinkingBlocks(call.body), cacheShare: cacheShare(call) })),
-      toolsChanged: summaryCalls[0] ? JSON.stringify(summaryCalls[0].body.tools) !== JSON.stringify(lastT3.body.tools) : null,
+      toolsChanged: summaryCalls[0] ? JSON.stringify(summaryCalls[0].body.tools) !== JSON.stringify(lastBeforeChange.body.tools) : null,
       compactionFrames: statuses.map((frame) => ({ type: frame.type, ...frame.payload })),
       agentCalls: agentCalls.map((call) => harness.summarize(call)),
     });
-    expect(t3Summaries.length, "compaction stayed pending through T3 (the setting change happens before it runs)").toBe(0);
-    expect(thinkingBlocks(lastT3.body), "the history held thinking before the change").toBeGreaterThan(0);
-    turnOk("T4", t4);
-    expect(summaryCalls.length, "a summary request was sent").toBeGreaterThan(0);
+    expect(thinkingBlocks(lastBeforeChange.body), "the history held thinking before the change").toBeGreaterThan(0);
+    expect(JSON.stringify(firstAfterChange!.body.tools), "the setting left the agent's tools unchanged").toBe(JSON.stringify(lastBeforeChange.body.tools));
+    // The compaction ran inside T3 (the turn after the change), before its next model request.
+    expect(summaryCalls.length, "a summary request was sent in T3").toBeGreaterThan(0);
+    expect(agentCalls.some((call) => call.index > summaryCalls[0]!.index), "T3 continued after the compaction").toBe(true);
     for (const call of summaryCalls) {
       expect(call.status, String(call.errorBody)).toBe(200);
       expectStrictWhenThinking(call);
       expect(JSON.stringify(call.body.tools), "generate_image is searchable: its schema is not in the tools").not.toContain(CHANGED_IMAGE_MODEL);
     }
-    expect(JSON.stringify(summaryCalls[0]!.body.tools), "the setting left the tools unchanged").toBe(JSON.stringify(lastT3.body.tools));
+    expect(JSON.stringify(summaryCalls[0]!.body.tools), "the summary request has the tools of the requests before the change").toBe(JSON.stringify(lastBeforeChange.body.tools));
     expect(thinkingBlocks(summaryCalls[0]!.body), "the prefix is unchanged, so the thinking is kept").toBeGreaterThan(0);
     expect(statuses.some((frame) => frame.payload.phase === "completed"), "compaction completed").toBe(true);
-    harness.assertAccepted(agentCalls, "T4 agent calls");
+    harness.assertAccepted(agentCalls, "T3 agent calls");
     assertNoInstructionEcho(agentCalls.filter((call) => call.index > summaryCalls[0]!.index), "CCR-E2E-002");
     await harness.stopRun(session);
   }, CASE_TIMEOUT_MS);
@@ -376,7 +382,7 @@ describeLive("AutoByteus native compaction on the agent's own model with a cache
   it("CCR-E2E-004: a small configured output limit: the cached summary request carries the fitted raised limit and still reads from the cache (strict)", async (testContext) => {
     await requireKey(testContext, "ANTHROPIC_API_KEY");
     const R = 4096;
-    const session = await runToPendingCompaction("CCR4", R);
+    const session = await runToCompaction("CCR4", R);
     const t4 = await runTurn(session, "CCR4-T4", T4_MESSAGE);
     const { summaryCalls, first: cached, lastBefore, after } = compactionView(["CCR4-T3", "CCR4-T4"]);
     const statuses = compactionFrames(session.frames);

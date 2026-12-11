@@ -107,15 +107,24 @@ describe('compaction on the agent\'s own model, narrow runtime integration',()=>
    await agent.postUserMessage(new AgentInputUserMessage('Complete this turn and compact.'));
    expect(await waitForCondition(()=>events.some(e=>e.phase===(failFirst?'failed':'completed'))&&agent.context.state.activeTurn===null,15000)).toBe(true);
    if(failFirst){
-    // 2 cached + 3 transcript attempts on the agent's own model, each one call, then held for user retry.
+    // 2 cached + 3 transcript attempts on the agent's own model, each one call. After a final answer
+    // a failure never holds (DS-004): no block, the operation is cleared, the next turn runs.
     expect(main.summaryRequests.map(({attempt})=>attempt)).toEqual([1,2,3,4,5]);
     expect(main.summaryRequests.slice(2).every(({messages})=>messages[0]?.content===COMPACTION_SUMMARY_PROMPT)).toBe(true);
     expect(main.requests).toHaveLength(4);
-    expect(agent.context.state.memoryManager?.getPendingCompactionGate().kind).toBe('awaiting_user_retry');
+    expect(agent.context.state.memoryManager?.getPendingCompactionGate().kind).toBe('none');
+    expect(agent.getCompactionRecovery()).toBeNull();
    }
    await agent.postUserMessage(new AgentInputUserMessage('Continue with the approved scope.'));
    expect(await waitForCondition(()=>main.requests.length===5&&agent.currentStatus===AgentStatus.IDLE,10000)).toBe(true);
-   expect(main.summaryRequests).toHaveLength(failFirst?6:1);
+   if(failFirst){
+    // The next turn's request fits, so no new attempt runs before it (QR-002: it waits for growth).
+    expect(main.summaryRequests).toHaveLength(ATTEMPTS_PER_FAILED_OPERATION);
+    expect(events.filter(e=>e.phase==='completed')).toHaveLength(0);
+    expect(agent.context.state.memoryManager!.hasPendingCompaction()).toBe(false);
+    return;
+   }
+   expect(main.summaryRequests).toHaveLength(1);
    // The successful summary is the cached request: the agent's last conversation request, unchanged, plus its reply and the instruction.
    const cached=main.summaryRequests.at(-1)!;
    expect(cached.attempt).toBe(1);
@@ -137,6 +146,7 @@ describe('compaction on the agent\'s own model, narrow runtime integration',()=>
  },30000);
 });
 
+const ORIGINAL_A = `ORIGINAL A MUST STAY ${'z'.repeat(21_000)}`;
 describe('live core recovery positions (no provider)', () => {
  beforeEach(() => { resetAgentFactory(); vi.spyOn(console, 'debug').mockImplementation(() => undefined); });
  afterEach(() => { resetAgentFactory(); vi.restoreAllMocks(); });
@@ -156,13 +166,14 @@ describe('live core recovery positions (no provider)', () => {
     expect(await waitForCondition(() => main.requests.length===i+1 && agent.context.state.activeTurn===null,10000)).toBe(true);
    }
    const memory=agent.context.state.memoryManager!;
-   const { resolveCompactionPlanningBudget } = await import('../../../../src/memory/compaction/compaction-planning-budget.js');
-   memory.requestCompaction({ requestKind:'hard_input_cap', requestedTurnId:'request', planningBudget:resolveCompactionPlanningBudget({ inputBudget:11800, triggerThresholdTokens:5900 },7000) });
    // Every attempt of the first compaction operation fails.
    main.respondToSummary.mockImplementation(async () => { if (main.summaryRequests.length <= ATTEMPTS_PER_FAILED_OPERATION) throw new Error('fixture host failure'); return taggedSummary; });
-   await agent.postUserMessage(new AgentInputUserMessage('ORIGINAL A MUST STAY'));
-   expect(await waitForCondition(() => agent.getCompactionRecovery()?.position.kind==='held_turn' && agent.currentStatus===AgentStatus.ERROR,15000)).toBe(true);
+   // A's request would not fit the input budget (11,790): the boundary requests a hard-cap compaction
+   // (UC-002), and a failure holds the turn because its next request cannot fit (DS-004).
+   await agent.postUserMessage(new AgentInputUserMessage(ORIGINAL_A));
+   expect(await waitForCondition(() => Boolean(agent.getCompactionRecovery()?.heldTurnId) && agent.currentStatus===AgentStatus.ERROR,15000)).toBe(true);
    const original=agent.context.state.activeTurn!;
+   expect(agent.getCompactionRecovery()).toMatchObject({ heldTurnId: original.turnId, state: 'awaiting_user' });
    expect(original).not.toBeNull(); expect(main.requests).toHaveLength(3); expect(completed).toHaveLength(3);
    const ingestions=vi.spyOn(memory,'ingestUserMessage');
    if(action==='recover') {
@@ -170,7 +181,7 @@ describe('live core recovery positions (no provider)', () => {
     expect(await waitForCondition(() => main.requests.length===5 && agent.context.state.activeTurn===null,10000)).toBe(true);
     expect(completed).toHaveLength(5); expect(completed[3].turn_id).toBe(original.turnId);
     expect(ingestions).toHaveBeenCalledTimes(1); expect(ingestions.mock.calls[0][0].content).toBe('LATER B');
-    expect(main.requests[3].at(-1)?.content).toBe('ORIGINAL A MUST STAY'); expect(main.requests[4].at(-1)?.content).toBe('LATER B');
+    expect(main.requests[3].at(-1)?.content).toBe(ORIGINAL_A); expect(main.requests[4].at(-1)?.content).toBe('LATER B');
     expect(main.summaryRequests).toHaveLength(ATTEMPTS_PER_FAILED_OPERATION + 1); expect(agent.getCompactionRecovery()).toBeNull();
     // AR-002: the blocked attempt consumed a call sequence; the retried call is still not a
     // continuation (compaction ran again above) and its call id is unique, not reused.
@@ -184,22 +195,22 @@ describe('live core recovery positions (no provider)', () => {
    } else if(action==='interrupt') {
     await agent.interrupt();
     expect(await waitForCondition(() => agent.context.state.activeTurn===null,1000)).toBe(true);
-    expect(agent.getCompactionRecovery()).toMatchObject({ state:'awaiting_user', position:{ kind:'next_turn', failedTurnId:original.turnId } });
+    // The held turn ended: its block and operation end with it (retireTurn); nothing blocks the next turn.
+    expect(agent.getCompactionRecovery()).toBeNull();
+    expect(memory.hasPendingCompaction()).toBe(false);
     expect(main.requests).toHaveLength(3); expect(completed).toHaveLength(3);
    } else {
     await agent.stop(2); expect(agent.isRunning).toBe(false); expect(main.requests).toHaveLength(3); expect(completed).toHaveLength(3);
    }
   } finally { if(agent.isRunning) await agent.stop(2); fs.rmSync(dir,{recursive:true,force:true}); }
  },25000);
- it('completes consumed A once, blocks prequeued B, and uses fresh C permission for oldest B without replay', async () => {
+ it('an after-final failure completes consumed A once and starts prequeued B without a block (DS-004)', async () => {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'next-core-'));
   const main=new RecordingMainLLM(new LLMModel({name:'parent',value:'parent',canonicalName:'parent',provider:LLMProvider.OPENAI,maxContextTokens:12000,activeContextTokens:12000,compactionSummaryMode:'cached_conversation'}),new LLMConfig({maxTokens:200,compactionRatio:0.5,safetyMarginTokens:10}),[200,200,200,7000,200]);
   let rejectAttempt!:(error:Error)=>void;
-  // The first operation's first attempt hangs until rejected; all its attempts fail.
+  // The first attempt hangs until rejected; every attempt fails.
   main.respondToSummary.mockImplementation(async()=>{
-   const count=main.summaryRequests.length;
-   if(count>ATTEMPTS_PER_FAILED_OPERATION) return taggedSummary;
-   if(count===1) return new Promise<string>((_,reject)=>{rejectAttempt=reject;});
+   if(main.summaryRequests.length===1) return new Promise<string>((_,reject)=>{rejectAttempt=reject;});
    throw new Error('exhausted');
   });
   const config=new AgentConfig('next','tester','scope',main);config.memoryDir=dir;
@@ -218,14 +229,12 @@ describe('live core recovery positions (no provider)', () => {
    const a=agent.context.state.activeTurn!.turnId;
    await agent.postUserMessage(new AgentInputUserMessage('PREQUEUED B'));
    rejectAttempt(new Error('exhausted'));
-   expect(await waitForCondition(()=>agent.context.state.activeTurn===null&&agent.currentStatus===AgentStatus.ERROR,15000)).toBe(true);
-   expect(agent.getCompactionRecovery()).toMatchObject({state:'awaiting_user',position:{kind:'next_turn',failedTurnId:a}});
-   expect(answers).toHaveLength(4);expect(answers[3].content).toBe('assistant-turn-4');expect(completed).toHaveLength(4);
-   await new Promise(resolve=>setTimeout(resolve,50));expect(main.summaryRequests).toHaveLength(ATTEMPTS_PER_FAILED_OPERATION);expect(main.requests).toHaveLength(4);
-   await agent.postUserMessage(new AgentInputUserMessage('FRESH C'));
-   expect(await waitForCondition(()=>main.requests.length===6&&agent.context.state.activeTurn===null,10000)).toBe(true);
-   expect(main.requests[4].at(-1)?.content).toBe('PREQUEUED B');expect(main.requests[5].at(-1)?.content).toBe('FRESH C');
-   expect(answers).toHaveLength(6);expect(completed.filter(e=>e.turn_id===a)).toHaveLength(1);expect(main.summaryRequests).toHaveLength(ATTEMPTS_PER_FAILED_OPERATION+1);
+   expect(await waitForCondition(()=>main.requests.length===5&&agent.context.state.activeTurn===null,15000)).toBe(true);
+   expect(agent.getCompactionRecovery()).toBeNull();
+   expect(answers).toHaveLength(5);expect(answers[3].content).toBe('assistant-turn-4');
+   expect(completed.filter(e=>e.turn_id===a)).toHaveLength(1);
+   expect(main.requests[4].at(-1)?.content).toBe('PREQUEUED B');
+   expect(main.summaryRequests).toHaveLength(ATTEMPTS_PER_FAILED_OPERATION);
   } finally {if(agent.isRunning)await agent.stop(2);fs.rmSync(dir,{recursive:true,force:true});}
  },30000);
 });

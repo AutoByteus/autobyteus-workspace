@@ -1,0 +1,8 @@
+# IMP-23b
+# Command: npx vitest run memory-tool-call-flow + memory-llm-flow (autobyteus-ts), alone
+# Commit: 7a6f74f053
+# Environment: Linux 6.12 (container, root), Node via pnpm 10.28.2, no provider keys
+# Date: 2026-12-10
+# Note: memory-tool-call-flow was edited in IR-002 (plural ingest methods); both pass alone, as in IMP-13b. The other IMP-23 failures are the base/LM Studio set of IMP-08 and IMP-13.
+
+      Tests  2 passed (2)

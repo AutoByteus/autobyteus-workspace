@@ -23,7 +23,6 @@ const createBackend = (overrides: {
     agentId: "agent-1",
     getCompactionRecovery: () => null,
     authorizeCompactionRetry: () => "stale",
-    revokeUnusedCompactionRetry: () => "stale",
     currentStatus: "idle",
     postUserMessage: vi.fn().mockResolvedValue(undefined),
     postToolExecutionApproval: vi.fn().mockResolvedValue({
@@ -124,28 +123,53 @@ describe("AutoByteusAgentRunBackend", () => {
     expect(backend.getContext()).toBe(context);
   });
 
-  it("declares next-turn-only mechanics and has no append path", async () => {
-    const { backend } = createBackend({
-      agent: {
-        context: {
-          state: {
-            activeTurn: {
-              turnId: "turn-1",
-            },
-          },
-        },
+  it("appends into the running turn: a taken message is forwarded into that turn (DS-006)", async () => {
+    const order: string[] = [];
+    const appendToActiveTurn = vi.fn(async () => { order.push("append"); return { kind: "taken" as const, turnId: "turn-1" }; });
+    const { backend, agent } = createBackend({
+      agent: { appendToActiveTurn },
+      pendingSystemInstructionCapture: {
+        id: "raw-native-system", ts: 10, trace_type: "system_instruction",
+        content: "prompt", source_event: "SYSTEM_INSTRUCTIONS_SUPPLIED",
       },
     });
+    backend.subscribeToSourceEventBatches(async () => { order.push("event"); });
 
     const result = await backend.dispatchUserInput({
       kind: "append_to_active_turn",
       turnId: "turn-1",
-      message: new AgentInputUserMessage("hello backend"),
+      message: new AgentInputUserMessage("hello running turn"),
     });
 
-    expect(result).toMatchObject({ forwarded: false, code: "UNSUPPORTED_RUNTIME_COMMAND" });
-    expect(backend.inputCapabilities).toEqual({ activeTurnAppend: "unsupported" });
+    expect(backend.inputCapabilities).toEqual({ activeTurnAppend: "supported" });
+    expect(appendToActiveTurn).toHaveBeenCalledWith("turn-1", expect.objectContaining({ content: "hello running turn" }));
+    expect(agent.postUserMessage).not.toHaveBeenCalled();
+    expect(order).toEqual(["event", "append"]);
+    expect(result).toEqual({ forwarded: true, turnId: "turn-1", platformAgentRunId: "agent-1" });
   });
+
+  it.each(["turn_not_active", "turn_ended", "runtime_stopped"] as const)(
+    "a message the turn refused (%s) is reported undelivered, so AgentRun starts the next turn with it",
+    async (reason) => {
+      const { backend } = createBackend({
+        agent: { appendToActiveTurn: vi.fn().mockResolvedValue({ kind: "refused", reason }) },
+      });
+
+      const result = await backend.dispatchUserInput({
+        kind: "append_to_active_turn",
+        turnId: "turn_0021",
+        message: new AgentInputUserMessage("too late"),
+      });
+
+      expect(result).toEqual({
+        forwarded: false,
+        code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT",
+        message: "Turn 'turn_0021' ended before it took this message.",
+        turnId: null,
+        undeliveredRetryAsStart: true,
+      });
+    },
+  );
 
   it("interrupts the active native run through native interrupt()", async () => {
     const { backend, agent } = createBackend({
@@ -271,7 +295,6 @@ describe("AutoByteusAgentRunBackend", () => {
     expect(agent.postUserMessage).not.toHaveBeenCalledWith(expect.objectContaining({ content: "late" }));
     expect(sendWhileTerminating).toEqual({
       forwarded: false,
-      delivery: "not_delivered",
       code: "RUN_NOT_FOUND",
       message: "Run 'agent-1' is not active.",
       turnId: null,
@@ -299,7 +322,6 @@ describe("AutoByteusAgentRunBackend", () => {
       message: new AgentInputUserMessage("late"),
     })).resolves.toEqual({
       forwarded: false,
-      delivery: "not_delivered",
       code: "RUN_NOT_FOUND",
       message: "Run 'agent-1' is not active.",
       turnId: null,
@@ -322,7 +344,6 @@ describe("AutoByteusAgentRunBackend", () => {
     expect(agent.stop).not.toHaveBeenCalled();
     expect(sendResult).toEqual({
       forwarded: false,
-      delivery: "not_delivered",
       code: "RUN_NOT_FOUND",
       message: "Run 'agent-1' is not active.",
       turnId: null,

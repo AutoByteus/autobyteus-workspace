@@ -18,7 +18,10 @@
  *                the limit; unique llm_call_ids; the next user message yields a valid request (AC-006)
  *   OLR-E2E-005  DeepSeek (OpenAI-compatible) `finish_reason: length` mid tool call: same recovery (AC-011, AC-010)
  *   OLR-E2E-006  Refusal stop mid tool call → LLM_RESPONSE_REFUSED, no tool, no recovery; next message valid (AC-004)
- *   OLR-E2E-007  `model_context_window_exceeded` stop → LLM_CONTEXT_WINDOW_EXCEEDED, no recovery (AC-004, REQ-002)
+ *   OLR-E2E-007  `model_context_window_exceeded` stop on a conversation near the context window (Settings context override
+ *                just above the observed prompt, run `max_tokens` 1024) is a size refusal (autobyteus-90 REQ-003): the
+ *                stopped tool call never runs, a hard-cap compaction runs in the same turn, the request is sent again once
+ *                on the compacted context, the provider accepts it and the turn finishes the task; the next message is valid
  *   OLR-E2E-008  Stream ends without `message_stop` after a tool_use start → fails and rolls back; next message valid
  *                (AC-007)
  *   OLR-E2E-009b DeepSeek (OpenAI-compatible) tool call whose arguments are not JSON → the tool does not run; the next
@@ -46,11 +49,11 @@
  *                fitted limit are unit-proven; a live cut would need an input within a few hundred tokens of the context.
  * OLR-E2E-006..008 and 009b use a one-shot rewrite of the REAL provider response text (the request still goes to the
  * provider) to produce stream shapes that real use produces but that cannot be requested on demand: a refusal or
- * context-window stop (Anthropic `stop_reason`), a network cut before `message_stop`, and DeepSeek tool-call arguments
- * that are not JSON.
+ * context-window stop (Anthropic `stop_reason`; the context-window stop on a conversation that Settings puts near the
+ * window, as a real stop needs), a network cut before `message_stop`, and DeepSeek tool-call arguments that are not JSON.
  *
  * Gate and environment: as `autobyteus-native-output-limit-live.e2e.test.ts` (RUN_NATIVE_OUTPUT_LIMIT_E2E=1, keys in
- * the test vault selected by AUTOBYTEUS_TEST_VAULT, clean `env -i`). OLR-E2E-010 sets two server settings (context override, trigger ratio) through
+ * the test vault selected by AUTOBYTEUS_TEST_VAULT, clean `env -i`). OLR-E2E-007 and OLR-E2E-010 set two server settings (context override, trigger ratio) through
  * `updateServerSetting` and resets them to high values afterwards (predefined settings cannot be deleted). Cost: small (≤ ~25 short Opus calls, a few DeepSeek calls).
  */
 import { readFile, stat } from "node:fs/promises";
@@ -484,9 +487,73 @@ describeLive("AutoByteus native runtime output-limit recovery (live)", () => {
     await runRejectedStop("OLR-E2E-006", "refusal", "LLM_RESPONSE_REFUSED");
   }, STEP_TIMEOUT_MS);
 
-  it("OLR-E2E-007: a model_context_window_exceeded stop fails clearly with no recovery; the next message is valid", async (testContext) => {
+  it("OLR-E2E-007: a model_context_window_exceeded stop near the context window compacts the conversation in the turn and sends the request again once; the turn finishes", async (testContext) => {
     await requireKey(testContext, "ANTHROPIC_API_KEY");
-    await runRejectedStop("OLR-E2E-007", "model_context_window_exceeded", "LLM_CONTEXT_WINDOW_EXCEEDED");
+    const caseId = "OLR-E2E-007";
+    const RUN_LIMIT = 1024;
+    const model = await anthropicModel();
+    const setSettings = async (values: Record<string, string>) => { for (const [key, value] of Object.entries(values)) await harness.updateServerSetting(key, value); };
+    const high = { AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE: "1000000", AUTOBYTEUS_COMPACTION_TRIGGER_RATIO: "0.95" };
+    try {
+      await setSettings(high);
+      const session = await harness.startRun(writerDefinitionId, model.modelIdentifier, { max_tokens: RUN_LIMIT });
+      // A long conversation: four turns of warehouse notes (about 5,000 tokens each).
+      const notes = (from: number) => Array.from({ length: 150 }, (_, index) =>
+        `Note ${from + index}: warehouse bin ${from + index} holds ${(from + index) * 7} units of part P-${1000 + from + index}.`).join("\n");
+      for (const [index, from] of [1, 151, 301, 451].entries()) {
+        const turn = await harness.runTurn(session, `${caseId}-T${index + 1}`, `${notes(from)}\n\nKeep these warehouse notes for later. Reply with only the word ok.`);
+        expect(turn.error, JSON.stringify(turn.error?.payload)).toBeNull();
+      }
+      const observed = harness.callsOf(`${caseId}-T4`).filter((call) => call.usage).at(-1)!.usage!.inputTotal;
+      // The conversation is near the window: the window (Settings override) holds the run's output limit, the safety
+      // margin and an input budget of 1.15 times the observed prompt, so the next request stays under the trigger
+      // (0.95 of the budget) and the provider's context-window stop is what the turn meets.
+      const settings = { AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE: String(Math.ceil(1.15 * observed) + RUN_LIMIT + 256), AUTOBYTEUS_COMPACTION_TRIGGER_RATIO: "0.95" };
+      await setSettings(settings);
+      harness.rewriteNextResponse(rewriteStopReason("tool_use", "model_context_window_exceeded"));
+      const { error, frames } = await harness.runTurn(session, caseId, "Create hello.txt with write_file containing exactly the text: hello");
+      const phaseCalls = harness.callsOf(caseId);
+      const stopped = phaseCalls[0]!;
+      const summaryCalls = phaseCalls.filter((call) => summaryRequestMode(call.body) !== null);
+      const agentCalls = phaseCalls.filter((call) => summaryRequestMode(call.body) === null);
+      const resend = agentCalls.find((call) => call.index > stopped.index);
+      const statuses = frames.filter((frame) => frame.type === "COMPACTION_STATUS");
+      const order = (type: string, predicate: (frame: WsMessage) => boolean = () => true) => frames.findIndex((frame) => frame.type === type && predicate(frame));
+      const fileText = await readFile(path.join(session.workspaceRootPath, "hello.txt"), "utf-8").catch(() => null);
+      const next = await harness.runTurn(session, `${caseId}-next`, PONG);
+      harness.recordCase(caseId, {
+        observedPrompt: observed, settings, runLimit: RUN_LIMIT, error: error?.payload ?? null,
+        calls: phaseCalls.map((call) => ({ ...harness.summarize(call), summaryMode: summaryRequestMode(call.body) })),
+        frames: frameDigest(frames), compactionFrames: statuses.map((frame) => frame.payload), fileText,
+        resendMessages: resend ? requestMessages(resend.body).map((message) => ({ ...message, text: message.text.slice(0, 300) })) : null,
+        nextError: next.error?.payload ?? null,
+      });
+      expect(stopped.rewritten, "the provider's response was rewritten to the context-window stop").toBe(true);
+      expect(error, `ERROR: ${JSON.stringify(error?.payload)}`).toBeNull();
+      // The size refusal requests a compaction in this turn; it runs and completes before the request is sent again.
+      expect(statuses.map((frame) => frame.payload.phase)).toEqual(["requested", "started", "completed"]);
+      expect(summaryCalls.length, "a summary request was sent").toBeGreaterThan(0);
+      expect(summaryCalls[0]!.index, "after the stopped request").toBeGreaterThan(stopped.index);
+      harness.assertAccepted(summaryCalls.slice(-1), "the accepted summary request");
+      // Sent again once: the next agent request follows the compaction and is accepted on the compacted context.
+      expect(resend, "the request was sent again").toBeDefined();
+      expect(resend!.index, "the resend follows the summary").toBeGreaterThan(summaryCalls.at(-1)!.index);
+      harness.assertAccepted(agentCalls.slice(1), "agent requests after the stop");
+      expect(JSON.stringify(resend!.body), "the resend carries the summary").toContain("## Task and constraints");
+      expect(requestMessages(resend!.body).some((message) => message.role === "user" && message.text.includes("Create hello.txt")), "and the current request").toBe(true);
+      expect(resend!.usage!.inputTotal, "the resend is much smaller than the stopped request").toBeLessThan(stopped.usage!.inputTotal / 2);
+      // The stopped response's tool call never ran; the task was done after the resend.
+      expect(toolStarts(frames).length, "one tool call ran (from the resend)").toBeGreaterThanOrEqual(1);
+      expect(order("TOOL_EXECUTION_STARTED"), "no tool ran before the compaction completed")
+        .toBeGreaterThan(order("COMPACTION_STATUS", (frame) => frame.payload.phase === "completed"));
+      expect(fileText?.trim()).toBe("hello");
+      expect(has(frames, (frame) => frame.type === "TURN_COMPLETED")).toBe(true);
+      expect(next.error, `next ERROR: ${JSON.stringify(next.error?.payload)}`).toBeNull();
+      harness.assertAccepted(harness.callsOf(`${caseId}-next`), `${caseId}-next`);
+      await harness.stopRun(session);
+    } finally {
+      await setSettings(high).catch(() => undefined);
+    }
   }, STEP_TIMEOUT_MS);
 
   it("OLR-E2E-008: a stream that ends without message_stop after a tool_use start fails and rolls back; the next message is valid", async (testContext) => {

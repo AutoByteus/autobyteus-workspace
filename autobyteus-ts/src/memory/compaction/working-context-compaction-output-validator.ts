@@ -24,7 +24,9 @@ export type WorkingContextCompactionOutputInvariantCode =
   | 'changed-required-head'
   | 'invalid-message-shape'
   | 'invalid-tool-protocol'
-  | 'post_compaction_target_exceeded';
+  | 'post_compaction_target_exceeded'
+  | 'post_compaction_input_budget_exceeded'
+  | 'partial_compaction_no_progress';
 
 export class WorkingContextCompactionOutputValidationError extends Error {
   constructor(
@@ -103,16 +105,30 @@ export class WorkingContextCompactionOutputValidator {
       throw new WorkingContextCompactionOutputValidationError('invalid-selected-traces', 'Selected evidence differs from the planned source set.');
     }
 
-    const finalizedTokens = accepted.budgetAssessment.estimatedFinalizedContextTokens;
-    const totalEstimatedTokens = (finalizedTokens ?? Number.POSITIVE_INFINITY)
-      + accepted.budgetAssessment.estimatedUntrackedOverheadTokens;
-    if (totalEstimatedTokens > accepted.budgetAssessment.planningBudget.postCompactionTargetTokens) {
+    // The calibrated size of the next request: the finalized messages plus the tool schemas.
+    const assessment = accepted.budgetAssessment;
+    const requestTokens = (assessment.estimatedFinalizedContextTokens ?? Number.POSITIVE_INFINITY)
+      + assessment.requestOverheadTokens;
+    if (assessment.planShape === 'normal' && requestTokens > assessment.planningBudget.postCompactionTargetTokens) {
       throw new WorkingContextCompactionOutputValidationError(
         'post_compaction_target_exceeded',
         'Finalized compaction context exceeds the trigger-derived post-compaction target.',
       );
     }
-
+    if (assessment.planShape === 'no_recent' && requestTokens > assessment.planningBudget.inputBudgetTokens) {
+      throw new WorkingContextCompactionOutputValidationError(
+        'post_compaction_input_budget_exceeded',
+        'Finalized compaction context without recent messages still exceeds the input budget.',
+      );
+    }
+    if (assessment.planShape === 'partial'
+      && (assessment.estimatedFinalizedContextTokens ?? Number.POSITIVE_INFINITY)
+        >= assessment.estimatedCurrentWorkingContextTokens) {
+      throw new WorkingContextCompactionOutputValidationError(
+        'partial_compaction_no_progress',
+        'Finalized partial compaction context is not smaller than the context before the compaction.',
+      );
+    }
   }
 }
 

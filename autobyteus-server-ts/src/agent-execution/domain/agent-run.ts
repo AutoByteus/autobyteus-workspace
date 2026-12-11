@@ -4,7 +4,6 @@ import { runningBackgroundTaskCount } from './agent-background-task-count.js';
 import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";
 import { AgentRunExecutionAdmissionFence } from "../input/agent-run-execution-admission-fence.js";
 import { randomUUID } from "node:crypto";
-import type { CompactionRetryRequest } from "autobyteus-ts/memory/compaction/compaction-recovery.js";
 import type { AgentInputStateDto } from "@autobyteus/agent-presentation-contracts";
 import { observeAgentRunInputEvents } from "../input/agent-run-input-lifecycle.js";
 import { AgentRunCompactionRecovery } from "../input/agent-run-compaction-recovery.js";
@@ -40,7 +39,7 @@ import {
 } from "./agent-status-payload.js";
 
 type AgentRunEventListener = (event: AgentRunEvent) => void;
-type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: number | null; recovery: CompactionRetryRequest | null;
+type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: number | null;
   /** The platform notice combined into this dispatch, until its delivery is settled. */
   preface?: AgentRunPreface | null };
 
@@ -75,7 +74,6 @@ export class AgentRun {
   /** The highest input-state revision every current listener has received. */
   private publishedInputRevision = 0;
   private readonly compactionRecovery: AgentRunCompactionRecovery;
-  private uncertainInputDispatch: ClaimedInputDispatch | null = null;
   private activeInputDispatch: Promise<void> | null = null;
   private readonly interruptState: AgentRunInterruptState;
   /** The termination lifecycle and root-shutdown fence attempts (internal owner). */
@@ -114,11 +112,7 @@ export class AgentRun {
       segmentLifecycleState: this.segmentLifecycleState,
       inputAdmissionState: this.inputAdmissionState,
       interruptState: this.interruptState,
-      inputDispatch: {
-        active: () => this.activeInputDispatch,
-        uncertainClaim: () => this.uncertainInputDispatch?.claim ?? null,
-        clearUncertain: () => { this.uncertainInputDispatch = null; },
-      },
+      inputDispatch: { active: () => this.activeInputDispatch },
       interrupt: () => this.interrupt(),
       reconcileRecovery: () => this.reconcileRecovery(),
       publishInputState: () => this.publishInputState(),
@@ -309,8 +303,6 @@ export class AgentRun {
   }
 
   async interrupt(turnId: string | null = null): Promise<AgentOperationResult> {
-    const snapshot = this.backend.getLifecycleSnapshot();
-    if (snapshot.recoverableBlock && snapshot.currentTurn.kind === "NONE") return this.backend.interrupt(turnId);
     return this.interruptState.interrupt(turnId);
   }
 
@@ -343,7 +335,6 @@ export class AgentRun {
       getBackgroundTasksRunning: () => this.runningBackgroundTaskCount(),
       onCanonicalEventsDispatched: (canonicalEvents) => {
         observeAgentRunInputEvents(canonicalEvents, this.inputAdmissionState, this.interruptState);
-        this.reconcileUncertainDispatch();
         this.reconcileAndPublishInputState();
         this.termination.scheduleRootShutdownEvaluation();
       },
@@ -364,14 +355,14 @@ export class AgentRun {
     });
     if (!claim) return null;
     if (claim.dispatch.kind === "append_to_active_turn") {
-      return { claim, commandToken: null, recovery: null };
+      return { claim, commandToken: null };
     }
     const commandToken = this.lifecycleState.beginCommand();
     if (commandToken === null) {
       throw new Error("AgentRun input start was claimed without an idle canonical lifecycle.");
     }
     this.dispatchCanonicalStatus();
-    return { claim, commandToken, recovery: this.compactionRecovery.bindDispatch() };
+    return { claim, commandToken };
   }
 
   private startInputDispatch(input: ClaimedInputDispatch): void {
@@ -391,12 +382,10 @@ export class AgentRun {
   private async executeInputDispatch(input: ClaimedInputDispatch): Promise<void> {
     let result: AgentRunBackendInputDispatchResult | null = null;
     let failure: unknown = null;
-    let normalized = false;
     try {
       this.executionAdmissionFence.assertOpen();
       let dispatch = this.providerInputNormalizer.normalizeForProvider(input.claim.dispatch);
-      normalized = true;
-      if (canCarryPreface(input.recovery !== null, dispatch.message)) {
+      if (canCarryPreface(dispatch.message)) {
         input.preface = await this.prefaces.take(dispatch.kind);
         if (input.preface) { dispatch = combinePreface(dispatch, input.preface); this.inputRows.holdPreface(input.claim, input.preface); }
       }
@@ -405,15 +394,6 @@ export class AgentRun {
       failure = error;
     }
 
-    if (input.recovery && (!normalized || result?.delivery === "not_delivered")) {
-      await this.compactionRecovery.revokeUndelivered(input.recovery);
-    } else if (input.recovery && (!result || !result.forwarded)) {
-      // Reconcile only positive canonical start evidence. No resend or inherited permission.
-      await this.dispatchQueue.enqueue(this.runId, () => {
-        this.uncertainInputDispatch = input; this.reconcileUncertainDispatch(); this.publishInputState();
-      });
-      return;
-    }
     this.settlePreface(input, result?.forwarded === true ? result.turnId : undefined);
     await this.dispatchQueue.enqueue(this.runId, () => {
       if (!this.inputAdmissionState.isClaimForEntry(input.claim, input.claim.entrySequence)) {
@@ -449,15 +429,6 @@ export class AgentRun {
       const next = this.claimNextInput();
       if (next) this.startInputDispatch(next);
     });
-  }
-
-  private reconcileUncertainDispatch(): void {
-    const input = this.uncertainInputDispatch;
-    const turnId = input && this.inputAdmissionState.observedClaimTurnId(input.claim);
-    if (!input || !turnId) return;
-    this.uncertainInputDispatch = null;
-    const result = this.inputAdmissionState.applyDispatchResult(input.claim, { forwarded: true, turnId });
-    if (input.commandToken !== null && result.forwarded) this.lifecycleState.acceptCommand(input.commandToken, turnId);
   }
 
   /** Settles the notice combined into a dispatch (undefined turn: not forwarded). */

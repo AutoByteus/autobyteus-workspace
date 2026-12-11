@@ -16,6 +16,7 @@ import { CompleteResponse } from '../../../../src/llm/utils/response-types.js';
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 
 const mockCreate = vi.hoisted(() => vi.fn());
 
@@ -235,15 +236,13 @@ describe('AnthropicLLM Claude 5.5 tool-use continuation (AC-009)', () => {
       }
 
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), `anthropic-${id}-continuation-`));
-      const identity = (turnId: string, requestId: string, isTurnContinuation: boolean) => ({
-        turnId, requestId, isTurnContinuation, getParentModelIdentifier: () => id, signal: new AbortController().signal,
-      });
+      const identity = (turnId: string, requestId: string) => ({ turnId, requestId });
       try {
         const llm = buildLlm(id, { ...schemaDefaults(id), thinking_enabled: true });
         const memory = new MemoryManager({ store: new FileMemoryStore(dir, `agent_${id}`) });
         const assembler = new LLMRequestAssembler(memory);
         const turnId = memory.startTurn();
-        const first = await assembler.prepareRequest(new LLMUserMessage({ content: 'Where am I?' }), identity(turnId, 'first', false), undefined, []);
+        const first = await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Where am I?' }), identity(turnId, 'first'), undefined, []);
 
         mockCreate.mockReset();
         mockCreate.mockResolvedValueOnce(toolUseStream());
@@ -257,8 +256,8 @@ describe('AnthropicLLM Claude 5.5 tool-use continuation (AC-009)', () => {
           new CompleteResponse({ content: 'Checking.', reasoning: thinkingText, providerNativeAssistantTurn: nativeTurn! }),
           [new ToolInvocation('run_bash', { command: 'pwd' }, 'toolu_1', turnId)], turnId,
         );
-        memory.ingestToolResult(new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId), turnId);
-        const continuation = await assembler.prepareRequest(null, identity(turnId, 'continuation', true), undefined, []);
+        memory.ingestToolResults([new ToolResultEvent('run_bash', { stdout: '/tmp' }, 'toolu_1', undefined, { command: 'pwd' }, turnId)], turnId);
+        const continuation = await assembleTestRequest(assembler, null, identity(turnId, 'continuation'), undefined, []);
 
         mockCreate.mockReset();
         mockCreate.mockResolvedValueOnce({ content: [{ type: 'text', text: 'You are in /tmp.' }], usage: { input_tokens: 1, output_tokens: 1 } });

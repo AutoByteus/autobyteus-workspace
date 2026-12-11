@@ -4,23 +4,38 @@ import {
 } from './memory-manager-compaction-coordinator.js';
 import { copyCompactionThresholdEpisode } from './compaction/compaction-threshold-gate.js';
 import { WorkingContext } from './working-context.js';
+import {
+  locateAcceptedInputs,
+  withoutAcceptedInputMedia,
+  type AcceptedInputLocation,
+  type AcceptedInputsStart,
+} from './accepted-input-media.js';
 
 export type LlmRequestRecoverySnapshot = {
   snapshotId: string;
   turnId: string;
   requestId: string;
+  /** The context the request was rendered from, with its accepted inputs (REQ-013). */
   workingContext: WorkingContext;
+  acceptedInputs: readonly AcceptedInputLocation[];
   compactionState: MemoryManagerCompactionState;
 };
 
 export type LlmRequestRecoveryInput = {
   turnId: string;
   requestId: string;
+  /** Where the context ended before the request's accepted inputs were appended; null without inputs. */
+  acceptedInputsStart?: AcceptedInputsStart | null;
 };
 
-export type LlmRequestRecoveryProvenance = {
+export type LlmRequestRestoreOptions = {
   sourceEvent?: string | null;
   reason: string;
+  /**
+   * `drop` (default): the accepted inputs stay as text without their media, which may be why the
+   * call failed. `keep`: a classified size refusal, not caused by the media.
+   */
+  acceptedInputMedia?: 'keep' | 'drop';
 };
 
 type LlmRequestRecoveryHost = {
@@ -49,19 +64,30 @@ export class LlmRequestRecoveryBoundary {
       throw new Error('LLM request recovery snapshots require non-empty turnId and requestId.');
     }
     this.snapshotCounter += 1;
+    const workingContext = this.host.getWorkingContext().copy();
     const snapshot: LlmRequestRecoverySnapshot = {
       snapshotId: `llm_recovery_${Date.now().toString(36)}_${this.snapshotCounter}`,
       turnId: input.turnId,
       requestId: input.requestId,
-      workingContext: this.host.getWorkingContext().copy(),
+      workingContext,
+      acceptedInputs: input.acceptedInputsStart
+        ? locateAcceptedInputs(workingContext.buildMessages(), input.acceptedInputsStart)
+        : [],
       compactionState: copyCompactionState(this.host.getCompactionState()),
     };
     this.activeSnapshots.add(snapshot.snapshotId);
     return snapshot;
   }
 
-  restore(snapshot: LlmRequestRecoverySnapshot, provenance: LlmRequestRecoveryProvenance): void {
+  restore(snapshot: LlmRequestRecoverySnapshot, options: LlmRequestRestoreOptions): void {
     this.requireActive(snapshot);
+    if (options.acceptedInputMedia !== 'keep' && snapshot.acceptedInputs.length) {
+      const messages = snapshot.workingContext.buildMessages();
+      for (const { messageIndex, constituentIndexes } of snapshot.acceptedInputs) {
+        snapshot.workingContext.replaceMessage(
+          messageIndex, withoutAcceptedInputMedia(messages[messageIndex]!, constituentIndexes));
+      }
+    }
     this.host.setWorkingContext(snapshot.workingContext);
     this.host.setCompactionState(copyCompactionState(snapshot.compactionState));
     this.activeSnapshots.delete(snapshot.snapshotId);
@@ -69,8 +95,8 @@ export class LlmRequestRecoveryBoundary {
     this.host.appendRawTrace({
       turnId: snapshot.turnId,
       traceType: 'llm_request_recovery',
-      content: `LLM request '${snapshot.requestId}' rolled back: ${provenance.reason}`,
-      sourceEvent: provenance.sourceEvent?.trim() || 'LlmPhase.requestRecovery',
+      content: `LLM request '${snapshot.requestId}' rolled back: ${options.reason}`,
+      sourceEvent: options.sourceEvent?.trim() || 'LlmPhase.requestRecovery',
       correlationId: snapshot.snapshotId,
     });
   }

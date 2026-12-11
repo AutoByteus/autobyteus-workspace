@@ -18,7 +18,7 @@ describe('resolveCompactionPlanningBudget', () => {
   ) => {
     const result = resolveCompactionPlanningBudget(
       { inputBudget: 615_744, triggerThresholdTokens },
-      249_416,
+      249_416, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
     );
     expect(result).toMatchObject({
       inputBudgetTokens: 615_744,
@@ -35,14 +35,14 @@ describe('resolveCompactionPlanningBudget', () => {
   it('clamps a low target to zero so planning can fail closed before child launch', () => {
     expect(resolveCompactionPlanningBudget(
       { inputBudget: 1_000, triggerThresholdTokens: 200 },
-      300,
+      300, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
     ).postCompactionTargetTokens).toBe(0);
   });
 
   it('rejects invalid integer budgets', () => {
     expect(() => resolveCompactionPlanningBudget(
       { inputBudget: -1, triggerThresholdTokens: 1 },
-      1,
+      1, { messageEstimateTokens: 0, requestOverheadTokens: 0 },
     )).toThrow(CompactionPlanningBudgetError);
   });
 });

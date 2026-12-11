@@ -15,8 +15,12 @@ import type {
   CompactionRuntimeSettings,
   CompactionRuntimeSettingsResolver,
 } from '../../memory/compaction/compaction-runtime-settings.js';
-import { resolveCompactionPlanningBudget } from '../../memory/compaction/compaction-planning-budget.js';
-import { PendingCompactionExecutor } from '../../memory/compaction/pending-compaction-executor.js';
+import type { ContextLengthRefusal } from '../../llm/errors/context-length-refusal.js';
+import { resolveCompactionPlanningBudget, type CompactionRequestEstimate } from '../../memory/compaction/compaction-planning-budget.js';
+import { PendingCompactionExecutor, type PendingCompactionOutcome } from '../../memory/compaction/pending-compaction-executor.js';
+import { estimateMessagesTokens, estimateToolSchemaTokens, projectRequestTokens } from '../../memory/compaction/message-budget-strategy.js';
+import type { Message } from '../../llm/utils/messages.js';
+import { compactionCannotFitMessage } from './turn-failure-messages.js';
 import type { EnabledMemoryCompactionConfiguration } from '../../memory/compaction/memory-compaction-configuration.js';
 import type { CompactionObservationDecision } from '../../memory/memory-manager.js';
 import { LlmPhaseSummaryPort } from './llm-phase-summary-port.js';
@@ -28,6 +32,8 @@ export function evaluateLlmPhaseCompaction(input: {
   tokenBudget: CompactionTokenBudget | null;
   tokenUsage: LlmTokenUsageObservation | null;
   observedPromptTokens?: number | null;
+  /** What the observed request carried (calibration). */
+  requestEstimate: CompactionRequestEstimate;
   activeTurnId: string;
   compactionReporter: CompactionRuntimeReporter;
   runtimeSettingsResolver: CompactionRuntimeSettingsResolver;
@@ -37,6 +43,7 @@ export function evaluateLlmPhaseCompaction(input: {
     tokenBudget,
     tokenUsage,
     observedPromptTokens,
+    requestEstimate,
     activeTurnId,
     compactionReporter,
     runtimeSettingsResolver,
@@ -65,10 +72,7 @@ export function evaluateLlmPhaseCompaction(input: {
   }
   if (!tokenBudget) return null;
 
-  const planningBudget = resolveCompactionPlanningBudget(
-    tokenBudget,
-    promptTokens,
-  );
+  const planningBudget = resolveCompactionPlanningBudget(tokenBudget, promptTokens, requestEstimate);
   const decision = memoryManager.evaluateCompactionObservation({
     requestedTurnId: activeTurnId,
     planningBudget,
@@ -89,21 +93,14 @@ export function evaluateLlmPhaseCompaction(input: {
     post_compaction_target_tokens: planningBudget.postCompactionTargetTokens,
     budget_key: planningBudget.budgetKey,
     override_active: tokenBudget.overrideActive,
+    observed_message_estimate_tokens: planningBudget.observedMessageEstimateTokens,
+    request_overhead_tokens: planningBudget.requestOverheadTokens,
     compaction_required: decision.kind === 'requested',
     threshold_episode_decision: decision.kind,
   }, runtimeSettings.detailedLogsEnabled);
 
   if (decision.kind === 'requested') {
-    compactionReporter.emitStatus({
-      phase: 'requested',
-      turn_id: activeTurnId,
-      compaction_operation_id: decision.operationId,
-      requested_turn_id: activeTurnId,
-      execution_turn_id: null,
-      selected_block_count: null,
-      compacted_block_count: null,
-      raw_trace_count: null,
-    });
+    emitRequested(compactionReporter, activeTurnId, decision.operationId!);
   } else if (decision.kind === 'suppressed' && decision.diagnosticRequired) {
     compactionReporter.reportInadequateReduction({
       turnId: activeTurnId,
@@ -117,11 +114,25 @@ export function evaluateLlmPhaseCompaction(input: {
   return decision;
 }
 
+const emitRequested = (reporter: CompactionRuntimeReporter, turnId: string, operationId: string): void => {
+  reporter.emitStatus({
+    phase: 'requested',
+    turn_id: turnId,
+    compaction_operation_id: operationId,
+    requested_turn_id: turnId,
+    execution_turn_id: null,
+    selected_block_count: null,
+    compacted_block_count: null,
+    raw_trace_count: null,
+  });
+};
+
 /**
  * Automatic compaction for one LLM call: the reporter, the compaction token budget (with the
- * policy applied) and the pending-compaction executor with the agent's summary port. It
- * evaluates the threshold after a response and runs after-final compaction. Created only when
- * automatic compaction is enabled; pre-request compaction stays inside the request assembler.
+ * policy applied) and the pending-compaction executor with the agent's summary port. It runs the
+ * request boundary's compaction step (`LlmPhase` owns the boundary's order), evaluates the
+ * threshold after a response and runs after-final compaction. Created only when automatic
+ * compaction is enabled.
  */
 export class LlmCallCompaction {
   private constructor(
@@ -170,6 +181,7 @@ export class LlmCallCompaction {
   evaluateAfterResponse(input: {
     usage: LlmTokenUsageObservation | null;
     observedPromptTokens: number | null;
+    requestEstimate: CompactionRequestEstimate;
     turnId: string;
   }): CompactionObservationDecision | null {
     return evaluateLlmPhaseCompaction({
@@ -177,6 +189,7 @@ export class LlmCallCompaction {
       tokenBudget: this.tokenBudget,
       tokenUsage: input.usage,
       observedPromptTokens: input.observedPromptTokens,
+      requestEstimate: input.requestEstimate,
       activeTurnId: input.turnId,
       compactionReporter: this.reporter,
       runtimeSettingsResolver: this.runtimeSettingsResolver,
@@ -184,9 +197,80 @@ export class LlmCallCompaction {
   }
 
   /**
+   * The request boundary's compaction step (DS-002 step 2): a request whose projected size
+   * reaches the input budget requests a hard-cap compaction first; then a pending operation runs.
+   * A Stop propagates as the turn's interruption at once, even while a summary request has not
+   * answered (the operation stays pending).
+   */
+  async executeBeforeRequest(input: {
+    turnId: string;
+    scope: TurnExecutionScope;
+    nextMessages: readonly Message[];
+    requestTools: ReadonlyArray<Record<string, unknown>>;
+  }): Promise<PendingCompactionOutcome> {
+    const projectedNextRequestTokens = this.projectNextRequest(input);
+    try {
+      return await input.scope.runAbortable({ kind: 'llm_compaction' }, () => this.executor.execute({
+        site: 'before_parent_request', turnId: input.turnId, signal: input.scope.signal, projectedNextRequestTokens,
+      }));
+    } catch (error) {
+      input.scope.throwIfAborted({ kind: 'llm_compaction' });
+      throw error;
+    }
+  }
+
+  /** The next request's size, calibrated by the latest observation (scale 1 before the first one). */
+  private projectNextRequest(input: {
+    turnId: string;
+    nextMessages: readonly Message[];
+    requestTools: ReadonlyArray<Record<string, unknown>>;
+  }): number | null {
+    if (!this.tokenBudget) return null;
+    const messageEstimateTokens = estimateMessagesTokens(input.nextMessages);
+    const requestOverheadTokens = estimateToolSchemaTokens(input.requestTools);
+    const projected = projectRequestTokens({ messageEstimateTokens, requestOverheadTokens }, this.memoryManager.latestCompactionBudget());
+    if (projected >= this.tokenBudget.inputBudget) {
+      const wasPending = this.memoryManager.hasPendingCompaction();
+      const operationId = this.memoryManager.requestHardCapCompaction({
+        requestedTurnId: input.turnId,
+        planningBudget: resolveCompactionPlanningBudget(this.tokenBudget, projected, { messageEstimateTokens, requestOverheadTokens }),
+      });
+      if (!wasPending) emitRequested(this.reporter, input.turnId, operationId);
+    }
+    return projected;
+  }
+
+  /**
+   * Records a provider's size refusal as an observation and requests a hard-cap compaction for
+   * the resend (DS-005). The observed size is the refusal's count, else its limit + 1, else the
+   * context window + 1, and never less than the latest calibration projects for that request.
+   * Returns whether a compaction was requested: without a token budget none can be, and the
+   * runner then ends the turn instead of sending the same request again.
+   */
+  requestAfterSizeRefusal(input: {
+    turnId: string;
+    refusal: ContextLengthRefusal;
+    requestEstimate: CompactionRequestEstimate;
+  }): boolean {
+    if (!this.tokenBudget) return false;
+    const { promptTokens, limitTokens } = input.refusal;
+    const reported = promptTokens
+      ?? (limitTokens !== null ? limitTokens + 1 : (this.tokenBudget.effectiveContextCapacity ?? this.tokenBudget.inputBudget) + 1);
+    const projected = projectRequestTokens(input.requestEstimate, this.memoryManager.latestCompactionBudget());
+    const wasPending = this.memoryManager.hasPendingCompaction();
+    const operationId = this.memoryManager.requestHardCapCompaction({
+      requestedTurnId: input.turnId,
+      planningBudget: resolveCompactionPlanningBudget(this.tokenBudget, Math.max(reported, projected), input.requestEstimate),
+    });
+    if (!wasPending) emitRequested(this.reporter, input.turnId, operationId);
+    return true;
+  }
+
+  /**
    * Runs authorized after-final compaction once the stream is fully consumed and no tool
    * call is pending. The request prefix is bound first, so the cached summary request replays
-   * the settled history under the current prefix. A failure is reported; the answer stands.
+   * the settled history under the current prefix. A failure is reported; the answer stands
+   * (never a held turn, DS-004).
    */
   async executeAfterFinalResponse(input: {
     assembler: LLMRequestAssembler;
@@ -197,24 +281,30 @@ export class LlmCallCompaction {
     notifier: AgentExternalEventNotifier | null;
   }): Promise<void> {
     const { assembler, requestTools, turnId, scope, context, notifier } = input;
+    let failure: { message: string; details: string } | null = null;
     try {
       assembler.bindRequestPrefix(requestTools);
-      await this.executor.executeIfAuthorized({
-        executionSite: 'after_final_response',
-        turnId,
-        signal: scope.signal,
+      const outcome = await this.executor.execute({
+        site: 'after_final_response', turnId, signal: scope.signal, projectedNextRequestTokens: null,
       });
+      if (outcome.kind === 'cannot_fit') {
+        const message = compactionCannotFitMessage(outcome);
+        failure = { message, details: message };
+      } else if (outcome.kind === 'failed_continue' || outcome.kind === 'held') {
+        failure = { message: outcome.message, details: outcome.message };
+      }
     } catch (error) {
       scope.throwIfAborted({ kind: 'llm_compaction' });
       context.state.compactionRecovery?.publish();
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      failure = { message: error instanceof Error ? error.message : String(error), details: String(error) };
+    }
+    // The parent answer was already consumed. Preserve its response/hooks/completion once.
+    if (failure) {
       notifier?.notifyAgentErrorOutputGeneration({
         code: 'LLM_IMMEDIATE_COMPACTION_FAILED',
-        message: errorMessage,
-        details: String(error),
+        ...failure,
         classification: { scope: 'turn', effect: 'diagnostic', turnId }
       });
-      // The parent answer was already consumed. Preserve its response/hooks/completion once.
     }
   }
 }

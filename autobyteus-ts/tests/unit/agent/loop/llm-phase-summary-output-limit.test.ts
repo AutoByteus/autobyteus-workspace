@@ -18,6 +18,7 @@ import { resolveLlmRequestCapacity } from '../../../../src/agent/token-budget.js
 import { estimateMessagesTokens } from '../../../../src/memory/compaction/message-budget-strategy.js';
 import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from '../../../../src/memory/compaction/compaction-summary-prompt.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { UNCALIBRATED_BUDGET } from '../../../helpers/uncalibrated-planning-budget.js';
 
 type Definition = (typeof supportedModelDefinitions)[number];
 /** A catalog model exactly as the factory builds it from static metadata (no live refresh). */
@@ -105,7 +106,7 @@ describe('LlmPhaseSummaryPort output limit on the wire', () => {
     new Message(MessageRole.USER, { content: 'Inspect /repo.' }),
     new Message(MessageRole.ASSISTANT, { content: 'Inspected.' }),
   ];
-  const identity = (attempt: number) => ({ operationId: 'op_1', executionTurnId: 'turn_1', attempt });
+  const identity = (attempt: number) => ({ operationId: 'op_1', executionTurnId: 'turn_1', attempt, budget: UNCALIBRATED_BUDGET });
   const portFor = (llm: BaseLLM) => new LlmPhaseSummaryPort({
     agentId: 'agent', llm, tools, notifier: null, requestCapacity: resolveLlmRequestCapacity(llm.model, llm.config),
   });
@@ -170,16 +171,16 @@ describe('LlmPhaseSummaryPort output limit on the wire', () => {
     expect(estimate(chars)).toBeGreaterThan(8192 - 2048 - capacity.safetyMarginTokens);
 
     const port = new LlmPhaseSummaryPort({ agentId: 'agent', llm: withOverride, tools: [], notifier: null, requestCapacity: capacity });
-    expect(port.fitsInputBudget(sized(chars), 'i')).toBe(true);
-    expect(port.fitsInputBudget(sized(chars + 400), 'i')).toBe(false);
-    await port.requestCachedSummary(sized(chars), 'i', { operationId: 'op', executionTurnId: 't', attempt: 1 }, new AbortController().signal);
+    expect(port.fitsInputBudget(sized(chars), 'i', UNCALIBRATED_BUDGET)).toBe(true);
+    expect(port.fitsInputBudget(sized(chars + 400), 'i', UNCALIBRATED_BUDGET)).toBe(false);
+    await port.requestCachedSummary(sized(chars), 'i', { operationId: 'op', executionTurnId: 't', attempt: 1, budget: UNCALIBRATED_BUDGET }, new AbortController().signal);
     const sent = withOverride.options.at(-1)!.maxOutputTokens!;
     expect(sent).toBe(Math.max(1024, Math.min(2048, 8192 - estimate(chars) - capacity.safetyMarginTokens)));
     expect(estimate(chars) + sent).toBeLessThanOrEqual(8192 - capacity.safetyMarginTokens);
 
     const unknownLimit = new RecordingLLM(ollamaModel(8192), new LLMConfig());
     const noOverridePort = new LlmPhaseSummaryPort({ agentId: 'agent', llm: unknownLimit, tools: [], notifier: null, requestCapacity: capacity });
-    expect(noOverridePort.fitsInputBudget(sized(chars), 'i')).toBe(true);
+    expect(noOverridePort.fitsInputBudget(sized(chars), 'i', UNCALIBRATED_BUDGET)).toBe(true);
   });
 });
 

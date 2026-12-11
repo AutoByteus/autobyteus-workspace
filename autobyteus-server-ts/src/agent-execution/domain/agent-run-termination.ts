@@ -5,10 +5,7 @@ import type { AgentTurnLifecycleState } from "../events/processors/lifecycle-sta
 import type { AgentSegmentLifecycleState } from "../events/processors/segment-lifecycle/agent-segment-lifecycle-state.js";
 import { logAgentSegmentRejectionSummaries } from "../events/processors/segment-lifecycle/agent-segment-rejection-log.js";
 import { getDefaultAgentRunEventPipeline } from "../events/default-agent-run-event-pipeline.js";
-import type {
-  AgentRunInputAdmissionState,
-  AgentRunInputDispatchClaim,
-} from "../input/agent-run-input-admission-state.js";
+import type { AgentRunInputAdmissionState } from "../input/agent-run-input-admission-state.js";
 import type { AgentOperationResult } from "./agent-operation-result.js";
 import type { AgentRunInterruptState } from "./agent-run-interrupt-state.js";
 import { AgentRunRootShutdownFence } from "./agent-run-root-shutdown-fence.js";
@@ -25,11 +22,8 @@ type AgentRunTerminationOptions = Readonly<{
   inputDispatch: Readonly<{
     /** AgentRun's in-flight provider input dispatch. */
     active(): Promise<void> | null;
-    /** The claim of AgentRun's uncertain (unconfirmed) input dispatch. */
-    uncertainClaim(): AgentRunInputDispatchClaim | null;
-    clearUncertain(): void;
   }>;
-  /** `AgentRun.interrupt` (keeps its recoverable-block branch). */
+  /** `AgentRun.interrupt`. */
   interrupt(): Promise<AgentOperationResult>;
   reconcileRecovery(): void;
   publishInputState(): void;
@@ -45,7 +39,6 @@ type AgentRunTerminationOptions = Readonly<{
  * evaluation). It reaches AgentRun state only through its options; callers use AgentRun.
  */
 export class AgentRunTermination {
-  private recoveryShutdownFenced = false;
   /** The current root-shutdown attempt: shared while pending, kept once accepted, replaced after a failure. */
   private attempt: AgentRunRootShutdownFence | null = null;
   private tryingQuiescent: Promise<PreparedAgentRunTermination | null> | null = null;
@@ -94,18 +87,13 @@ export class AgentRunTermination {
     const fenced = await this.options.dispatchQueue.enqueue(this.options.runId, () => {
       this.options.lifecycleState.reconcileRuntimeSnapshot(this.options.backend.getLifecycleSnapshot());
       this.options.inputAdmissionState.fenceForRootShutdown();
-      this.recoveryShutdownFenced = !!this.options.lifecycleState.recoverableBlock;
       this.options.publishInputState();
       if (!this.attempt?.isReusable) this.attempt = this.createRootShutdownFence();
-      return {
-        attempt: this.attempt,
-        gateWithoutTurn: this.recoveryShutdownFenced && this.options.lifecycleState.activeTurn.kind === "NONE",
-      };
+      return this.attempt;
     });
-    // The existing fence owns active-turn interruption; only the no-turn gate needs a separate control.
-    if (fenced.gateWithoutTurn) await this.options.interrupt();
+    // The fence interrupts the active turn, including one held for a compaction retry.
     this.scheduleRootShutdownEvaluation();
-    return fenced.attempt.result;
+    return fenced.result;
   }
 
   async terminate(): Promise<AgentOperationResult> {
@@ -145,15 +133,14 @@ export class AgentRunTermination {
   private async prepareTerminationOnce(): Promise<PreparedAgentRunTermination> {
     const blocked = await this.options.dispatchQueue.enqueue(this.options.runId, () => {
       this.options.reconcileRecovery();
-      if (this.options.lifecycleState.recoverableBlock) { this.recoveryShutdownFenced = true; this.options.inputAdmissionState.fenceForRootShutdown(); }
+      // A held turn waits for the user's retry, so termination fences input and interrupts it.
+      if (this.options.lifecycleState.recoverableBlock) this.options.inputAdmissionState.fenceForRootShutdown();
       else this.options.inputAdmissionState.quiesce();
       this.options.publishInputState(); return this.options.lifecycleState.recoverableBlock !== null;
     });
     if (blocked) {
       await this.options.interrupt();
       await this.waitForActiveInputDispatch();
-      // Unknown input delivery remains pinned until resource shutdown; no synthetic active turn wait.
-      if (this.options.inputDispatch.uncertainClaim() && this.isFencedRecoveryWithoutTurn()) return this.createTerminationPreparation();
     }
     await this.options.drainInput();
     await this.options.inputAdmissionState.waitForQuiescence();
@@ -168,7 +155,6 @@ export class AgentRunTermination {
       runId: this.options.runId,
       cancelPrepared: () => {
         this.options.inputAdmissionState.reopen();
-        this.recoveryShutdownFenced = false;
         if (this.prepared === prepared) this.prepared = null;
         queueMicrotask(() => { void this.options.drainInput(); });
       },
@@ -179,18 +165,10 @@ export class AgentRunTermination {
   }
 
   private isRootShutdownQuiescent(): boolean {
-    if (this.options.inputDispatch.uncertainClaim() && this.isFencedRecoveryWithoutTurn()) return true;
     return this.options.inputAdmissionState.isQuiescentNow && !this.options.inputDispatch.active()
       && !this.options.interruptState.hasActiveReservation && !this.options.lifecycleState.hasPendingCommand
       && !this.options.interruptState.hasPendingProviderRequest
       && this.options.lifecycleState.activeTurn.kind === "NONE";
-  }
-
-  private isFencedRecoveryWithoutTurn(): boolean {
-    const snapshot = this.options.backend.getLifecycleSnapshot();
-    return this.recoveryShutdownFenced && !this.options.inputDispatch.active() && !this.options.interruptState.hasPendingProviderRequest
-      && !!snapshot.recoverableBlock && snapshot.recoverableBlock.state === "awaiting_user"
-      && snapshot.currentTurn.kind === "NONE";
   }
 
   private finishCommittedTermination(): Promise<AgentOperationResult> {
@@ -209,9 +187,6 @@ export class AgentRunTermination {
     const result = await this.options.backend.terminate();
     if (!result.accepted) return result;
     await this.options.dispatchQueue.enqueue(this.options.runId, async () => {
-      const uncertainClaim = this.options.inputDispatch.uncertainClaim();
-      if (uncertainClaim) this.options.inputAdmissionState.settleUndeterminedDispatchAfterTermination(uncertainClaim);
-      this.options.inputDispatch.clearUncertain();
       this.options.inputAdmissionState.settleAcceptedTermination();
       this.options.interruptState.clear();
       this.options.lifecycleState.terminate();
