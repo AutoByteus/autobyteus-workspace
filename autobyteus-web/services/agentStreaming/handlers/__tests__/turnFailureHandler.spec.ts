@@ -81,6 +81,46 @@ describe('the failed-turn card (autobyteus-83 DS-006)', () => {
     expect(cards(frames).map((card) => card.turnId)).toEqual(['t1', 't2']);
   });
 
+  // The three runtimes' turn ends (autobyteus-83 residual risk): Codex above; Claude with a compaction in the middle of the turn;
+  // the native runtime, whose diagnostic row and failure share a code. Live and after a reload are the same frames in the same fold.
+  it('Claude with a compaction in the middle of the failed turn: the block ends at the compaction, the card follows the rest of the turn', () => {
+    const frames: HistoryFrame[] = [
+      historyFrame.turnStarted('t1'),
+      ...historyFrame.segment({ turnId: 't1', id: 't1-s0', content: 'before the compaction' }),
+      historyFrame.providerCompaction({ turnId: 't1' }),
+      ...historyFrame.segment({ turnId: 't1', id: 't1-s1', content: 'after the compaction' }),
+      historyFrame.turnFailed({ turnId: 't1', code: 'CLAUDE_USAGE_LIMIT', runtimeKind: 'claude_agent_sdk', model: 'opus' }),
+      historyFrame.error({ code: 'CLAUDE_USAGE_LIMIT', scope: 'turn', effect: 'terminal', turnId: 't1' }),
+    ];
+    const reloaded = foldHistory(RUN, frames).state.conversation;
+    const messages = reloaded.messages as AIMessage[];
+    expect(messages.map((message) => message.segments.map((segment) => segment.type))).toEqual([['text'], ['text', 'turn_failure']]);
+    expect(messages[0]).toMatchObject({ endedAtCompaction: true, isComplete: true });
+    expect(messages[1]!.isComplete).toBe(true);
+    expect(cards(frames)).toHaveLength(1);
+    expect(errorRows(frames)).toEqual([]);
+    const live = foldHistory(RUN, []);
+    for (const frame of frames) foldAgentFrames(live, [parseServerMessage(JSON.stringify(frame))]);
+    expect(JSON.stringify(live.state.conversation.messages)).toBe(JSON.stringify(reloaded.messages));
+  });
+
+  it('the native runtime: the call\'s diagnostic row and the failure share a code; the card replaces the row, live and reloaded alike', () => {
+    const frames: HistoryFrame[] = [
+      historyFrame.user({ turnId: 't1', messageId: 'u1', content: 'do the task' }),
+      historyFrame.turnStarted('t1'),
+      historyFrame.error({ code: 'LLM_PROVIDER_ERROR', message: '429 rate limit', scope: 'turn', effect: 'diagnostic', turnId: 't1' }),
+      historyFrame.turnFailed({ turnId: 't1', code: 'LLM_PROVIDER_ERROR', message: '429 rate limit', errorKind: null, runtimeKind: 'autobyteus', model: 'claude-sonnet' }),
+      historyFrame.error({ code: 'LLM_PROVIDER_ERROR', message: '429 rate limit', scope: 'turn', effect: 'terminal', turnId: 't1' }),
+    ];
+    expect(errorRows(frames)).toEqual([]);
+    expect(cards(frames)).toHaveLength(1);
+    const reloaded = foldHistory(RUN, frames).state.conversation;
+    const live = foldHistory(RUN, []);
+    for (const frame of frames) foldAgentFrames(live, [parseServerMessage(JSON.stringify(frame))]);
+    expect(JSON.stringify(live.state.conversation.messages)).toBe(JSON.stringify(reloaded.messages));
+    expect(reloaded.messages.map((message) => message.type)).toEqual(['user', 'ai']);
+  });
+
   it('a runtime error that ends no turn is still a row of its own (nothing to continue)', () => {
     const frames = [historyFrame.error({ code: 'RUNTIME_START_FAILED', message: 'could not start', scope: 'runtime', effect: 'terminal' })];
     expect(errorRows(frames)).toHaveLength(1);

@@ -53,7 +53,7 @@ const SHELL_STAND_IN = () => {
 /**
  * Runs `probe` once per size against the demo build. Each run gets a fresh browser context (a fresh demo, as each start
  * of the iOS demo is) and the size's own record; the process exits 1 when any run has a finding or an error.
- * `options.shell` installs the stand-in shell bridge, as the iOS app gives the demo one.
+ * `options.shell` installs the stand-in shell bridge, as the iOS app gives the demo one. `options.path` opens the demo at another address (a scenario, `/?scenario=failed-turn`).
  */
 export const runDemoProbe = async (name, probe, sizes = SIZES, options = {}) => {
   const build = path.resolve(argument('build') ?? path.join(webRoot, 'dist-mobile-demo/public'));
@@ -104,7 +104,7 @@ export const runDemoProbe = async (name, probe, sizes = SIZES, options = {}) => 
         },
         expect: (where, ok, detail) => { if (!ok) record.findings.push({ where, expected: detail }); },
       };
-      await page.goto(`${server.baseUrl}/`, { waitUntil: 'networkidle' });
+      await page.goto(`${server.baseUrl}${options.path ?? '/'}`, { waitUntil: 'networkidle' });
       await page.locator('[data-testid="mobile-run-list"]').waitFor({ timeout: 30_000 });
       try {
         await probe(tools);

@@ -34,10 +34,14 @@ export const demoSession = (now: Date): MobileNodeSession => ({
   pairedAt: now.toISOString(),
 });
 
+/** `?scenario=failed-turn` opens the demo with failed turns (autobyteus-83): the failure card and Error shown on stopped runs. */
+const failedTurnScenario = (): boolean =>
+  typeof location !== 'undefined' && new URLSearchParams(location.search).get('scenario') === 'failed-turn';
+
 export const bootDemo = (now = new Date()): DemoNode => {
   const node = new DemoNode();
   installDemoTransport(node);
-  node.start(createDemoWorld(now));
+  node.start(createDemoWorld(now, { failedTurns: failedTurnScenario() }));
   mobileCredentialStorage.save(demoSession(now));
   return node;
 };

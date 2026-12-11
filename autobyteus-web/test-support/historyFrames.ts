@@ -43,6 +43,12 @@ export const historyFrame = {
       error_kind: input.errorKind === undefined ? 'usage_limit' : input.errorKind, runtime_kind: input.runtimeKind ?? 'codex_app_server',
       llm_model_identifier: input.model ?? 'gpt-5.5', occurred_at: at(input.ts),
     } }),
+  /** Claude's provider compaction boundary: the block of the turn so far ends here, and the rest of the turn opens a new block. */
+  providerCompaction: (input: { turnId: string; ts?: number }): HistoryFrame => ({
+    type: 'COMPACTION_STATUS', payload: {
+      kind: 'provider_compaction_boundary', provider: 'claude', status: 'compacting', turn_id: input.turnId,
+      source_surface: 'claude.status_compacting', boundary_key: `boundary-${input.turnId}`, provider_event_id: `operation-${input.turnId}`, occurred_at: at(input.ts),
+    } }),
   /** An error frame: a turn's diagnostic or terminal error, or the runtime's. */
   error: (input: { code?: string; message?: string; scope: 'turn' | 'runtime' | null; effect: 'diagnostic' | 'terminal' | null; turnId?: string | null; ts?: number }): HistoryFrame => ({
     type: 'ERROR', payload: {

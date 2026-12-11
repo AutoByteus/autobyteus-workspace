@@ -8,11 +8,14 @@
  */
 export type DemoStatus = 'running' | 'idle' | 'offline';
 
+/** An agent whose latest turn ended with a usage limit and was not continued (autobyteus-83): it shows Error while it is offline. */
+export const DEMO_USAGE_LIMIT = { message: 'You have hit your usage limit. Try again later.', runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' } as const;
+
 /** A Team or Org member: its member name (the address `/name`), the agent it runs, and the runs it delegated. */
-export type DemoMemberSpec = { name: string; agent: string; status: DemoStatus; minutes?: number; delegated?: DemoRunSpec[] };
+export type DemoMemberSpec = { name: string; agent: string; status: DemoStatus; minutes?: number; delegated?: DemoRunSpec[]; failed?: boolean };
 
 export type DemoRunSpec =
-  | { kind: 'agent'; key: string; agent: string; summary: string; status: DemoStatus; minutes: number; delegated?: DemoRunSpec[] }
+  | { kind: 'agent'; key: string; agent: string; summary: string; status: DemoStatus; minutes: number; delegated?: DemoRunSpec[]; failed?: boolean }
   | { kind: 'team'; key: string; team: string; summary: string; status: DemoStatus; minutes: number; members: DemoMemberSpec[] }
   | { kind: 'org'; key: string; org: string; summary: string; status: DemoStatus; minutes: number; members: DemoMemberSpec[] };
 
@@ -52,7 +55,7 @@ export const DEMO_RUN_SPECS: DemoRunSpec[] = [
       {
         kind: 'team', key: 'support-team-1', team: 'Support Team', summary: 'Triage the open desktop support threads', status: 'offline', minutes: 45,
         members: [
-          { name: 'triage_lead', agent: 'Triage Lead', status: 'offline' },
+          { name: 'triage_lead', agent: 'Triage Lead', status: 'offline', failed: true },
           { name: 'answer_writer', agent: 'Answer Writer', status: 'offline' },
         ],
       },
@@ -68,7 +71,7 @@ export const DEMO_RUN_SPECS: DemoRunSpec[] = [
     ],
   },
   { kind: 'agent', key: 'personal-assistant-1', agent: 'Personal Assistant', summary: 'Plan the week: school pickups, dentist, budget review', status: 'offline', minutes: 55 },
-  { kind: 'agent', key: 'codex-1', agent: 'Codex', summary: 'Fix the failing probe test on the base branch', status: 'offline', minutes: 5 * 60 },
+  { kind: 'agent', key: 'codex-1', agent: 'Codex', summary: 'Fix the failing probe test on the base branch', status: 'offline', minutes: 5 * 60, failed: true },
   { kind: 'agent', key: 'writing-coach-1', agent: 'Writing Coach', summary: 'Tighten the opening of the pilot email', status: 'offline', minutes: 9 * 60 },
   // A-07 (the design reference's demo names): the older runs are other agents and Teams with their own work.
   engineeringTeam('billing-team-1', 'Review the invoice export migration', 'offline', 26 * 60, ['offline', 'offline', 'offline'], undefined, 'Billing Team'),

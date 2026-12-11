@@ -3,7 +3,7 @@
  * `CONNECTED`, the agent's `AGENT_STATUS`, then its `AGENT_STREAM_SNAPSHOT` (its stored history as frames; for a live run its
  * input state and the base of its own numbered sequence). Then each frame the demo's runtime publishes for the agent;
  * when the run starts or stops, a snapshot in its new mode first.
- * `SEND_MESSAGE` and `INTERRUPT_GENERATION` go to the runtime, and their acknowledgements to this socket only.
+ * `SEND_MESSAGE`, `CONTINUE_TURN` and `INTERRUPT_GENERATION` go to the runtime, and their answers to this socket only.
  * A Team's or Org's member streamed with its root (autobyteus-688 C-6, autobyteus-738 D-4) answers the same, but refuses
  * every command: a member's commands go on its root's stream, as on the node.
  */
@@ -73,6 +73,11 @@ export const openAgentStream = (context: DemoStreamContext, agent: DemoAgent, op
         send(demoStreamError('COMMAND_NOT_ON_MEMBER_STREAM', `Agent run '${agent.agentRunId}' is a member: send its commands on its root's stream.`));
       } else if (message.type === 'SEND_MESSAGE') {
         send({ type: 'AGENT_COMMAND_ACK', payload: runtime.send(agent, payload) });
+      } else if (message.type === 'CONTINUE_TURN') {
+        // The user's Continue (autobyteus-83): the answer goes to this socket only, as the node's does.
+        send({ type: 'CONTINUE_TURN_RESULT', payload: {
+          agent_run_id: agent.agentRunId, turn_id: String(payload.turn_id ?? ''), outcome: runtime.continueFailed(agent), reason: null,
+        } });
       } else if (message.type === 'INTERRUPT_GENERATION') {
         send({ type: 'AGENT_COMMAND_ACK', payload: {
           command_type: 'INTERRUPT_GENERATION', command_id: String(payload.command_id ?? ''), state: 'accepted',

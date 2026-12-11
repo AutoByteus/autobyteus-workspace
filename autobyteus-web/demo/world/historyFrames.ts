@@ -26,6 +26,7 @@ export interface DemoStoredEntry {
 }
 
 const at = (ts: number | null | undefined): string => new Date((ts ?? 0) * 1000).toISOString();
+const FAILED_ON = { runtime_kind: 'codex_app_server', llm_model_identifier: 'gpt-5.5' } as const;
 const isInput = (entry: DemoStoredEntry): boolean =>
   (entry.kind === 'message' && entry.role === 'user') || entry.kind === 'inter_agent_message' || entry.kind === 'system_task_notification';
 
@@ -72,6 +73,11 @@ export const demoHistoryFrames = (runId: string, entries: readonly DemoStoredEnt
         sender_id: entry.senderId ?? 'system', content: entry.content ?? '', message_id: entry.messageId ?? null, turn_id: turn,
         occurred_at: occurredAt,
       } });
+    } else if (entry.kind === 'turn_failure') {
+      // The failure, then the error that ends the turn: the node's order (autobyteus-83 DS-002).
+      output = true;
+      frames.push({ type: 'TURN_FAILED', payload: { turn_id: turn, code: 'CODEX_USAGE_LIMIT', message: entry.content ?? '', error_kind: 'usage_limit', ...FAILED_ON, occurred_at: occurredAt } });
+      frames.push({ type: 'ERROR', payload: { code: 'CODEX_USAGE_LIMIT', message: entry.content ?? '', error_scope: 'turn', error_effect: 'terminal', turn_id: turn, occurred_at: occurredAt } });
     } else if (entry.kind === 'message' && entry.content) {
       output = true;
       segment('text', entry.content);

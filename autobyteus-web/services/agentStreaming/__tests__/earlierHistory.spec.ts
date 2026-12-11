@@ -84,6 +84,20 @@ describe('the window (C-5)', () => {
     expect(segments.some((segment) => segment.type === 'system_task_notification')).toBe(false);
   });
 
+  // autobyteus-83: a failed turn's card is one row of its own turn, as the node counts its TURN_FAILED event.
+  it('counts a failed turn\'s card in its own turn, even in a block that holds several turns', () => {
+    const context = foldHistory(RUN, [
+      ...historyFrame.segment({ turnId: 'a', id: 'a-0', content: 'from a' }),
+      historyFrame.turnFailed({ turnId: 'a' }),
+      ...Array.from({ length: 100 }, (_, index) => historyFrame.segment({ turnId: 'b', id: `b-${index}`, content: `from b ${index}` })).flat(),
+    ]);
+    expect(trimToHistoryWindow(context.state.conversation)).toBe(true);
+    const kept = (context.state.conversation.messages as AIMessage[]).flatMap((message) => message.segments);
+    expect(kept.some((segment) => segment.type === 'turn_failure')).toBe(false);
+    expect(rowsOf(context.state.conversation)).toBe(100);
+    expect(firstShownTurnId(context.state.conversation)).toBe('b');
+  });
+
   it('counts a row with no turn as its own unit', () => {
     const context = foldHistory(RUN, [historyFrame.user({ messageId: 'loose', content: 'no turn' }), ...turns(1, 2)]);
     expect(trimToHistoryWindow(context.state.conversation)).toBe(false);

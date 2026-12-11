@@ -14,7 +14,7 @@ import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agent
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
 import { replyFor, words } from './world/content/replies';
 import { conversationOf } from './world/conversations';
-import type { DemoAgent, DemoRun, DemoStatus, DemoWorld } from './world/DemoWorld';
+import { lastTurnFailedOf, type DemoAgent, type DemoRun, type DemoStatus, type DemoWorld } from './world/DemoWorld';
 
 /** The frames the demo publishes: the presentation contract's, and the input's row (autobyteus-688 C-3, not presented to roots yet). */
 type PresentationType = keyof typeof agentPresentationPayloadSchemas | 'USER_MESSAGE';
@@ -56,7 +56,7 @@ export type DemoSendAck = {
 
 /** The agent's status as the node's status payload carries it. */
 export const statusPayload = (world: DemoWorld, agent: DemoAgent, status: DemoStatus = agent.status) => ({
-  recoverableBlock: null, status, background_tasks_running: status === 'offline' ? 0 : backgroundTasksRunningOf(world, agent), last_turn_failed: false,
+  recoverableBlock: null, status, background_tasks_running: status === 'offline' ? 0 : backgroundTasksRunningOf(world, agent), last_turn_failed: lastTurnFailedOf(agent),
   trigger: null, tool_name: null, error_message: null, error_details: null,
 });
 
@@ -107,8 +107,12 @@ export class DemoRuntime {
     // The demo plays the node: it records each timed event's time, as a node does (autobyteus-628 D-3).
     const payload = TIMED_MESSAGE_TYPES.has(type) ? { ...untimed, occurred_at: new Date().toISOString() } : untimed;
     validateCanonicalBoundary(type, payload);
-    // The frames outside the boundary check share the presentation contract's wire shape (a segment's differs: its id).
-    if (!type.startsWith('SEGMENT_') && type !== 'USER_MESSAGE') (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
+    // The frames outside the boundary check share the presentation contract's wire shape. Three differ on the agent's own
+    // stream: a segment (its id), the person's message, and a platform notice, which the agent stream sends as the run
+    // event's flat `sender_id` (the contract's `sender` object is the Team and Org member frame's).
+    if (!type.startsWith('SEGMENT_') && type !== 'USER_MESSAGE' && type !== 'SYSTEM_TASK_NOTIFICATION') {
+      (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
+    }
     const stream = this.streamOf(agent);
     stream.sequence += 1;
     const changeSequence = agent.memberName && ROOT_VIEW_FRAMES.has(type) ? this.nextChange(agent.run) : null;
@@ -174,6 +178,22 @@ export class DemoRuntime {
     return { command_type: 'SEND_MESSAGE', run_id: agent.agentRunId, message_id: messageId, dedupe_key: dedupeKey, state: 'accepted', accepted: true, duplicate: false, occurred_at: new Date(sentAt).toISOString() };
   }
 
+  /**
+   * The user's Continue on the agent's failed turn (`CONTINUE_TURN`, autobyteus-83): the failure is taken (one continue per
+   * failure), a stopped run starts, the continue notice shows as its own row (no message of the person's), and the scripted
+   * turn follows. A failure that is not open is not continuable.
+   */
+  continueFailed(agent: DemoAgent): 'accepted' | 'not_continuable' {
+    if (!agent.failure) return 'not_continuable';
+    agent.failure = null;
+    if (this.world.statusOf(agent.run) === 'offline') this.start(agent.run);
+    const content = 'Continue the task where it was left off.';
+    const messageId = nextId('demo-notice');
+    conversationOf(this.world, agent).push({ kind: 'system_task_notification', senderId: 'system.failed_turn_continue', content, messageId, ts: Math.floor(Date.now() / 1000) });
+    this.play(agent, nextId('demo-turn'), content, [], { notice: { sender_id: 'system.failed_turn_continue', message_id: messageId } });
+    return 'accepted';
+  }
+
   /** The scripted turn; `attached` holds the names of the files the message carries. */
   private play(agent: DemoAgent, turnId: string, content: string, attached: string[], input: Record<string, unknown>): void {
     const stream = this.streamOf(agent);
@@ -185,8 +205,11 @@ export class DemoRuntime {
       [100, () => {
         stream.turnId = turnId;
         this.publish(agent, 'TURN_STARTED', { turn_id: turnId });
-        // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3).
-        this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
+        // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3); a platform
+        // notice (the continue) is its own row, never the person's message.
+        const notice = input.notice as { sender_id: string; message_id: string } | undefined;
+        if (notice) this.publish(agent, 'SYSTEM_TASK_NOTIFICATION', { sender_id: notice.sender_id, content, message_id: notice.message_id, turn_id: turnId });
+        else this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
         stream.inputRevision += 1;
         this.publish(agent, 'AGENT_INPUT_STATE', this.inputState(agent));
       }],

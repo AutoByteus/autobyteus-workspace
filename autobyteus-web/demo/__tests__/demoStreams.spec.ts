@@ -52,6 +52,51 @@ describe('the demo streams', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
+  // autobyteus-83: a stopped run whose latest turn failed reads Error beside `offline`, replays its failure, and its Continue works.
+  it('/ws/agent: a failed, stopped run replays its failure; its Continue takes it once and plays a turn without a message of the person\'s', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const parsed = () => stream.sent.map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(parsed().find((frame) => frame.type === 'AGENT_STATUS')!.payload).toMatchObject({ status: 'offline', last_turn_failed: true });
+    const snapshot = parsed().find((frame) => frame.type === 'AGENT_STREAM_SNAPSHOT')!.payload as { frames: Array<{ type: string }> };
+    expect(snapshot.frames.map((frame) => frame.type).filter((type) => type === 'TURN_FAILED' || type === 'ERROR')).toEqual(['TURN_FAILED', 'ERROR']);
+
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: null } });
+    playOut();
+    const after = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(after.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toEqual({ agent_run_id: run.runId, turn_id: 'turn-1', outcome: 'accepted', reason: null });
+    expect(after.some((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')).toBe(true);
+    expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
+    expect(after.filter((frame) => frame.type === 'AGENT_STATUS').every((frame) => frame.payload.last_turn_failed === false)).toBe(true);
+    expect(after.some((frame) => frame.type === 'TURN_COMPLETED')).toBe(true);
+
+    // One continue per failure: a second click finds nothing to continue.
+    const beforeSecond = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: null } });
+    expect(parsed().slice(-(stream.sent.length - beforeSecond))[0]!.payload).toMatchObject({ outcome: 'not_continuable' });
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('the default demo has no failed turn: no run reads Error and no history holds a failure', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+    const stream = open(world, `/ws/agent/${world.allRuns().find((item) => item.key === 'codex-1')!.runId}`);
+    expect(stream.sent.join('')).not.toContain('last_turn_failed":true');
+    expect(stream.sent.join('')).not.toContain('TURN_FAILED');
+  });
+
+  it('/ws/run-status: a Team whose member failed and stopped carries the flag on the member and on the run, status still offline', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const team = world.allRuns().find((item) => item.key === 'support-team-1')!;
+    const status = open(world, '/ws/run-status');
+    status.send({ type: 'SUBSCRIBE', payload: { runs: [{ kind: 'agent_team', runId: team.runId }] } });
+    const snapshot = status.sent.map((raw) => JSON.parse(raw)).find((frame) => frame.type === 'RUN_STATUS_SNAPSHOT');
+    const run = snapshot.payload.runs[0];
+    expect(run).toMatchObject({ status: 'offline', lastTurnFailed: true });
+    expect(run.agents.map((agent: { agentRunId: string; status: string; lastTurnFailed: boolean }) => [agent.status, agent.lastTurnFailed])).toEqual([['offline', true], ['offline', false]]);
+  });
+
   // autobyteus-738 D-4: a Team's or Org's member on its own stream, named with its root (688 C-6), as the node serves it.
   describe('/ws/agent: a member named with its root', () => {
     type Session = { sent: Array<{ type: string; payload: Record<string, unknown> }>; closed: number[]; send: (message: unknown) => void };
