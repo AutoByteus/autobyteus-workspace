@@ -1,0 +1,16 @@
+# iOS App Store Connect Release run 48892893115 (tag v1.5.16-beta.5, commit 7a2d6fab58), job 'Build And Test iOS App' (150364765943), failing step 'Generate, build, and run implementation checks'. Excerpt of 'gh run view 48892893115 --log-failed' (5562 lines); job/step prefixes removed.
+2026-12-11T23:11:11.7167070Z ** TEST SUCCEEDED **
+2026-12-11T23:16:03.0218380Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+2026-12-11T23:16:03.4303680Z Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests test0PairsAndListsTheApplications]' skipped (2.193 seconds).
+2026-12-11T23:16:03.5834350Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+2026-12-11T23:16:03.6040290Z Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testAOpensLeadRadar]' skipped (0.173 seconds).
+2026-12-11T23:16:03.6288840Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+2026-12-11T23:16:03.7885640Z Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt]' skipped (0.152 seconds).
+2026-12-11T23:16:03.8249490Z /Users/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-ios/AutoByteusMobileUITests/ApplicationsRealNodeUITests.swift:125: -[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari] : Test skipped - Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.
+2026-12-11T23:16:03.9251830Z Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari]' skipped (0.181 seconds).
+2026-12-11T23:16:03.9729650Z 	 Executed 4 tests, with 4 tests skipped and 0 failures (0 unexpected) in 2.699 (2.736) seconds
+2026-12-11T23:22:26.4385820Z 	 Executed 13 tests, with 4 tests skipped and 0 failures (0 unexpected) in 384.865 (384.910) seconds
+2026-12-11T23:22:26.7346710Z 	 Executed 13 tests, with 4 tests skipped and 0 failures (0 unexpected) in 384.865 (384.916) seconds
+2026-12-11T23:22:27.8498410Z ** TEST SUCCEEDED **
+2026-12-11T23:22:28.9658500Z Simulator smoke failed: UI smoke tests were skipped.
+2026-12-11T23:22:29.1251890Z ##[error]Process completed with exit code 2.

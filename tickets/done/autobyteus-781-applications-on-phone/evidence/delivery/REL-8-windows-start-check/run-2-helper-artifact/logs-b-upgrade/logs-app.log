@@ -1,0 +1,187 @@
+[2026-12-11T23:52:01.543Z] [INFO] [electron] Application started
+[2026-12-11T23:52:01.656Z] [INFO] [electron] Creating server manager for platform: win32
+[2026-12-11T23:52:01.700Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:51083
+[2026-12-11T23:52:01.784Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+[2026-12-11T23:52:01.785Z] [INFO] [electron] ServerStatusManager: Starting internal server
+[2026-12-11T23:52:01.785Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-11T23:52:01.786Z] [INFO] [electron.server.base-server-manager] Server installation directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T23:52:01.786Z] [INFO] [electron.server.base-server-manager] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T23:52:01.792Z] [INFO] [electron] Starting server with port: 29695
+[2026-12-11T23:52:01.792Z] [INFO] [electron] Setting AUTOBYTEUS_SERVER_HOST to: http://127.0.0.1:29695
+[2026-12-11T23:52:01.792Z] [INFO] [electron] Working directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T23:52:01.792Z] [INFO] [electron] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T23:52:01.792Z] [INFO] [electron] Executing: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\dist\app.js --port 29695 --data-dir C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T23:52:01.828Z] [INFO] [electron] private network: all addresses DIRECT
+[2026-12-11T23:52:01.910Z] [INFO] [electron.embedded-server.stdout] Platform detection: Windows=true
+[2026-12-11T23:52:01.911Z] [INFO] [electron.embedded-server.stdout] App root directory: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T23:52:01.911Z] [INFO] [electron.embedded-server.stdout] App data directory: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T23:52:01.911Z] [INFO] [electron.embedded-server.stdout] Config file path: C:\Users\runneradmin\.autobyteus\server-data\.env
+[2026-12-11T23:52:01.911Z] [INFO] [electron.embedded-server.stdout] Loading environment from: C:\Users\runneradmin\.autobyteus\server-data\.env
+[2026-12-11T23:52:01.912Z] [INFO] [electron.embedded-server.stdout] Environment variables loaded successfully
+[2026-12-11T23:52:01.912Z] [INFO] [electron.embedded-server.stdout] Server public base URL configured to: http://127.0.0.1:29695
+[2026-12-11T23:52:01.913Z] [INFO] [electron.embedded-server.stdout] === Starting logging configuration ===
+[2026-12-11T23:52:01.913Z] [INFO] [electron.embedded-server.stdout] Logging config file is ignored in Node.js: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server\logging_config.ini
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] ============================================================
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] SERVER PUBLIC URL: http://127.0.0.1:29695
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] APP ROOT DIRECTORY: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\resources\server
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] APP DATA DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] DB DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\db
+[2026-12-11T23:52:01.914Z] [INFO] [electron.embedded-server.stdout] LOGS DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\logs
+[2026-12-11T23:52:01.915Z] [INFO] [electron.embedded-server.stdout] DOWNLOAD DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\download
+[2026-12-11T23:52:01.915Z] [INFO] [electron.embedded-server.stdout] MEMORY DIRECTORY: C:\Users\runneradmin\.autobyteus\server-data\memory
+[2026-12-11T23:52:01.915Z] [INFO] [electron.embedded-server.stdout] ============================================================
+[2026-12-11T23:52:03.992Z] [INFO] [electron.embedded-server.stdout] AgentFactory (Singleton) initialized.
+[2026-12-11T23:52:04.213Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:04.254Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:04.294Z] [INFO] [electron.embedded-server.stdout] Running Prisma migrations...
+[2026-12-11T23:52:04.297Z] [ERROR] [electron.embedded-server.stderr] Unable to resolve Prisma engine override paths; Prisma CLI will use default engine resolution.
+[2026-12-11T23:52:04.755Z] [INFO] [electron.embedded-server.stdout] Prisma schema loaded from prisma\schema.prisma
+[2026-12-11T23:52:04.766Z] [INFO] [electron.embedded-server.stdout] Datasource "db": SQLite database "production.db" at "file:C:/Users/runneradmin/.autobyteus/server-data/db/production.db"
+[2026-12-11T23:52:04.848Z] [INFO] [electron.embedded-server.stdout] 27 migrations found in prisma/migrations
+[2026-12-11T23:52:04.853Z] [INFO] [electron.embedded-server.stdout] No pending migrations to apply.
+[2026-12-11T23:52:05.308Z] [ERROR] [electron.embedded-server.stderr] ┌─────────────────────────────────────────────────────────┐
+[2026-12-11T23:52:05.308Z] [ERROR] [electron.embedded-server.stderr] │  Update available 5.22.0 -> 8.0.0-rc.43                 │
+[2026-12-11T23:52:05.308Z] [ERROR] [electron.embedded-server.stderr] │                                                         │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │  This is a major update - please follow the guide at    │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │  https://pris.ly/d/major-version-upgrade                │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │                                                         │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │  Run the following to update                            │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │    npm i --save-dev prisma@latest                       │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] │    npm i @prisma/client@latest                          │
+[2026-12-11T23:52:05.309Z] [ERROR] [electron.embedded-server.stderr] └─────────────────────────────────────────────────────────┘
+[2026-12-11T23:52:05.348Z] [INFO] [electron.embedded-server.stdout] Database migrations completed successfully.
+[2026-12-11T23:52:05.360Z] [INFO] [electron.embedded-server.stdout] prisma:info Starting a sqlite pool with 5 connections.
+[2026-12-11T23:52:06.213Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:07.255Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:08.213Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:09.587Z] [INFO] [electron.embedded-server.stdout] [2026-12-11T23:52:09.587Z] [INFO] [secret-management.vault] Secret vault: application database
+[2026-12-11T23:52:09.785Z] [INFO] [electron] [updater] Checking for update
+[2026-12-11T23:52:10.213Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:10.517Z] [INFO] [electron] [updater] Update for version 1.5.16-beta.5 is not available (latest version: 1.5.15, downgrade is disallowed).
+[2026-12-11T23:52:12.212Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:12.255Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:14.213Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:14.807Z] [INFO] [electron.embedded-server.stdout] 20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+[2026-12-11T23:52:15.151Z] [INFO] [electron.embedded-server.stdout] Initialized server settings service with 39 predefined settings
+[2026-12-11T23:52:15.202Z] [INFO] [electron.embedded-server.stdout] CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+[2026-12-11T23:52:15.208Z] [INFO] [electron.embedded-server.stdout] AgentRunManager initialized.
+[2026-12-11T23:52:15.355Z] [INFO] [electron.embedded-server.stdout] Loading workspace packages to trigger registration...
+[2026-12-11T23:52:15.360Z] [INFO] [electron.embedded-server.stdout] Successfully loaded workspace packages.
+[2026-12-11T23:52:15.367Z] [INFO] [electron.embedded-server.stdout] Creating temp workspace at: C:\Users\runneradmin\.autobyteus\server-data\temp_workspace
+[2026-12-11T23:52:15.373Z] [INFO] [electron.embedded-server.stdout] Created metadata-only FileSystemWorkspace at C:\Users\runneradmin\.autobyteus\server-data\temp_workspace.
+[2026-12-11T23:52:15.377Z] [INFO] [electron.embedded-server.stdout] Initialized TempWorkspace at C:\Users\runneradmin\.autobyteus\server-data\temp_workspace with fixed ID 'temp_ws_default'
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Temp workspace created and cached with ID: temp_ws_default
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Registering agent customization processors...
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Registered input processor 'WorkspacePathSanitizationProcessor'.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Registered input processor 'UserInputContextBuildingProcessor'.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Registered LLM response processor 'MediaUrlTransformerProcessor'.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Agent customization processor registration complete.
+[2026-12-11T23:52:15.378Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'read_file'
+[2026-12-11T23:52:15.380Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'write_file'
+[2026-12-11T23:52:15.383Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'edit_file'
+[2026-12-11T23:52:15.385Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'run_bash'
+[2026-12-11T23:52:15.387Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'search_web'
+[2026-12-11T23:52:15.399Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'download_media'
+[2026-12-11T23:52:15.402Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'read_url'
+[2026-12-11T23:52:15.402Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Core Tools
+[2026-12-11T23:52:15.403Z] [ERROR] [electron.embedded-server.stderr] Overwriting existing tool definition for name: 'search_web'
+[2026-12-11T23:52:15.403Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'get_project_task'
+[2026-12-11T23:52:15.403Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_projects'
+[2026-12-11T23:52:15.404Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_project_tasks'
+[2026-12-11T23:52:15.404Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'search_project_tasks'
+[2026-12-11T23:52:15.405Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'create_project'
+[2026-12-11T23:52:15.405Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'update_project'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'create_task'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'update_task'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'delegate_task'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'generate_image'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'edit_image'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'generate_speech'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'generate_video'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Project Task Tools
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Task Delegation Tools
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Media Tools
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'create_computer'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'run_in_computer'
+[2026-12-11T23:52:15.408Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'destroy_computer'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Computer Tools
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_available_agents'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_peer_nodes'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_running_agents'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Agent Discovery Tools
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'send_message_to'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'get_handoff_rules'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Agent Communication Tools
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_available_agent_runtimes'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'submit_launch_choices'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'submit_runtime_switch'
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Agent Runtime Tools
+[2026-12-11T23:52:15.409Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'open_tab'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'navigate_to'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'close_tab'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'list_tabs'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'read_page'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'screenshot'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'dom_snapshot'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'run_script'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'set_device_emulation'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'publish_artifacts'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Browser Tools
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Published Artifact Tools
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'search_memory'
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Memory Tools
+[2026-12-11T23:52:15.410Z] [INFO] [electron.embedded-server.stdout] Successfully registered tool definition: 'search_web'
+[2026-12-11T23:52:15.411Z] [INFO] [electron.embedded-server.stdout] Registered required tool unit: Search Tools
+[2026-12-11T23:52:15.529Z] [ERROR] [electron.embedded-server.stderr] Built-in agent 'autobyteus-daily-assistant' was synced but did not resolve as a normal agent definition.
+[2026-12-11T23:52:15.529Z] [ERROR] [electron.embedded-server.stderr] Built-in agent 'autobyteus-model-router' was synced but did not resolve as a normal agent definition.
+[2026-12-11T23:52:15.535Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797033135535,"pid":7516,"hostname":"runnervm97w80","msg":"Server listening at http://127.0.0.1:50714"}
+[2026-12-11T23:52:15.571Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797033135571,"pid":7516,"hostname":"runnervm97w80","msg":"Server listening at http://127.0.0.1:29695"}
+[2026-12-11T23:52:15.572Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797033135571,"pid":7516,"hostname":"runnervm97w80","msg":"Server listening at http://10.1.0.115:29695"}
+[2026-12-11T23:52:15.572Z] [INFO] [electron.embedded-server.stdout] {"level":30,"time":1797033135571,"pid":7516,"hostname":"runnervm97w80","msg":"Server listening at http://192.168.224.1:29695"}
+[2026-12-11T23:52:15.572Z] [INFO] [electron.embedded-server.stdout] [2026-12-11T23:52:15.572Z] [INFO] [server.runtime] Server listening on 0.0.0.0:29695
+[2026-12-11T23:52:15.899Z] [INFO] [electron.embedded-server.stdout] Scheduling Studio-only non-critical startup tasks...
+[2026-12-11T23:52:15.905Z] [INFO] [electron.embedded-server.stdout] Background cache pre-loading process has started.
+[2026-12-11T23:52:15.905Z] [INFO] [electron.embedded-server.stdout] Populating MCP server config cache for the first time...
+[2026-12-11T23:52:15.905Z] [INFO] [electron.embedded-server.stdout] Running MCP tool registration background task...
+[2026-12-11T23:52:15.905Z] [INFO] [electron.embedded-server.stdout] Loading and registering all MCP server configurations from file...
+[2026-12-11T23:52:16.105Z] [INFO] [electron.embedded-server.stdout] Background task 'Memory Sync Worker' completed successfully.
+[2026-12-11T23:52:16.105Z] [INFO] [electron.embedded-server.stdout] Background task 'Memory Hub Staging Sweep' completed successfully.
+[2026-12-11T23:52:16.105Z] [INFO] [electron.embedded-server.stdout] Background task 'Memory Search' completed successfully.
+[2026-12-11T23:52:16.107Z] [INFO] [electron.embedded-server.stdout] MCP server config cache populated with 0 items.
+[2026-12-11T23:52:16.107Z] [INFO] [electron.embedded-server.stdout] Found 0 total MCP server configs.
+[2026-12-11T23:52:16.107Z] [INFO] [electron.embedded-server.stdout] Synchronized cached configurations with the core MCP config service.
+[2026-12-11T23:52:16.107Z] [INFO] [electron.embedded-server.stdout] Pre-loaded 0 MCP server configs into cache.
+[2026-12-11T23:52:16.107Z] [INFO] [electron.embedded-server.stdout] Finished loading and registering all MCP server configurations.
+[2026-12-11T23:52:16.108Z] [INFO] [electron.embedded-server.stdout] Background task 'MCP Tool Registration' completed successfully.
+[2026-12-11T23:52:16.108Z] [INFO] [electron.embedded-server.stdout] Pre-loaded 33 LLM models into cache.
+[2026-12-11T23:52:16.108Z] [INFO] [electron.embedded-server.stdout] Pre-loaded 7 image models into cache.
+[2026-12-11T23:52:16.108Z] [INFO] [electron.embedded-server.stdout] Pre-loaded 3 audio models into cache.
+[2026-12-11T23:52:16.108Z] [INFO] [electron.embedded-server.stdout] Background application cache pre-loading completed.
+[2026-12-11T23:52:16.109Z] [INFO] [electron.embedded-server.stdout] Background task 'Cache Pre-loading' completed successfully.
+[2026-12-11T23:52:16.121Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+[2026-12-11T23:52:16.121Z] [INFO] [electron] ServerStatusManager: Server is ready
+[2026-12-11T23:52:16.121Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:16.122Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+[2026-12-11T23:52:16.123Z] [INFO] [electron.server.base-server-manager] Server health check successful, server is ready
+[2026-12-11T23:52:16.152Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:16.155Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:16.191Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:16.193Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:16.299Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:16.301Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:21.306Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:21.309Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:21.315Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:21.316Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:26.306Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:26.308Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:26.314Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:26.316Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:31.309Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:31.311Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:31.318Z] [INFO] [electron] ServerStatusManager: Checking server health
+[2026-12-11T23:52:31.320Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-11T23:52:31.751Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0

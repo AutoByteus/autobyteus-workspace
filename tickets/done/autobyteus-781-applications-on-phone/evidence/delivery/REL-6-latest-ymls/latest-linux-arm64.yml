@@ -1,0 +1,9 @@
+version: 1.5.16-beta.5
+files:
+  - url: AutoByteus_personal_linux-arm64-1.5.16-beta.5.AppImage
+    sha512: fr4Xw31Pah9880L7gMpt1L5B42TmXKcayN5KPJ5ojvZY3OPFtt40OPuDOYj5n7UUiIKhkNh9PhSZUVHPsD+sJQ==
+    size: 351789839
+    blockMapSize: 366851
+path: AutoByteus_personal_linux-arm64-1.5.16-beta.5.AppImage
+sha512: fr4Xw31Pah9880L7gMpt1L5B42TmXKcayN5KPJ5ojvZY3OPFtt40OPuDOYj5n7UUiIKhkNh9PhSZUVHPsD+sJQ==
+releaseDate: '2026-12-11T23:01:02.341Z'

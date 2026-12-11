@@ -1,0 +1,17 @@
+version: 1.5.16-beta.5
+files:
+  - url: AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip
+    sha512: HG/VHwF9m376FNfoh11mo67i2TKQ+f5dj3E5E//h/hPn1FBhE61bdiDH7zPer4HQapSim6ZGKFD7UTxZ2m554A==
+    size: 399315013
+  - url: AutoByteus_personal_macos-arm64-1.5.16-beta.5.dmg
+    sha512: L6R2CdSGUK1hoDxGYSs9KSNrtX5OAAeIE8NgxG9nMYeowetxxivmHSruI86PiBuwv2bdTPU60OefFPEhSsCgwQ==
+    size: 402699923
+  - url: AutoByteus_personal_macos-x64-1.5.16-beta.5.zip
+    sha512: zpsk7XXoRHUfsksRMSgcFUBro4sSddGAbtB4yjvHrTnqJsXgujIlc9cEKFZl8J2gOiUr7TpHlJisLJ0PaniYvQ==
+    size: 423080774
+  - url: AutoByteus_personal_macos-x64-1.5.16-beta.5.dmg
+    sha512: HSx5hvj9qoB0bUNxVXWMttc+AAXJ0ohUwuETjuauObOydCc3/MvMdqIqcEJqAZapabKHUxqfqkxtEMd2WTeW5Q==
+    size: 426792487
+path: AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip
+sha512: HG/VHwF9m376FNfoh11mo67i2TKQ+f5dj3E5E//h/hPn1FBhE61bdiDH7zPer4HQapSim6ZGKFD7UTxZ2m554A==
+releaseDate: '2026-12-11T23:23:29.310Z'

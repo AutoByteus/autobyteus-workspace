@@ -2,11 +2,12 @@
 
 ## State
 
-**Finalizing, then released as a beta** (`release-deployment-report.md` holds the live state and the Final Status). This summary was written before the merge; the report's Repository Finalization and Release sections are the authority for what happened after.
+**Merged into `personal` and released as beta `v1.5.16-beta.5`; the release is partial** (`release-deployment-report.md` › Final Status is the authority): Desktop (macOS ×2, Linux ×2, Windows), Android APK and the Server Docker image with the signed server packages succeeded and the release page holds 27 assets; **the iOS TestFlight build was not made** (run 48892893115 failed in `autobyteus-ios/scripts/ios-simulator-smoke.sh`, which exits 2 on a skipped test and did not leave out this ticket's gated real-node class; a defect of ours). The iOS app is unchanged for this beta, and the notes say so. The fix is its own round inside this ticket (`autobyteus-781-ios-smoke-fix`, delivered as `DR-002`) and is carried by the next tag. The Windows start check of the published installer passed (run 48900150553).
 
 - `task_size` Large, `architectural_risk` High, route `Code Review` (architecture review ARCH-REV-001..003, source review CRR-001 Fail (Local Fix) → CRR-002 Pass, test-code review CRR-003 Pass, API/E2E API-REV-001 Pass at 95%).
 - Ticket branch `codex/autobyteus-781-applications-on-phone` (implementation IR-001, IR-002; API/E2E commit `a909bf252c`), with `origin/personal` `39125aaa9d` merged in (`daeb843e32`).
-- Ticket folder moves to `tickets/done/autobyteus-781-applications-on-phone/` at finalization; `tickets/in-progress/` paths in earlier records were true when written.
+- Ticket folder archived at `tickets/done/autobyteus-781-applications-on-phone/`; `tickets/in-progress/` paths in earlier records were true when written.
+- Merge `ae1be23c77`, release commit `7a2d6fab58`, tag `v1.5.16-beta.5` (object `f22d817f17`), all pushed to `origin/personal`.
 - Release decision: a beta, by the founder (DEC-019, `release-instructions.md`): desktop apps, Android APK, iOS TestFlight upload, server Docker image and signed server packages, watched to completion; then a Windows start check of the published installer (the PM's condition, first release after autobyteus-790); the PM's go before the tag. No node of the founder's is updated.
 
 ## What The Change Does

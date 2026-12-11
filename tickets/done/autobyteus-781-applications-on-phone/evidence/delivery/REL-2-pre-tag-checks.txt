@@ -1,0 +1,9 @@
+Pre-tag checks on origin/personal ae1be23c77 (the tree tagged as v1.5.16-beta.5 + the version commit 7a2d6fab58), 2026-12-11
+- python3 scripts/release_smoke.py: PASS 13/13 (REL-1-release-smoke.log); models {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}; claude/codex/grok live, antigravity and autobyteus scripted
+- python3 scripts/check_licensing.py: Licensing is consistent (9552 files)
+- python3 scripts/check_repository_artifact_hygiene.py: exit 0 (after renaming three colon-named evidence files)
+- scripts/check_secrets.sh v1.5.16-beta.4..HEAD: PASS (26 commits)
+- Extensions catalog: built-in key equals AutoByteus/autobyteus-extensions catalog-public-key.pem; release `catalog` holds extensions-catalog.json and .sig; the catalog lists voice-input
+- Applications listing: built-in key equals AutoByteus/autobyteus-applications listing-public-key.pem; release `listing` holds applications-listing.json and .sig; node tickets/done/applications-catalog/probes/api-post-release-check.mjs with the built server: status verified, entries 2 (autobyteus/proofline 0.2.2, autobyteus/lead-radar 1.1.0)
+- node scripts/desktop-package/check-release-trust.mjs (login ryan-zheng-teki, admin): exit 0; witness tag v1.5.16-beta.4, run 48792171249, signing code 7ad305aeb0
+- Application SDK Release `verify` on the ticket branch (run 48891613383): success, publish skipped
