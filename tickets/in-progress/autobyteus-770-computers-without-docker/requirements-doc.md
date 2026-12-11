@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for macOS (founder 2026-12-11); REQ-011 (Linux) approved in intent, its feasibility evidence waits for P-2
-- Current solution revision ID: SR-005 (design and evidence; requirements unchanged since SR-004)
+- Current solution revision ID: SR-005 (design and evidence; requirements: DEC-011 added by the founder, no UC/REQ/AC changed since SR-004)
 - Package identifier: autobyteus-770-computers-without-docker
 - Request / ticket: Project Task autobyteus-770
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -70,6 +70,7 @@ UC-001, UC-002, UC-003, UC-004 (Removed), UC-005 (Removed), UC-006, UC-007, UC-0
 - Changes to Docker Desktop, its contexts, settings or VM; the founder's nodes.
 - The pre-existing exposure of the Mac's loopback services to every computer (FU-770-01).
 - Phones (FU-739-05), hosted computers (FU-739-03).
+- An Install card in the agent's conversation for `COMPUTER_ENGINE_UNAVAILABLE`: the error-card ticket in the 8001 node owns it (DEC-011, FU-770-04).
 
 ### Non-Goals
 
@@ -174,6 +175,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | DEC-008 | Intel Macs | scope | support / drop | Founder 2026-12-11: "We don't have to consider Intel, because Mac don't even produce I tell anymore it's all M chips". The extension offers `darwin-arm64` only; an Intel Mac shows it as not available. Removes Podman 6's and Apple `container`'s Intel disadvantage from DEC-001; Lima stays recommended (no admin, Docker CLI, same tool on Linux). | Founder | Decided |
 | DEC-009 | Keep Docker Desktop as a second engine for computers? | one or two engine paths | keep both / only the extension | One install for everyone, one code path and test setup, a narrower VM view of the host, no dependency on Docker Desktop's terms; costs: users with Docker Desktop download the engine too (about 1 GB plus images), beta users install it once, old Docker Desktop computers cleaned up once. Founder 2026-12-11: "I think this solution may be better right instead of using docker for the computers because then user can directly install the extension", then "Okay since your data investigation and you also think it's better now I think we can start to work on it" and "I mean work on this ticket maybe not just the extension". | Founder | Decided |
 | DEC-010 | Refusal code when no engine | agents and the skill read it | keep `COMPUTER_DOCKER_UNAVAILABLE` / rename | Docker is no longer what is missing; the founder prefers clean names over keeping a misleading one. **Rename to `COMPUTER_ENGINE_UNAVAILABLE`**, skill table updated in the same ticket. | Solution Designer | Decided |
+| DEC-011 | How the user is asked to install the engine when an agent needs a computer | the user, at the moment of need | A: the refusal's text, relayed by the agent / B: an Install card in the conversation built here / C: B plus a one-time notice after the update | Founder 2026-12-11: the in-conversation card for a specific error comes from the error-card ticket being worked on in the 8001 node; this ticket does not wait for it ("maybe we can develop independently"). **This ticket delivers A** with the fixed code `COMPUTER_ENGINE_UNAVAILABLE` as the card's stable key; the card reads the `computer-engine` extension's current state for Install / Turn on, and offers nothing for `COMPUTER_PLATFORM_NOT_SUPPORTED` (FU-770-04). The refusal carries no extra fields: the state may change after the refusal. | Founder | Decided |
 
 ## Traceability
 

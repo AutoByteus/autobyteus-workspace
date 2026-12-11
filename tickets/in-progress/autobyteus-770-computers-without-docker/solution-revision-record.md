@@ -8,6 +8,7 @@
 | SR-002 | Mixed (requirements + evidence) | Founder's answers 2026-12-11; probe P-1 | N/A | Ready for Approval | Approved (macOS); Linux feasibility pending P-2 | DEC-001…DEC-008, UC-008, UC-011, REQ-001, REQ-009, REQ-011, AC-001, AC-008, AC-010, QR-002…QR-005 | approved; Mac measured |
 | SR-003 | Evidence | Founder 2026-12-11 "please have a full test for example the pairing"; probe P-1b | FU-770-02, FU-770-03 | Approved (macOS) | Approved (macOS); Linux pending P-2 | REQ-003, AC-002, UC-002, UC-006, UC-009, UC-010 | 739 live suites 19/19 on Lima |
 | SR-004 | Requirements | Founder 2026-12-11: computers only on the extension; build the whole ticket | N/A | Approved (macOS) | Approved (macOS); Linux pending P-2 | UC-003, UC-004 (Removed), UC-005 (Removed), UC-012, REQ-006, REQ-007, REQ-012, AC-005, AC-006, AC-011, DEC-004 (Superseded), DEC-009, DEC-010 | single engine; design starts |
+| SR-005 | Design (+ one requirements decision) | Architecture design; probe P-3; founder 2026-12-11 on the install card | P-3 findings 1–5; FU-770-04 | Approved (macOS); design not started | Requirements Approved (macOS); design Ready for architecture review (T-1) | design-spec.md (all); DEC-011 new; Out Of Scope line; ASM-002 Confirmed | contract C-1…C-4 validated 17/18 (18th explained); design complete for T-1 |
 
 ## Revision Entries
 
@@ -55,3 +56,14 @@
 - Changed: UC-004 and UC-005 Removed (Docker Desktop no longer used for computers); UC-003, REQ-006, REQ-007, AC-005, AC-006 rewritten; UC-012, REQ-012, AC-011 new (one-time cleanup of Docker Desktop computers at the update); DEC-004 superseded by DEC-009; DEC-010 (refusal renamed `COMPUTER_ENGINE_UNAVAILABLE`)
 - Intended behavior changed: Yes; approved by the founder (his words above). PM informed 2026-12-11 that the Task's "no build" is replaced by his decision.
 - Next action: architecture design (contract first), then the team's route
+
+### SR-005 — Architecture design for T-1, its contract validated (P-3), the install card decided
+
+- Phase and classification: Design (initial design), with one requirements decision of the founder (DEC-011)
+- Trigger: SR-004's next action; the founder's contract-first rule (DESIGN.md rule 13); the founder 2026-12-11 on how the user is asked to install: "there's another ticket … to display specific things cards … for specific error", then "maybe we can develop independently … maybe we can do ourselves do our jobs"
+- Evidence: P-3 2026-12-11 (design-spec Data Contract Validation; evidence/P-3/): 17 of 18 steps passed; the 18th did not fail as planned because Lima creates a missing host folder (finding 2)
+- Design decisions: role `computer-engine` with actions `start {hostFolders}` → `{dockerCommand, dockerHost, dockerConfig}` and `stop`; contract version 3; new owners `ComputerEngine` (engine state and its queue) and `ComputerEngineRole` (provider lookup and strict reading); `ExtensionManager.onStopped`; the availability rule moved to one domain function; shared-folder roots; computers folder as real path; platform gate removed; reason `computer_engine_stopped`; sealed migration `20261211_remove_docker_desktop_computers`; rootful Docker inside the VM from static binaries (finding 1)
+- Requirements changed: DEC-011 added (this ticket delivers the refusal with its stable code; the install card belongs to the error-card ticket in the 8001 node; FU-770-04); an Out Of Scope line. Decided by the founder, his words above. No UC/REQ/AC changed.
+- Classification: Large, High risk → architecture review
+- Remaining gaps: T-2 (Linux) needs P-2 and a narrow design revision; P-2 waits for the PM's "approved" for ryan-ai-linux
+- Next action: architecture review of T-1
