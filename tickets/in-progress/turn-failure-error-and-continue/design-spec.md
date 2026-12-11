@@ -803,3 +803,12 @@ Evidence:
 - a live Anthropic request, `tests/integration/agent/failed-call-keeps-input-live.test.ts` (red without the change, green with it).
 
 The architecture reviewer accepted it as a deviation recorded in the implementation handoff. There is one owner of the merge: the finalizer.
+
+## SR-008 note: base refresh onto autobyteus-90 (2026-12-11); the native kept-input rule now comes from 90
+
+`origin/personal` (`f527ea0a18`) was merged into this branch. It includes autobyteus-90 (merge `b8bd6d6a35`), which implemented the same rule as REQ-006 + DEC-019 in its own, more general form (90's REQ-013, commit `d4a5aea418`). There:
+- `LLMRequestAssembler.assembleRequest(inputs, …)` appends every accepted input before the recovery snapshot;
+- the snapshot records each input's position (`memory/accepted-input-media.ts`);
+- `LlmRequestRecovery.restore` removes those inputs' media, unless `acceptedInputMedia: 'keep'`, and persists the working context.
+
+Resolution: in `autobyteus-ts/src/agent/llm-request-assembler.ts` and its two unit tests (`tests/unit/agent/llm-request-assembler.test.ts`, `tests/unit/agent/loop/llm-phase-tool-protocol-recovery.test.ts`), personal's version is taken as is. 83's `withoutAcceptedInputMedia` (commit `1d8ea66ca6`) is dropped: it was the same rule with a second owner. REQ-006 and DEC-019 are unchanged as behavior; their one owner is now 90's recovery restore. 83's live check `tests/integration/agent/failed-call-keeps-input-live.test.ts` stays, as the evidence for REQ-006 on the merged code. Rebuilt contract `dist` maps were regenerated from the merged source.

@@ -123,3 +123,5 @@
 - Handoff: `/architecture_reviewer`
 
 - Note (2026-12-10, SR-008, no new revision): DEC-019, from the implementation engineer's question: on the native runtime, a failed call's kept input keeps its text and drops its media. It is within REQ-006's direction, and the user is informed.
+
+- Note (2026-12-11, SR-008, no new revision): base refresh. `origin/personal` `f527ea0a18` (with autobyteus-90) merged in, at the user's request ("make sure your worktree is based on the latest"). The native kept-input rule (REQ-006, DEC-019) is now owned by 90's `LlmRequestRecovery.restore` (REQ-013); 83's duplicate in the assembler was dropped in the merge. No change to behavior or to the design's other parts. See design-spec.md, "SR-008 note: base refresh onto autobyteus-90".
