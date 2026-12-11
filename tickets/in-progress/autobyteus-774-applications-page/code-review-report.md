@@ -1,5 +1,78 @@
 # Code Review Report — autobyteus-774
 
+## Failure-Origin Review (round 2, CRR-002): the latest result
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Trigger: API-REV-001 Fail, case API-06: the whole server E2E. Branch `codex/autobyteus-774-api-e2e` at `5ea061bc80`; it validated `1c7177b39f`, whose code is `19d767ec23`.
+- Failure context:
+  - Reports (on the API/E2E branch, and in their clone):
+    - `/private/tmp/api774/wt/tickets/in-progress/autobyteus-774-applications-page/api-e2e-execution-coverage-report.md`
+    - `/private/tmp/api774/wt/tickets/in-progress/autobyteus-774-applications-page/api-e2e-coverage-investigation.md`
+  - Evidence: `evidence/api-e2e/API-06/failures-excerpt.txt` and `control-required-skip.log`.
+  - Result: `Test Files 6 failed | 147 passed`, `Tests 12 failed`.
+  - Every launch was refused with `Credential readiness is unsupported for model runtime 'antigravity_cli'`. The standalone host refused with `configuration-probe/slot:probeTeam: Not signed in on this node. Run \`agy\` to sign in.`
+- Scope: only the readiness path and the failing fixture. No general review of the suite.
+
+### Scenario Basis
+
+- The failing suites exist at base: application run control, deletion, request, configuration, runs outside collaboration and standalone configuration. They launch an app whose agent and team run on the scripted Antigravity CLI. They pass at base.
+- The supported product scenario behind the cause is a Supported Normal Scenario:
+  - REQ-013: "The owner can always change runtime … of every application's agent, team and team members".
+  - So an owner can set an app's agent or team to Antigravity or Grok in Configure. The app's next run must then start when that runtime is signed in.
+  - Witness: REQ-013 itself, and the Configure runtime menu, which lists every runtime of the node. The test does not establish this scenario.
+
+### Origin
+
+How each fact was established:
+
+| Fact | Evidence | How |
+| --- | --- | --- |
+| At base only slots declaring `required: true` were checked; a slot declaring `required: false` or no key skipped readiness | base `application-launch-configuration-service.ts:113-124` (`views.filter((view) => view.slot.required)`); base parser `application-manifest.ts:397` (`required` → `null` when absent) | Read |
+| This change checks every entry, as approved | head `application-launch-configuration-service.ts:109-122`; REQ-014; design spec lines 112 and 439 ("every entry counts toward readiness") | Read |
+| The fixture's two slots declare `required: false` and run on the Antigravity CLI | base and head `tests/fixtures/application-configuration/build-package.mjs:121, 151` | Read |
+| Credential readiness answers `unsupported` (not configured, no `missing`) for `antigravity_cli` and `grok_build` | `application-provider-credential-readiness-adapter.ts:104-106, 151-155`; unchanged since autobyteus-55 (`017ab39c28`), as is `application-launch-host-capability-validator.ts:163-188` | Read |
+| The node can already read both runtimes' sign-in | `AgentRuntimeSignInReader` (`runtime-management/agent-runtimes/agent-runtime-sign-in-reader.ts:46-50`) dispatches to every strategy, including `antigravity-agent-runtime-strategy.ts:43` and `grok-agent-runtime-strategy.ts:34` `readSignIn`. Settings › Agent Runtimes uses it (`agent-runtime-status-composition.ts:42`). The web readiness notice already names their sign-in commands (`applicationLaunchReadinessNotice.ts:12-17`) | Read |
+| Skipping the readiness loop turns the suites green | API/E2E control in dist, restored and `cmp` identical: run-deletion 4/4, run-request 1/1 | Measured (API/E2E) |
+
+Conclusions:
+
+- **Cause.** The approved "every entry counts" makes the readiness check cover the fixture's `required: false` Antigravity slots. Credential readiness has always answered `unsupported` for Antigravity and Grok, and `unsupported` counts as not runnable. So every app whose agent or team runs on Antigravity or Grok is refused, even when that runtime is signed in.
+- **Not an implementation defect.** The code does exactly what the design says.
+- **Not only a stale test.** No Antigravity-backed fixture can ever pass the check. The six suites need the scripted Antigravity's `HOLD_TURN`, `ECHO_INPUT` and `CALL_TOOL`.
+- **Pre-existing for shipped apps.** Shipped apps declare `required: true`, so they were already checked. At base, an owner who set Lead Radar to Antigravity or Grok was refused the same way. AC-016's "every shipped app unchanged" holds.
+- **What this ticket did.** It removed the only path on which an Antigravity-run app could start: an optional slot. It also states, in REQ-013, that the owner can choose any runtime. Since the requirements and design approve both, the gap belongs to the design: the design kept the adapter ("Keep", design spec line 644) without checking which runtimes it cannot answer for.
+
+### Review Gap
+
+- This is partly an earlier review gap. My implementation review (CRR-001) traced readiness as designed but did not check which entries the widened check newly covers.
+- Source evidence that should have been caught:
+  - the removed `requiredViews` filter (base `application-launch-configuration-service.ts:113`);
+  - the fixture's `required: false` slots on Antigravity (`build-package.mjs:121, 151`);
+  - the adapter's `unsupported` branch (`:104-106`).
+- All three were in the repository at review time.
+- The design review missed it too.
+
+### Finding
+
+- **CR-005 (High, Design Impact).** Readiness refuses every app agent or team on Antigravity CLI or Grok Build, now including the fixture slots the change brought under the check. It blocks API-06 (six server E2E files) and the next round's browser probes. It also blocks REQ-013's normal path for those two runtimes.
+- Protects: REQ-013, REQ-014, and the preserved behavior of the application run suites.
+
+### Classification And Routing
+
+- Classification: `Design Impact`. Owner: Solution Designer.
+- The Solution Designer decides:
+  1. **The behavior.** The founder's statement (relayed by API/E2E, 2026-12-11) is that `required` stays retired and the owner sets the runtime in Configure before running. Two options were given:
+     - (a) read Antigravity and Grok sign-in as Codex and Claude are read;
+     - (b) let "cannot tell" not block a start.
+   - I recommend (a). It uses the existing sign-in strategies, and the web notice already expects `SIGN_IN` for both.
+   - (b) weakens a refusal that exists to stop runs that would fail, for a fact the node can already read. It would also need approval as a behavior change.
+  2. **Scope.** The adapter answer is old code, in credential readiness rather than in what this ticket changes. But this ticket's change makes it block the ticket.
+     - Under ticket-scope.md ("An old bug in code the ticket calls makes an in-scope acceptance criterion fail"), it is this ticket if the Solution Designer counts readiness as functionality the ticket changes (the ticket changed which entries count). Otherwise it is a prerequisite with its own Task first.
+     - My reading: this ticket. The fix is one adapter mapping plus its unit spec, inside the readiness path the ticket already changed.
+  3. **The fixture.** With (a), the E2E fixtures' scripted Antigravity must read as signed in under QR-003's clean HOME. The standalone host's "Not signed in" refusal shows it does not do so today. The fixture work belongs to API/E2E.
+- CR-001..CR-004 (Low) are unchanged.
+- The implementation-review result of round 1 (below) stays as the record of the source review. Its Pass no longer stands as the latest result.
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -258,6 +331,10 @@ Overall: 9.8/10. Every category is at or above 9.2.
 - Probes not yet rewritten: `application-listing-probe.mjs` and `application-setup-without-default-runtime-probe.mjs` (named by the handoff), plus `projects-feature-probe.mjs` (C-05).
 
 ## Latest Authoritative Result
+
+- **Superseded by the failure-origin review (CRR-002) at the top of this report.** Latest result: Design Impact (CR-005, High), routed to the Solution Designer.
+
+Round 1 implementation-review result, kept as a record:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
