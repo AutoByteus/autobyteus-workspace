@@ -1,0 +1,93 @@
+--- a/tests/e2e/lead-radar.ui.e2e.test.ts
++++ b/tests/e2e/lead-radar.ui.e2e.test.ts
+@@ -28,5 +28,5 @@
+ import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "./support/corpus.js";
+ import {
+-  PROFILE, PROFILE_WITH_SITE, after, bindingOf, callTool, closing, e2eEnabled, filesHolding, gate, heldBy, makeSyntheticKey, playSteps, searchThenChat, sleep, startEnvironment, waitFor, waitWorkEnded,
++  PROFILE, PROFILE_WITH_SITE, conversationOf, runEventsOf, after, bindingOf, callTool, closing, e2eEnabled, filesHolding, gate, heldBy, makeSyntheticKey, playSteps, searchThenChat, sleep, startEnvironment, waitFor, waitWorkEnded,
+   type Environment, type Json,
+ } from "./support/harness.js";
+@@ -494,4 +494,12 @@
+     const held = gate();
+     environment.model.setScript(playSteps([() => callTool("submit_profile", PROFILE), heldBy(held, callTool("search_tavily", { query: "q", scope: "posts" })), () => closing]));
++    const pendingList = gate();
++    const listRoute = "**/backend/queries/listSearches*";
++    // Let startSearch reach the node, but hold the page's list refresh. The independent query still sees the new ID.
++    let pending = 0;
++    await page.route(listRoute, async (route: Json) => {
++      pending++; await pendingList.promise; await route.continue();
++    });
++    try {
+     await startFromPage("ui delete while running");
+     await app().getByRole("button", { name: "Stop" }).waitFor({ timeout: 60_000 });
+@@ -500,7 +508,16 @@
+     await waitFor("its detail", async () => (await app().locator(".history-item").nth(running.index).getAttribute("class"))?.includes("selected") && (await text(app().locator("#detail .detail-title"))) === "Cal.com");
+     await shot("UI-80-01-03-running.png");
++    console.log("DR3 selected before click",JSON.stringify({
++      current:await text(app().locator("#detail .detail-request")), selected:await text(app().locator(".history-item.selected")),
++      loose:await app().getByRole("button",{name:"Stop"}).allInnerTexts(),
++      real:await app().locator("#detail .progress-head").getByRole("button",{name:"Stop",exact:true}).count()}));
+     const question = answerNextQuestion(true);
+     await deleteButton().click();
+-    expect(await question).toBe("Delete the search for Cal.com? The search is stopped first. Its leads, drafts and the agent's run are deleted. This can't be undone.");
++    const answer = await question;
++    const del = await waitFor("actual delete id", () => requestsSeen.filter(r => r.url.includes("/backend/commands/deleteSearch")).at(1));
++    const actualId = JSON.parse(del.body).input.searchId;
++    await waitFor("actual deletion", async () => !(await listed(actualId)));
++    console.log("DR3 delete", JSON.stringify({pending, firstId:first.searchId, firstRequest:first.request, newId:running.search.searchId, newStatus:running.search.status, actualId, removedOld:!(await listed(first.searchId)), newStillListed:await listed(running.search.searchId), answer}));
++    expect(answer).toBe("Delete the search for Cal.com? The search is stopped first. Its leads, drafts and the agent's run are deleted. This can't be undone.");
+     await waitFor("the running search to be gone", async () => !(await listed(running.search.searchId)), 60_000);
+     held.release();
+@@ -511,4 +528,5 @@
+     expect(await app().locator("#toast").isVisible(), "no error toast").toBe(false);
+     await shot("UI-80-01-04-running-deleted.png");
++    } finally { pendingList.release(); await page.unroute(listRoute); }
+   }, 600_000);
+
+@@ -525,4 +543,5 @@
+     ]));
+     await startFromPage("ui run view");
++    await app().locator("#detail .progress-head").getByRole("button",{name:"Stop",exact:true}).waitFor();
+     await app().getByRole("button", { name: "Stop" }).waitFor({ timeout: 60_000 });
+     const { search } = await waitFor("the search in the list", () => searchOf("ui run view"));
+@@ -619,4 +638,5 @@
+       url: post.url, platform, title: post.title, quote: quoteOf(post, 0, 10), reason: `Reason ${score}`, score, kind, ...(days === null ? {} : { postedAt: dayOf(days) }),
+     });
++    console.log("DR3 active before chat",JSON.stringify(((await environment.query("listSearches")) as Json[]).filter(s=>s.status==="running").map(s=>s.request)));
+     const findHeld = gate();
+     const stopHeld = gate();
+@@ -740,4 +760,21 @@
+     const errors = log.locator('[data-testid="agent-chat-error"]');
+     const leadsBeforeFailures = await titles();
++    await log.evaluate((el: Element) => {
++      const timeline:string[]=[];
++      (window as any).dr3 = timeline;
++      new MutationObserver(() => {
++        const obs = el.querySelectorAll(".abc-user").length+":"+el.querySelectorAll('[data-testid="agent-chat-error"]').length;
++        if(timeline.at(-1)!==obs) timeline.push(obs);
++      }).observe(el,{childList:true,subtree:true});
++    });
++    const trace = async (round:number,before:number) => {
++      const hist=await conversationOf(environment,search.searchId);
++      const dom=await log.evaluate(()=>(window as any).dr3);
++      console.log("DR3 chat",JSON.stringify({round,before,dom,errors:await errors.count(),working:hist.working,ended:hist.ended,
++         history:hist.entries.slice(-12).map((e:Json)=>[e.kind,/Fail please [0-9]/.exec(e.text)?.[0]??"-"]),
++         model:environment.model.requests.slice(-6).map(r=>[r.userMessageCount, /Fail please [0-9]/.exec(r.lastUserMessage)?.[0]??"-"]),
++         events:runEventsOf(environment,search.searchId).slice(-5).map(e=>e.family),
++         sends:responsesSeen.filter(r=>r.url.includes("/commands/sendChatMessage")).map(r=>r.status)}));
++    };
+     const failureSamples: Array<{ round: number; shownMs: number; lowestAfterShown: number; expected: number }> = [];
+     for (let round = 1; round <= 5; round += 1) {
+@@ -745,5 +782,5 @@
+       const sentAt = Date.now();
+       await sendInPanel(`Fail please ${round}`);
+-      await waitFor(`the failed turn's error line (${round})`, async () => (await errors.count()) > before || null, 60_000, 25);
++      try { await waitFor(`the failed turn's error line (${round})`, async () => (await errors.count()) > before || null, 60_000, 25); } catch(error) { await trace(round,before); throw error; }
+       const shownMs = Date.now() - sentAt;
+       let lowest = Number.MAX_SAFE_INTEGER;
+@@ -758,4 +795,5 @@
+         await sleep(25);
+       }
++      await trace(round,before);
+       failureSamples.push({ round, shownMs, lowestAfterShown: lowest, expected: before + 1 });
+       await waitWorkEnded(environment, search.searchId);

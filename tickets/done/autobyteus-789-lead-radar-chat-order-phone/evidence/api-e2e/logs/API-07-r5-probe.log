@@ -1,0 +1,188 @@
+Temporary diagnostic only, 21aa4cc plus scripts/API-07-r5-probe.patch. Not a passing gate.
+API-07 DR-003 ui Sat Dec 12 23:06:19 CET 2026 Darwin arm64 Node v22.23.1 LR 21aa4cc0a5a83a0daef7dec2975c19dbcc0365fa isolated env
+ tests/e2e/lead-radar.ui.e2e.test.ts | 44 ++++++++++++++++++++++++++++++++++---
+ 1 file changed, 41 insertions(+), 3 deletions(-)
+2b40a2a94c2f2877892a6cd7ffd0206737b4b92118809bad198063f6828783eb  /private/tmp/api789dr3/start/lr/release/lead-radar-1.2.0.tar.gz
+beta.7, /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-finalize; no shots, local scripted model and search stand-in; npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+
+ RUN  v3.2.7 /private/tmp/api789dr3/start/lr
+
+(node:32132) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 2921ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2525ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1540ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1755ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+DR3 selected before click {"current":"You asked: “ui delete keep this one”","selected":"Cal.com Done 0 leads Dec 12, 2026, 10:06 PM","loose":["Cal.com\nStopped\n0 leads\nDec 12, 2026, 10:06 PM"],"real":0}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+DR3 delete {"pending":5,"firstId":"75550919-6e19-45c5-9ec3-9c9f93193638","firstRequest":"ui delete keep this one","newId":"4498e274-87ac-4a8d-8fc8-a6b6e01f6d45","newStatus":"running","actualId":"75550919-6e19-45c5-9ec3-9c9f93193638","removedOld":true,"newStillListed":true,"answer":"Delete the search for Cal.com? Its leads, drafts and the agent's run are deleted. This can't be undone."}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 active before chat ["ui run view","ui delete while running"]
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 2475ms
+   → expected 'Delete the search for Cal.com? Its le…' to be 'Delete the search for Cal.com? The se…' // Object.is equality
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 55ms
+   → locator.waitFor: Error: strict mode violation: getByRole('button', { name: 'Stop' }) resolved to 2 elements:
+    1) <button type="button" class="history-item">…</button> aka getByRole('button', { name: 'Cal.com Stopped 0 leads Dec' })
+    2) <button type="button" class="btn btn-danger">Stop</button> aka getByRole('button', { name: 'Stop', exact: true })
+
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Stop' }) to be visible
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":1,"before":0,"dom":["5:0","5:1"],"errors":1,"working":false,"ended":true,"history":[["TOOL_CALL","-"],["TOOL_CALL","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"]],"model":[[2,"-"],[3,"-"],[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_TERMINATED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":2,"before":1,"dom":["5:0","5:1","6:1","6:2"],"errors":2,"working":false,"ended":true,"history":[["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"]],"model":[[3,"-"],[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200]}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+DR3 chat {"round":3,"before":2,"dom":["5:0","5:1","6:1","6:2","7:2"],"errors":2,"working":false,"ended":true,"history":[["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","-"],["TOOL_CALL","-"],["AGENT_TEXT","-"],["USER_MESSAGE","Fail please 1"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 2"],["TURN_FAILURE","-"],["USER_MESSAGE","Fail please 3"],["TURN_FAILURE","-"]],"model":[[3,"-"],[4,"-"],[4,"-"],[5,"Fail please 1"],[5,"Fail please 1"],[5,"Fail please 1"]],"events":["RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED","RUN_FAILED","RUN_TERMINATED"],"sends":[200,200,200,200,200,200]}
+
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 68658ms
+   → Timed out after 60000 ms waiting for: the failed turn's error line (3)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 2666 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:60965/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:60965/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 554ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+AssertionError: expected 'Delete the search for Cal.com? Its le…' to be 'Delete the search for Cal.com? The se…' // Object.is equality
+
+Expected: "Delete the search for Cal.com? The search is stopped first. Its leads, drafts and the agent's run are deleted. This can't be undone."
+Received: "Delete the search for Cal.com? Its leads, drafts and the agent's run are deleted. This can't be undone."
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:521:20
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Error: locator.waitFor: Error: strict mode violation: getByRole('button', { name: 'Stop' }) resolved to 2 elements:
+    1) <button type="button" class="history-item">…</button> aka getByRole('button', { name: 'Cal.com Stopped 0 leads Dec' })
+    2) <button type="button" class="btn btn-danger">Stop</button> aka getByRole('button', { name: 'Stop', exact: true })
+
+Call log:
+  - waiting for locator('iframe').first().contentFrame().getByRole('button', { name: 'Stop' }) to be visible
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:546:55
+    544|     await startFromPage("ui run view");
+    545|     await app().locator("#detail .progress-head").getByRole("button",{…
+    546|     await app().getByRole("button", { name: "Stop" }).waitFor({ timeou…
+       |                                                       ^
+    547|     const { search } = await waitFor("the search in the list", () => s…
+    548|     const runId = await runIdOf(search.searchId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+Error: Timed out after 60000 ms waiting for: the failed turn's error line (3)
+ ❯ waitFor tests/e2e/support/harness.ts:32:38
+     30|     const value = await probe();
+     31|     if (value) return value;
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+       |                                      ^
+     33|     await sleep(everyMs);
+     34|   }
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:784:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 5 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.continue: Route is already handled!
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:501:57
+    499|     let pending = 0;
+    500|     await page.route(listRoute, async (route: Json) => {
+    501|       pending++; await pendingList.promise; await route.continue();
+       |                                                         ^
+    502|     });
+    503|     try {
+
+This error originated in "tests/e2e/lead-radar.ui.e2e.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.continue: Route is already handled!
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:501:57
+    499|     let pending = 0;
+    500|     await page.route(listRoute, async (route: Json) => {
+    501|       pending++; await pendingList.promise; await route.continue();
+       |                                                         ^
+    502|     });
+    503|     try {
+
+This error originated in "tests/e2e/lead-radar.ui.e2e.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.continue: Route is already handled!
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:501:57
+    499|     let pending = 0;
+    500|     await page.route(listRoute, async (route: Json) => {
+    501|       pending++; await pendingList.promise; await route.continue();
+       |                                                         ^
+    502|     });
+    503|     try {
+
+This error originated in "tests/e2e/lead-radar.ui.e2e.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.continue: Route is already handled!
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:501:57
+    499|     let pending = 0;
+    500|     await page.route(listRoute, async (route: Json) => {
+    501|       pending++; await pendingList.promise; await route.continue();
+       |                                                         ^
+    502|     });
+    503|     try {
+
+This error originated in "tests/e2e/lead-radar.ui.e2e.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: route.continue: Route is already handled!
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:501:57
+    499|     let pending = 0;
+    500|     await page.route(listRoute, async (route: Json) => {
+    501|       pending++; await pendingList.promise; await route.continue();
+       |                                                         ^
+    502|     });
+    503|     try {
+
+This error originated in "tests/e2e/lead-radar.ui.e2e.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+     Errors  5 errors
+   Start at  23:06:19
+   Duration  99.81s (transform 82ms, setup 0ms, collect 96ms, tests 99.55s, environment 0ms, prepare 41ms)

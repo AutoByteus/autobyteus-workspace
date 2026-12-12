@@ -1,0 +1,8 @@
+API-07 DR-003 staged evidence Sat Dec 12 23:13:10 CET 2026 AP 53cfb85ef1 + staged, LR 2bab84a macOS arm64
+git diff --cached --check ; python3 scripts/check_repository_artifact_hygiene.py ; python3 scripts/check_licensing.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 118216
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 9733
