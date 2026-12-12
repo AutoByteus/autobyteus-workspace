@@ -235,12 +235,12 @@ As in the template; the sections follow.
 | `RuntimeChoice` (domain) | In process: tool service → TaskDelegation → root → admission → resolver | `whole: ChosenLaunchRequest \| null`, `members: readonly {name, request: ChosenLaunchRequest}[]`, `chooser: string` | The parsed choice plus who made it | Parser (fields), TaskDelegation (chooser) | Matcher, checker, record builder |
 | `ChoiceTarget` (domain) | In process | `kind`, `name`, `members: [{key, name, coordinator, configured: {runtime, model} \| null}]` | A delegation target as the matcher and the team read see it | `choiceTargetOfPlan` / `choiceTargetOfSnapshot` | Matcher (names), team read (all) |
 | `LaunchConfigurationSource` variant | Run files, wire DTO, web | `origin: "delegator"`, `fallbacks: []`, `chooser: string` | Launch values chosen by the delegating agent | Record builder | Store parser, `launchSourceDtoOf`, web Settings rows ("Chosen by {chooser}"), notes, routing draft, result list |
-| `delegate_task` result (success) | Tool → agent | `launches: [{name, runtime, model, settings?, chosen_by, chooser?, reason?}]` (min 1) | Per agent or member: what it started on and who chose it. `chosen_by` is one of `delegator`, `agent_default`, `team_default`, `model_router`, `agent_history`, `node_fallback`, `inherited`, `configured`, `not_recorded`. | `delegatedLaunchList` | Agent; web card |
+| `delegate_task` result (success) | Tool → agent | `launches: [{name, runtime, model, settings?, chosen_by, chooser?, reason?}]` (min 1; optional in the schema: present on every result that started a new run, absent on a delegation to an existing run, whose result stays exactly as today, with no new field) | Per agent or member: what it started on and who chose it. `chosen_by` is one of `delegator`, `agent_default`, `team_default`, `model_router`, `agent_history`, `node_fallback`, `inherited`, `configured`, `not_recorded`. | `delegatedLaunchList` | Agent; web card |
 | | | `launch_notes` (existing) | Also "usage not reported, not checked" for chosen launches | Checker → placement notes | Agent, card |
 | `list_available_agent_runtimes` input | Agent → tool | `runtime?: string` | Read one runtime | Agent | Tool |
 | One-runtime answer | Tool → agent | Existing entry; models add `settings?: [{name, type, values?, minimum?, maximum?, default?, description?}]` | What a model accepts | `modelSettingsView` | Agent |
 | `list_available_agents` input | Agent → tool | `team?: string` (an address from its own list) | Read that team's members | Agent | Tool |
-| Team answer | Tool → agent | `{team: {name, address, members: [{name, coordinator?: true, runtime: string \| null, model: string \| null}]}}` | Members, and what each would start on as configured for that target (`null` = not set) | `choiceTargetOf…` via the root | Agent |
+| Team answer | Tool → agent | `{team: {name, address, members: [{name, coordinator?: true, runtime?: string, model?: string}]}}` | Members, and what each would start on as configured for that target. The domain keeps `null`; the tools' compact-result rule omits null fields on both transports, so an omitted `runtime`/`model` means "not set", as the tool description and docs say | `choiceTargetOf…` via the root | Agent |
 
 - **Identities:**
   - A member is identified by its name relative to the team address; the team by `recipient_address`.
@@ -279,7 +279,7 @@ As in the template; the sections follow.
 → {"team":{"name":"software_engineering_team","address":"/software_engineering_team","members":[
    {"name":"solution_designer","coordinator":true,"runtime":"claude_agent_sdk","model":"opus"},
    {"name":"implementation_engineer","runtime":"codex_app_server","model":"gpt-5.5"},
-   {"name":"api_e2e_engineer","runtime":null,"model":null}]}}
+   {"name":"api_e2e_engineer"}]}}   // runtime and model omitted = not set
 // success result (team, whole + member)
 {"delegated":true,"target_kind":"team","target_team_run_id":"…","target_team_coordinator_agent_run_id":"…",
  "launches":[
@@ -680,7 +680,7 @@ Paths are under `autobyteus-server-ts/src/` unless they are prefixed.
 | `agent-collaboration/execution/domain/member-execution-context.ts` | File | Modify | context | `describeTeam` | — |
 | `agent-execution/runtime/process-run-supervisor.ts` | File | Modify | composition | Builds `RuntimeChoiceCheck` with the call-time reader | — |
 | `agent-team-execution/services/team-run-message-delivery.ts` | File | Modify | root | `inRunPlacementAt`; choice (both variants); `describeTeam` / `delegationTargetAt` | — |
-| `agent-team-execution/services/team-run-collaborators.ts`, `team-root-materializer.ts`, `agent-team-execution/domain/root-team-run.ts` | Files | Modify | root | Threading, facades, binding | — |
+| `agent-team-execution/services/team-run-collaborators.ts`, `team-root-materializer.ts`, `team-flat-execution-callbacks.ts`, `member-team-context-builder.ts` (the existing callback forwarding for `describeTeam`), `agent-team-execution/domain/root-team-run.ts` | Files | Modify | root | Threading, facades, binding | — |
 | `agent-team-execution/task-delegation/task-delegation-result-contract.ts` | File | Modify | result | `launches` | — |
 | `standalone-agent-run-root/services/{standalone-root-recipient-resolver,standalone-root-collaborators,standalone-root-message-delivery,standalone-run-agent-context-builder}.ts`, `standalone-agent-run-root/domain/standalone-agent-run-root.ts` | Files | Modify | root | The same | — |
 | `agent-org-execution/services/agent-org-run-collaborators.ts` | File | Modify | facade | Choice; `chooseOnSnapshot`; `catalogChoiceTarget` | — |

@@ -103,3 +103,7 @@
 - **Review impact:** ARCH-REV-003 covered SR-006; ARCH-REV-004 reviews SR-007.
 - **Next:** architecture review, then the implementation engineer resumes from the revised design.
 - **Review result (2026-12-12):** ARCH-REV-004 passed SR-007 (with the 9880a14cfa `decisionSourceOf` invariant, which resolved AR-012) at 10/10 with no open findings. Under the founder's standing rule this Pass is his design approval. The reviewer told `/implementation_engineer` to resume steps 4–6; there is no Solution Designer handoff.
+- **Clarifications during implementation (2026-12-12, Solution Designer, no behavior change; asked by the implementation engineer):**
+  - A delegation to an existing run keeps today's result exactly, with no `launches` and no new field; REQ-008's wording is aligned with UC-011.
+  - The team read omits a not-set `runtime`/`model` (the tools' compact-result rule drops nulls) instead of sending `null`; the docs say "omitted = not set".
+  - Two existing callback forwarding files are added to the mapping for `describeTeam`.
