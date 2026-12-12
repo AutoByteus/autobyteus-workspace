@@ -1,0 +1,69 @@
+# DELEGATION Sat Dec 12 23:20:21 CET 2026 0dda869e97 7990933 macOS arm64 v22.23.1 bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/DELEGATION.sh
+23:20  up 11 days,  5:44, 9 users, load averages: 18.65 17.87 26.86
+1. Changes in computer runtime, E2Es, and remote collaboration since beta.7 validation
+ .../src/remote-collaboration/inbound/remote-delegation-receiver.ts   | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+2. Test arguments at beta.8 integration
+tests/e2e/computers/computer-live.e2e.test.ts
+495:    const delegated = await callTool(evaluator, "delegate_task", {
+496-      recipient_address: address, node: record!.computerId,
+497-      description: `Write a file at /home/autobyteus/workspace/${token}.md whose whole content is the single line ${token}. `
+498-        + "Then reply to the run that delegated this task with send_message_to, with the content 'done' and that file's path "
+--
+641:    const delegated = await callTool(evaluator, "delegate_task", {
+642-      recipient_address: own.node.agents[0].address, node: own.computerId,
+643-      description: `Reply to the run that delegated this task with send_message_to, with the content ${token}. Do nothing else.` });
+644-    expect(delegated.ok, delegated.text.slice(0, 600)).toBe(true);
+351:    packageDir = writePackage("package", "Computer Worker", { runtimeKind: "autobyteus", llmModelIdentifier: hostModel, llmConfig: null });
+tests/e2e/computers/computer-desktop-live.e2e.test.ts
+498:    const delegated = await callTool(run, "delegate_task", { recipient_address: made.result!.node.agents[0].address, node: id,
+499-      description: "Run the command `sleep 25` with run_bash, nine times, one after another (each in its own call, and wait for each to finish). "
+500-        + `Then reply to the run that delegated this task with send_message_to, with the content ${token}. Do nothing else.` });
+501-    expect(delegated.ok, `${delegated.code}: ${delegated.message}`).toBe(true);
+489:      defaultLaunchConfig: { runtimeKind: "autobyteus", llmModelIdentifier: model, llmConfig: null } }));
+3. Server input and dispatch
+91:  if (!Object.hasOwn(rawArguments, "runtime_model")) return parseWork(rawArguments);
+92:  if (Object.hasOwn(rawArguments, "node")) return refused("A runtime choice applies only on this node. Omit node or delegate to the peer without runtime_model.");
+125:  return { subject: "new_copy", input: node === undefined ? input : { ...input, node } };
+15:    delegation: Pick<TaskDelegation, "toNewRun" | "toExistingRun">;
+27:    if (spawn.node !== undefined) return toDelegateTaskResult(await this.delegations.remote.delegate({ ...spawn, node: spawn.node }, source));
+28:    return toDelegateTaskResult(await this.delegations.delegation.toNewRun({ sender: source.sender, senderRun: source.senderRun,
+29:      spawn, runtimeChoice: input.runtimeChoice ?? null,
+4. Remote acceptance and resolver
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-delegation-receiver.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-delegation-receiver.ts
+index 587af3ea23..22777fb4c2 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-delegation-receiver.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-delegation-receiver.ts
+@@ -4,2 +4,3 @@ import {
+ } from "../../agent-collaboration/collaborators/collaborator-errors.js";
++import { effectiveMemberLaunchSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
+ import type { RemoteAgentLaunch } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+@@ -31,3 +32,3 @@ const launchesOf = (address: string, source: TaskExecutionSource): readonly Remo
+     llmModelIdentifier: member.launchConfiguration.llmModelIdentifier,
+-    source: member.launchSource ?? source.defaultLaunchSource ?? { origin: "agent_default" as const, fallbacks: [] } })));
++    source: effectiveMemberLaunchSource(member, source) ?? { origin: "agent_default" as const, fallbacks: [] } })));
+
+@@ -65,3 +66,3 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
+     try {
+-      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work });
++      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work, choice: null });
+     } catch (error) {
+28:const launchesOf = (address: string, source: TaskExecutionSource): readonly RemoteAgentLaunch[] => Object.freeze(source.kind === "agent"
+99:      const { agentRunId } = await this.dependencies.starter.startAgent({ source, address: assertAgentTeamAddress(request.address), delegatedFrom });
+203:    const { plans: [resolved], modelRoutingOn, launchNotes } = await this.dependencies.launches.resolve([plan], base, input.work, input.choice);
+120:    const routing = choice ? null : await this.dependencies.router.openDelegation();
+122:    const { launches, launchNotes } = choice ? await this.dependencies.choiceCheck.check({
+125:    }) : { launches: new Map<object, ChosenLaunch>(), launchNotes: [] };
+147:      if (plan.kind === "agent") { slots.set(plan, planSlot(verdictOf(plan), null, routerActive, chosen.get(plan))); continue; }
+5. Impact suites included in IMP-69 (see source command and totals in that log)
+tests/unit/agent-tools/task-delegation/task-delegation-work-source.test.ts
+45:  it('carries a trimmed node with described work or a saved Task (autobyteus-587 DEC-009: both go to the peer, with their files)', () => {
+80:  it("refuses on a peer or existing run before delegation", () => {
+tests/unit/remote-collaboration/remote-delegation-receiver.test.ts
+101:  it("AC-201 / AC-205: prepares a run of the Agent at its catalog address with its default, the temp workspace and auto-approve on", async () => {
+tests/unit/remote-collaboration/standalone-remote-delegation.test.ts
+327:  it("A delegates to B's shared Agent by its catalog address; B prepares a standalone run with the back-link, A links it, then sends the work packet", async () => {
+391:  it("autobyteus-587 AC-001, AC-002, AC-010: files go with the delegation and both ways with messages, read-only in the receiver's own folder; a newer file of one name replaces the older", async () => {
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts
+63:  it("runs an Agent on its own default, with the base's workspace and auto-approve, validated in that workspace; nothing is inherited", async () => {
+exit 0

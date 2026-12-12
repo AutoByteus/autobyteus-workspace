@@ -15,6 +15,7 @@
 | CRR-009 | `code-review-report.md` | Implementation Review, IR-006 (base merge of `origin/personal`, DR-001 Local Fix) | Pass (CRR-007; CRR-008 test review) | Pass, 9.9/10, three Lows | CR-10 (new, Low); CR-8, CR-9 (open, Low) |
 | CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-004 (after the base merge) | Pass (CRR-008; CRR-009) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
 | CRR-011 | `code-review-report.md` | Implementation Review, IR-007 (beta.8 merge, DR-002 Local Fix) | Pass (CRR-009; CRR-010 test review) | Pass, 9.9/10, three Lows | none new; CR-8, CR-9, CR-10 (open, Low) |
+| CRR-012 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-005 (after the beta.8 merge) | Pass (CRR-010; CRR-011) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
 
 ## Revision Entries
 
@@ -410,3 +411,24 @@ None.
 - Material score or classification changes: none
 - Recommended recipient: `/api_e2e_engineer` (PANEL CP-02; CMP-03/06 and DSK-06 assessment); then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: the remote delegation intersections (CMP-03/06, DSK-06) are API/E2E's to assess. The founder's Mac gate (DEC-040) comes before the personal merge.
+
+### CRR-012 — Proportional test-code review after the beta.8 merge
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 3)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 3
+- Review scope: the durable test delta of API-REV-005. It has none: `git diff --name-only 0dda869e97 af80c339ac -- ':!tickets'` is empty.
+  - The eight CRR-008 paths other than the phone fixture are unchanged since `43e9ecb7e7`.
+  - The phone fixture equals beta.8's (autobyteus-778's `cbddc6aef7`), with no 808 edit left in it.
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-005 Pass, 95.0%)
+- Relevant solution revision IDs: SR-025, SR-026 (unchanged)
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: DR-002
+- Prior authoritative result: CRR-011 Pass (implementation); CRR-010 Pass (test-code)
+- Current authoritative result: `Pass`, no findings, at `af80c339ac`
+- What changed in the review result and why: nothing new to review. PANEL CP-02 and the delegation assessment are evidence for the merged commit.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none from this review; the source Lows CR-8, CR-9, CR-10 are open
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the founder's Mac gate (DEC-040), with CMP in it; AC-012 belongs to the Linux build (DEC-041); FU-808-06.

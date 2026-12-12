@@ -264,3 +264,23 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-12 23:00 | SKL-09 (4) | Completed | exit 0 | round4/SKL-09.log |
 | 2026-12-12 23:00 | MERGE-cleanup (4) | Started | | inspect owned test processes, paths, evidence |
 | 2026-12-12 23:00 | MERGE-cleanup (4) | Completed | case processes and active paths gone | round4/MERGE-cleanup.log |
+| 2026-12-12 23:17 | MERGE-clone (5) | Started | | git clone -q --no-local --depth=3 --no-checkout --single-branch --no-tags -b codex/autobyteus-808-api-e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e /private/tmp/ab808w |
+| 2026-12-12 23:18 | MERGE-clone (5) | Completed | exit 0 | round5/MERGE-clone.log |
+| 2026-12-12 23:18 | MERGE-checkout (5) | Started | | git checkout --quiet --detach 38db0eeebc |
+| 2026-12-12 23:19 | MERGE-checkout (5) | Completed | exit 0 | round5/MERGE-checkout.log |
+| 2026-12-12 23:19 | MERGE-deps (5) | Started | | env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder |
+| 2026-12-12 23:19 | MERGE-deps (5) | Completed | exit 5 | round5/MERGE-deps.log |
+| 2026-12-12 23:19 | MERGE-deps-r2 (5) | Started | | env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps-r2.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder |
+| 2026-12-12 23:19 | MERGE-deps-r2 (5) | Completed | exit 1 | round5/MERGE-deps-r2.log |
+| 2026-12-12 23:20 | MERGE-deps-r3 (5) | Started | | env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps-r3.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder |
+| 2026-12-12 23:20 | MERGE-deps-r3 (5) | Completed | exit 0 | round5/MERGE-deps-r3.log |
+| 2026-12-12 23:20 | DELEGATION (5) | Started | | bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/DELEGATION.sh |
+| 2026-12-12 23:20 | DELEGATION (5) | Completed | exit 0 | round5/DELEGATION.log |
+| 2026-12-12 23:20 | MERGE-pins (5) | Started | | env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-pins.sh /private/tmp/ab808d |
+| 2026-12-12 23:22 | MERGE-pins (5) | Completed | exit 0 | round5/MERGE-pins.log |
+| 2026-12-12 23:22 | PANEL (5) | Started | | env -i HOME=/private/tmp/ab808t/panel-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/panel-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/PANEL.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions |
+| 2026-12-12 23:23 | PANEL (5) | Checkpoint | pins verified, test guest first boot; waiting for SSH | round5/PANEL.log |
+| 2026-12-12 23:25 | PANEL (5) | Checkpoint | isolated VM ready, 0 shares, pulling desktop by digest | round5/PANEL.log |
+| 2026-12-12 23:27 | PANEL (5) | Completed | exit 0 | round5/PANEL.log |
+| 2026-12-12 23:28 | MERGE-cleanup (5) | Started | | inspect processes, test ports, scratch and evidence |
+| 2026-12-12 23:28 | MERGE-cleanup (5) | Completed | case resources and active scratch gone | round5/MERGE-cleanup.log |
