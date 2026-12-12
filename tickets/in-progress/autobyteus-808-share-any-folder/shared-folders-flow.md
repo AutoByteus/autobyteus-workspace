@@ -1,6 +1,6 @@
 # The Shared folders and Computers flow, step by step (autobyteus-808)
 
-- Owner: Solution Designer. Status: Settled for UI design (2026-12-12), after the Mac measurements P-1, P-1b and P-2. The founder asked for it to go to the Product designer so he can see the UI; his approval comes with the mock.
+- Owner: Solution Designer. Status: **Approved** 2026-12-12 with the requirements (SR-016) and the mock at `design/shared-folders-808` `0ef290c6`, under the founder's delegation.
 - Basis: requirements SR-008 and the founder's words (FR-1…FR-6, DEC-004, DEC-018, DEC-019, DEC-022); the code facts and measurements below.
 - Purpose: one settled logical flow, so the UI is designed once, on facts.
 

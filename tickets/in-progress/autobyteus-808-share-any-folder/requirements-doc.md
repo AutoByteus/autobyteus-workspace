@@ -2,16 +2,16 @@
 
 ## Document Status
 
-- Status: `Draft` → `Ready for Approval` once the founder has read the flow. Needs the founder: DEC-018, DEC-004's flow, DEC-012's details, DEC-016.
+- Status: `Approved` (2026-12-12). The founder's open points (DEC-018, DEC-004's flow, DEC-012's details, DEC-016) are settled by the flow and the mock he reviewed and changed (DEC-024…DEC-031).
 - Current solution revision ID: `SR-016`
 - Package identifier: `autobyteus-808-share-any-folder`
 - Request / ticket: Project Task autobyteus-808 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the founder's decisions
 - Requirements owner: Solution Designer (`solution_designer_203abb71c38646eba7fc166f1d02fb3c`)
 - Date: 2026-12-12
-- Approved by and reference: not yet. **Approval delegated** by the founder (2026-12-12): "you validate the UI design again, validate the consistency, the logical flow … it's automatically approved when you think that it follows correct logic and correct flow and consistent as well." The Solution Designer's pass of the final mock approves the mock and these requirements together; the founder is informed.
-- Exact approved requirements baseline / solution revision: not yet
-- Behavior-defining supplements and their approved versions: the Product Team's UI mock (design ticket `shared-folders-808`; in progress)
+- Approved by and reference: the Solution Designer, 2026-12-12, under the founder's delegation, after validating the final mock (design `shared-folders-808` at `0ef290c6`) against the flow: consistent across screens, the engine card and the Computers tab, states and messages, en and zh-CN (160 texts each). **Approval delegated** by the founder (2026-12-12): "you validate the UI design again, validate the consistency, the logical flow … it's automatically approved when you think that it follows correct logic and correct flow and consistent as well." The Solution Designer's pass of the final mock approves the mock and these requirements together; the founder is informed.
+- Exact approved requirements baseline / solution revision: `SR-016` (this document and `shared-folders-flow.md` as committed with this status)
+- Behavior-defining supplements and their approved versions: `shared-folders-flow.md` (SR-016); the Product Team's UI mock, design repo `autobyteus-web-design`, branch `design/shared-folders-808`, commit `0ef290c6` (review notes `tickets/in-progress/shared-folders-808/design-review-notes.md` there)
 
 ## Problem And Desired Outcome
 
