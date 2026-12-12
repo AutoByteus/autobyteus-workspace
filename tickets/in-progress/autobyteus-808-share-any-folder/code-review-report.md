@@ -2,7 +2,14 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (CRR-004, round 4: IR-003, the fix for CR-6). The failure-origin context of CRR-003 (F-808-1) is kept below.
+- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-005, F-808-2). The context of CRR-004 (Implementation Review, Pass) and CRR-003 (F-808-1) is kept below.
+- CRR-005 failure context:
+  - Trigger: API/E2E's API-REV-002 Fail (78.6%), F-808-2. F-808-1 / CR-6 is confirmed resolved on the real VM (SKL-R, SKL-08/09).
+  - Requirements basis: SR-023 `requirements-doc.md` (`fd8519f495`, docs only): REQ-026 (`:162`) and AC-027 (`:194`, the negative clause "An update step that cannot run automatically → the card shows the steps; nothing is deleted").
+  - Failing case: SKL-11 (AC-027) and its card replay, SKL-11-card.
+  - Commands: `node "$T/probes/api-e2e/skl-observe.mjs"` runs `computer-engine-shared-kept-live.e2e.test.ts` on real Lima/VZ, Mac arm64, signed test releases (11/12 passed); `bash "$T/probes/api-e2e/skl-11-card.sh" "$X" "$V"` replays the real error through `ExtensionCard`.
+  - Evidence: `evidence/api-e2e/round2/SKL/SKL-11.json`, `SKL-11-HA.log`, `SKL-11-VM.log`, `SKL-11-engine.log`, `SKL-11-card.log`, `SKL/SKL-12.json`.
+  - Code: API/E2E branch at `26ae8d09d5` (product code = `49e54cf513`, merged as `6f0944bacb`); extensions `d2bf61e`.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001…UC-024, REQ-001…026, AC-001…027, DEC-001…038)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (the parts the design cites)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
@@ -16,9 +23,9 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 4
-- Review Scope: `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 5 (failure-origin)
+- Review Scope: `N/A` (failure-origin round). The round-4 scope below is kept as context.
 - Review Scope Evidence (round 4):
   - `git diff 92cd7ce4c1 49e54cf513` changes, outside `tickets/`, only `computer-engine.ts` (`ensureRunning` and the shared `stopProvider`), its unit test, and two doc paragraphs (`computers.md`, `extensions.md`).
   - `git diff a0eb4a5 d2bf61e` (extensions) changes only `index.mjs` (`mountsOf` and the `Running` branch of `start`) and one package test.
@@ -40,8 +47,8 @@
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
-- Prior Review Round Reviewed: 3 (CRR-003, failure-origin: CR-6); before it, 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 4 (CRR-004)
+- Prior Review Round Reviewed: 4 (CRR-004, Pass); before it, 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
+- Latest Authoritative Round: 5 (CRR-005, failure-origin)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -255,6 +262,35 @@ Categories 2, 6, 8, 9 and 10 carry from CRR-002 at 10. Overall: 10/10, Pass.
 
 ## Findings
 
+### CR-7 — Medium, category 1 (open, CRR-005): the design promises a "steps text" for an update that fails, but defines neither the steps nor their owner
+
+- Protects: REQ-026 ("When a step cannot be done automatically, the card shows the user what to do, step by step"); AC-027's negative clause; UC-017; DS-015; `shared-folders-flow.md:104` ("when a step cannot be done automatically, the card shows the steps").
+- Supported scenario (S-8): the owner updates the engine with a kept computer, and a step of the in-place update fails. Here the VM did not boot within 180 s (SKL-11). An update can fail this way, and the requirement covers it explicitly.
+- What the code does, traced:
+  - The package's `updateInPlace` (`index.mjs:465`) throws "The virtual machine did not start: …" (`:477`) after a forced stop (`:481`).
+  - `ExtensionManager.runUpdate` keeps the installed version and stores `Update to <v> failed: <the error>` (`extension-manager.ts:455`). The card shows that string as it is (`ExtensionCard.vue:70`), next to the ordinary "Update to 1.0.1" button (`SKL-11-card.log`).
+  - Nothing tells the user what to do. Nothing is deleted, though: the same disk booted after the failure with its login and both files, and SKL-12's Remove passed (`SKL/SKL-11.json`, `SKL-12.json`).
+- Why this is the design's gap, not the implementation's:
+  - The only place the design mentions it is its risk table: "REQ-026 Update fails midway | Pass | … the old version keeps running ("Update to x failed: …" with the steps text)" (`design-spec.md:906`).
+  - No section says which update failures count as "cannot be done automatically", what the steps are, or who writes them.
+  - The file mapping gives the package only "`install` in-place update, … `TEXT.stopped`" (`:787`) and `ExtensionCard.vue` only "Update / Remove confirms for the engine" (`:772`). No message key or package text exists for it.
+  - The implementation followed the design. Writing the steps would mean the implementer defines product behavior.
+  - The package is also at exactly SR-019's bound of 580 lines, so putting a steps text there needs a decision first.
+- Required (Solution Designer):
+  1. Decide which update failures the card answers with steps. Is a VM that doesn't boot one of them, or is a plain retry the automatic path?
+  2. Decide the steps' content, in en and zh-CN. For this case the state after the failure is known: the installed version stays, its new Lima and Docker CLI are already in place, the stamp is unchanged so a retried Update redoes every step, and the VM and the kept computers are intact.
+  3. Decide the owner and file. Either the package's error carries the steps (it knows the failed step, but has no room under SR-019), or core / the card maps a package failure code to a text (the extension contract would then need a code). Then update the design and its file mapping.
+- Classification: `Design Impact`, Solution Designer. This differs from API/E2E's preliminary `Local Fix`, because the behavior isn't defined. Once it is, the implementation follows as a Local Fix, through implementation review and API/E2E.
+
+**Held, not attributed (R-7): why the VM didn't boot in SKL-11** (`Unclear`).
+- Lima's host agent started its vsock SSH forwarder and stopped it at once: "accept: bad file descriptor" (`SKL-11-HA.log:5-7`). The boot then waited at "SSH 1/5" until 180 s (`SKL-11-engine.log:9`).
+- One lead, not a cause: just before, the lifecycle stop had to force-stop the VM after its 3 s graceful stop timed out. The update booted the VM 0.7 s later (`SKL-11-engine.log:2-3`).
+- Against a product cause: the start right after the failure booted the same disk with the same Lima 2.3.1 (already in place, `index.mjs:470`), and the round-1 continuation (`SKL-resume2/SKL-11.json`) passed the update.
+- The machine was under heavy load (over 400 at cleanup, by API/E2E's note).
+- Neither the source nor the evidence shows a product cause. I'm not asking for a longer deadline or a retry. If it recurs, capture the full `ha.stderr.log` and the previous host agent's exit before attributing it. Its link to R-6 is not established.
+
+**Checked and fine:** recovery of the pinned package. The stamp is written last (`index.mjs:486`), so a failed update leaves the old pins. The card keeps offering "Update to 1.0.1", and a retry redoes all three programs: the Lima and CLI swaps are repeatable, and the engine is copied into the VM again. The installed 1.0.0 part runs the new Lima and CLI on the same disk, which SKL-11's follow-up start showed works. No finding.
+
 CRR-004: no open findings. CR-6 is resolved, as verified in the code:
 
 | Finding | Status | Verification |
@@ -371,19 +407,22 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
-- CRR-004: none; the review passes.
+- CRR-005 (failure-origin, F-808-2): CR-7 is a `Design Impact` owned by the Solution Designer: an incomplete design, not an implementation defect. The boot failure is `Unclear`, held for evidence (R-7).
+- CRR-004: none; the review passed.
 - CRR-003 (failure-origin, F-808-1): CR-6 is a `Local Fix` owned by implementation. Its origin is an implementation defect and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear`, held for evidence, and not attributed.
 - Round 2: none; the review passed.
 - Round 1 (CRR-001): CR-1 to CR-4 were `Local Fix` (implementation); CR-5 was `Design Impact` (Solution Designer).
 
 ## Recommended Recipient
 
+- CRR-005: `/solution_designer` (rule: "review identifies a Design Impact, Requirement Gap, or Unclear issue that requires upstream requirements or design revision"). After the decision, the implementation goes through implementation review, then API/E2E (the update error and its retry first).
 - CRR-004: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns SKL-R first, then the live SKL-08/09 path, then its open items.
 - CRR-003: `/implementation_engineer` (rule: "API/E2E failure-origin review confirms that the owning problem is an implementation defect"). After the fix, the change returns through implementation review, then API/E2E (SKL-R first, then the live SKL-08/09 path).
 - CRR-002 (for the record): `/api_e2e_engineer`, then `/implementation_engineer` with an informational pass note.
 
 ## Residual Risks
 
+- CRR-005: the cause of the SKL-11 boot failure is unknown (R-7). The package has no line headroom for whatever text CR-7 decides (SR-019, FU-808-04). Still open, per API-REV-002: AE-03/04/05, DSK-APP, and the founder's final Mac run.
 - CRR-004: proved only with a scripted `limactl` and a scripted role. On the real VM, the fix still needs SKL-R and SKL-08/09.
 - CRR-004: a failed start now stops the VM, so a retry boots it again and gets a fresh 60 s Docker deadline. Before, a retry with the same folders found the VM still running, and Docker had already had extra time. If the first SKL-r3 timeout (R-6, cause unknown) came from a slow Docker under machine load, a retry could now time out again where it used to succeed by accident. This is held for evidence, not a finding: the old behavior was the defect, and its extra time came from a VM nobody knew about. If API/E2E sees repeated timeouts on the real VM, collect the guest's `journalctl -u docker` and Lima's host-agent logs before attributing them, and give the Docker deadline to the Solution Designer as a question.
 - CRR-004: `index.mjs` is at 580 non-blank lines, exactly SR-019's bound. Any further package change needs FU-808-04 (splitting the server part) or a new decision first.
@@ -398,11 +437,13 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-004, round 4, Targeted Delta Review of IR-003)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass` (S-7 is satisfied)
+- Review Decision: `Fail` (CRR-005, API/E2E failure-origin review of F-808-2)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (S-8, a failed in-place update, is supported)
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; every category is at 10. No `Low` finding is open.
-- Failure Origin: N/A at CRR-004. CRR-003's origin was an implementation defect (CR-6, now resolved) and a gap in the earlier review. The first SKL-r3 Docker timeout is still `Unclear` (R-6).
+- Score: not re-scored in a failure-origin round. Affected rationale: category 1 has an open `Medium`, CR-7 (Design Impact), so it is 8; the others carry from CRR-004 at 10.
+- Failure Origin: an incomplete design (CR-7): the update-failure steps are promised (`design-spec.md:906`) but never defined or owned. The boot failure itself is `Unclear` (R-7).
+- Recommended Recipient: `/solution_designer`
+- CRR-004 (for the record): Pass, 10/10. CRR-003's origin was an implementation defect (CR-6, now resolved) and a gap in the earlier review. The first SKL-r3 Docker timeout is still `Unclear` (R-6).
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes: Reviewed commits: superrepo `49e54cf513`, extensions `d2bf61e`, skills `c30007e` (unchanged). CRR-003 (Fail) reviewed `30493eb648`, whose product code equals `e49777df4c`, with extensions `a0eb4a5`. Before it, CRR-002 passed at 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.

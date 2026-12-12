@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 (fixes for CRR-001; SR-020) | Fail, 9.5/10 | Pass, 10/10 | CR-1, CR-2, CR-3, CR-4, CR-5 (all resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 F-808-1 | Pass, 10/10 (CRR-002) | Fail: Local Fix, implementation | CR-6 (new) |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-003 (the fix for CR-6) | Fail (CRR-003) | Pass, 10/10 | CR-6 (resolved) |
+| CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-002 F-808-2 | Pass, 10/10 (CRR-004) | Fail: Design Impact, Solution Designer | CR-7 (new) |
 
 ## Revision Entries
 
@@ -153,3 +154,40 @@ None.
   - real-VM proof: SKL-R, then SKL-08/09;
   - the cause of R-6, and whether a fresh boot on retry still meets the 60 s deadline under load;
   - `index.mjs` has no line headroom left (FU-808-04).
+
+### CRR-005 — Failure origin of F-808-2: the failed update shows no steps
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 5
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: the API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-002, Fail 78.6%); F-808-2; SKL-11 and SKL-11-card (AC-027)
+- Relevant solution revision IDs: SR-023 (`requirements-doc.md` at `fd8519f495`)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003 (the code under test)
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-004, Pass, 10/10
+- Current authoritative result: `Fail`. CR-7, `Design Impact` → `/solution_designer`.
+- What changed in the review result and why:
+  - The card shows only "Update to 1.0.1 failed: The virtual machine did not start: … timed out after 180000 ms" (`ExtensionCard.vue:70`, from `extension-manager.ts:455`). AC-027's negative clause asks for steps.
+  - The design promises "the steps text" only in its risk table (`design-spec.md:906`). It defines no failure set, no content and no owner, and its file mapping has no such text (`:772`, `:787`).
+  - So the implementation followed an incomplete design. The package is also at SR-019's 580-line bound.
+  - This differs from API/E2E's preliminary Local Fix, because the behavior is not defined yet.
+  - Why the VM didn't boot is `Unclear`, held for evidence (R-7). A lead, not a cause: a forced lifecycle stop 0.7 s before the boot.
+  - Recovery of the pinned package is fine: the stamp is written last, the retry redoes every step, and the disk, login and files are intact.
+- Supported product scenario / material-premise basis changes: S-8 added (a failed in-place update; supported).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-6 | Resolved (CRR-004) | Resolved, confirmed on the real VM | API-REV-002 | round-2 SKL-R (the provider is stopped, all three mounts applied); live SKL-08/09 pass; QR-002 |
+| CR-1…CR-5 | Resolved | Resolved, unchanged | — | not touched |
+
+- New or remaining finding IDs: CR-7 (Medium, category 1, Design Impact, open)
+- Material score or classification changes: category 1's rationale is now 8 (CR-7). It is not re-scored in a failure-origin round.
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty:
+  - the boot-failure cause (R-7);
+  - no package headroom for a text (FU-808-04);
+  - API/E2E's open items: AE-03/04/05, DSK-APP, and the final Mac run.
