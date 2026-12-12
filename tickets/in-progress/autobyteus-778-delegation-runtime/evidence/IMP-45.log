@@ -1,0 +1,19 @@
+IMP-45 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | worktree root
+DEC-011 amended: heavy runs serialized, Vitest one worker, load read before start.
+
+58d83880f2 | 22:04  up 11 days,  4:28, 9 users, load averages: 42.56 48.02 60.51
+pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
