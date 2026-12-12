@@ -1117,8 +1117,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const file = await readJson(path.join(node.dataDir, "remote-collaboration", "peers.json"));
       expect(sortedKeys(file)).toEqual(["peers"]);
       expect(file.peers).toHaveLength(1);
-      expect(sortedKeys(file.peers[0])).toEqual(["account", "addedAt", "address", "machine", "name", "nodeId", "publicKey", "relation"]);
-      expect(file.peers[0]).toMatchObject({ nodeId: peer.nodeId, name: label, address: url, machine: null, account: null, relation: "own", publicKey: peer.publicKeyText() });
+      expect(sortedKeys(file.peers[0])).toEqual(["account", "addedAt", "address", "machine", "name", "nodeId", "provider", "publicKey", "relation"]);
+      expect(file.peers[0]).toMatchObject({ nodeId: peer.nodeId, name: label, address: url, machine: null, account: null, provider: null, relation: "own", publicKey: peer.publicKeyText() });
     }
     // The single gateway entry of each request kind applies its checks in order (REQ-114): toNodeId, then the caller.
     const wrongTo = "srv_someone_else_000000000000000000000";
