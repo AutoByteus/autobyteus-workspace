@@ -8,6 +8,7 @@ implementation round.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md) ARCH-REV-002 (Pass), round 1; Solution Designer SR-006 | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented steps 0–8 of the design's Change Sequence; ready for code review |
+| IR-002 | Code reviewer, [code-review-report.md](code-review-report.md) CRR-001 (Fail); architecture reviewer ARCH-REV-003 (Pass on SR-007), round 3 | CR-001, CR-002 | `Design Impact` (CR-001, answered by SR-007) / `Local Fix` (CR-002) | SR-007, ARCH-REV-003, CRR-001 | Both fixed in `1fe7795f0f`; ready for code review |
 
 ## Revision Entries
 
@@ -40,3 +41,36 @@ implementation round.
 - Next recipient or routing: code review (Large / High).
 - Remaining limitations or risks: autobyteus-789 has not merged into `personal`; this round was built on `a8d348cd22`
   by the founder's decision and is rebased when 789 merges (handoff, Step 0 and the rebase plan). Handoff Known Risks.
+
+### IR-002 — Settings values `| null`; `dev` refreshes the declarations on every change
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` CRR-001 (Fail); CR-001 answered by
+  the Solution Designer's SR-007, passed by the architecture reviewer, `design-review-report.md` ARCH-REV-003 (round 3).
+- Triggering finding IDs: CR-001 (Medium, Design Impact), CR-002 (High, Local Fix).
+- Classification: `Design Impact` (CR-001) and `Local Fix` (CR-002), one rework round.
+- Prior authoritative result: IR-001, code review Fail.
+- Current authoritative result: both findings fixed (commit `1fe7795f0f`); checks IMP-13..IMP-15 pass.
+- Related solution revision IDs: SR-007 (design), SR-006 (requirements)
+- Related architecture-review revision IDs: ARCH-REV-003
+- Related code-review revision IDs: CRR-001
+- Related API/E2E revision IDs: N/A
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: code review findings.
+- Approved behavior or requirement IDs affected: UC-008 / REQ-011 / AC-009 (CR-001); UC-003 / REQ-005 with UC-008 (CR-002).
+- Implementation delta:
+  - CR-001: `ApplicationDeclaredConfigurationValues` gives `DeclaredFieldValue<F> | null` for every non-secret field
+    (the `default → never` branch removed) and its comment says why; backend SDK README; declared type test
+    (`number` and `multiChoice` with a default are `| null`; `?? []` use); guide (null check in the example, the
+    `read()` note, the TypeScript section). Host unchanged.
+  - CR-002: `standalone-development-session.ts` and `studio-development-session.ts` call `writeApplicationDeclarations`
+    on every watched change while the type-check watch runs (the `application.json` basename check removed). AC-003
+    test: declarations removed, a page saved, declarations back.
+- Changed files or areas: `autobyteus-application-sdk-contracts/src/application-declared-types.ts`,
+  `autobyteus-application-backend-sdk/{README.md,tests/declared-definition.type-test.ts}`,
+  `docs/custom-application-development.md`, `autobyteus-application-devkit/src/development/{standalone,studio}-development-session.ts`,
+  `autobyteus-application-devkit/tests/autobyteus-cli-engine.test.mjs`.
+- Local validation and result: Pass. IMP-13 (contracts, backend SDK, apps, server typecheck), IMP-14 (devkit 116/116),
+  IMP-15 (both guards fail on the old code).
+- Next recipient or routing: code review.
+- Remaining limitations or risks: unchanged from IR-001 (the 789 rebase; IMP-08 blocked by the machine's sign-in).
+

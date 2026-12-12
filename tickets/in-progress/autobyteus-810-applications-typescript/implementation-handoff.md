@@ -2,7 +2,8 @@
 
 Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/tickets/in-progress/autobyteus-810-applications-typescript/`
 Branch: `codex/autobyteus-810-applications-typescript`, base `origin/personal @ a8d348cd22`. Code commits
-`7042a9ea91..df06fa4152` (ten); this handoff and the evidence are committed after them (see the last commit on the branch).
+`7042a9ea91..df06fa4152` (IR-001, ten) and `1fe7795f0f` (IR-002); this handoff and the evidence are committed after
+them (see the last commit on the branch).
 
 ## Upstream Artifact Package
 
@@ -18,19 +19,29 @@ Branch: `codex/autobyteus-810-applications-typescript`, base `origin/personal @ 
   [follow-ups.md](follow-ups.md) (FU-004 and FU-005 added by this round).
 - Design review report: [design-review-report.md](design-review-report.md).
 - Architecture review revision record: [architecture-review-revision-record.md](architecture-review-revision-record.md).
-- Triggering rework report: N/A (initial round).
+- Triggering rework report: [code-review-report.md](code-review-report.md) CRR-001 (Fail: CR-001 Design Impact,
+  CR-002 Local Fix); the design's answer SR-007, passed by ARCH-REV-003 (round 3).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-006`
-- Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
+- Current implementation revision ID: `IR-002` (IR-001 was the initial round)
+- Related solution revision IDs: `SR-007` (design; requirements SR-006)
+- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`, `CR-002`
+
+IR-002 (commit `1fe7795f0f`, details in the revision record):
+- CR-001: every declared non-secret settings value is typed `<type> | null`, also with a `default`
+  (`application-declared-types.ts`); the comment, the backend SDK README, the declared type test (new cases: a
+  `number` and a `multiChoice` with a default may be `null`) and the guide (a `?? ` null check in the example, the
+  read() note, the TypeScript section) follow. The host is unchanged.
+- CR-002: both `dev` sessions call `writeApplicationDeclarations` on every watched change while the type-check watch
+  runs; no tsconfig, no declarations, as before. The AC-003 test now removes the declarations, saves a page file and
+  waits for them to come back.
 
 Steps 0–8 of the design's Change Sequence are implemented:
 
@@ -102,12 +113,12 @@ Rerun plan after the rebase (the team's reusing-test-results rule, after a merge
 | --- | --- | --- | --- |
 | UC-001 | `typecheck` and `build` check page, backend and shared code with the right environment; a type error fails both | devkit `commands/typecheck.ts`, `commands/pack.ts`, `type-check/*`; starter `tsconfig*.json` | Pass: devkit tests (IMP-01), verify-packed type-error probe with npm and pnpm 10/11/12 (IMP-02) |
 | UC-002 | Declared handler input; page calls typed by name, input, JSON result | contracts `application-backend-calls.ts`, `index.ts` handler types; backend SDK `defineApplication`/`DefinedApplication`; frontend SDK `application-client.ts`, startup types | Pass: frontend SDK type test (typo, wrong field, missing input, `Date`→`string`, untyped default); starter and Computer Desk use it (IMP-01) |
-| UC-003 | `dev` reloads as before and shows type errors in the terminal | devkit `type-check/project-type-check-watch.ts`, sessions | Pass: devkit AC-003 test (IMP-01) |
+| UC-003 | `dev` reloads as before and shows type errors in the terminal | devkit `type-check/project-type-check-watch.ts`, sessions | Pass: devkit AC-003 test (IMP-01; extended in IR-002, IMP-14) |
 | UC-004 | Handler stack with `.ts` lines in the `dev` terminal and worker log, redacted; caller answer message-only | server `application-worker-entry.ts`, supervisor, launcher wiring; devkit `--source-maps` / dev pack maps | Pass: stack-report integration test and the source-maps guard proof (IMP-07, IMP-12) |
 | UC-005 | Examples in TypeScript front and back, type-checked; guide TypeScript section | `applications/*`, `docs/custom-application-development.md` | Pass: three apps `typecheck` and `test` (IMP-01); docs examples compile (IMP-05) |
 | UC-006 | `autobyteus-app.config.ts` loaded; `.mjs` still works; both present is an error | devkit `config/load-typescript-config-module.ts`, resolver | Pass: devkit tests (IMP-01) |
 | UC-007 | 0.2.0-style app builds and runs unchanged | untyped defaults; no tsconfig → no type check | Pass: backend SDK untyped type test, devkit `starter-0.2.0` fixture test (IMP-01) |
-| UC-008 | Tool input and settings typed from `application.json` | devkit declarations writer; contracts `application-declared-types.ts`; backend SDK resolution | Pass: declared type test and its no-fixture guard (IMP-04); Brief Studio undeclared-tool probe (IMP-06) |
+| UC-008 | Tool input and settings typed from `application.json`; every settings value `\| null` (SR-007) | devkit declarations writer (refreshed on every `dev` change, IR-002); contracts `application-declared-types.ts`; backend SDK resolution | Pass: declared type test and its guards (IMP-04, IMP-13, IMP-15); Brief Studio undeclared-tool probe (IMP-06); AC-003 refresh on a page save (IMP-14) |
 | UC-009 | `test` runs a handler test; context from only the needed parts | backend SDK `src/testing.ts`; starter `src/backend/index.test.ts` | Pass: backend SDK vitest; starter `test` in verify-packed (IMP-02) |
 | UC-010 | `release` writes the package file, after type check and package checks | devkit `release/*`, `commands/release.ts` | Pass: devkit release tests (IMP-01); verify-packed `release` (IMP-02) |
 | UC-011 | Release of this work | delivery, step 9 | Not this round. verify-packed, which AC-012 reuses with `--registry`, is ready (IMP-02) |
@@ -245,11 +256,24 @@ All evidence is in [evidence/](evidence/). Environment for every row: macOS (Dar
 | IMP-11 | `pnpm -C autobyteus-server-ts typecheck:update-baseline` after the moved tests | 2e976973bd | worktree | `typecheck-baseline.json` | AC-005 | Pass | `IMP-11-server-baseline-update.log` | 869 → 860 errors, 283 → 278 files (5 rows removed) |
 | IMP-12 | The stack-report, configuration-worker and Brief Studio integration files (verbose); then the stack-report file with `process.setSourceMapsEnabled(true)` deleted from the built worker entry, restored afterwards | df06fa4152 | fresh clone | `application-worker-entry.ts` source maps, stack report, echo, redaction (QR-002) | AC-004 | Pass (guard fails as intended) | `IMP-12-stack-report-and-source-maps-guard.log` | (a) `Tests  10 passed (10)`; (b) `expected 'Application backend request invokeApp…' to match /src[/\\]pricing\.…/\\]pricing\.ts:4:\d+` |
 
+IR-002 rows (commit `1fe7795f0f`, worktree; it changes `application-declared-types.ts`, the backend SDK's README and
+declared type test, the guide, the two `dev` sessions and the AC-003 test only, so IMP-01's other results stand for
+the code they ran on):
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-13 | contracts `test`; backend SDK `test` (vitest + both type programs); the three apps' `typecheck`; server `typecheck` | 1fe7795f0f | worktree | contracts declared types, backend SDK, apps, server type gate | AC-009 (CR-001) | Pass | `IMP-13-ir002-sdk-and-apps.txt` | `# pass 15`; `Tests  14 passed (14)`; three `Type check passed.`; `production errors: 0; test-file errors: 860 in 278 files (baseline 860 in 278 files)` |
+| IMP-14 | The nine test files of the devkit's `test` script, after building it with its dependencies | 1fe7795f0f | worktree | both `dev` sessions, the extended AC-003 test, all devkit commands | AC-003, UC-008 (CR-002) | Pass | `IMP-14-ir002-devkit-tests.txt` | `# tests 116`, `# pass 116`; `ok … as any watched save does (CR-002)` |
+| IMP-15 | Guards: (a) the old `application.json`-only condition in the built standalone session, AC-003 run; (b) the old `default → never` branch in contracts, the declared type program run; both restored | 1fe7795f0f | worktree | the two fixes | CR-001, CR-002 | Pass (both fail on the old code) | `IMP-15-ir002-guards.txt` | (a) `Timed out waiting for the declarations rewritten on a page save`; (b) two `Unused '@ts-expect-error' directive`, then `restored: declared program rc=0` |
+
 Earlier, narrower runs that these rows supersede (same or later code): the devkit's nine test files 116/116 on
 d14dccaa02 and on 4ca6d0c8f1, the architecture test 26/26 and `application-computers-dependency-rules` 3/3 on
 4ca6d0c8f1, the server typecheck on 9a0c50d1d4 and 4ca6d0c8f1, `verify-packed --installed-pnpm-only` (npm and pnpm 10).
 
-- Base merged this round: `No`. The 789 rebase plan is under "Step 0" above.
+- Base merged this round: `No` (IR-001 and IR-002). The 789 rebase plan is under "Step 0" above.
+- IR-002 not rerun: verify-packed (the starter's code and the packed packages' runtime are unchanged; only a type and
+  a `dev` condition changed; the starter declares no settings), the server application tests (no server change), the
+  web typecheck (the web reads no declared types). The fresh-clone proof (IMP-01) is on df06fa4152.
 - Not run, and why:
   - `test:engine-config` (IMP-08): blocked by this machine's runtime sign-in; needs a machine where the probe team's
     runtime is signed in (API/E2E).
