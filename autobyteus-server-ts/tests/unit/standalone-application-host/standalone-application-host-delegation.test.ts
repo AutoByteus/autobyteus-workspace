@@ -139,7 +139,9 @@ import { startStandaloneApplicationHost } from "../../../src/standalone-applicat
 import { createAgentRootExecutionIdentity, createCollaborationMemberExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { MemberTaskCapability } from "../../../src/agent-collaboration/execution/task/member-task-capability.js";
 import { getTaskDelegationToolService } from "../../../src/agent-tools/task-delegation/task-delegation-tool-service.js";
-import type { DelegateTaskToolInput } from "../../../src/agent-tools/task-delegation/task-delegation-tool-input-parsers.js";
+import { assertAgentTeamAddress } from "../../../src/agent-collaboration/domain/agent-team-address.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { parseDelegateTaskInput } from "../../../src/agent-tools/task-delegation/task-delegation-tool-input-parsers.js";
 import type { Collaboration } from "../../../src/compositions/collaboration-composition.js";
 import { AgentRunManager } from "../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
@@ -195,18 +197,19 @@ describe("the standalone application host composes delegation (autobyteus-461 SR
         delegationSource: async (caller) => ({
           sender: caller, senderRun,
           // The sender root's placement: a catalog agent of this node (an application-bound root finds none, SR-052).
-          resolvePlacement: async (address) => ({ kind: "agent", address, source: { agentDefinitionId: "code-reviewer",
-            launchConfiguration: { runtimeKind: "autobyteus", llmModelIdentifier: "model-1", llmConfig: null, autoExecuteTools: false,
-              workspaceRootPath: mocks.dirs.root } } }) as never,
-          peerRunLinked: async () => undefined,
+          resolvePlacement: async (address) => ({ kind: "agent", address: assertAgentTeamAddress(address), source: {
+            kind: "agent", agentDefinitionId: "code-reviewer",
+            launchConfiguration: { runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "model-1", llmConfig: null, autoExecuteTools: false,
+              workspaceRootPath: mocks.dirs.root } } }),
         }),
         ownedTaskOf: () => null,
       };
 
       const result = await getTaskDelegationToolService().delegateTask({ identity: sender, commands },
-        { subject: "new_copy", input: { recipient_address: "/code_reviewer", description: "Review the change" } } as DelegateTaskToolInput);
+        parseDelegateTaskInput({ recipient_address: "/code_reviewer", description: "Review the change" }));
 
-      expect(result).toMatchObject({ delegated: true, target_kind: "agent", target_agent_run_id: "child-run", task_id: expect.any(String) });
+      expect(result).toMatchObject({ delegated: true, target_kind: "agent", target_agent_run_id: "child-run", task_id: expect.any(String),
+        launches: [{ name: "code_reviewer", runtime: "autobyteus", model: "model-1", chosen_by: "not_recorded" }] });
       expect(mocks.agentRunService.prepareAgentRun).toHaveBeenCalledWith(expect.objectContaining({ agentDefinitionId: "code-reviewer",
         delegatedFrom: { delegatingRun: { kind: "agent", runId: "sender-run" }, delegatorAgentRunId: "sender-run" } }));
       expect(mocks.childRoot.acceptWorkPacket).toHaveBeenCalledTimes(1);
