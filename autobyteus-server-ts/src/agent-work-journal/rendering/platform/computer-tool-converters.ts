@@ -1,7 +1,7 @@
 import { asText } from "../command-text.js";
 import { actionLine, readLine, textItems, type PlatformToolConverter } from "./platform-line-parts.js";
 
-/** The computer tools (autobyteus-739): create, run a command in, and remove a computer. */
+/** The computer tools (autobyteus-739, 808): create, run a command in, remove and list computers. */
 
 const createComputer: PlatformToolConverter = (call, result) => {
   const autobyteus = call.args.autobyteus && typeof call.args.autobyteus === "object"
@@ -14,7 +14,7 @@ const createComputer: PlatformToolConverter = (call, result) => {
 
 const runInComputer: PlatformToolConverter = (call, result) => {
   const argv = Array.isArray(call.args.argv) ? textItems(call.args.argv) : [];
-  return readLine(`Run in computer ${asText(call.args.computerId) ?? "?"}: ${argv.length ? argv.join(" ") : "(command not recorded)"}`, result);
+  return readLine(`Run in computer ${asText(call.args.computerId) ?? asText(call.args.computerName) ?? "?"}: ${argv.length ? argv.join(" ") : "(command not recorded)"}`, result);
 };
 
 const destroyComputer: PlatformToolConverter = (call, result) =>
@@ -24,4 +24,5 @@ export const computerToolConverters: ReadonlyMap<string, PlatformToolConverter> 
   ["create_computer", createComputer],
   ["run_in_computer", runInComputer],
   ["destroy_computer", destroyComputer],
+  ["list_computers", (_call, result) => readLine("List computers", result)],
 ]);

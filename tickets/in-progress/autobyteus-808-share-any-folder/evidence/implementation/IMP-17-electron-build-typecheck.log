@@ -1,0 +1,7 @@
+# IMP-17-electron-build-typecheck
+# command: (cd autobyteus-808-share-any-folder/autobyteus-web && pnpm exec tsc -p electron/tsconfig.json --noEmit)
+# commit: working tree over ee0cab68fd (codex/autobyteus-808-share-any-folder), uncommitted changes of autobyteus-808
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.1
+# date: 2026-12-12T13:00:22Z; load at start: { 69.78 54.56 48.36 }
+
+# exit code: 0

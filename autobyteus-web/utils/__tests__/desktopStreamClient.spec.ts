@@ -4,7 +4,6 @@ import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 import {
   desktopStreamUrl,
   fetchNodeDesktop,
-  fetchRunComputers,
   NODE_DESKTOP_TARGET,
   viewerStateForClose,
 } from '~/utils/desktopStreamClient';
@@ -38,22 +37,6 @@ describe('desktopStreamClient', () => {
       .toBe('ws://node-a.example:8001/ws/computer-desktop?computerId=cmp_0a1b2c3d4e&mode=view');
     expect(desktopStreamUrl(node, computer, 'control', 'mra_owner'))
       .toBe('ws://node-a.example:8001/ws/computer-desktop?computerId=cmp_0a1b2c3d4e&mode=control&access_token=mra_owner');
-  });
-
-  it("asks the node for the run's computers and keeps only well-formed entries", async () => {
-    fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify({ computers: [
-      { computerId: 'cmp_0a1b2c3d4e', state: 'ready', extra: 1 },
-      { computerId: 'cmp_1111111111', state: 'starting' },
-      { computerId: '', state: 'ready' },
-      { computerId: 'cmp_2222222222', state: 'removing' },
-    ] }), { status: 200 }));
-    await expect(fetchRunComputers(endpoints('http://node-a.example:8001'), 'run a/b')).resolves.toEqual([
-      { computerId: 'cmp_0a1b2c3d4e', state: 'ready' },
-      { computerId: 'cmp_1111111111', state: 'starting' },
-    ]);
-    expect(fetchSpy).toHaveBeenCalledWith('http://node-a.example:8001/rest/computers?runId=run%20a%2Fb');
-    fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 403 }));
-    await expect(fetchRunComputers(endpoints('http://node-a.example:8001'), 'run-1')).rejects.toThrow('403');
   });
 
   it('maps the computer route closes: unavailable is gone, disconnected offers Reconnect with its own text', () => {

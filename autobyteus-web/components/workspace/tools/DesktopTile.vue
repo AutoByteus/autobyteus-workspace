@@ -26,7 +26,7 @@
             <!-- A computer's title wraps rather than truncates: its ID is what tells two computers apart. -->
             <div class="text-sm font-medium break-words" data-testid="desktop-tile-title">{{ title }}</div>
             <div class="text-[0.6875rem] text-gray-500 truncate" data-testid="desktop-tile-status">
-              {{ statusText }}
+              <span v-if="tag" class="mr-1 rounded border border-gray-300 px-1 font-medium" data-testid="desktop-tile-tag">{{ tag }}</span>{{ statusText }}
             </div>
           </div>
         </div>
@@ -117,7 +117,8 @@ import type { DesktopStreamEnd, DesktopTarget } from '~/utils/desktopStreamClien
  * One screen of the bound node: its node desktop or one computer's (autobyteus-739). Connect, View only / Control,
  * Maximize; a computer that is no longer on the node shows as gone.
  */
-const props = defineProps<{ target: DesktopTarget }>();
+/** `label`, `tag` (autobyteus-808): a computer's name replaces the ID title; an agent's computer is tagged Temporary. */
+const props = defineProps<{ target: DesktopTarget; label?: string; tag?: string }>();
 const emit = defineEmits<{ (event: 'stream-ended', end: DesktopStreamEnd): void }>();
 
 const { t } = useLocalization();
@@ -128,7 +129,7 @@ const screen = ref<HTMLElement | null>(null);
 const root = ref<HTMLElement | null>(null);
 const { offer, openViewOnly, stop, switchMode } = useDesktopConnection(session, screen);
 const isGone = computed(() => streamEnd.value?.state === 'gone');
-const title = computed(() => props.target.kind === 'node'
+const title = computed(() => props.label ? props.label : props.target.kind === 'node'
   ? t('workspace.components.workspace.tools.DesktopTile.title')
   : t('workspace.components.workspace.tools.DesktopTile.computer_title', { computerId: props.target.computerId }));
 

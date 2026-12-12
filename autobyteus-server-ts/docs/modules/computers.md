@@ -1,8 +1,11 @@
 # Computers
 
-A **computer** is a disposable Linux desktop that a node creates for an agent (autobyteus-739, which renamed and
-extended autobyteus-581's sandbox nodes): one container with a real Chromium on a virtual screen, a workspace folder
-on this computer, read-only shared folders, and nothing else of the user's. Computers run in the **Computer Engine**
+A **computer** is a Linux desktop that a node runs for an agent (autobyteus-739, which renamed and extended
+autobyteus-581's sandbox nodes): one container with a real Chromium on a virtual screen, a workspace folder on this
+computer, the shared folders it was given, and nothing else of the user's. A **temporary** computer is an agent's: it
+creates it and it is removed when unused or closed. A **kept** computer is one the user made in Settings (autobyteus-808):
+it keeps its files across stops and starts, and only the user deletes it. Computers get the user's folders only through
+the **Shared folders list** ([Shared folders](#shared-folders)). Computers run in the **Computer Engine**
 (autobyteus-770): the extension `computer-engine`, a small Linux virtual machine on this computer with Docker inside.
 No Docker Desktop is used; see [The Computer Engine](#the-computer-engine). The agent runs commands in it, drives its
 browser, and lets the user see or take over its screen in Studio (to log in, for example). There are two kinds:
@@ -16,15 +19,30 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
 
 - `src/computers/`
   - `computer-manager.ts`: `ComputerManager`, the one owner of a computer's lifecycle and the only reader and writer
-    of its records: create (checks, the serialized limit check and `starting` write, start, for the node kind pairing
-    and package import, readiness, `ready`), run a command, destroy, idle removal, use recording, the run's list,
-    the desktop target, the start sweep, the removal by another owner (`remove(id, reason)`), the list of every
-    computer and the lifecycle announcements (`onLifecycle`: `ready`, `removed` with its reason);
-  - `computer-lifecycle.ts`: the computer summary, the removal reasons and the lifecycle events;
-  - `computer-inputs.ts`: resolving the agent packages and shared folders a creation is given;
-  - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, one queue for its start, its
-    stop and removals that wait for a start in flight, and `release()`, at once, when its provider is about to stop; an
-    engine start removes the containers this node left in it;
+    of its records, through one serialized queue: the tools' calls (create, run a command, destroy, the agent's list),
+    the owner routes' calls, idle stops and removals, use recording, the desktop target, the start sweep, the removal by
+    another owner (`remove(id, reason)`), the engine's stops, and the lifecycle announcements (`onLifecycle`: `ready`,
+    `removed` with its reason);
+  - `computer-temporary.ts`: `TemporaryComputers`, an agent's computer: creation (start, for the node kind pairing and
+    package import, readiness);
+  - `computer-kept.ts`: `KeptComputers`, the user's computers: New, Start (with its start generation), Stop, Restart,
+    Edit, Delete, the access code, the forgetting when the engine is removed;
+  - `computer-record-steps.ts`: the queue's steps over the records (a step's writes, its answer, what follows them);
+  - `computer-container-spec.ts`: what a container is made with (image, folders, environment, a kept computer's named
+    volumes) and whether a kept computer's container still matches it;
+  - `computer-image-pulls.ts`: image pulls with their progress, over the engine's Docker socket;
+  - `computer-views.ts`: the owner routes' list (`ComputersView`), the agent's list, the summary;
+  - `computer-calls.ts`: the tools' and routes' input and result shapes;
+  - `computer-lifecycle.ts`: the computer summary, the removal and stop reasons and the lifecycle events;
+  - `computer-inputs.ts`: the agent packages a computer with AutoByteus imports;
+  - `shared-folders.ts`: `SharedFolders`, the Shared folders list's one owner: the app's view, add, access, remove,
+    the folders a computer gets (`resolveForComputer`, `resolveKept`) and the folders the engine's machine shares
+    (`hostFolders`); `shared-folders-store.ts` stores it;
+  - `computer-folder-refusals.ts`: where a folder may not be shared from, and where it may be "Read, write";
+  - `computer-engine.ts`: `ComputerEngine`, core's view of the engine: whether it runs, the folders its machine got
+    (`applied`), one queue for its start, its stop and removals that wait for a start in flight, and `release()`, at
+    once, when its provider is about to stop; an engine start removes the containers and labelled volumes this node left
+    in it, except the kept computers';
   - `computer-engine-role.ts`: `ComputerEngineRole`, the `computer-engine` role through the Extension Manager: the
     refusal rule, and the provider's `start` and `stop`;
   - `computer-docker.ts`: the only owner of Docker calls (`docker run`, `exec`, `cp`, `rm -f -v`, `ps` by label), each
@@ -36,19 +54,20 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
     pairing under node keys (a grant made on the computer's node, then `PeerPairing.pair`, saved marked `computer`),
     and the package import;
   - `computer-images.ts`: which image each kind uses;
-  - `computer-records-store.ts`: `<app-data-dir>/computers/computers.json`;
-  - `computer-folders.ts`: the folder layout inside a computer, the rule for folders an agent gives it, the folders
-    computers can share (`/Users`, `/Volumes`, `/private` on macOS) and the folders the engine's machine shares;
+  - `computer-records-store.ts`: `<app-data-dir>/computer-lists/computers.json`;
+  - `computer-folders.ts`: the folder layout inside a computer and in the engine's machine (`vmPathOf`), and folder
+    names;
   - `computer-settings.ts`: the node image setting, the release setting and the limits;
   - `computer-refusal.ts`: the `COMPUTER_*` refusals;
   - `computer-process-binding.ts`: the studio's manager for the tools.
-- `src/agent-tools/computers/`: the three tools' contract, manifest and native tools; the Agent Tools MCP adapter is
+- `src/agent-tools/computers/`: the four tools' contract, manifest and native tools; the Agent Tools MCP adapter is
   `src/agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.ts`.
 - `src/desktop-streams/`: the desktop stream shared with the node desktop ([node_desktop.md](./node_desktop.md)):
   one viewer's WebSocket bridged to an RFB server through the View/Control input filter, and one viewer count for
   every desktop stream on the node.
-- `src/api/rest/computers.ts` (`GET /rest/computers?runId=`) and `src/api/websocket/computer-desktop.ts`
-  (`/ws/computer-desktop`).
+- `src/api/rest/computers.ts` (`/rest/computers`, `/rest/computer-engine/restart`), `src/api/rest/shared-folders.ts`
+  (`/rest/shared-folders`) and `src/api/websocket/computer-desktop.ts` (`/ws/computer-desktop`); see
+  [The app's routes](#the-apps-routes).
 - `src/compositions/computer-composition.ts`: composed after remote collaboration. The studio composition starts the
   sweeps (`manager.start()`: the start sweep, then the idle sweep) once the application side listens to the
   announcements (autobyteus-752).
@@ -57,20 +76,34 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
 
 ## Tools
 
-Opt-in per agent through its definition's tool list (`create_computer`, `run_in_computer`, `destroy_computer`), on
-every runtime (native tools, Agent Tools MCP for the others). Only the creating run may use or remove a computer.
+Opt-in per agent through its definition's tool list (`create_computer`, `list_computers`, `run_in_computer`,
+`destroy_computer`), on every runtime (native tools, Agent Tools MCP for the others). Only the creating run may use or
+remove a temporary computer. Any run may use the user's kept computers, except an application's run
+(`COMPUTER_NOT_YOURS`); no agent deletes one.
 
 ```jsonc
 create_computer {
-  "sharedFolders": [{ "path": "/abs/path/data", "name": "articles" }], // optional: read-only at /home/autobyteus/shared/<name>
-  "autobyteus":    { "agentPackages": ["/abs/path/package"] }          // optional: a computer with AutoByteus
+  "sharedFolders": [{ "name": "tax-2025" }, { "path": "/Users/u/AutoByteus-Shared/Invoices", "name": "invoices" }], // optional
+  "autobyteus":    { "agentPackages": ["/abs/path/package"] }  // optional: a computer with AutoByteus
 }
-→ { "computerId", "workspaceFolder", "sharedFolders": [{ "name", "pathInComputer" }],
+→ { "computerId", "workspaceFolder", "sharedFolders": [{ "name", "pathInComputer", "access": "read" | "read, write" }],
     "node": null | { "peerName", "runMemoryFolder", "agents": [{ "name", "address" }], "teams": [{ "name", "address" }] } }
-run_in_computer { "computerId", "argv": ["…"], "timeoutSeconds": 60 }
+list_computers {}
+→ { "computers": [{ "computerId", "name": string | null, "kind", "state": "starting" | "running" | "stopped", "temporary", "folders" }] }
+run_in_computer { "computerId" | "computerName", "argv": ["…"], "timeoutSeconds": 60 }
 → { "exitCode", "timedOut", "stdout", "stderr", "truncated" }
 destroy_computer { "computerId" } → { "removed": true, "foldersKept": true }
 ```
+
+A shared folder is asked for by its name in the Shared folders list (`{ name }`, compared as computers name it:
+lower case, spaces as `-`): an added folder, `autobyteus-shared`, or a folder directly inside AutoByteus-Shared, in that
+order; two matches refuse `COMPUTER_SHARED_FOLDER_AMBIGUOUS`, asking for `{ path, name }`. `{ path, name }` takes a
+folder inside a listed one. Each appears at `/home/autobyteus/shared/<name>` with the access of the list entry it is
+in. A folder that is not in the list refuses `COMPUTER_SHARED_FOLDER_NOT_LISTED`; one added or changed while the
+engine runs refuses `COMPUTER_SHARED_FOLDER_PENDING` until the engine restarts. `list_computers` gives the caller's
+temporary computers and the user's kept ones (not to an application's run). `run_in_computer` takes exactly one of
+`computerId` and `computerName`; a stopped kept computer is started first. `destroy_computer` refuses a kept computer
+(`COMPUTER_NOT_YOURS`: only the user deletes it).
 
 `create_computer` returns only once the computer is ready: Chromium answers inside it, and for the node kind the
 node is paired and the packages imported. A command runs in `/home/autobyteus/workspace` (the `workspaceFolder` on
@@ -84,7 +117,9 @@ object it spells, natively and over Agent Tools MCP; other text is refused as be
 
 A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_ENGINE_UNAVAILABLE`,
 `COMPUTER_PLATFORM_NOT_SUPPORTED` (both from the Computer Engine's refusal rule, below), `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
-`COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_START_FAILED`, `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
+`COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_SHARED_FOLDER_PENDING`,
+`COMPUTER_SHARED_FOLDER_AMBIGUOUS`, `COMPUTER_START_FAILED`, `COMPUTER_START_INTERRUPTED` (a kept computer's start
+ended by a stop), `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
 `COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument),
 `COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
 application was stopped or removed it, autobyteus-752), `COMPUTER_RUN_ENDED` (`create_computer` only: the run that asked
@@ -92,21 +127,59 @@ for the computer ended before its record was written, autobyteus-752). Any other
 tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
 leaves nothing behind. A tool result leaves out empty fields.
 
+## Shared folders
+
+The **Shared folders list** (autobyteus-808) is the one place computers get the user's folders from. It is
+**AutoByteus-Shared** (`~/AutoByteus-Shared`, always in the list, made when missing) and up to 10 folders the user added
+in Settings → Extensions → Computer Engine. `SharedFolders` owns it; it is stored in
+`<app-data-dir>/computer-lists/shared-folders.json`:
+
+```json
+{ "sharedRoot": { "writable": false },
+  "added": [{ "name": "Tax 2025", "path": "/Users/u/Documents/Tax 2025", "writable": false }] }
+```
+
+- **Access**: each entry is "Read" (`writable: false`, the default) or "Read, write". "Read, write" is possible only for a
+  folder in the home folder or on another disk (`/Volumes/*`; on Linux `/media/*`, `/mnt/*`), never in a hidden folder
+  or `~/Applications` (`canBeWritable`). A missing or unreadable file is the default list; an unreadable one is kept
+  and not rewritten until the user changes the list.
+- **Adding** checks the folder (absolute, an existing directory, links resolved) and refuses, with its reason: the home
+  folder or a folder containing it (`home`, `containsHome`), `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`, `~/.config`,
+  `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`, `~/.netrc` and what is in or around them (`credentials`), `~/Library`
+  (`library`), `~/.autobyteus*`, the node's data folder or the test vault (`appData`), a system folder (`system`), a
+  folder inside AutoByteus-Shared or an added folder, or containing an added folder (`insideShared`, `insideAdded`,
+  `containsAdded`: a folder has one access), not a folder (`notAFolder`), already listed (`listed`). Folders are
+  compared by their device and inode, so a path under `/System/Volumes/Data` is the same folder as its usual one. The
+  entry's name is the folder's own unless given: 1–40 characters, letters of any language, digits, spaces and `-`,
+  unique by its name in a computer (a taken or invalid name refuses with a suggestion).
+- **In the engine's machine** a folder is at `vmPathOf(path, writable)`: `/host/w<path>` or `/host/r<path>`.
+  AutoByteus-Shared and the node's computers folder are always shared writable with the machine; "Read" inside
+  AutoByteus-Shared is the container's read-only bind. An access change gives a folder a new place, so it applies at
+  the engine's next start.
+- **Waiting**: the engine's machine gets the list's folders at its start (`hostFolders`); an added folder that the
+  running machine does not have (`waiting: "add"`) or has with the other access (`"access"`) is usable after the
+  engine restarts (Restart now, or when the running computers have stopped). Agents get
+  `COMPUTER_SHARED_FOLDER_PENDING` for it meanwhile.
+- **Missing**: every use checks the folder again at the same real path; a folder that is gone or now refused is shown
+  missing and left out (the engine's start skips it, a kept computer starts without it and says so).
+- **Removing** an added folder keeps its files. Kept computers forget it in the manager's next step
+  (`SharedFolders.onRemoved` → `ComputerManager.forgetFolder`); running computers keep it until their next start.
+
 ## Creation
 
-1. Checks: the Computer Engine's refusal rule (below), the image known, and each given folder: absolute, an existing
-   directory, links resolved, inside `/Users`, `/Volumes` or `/private` (the folders the engine's machine sees), and
-   neither the user's home folder (or a parent of it) nor in or around `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`,
-   `~/.config`, `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`, `~/.netrc`, `~/Library`, `~/.autobyteus*`, the node's
-   data folder or the test vault.
-2. At most 4 computers per node, both kinds together (checked and recorded `starting` in one step). The same step
-   enqueues the engine's start (not awaited in it); the creation waits for it next. An engine that does not start
-   refuses as the role does and the record is removed (`start_failed`).
+This is a temporary computer's creation (`create_computer`); a kept one's is in [Kept computers](#kept-computers).
+
+1. Checks: the Computer Engine's refusal rule (below), the image known, and each given folder resolved through the
+   Shared folders list and checked again now ([Shared folders](#shared-folders)).
+2. At most 4 computers running per node, both kinds and kept ones together (checked and recorded `starting` in one
+   step). The same step enqueues the engine's start (not awaited in it); the creation waits for it next. An engine that
+   does not start refuses as the role does and the record is removed (`start_failed`).
 3. Folders `<app-data-dir>/computers/<computerId>/workspace` (and `…/run-memory` for the node kind), under the computers
    folder's real path.
 4. One container (`autobyteus-<computerId>`), labelled `autobyteus.computer=<computerId>` and
    `autobyteus.computer.host=<this node's ID>`, on Docker's default network, 6 GiB and 4 CPUs, with the folders
-   mounted (shared folders read-only). Both kinds publish the screen (`127.0.0.1:<free port>` → 5900, this
+   mounted (each shared folder from its place in the engine's machine, read-only unless its entry is "Read, write").
+   Both kinds publish the screen (`127.0.0.1:<free port>` → 5900, this
    computer's loopback only) and set `CHROMIUM_NO_SANDBOX=1`, the base image's switch that starts Chromium without
    its own process sandbox (a container without `SYS_ADMIN` cannot give it one; the container is the boundary). The
    node kind also publishes its server (`127.0.0.1:<free port>` → 8000), binds the run-memory folder at
@@ -127,7 +200,7 @@ server (DESIGN rule 9); a development build without either refuses `COMPUTER_IMA
 
 ## Use and idle removal
 
-A computer is removed 30 minutes after its last use. Use is a `run_in_computer` command (recorded before and after
+A temporary computer is removed, and a kept one stopped, 30 minutes after its last use. Use is a `run_in_computer` command (recorded before and after
 it), key or pointer input on its screen in Control mode, or, for a computer with AutoByteus, any signed request its
 node makes to this node's `/rest/remote/*` routes (a model call through the relay, a delegated run's message, result
 or state notice): a hook on those routes tells the manager, so a delegated run that is working keeps its computer.
@@ -141,7 +214,7 @@ Destroy, idle removal, this node's start, the Computer Engine stopping, and an a
 a run (autobyteus-752): `removing` → `docker rm -f -v` (container and its anonymous volumes; only while the engine runs,
 after any start in flight: a container in a stopped engine stopped with it) → for the node kind its peer removed (by node
 ID, or the `computer`-marked peer named `computerId` while the node ID is not known yet) → the record deleted; the step
-that deletes the last record enqueues the engine's stop. The folders stay for their results; only a failed start's new,
+that leaves no computer running enqueues the engine's stop. The folders stay for their results; only a failed start's new,
 empty folders are deleted (`start_failed`). The start sweep stops the engine first (a crash may have left it running),
 then removes every listed computer (also one an earlier process left `removing`) and every peer marked `computer`; the
 containers this node left in the engine are removed at its next start, before any new computer starts.
@@ -171,7 +244,7 @@ Every state change happens in the manager's one serialized queue, as a compare-a
 - **A failed removal of a ready computer** (the container or the peer could not be removed) puts the record back to
   `ready` and throws, so a later destroy, idle removal or Stop's **Try again** removes it and `removed` is announced
   once. A failed removal of a starting computer leaves it `removing` for the next start sweep.
-- Reasons: `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted`,
+- Reasons: `destroyed_by_agent`, `closed_by_user` (Close in Settings, autobyteus-808), `idle`, `removed_by_application`, `application_stopped`, `node_restarted`,
   `computer_engine_stopped` (the Computer Engine was turned off, updated or removed; autobyteus-770) (reported to the
   application), `application_removed`, `run_deleted` (the application deleted the run that created it) and
   `start_failed` (never reported).
@@ -183,6 +256,40 @@ with no `removed`). A node that stops while it removes a ready computer sends no
 computer with AutoByteus removed while it pairs can leave a `computer`-marked peer whose container is gone until the
 next start sweep, as before.
 
+## Kept computers
+
+A kept computer (autobyteus-808) is made by the user in Settings → Extensions → Computer Engine (`POST
+/rest/computers`): a name (1–40 characters, letters of any language, digits, spaces, `'` and `-`, unique among kept
+computers), a kind, and the Shared folders entries it gets (`owner: { kind: "user", name, folders }`). At most 4 kept
+computers; at most 4 computers run at once, kept and temporary together. `KeptComputers` does the work inside the
+manager's queue.
+
+- **States**: `stopped → starting → ready → stopping → stopped`; Delete from any of them goes through `removing`. A
+  start that fails goes back to `stopped` with its reason shown (`note: startFailed`); the record stays. A new computer
+  is created `stopped` and started, unless 4 computers run (`note: createdStopped`).
+- **Kept across stops**: its home folder (and for a computer with AutoByteus its data, `/root` and its server
+  packages) is in named volumes `autobyteus-<computerId>-<part>`, labelled like its container, and the container is
+  kept stopped. Stop, idleness, the engine's stops (Off, Update, Remove, Restart now) and this node's start stop it;
+  none removes it.
+- **Start**: the container is started as it is when it still matches what the computer should have now: the current
+  image of its kind, its listed folders as they resolve now, its environment (`applied` in the record). Otherwise it is
+  rebuilt with the same volumes: a new node release, a folder change, a changed relay offer, or a port another program
+  took (new loopback ports; its peer follows the new address). An image download shows its progress in the list. A
+  listed folder that is missing or waiting is left out (`note: foldersLeftOut`).
+- **The start generation**: each start has a number in memory. Stop, Restart now, the engine stopping, the start sweep
+  and Delete end it in the step that changes the record; the start sequence checks it around every Docker call,
+  stops what it started, writes nothing and ends `COMPUTER_START_INTERRUPTED`. A new start or a Delete waits for the
+  previous sequence.
+- **Edit**: the name at once (a computer with AutoByteus renames its peer); the folders at its next start (`folders`
+  differs from `appliedFolders` until then; Restart applies them now).
+- **Delete**: the container, its volumes, its peer and the record; the workspace folder stays. With the engine off the
+  record and peer go at once and the container and volumes at the engine's next start.
+- **With AutoByteus**: its node is paired as for a temporary computer and named the kept name. While it runs, the app
+  asks for an access code (`POST /rest/computers/:id/access-code`, the node at `127.0.0.1:<port>`, one use) to add it
+  to the desktop app's nodes and open its own window.
+- **The engine removed**: after a Remove succeeded (`ExtensionManager.onRemoved`), the kept records and their peers are
+  forgotten; the volumes went with the engine's machine.
+
 ## The Computer Engine
 
 Computers run in the extension that provides the role `computer-engine` (contract version 3, [extensions.md](./extensions.md);
@@ -190,16 +297,21 @@ the package `computer-engine` in `AutoByteus/autobyteus-extensions`: Lima vz wit
 silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `ExtensionManager.enabledProvider` and
 `callAction`.
 
-- **Start** with the first computer: `start { hostFolders }`, the shared-folder roots read-only and the node's computers
-  folder writable (`engineHostFolders`), answered with `{ dockerCommand, dockerHost, dockerConfig }`, read strictly
-  (absolute paths, a `unix://` socket). `ComputerDocker` connects to it; then the containers labelled with this node
-  that are left in the engine are removed (logged and skipped when that fails).
-- **Stop** after the last computer is removed, and at this node's start: `stop {}`; a stop that fails (the provider
-  busy, or its action failed) is logged.
+- **Start** with the first computer: `start { hostFolders }`, each `{ path, writable, mountPoint }`
+  (`SharedFolders.hostFolders`: AutoByteus-Shared and the computers folder writable, the added folders that pass their
+  check now with their access; `mountPoint` is `vmPathOf`), answered with `{ dockerCommand, dockerHost, dockerConfig }`,
+  read strictly (absolute paths, a `unix://` socket). The engine remembers the folders it gave (`applied`).
+  `ComputerDocker` connects to it; then the containers and labelled volumes this node left in the engine are removed,
+  except the kept computers' (logged and skipped when that fails).
+- **Stop** when no computer runs any more (the last temporary one removed, the last kept one stopped), and at this
+  node's start: `stop {}`; a stop that fails (the provider busy, or its action failed) is logged.
+- **Restart now** (`POST /rest/computer-engine/restart`): the engine stops as below (temporary computers removed, kept
+  ones stopped), so waiting folders apply at its next start.
 - **The provider is about to stop** (turned off, updated or removed: `ExtensionManager.onStopping`, awaited before its
   server part stops; not the node's stop): `ComputerManager.engineStopping()` releases the engine at once, outside its
   queue (Docker disconnected, not running, a new epoch: a start in flight never connects, and rejects with
-  `COMPUTER_ENGINE_UNAVAILABLE`), then removes every `starting` and `ready` computer with `computer_engine_stopped`. Their
+  `COMPUTER_ENGINE_UNAVAILABLE`), then stops every running kept computer and removes every `starting` and `ready`
+  temporary computer with `computer_engine_stopped`. Their
   containers are skipped (they go with the virtual machine), so no removal waits for the engine's queue or calls Docker
   on a socket that is going away; a create in flight ends `COMPUTER_REMOVED_WHILE_STARTING`. `whenRunning` skips at
   once when the engine is not running and no start of the current epoch is pending, and a queued item of an older
@@ -219,16 +331,39 @@ silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `E
 
 ## The screen in Studio
 
-`GET /rest/computers?runId=<runId>` → `{ computers: [{ computerId, state }] }`: the computers that run created on
-this node (not `removing`), oldest first; `400 COMPUTERS_INVALID_REQUEST` unless there is exactly one non-empty
-`runId`. `/ws/computer-desktop?computerId=<id>&mode=view|control[&access_token=]` streams a `ready` computer's
+`/ws/computer-desktop?computerId=<id>&mode=view|control[&access_token=]` streams a `ready` computer's
 screen through the same input filter and stream bridge as the node desktop. Closes: 4400
 `COMPUTER_DESKTOP_INVALID_REQUEST` / `COMPUTER_DESKTOP_VIEWER_PROTOCOL`, 4404 `COMPUTER_DESKTOP_UNAVAILABLE` (no such
 computer, not ready, or removed), 4429 `COMPUTER_DESKTOP_TOO_MANY_VIEWERS` (one count with the node desktop: 4 on
 the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). Both routes are
 the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
-Computers tab shows a tile per computer of the viewed run above the node desktop tile, and the `create_computer` card
-offers **Open computer** (`autobyteus-web/docs/terminal.md`).
+Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a tile with
+Start) above the node desktop tile; the `create_computer` card offers **Open computer**
+(`autobyteus-web/docs/terminal.md`).
+
+## The app's routes
+
+Owner actions only (a paired phone or peer is refused `NODE_ROUTE_NOT_PERMITTED`). A refusal answers
+`{ code, message, … }`: 404 for `COMPUTER_NOT_FOUND` and `SHARED_FOLDER_NOT_FOUND`, 400 for what was asked
+(`COMPUTER_NAME_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_ARGUMENT_INVALID`, `SHARED_FOLDER_REFUSED` with
+its `reason` and `entry`, `SHARED_FOLDER_NAME_INVALID`, `SHARED_FOLDER_NOT_WRITABLE_HERE`), 409 for the rest
+(`SHARED_FOLDER_NAME_TAKEN` and `SHARED_FOLDER_NAME_INVALID` carry a `suggestedName`).
+
+- `GET /rest/computers` → `{ computers, limits: { running, kept }, firstDownload: { plain, autobyteus } }`: every
+  computer not `removing`, each `{ computerId, kind, state, owner, folders, appliedFolders, nodeId, nodeAddress,
+  newRelease, progress, note }`. `owner` is `{ kind: "user", name }` or `{ kind: "run", runId, agentName, conversation,
+  application }`; `progress` is `{ what: "desktop" | "autobyteus" | "release", version, doneBytes, totalBytes }` while
+  its image downloads; `note` is `createdStopped`, `foldersLeftOut` (with `names`) or `startFailed` (with `message`).
+- `POST /rest/computers` `{ name, kind, folders }` → 201 and the computer; `POST /rest/computers/:id/start`, `/stop`,
+  `/restart`; `PATCH /rest/computers/:id` `{ name?, folders? }`; `DELETE /rest/computers/:id` → 204;
+  `POST /rest/computers/:id/access-code` → `{ accessCode }` (kept computers).
+- `POST /rest/computers/:id/close` → 204: a temporary computer of a user's run (`closed_by_user`); an application's
+  computer refuses `COMPUTER_NOT_YOURS`.
+- `POST /rest/computer-engine/restart` → 204 once the engine stopped.
+- `GET /rest/shared-folders` → `{ sharedRoot: { path, writable, canBeWritable }, added: [{ name, path, writable,
+  canBeWritable, missing, waiting }], maxAdded }`; `POST /rest/shared-folders/added` `{ path, name? }` → 201 and the
+  entry; `PATCH /rest/shared-folders/added/:name` `{ writable }`; `DELETE /rest/shared-folders/added/:name` → 204;
+  `PUT /rest/shared-folders/autobyteus-shared` `{ writable }`.
 
 ## Computers for applications
 
@@ -243,8 +378,8 @@ Since autobyteus-752 an application uses the computers its agents create (develo
   `application-orchestration` never imports this folder (SR-006; guarded by
   `tests/architecture/application-computers-dependency-rules.test.ts`).
 - `studio-application-computer-service.ts`: **which application owns a computer** is derived only in `ownerOf`, never
-  stored: the computer's `createdByRunId` → the application run lookup → `{ applicationId, bindingId }` (a binding's
-  run or a team member's run); a user's own run has none. `list` gives the application's computers (not `removing`,
+  stored: the computer's `owner.runId` → the application run lookup → `{ applicationId, bindingId }` (a binding's
+  run or a team member's run); a user's own run and a kept computer have none. `list` gives the application's computers (not `removing`,
   oldest first) as `{ computerId, state, kind, agentRunId, bindingId }`; `desktopOf` and `remove` answer unknown and
   another's alike (`COMPUTER_NOT_FOUND`; the stream closes 4404).
 - `standalone-application-computer-service.ts`: a standalone host has no computers: `COMPUTERS_NEED_STUDIO`.

@@ -639,13 +639,19 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Computers
 
-- **Computer** (an agent's; `create_computer`, autobyteus-739): a disposable
-  Linux desktop with Chromium that a node creates for a run, in one Docker
-  container in the Computer Engine, removed after 30 minutes without use or by `destroy_computer`.
-  **Plain** (the desktop base image only) or **with AutoByteus** (the node's
+- **Computer** (autobyteus-739): a Linux desktop with Chromium that a node runs
+  for agents, in one Docker container in the Computer Engine. A **temporary
+  computer** (`owner.kind: "run"`) is an agent's (`create_computer`), removed
+  after 30 minutes without use, by `destroy_computer` or by the user's Close; the
+  UI tags it "Temporary". A **kept computer** (`owner.kind: "user"`,
+  autobyteus-808) is one the user made in Settings: named, kept with its files
+  across stops and starts, stopped (never removed) when unused, deleted only by
+  the user; agents use it by name (`list_computers`, `run_in_computer
+  { computerName }`). "Keep" is not a verb in the product.
+  Its **kind**: **Plain** (`plain`, the desktop base image only) or **With AutoByteus** (`autobyteus`, the node's
   release image, paired as a peer marked `computer`, relayed through the node).
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
-  tile per computer of the viewed run above the node desktop tile
+  tile per computer of the viewed run, and in the desktop app the kept computers, above the node desktop tile
   (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
   application's computer also in that application's page (autobyteus-752). Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
@@ -659,7 +665,19 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
   AutoByteus), marked only so the host can label and clean it up.
-- **Idle removal:** a computer is removed 30 minutes after its last use: a `run_in_computer` command, key or pointer
+- **AutoByteus-Shared** (autobyteus-808): the folder `~/AutoByteus-Shared`, always shared with computers, made when
+  missing (code `sharedRoot`; in a computer `autobyteus-shared`). Never "master folder" or "input folder".
+- **Shared folders list** (UI "Shared folders", autobyteus-808): AutoByteus-Shared plus up to 10 folders the user
+  added (an **added folder**, `AddedFolder`); the only folders computers get (`SharedFolders`,
+  `computer-lists/shared-folders.json`). A folder inside AutoByteus-Shared or an added folder is never an entry.
+- **Access** (of a Shared folders entry): "Read" or "Read, write" in the UI; `writable` in code and stored data (the
+  engine's machine and the container may write).
+- **Applied / waiting** (folders, autobyteus-808): *applied* is what the engine's running machine or a computer's
+  current container was made with; an added folder is *waiting* (`"add"` or `"access"`) while it differs from what
+  the running machine applied, and is usable after the engine restarts.
+- **Controlled** (a kept computer With AutoByteus, autobyteus-808): this desktop app holds its owner credential, from
+  an access code, and opens its own window; *paired* is the node-to-node trust.
+- **Idle removal:** a temporary computer is removed, and a kept one stopped, 30 minutes after its last use: a `run_in_computer` command, key or pointer
   input on its screen in Control, or a request its node makes to the host. Watching does not count.
 - **An application's computers** (autobyteus-752): the computers created by the runs an application owns (its
   bindings' runs and every team member's run), as long as they exist. Derived, never stored: the computer's creating
@@ -669,7 +687,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Screen / desktop stream:** two aspects of one thing. *Screen* is what a person sees and operates of a computer
   (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
-- **Removal reason:** why a computer was removed: `destroyed_by_agent`, `idle`, `removed_by_application`,
+- **Removal reason:** why a temporary computer was removed: `destroyed_by_agent`, `closed_by_user`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 

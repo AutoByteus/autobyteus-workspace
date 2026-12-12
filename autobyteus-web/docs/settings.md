@@ -531,8 +531,16 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
   [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
   Install downloads and the disk it may use before Install, shows the download's progress, and then reads "Stopped:
-  starts when an agent creates a computer" while no computer exists. Off, Update and Remove remove the computers it
-  runs. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  starts when an agent creates a computer" while no computer exists. Above the installed engine's page are two panels
+  (autobyteus-808, `components/settings/sharedFolders/`): **Shared folders** (`SharedFoldersPanel.vue`,
+  `stores/sharedFoldersStore.ts`: AutoByteus-Shared and up to 10 added folders, each "Read" or "Read, write"; Add
+  folder opens the system picker; a refused folder says why; a change that waits for the engine's restart offers
+  Restart now) and **Computers** (`ComputersManager.vue`, `stores/managedComputersStore.ts`: the kept computers with
+  New computer, Open, Start, Stop, Edit and Delete, and the agents' temporary computers with Close; a computer With
+  AutoByteus also offers Open its AutoByteus, which adds its node to this app's nodes with an access code and opens
+  its window, `composables/useControlledComputerNodes.ts`). In another window than this node's own, the panels say
+  the computers are managed in that node's own app. Off, Update and Remove stop the kept computers and remove the
+  temporary ones; Update asks first and names what stops; Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
   An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.

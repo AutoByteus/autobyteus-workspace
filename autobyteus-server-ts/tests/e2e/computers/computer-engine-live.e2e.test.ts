@@ -264,7 +264,7 @@ class TestNode {
   recordStates(): string[] { return this.records().map((r) => `${r.computerId}:${r.state}`); }
 
   records(): Json[] {
-    const file = path.join(this.runtimeRoot, "computers", "computers.json");
+    const file = path.join(this.runtimeRoot, "computer-lists", "computers.json");
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
   }
 

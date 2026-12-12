@@ -1,133 +1,35 @@
 /**
- * autobyteus-739 DS-001/002/003/006/009: `ComputerManager` with a scripted Docker, readiness, pairing and peers, real
- * folders in a temp root and the real records store. Covers both kinds (a plain computer: no pairing, the Chromium
- * switch only; a computer with AutoByteus: paired, relayed, packages imported), readiness, every creation refusal
- * leaving nothing behind, the shared-folder rules, only the creating run using or removing a computer, the time-limited
- * command and its `timedOut`, destroy keeping the folders, idle removal and what counts as use (commands, Control
- * input, the computer node's requests; throttled), the run's list and screen target, and the start sweep.
- * autobyteus-770: computers run in the Computer Engine; the harness uses the real `ComputerEngine` with a scripted role
- * (the provider's `start` and `stop`), so the engine's start, stop and removals are seen in their real order.
+ * autobyteus-739 DS-001/002/003/006/009: `ComputerManager`'s temporary computers with a scripted Docker, readiness, pairing
+ * and peers, real folders in a temp root and the real records store. Covers both kinds (a plain computer: no pairing, the
+ * Chromium switch only; a computer with AutoByteus: paired, relayed, packages imported), readiness, every creation refusal
+ * leaving nothing behind, only the creating run using or removing a computer, the time-limited command and its
+ * `timedOut`, destroy keeping the folders, idle removal and what counts as use, the screen target, and the start sweep.
+ * autobyteus-770: computers run in the Computer Engine; the harness uses the real `ComputerEngine` with a scripted role.
+ * autobyteus-808: folders come from the Shared folders list (`{name}` or `{path, name}`, with the entry's access) and are
+ * bound at their VM paths; the engine stops when no computer runs; the image is pulled with progress when missing.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ComputerEngine } from "../../../src/computers/computer-engine.js";
 import type { CreateComputerInput } from "../../../src/computers/computer-calls.js";
-import { ComputerManager } from "../../../src/computers/computer-manager.js";
+import type { ComputerManager } from "../../../src/computers/computer-manager.js";
 import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
-import { ComputerRecordsStore } from "../../../src/computers/computer-records-store.js";
-import type { ComputerContainerSpec } from "../../../src/computers/computer-docker.js";
-import { ComputerFolderError, resolveGivenFolder } from "../../../src/computers/computer-folders.js";
 import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-node.js";
-import type { ComputerLifecycleEvent } from "../../../src/computers/computer-lifecycle.js";
-
-const HOST = "srv_host_000000000000000000000000000000000";
-const CALLER = { kind: "run" as const, runId: "run-evaluator" };
-const OTHER = { kind: "run" as const, runId: "run-other" };
-const PLAIN_IMAGE = `autobyteus/chrome-vnc@sha256:${"a".repeat(64)}`;
-const NODE_IMAGE = "autobyteus/autobyteus-server:1.5.15-beta.7";
-const START = Date.parse("2026-12-07T12:00:00.000Z");
-const MINUTE = 60_000;
+import {
+  CALLER, ENDPOINT, HOST, MINUTE, NODE_IMAGE, OTHER, PLAIN_IMAGE, START, deferred, drained, harness as harnessIn, listen, plain,
+  refusalOf, withNode as withNodeIn,
+} from "./computer-manager-harness.js";
 
 let root = "";
 const realRoot = () => fs.realpathSync(root);
 const mkdir = (...parts: string[]) => { const dir = path.join(realRoot(), ...parts); fs.mkdirSync(dir, { recursive: true }); return dir; };
-
-const ENDPOINT = { dockerCommand: "/engine/bin/docker", dockerHost: "unix:///engine/sock/docker.sock", dockerConfig: "/engine/docker-config" };
-
-/** A scripted Docker as both the manager and the engine call it; `calls` is the order of engine-side calls. */
-const scriptedDocker = (started: ComputerContainerSpec[], removed: string[], execs: Array<{ computerId: string; argv: readonly string[]; options: Record<string, unknown> }>, calls: string[]) => ({
-  startContainer: vi.fn(async (spec: ComputerContainerSpec) => { started.push(spec); return { exitCode: 0, stdout: "id", stderr: "", truncated: false, timedOut: false }; }),
-  exec: vi.fn(async (computerId: string, argv: readonly string[], options: Record<string, unknown>) => {
-    execs.push({ computerId, argv, options });
-    return { exitCode: 0 as number | null, stdout: "ok\n", stderr: "", truncated: false, timedOut: false };
-  }),
-  remove: vi.fn(async (computerId: string) => { calls.push(`rm ${computerId}`); removed.push(computerId); }),
-  listHostComputers: vi.fn(async () => [] as string[]),
-  connect: vi.fn(() => { calls.push("connect"); }),
-  disconnect: vi.fn(() => { calls.push("disconnect"); }),
-});
-
-/** The Computer Engine's role as the provider answers it; `calls` records `start` and `stop` in order. */
-const scriptedRole = (calls: string[]) => ({
-  unavailable: vi.fn(async () => null as ComputerRefusal | null),
-  start: vi.fn(async () => { calls.push("start"); return ENDPOINT; }),
-  stop: vi.fn(async () => { calls.push("stop"); }),
-});
-
-let harnesses = 0;
-const harness = (overrides: Partial<ConstructorParameters<typeof ComputerManager>[0]> & { scripted?: ReturnType<typeof scriptedDocker> } = {}) => {
-  const dataDir = path.join(realRoot(), `data-${harnesses += 1}`);
-  const started: ComputerContainerSpec[] = [];
-  const removed: string[] = [];
-  const execs: Array<{ computerId: string; argv: readonly string[]; options: Record<string, unknown> }> = [];
-  const engineCalls: string[] = [];
-  let peers: PeerNode[] = [];
-  let ports = 47_580;
-  const clock = { now: START };
-  const { scripted, ...managerOverrides } = overrides;
-  const docker = scripted ?? scriptedDocker(started, removed, execs, engineCalls);
-  const role = scriptedRole(engineCalls);
-  const engine = new ComputerEngine({ role, docker, hostFolders: async () => [], hostNodeId: async () => HOST });
-  const readiness = { waitForBrowser: vi.fn(async () => undefined) };
-  const pairing = {
-    connect: vi.fn(async (_id: string, baseUrl: string) => ({ baseUrl, graphql: vi.fn() })),
-    pair: vi.fn(async (_session: unknown, computerId: string) => {
-      peers.push({ nodeId: `srv_${computerId}`, name: computerId, address: "http://127.0.0.1:1", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: true });
-      return `srv_${computerId}`;
-    }),
-    importPackages: vi.fn(async () => ({ agents: [{ name: "Writer", kind: "agent" as const, address: "/Writer" }], teams: [] })),
-  };
-  const records = new ComputerRecordsStore(dataDir);
-  const manager = new ComputerManager({
-    docker,
-    engine,
-    readiness,
-    records,
-    pairing: pairing as never,
-    peers: {
-      list: async () => peers,
-      remove: vi.fn(async (nodeId: string) => { peers = peers.filter((peer) => peer.nodeId !== nodeId); }),
-    },
-    hostNodeId: async () => HOST,
-    relayOffer: async () => ({ AUTOBYTEUS_PROVIDER_RELAYS: "anthropic,openai", AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES: "" }),
-    images: { plain: () => PLAIN_IMAGE, node: () => NODE_IMAGE },
-    appDataDir: dataDir,
-    testVault: null,
-    isRunActive: () => true,
-    freePort: async () => (ports += 1),
-    now: () => clock.now,
-    ...managerOverrides,
-  });
-  const recordOf = async (computerId: string) => (await records.read()).find((record) => record.computerId === computerId);
-  return { manager, docker, role, engine, engineCalls, readiness, pairing, records, recordOf, started, removed, execs, dataDir, clock,
-    peers: () => peers, setPeers: (next: PeerNode[]) => { peers = next; } };
-};
-
-const plain = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput => ({ sharedFolders: [], autobyteus: null, ...overrides });
-const withNode = (overrides: Partial<CreateComputerInput> = {}): CreateComputerInput =>
-  ({ sharedFolders: [], autobyteus: { agentPackages: [mkdir("packages", "writer")] }, ...overrides });
-
-const deferred = <T = void>() => {
-  let resolve!: (value: T | PromiseLike<T>) => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
-  return { promise, resolve, reject };
-};
-
-/** The manager's announcements, as the application side's relay hears them (autobyteus-752). */
-const listen = (manager: ComputerManager) => {
-  const events: ComputerLifecycleEvent[] = [];
-  manager.onLifecycle((event) => events.push(event));
-  return events;
-};
-
-const refusalOf = async (promise: Promise<unknown>) => {
-  const error = await promise.catch((caught) => caught);
-  expect(error).toBeInstanceOf(ComputerRefusal);
-  return error as ComputerRefusal;
-};
+const harness = (overrides: Parameters<typeof harnessIn>[1] = {}) => harnessIn(realRoot(), overrides);
+const withNode = (overrides: Partial<CreateComputerInput> = {}) => withNodeIn(mkdir("packages", "writer"), overrides);
+/** The engine role's and Docker's calls other than container starts. */
+const engineCalls = (h: ReturnType<typeof harness>) => h.calls.filter((call) => !call.startsWith("run "));
+const runOf = (computer: { owner: { kind: string; runId?: string } }) => computer.owner.runId ?? null;
+const vm = (folder: string) => `/host/w${folder}`;
 
 beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "computer-manager-")); });
 afterEach(() => { vi.useRealTimers(); fs.rmSync(root, { recursive: true, force: true }); });
@@ -135,13 +37,13 @@ afterEach(() => { vi.useRealTimers(); fs.rmSync(root, { recursive: true, force: 
 describe("ComputerManager.create", () => {
   it("a plain computer: the pinned desktop image, the screen port, the Chromium switch only, no pairing; ready when Chromium answers (UC-001)", async () => {
     const h = harness();
-    const shared = mkdir("articles");
-    const created = await h.manager.create(CALLER, plain({ sharedFolders: [{ path: shared, name: "articles" }] }));
+    const shared = h.folder("AutoByteus-Shared", "articles");
+    const created = await h.manager.create(CALLER, plain({ sharedFolders: [{ name: "articles" }] }));
     expect(created.computerId).toMatch(/^cmp_[0-9a-f]{10}$/);
     expect(created).toEqual({
       computerId: created.computerId,
       workspaceFolder: path.join(h.dataDir, "computers", created.computerId, "workspace"),
-      sharedFolders: [{ name: "articles", pathInComputer: "/home/autobyteus/shared/articles" }],
+      sharedFolders: [{ name: "articles", pathInComputer: "/home/autobyteus/shared/articles", access: "read" }],
       node: null,
     });
     expect(fs.statSync(created.workspaceFolder).isDirectory()).toBe(true);
@@ -149,16 +51,28 @@ describe("ComputerManager.create", () => {
     const spec = h.started[0]!;
     expect(spec).toMatchObject({ computerId: created.computerId, hostNodeId: HOST, image: PLAIN_IMAGE, screenPort: 47_581, nodePort: null, memory: "6g", cpus: "4" });
     expect(spec.environment).toEqual({ CHROMIUM_NO_SANDBOX: "1" });
+    // Bound at the VM's paths (C-C): the workspace through the computers folder, the folder through AutoByteus-Shared.
     expect(spec.mounts).toEqual([
-      { hostPath: created.workspaceFolder, containerPath: "/home/autobyteus/workspace", readOnly: false },
-      { hostPath: shared, containerPath: "/home/autobyteus/shared/articles", readOnly: true },
+      { vmPath: vm(created.workspaceFolder), containerPath: "/home/autobyteus/workspace", readOnly: false },
+      { vmPath: vm(shared), containerPath: "/home/autobyteus/shared/articles", readOnly: true },
     ]);
+    expect(spec.volumes).toEqual([]);
     expect(spec.anonymousVolumes).toEqual([]);
+    // The engine's VM got AutoByteus-Shared and the computers folder, both writable, each at its mount point (C-2).
+    const sharedRoot = path.dirname(shared);
+    const computers = path.join(h.dataDir, "computers");
+    expect(h.role.start).toHaveBeenCalledWith([
+      { path: sharedRoot, writable: true, mountPoint: vm(sharedRoot) },
+      { path: computers, writable: true, mountPoint: vm(computers) },
+    ]);
+    expect(h.docker.pullImage).not.toHaveBeenCalled();
     expect(h.pairing.connect).not.toHaveBeenCalled();
     expect(h.readiness.waitForBrowser).toHaveBeenCalledWith(created.computerId);
     expect(await h.recordOf(created.computerId)).toEqual({
-      computerId: created.computerId, image: PLAIN_IMAGE, workspaceFolder: created.workspaceFolder, screenPort: 47_581, node: null,
-      createdAt: "2026-12-07T12:00:00.000Z", lastUsedAt: "2026-12-07T12:00:00.000Z", createdByRunId: "run-evaluator", state: "ready",
+      computerId: created.computerId, owner: { kind: "run", runId: "run-evaluator" }, image: PLAIN_IMAGE, workspaceFolder: created.workspaceFolder,
+      screenPort: 47_581, node: null,
+      applied: { folders: [{ name: "articles", vmPath: vm(shared), writable: false }], environment: { CHROMIUM_NO_SANDBOX: "1" } },
+      createdAt: "2026-12-07T12:00:00.000Z", lastUsedAt: "2026-12-07T12:00:00.000Z", state: "ready",
     });
   });
 
@@ -181,9 +95,10 @@ describe("ComputerManager.create", () => {
       AUTOBYTEUS_SERVER_HOST: "http://127.0.0.1:47582",
     });
     expect(spec.mounts).toEqual([
-      { hostPath: created.workspaceFolder, containerPath: "/home/autobyteus/workspace", readOnly: false },
-      { hostPath: runMemoryFolder, containerPath: "/home/autobyteus/data/memory", readOnly: false },
+      { vmPath: vm(created.workspaceFolder), containerPath: "/home/autobyteus/workspace", readOnly: false },
+      { vmPath: vm(runMemoryFolder), containerPath: "/home/autobyteus/data/memory", readOnly: false },
     ]);
+    expect(spec.volumes).toEqual([]);
     expect(spec.anonymousVolumes).toEqual(["/home/autobyteus/data", "/root", "/home/autobyteus/server-packages"]);
     expect(h.pairing.connect).toHaveBeenCalledWith(created.computerId, "http://127.0.0.1:47582", expect.any(Number));
     expect(h.peers()).toEqual([expect.objectContaining({ name: created.computerId, computer: true })]);
@@ -197,7 +112,7 @@ describe("ComputerManager.create", () => {
     const linux = harness();
     linux.role.unavailable.mockResolvedValue(new ComputerRefusal("COMPUTER_PLATFORM_NOT_SUPPORTED", "no build"));
     expect((await refusalOf(linux.manager.create(CALLER, plain()))).code).toBe("COMPUTER_PLATFORM_NOT_SUPPORTED");
-    expect([...noDocker.engineCalls, ...linux.engineCalls]).toEqual([]);
+    expect([...noDocker.calls, ...linux.calls]).toEqual([]);
     const noPlain = harness({ images: { plain: () => null, node: () => NODE_IMAGE } });
     expect((await refusalOf(noPlain.manager.create(CALLER, plain()))).code).toBe("COMPUTER_IMAGE_UNKNOWN");
     const dev = harness({ images: { plain: () => PLAIN_IMAGE, node: () => null } });
@@ -210,7 +125,7 @@ describe("ComputerManager.create", () => {
     }
   });
 
-  it("refuses a fifth computer of either kind, and an image Docker cannot find", async () => {
+  it("refuses a fifth running computer of either kind, and an image Docker cannot find", async () => {
     const h = harness();
     for (let index = 0; index < 2; index += 1) await h.manager.create(CALLER, plain());
     for (let index = 0; index < 2; index += 1) await h.manager.create(CALLER, withNode());
@@ -222,25 +137,50 @@ describe("ComputerManager.create", () => {
     expect(await missing.records.read()).toEqual([]);
   });
 
-  it("refuses shared folders and packages that reach the user's home, credentials or app data", async () => {
+  it("an image not in the engine yet is pulled before the container starts; a pull the registry refuses is COMPUTER_IMAGE_UNKNOWN", async () => {
     const h = harness();
-    const shared = mkdir("ok");
+    h.docker.images.delete(PLAIN_IMAGE);
+    await h.manager.create(CALLER, plain());
+    expect(h.calls.filter((call) => call.startsWith("pull ") || call.startsWith("run ")).map((call) => call.split(" ")[0])).toEqual(["pull", "run"]);
+    expect(h.docker.pullImage).toHaveBeenCalledWith(PLAIN_IMAGE, expect.any(Function), undefined);
+    // The download shows in the list while it runs, then is gone.
+    const pull = deferred();
+    h.docker.images.delete(NODE_IMAGE);
+    h.docker.pullImage.mockImplementationOnce(async (_image, onProgress) => { onProgress({ doneBytes: 5, totalBytes: 10 }); await pull.promise; });
+    const creating = h.manager.create(CALLER, withNode());
+    await vi.waitFor(async () => expect((await h.manager.list()).computers.some((computer) => computer.progress?.doneBytes === 5)).toBe(true));
+    pull.resolve();
+    await creating;
+    expect((await h.manager.list()).computers.every((computer) => computer.progress === null)).toBe(true);
+
+    h.docker.images.delete(PLAIN_IMAGE);
+    h.docker.pullImage.mockRejectedValueOnce(new Error("manifest unknown"));
+    expect((await refusalOf(h.manager.create(CALLER, plain()))).code).toBe("COMPUTER_IMAGE_UNKNOWN");
+    expect(await h.records.read()).toHaveLength(2);
+  });
+
+  it("refuses folders outside the Shared folders list, never-shared folders, bad names and packages; nothing is created", async () => {
+    const h = harness();
+    const shared = h.folder("AutoByteus-Shared", "ok");
+    const outside = mkdir("elsewhere");
+    h.folder(".ssh");
+    fs.mkdirSync(h.dataDir, { recursive: true });
     const cases: Array<[CreateComputerInput, string]> = [
-      [plain({ sharedFolders: [{ path: os.homedir(), name: "home" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
+      [plain({ sharedFolders: [{ name: "not-there" }] }), "COMPUTER_SHARED_FOLDER_NOT_LISTED"],
+      [plain({ sharedFolders: [{ path: outside, name: "elsewhere" }] }), "COMPUTER_SHARED_FOLDER_NOT_LISTED"],
+      [plain({ sharedFolders: [{ path: h.home, name: "home" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: "/", name: "root" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
-      [plain({ sharedFolders: [{ path: path.join(os.homedir(), ".ssh"), name: "ssh" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
-      [plain({ sharedFolders: [{ path: shared, name: "Bad Name" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
+      [plain({ sharedFolders: [{ path: path.join(h.home, ".ssh"), name: "ssh" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
+      [plain({ sharedFolders: [{ path: shared, name: "a/b" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: shared, name: "a" }, { path: shared, name: "a" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: "relative/path", name: "rel" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ sharedFolders: [{ path: h.dataDir, name: "data" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
-      [plain({ sharedFolders: [{ path: "/usr", name: "usr" }] }), "COMPUTER_SHARED_FOLDER_INVALID"],
       [plain({ autobyteus: { agentPackages: [path.join(realRoot(), "missing")] } }), "COMPUTER_PACKAGE_INVALID"],
-      [plain({ autobyteus: { agentPackages: [path.join(os.homedir(), ".codex")] } }), "COMPUTER_PACKAGE_INVALID"],
+      [plain({ autobyteus: { agentPackages: [h.dataDir] } }), "COMPUTER_PACKAGE_INVALID"],
     ];
-    fs.mkdirSync(h.dataDir, { recursive: true });
     for (const [given, code] of cases) expect((await refusalOf(h.manager.create(CALLER, given))).code).toBe(code);
-    expect((await refusalOf(h.manager.create(CALLER, plain({ sharedFolders: [{ path: "/usr", name: "usr" }] })))).message)
-      .toBe("The shared folder /usr cannot be used: it is outside the folders computers can share: /Users, /Volumes, /private.");
+    expect((await refusalOf(h.manager.create(CALLER, plain({ sharedFolders: [{ path: outside, name: "elsewhere" }] })))).message)
+      .toBe(`The folder ${outside} is not in the Shared folders list. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.`);
     expect(h.started).toEqual([]);
     expect(await h.records.read()).toEqual([]);
   });
@@ -267,21 +207,21 @@ describe("using and removing a computer", () => {
   it("runs an argument list only for the creating run, in the workspace, under `timeout`, with a backstop (UC-003)", async () => {
     const h = harness();
     const { computerId } = await h.manager.create(CALLER, plain());
-    expect(await h.manager.runIn(CALLER, computerId, ["ls", "-la"], 30)).toEqual({ exitCode: 0, timedOut: false, stdout: "ok\n", stderr: "", truncated: false });
+    expect(await h.manager.runIn(CALLER, { computerId }, ["ls", "-la"], 30)).toEqual({ exitCode: 0, timedOut: false, stdout: "ok\n", stderr: "", truncated: false });
     expect(h.execs).toEqual([{
       computerId,
       argv: ["timeout", "--signal=TERM", "--kill-after=5", "30", "ls", "-la"],
       options: { workdir: "/home/autobyteus/workspace", timeoutMs: 45_000, maxOutputBytes: 65_536 },
     }]);
-    await h.manager.runIn(CALLER, computerId, ["true"], null);
+    await h.manager.runIn(CALLER, { computerId }, ["true"], null);
     expect(h.execs[1]!.argv.slice(0, 4)).toEqual(["timeout", "--signal=TERM", "--kill-after=5", "60"]);
-    expect((await refusalOf(h.manager.runIn(OTHER, computerId, ["ls"], null))).code).toBe("COMPUTER_NOT_YOURS");
+    expect((await refusalOf(h.manager.runIn(OTHER, { computerId }, ["ls"], null))).code).toBe("COMPUTER_NOT_YOURS");
     expect((await refusalOf(h.manager.destroy(OTHER, computerId))).code).toBe("COMPUTER_NOT_YOURS");
-    const unknown = await refusalOf(h.manager.runIn(CALLER, "cmp_unknown", ["ls"], null));
+    const unknown = await refusalOf(h.manager.runIn(CALLER, { computerId: "cmp_unknown" }, ["ls"], null));
     expect(unknown.code).toBe("COMPUTER_NOT_FOUND");
     expect(unknown.message).toContain("30 minutes");
-    expect((await refusalOf(h.manager.runIn(CALLER, computerId, [], null))).code).toBe("COMPUTER_ARGUMENT_INVALID");
-    expect((await refusalOf(h.manager.runIn(CALLER, computerId, ["ls"], 601))).code).toBe("COMPUTER_ARGUMENT_INVALID");
+    expect((await refusalOf(h.manager.runIn(CALLER, { computerId }, [], null))).code).toBe("COMPUTER_ARGUMENT_INVALID");
+    expect((await refusalOf(h.manager.runIn(CALLER, { computerId }, ["ls"], 601))).code).toBe("COMPUTER_ARGUMENT_INVALID");
   });
 
   it("timedOut: exit 124 or 137 after the limit, or the backstop; a program's own quick 124 is its exit code (FU-731-02)", async () => {
@@ -293,13 +233,13 @@ describe("using and removing a computer", () => {
         return { exitCode, stdout: "", stderr: "", truncated: false, timedOut };
       });
     exitAfter(124, 2_050);
-    expect(await h.manager.runIn(CALLER, computerId, ["sleep", "30"], 2)).toMatchObject({ exitCode: null, timedOut: true });
+    expect(await h.manager.runIn(CALLER, { computerId }, ["sleep", "30"], 2)).toMatchObject({ exitCode: null, timedOut: true });
     exitAfter(137, 7_000);
-    expect(await h.manager.runIn(CALLER, computerId, ["stubborn"], 2)).toMatchObject({ exitCode: null, timedOut: true });
+    expect(await h.manager.runIn(CALLER, { computerId }, ["stubborn"], 2)).toMatchObject({ exitCode: null, timedOut: true });
     exitAfter(124, 10);
-    expect(await h.manager.runIn(CALLER, computerId, ["exits-124"], 2)).toMatchObject({ exitCode: 124, timedOut: false });
+    expect(await h.manager.runIn(CALLER, { computerId }, ["exits-124"], 2)).toMatchObject({ exitCode: 124, timedOut: false });
     exitAfter(null, 17_000, true);
-    expect(await h.manager.runIn(CALLER, computerId, ["hangs"], 2)).toMatchObject({ exitCode: null, timedOut: true });
+    expect(await h.manager.runIn(CALLER, { computerId }, ["hangs"], 2)).toMatchObject({ exitCode: null, timedOut: true });
   });
 
   it("refuses a command while the computer starts", async () => {
@@ -309,8 +249,10 @@ describe("using and removing a computer", () => {
     const creating = h.manager.create(CALLER, plain());
     await vi.waitFor(async () => expect(await h.records.read()).toHaveLength(1));
     const [starting] = await h.records.read();
-    expect((await refusalOf(h.manager.runIn(CALLER, starting!.computerId, ["ls"], null))).code).toBe("COMPUTER_NOT_READY");
-    expect(await h.manager.listForRun("run-evaluator")).toEqual([{ computerId: starting!.computerId, state: "starting" }]);
+    expect((await refusalOf(h.manager.runIn(CALLER, { computerId: starting!.computerId }, ["ls"], null))).code).toBe("COMPUTER_NOT_READY");
+    expect(await h.manager.listUsable(CALLER)).toEqual({
+      computers: [{ computerId: starting!.computerId, name: null, kind: "plain", state: "starting", temporary: true, folders: [] }],
+    });
     expect(await h.manager.desktopTarget(starting!.computerId)).toBeNull();
     release();
     await creating;
@@ -329,17 +271,17 @@ describe("using and removing a computer", () => {
     expect((await refusalOf(h.manager.destroy(CALLER, created.computerId))).code).toBe("COMPUTER_NOT_FOUND");
   });
 
-  it("lists a run's computers oldest first and gives the screen of a ready one only (data-contract §2)", async () => {
+  it("lists a run's own computers (list_computers) and gives the screen of a ready one only (data-contract §2)", async () => {
     const h = harness();
     const first = await h.manager.create(CALLER, plain());
     h.clock.now += 1_000;
     const second = await h.manager.create(CALLER, withNode());
     await h.manager.create(OTHER, plain());
-    expect(await h.manager.listForRun("run-evaluator")).toEqual([
-      { computerId: first.computerId, state: "ready" },
-      { computerId: second.computerId, state: "ready" },
+    expect((await h.manager.listUsable(CALLER)).computers.map((computer) => [computer.computerId, computer.kind, computer.state])).toEqual([
+      [first.computerId, "plain", "running"],
+      [second.computerId, "autobyteus", "running"],
     ]);
-    expect(await h.manager.listForRun("run-unknown")).toEqual([]);
+    expect(await h.manager.listUsable({ kind: "run", runId: "run-unknown" })).toEqual({ computers: [] });
     expect(await h.manager.desktopTarget(first.computerId)).toEqual({ host: "127.0.0.1", port: 47_581 });
     expect(await h.manager.desktopTarget(second.computerId)).toEqual({ host: "127.0.0.1", port: 47_582 });
     expect(await h.manager.desktopTarget("cmp_unknown")).toBeNull();
@@ -354,7 +296,7 @@ describe("idle removal (DEC-011, DS-006)", () => {
     const idle = await h.manager.create(CALLER, plain());
     const used = await h.manager.create(CALLER, plain());
     h.clock.now += 20 * MINUTE;
-    await h.manager.runIn(CALLER, used.computerId, ["true"], null);
+    await h.manager.runIn(CALLER, { computerId: used.computerId }, ["true"], null);
     h.clock.now += 9 * MINUTE;
     await h.manager.removeIdle();
     expect(h.removed).toEqual([]);
@@ -362,7 +304,7 @@ describe("idle removal (DEC-011, DS-006)", () => {
     await h.manager.removeIdle();
     expect(h.removed).toEqual([idle.computerId]);
     expect(fs.existsSync(idle.workspaceFolder)).toBe(true);
-    expect((await refusalOf(h.manager.runIn(CALLER, idle.computerId, ["ls"], null))).code).toBe("COMPUTER_NOT_FOUND");
+    expect((await refusalOf(h.manager.runIn(CALLER, { computerId: idle.computerId }, ["ls"], null))).code).toBe("COMPUTER_NOT_FOUND");
     h.clock.now += 20 * MINUTE;
     await h.manager.removeIdle();
     expect(h.removed).toEqual([idle.computerId, used.computerId]);
@@ -375,7 +317,7 @@ describe("idle removal (DEC-011, DS-006)", () => {
       h.clock.now += 40 * MINUTE;
       return { exitCode: 0, stdout: "", stderr: "", truncated: false, timedOut: false };
     });
-    await h.manager.runIn(CALLER, computerId, ["long-job"], 600);
+    await h.manager.runIn(CALLER, { computerId }, ["long-job"], 600);
     expect((await h.recordOf(computerId))?.lastUsedAt).toBe(new Date(h.clock.now).toISOString());
     await h.manager.removeIdle();
     expect(h.removed).toEqual([]);
@@ -427,23 +369,21 @@ describe("idle removal (DEC-011, DS-006)", () => {
   });
 });
 
-describe("start sweep (DS-003; autobyteus-770 DS-006)", () => {
-  it("stops the engine first, then removes every listed computer and every computer peer; the containers go at the engine's next start", async () => {
+describe("start sweep (DS-003; autobyteus-770 DS-006; autobyteus-808 DS-014)", () => {
+  it("stops the engine first, then removes every temporary computer and every computer peer no kept computer names; the containers go at the engine's next start", async () => {
     const h = harness();
     const created = await h.manager.create(CALLER, withNode());
     const orphan: PeerNode = { nodeId: "srv_orphan", name: "cmp_orphan", address: "http://x", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: true };
     const normal: PeerNode = { nodeId: "srv_desktop", name: "desktop", address: "http://y", addedAt: "t", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false };
     h.setPeers([...h.peers(), orphan, normal]);
     h.docker.listHostComputers.mockClear();
-    const restarted = harness({ scripted: h.docker, records: h.records, peers: { list: async () => h.peers(),
-      remove: async (nodeId: string) => h.setPeers(h.peers().filter((peer) => peer.nodeId !== nodeId)) } });
+    const restarted = harness({ scripted: h.docker, shared: { home: h.home, dataDir: h.dataDir }, peers: h.peerDirectory });
     await restarted.manager.sweepAtStart();
-    await restarted.engine.whenRunning(async () => undefined);
+    await drained(restarted);
     expect(await h.records.read()).toEqual([]);
     expect(h.peers()).toEqual([normal]);
     // The new process's engine: stopped first (a crash may have left it running), never started; no container call.
-    // The step that deletes the last record stops it again (the provider's stop answers at once when it is stopped).
-    expect(restarted.engineCalls).toEqual(["stop", "stop"]);
+    expect(restarted.calls).toEqual(["engine-stop"]);
     expect(h.removed).toEqual([]);
     expect(h.docker.listHostComputers).not.toHaveBeenCalled();
 
@@ -464,19 +404,18 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
     const h = harness();
     const first = await h.manager.create(CALLER, plain());
     const second = await h.manager.create(CALLER, plain());
-    expect(h.engineCalls).toEqual(["start", "connect"]);
-    expect(h.role.start).toHaveBeenCalledWith([]);
+    expect(engineCalls(h)).toEqual(["engine-start", "connect"]);
+    expect(h.role.start).toHaveBeenCalledTimes(1);
 
     await h.manager.destroy(CALLER, first.computerId);
     await drained(h);
-    expect(h.engineCalls).toEqual(["start", "connect", `rm ${first.computerId}`]);
+    expect(engineCalls(h)).toEqual(["engine-start", "connect", `rm ${first.computerId}`]);
 
     await h.manager.destroy(CALLER, second.computerId);
-    await drained(h);
-    expect(h.engineCalls).toEqual(["start", "connect", `rm ${first.computerId}`, `rm ${second.computerId}`, "disconnect", "stop"]);
+    await vi.waitFor(() => expect(engineCalls(h)).toEqual(["engine-start", "connect", `rm ${first.computerId}`, `rm ${second.computerId}`, "disconnect", "engine-stop"]));
 
     await h.manager.create(CALLER, plain());
-    expect(h.engineCalls.slice(6)).toEqual(["start", "connect"]);
+    expect(engineCalls(h).slice(6)).toEqual(["engine-start", "connect"]);
   });
 
   it("an engine that does not start refuses the create as the role did and leaves no record or container; the next create tries again", async () => {
@@ -507,11 +446,12 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
     const ready = await h.manager.create(CALLER, plain());
     const withAutoByteus = await h.manager.create(CALLER, withNode());
     const events = listen(h.manager);
-    h.engineCalls.length = 0;
+    h.calls.length = 0;
 
     await h.manager.engineStopping();
-    // The engine's stop, enqueued by the step that deleted the last record, runs after the listener returned.
-    await vi.waitFor(() => expect(h.engineCalls).toEqual(["disconnect", "disconnect", "stop"]));
+    // Released at once; the provider's own stop stops the VM, so the engine is not stopped again.
+    await drained(h);
+    expect(h.calls).toEqual(["disconnect"]);
 
     expect(events.map((event) => [event.type, event.type === "removed" ? event.reason : null, event.computer.computerId])).toEqual([
       ["removed", "computer_engine_stopped", ready.computerId],
@@ -523,7 +463,7 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
 
     // The provider is back: the next create starts the engine again.
     await h.manager.create(CALLER, plain());
-    expect(h.engineCalls.slice(3)).toEqual(["start", "connect"]);
+    expect(engineCalls(h).slice(1)).toEqual(["engine-start", "connect"]);
   });
 
   it("the provider is stopping with no computer: released, nothing is announced; never rejects", async () => {
@@ -531,7 +471,7 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
     const events = listen(h.manager);
     await expect(h.manager.engineStopping()).resolves.toBeUndefined();
     expect(events).toEqual([]);
-    expect(h.engineCalls).toEqual(["disconnect"]);
+    expect(h.calls).toEqual(["disconnect"]);
 
     const broken = harness({ records: { read: async () => { throw new Error("unreadable"); }, write: async () => undefined } as never });
     await expect(broken.manager.engineStopping()).resolves.toBeUndefined();
@@ -596,21 +536,6 @@ describe("the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, D
   });
 });
 
-describe("resolveGivenFolder", () => {
-  it("resolves links before deciding: a link to a credential folder is refused like the folder", async () => {
-    const home = mkdir("home");
-    fs.mkdirSync(path.join(home, ".aws"));
-    fs.mkdirSync(path.join(home, ".autobyteus-test"));
-    const project = mkdir("home", "projects", "a");
-    fs.symlinkSync(path.join(home, ".aws"), path.join(realRoot(), "aws-link"));
-    const folders = { appDataDir: path.join(realRoot(), "appdata"), testVault: null, home };
-    await expect(resolveGivenFolder(project, folders)).resolves.toBe(project);
-    for (const given of [home, realRoot(), path.join(home, ".aws"), path.join(realRoot(), "aws-link"), path.join(home, ".autobyteus-test")]) {
-      await expect(resolveGivenFolder(given, folders)).rejects.toBeInstanceOf(ComputerFolderError);
-    }
-  });
-});
-
 describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)", () => {
   it("announces ready once, with the computer's summary, in the step that writes ready; lists it for every caller", async () => {
     const h = harness();
@@ -620,8 +545,8 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
     const withAutoByteus = await h.manager.create(OTHER, withNode());
 
     expect(events).toEqual([
-      { type: "ready", computer: { computerId: plainOne.computerId, state: "ready", kind: "plain", createdByRunId: CALLER.runId, createdAt: new Date(START).toISOString() } },
-      { type: "ready", computer: { computerId: withAutoByteus.computerId, state: "ready", kind: "autobyteus", createdByRunId: OTHER.runId, createdAt: new Date(START + 1000).toISOString() } },
+      { type: "ready", computer: { computerId: plainOne.computerId, state: "ready", kind: "plain", owner: CALLER, createdAt: new Date(START).toISOString() } },
+      { type: "ready", computer: { computerId: withAutoByteus.computerId, state: "ready", kind: "autobyteus", owner: OTHER, createdAt: new Date(START + 1000).toISOString() } },
     ]);
     expect((await h.manager.listComputers()).map((computer) => [computer.computerId, computer.kind])).toEqual([
       [plainOne.computerId, "plain"], [withAutoByteus.computerId, "autobyteus"],
@@ -638,7 +563,7 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
 
     await h.manager.destroy(CALLER, destroyed.computerId);
     h.clock.now += 30 * MINUTE;
-    await h.manager.runIn(CALLER, asked.computerId, ["true"], null);
+    await h.manager.runIn(CALLER, { computerId: asked.computerId }, ["true"], null);
     await h.manager.removeIdle();
     await h.manager.remove(asked.computerId, "removed_by_application");
 
@@ -781,7 +706,7 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
     await h.records.write(records.map((record) => (
       record.computerId === startingOne.computerId ? { ...record, state: "starting" as const }
         : record.computerId === leftRemoving.computerId ? { ...record, state: "removing" as const } : record)));
-    const restarted = harness({ scripted: h.docker, records: h.records });
+    const restarted = harness({ scripted: h.docker, shared: { home: h.home, dataDir: h.dataDir } });
     const events = listen(restarted.manager);
 
     await restarted.manager.start();
@@ -789,7 +714,7 @@ describe("lifecycle announcements and the removal claim (autobyteus-752, AR-001)
 
     expect(events).toEqual([{
       type: "removed", reason: "node_restarted",
-      computer: { computerId: ready.computerId, state: "ready", kind: "plain", createdByRunId: CALLER.runId, createdAt: new Date(START).toISOString() },
+      computer: { computerId: ready.computerId, state: "ready", kind: "plain", owner: CALLER, createdAt: new Date(START).toISOString() },
     }]);
     // The engine was stopped first: their containers stopped with it and go at its next start (autobyteus-770 DS-006).
     expect(h.removed).toEqual([]);
@@ -846,7 +771,7 @@ describe("the record-write check and the serialized list (autobyteus-752 SR-005,
     const created = await h.manager.create(OTHER, plain());
 
     expect(h.pairing.connect).not.toHaveBeenCalled();
-    expect((await h.manager.listComputers()).map((computer) => [computer.computerId, computer.createdByRunId, computer.state]))
+    expect((await h.manager.listComputers()).map((computer) => [computer.computerId, runOf(computer), computer.state]))
       .toEqual([[created.computerId, OTHER.runId, "ready"]]);
   });
 
@@ -871,7 +796,7 @@ describe("the record-write check and the serialized list (autobyteus-752 SR-005,
     write.resolve();
     await listing;
 
-    expect(listed!.map((computer) => [computer.createdByRunId, computer.state])).toEqual([[CALLER.runId, "starting"]]);
+    expect(listed!.map((computer) => [runOf(computer), computer.state])).toEqual([[CALLER.runId, "starting"]]);
     await h.manager.remove(listed![0]!.computerId, "application_stopped");
     browser.resolve();
     expect((await refusalOf(creating)).code).toBe("COMPUTER_REMOVED_WHILE_STARTING");

@@ -281,7 +281,7 @@ const callTool = async (runId: string, name: string, args: Json): Promise<ToolOu
 };
 
 const records = (): Json[] => {
-  const file = path.join(RUNTIME_ROOT, "computers", "computers.json");
+  const file = path.join(RUNTIME_ROOT, "computer-lists", "computers.json");
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
 };
 const activity = (): Json[] => {
@@ -375,7 +375,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     const readyMs = Date.now() - started;
     expect(created.ok, `${created.code}: ${created.message ?? created.text.slice(0, 600)}`).toBe(true);
     record = records()[0]!;
-    expect(record).toMatchObject({ state: "ready", createdByRunId: evaluator, image: IMAGE });
+    expect(record).toMatchObject({ state: "ready", owner: { kind: "run", runId: evaluator }, image: IMAGE });
     computer = created.result;
     // data-contract §1.1's fields; `teams` is empty here and the platform's tool result rule leaves out empty fields
     // (agent-tools-mcp-structured-json-result.ts: "no empty fields").
@@ -668,7 +668,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     host!.child.kill("SIGKILL");
     await new Promise((resolve) => host!.child.once("exit", resolve));
     // The record is lost while the host is down: the start sweep finds the container by this host's label alone.
-    const file = path.join(RUNTIME_ROOT, "computers", "computers.json");
+    const file = path.join(RUNTIME_ROOT, "computer-lists", "computers.json");
     const stored = JSON.parse(fs.readFileSync(file, "utf8"));
     stored.computers = stored.computers.filter((r: Json) => r.computerId !== own.computerId);
     fs.writeFileSync(file, JSON.stringify(stored));

@@ -40,6 +40,10 @@
         </p>
 
         <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <!-- autobyteus-808: the Computer Engine's Shared folders and Computers, above its own page. -->
+          <template #before-page>
+            <ComputerEnginePanels v-if="item.id === 'computer-engine' && item.state === 'installed'" :on="item.enabled === true" :node-name="nodeName" />
+          </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
@@ -69,12 +73,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
 import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
+import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { PRIVATE_NETWORK_ROLE } from '~/types/extensions';
@@ -105,4 +111,17 @@ onMounted(async () => {
   if (!needsConnecting.value) await store.open();
 });
 onBeforeUnmount(() => store.close());
+
+/** autobyteus-808: `?extension=<id>` (the Computers tab's "Manage computers and shared folders") opens that card's settings
+ *  once it is installed and scrolls to them. */
+const route = useRoute();
+const wanted = typeof route.query.extension === 'string' ? route.query.extension : null;
+let opened = false;
+watch(() => store.items.find((item) => item.id === wanted)?.state, async (state) => {
+  if (!wanted || opened || state !== 'installed') return;
+  opened = true;
+  store.openPages[wanted] = true;
+  await nextTick();
+  document.getElementById('shared-folders')?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
 </script>

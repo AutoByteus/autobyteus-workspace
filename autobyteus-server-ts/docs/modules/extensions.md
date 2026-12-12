@@ -116,10 +116,13 @@ order, except that a stop never waits behind a `start`: a `stop` (the action, or
 boots. The part's `stop(ctx)` waits behind no action at all: it also joins a `stop` action in flight and forces it, and
 that action then answers with it (autobyteus-770 SR-008, SR-009):
 
-- **`start`** `{ "hostFolders": [{ "path", "writable" }] }` → `{ "dockerCommand", "dockerHost", "dockerConfig" }`. The
-  engine runs when it answers (it starts its machine when stopped, at once when running). `hostFolders` are absolute
-  folders of this computer its machine sees at the same path, nothing else: the folders computers can share,
-  read-only, and the node's computers folder, writable. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
+- **`start`** `{ "hostFolders": [{ "path", "writable", "mountPoint" }] }` → `{ "dockerCommand", "dockerHost",
+  "dockerConfig" }`. The engine runs when it answers (it starts its machine when stopped, at once when running).
+  `hostFolders` are absolute folders of this computer its machine sees, nothing else: AutoByteus-Shared and the node's
+  computers folder writable, and the folders the user added to the Shared folders list with their access
+  (autobyteus-808). Each is at its `mountPoint` in the machine: `/host/w<path>` when writable, `/host/r<path>` when not
+  (an absolute, normalized path under `/host/r/` or `/host/w/` without `..`; anything else refuses the start). A machine
+  running with other folders is restarted with these. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
   Docker socket (`unix://…`), `dockerConfig` a CLI config folder of its own (the user's `~/.docker` never applies). A
   start that cannot start the engine throws with the reason.
 - **`stop`** `{}` → `{}`: stops the machine; every container in it stops with it. A stopped engine answers at once.
@@ -279,7 +282,12 @@ Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`)
 Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx.shortDir` and everything else in
 `ctx.dir`, no administrator password. Install
 downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the
-machine up offline; the stamp `engine.json` is written last, so an install or Update cut short is cleared at the next
-one, and an Update whose download fails leaves the old machine working. Core starts it with the first computer and stops
+machine up offline; the stamp `engine.json` (`{ pins: { lima, cli, engine }, image: { file, sha256 } }`: the programs
+set up and the image the machine was made from) is written last, so an install cut short is cleared at the next one.
+An Update keeps the machine, its disk and the kept computers' volumes (autobyteus-808): it downloads only the changed
+programs, puts Lima and the Docker CLI in place beside the old ones and renames them over, and for a newer Docker
+Engine starts the machine without shared folders, replaces Docker in it and stops it; the stamp last, so an Update cut
+short is done again by the next one, and one whose download fails leaves the old machine working. A new Ubuntu image
+applies only to a new install. Core starts it with the first computer and stops
 it after the last ([computers.md](./computers.md#the-computer-engine)). Package: `AutoByteus/autobyteus-extensions`,
 `computer-engine/`.

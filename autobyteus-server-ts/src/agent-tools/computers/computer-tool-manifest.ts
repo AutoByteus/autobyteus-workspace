@@ -3,20 +3,24 @@ import { ComputerRefusal } from "../../computers/computer-refusal.js";
 import {
   buildCreateComputerSchema,
   buildDestroyComputerSchema,
+  buildListComputersSchema,
   buildRunInComputerSchema,
   ComputerToolArgumentError,
   CREATE_COMPUTER_TOOL_DESCRIPTION,
   CREATE_COMPUTER_TOOL_NAME,
   DESTROY_COMPUTER_TOOL_DESCRIPTION,
   DESTROY_COMPUTER_TOOL_NAME,
+  LIST_COMPUTERS_TOOL_DESCRIPTION,
+  LIST_COMPUTERS_TOOL_NAME,
   parseCreateComputerInput,
   parseDestroyComputerInput,
+  parseListComputersInput,
   parseRunInComputerInput,
   RUN_IN_COMPUTER_TOOL_DESCRIPTION,
   RUN_IN_COMPUTER_TOOL_NAME,
 } from "./computer-tool-contract.js";
 
-/** The asking run is the agent that calls the tool: only it may use or remove what it created. */
+/** The asking run is the agent that calls the tool: it uses its own temporary computers and, unless an application runs it, the user's. */
 const callerOf = (runId: string | null) => {
   if (!runId) throw new ComputerToolArgumentError("The computer tools need the calling run.");
   return { kind: "run" as const, runId };
@@ -47,7 +51,7 @@ export const COMPUTER_TOOL_MANIFESTS = [
     parse: parseRunInComputerInput,
     execute: async (raw: unknown, runId: string | null) => {
       const input = parseRunInComputerInput(raw);
-      return getProcessComputerManager().runIn(callerOf(runId), input.computerId, input.argv, input.timeoutSeconds);
+      return getProcessComputerManager().runIn(callerOf(runId), input.selector, input.argv, input.timeoutSeconds);
     },
   },
   {
@@ -57,5 +61,15 @@ export const COMPUTER_TOOL_MANIFESTS = [
     parse: parseDestroyComputerInput,
     execute: async (raw: unknown, runId: string | null) =>
       getProcessComputerManager().destroy(callerOf(runId), parseDestroyComputerInput(raw).computerId),
+  },
+  {
+    name: LIST_COMPUTERS_TOOL_NAME,
+    description: LIST_COMPUTERS_TOOL_DESCRIPTION,
+    parameterSchema: buildListComputersSchema(),
+    parse: parseListComputersInput,
+    execute: async (raw: unknown, runId: string | null) => {
+      parseListComputersInput(raw);
+      return getProcessComputerManager().listUsable(callerOf(runId));
+    },
   },
 ] as const;

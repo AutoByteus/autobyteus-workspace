@@ -10,8 +10,8 @@ import { ApplicationComputerEventRelay } from "../../../src/application-computer
 
 const APP = "pkg::app-a";
 
-const summary = (computerId: string, createdByRunId: string, kind: ComputerSummary["kind"] = "plain"): ComputerSummary => ({
-  computerId, createdByRunId, kind, state: "ready", createdAt: "2026-12-08T10:00:00.000Z",
+const summary = (computerId: string, runId: string, kind: ComputerSummary["kind"] = "plain"): ComputerSummary => ({
+  computerId, owner: { kind: "run", runId }, kind, state: "ready", createdAt: "2026-12-08T10:00:00.000Z",
 });
 
 const agentBinding = {
@@ -38,7 +38,7 @@ const harness = () => {
   const ingress = { appendComputerEvent: vi.fn(async (input: (typeof appended)[number]) => { appended.push(input); }) };
   const getBinding = vi.fn(async (_applicationId: string, bindingId: string) => (bindings[bindingId] ?? null) as never);
   const relay = new ApplicationComputerEventRelay({
-    computers: { ownerOf: (computer) => owners[computer.createdByRunId] ?? null },
+    computers: { ownerOf: (computer) => (computer.owner.kind === "run" ? owners[computer.owner.runId] ?? null : null) },
     startupGate: { awaitReady: () => gate },
     bindings: { getBinding },
     ingress: ingress as never,

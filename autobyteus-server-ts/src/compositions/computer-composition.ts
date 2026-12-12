@@ -1,69 +1,106 @@
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
+import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
+import { getAgentRunHistoryCatalogService } from "../run-history/services/agent-run-history-catalog-service.js";
 import { ComputerDocker } from "../computers/computer-docker.js";
 import { ComputerEngine } from "../computers/computer-engine.js";
 import { ComputerEngineRole } from "../computers/computer-engine-role.js";
-import { engineHostFolders } from "../computers/computer-folders.js";
 import { computerNodeImage, plainComputerImage } from "../computers/computer-images.js";
 import { ComputerManager } from "../computers/computer-manager.js";
 import { ComputerPairing } from "../computers/computer-pairing.js";
 import { bindProcessComputerManager } from "../computers/computer-process-binding.js";
 import { ComputerReadiness } from "../computers/computer-readiness.js";
 import { ComputerRecordsStore } from "../computers/computer-records-store.js";
+import type { RunLabels } from "../computers/computer-views.js";
+import { SharedFolders } from "../computers/shared-folders.js";
+import { SharedFoldersStore } from "../computers/shared-folders-store.js";
 
 /** The test vault setting a computer's folders may never contain (TESTING.md). */
 const TEST_VAULT_SETTING = "AUTOBYTEUS_TEST_VAULT";
+const ENGINE_ROLE = "computer-engine";
 
 /**
  * autobyteus-739: the studio's computers, composed after remote collaboration (a computer with AutoByteus pairs as a
  * peer) and bound for the computer tools before the server serves. The sweeps start with `manager.start()`, which the
  * Studio composition root calls once the application side listens (autobyteus-752, DS-009); the release unbinds the
  * tools and stops the idle sweep. autobyteus-770: computers run in the Computer Engine, the extension that provides the
- * role `computer-engine`; before its server part stops (Off, Update, Remove) every computer goes (DS-004).
+ * role `computer-engine`; before its server part stops (Off, Update, Remove) the computers stop (DS-016).
+ *
+ * autobyteus-808: construction order is the only two-way need between the Shared folders list and the computers: the
+ * engine gets the list's folders as a function, `SharedFolders` reads the engine's applied set, the manager resolves
+ * through `SharedFolders`, and a folder leaving the list reaches the manager through `SharedFolders.onRemoved`. The
+ * engine's successful Remove forgets the kept computers (`onRemoved`, DS-016b). The application run lookup is built
+ * once by the Studio and passed in (A-13); the run catalog labels temporary computers (A-12).
  */
 export const composeComputers = (input: Readonly<{
   appDataDir: string;
   remote: Pick<RemoteCollaborationServices, "peers" | "pairing" | "discovery">;
   /** This node's relay offer for a new computer's node (the credential proxy's, DEC-109). */
   relayOffer: () => Promise<Readonly<Record<string, string>>>;
-  /** The node's extensions: the Computer Engine's provider, and the notice, awaited, that its server part is about to stop. */
-  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "roleUnavailableHere" | "onStopping">;
-}>): Readonly<{ manager: ComputerManager; release: () => void }> => {
+  /** The node's extensions: the Computer Engine's provider, the notice that its server part is about to stop, and its Remove. */
+  extensions: Pick<ExtensionManager, "enabledProvider" | "callAction" | "list" | "roleUnavailableHere" | "onStopping" | "onRemoved">;
+  /** Which application's binding owns a run (the Studio's one lookup). */
+  runLookup: Pick<ApplicationRunLookupStore, "getLookupByRunId">;
+  /** An application's name, or `null` when it is not installed. */
+  applicationName: (applicationId: string) => Promise<string | null>;
+}>): Readonly<{ manager: ComputerManager; sharedFolders: SharedFolders; release: () => void }> => {
   const docker = new ComputerDocker();
   const read = (key: string) => appConfigProvider.config.get(key);
   const plainImage = plainComputerImage();
   const hostNodeId = () => getNodeIdentityService().getNodeId();
+  const testVault = read(TEST_VAULT_SETTING)?.trim() || null;
+  const places = Object.freeze({ appDataDir: input.appDataDir, testVault });
+  let sharedFolders: SharedFolders | null = null;
   const engine = new ComputerEngine({
-    role: new ComputerEngineRole(input.extensions), docker, hostFolders: () => engineHostFolders(input.appDataDir), hostNodeId,
+    role: new ComputerEngineRole(input.extensions), docker, hostNodeId,
+    hostFolders: () => sharedFolders!.hostFolders(),
   });
+  sharedFolders = new SharedFolders({ store: new SharedFoldersStore(input.appDataDir), engine, places });
+  const runLabelsOf = async (runId: string): Promise<RunLabels> => {
+    const row = await getAgentRunHistoryCatalogService().getCatalogRow(runId).catch(() => null);
+    const lookup = input.runLookup.getLookupByRunId(runId);
+    const name = lookup ? await input.applicationName(lookup.applicationId).catch(() => null) : null;
+    return Object.freeze({
+      agentName: row?.agentName ?? null,
+      conversation: row?.summary || null,
+      application: lookup ? Object.freeze({ applicationId: lookup.applicationId, name: name ?? lookup.applicationId }) : null,
+    });
+  };
   const manager = new ComputerManager({
     docker,
     engine,
     readiness: new ComputerReadiness({ docker }),
     records: new ComputerRecordsStore(input.appDataDir),
-    pairing: new ComputerPairing({
-      docker, pairing: input.remote.pairing, discovery: input.remote.discovery,
-      hostNodeId,
-    }),
+    pairing: new ComputerPairing({ docker, pairing: input.remote.pairing, discovery: input.remote.discovery, hostNodeId }),
     peers: input.remote.peers,
+    sharedFolders,
     hostNodeId,
     relayOffer: input.relayOffer,
     images: { plain: () => plainImage, node: () => computerNodeImage(read) },
     appDataDir: input.appDataDir,
-    testVault: read(TEST_VAULT_SETTING)?.trim() || null,
+    testVault,
     // autobyteus-752 SR-005: a team member's run is activated and terminated through the same manager as an agent run
     // (its team's termination ends every member), so one check covers both.
     isRunActive: (runId) => AgentRunManager.getInstance().hasActiveRun(runId),
+    isApplicationRun: (runId) => input.runLookup.getLookupByRunId(runId) !== null,
+    runLabelsOf,
   });
   bindProcessComputerManager(manager);
-  const stopListening = input.extensions.onStopping(({ provides }) => (provides === "computer-engine" ? manager.engineStopping() : undefined));
+  const stopForgetting = sharedFolders.onRemoved(manager.forgetFolder);
+  const stopListening = input.extensions.onStopping(({ provides }) => (provides === ENGINE_ROLE ? manager.engineStopping() : undefined));
+  const stopRemoved = input.extensions.onRemoved(({ description }) => {
+    if (description.provides === ENGINE_ROLE) void manager.engineRemoved();
+  });
   return Object.freeze({
     manager,
+    sharedFolders,
     release: () => {
+      stopRemoved();
       stopListening();
+      stopForgetting();
       manager.close();
       bindProcessComputerManager(null);
     },

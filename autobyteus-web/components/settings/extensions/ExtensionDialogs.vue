@@ -28,9 +28,26 @@
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="extension-remove-title" aria-describedby="extension-remove-text" data-testid="extension-remove-dialog">
         <h3 id="extension-remove-title" class="text-lg font-semibold text-gray-900">{{ t('extensions.remove.title', { name: nameOf(removeItem) }) }}</h3>
         <p id="extension-remove-text" class="mt-2 text-sm leading-6 text-gray-600">{{ removeText(removeItem) }}</p>
+        <!-- autobyteus-808 (flow 5.9): Remove names the kept computers that go with the engine. -->
+        <ul v-if="removeItem.id === 'computer-engine' && keptNames.length" class="mt-2 list-disc pl-5 text-sm leading-6 text-gray-800" data-testid="engine-remove-kept">
+          <li v-for="name in keptNames" :key="name">{{ name }}</li>
+        </ul>
+        <p v-if="removeItem.id === 'computer-engine'" class="mt-2 text-sm leading-6 text-gray-600">{{ t('computerEngine.removeStays') }}</p>
         <div class="mt-6 flex justify-end gap-2">
           <button ref="removeCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="store.removeFor = null">{{ t('extensions.dialog.cancel') }}</button>
           <button type="button" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" data-testid="extension-remove-confirm" @click="store.remove(removeItem.id)">{{ t('extensions.remove.confirm') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- autobyteus-808 (flow 5.9): the Computer Engine's Update asks first. -->
+    <div v-if="computers.updateAsk && engineItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="engine-update-overlay" @click.self="computers.updateAsk = false" @keydown.esc="computers.updateAsk = false">
+      <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="engine-update-title" data-testid="engine-update-dialog">
+        <h3 id="engine-update-title" class="text-lg font-semibold text-gray-900">{{ t('computerEngine.update.title', { version: engineItem.catalogVersion ?? '' }) }}</h3>
+        <p class="mt-2 text-sm leading-6 text-gray-600">{{ t('computerEngine.update.stops') }} {{ t('computerEngine.update.time') }}</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button ref="updateCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="engine-update-cancel" @click="computers.updateAsk = false">{{ t('extensions.dialog.cancel') }}</button>
+          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="engine-update-confirm" @click="computers.confirmUpdate()">{{ t('computerEngine.update.confirm') }}</button>
         </div>
       </div>
     </div>
@@ -42,26 +59,43 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
 
-/** The log of one extension (V11) and the Remove confirmation (V10), for the extensions of this window's node. */
+/**
+ * The log of one extension (V11), the Remove confirmation (V10), and the Computer Engine's Update question (autobyteus-808),
+ * for the extensions of this window's node.
+ */
 const props = defineProps<{ nodeName: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const copied = ref(false);
 const logClose = ref<HTMLButtonElement | null>(null);
 const removeCancel = ref<HTMLButtonElement | null>(null);
+const updateCancel = ref<HTMLButtonElement | null>(null);
+const computers = useManagedComputersStore();
+const engineItem = computed(() => store.itemOf('computer-engine'));
+const keptNames = computed(() => computers.kept.map((computer) => computer.owner.name));
 
 const nameOf = (item: ExtensionItem): string => extensionTextOf(item, String(resolvedLocale.value ?? 'en')).name;
 const logItem = computed(() => (store.logFor ? store.itemOf(store.logFor) : null));
 const removeItem = computed(() => (store.removeFor ? store.itemOf(store.removeFor) : null));
 const nodeName = computed(() => props.nodeName);
-/** Voice Input has its own Remove text (what it deletes); another extension gets the general one. */
+/** Voice Input and the Computer Engine have their own Remove text (what it deletes); another extension the general one. */
 const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
   ? t('extensions.remove.text.voice-input', { node: nodeName.value })
-  : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
+  : item.id === 'computer-engine'
+    ? t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value })
+    : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
 
 watch(() => store.logFor, async (value) => { copied.value = false; if (value) { await nextTick(); logClose.value?.focus(); } });
-watch(() => store.removeFor, async (value) => { if (value) { await nextTick(); removeCancel.value?.focus(); } });
+watch(() => store.removeFor, async (value) => {
+  if (!value) return;
+  // The kept computers that go with the engine are named from the node's list as it is now.
+  if (value === 'computer-engine') await computers.refresh();
+  await nextTick();
+  removeCancel.value?.focus();
+});
+watch(() => computers.updateAsk, async (value) => { if (value) { await nextTick(); updateCancel.value?.focus(); } });
 
 async function copyLog(): Promise<void> {
   try {

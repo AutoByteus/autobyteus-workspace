@@ -5,6 +5,8 @@
  * flight and runs only while the engine runs; a stop disconnects and asks the provider, logging a failure. `release`
  * (SR-008/SR-009) acts at once, outside the queue: a removal after it skips at once, a start of the older epoch never
  * connects (rejected after the provider answers, or before it is asked), and a queued removal of that epoch is skipped.
+ * autobyteus-808 DS-002: a start keeps the kept computers' containers and labelled volumes (`keep`) and removes the rest,
+ * remembers the folders its VM got (`applied`, null while not running), and `isRunning` counts a start pending.
  */
 import { describe, expect, it, vi } from "vitest";
 import { ComputerEngine } from "../../../src/computers/computer-engine.js";
@@ -12,7 +14,10 @@ import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
 
 const HOST = "srv_host";
 const ENDPOINT = { dockerCommand: "/engine/bin/docker", dockerHost: "unix:///engine/sock/docker.sock", dockerConfig: "/engine/docker-config" };
-const FOLDERS = [{ path: "/Users", writable: false }, { path: "/Users/me/.autobyteus/computers", writable: true }];
+const FOLDERS = [
+  { path: "/Users/me/AutoByteus-Shared", writable: true, mountPoint: "/host/w/Users/me/AutoByteus-Shared" },
+  { path: "/Users/me/.autobyteus/computers", writable: true, mountPoint: "/host/w/Users/me/.autobyteus/computers" },
+];
 
 const deferred = <T = void>() => {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -32,6 +37,8 @@ const scripted = () => {
     disconnect: vi.fn(() => { calls.push("disconnect"); }),
     listHostComputers: vi.fn(async (hostNodeId: string) => { calls.push(`list ${hostNodeId}`); return [] as string[]; }),
     remove: vi.fn(async (computerId: string) => { calls.push(`rm ${computerId}`); }),
+    listHostVolumes: vi.fn(async (hostNodeId: string) => { calls.push(`volumes ${hostNodeId}`); return [] as Array<{ name: string; computerId: string }>; }),
+    removeVolume: vi.fn(async (name: string) => { calls.push(`rm-volume ${name}`); }),
   };
   const engine = new ComputerEngine({ role, docker, hostFolders: async () => FOLDERS, hostNodeId: async () => HOST });
   return { engine, role, docker, calls };
@@ -46,25 +53,38 @@ describe("ComputerEngine", () => {
     expect(await h.engine.availability()).toBe(refusal);
   });
 
-  it("starts once with the host folders, connects Docker, then removes the containers this node left in it", async () => {
+  it("starts once with the host folders, connects Docker, then removes what this node left in it except the kept computers'", async () => {
     const h = scripted();
-    h.docker.listHostComputers.mockImplementationOnce(async (hostNodeId) => { h.calls.push(`list ${hostNodeId}`); return ["cmp_old1", "cmp_old2"]; });
-    await Promise.all([h.engine.ensureRunning(), h.engine.ensureRunning()]);
+    h.docker.listHostComputers.mockImplementationOnce(async (hostNodeId) => { h.calls.push(`list ${hostNodeId}`); return ["cmp_old1", "cmp_kept", "cmp_old2"]; });
+    h.docker.listHostVolumes.mockImplementationOnce(async (hostNodeId) => {
+      h.calls.push(`volumes ${hostNodeId}`);
+      return [{ name: "autobyteus-cmp_kept-home", computerId: "cmp_kept" }, { name: "autobyteus-cmp_gone-home", computerId: "cmp_gone" }];
+    });
+    expect(h.engine.applied()).toBeNull();
+    expect(h.engine.isRunning()).toBe(false);
+    const starting = Promise.all([h.engine.ensureRunning(["cmp_kept"]), h.engine.ensureRunning(["cmp_kept"])]);
+    expect(h.engine.isRunning()).toBe(true);
+    await starting;
     expect(h.role.start).toHaveBeenCalledWith(FOLDERS);
-    expect(h.calls).toEqual(["start 2", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, "rm cmp_old1", "rm cmp_old2"]);
+    expect(h.calls).toEqual(["start 2", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, "rm cmp_old1", "rm cmp_old2", `volumes ${HOST}`,
+      "rm-volume autobyteus-cmp_gone-home"]);
+    expect(h.engine.applied()).toEqual(FOLDERS);
+    await h.engine.stop();
+    expect(h.engine.applied()).toBeNull();
+    expect(h.engine.isRunning()).toBe(false);
   });
 
   it("a leftover pass that fails is logged: the listing, or one removal; the engine runs", async () => {
     const h = scripted();
     h.docker.listHostComputers.mockRejectedValueOnce(new Error("daemon busy"));
-    await expect(h.engine.ensureRunning()).resolves.toBeUndefined();
+    await expect(h.engine.ensureRunning([])).resolves.toBeUndefined();
     await h.engine.whenRunning(async () => { h.calls.push("op"); });
     expect(h.calls.at(-1)).toBe("op");
 
     const other = scripted();
     other.docker.listHostComputers.mockResolvedValueOnce(["cmp_a", "cmp_b"]);
     other.docker.remove.mockImplementationOnce(async () => { throw new Error("rm failed"); });
-    await expect(other.engine.ensureRunning()).resolves.toBeUndefined();
+    await expect(other.engine.ensureRunning([])).resolves.toBeUndefined();
     expect(other.docker.remove).toHaveBeenCalledTimes(2);
   });
 
@@ -72,11 +92,11 @@ describe("ComputerEngine", () => {
     const h = scripted();
     const refusal = new ComputerRefusal("COMPUTER_START_FAILED", "The Computer Engine could not start: no space");
     h.role.start.mockRejectedValueOnce(refusal);
-    await expect(h.engine.ensureRunning()).rejects.toBe(refusal);
+    await expect(h.engine.ensureRunning([])).rejects.toBe(refusal);
     expect(h.docker.connect).not.toHaveBeenCalled();
     await h.engine.whenRunning(async () => { h.calls.push("op"); });
     expect(h.calls).toEqual([]);
-    await h.engine.ensureRunning();
+    await h.engine.ensureRunning([]);
     expect(h.role.start).toHaveBeenCalledTimes(2);
   });
 
@@ -84,13 +104,13 @@ describe("ComputerEngine", () => {
     const h = scripted();
     const gate = deferred();
     h.role.start.mockImplementationOnce(async () => { await gate.promise; h.calls.push("start"); return ENDPOINT; });
-    const starting = h.engine.ensureRunning();
+    const starting = h.engine.ensureRunning([]);
     const removal = h.engine.whenRunning(async () => { h.calls.push("rm cmp_1"); });
     await Promise.resolve();
     expect(h.calls).toEqual([]);
     gate.resolve();
     await Promise.all([starting, removal]);
-    expect(h.calls).toEqual(["start", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, "rm cmp_1"]);
+    expect(h.calls).toEqual(["start", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, `volumes ${HOST}`, "rm cmp_1"]);
 
     await h.engine.stop();
     await h.engine.whenRunning(async () => { h.calls.push("rm cmp_2"); });
@@ -99,14 +119,14 @@ describe("ComputerEngine", () => {
 
   it("stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)", async () => {
     const h = scripted();
-    const starting = h.engine.ensureRunning();
+    const starting = h.engine.ensureRunning([]);
     const stopping = h.engine.stop();
     await Promise.all([starting, stopping]);
-    expect(h.calls).toEqual(["start 2", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, "disconnect", "stop"]);
+    expect(h.calls).toEqual(["start 2", `connect ${ENDPOINT.dockerHost}`, `list ${HOST}`, `volumes ${HOST}`, "disconnect", "stop"]);
 
     h.role.stop.mockRejectedValueOnce(new Error("EXTENSION_BUSY"));
     await expect(h.engine.stop()).resolves.toBeUndefined();
-    await h.engine.ensureRunning();
+    await h.engine.ensureRunning([]);
     expect(h.role.start).toHaveBeenCalledTimes(2);
   });
 
@@ -114,7 +134,7 @@ describe("ComputerEngine", () => {
     const h = scripted();
     const gate = deferred<typeof ENDPOINT>();
     h.role.start.mockImplementationOnce(async () => gate.promise);
-    const starting = h.engine.ensureRunning();
+    const starting = h.engine.ensureRunning([]);
     const removal = vi.fn(async () => { h.calls.push("rm cmp_1"); });
     await vi.waitFor(() => expect(h.role.start).toHaveBeenCalledTimes(1));
     h.engine.release();
@@ -136,10 +156,10 @@ describe("ComputerEngine", () => {
     const h = scripted();
     const gate = deferred<typeof ENDPOINT>();
     h.role.start.mockImplementationOnce(async () => gate.promise);
-    const first = h.engine.ensureRunning();
+    const first = h.engine.ensureRunning([]);
     const removal = vi.fn(async () => { h.calls.push("rm cmp_1"); });
     const queuedRemoval = h.engine.whenRunning(removal);
-    const second = h.engine.ensureRunning();
+    const second = h.engine.ensureRunning([]);
     await vi.waitFor(() => expect(h.role.start).toHaveBeenCalledTimes(1));
     h.engine.release();
     gate.resolve(ENDPOINT);
@@ -150,7 +170,7 @@ describe("ComputerEngine", () => {
     expect(h.role.start).toHaveBeenCalledTimes(1);
     expect(h.docker.connect).not.toHaveBeenCalled();
 
-    await h.engine.ensureRunning();
+    await h.engine.ensureRunning([]);
     expect(h.role.start).toHaveBeenCalledTimes(2);
     expect(h.docker.connect).toHaveBeenCalledTimes(1);
     await h.engine.whenRunning(removal);
@@ -161,7 +181,7 @@ describe("ComputerEngine", () => {
     const h = scripted();
     const folders = deferred<typeof FOLDERS>();
     const engine = new ComputerEngine({ role: h.role, docker: h.docker, hostFolders: () => folders.promise, hostNodeId: async () => HOST });
-    const starting = engine.ensureRunning();
+    const starting = engine.ensureRunning([]);
     engine.release();
     folders.resolve(FOLDERS);
     await expect(starting).rejects.toMatchObject({ code: "COMPUTER_ENGINE_UNAVAILABLE" });
@@ -170,7 +190,7 @@ describe("ComputerEngine", () => {
 
   it("release of a running engine: disconnected at once without asking the provider; removals skip", async () => {
     const h = scripted();
-    await h.engine.ensureRunning();
+    await h.engine.ensureRunning([]);
     h.engine.release();
     expect(h.calls.at(-1)).toBe("disconnect");
     expect(h.role.stop).not.toHaveBeenCalled();

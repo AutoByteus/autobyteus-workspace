@@ -8,6 +8,7 @@ import type { AgentToolsMcpHost } from "../agent-tools/mcp/agent-tools-mcp-host.
 import type { createStudioPackageServices } from "./studio-package-services.js";
 import type { LateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import type { ComputerManager } from "../computers/computer-manager.js";
+import type { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import type { HostDefinitionServices } from "./host-definition-services.js";
 import { getRuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
 import type { ModelCatalogService } from "../llm-management/services/model-catalog-service.js";
@@ -35,6 +36,8 @@ export const createStudioApplicationServices = (input: {
   applicationRunRemoval: ApplicationRunRemoval;
   remote: LateRemoteCollaborationBinding;
   computers: ComputerManager;
+  /** The Studio's application run lookup, built before the computers (autobyteus-808, A-13). */
+  runLookupStore: ApplicationRunLookupStore;
 }) => {
   const applicationRuntime = buildApplicationPlatformRuntime({
     appConfig: input.appConfig, applicationRunAccess: input.applicationRunAccess,
@@ -55,6 +58,7 @@ export const createStudioApplicationServices = (input: {
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
     staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
     computers: { kind: "studio", manager: input.computers },
+    runLookupStore: input.runLookupStore,
   });
   const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,

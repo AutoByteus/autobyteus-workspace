@@ -133,14 +133,17 @@ Right-tool order is also centralized there and should remain:
 6. Token, when applicable
 7. Artifacts
 8. Browser, when applicable
-9. Computers: a tile per computer of the viewed run, then the bound node's node desktop, through the node's own server
+9. Computers: a tile per computer of the viewed run and, in the desktop app, per kept computer (the user's, autobyteus-808:
+   a stopped one is a tile with Start; a temporary one is tagged "Temporary"), then the bound node's node desktop, through the node's own server
    (`/ws/node-desktop`, View only by default, Control by a deliberate switch;
    see [Node Desktop](../../autobyteus-server-ts/docs/modules/node_desktop.md)).
    Computer tiles show whether or not the node has a desktop; with neither, the tab says "This run has no
    computers" (autobyteus-739, `ComputersPanel`, `DesktopTile`; a computer's screen is `/ws/computer-desktop`, see
-   [Computers](../../autobyteus-server-ts/docs/modules/computers.md)). The list is asked for when the tab opens, when
-   a `create_computer` or `destroy_computer` call of the run settles, and when a computer tile's stream ends as gone
-   or disconnected; a `create_computer` card's **Open computer** opens the tab and connects that tile.
+   [Computers](../../autobyteus-server-ts/docs/modules/computers.md)). The node's one list (`GET /rest/computers`,
+   `stores/managedComputersStore.ts`) is asked for when the tab opens, when a `create_computer` or `destroy_computer`
+   call of the run settles, and when a computer tile's stream ends as gone or disconnected; a `create_computer` card's
+   **Open computer**, and **Open** on a computer in Settings, open the tab and connect that tile. In the desktop app
+   the tab ends with a link to the Shared folders in Settings.
    A tile disconnects when the window is hidden and reconnects in View only.
 
 Projects is never a contextual default (Team members / Activity stay the

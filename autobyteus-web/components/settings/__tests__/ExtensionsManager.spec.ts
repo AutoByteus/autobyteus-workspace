@@ -11,6 +11,8 @@ const { open, windowNode, access, entry } = vi.hoisted(() => ({
 }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ getEntryById: () => entry }) }))
+// autobyteus-808: `?extension=` opens a card; these windows open the page without one.
+vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRoute: () => ({ query: {} }) }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initialize: vi.fn(async () => undefined), stateOf: () => access.state }) }))
 
 import ExtensionsManager from '../ExtensionsManager.vue'

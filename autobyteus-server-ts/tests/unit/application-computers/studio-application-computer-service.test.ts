@@ -12,8 +12,8 @@ import { StandaloneApplicationComputerService } from "../../../src/application-c
 const APP_A = "pkg::app-a";
 const APP_B = "pkg::app-b";
 
-const computer = (computerId: string, createdByRunId: string, overrides: Partial<ComputerSummary> = {}): ComputerSummary => ({
-  computerId, createdByRunId, state: "ready", kind: "plain", createdAt: "2026-12-08T10:00:00.000Z", ...overrides,
+const computer = (computerId: string, runId: string, overrides: Partial<ComputerSummary> = {}): ComputerSummary => ({
+  computerId, owner: { kind: "run", runId }, state: "ready", kind: "plain", createdAt: "2026-12-08T10:00:00.000Z", ...overrides,
 });
 
 const harness = () => {
@@ -50,10 +50,11 @@ const notFound = async (promise: Promise<unknown>) => {
 };
 
 describe("StudioApplicationComputerService", () => {
-  it("ownerOf: the application and binding whose run created the computer; null for a user's own run", () => {
+  it("ownerOf: the application and binding whose run created the computer; null for a user's own run or kept computer", () => {
     const { service } = harness();
-    expect(service.ownerOf({ createdByRunId: "run-a-member" })).toEqual({ applicationId: APP_A, bindingId: "binding-a2" });
-    expect(service.ownerOf({ createdByRunId: "run-user" })).toBeNull();
+    expect(service.ownerOf({ owner: { kind: "run", runId: "run-a-member" } })).toEqual({ applicationId: APP_A, bindingId: "binding-a2" });
+    expect(service.ownerOf({ owner: { kind: "run", runId: "run-user" } })).toBeNull();
+    expect(service.ownerOf({ owner: { kind: "user", name: "Books", folders: [] } })).toBeNull();
   });
 
   it("lists only the application's computers, oldest first as the manager lists them, in C1's shape", async () => {
