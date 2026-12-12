@@ -531,8 +531,42 @@ export const runTurnFailureCases = async (probe) => {
         await holdScriptedModel(phoneB, pickerB);
         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
-        if (order === 'continue-first') await Promise.all([clickContinue(), clickSwitch()]);
-        else await Promise.all([clickSwitch(), clickContinue()]);
+        // On loopback one answer can remove both phones' buttons before the other click even lands.
+        // Hold just this run's outbound commands until both clicks have sent, then deliver them unchanged.
+        const phones = [phoneA, phoneB];
+        try {
+          for (const phone of phones) await phone.page.evaluate(id => {
+            const send = WebSocket.prototype.send;
+            const held = window.__probeContinue = { frames: [], restore: () => { WebSocket.prototype.send = send; } };
+            WebSocket.prototype.send = function (data) {
+              if (new URL(this.url).pathname === '/ws/agent/' + id && typeof data === 'string' && data.includes('CONTINUE_TURN')) {
+                const frame = JSON.parse(data);
+                if (frame.type === 'CONTINUE_TURN') {
+                  held.frames.push({ turn: frame.payload.turn_id, switching: !!frame.payload.switch_to, release: () => send.call(this, data) });
+                  return;
+                }
+              }
+              return send.call(this, data);
+            };
+          }, runId);
+          await Promise.all([clickContinue(), clickSwitch()]);
+          const commands = [];
+          for (const phone of phones) {
+            await phone.page.waitForFunction(() => window.__probeContinue.frames.length > 0);
+            commands.push(await phone.page.evaluate(() => window.__probeContinue.frames.map(({ turn, switching }) => ({ turn, switching }))));
+          }
+          const [[a], [b]] = commands;
+          assert(commands.every(frames => frames.length === 1) && a.turn && a.turn === b.turn && !a.switching && b.switching,
+            'both phones sent recovery commands for the same turn', commands);
+          for (const phone of order === 'continue-first' ? phones : [phoneB, phoneA]) {
+            await phone.page.evaluate(() => window.__probeContinue.frames[0].release());
+          }
+        } finally {
+          for (const phone of phones) await phone.page.evaluate(() => {
+            window.__probeContinue?.restore();
+            delete window.__probeContinue;
+          });
+        }
         await waitFor('one continue turn answered', async () => (await codexTurns()).length > turnsBefore || model.requests.length > nativeBefore, 120_000);
         await sleep(4_000);
         const continued = (await codexTurns()).slice(turnsBefore).filter(turn => turn.text.includes(CONTINUE_TEXT)).length
