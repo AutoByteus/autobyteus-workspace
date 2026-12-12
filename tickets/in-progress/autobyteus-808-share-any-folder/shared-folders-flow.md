@@ -82,7 +82,7 @@
      - after an AutoByteus update, a computer with AutoByteus inside downloads the new release at its next start (up to about 1.1 GB), with the same progress.
      - Later computers of a kind start in seconds.
    - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
-3. **Open** takes the user to the conversation view's right-side **Computers** tab, with that computer selected; no overlay. The Computers tab shows one list, no headings: the user's kept computers and this conversation's agents' computers (with their Temporary tag). With no conversation open, it shows the kept computers. A stopped kept computer is shown at the same size as a running one, its screen area black ("off") with **Stopped** and a **Start** button in the middle; Start turns it on in place (the founder: "if it's a stopped … just use a black … show it as a stop"). (The founder: "in the right side of tabs, we already have computers. Why can't we show it there?"; DEC-027.)
+3. **Open** takes the user to the conversation view's right-side **Computers** tab, with that computer selected; no overlay. An agent's computer opens in its conversation; a kept one in the conversation the user last had open, or New chat when there is none. Open on a computer that is starting goes there too and shows Starting…. The Computers tab shows one list, no headings: the user's kept computers and this conversation's agents' computers (with their Temporary tag). With no conversation open, it shows the kept computers. A stopped kept computer is shown at the same size as a running one, its screen area black ("off") with **Stopped** and a **Start** button in the middle; Start turns it on in place (the founder: "if it's a stopped … just use a black … show it as a stop"). (The founder: "in the right side of tabs, we already have computers. Why can't we show it there?"; DEC-027.)
 4. **Kept means kept:**
    - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits (no extra wait when quitting), and comes back **Stopped**, with its logins, browser settings and files;
    - it starts again when the user presses Start or Open, or when an agent uses it (in about a second; the browser is ready in under 2 s).
@@ -108,6 +108,7 @@
     - If Windows needs a permission or one restart to turn on its built-in Linux, the first-start screen says so plainly and continues after it.
     - In Settings → Extensions → Computer Engine, that computer is in the Computers list as **Your AutoByteus**: Open shows its screen; no Delete, and no Stop while the app uses it (it holds the user's agents and data); it updates with the app.
     - More computers, of either kind, come from the same New computer.
+    - Your AutoByteus runs inside the engine, so it is always a running computer: an added folder or access change always waits for a restart. **Restart now** and an engine **Update** restart Your AutoByteus too; their dialogs add "Your AutoByteus restarts too; this window reconnects by itself (about a minute)." **Later** applies "the next time Your AutoByteus starts" (the app or the PC restarting), not "once no computer is running".
     - Please design this first start and the "Your AutoByteus" row with the rest, so nothing is designed twice.
 
 ### 6. Other states
@@ -121,6 +122,7 @@
 
 ### 7. What the engine's own page says ("How it works")
 
+- The extension's catalog description says it runs computers for the user and his agents (today: "Runs agents' computers…"); its sizes as measured (part 5.2).
 - Its status line: "Running", or "Stopped: starts when a computer starts" (today's "starts when an agent creates a computer" is wrong once the user starts kept computers).
 - The page reports its height to AutoByteus like the other extensions' pages (contract §5 `{resize}`); today it never does, so "Loading…" stays drawn over it and the frame stays 120 px high (a bug at `autobyteus-extensions@ac4ed3d` `computer-engine/ui/index.html`, fixed in this ticket since it edits this page).
 
