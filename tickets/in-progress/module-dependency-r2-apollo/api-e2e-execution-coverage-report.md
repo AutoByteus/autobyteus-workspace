@@ -45,6 +45,7 @@ ISO: L at 5f9e412de4 (only review records added) under env -i, private HOME and 
 | API-05 (08,16) | 003/003/003 collateral | Text previews in above run | Mobile Artifacts on Team lead; tap conversation text-file link | ISO | Fail | API-05-offline.log, API-05-offline-500.png | ERR_INTERNET_DISCONNECTED for Monaco loader; page errors, Error 500 and two locator timeouts | FU-003. Same components, probe and lock as base. Targeted control in replacement whole run below. |
 | API-05b | 002–004/002–003/002–003 | Whole production phone and desktop probe with static CDN fixture | ISO env NODE_OPTIONS=--require=/tmp/api98r2/cdn.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05b | ISO, b4219262a3 (FU-003 record only since API-05) | Fail | API-05b-fixture.log, API-05b-whole.log, API-05b-history.log, API-05b-781.log, API-05b-781-page.png | MSP-01, MSP-15, MSP-08, MSP-16 Pass. MSP-781-7 Fail: AC-003 every WebSocket of the phone closed (the page's and the feed) | 148/149 passed. No unknown browser errors. The last failing assertion is the separate applications probe's own AC-003. |
 | API-05c | 003/003/003 collateral | Current-frame application control | ISO pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05c --cases=MSP-781-7 | ISO, b4219262a3, no preload | Pass | API-05c-781.log | MSP-781-7 echo with actual closedAt; stillOpen empty, 4403, 403, sessionLeft false after Check | No prior app frame or recorded sockets; all four close events 1 ms relative to removal response. This does not erase the failed whole assertion. |
+| API-06 | all | Evidence hygiene | PATH=/root/.local/bin:$PATH scripts/check_secrets.sh origin/personal..HEAD | Linux, 48f774d5d9 | Pass | API-06-secret-gate.log | 14 commit(s); PASS (no secrets found) | Includes all probe evidence. |
 
 ## Acceptance-Criteria Proof
 
@@ -72,7 +73,7 @@ No unmet in-scope criteria, accepted-unverified risks, user-only parts or eviden
 | Changed-boundary execution directness | 99% | API-01/02/03 and real selector in API-05/05b. Additional app contexts could broaden sampling. |
 | Cross-boundary integration realism | 97% | Browser, API, local nodes, scripted inference, real history responses. Physical device could extend platform coverage. |
 | Environment, identity and fixture fidelity | 96% | Actual production phone build, owner and phone identities. Static editor served locally in 05b; test offline assets independently under FU-003. |
-| Failure, lifecycle and recovery | 96% | Actual unbound and simulated refusal paths plus phone reload. Tenant removal regression coverage needs reliable current-frame attribution per FU-004. |
+| Failure, lifecycle and recovery | 96% | Actual unbound and simulated refusal paths plus phone reload. Phone removal regression coverage needs reliable current-frame attribution per FU-004. |
 | User surface | 97% | Real Chromium DOM and network outcomes on both surfaces. No native shell assertion; extra engines could extend confidence. |
 | Durable regressions | 95% | Focused reader checks and real browser test remain useful. Remove dependency on public assets and stale frame observations separately. |
 

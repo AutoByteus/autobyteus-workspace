@@ -30,3 +30,5 @@ Plan: api-e2e-coverage-investigation.md. Cases: api-e2e-execution-coverage-repor
 | 21:15:41 | API-05b | Completed | Fail | Whole 149 executed: 148 pass incl. 08/16, MSP-781-7 fails socket closure; zero unknown browser errors; exit 1. |
 | 21:16:21 | API-05c | Started | — | Targeted stock MSP-781-7 only, no CDN helper. Assess current socket events vs stale measurement. |
 | 21:19:30 | API-05c | Completed | Pass | Current Echo socket observed; four close signals within 1 ms; 4403 and 403; session cleared at Check. |
+| 21:20:53 | API-06 | Started | — | Scan range through 48f774d5d9. |
+| 21:21:00 | API-06 | Completed | Pass | Secret scan passed, 14 commits through 48f774d5d9. |
