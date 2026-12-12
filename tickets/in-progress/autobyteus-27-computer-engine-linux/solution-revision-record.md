@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-004 | Requirements | 808 first (founder); folder rules out of 27 | PTM 2026-12-12 | Approved (engine) | Approved (linux-x64), scope narrowed | UC-004, REQ-004, REQ-005, AC-007, DEC-004, DEC-008 | design spec next |
 
 ## Revision Entries
 
@@ -48,3 +49,12 @@
 - Affected: DEC-004, DEC-008, REQ-005, AC-007 wait for the Mac team's folder mechanism; the engine build (REQ-001…REQ-004, REQ-006, REQ-007) stays here.
 - Supplement: `folder-sharing-handoff-to-mac.md` (findings, a proposed `/host/<dir>` layout and C-2 change, the proposed "New shared folder" flow).
 - Next action: the PTM brings it to the Mac PTM; here P-2b reruns with the `/host/<dir>` layout as Linux evidence for the Mac's decision.
+
+### SR-004 — 808 merges first; folder rules leave this ticket
+
+- Phase: Requirements (scope). Classification: Refinement (scope moved to another ticket; no new behavior).
+- Trigger: the PTM, 2026-12-12: the Mac SD's order decision, confirmed by the founder: autobyteus-808 owns `computer-folders.ts`, the folder mechanism, C-2 and the Mac package's `hostFolders`, and merges into `personal` first; 27 adds no Linux roots; DEC-004 and DEC-008 out of 27; rebase onto 808 once merged; until then work against `/host/<dir>`; the mechanism is final only when the founder approves 808's design.
+- Affected: UC-004 (Linux VM side only), REQ-004 (the VM sees the folders `start` receives), REQ-005 and AC-007 reworded (808's behavior works on Linux, checked live after the rebase), DEC-004 and DEC-008 withdrawn, Prerequisites (808), Scope. ASM-001…ASM-003 confirmed by P-2b run 2.
+- Code to drop: none (the branch has ticket documents only, `git diff --name-only origin/personal...HEAD`).
+- Approval: scope narrowed by the founder's own decision; no intended behavior of this ticket changed beyond moving its owner.
+- Next action: the design spec for the Linux engine build, then classification and routing; implementation does not merge before 808 and the Mac rerun.
