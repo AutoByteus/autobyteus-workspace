@@ -357,7 +357,7 @@ const typeCheckWatchPids = (cliPid) => spawnSync('ps', ['-A', '-o', 'pid=,ppid=,
   .filter((match) => match && Number(match[2]) === cliPid && /typescript\/bin\/tsc .*--watch/.test(match[3]))
   .map((match) => Number(match[1]));
 
-test('AC-003: dev type-checks beside the reload: a saved type error is printed and the app still reloads, the fix clears it, and an application.json edit refreshes the declarations', async () => {
+test('AC-003: dev type-checks beside the reload: a saved type error is printed and the app still reloads, the fix clears it, and an application.json edit refreshes the declarations, as any watched save does (CR-002)', async () => {
   const project = await createStarter('dev-typecheck');
   const fake = await createFakeInstallation(path.join(tempRoot, 'dev-typecheck-install'));
   const { child, exited, output } = spawnCli(['dev', '--no-open', '--autobyteus', fake.location, '--port', '4609'], project);
@@ -388,6 +388,17 @@ test('AC-003: dev type-checks beside the reload: a saved type error is printed a
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   await waitUntil(async () => (await fs.readFile(path.join(project, '.autobyteus/types/application-declarations.d.ts'), 'utf8')).includes('"save_note"'), `the refreshed declarations (${output()})`);
   await waitUntil(async () => await hostStarts() === 4, `the reload after the manifest edit (${output()})`);
+
+  // CR-002: the declarations are refreshed on any watched change, not only an application.json one (the watcher
+  // hands over only the latest path saved during a rebuild). Removed here, they come back on a page save.
+  const declarationsPath = path.join(project, '.autobyteus/types/application-declarations.d.ts');
+  await fs.rm(declarationsPath);
+  await fs.writeFile(appSource, `${original}\n// a page save\n`);
+  await waitUntil(async () => await hostStarts() === 5, `the reload after the page save (${output()})`);
+  await waitUntil(
+    async () => (await fs.readFile(declarationsPath, 'utf8').catch(() => '')).includes('"save_note"'),
+    `the declarations rewritten on a page save (${output()})`,
+  );
   const [watchPid] = typeCheckWatchPids(child.pid);
 
   process.kill(-child.pid, 'SIGINT');

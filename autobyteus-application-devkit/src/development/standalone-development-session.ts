@@ -91,7 +91,9 @@ export const runStandaloneDevelopmentSession = async (input: {
       projectRoot,
       onChange: async (changedPath) => {
         console.log(`Application source changed: ${path.relative(projectRoot, changedPath)}`);
-        if (typeCheckWatch && path.basename(changedPath) === 'application.json') {
+        // On every change, not only an application.json one: the watcher hands over only the latest of the paths
+        // saved during a rebuild. The writer writes only when application.json gives different declarations.
+        if (typeCheckWatch) {
           await writeApplicationDeclarations(projectRoot);
         }
         await buildAndStart(true);

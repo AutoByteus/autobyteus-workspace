@@ -85,8 +85,9 @@ callers you do not control. A handler that declares no input type receives `unkn
 
 - an agent tool handler's input is typed from the tool's `inputSchema` (required and optional properties, string
   `enum` as a union, arrays), and a handler for a tool `application.json` does not declare is a type error;
-- `context.configuration.read()` types `values` by field key (a `choice` as the union of its option values; a field
-  with a `default` is never `null`), and `resolveSecret` takes only declared secret keys.
+- `context.configuration.read()` types `values` by field key (a `choice` as the union of its option values). Every
+  value is `| null`, also for a field with a `default`: a saved value that no longer satisfies the declaration (after
+  an update changed its options or limits) is read as `null`. `resolveSecret` takes only declared secret keys.
 
 Without the file (or with an empty `ApplicationDeclarations`) the same code compiles with the untyped types. The file
 is generated: do not edit or commit it.

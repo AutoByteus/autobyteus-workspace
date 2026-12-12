@@ -65,13 +65,13 @@ export type ApplicationDeclaresConfiguration<M> = [DeclaredConfigurationField<M>
 
 /**
  * The declared non-secret values, by key: a `choice` is the union of its option values, a `multiChoice` an array of
- * them. A field with a `default` always has a value; any other may be `null` (not set, or saved value no longer valid).
- * Only meaningful when {@link ApplicationDeclaresConfiguration} is true.
+ * them. Every value may be `null`, also for a field with a `default`: the host gives `null` when no value is set and no
+ * default applies, and when the saved value no longer satisfies the declaration (an update changed its options or
+ * limits); it does not fall back to the default then. Only meaningful when {@link ApplicationDeclaresConfiguration} is true.
  */
 export type ApplicationDeclaredConfigurationValues<M> = {
   readonly [F in DeclaredConfigurationField<M> as F extends { readonly kind: "secret" } ? never
-    : F extends { readonly key: infer K extends string } ? K : never]:
-    DeclaredFieldValue<F> | (F extends { readonly default: unknown } ? never : null);
+    : F extends { readonly key: infer K extends string } ? K : never]: DeclaredFieldValue<F> | null;
 };
 
 /** The declared secret keys; any key (`string`) while the configuration is untyped. */

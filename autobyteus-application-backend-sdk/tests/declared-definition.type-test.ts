@@ -45,8 +45,13 @@ void saveNote;
 
 declare const context: ApplicationHandlerContext;
 const snapshot = await context.configuration.read();
-const maxLeads: number = snapshot.values.maxLeads; // a default: never null
-const sources: readonly ("reddit" | "hn")[] = snapshot.values.sources;
+// Every value may be null, also with a default: a saved value the declaration no longer accepts is read as null.
+const maxLeads: number | null = snapshot.values.maxLeads;
+// @ts-expect-error a field with a default may be null too
+const maxLeadsSet: number = snapshot.values.maxLeads;
+// @ts-expect-error a multiChoice with a default may be null too
+const sourcesSet: readonly ("reddit" | "hn")[] = snapshot.values.sources;
+const sources: readonly ("reddit" | "hn")[] = snapshot.values.sources ?? [];
 // @ts-expect-error a field without a default may be null
 const regionSet: "eu" | "us" = snapshot.values.region;
 // @ts-expect-error a secret is not a value
@@ -54,4 +59,4 @@ void snapshot.values.apiKey;
 void context.configuration.resolveSecret("apiKey");
 // @ts-expect-error only declared secret keys
 void context.configuration.resolveSecret("region");
-void [maxLeads, sources, regionSet];
+void [maxLeads, maxLeadsSet, sourcesSet, sources, regionSet];

@@ -129,7 +129,7 @@ A wrong query name, a wrong or missing input field and a wrong use of the result
 
 **Shared types.** Put types both sides use in a file both programs read, for example `src/backend/types.ts`, and import them with `import type` in the page. Use `import type` for every SDK type import too (`verbatimModuleSyntax`).
 
-**Application declarations.** Every devkit command that checks types (and `create`, and `dev` when `application.json` changes) writes `.autobyteus/types/application-declarations.d.ts` from `application.json`'s `agentTools` and `configurationFields`. With it, an agent tool handler's input is typed from the tool's `inputSchema`, a handler for a tool `application.json` does not declare is a type error, and `context.configuration` values and secret keys are typed by field. Do not edit or commit the file (the starter gitignores `.autobyteus/`); without it the same code compiles untyped.
+**Application declarations.** Every devkit command that checks types (and `create`, and `dev` on each saved change, when the file's content changes) writes `.autobyteus/types/application-declarations.d.ts` from `application.json`'s `agentTools` and `configurationFields`. With it, an agent tool handler's input is typed from the tool's `inputSchema`, a handler for a tool `application.json` does not declare is a type error, and `context.configuration` values and secret keys are typed by field (each value `| null`, also one with a `default`: see [Using the configuration in the backend](#using-the-configuration-in-the-backend)). Do not edit or commit the file (the starter gitignores `.autobyteus/`); without it the same code compiles untyped.
 
 **Tests.** `createTestHandlerContext` from `@autobyteus/application-backend-sdk/testing` builds the context a handler receives, from only the parts a test gives; a part it did not give fails with a message that names it:
 
@@ -465,6 +465,8 @@ const { values, secrets } = await context.configuration.read();
 // values: { disclosureName: "Ryan", draftTone: "friendly", ... }   null = no valid value
 // secrets: { tavilyApiKey: "SET" | "NOT_SET" | "UNAVAILABLE" }
 
+const tone = values.draftTone ?? "friendly"; // every value may be null, also one with a default
+
 if (secrets.tavilyApiKey === "SET") {
   const key = await context.configuration.resolveSecret("tavilyApiKey"); // an ApplicationSecret
   const response = await fetch("https://api.tavily.com/search", {
@@ -474,7 +476,8 @@ if (secrets.tavilyApiKey === "SET") {
 ```
 
 - `read()` returns the current effective values (the saved value, else the default; `null` when the saved value no longer
-  satisfies the declaration) and each secret's state. Every call reads the latest saved values: a change made on the
+  satisfies the declaration, for example after an update changed a `choice`'s options or a `number`'s limits: the host
+  does not fall back to the default then) and each secret's state. Check for `null` before you use a value. Every call reads the latest saved values: a change made on the
   setup page is seen on the next call, without reloading the application.
 - `resolveSecret(key)` resolves one declared secret at the moment of use. Resolve it right before you use it and do not
   keep it. The result is an `ApplicationSecret`: it renders as `<redacted-secret>` when stringified, serialized or
