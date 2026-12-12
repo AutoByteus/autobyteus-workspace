@@ -5,7 +5,7 @@ import type { SignedList } from "../../distribution/signed-list.js";
 import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
-import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate } from "../domain/extension-item.js";
+import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate, ExtensionUpdateFailure } from "../domain/extension-item.js";
 import type { ExtensionPackageInstaller } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
 import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
@@ -50,7 +50,7 @@ export class ExtensionManager {
   private readonly removing = new Set<string>();
   private readonly operations = new Map<string, Operation>();
   private readonly installFailures = new Map<string, string>();
-  private readonly updateFailures = new Map<string, string>();
+  private readonly updateFailures = new Map<string, ExtensionUpdateFailure>();
   private readonly startFailures = new Map<string, string>();
   /** A running `start()`; a later on/off or update replaces or deletes its token, so its late result is ignored. */
   private readonly startTokens = new Map<string, number>();
@@ -325,6 +325,7 @@ export class ExtensionManager {
       enabled: null,
       ready: null,
       message: null,
+      updateFailure: null,
       starting: false,
       update: null,
       failureMessage: null,
@@ -350,12 +351,14 @@ export class ExtensionManager {
     } catch (error) {
       return this.failed(base, states, errorMessage(error));
     }
+    const updateFailure = this.updateFailures.get(id) ?? null;
     return {
       ...base,
       state: "installed",
       enabled: states[id]?.enabled === true,
       ready: status.ready,
-      message: this.updateFailures.get(id) ?? this.startFailures.get(id) ?? status.message,
+      message: updateFailure ? `Update to ${updateFailure.version} failed: ${updateFailure.message}` : this.startFailures.get(id) ?? status.message,
+      updateFailure,
       starting: this.startTokens.has(id),
       update: this.updateOf(installed.description, entry),
     };
@@ -452,7 +455,7 @@ export class ExtensionManager {
       await this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
       this.deps.log.append(id, `update: ${id} ${entry.version} installed`);
     } catch (error) {
-      this.updateFailures.set(id, `Update to ${entry.version} failed: ${errorMessage(error)}`);
+      this.updateFailures.set(id, { version: entry.version, message: errorMessage(error) });
       this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}; the installed version stays`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {

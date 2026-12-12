@@ -44,6 +44,14 @@
           <template #before-page>
             <ComputerEnginePanels v-if="item.id === 'computer-engine' && item.state === 'installed'" :on="item.enabled === true" :node-name="nodeName" />
           </template>
+          <!-- autobyteus-808 C-J: a failed Update of the Computer Engine shows the retry steps under its message line. -->
+          <template #notice>
+            <EngineUpdateSteps
+              v-if="item.provides === 'computer-engine' && item.updateFailure"
+              :version="item.updateFailure.version"
+              :installed="item.installedVersion ?? ''"
+            />
+          </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
@@ -76,6 +84,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
+import EngineUpdateSteps from '~/components/settings/sharedFolders/EngineUpdateSteps.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import ProviderSwitchDialog from '~/components/settings/nodes/ProviderSwitchDialog.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';

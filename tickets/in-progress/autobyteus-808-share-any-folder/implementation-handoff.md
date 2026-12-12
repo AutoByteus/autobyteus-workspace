@@ -9,26 +9,29 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   ARCH-REV-002 Pass (`/architecture_reviewer`). SR-019 (option A) from `/solution_designer` during implementation.
 - Requirements doc: `<ticket>/requirements-doc.md`
 - Investigation notes: `<ticket>/investigation-notes.md`
-- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-019)
+- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-024)
 - Design spec: `<ticket>/design-spec.md`
 - Supplemental task artifacts: `<ticket>/shared-folders-flow.md` (SR-016); the Product Team's UI/UX spec and mock
   (`autobyteus-web-design`, `tickets/done/shared-folders-808/ui-ux-spec.md`, branch `design/shared-folders-808` at
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001, ARCH-REV-002)
-- Triggering rework report: CRR-003 (failure-origin review of API/E2E F-808-1, API-REV-001), CR-6 Local Fix, at `b6caffac3c` on `codex/autobyteus-808-api-e2e`; earlier CRR-001 (CR-1…CR-5).
+- Triggering rework report: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
+  Impact; failure-origin review of API/E2E F-808-2, at `a17ddc74bc` on `codex/autobyteus-808-api-e2e`). Earlier: CRR-003
+  CR-6 (round 3), CRR-001 CR-1…CR-5 (round 2).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 3, after CRR-003; round 2 after CRR-001)
+- Implementation cycle: `Design revision` (round 4, after SR-024; round 3 after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-003` (IR-001 the baseline, IR-002 CRR-001's fixes)
-- Related solution revision IDs: SR-001…SR-020 (SR-020 / DEC-039: UIS-006's owner)
+- Current implementation revision ID: `IR-004` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6)
+- Related solution revision IDs: SR-001…SR-024 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
+  Update's steps)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003
-- Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1)
+- Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005
+- Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-6 (this round); CR-1…CR-5 (round 2)
+- Triggering finding IDs: CR-7 (this round, through SR-024); CR-6 (round 3); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -103,6 +106,7 @@ code review checks it against 580.** Its labelled sections, in order: 1 pins and
 | UC-024 | Screens unchanged; stopped kept tile | `ComputersPanel.vue` + `StoppedComputerTile.vue` | Web ComputersPanel spec |
 | UC-021 (DS-011), DS-016b | Delete, and the engine's Remove once it succeeded, take the computer's node out of the desktop's list (CR-2) | `managedComputersStore.confirmDelete` / `confirmRemoveEngine` → `useControlledComputerNodes.forget` → `nodeStore.removeRemoteNode`; `ExtensionDialogs.vue` routes the engine's Remove | Store, composable, dialog specs; rendered R6e |
 | UC-016, UC-001 (C-E) | An unknown image refuses `COMPUTER_IMAGE_UNKNOWN`; another pull failure states the daemon's reason once (CR-1) | `ComputerDocker.pullImage` (a refused pull's `message`) → `ComputerImagePulls.prepare` | `computer-docker-pull.test.ts` (scripted socket) |
+| REQ-026, AC-027, UXJ-008 (SR-024, DEC-042, C-J; CR-7) | Every failed Update of the Computer Engine shows the retry steps under the card's error line; `message` keeps "Update to x failed: …" for every extension | server `ExtensionManager` `runUpdate` catch → `updateFailures.set(id, {version, message})` (cleared at the Update's start and on Remove, as before) → item `updateFailure` → GraphQL `ExtensionUpdateFailureGql` → web fragment `updateFailure { version message }` → `ExtensionsManager.vue` → `ExtensionCard` `notice` slot → `EngineUpdateSteps.vue` (`provides === 'computer-engine'` and `updateFailure`) | `extension-manager.test` (set, cleared by the next Update and by Remove, `message` unchanged); `ExtensionsManager.spec` (shown with both versions, hidden for null and for another extension); `engineUpdateStepsCatalog.spec` (zh-CN keys and placeholders); rendered R11, R11z |
 | UIS-006 → VIS-049, VIS-052 (SR-020, DEC-039) | Another node's window with no agents names the node and offers New agent; this computer's window and a search with no matches unchanged | `AgentList.vue` empty branch → `NodeAgentsEmpty.vue` (`nodeStore.getEntryById(windowNode.entryId)`), `create` → `navigate {view: 'create'}` | `AgentList.spec`; rendered R10 |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -142,6 +146,11 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   folders (`applied` wrong). Core now stops the provider after a failed start; the package restarts a running machine
   whose folders differ. Proved with scripted `limactl` and role; the real VM is API/E2E's SKL-R and SKL-08/09. The
   first Docker timeout of SKL-r3 is not attributed and nothing was changed for it.
+- Round 4 (SR-024, CR-7): the steps show for every failed Update of the Computer Engine, as DEC-042 decides; the
+  VM-boot cause behind F-808-2 stays Unclear (CRR-005 R-7) and nothing was changed for it. `updateFailure` lives in
+  memory like `updateFailures` before it: a server restart forgets the failure and its steps (as it forgot the
+  message). `extension-manager.ts` is now exactly 500 effective lines (497 before): the next addition there needs a
+  split.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -176,7 +185,14 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   `build-studio-server.ts` 427, `computer-kept.ts` 378. Round 2: `computer-docker.ts` 270, `AgentList.vue` 269,
   `managedComputersStore.ts` 253, `extensionsStore.ts` 204, `ExtensionDialogs.vue` 104, `useControlledComputerNodes.ts` 65,
   `NodeAgentsEmpty.vue` 26. Round 3: `computer-engine.ts` 146; the package's `index.mjs` 580 effective
-  lines, at SR-019's bound of 580 (+10 for CR-6).
+  lines, at SR-019's bound of 580 (+10 for CR-6). Round 4: `extension-manager.ts` 500 (497 before, at the guardrail),
+  `ExtensionCard.vue` 229, `api/graphql/types/extensions.ts` 129, `ExtensionsManager.vue` 124,
+  `extension-item.ts` 56, `types/extensions.ts` 47, `EngineUpdateSteps.vue` 19.
+- Deviation from the design's file mapping (round 4): `components/settings/extensions/ExtensionCard.vue` gained the
+  `notice` slot (one line, under its message line). The design places the steps "in `ExtensionCard`'s `notice` slot";
+  the card had no such slot, so the slot is added and nothing else in the card changes. The zh-CN key check is in
+  `localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts`: the localization guard forbids a component spec
+  to import the message files.
 - Notes: the `dist/` folders of `autobyteus-application-sdk-contracts` and `autobyteus-application-backend-sdk` are
   untracked build output and are not committed.
 
@@ -207,6 +223,8 @@ commit tested is the working tree over each repository's base, committed unchang
   SR-020 docs).
 - `autobyteus-extensions`: `a0eb4a5` on `ac4ed3d`; round 3 `d2bf61e` (CR-6).
 - `autobyteus-skills`: `c30007e` on `9473526`.
+- Round 4 (IMP-33…IMP-39): `autobyteus-workspace-superrepo` the commit that carries IR-004, on `3a6ac7441b`. The
+  extensions and skills repositories are unchanged this round.
 
 | ID | Check | Code exercised | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -238,6 +256,13 @@ commit tested is the working tree over each repository's base, committed unchang
 | IMP-31 | Server units and guards (round 3) | `tests/unit/computers/`, `application-computers/`, `agent-tools/`, `extensions/`, `tests/architecture/` | **Pass**, 76 files, 718 tests; the two changed engine tests fail on `e49777df4c`'s `computer-engine.ts` | `IMP-31-server-computers-units-and-architecture.log` |
 | IMP-32 | Server `pnpm typecheck` (round 3) | src and tests | Pass | `IMP-32-server-typecheck.log` |
 | IMP-29 | Rendered self-check (round 2) | R1–R9 again, R6e (CR-2), R10 (UIS-006) | **Pass**, R1–R10 and R6e; script `IMP-29-render/render.mjs` | `IMP-29-render/` |
+| IMP-33 | Web `pnpm codegen:local` (round 4) | builds the server, prints its schema, regenerates `generated/graphql.ts`; the diff adds only `ExtensionUpdateFailureGql` and `updateFailure` | Pass | `IMP-33-web-codegen-local.log` |
+| IMP-34 | Server `pnpm typecheck` (round 4) | src and tests | Pass (production 0; test files 869 in 283 = baseline) | `IMP-34-server-typecheck.log` |
+| IMP-35 | Server units and guards (round 4), `--maxWorkers=4` | `tests/unit/computers/`, `application-computers/`, `agent-tools/`, `extensions/`, `api/`, `tests/architecture/` | **Pass**, 140 files, 1062 tests | `IMP-35-server-extensions-computers-units-and-architecture.log` |
+| IMP-36 | Web `pnpm typecheck` (round 4, after the spec move) | as IMP-25 | **Pass**: production 0, test files 85 in 35 = baseline | `IMP-36-web-typecheck.log` |
+| IMP-37 | Web guards (round 4) | as IMP-26, with the new keys and component | **Pass**. Its first run failed `guard:localization-boundary` (the zh-CN check imported the message files from `ExtensionsManager.spec`); the check moved to `localization/messages/__tests__/`, the failed log was replaced by the rerun | `IMP-37-web-guards.log` |
+| IMP-38 | Web focused specs (round 4), `--maxWorkers=2` | ExtensionsManager, ExtensionCard, ExtensionDialogs, extensionsStore, all `localization/messages/__tests__` and `localization/runtime/__tests__`, the literal audit, settings page, the two computer stores, ComputersPanel | **Pass**, 25 files, 136 tests | `IMP-38-web-focused-specs.log` |
+| IMP-39 | Rendered self-check (round 4) | R1–R10 again; R11: the failed Update (en); R11z: its steps in zh-CN in a 760 px window | **Pass**, R1–R11z; script `IMP-39-render/render.mjs` | `IMP-39-render/` |
 
 Each log's header gives its load at the start (36 to 88). The founder said not to wait for the load; checks ran one
 heavy run at a time with capped workers. The changes after a check that the later rows cover: the src fixes
@@ -245,7 +270,9 @@ heavy run at a time with capped workers. The changes after a check that the late
 changes reach (`reusing-test-results.md`): the server's computers module, its guards and typecheck; the web's
 typecheck, guards, focused specs and the rendered check. IMP-05 and IMP-08 stand for the rest of the server: round 2
 changed `computer-docker.ts`'s pull, a type nobody used and a comment. Electron (IMP-15, IMP-17) and the extensions
-(IMP-01) are unchanged.
+(IMP-01) are unchanged. Round 4 reran what SR-024 reaches: the server's extensions module (and the units around the
+engine role, the API types and the guards), its typecheck; the web codegen, typecheck, guards, the specs around the
+extensions card and the localization catalogs, and the rendered check. The package, Electron and skills are unchanged.
 
 - Base merged this round: `No`
 - Not run, and why: the live suites under `autobyteus-server-ts/tests/e2e/computers/` and
@@ -274,6 +301,12 @@ changed `computer-docker.ts`'s pull, a type nobody used and a comment. Electron 
   VIS-052), and New agent opens the create view. The create view's own data (MCP servers, tools, skills) is not in the
   fixture, so `R10b` shows Nuxt's error page for `GetMcpServers`: the create view was mounted; its content is not this
   ticket's and was not rendered here.
+- Round 4 (IMP-39, screenshots `R11a-update-failed-steps-en.png`, `R11b-update-failed-steps-zh-narrow.png`): the
+  fixture node answers the engine with `updateFailure {1.0.1, model download failed}`; the card shows its message line
+  "Update to 1.0.1 failed: model download failed", then the amber box (`role="alert"`) with the title naming 1.0.1 and
+  1.0.0 and the three numbered steps, the last naming 1.0.0; in zh-CN at 760 px the box is in Chinese, both versions
+  shown, inside the window, the steps wrapping cleanly. Update to 1.0.1 stays on the card for the retry. Inspected by
+  eye; nothing needed polish.
 - Corrected during the loop: the Computers tab's order inside a rank now keeps the node's order (no title tiebreak),
   so a new computer comes last and none moves.
 - Not exercised here: the computer's own window (Open → the embedded window and its AutoByteus) and the access code,
@@ -295,6 +328,9 @@ changed `computer-docker.ts`'s pull, a type nobody used and a comment. Electron 
   the user; a folder replaced by a link to `~/.ssh` is refused at use.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+- SR-024 first: on a real engine, a failed in-place Update (F-808-2's SKL-11) shows its error line and the steps;
+  pressing Update again clears them while it runs; a successful retry leaves no steps; Remove clears them.
 
 - The live suites under `autobyteus-server-ts/tests/e2e/computers/` against an isolated node and the real Computer
   Engine, and the final Mac run (the release gate: AC-001, AC-004, AC-026), only with the founder's word.

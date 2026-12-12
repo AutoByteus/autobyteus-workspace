@@ -223,6 +223,38 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     expect(await manager.callAction("hello", "echo", { json: 1, bytes: null })).toMatchObject({ version: "1.0.0", json: 1 });
   });
 
+  it("autobyteus-808 C-J: a failed Update is on the item (its version and the error's text) until the next Update starts or a Remove", async () => {
+    await installed();
+    const failing = (version: string) => publisher.publishPackage(describeTestExtension({ version }), {
+      serverSource: "export default { install() { throw new Error('model download failed'); }, status() {}, stop() {}, actions: {} };",
+    });
+    const updated = async (version: string) => {
+      await itemOf("hello", true);
+      await manager.update("hello");
+      await until(async () => {
+        const item = await itemOf("hello");
+        return item?.state === "installed" && item.starting === false && (item.installedVersion === version || item.updateFailure !== null);
+      }, `update to ${version} ended`);
+      return itemOf("hello");
+    };
+    publisher.publishCatalog([await failing("1.1.0")]);
+    expect(await updated("1.1.0")).toMatchObject({
+      installedVersion: "1.0.0", message: "Update to 1.1.0 failed: model download failed",
+      updateFailure: { version: "1.1.0", message: "model download failed" },
+    });
+    // The next Update clears it when it starts.
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
+    expect(await updated("1.2.0")).toMatchObject({ installedVersion: "1.2.0", message: "Ready (1.2.0).", updateFailure: null });
+    // A Remove clears it too: installed again, nothing of the failed Update is left.
+    publisher.publishCatalog([await failing("1.3.0")]);
+    expect((await updated("1.3.0"))?.updateFailure).toEqual({ version: "1.3.0", message: "model download failed" });
+    await manager.remove("hello");
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
+    await itemOf("hello", true);
+    await installed();
+    expect(await itemOf("hello")).toMatchObject({ installedVersion: "1.2.0", message: "Ready (1.2.0).", updateFailure: null });
+  });
+
   it("autobyteus-736 C-1 NAS-67: a version-2 routed provider is offered and installs; the item says its kind; in a container one that needs the computer's network is not available", async () => {
     const OWN_VPN = describeTestExtension({ id: "own-vpn", name: "Your VPN", contractVersion: 2, provides: "private-network", networkKind: "routed", needsHostNetwork: true });
     publisher.publishCatalog([await publisher.publishPackage(OWN_VPN), await publisher.publishPackage(describeTestExtension())]);

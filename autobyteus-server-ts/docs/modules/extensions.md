@@ -192,7 +192,9 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
   `package.new/` beside an installed `package/` too, each after its staged server part's `stop(ctx)` (autobyteus-770;
   nothing when `state.json` cannot be read; each under the extension's own lifecycle lock, so a running Install is
   never touched). **Update:** the same, with
-  the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"). **Remove:**
+  the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"), and the
+  item carries it as `updateFailure: { version, message }` (the version tried, the error's text) until an Update starts
+  or a Remove (autobyteus-808 C-J). **Remove:**
   stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
   only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
   `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed

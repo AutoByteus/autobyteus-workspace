@@ -541,7 +541,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   its window, `composables/useControlledComputerNodes.ts`; Delete, and the engine's Remove once it succeeded, remove
   that node from Controlled nodes through the list's own removal, with this app's credential). In another window than this node's own, the panels say
   the computers are managed in that node's own app. Off, Update and Remove stop the kept computers and remove the
-  temporary ones; Update asks first and names what stops; Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  temporary ones; Update asks first and names what stops; a failed Update (the item's `updateFailure`) shows the
+  retry steps under the card's message line (`EngineUpdateSteps.vue`, in the card's `notice` slot: Update again; if it
+  fails again, restart this computer and Update again; else keep the installed version and copy the line above for
+  help); Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
   running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
   An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.

@@ -13,6 +13,13 @@ export class ExtensionProgressGql {
 }
 
 /** One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field. */
+/** An extension's last failed Update (autobyteus-808 C-J). */
+@ObjectType()
+export class ExtensionUpdateFailureGql {
+  @Field(() => String) version!: string;
+  @Field(() => String) message!: string;
+}
+
 @ObjectType()
 export class ExtensionItemGql {
   @Field(() => String) id!: string;
@@ -35,6 +42,7 @@ export class ExtensionItemGql {
   @Field(() => Boolean, { nullable: true }) enabled!: boolean | null;
   @Field(() => Boolean, { nullable: true }) ready!: boolean | null;
   @Field(() => String, { nullable: true }) message!: string | null;
+  @Field(() => ExtensionUpdateFailureGql, { nullable: true }) updateFailure!: ExtensionUpdateFailureGql | null;
   @Field(() => Boolean) starting!: boolean;
   /** `available` · `needsNewerAutoByteus` · `none`. */
   @Field(() => String, { nullable: true }) update!: string | null;
@@ -55,6 +63,7 @@ const toItem = (item: ExtensionItem): ExtensionItemGql => ({
   translations: item.translations ? JSON.parse(JSON.stringify(item.translations)) : null,
   platforms: [...item.platforms],
   progress: item.progress ? { ...item.progress } : null,
+  updateFailure: item.updateFailure ? { ...item.updateFailure } : null,
 });
 const toList = (list: ExtensionList): ExtensionListGql => ({
   catalog: list.catalog, platform: list.platform, extensions: list.extensions.map(toItem),

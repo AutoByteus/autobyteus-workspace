@@ -80,6 +80,7 @@
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
           <span lang="en">{{ shownMessage }}</span>
         </p>
+        <slot name="notice" />
       </div>
 
       <!-- the one action of this state -->

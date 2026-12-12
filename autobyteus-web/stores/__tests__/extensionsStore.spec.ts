@@ -21,7 +21,7 @@ import { EXTENSIONS_POLL_INTERVAL_MS, useExtensionsStore } from '../extensionsSt
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: 'voice-input', name: 'Voice Input', description: 'Dictate.', translations: null, platforms: ['darwin-arm64'], provides: null, networkKind: null,
   state: 'notInstalled', catalogVersion: '1.0.0', notAvailableReason: null, progress: null, installedVersion: null,
-  enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, ...overrides,
+  enabled: null, ready: null, message: null, starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const list = (items: ExtensionItem[], catalog: ExtensionList['catalog'] = 'verified') => ({ data: { extensions: { catalog, platform: 'darwin-arm64', extensions: items } } })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
