@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1: SD handoff (SR-005), revised to SR-006 during the round | SR-004, SR-005, SR-006 | N/A | Fail (Design Impact) | 9.8; Design Walk 8 | AR27-001, AR27-002 |
 | ARCH-REV-002 | Round 2: SR-007 | SR-007 | Fail | Pass | 10; all 10 | AR27-001, AR27-002 (resolved) |
+| ARCH-REV-003 | Round 3: SR-008 (file-size deviation) | SR-008 | Pass | Pass | 10.0; Owner-To-File Mapping 9.5 | AR27-003 (new, Low) |
 
 ## Revision Entries
 
@@ -67,3 +68,30 @@ None.
   - overall rises from 9.8 to 10.
 - Recommended recipient: Implementation Engineer. The Solution Designer gets the informational notification.
 - Remaining risks or uncertainty: the residual risks in the report (808's final C-2, DEC-006, R-L4, the status budget, AC-007's drive case).
+
+### ARCH-REV-003 — SR-008: the part's file-size deviation
+
+- Canonical design review report: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/design-review-report.md`
+- Review round and trigger: round 3. SR-008 (commit `76e7ef5492`), after implementation raised a Design Impact: `server/index.mjs` will grow to about 600–620 non-empty lines, above the 500-line rule.
+- Triggering role, report path, and finding IDs: implementation via the Solution Designer; design-spec § Task Design Health (deliberate deviations), § Folder Boundary Check; N/A.
+- Relevant solution revision IDs: SR-008.
+- Prior authoritative decision: `Pass` (ARCH-REV-002).
+- Current authoritative decision: `Pass`, with one `Low` finding.
+- What changed: a recorded deviation from Principle 15 and the 500-line rule. I accept it because the reason holds:
+  - the package layout fixes the server part to one `server/index.mjs` (`extensions.md:59`);
+  - `packageFiles` ships only that file (`extension-package.mjs:39-42`);
+  - the rejected split would add a pack-time build step and ship the same file;
+  - the module stays one owner in fixed, headed sections.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR27-001 | Resolved | Resolved | SR-007 | unchanged in SR-008 |
+| AR27-002 | Resolved | Resolved | SR-007 | unchanged in SR-008 |
+
+- New or remaining finding IDs: AR27-003 (Low, category 9). The deviation cites contract §4 for "one self-contained ES module"; the text is in §2.
+- Material classification changes: none (Medium / High).
+- Score change and the findings behind it: category 9 drops from 10 to 9.5 (AR27-003). The overall average stays 10.0 at one decimal (9.95).
+- Recommended recipient: Solution Designer (confirmation; AR27-003 to fix in passing). Implementation continues: the code shape is unchanged.
+- Remaining risks or uncertainty: as in ARCH-REV-002.

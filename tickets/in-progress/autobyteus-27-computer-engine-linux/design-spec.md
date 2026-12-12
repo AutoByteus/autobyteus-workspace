@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002); SR-008 records the part's size exception, raised by implementation)
+- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002); SR-008 records the part's size exception, raised by implementation, its citation corrected for AR27-003)
 - Approved requirements baseline: `requirements-doc.md` SR-004, approved for linux-x64 by the founder 2026-12-12 (SR-002); scope narrowed by the founder's own decision that autobyteus-808 merges first (SR-004). linux-arm64 (AC-008) waits for DEC-006.
 - Behavior-defining supplements: none. Evidence supplements: `evidence/P-2/readonly-probes.md`, `evidence/P-2b/summary.md`, `evidence/P-2c/` (9p freshness), `folder-sharing-handoff-to-mac.md`.
 - User approval of the design: `Not required` (no new behavior; the founder's decisions DEC-001, DEC-007 are recorded). The shared description text changes for the Mac too (Mac delta list, below): the PTM brings it to the Mac PTM.
@@ -13,7 +13,7 @@
 
 ## Current-State Read
 
-- The Computer Engine package (`AutoByteus/autobyteus-extensions`, `computer-engine/`, 1.0.0, main `ac4ed3d`, unreleased) is one module, `server/index.mjs` (Node built-ins only, contract §4), built for one platform:
+- The Computer Engine package (`AutoByteus/autobyteus-extensions`, `computer-engine/`, 1.0.0, main `ac4ed3d`, unreleased) is one module, `server/index.mjs` (one self-contained ES module, contract §2, `extensions.md:59`; Node built-ins only, its header `index.mjs:9`), built for one platform:
   - `PLATFORM = 'darwin-arm64'` (`index.mjs:55`); `install` refuses another (`:441`, `TEXT.noBuild`);
   - one flat `PINS` (`:31-52`): Lima Darwin-arm64, Ubuntu arm64 image, Docker Engine linux-aarch64, Docker CLI darwin-aarch64;
   - `vmYaml` (`:166-193`) hard-codes `vmType: vz`, `arch: aarch64`, `mountType: virtiofs`, and mounts each host folder at its own path;
@@ -98,7 +98,7 @@ The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new
   - Ruled out: *Data contract* (no field added: C-2 unchanged by this ticket; 808 owns its change); *Persisted data* (none); *Hidden dependency* (the host probe is passed in like `pins`/`env` today).
 - Deliberate deviations: one (SR-008, raised by implementation).
   - Principle 15 and the implementation rule of at most 500 effective non-empty lines per source file: `computer-engine/server/index.mjs` grows from 491 to about 600–620 non-empty lines and stays one file.
-  - Why the reason holds: the extension contract §4 makes the server part "one self-contained ES module, Node built-ins only", and `scripts/pack.mjs` / `packageFiles` ship only that file under `server/`. The contract is out of scope (requirements § Out Of Scope).
+  - Why the reason holds: the extension contract §2 makes the package's server part "one self-contained ES module" (`autobyteus-server-ts/docs/modules/extensions.md:59`), and `packageFiles` (`scripts/lib/extension-package.mjs:39-42`) ships only `server/index.mjs` under `server/`; Node built-ins only is the module's own rule (`index.mjs:9`). The contract is out of scope (requirements § Out Of Scope).
   - Rejected alternative: splitting the source into `server/src/*.mjs` bundled at pack time. It adds a build step to a package that has none, changes `pack.mjs` and how the tests import the part, and the shipped artifact would still be one file.
   - Compensation: the module keeps the section order of § Draft File Responsibility Mapping, each section with a one-line header comment (pins per platform → `BUILDS` → `TEXT` → host probe, `HOST_STEPS` and `hostCheck` → layout and socket check → run/sha → `vmYaml` → provisioning → `createComputerEngine`).
   - Code review checks the exception against this record, not against the general limit.
@@ -323,13 +323,13 @@ Collaborators: `createComputerEngine({ builds = BUILDS, env = process.env, host 
 
 | Area | Owns | Spines | Decision | Notes |
 | --- | --- | --- | --- | --- |
-| extensions repo `computer-engine/` | builds, host check, VM description | DS-001…DS-004 | Extend | one module (contract §4) |
+| extensions repo `computer-engine/` | builds, host check, VM description | DS-001…DS-004 | Extend | one module (contract §2) |
 | core `tests/e2e/computers/` | Linux gates | — | Extend | no source change |
 | core docs | Linux facts | — | Extend | |
 
 ## Draft File Responsibility Mapping
 
-The part stays one file by contract (§4: one self-contained ES module). Sections inside it in this order: pins per platform → `BUILDS` → `TEXT` → host probe and `hostCheck` → layout/socket check → run/sha → `vmYaml` (+ `mountPointOf`) → provisioning → `createComputerEngine`.
+The part stays one file by contract (§2: one self-contained ES module; `packageFiles` ships only it). Sections inside it in this order: pins per platform → `BUILDS` → `TEXT` → host probe and `hostCheck` → layout/socket check → run/sha → `vmYaml` (+ `mountPointOf`) → provisioning → `createComputerEngine`.
 
 ## Reusable Owned Structures Check
 
@@ -413,7 +413,7 @@ New package tests (scripted host, no VM):
 
 | Path | Depth | Clear? | Risk | Note |
 | --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | Mixed Justified | Yes | Low | one module by contract §4; it passes the 500-line limit by recorded exception (Task Design Health, deviations; SR-008) |
+| `computer-engine/server/index.mjs` | Mixed Justified | Yes | Low | one module by contract §2; it passes the 500-line limit by recorded exception (Task Design Health, deviations; SR-008) |
 
 ## Derived Layering
 

@@ -112,3 +112,5 @@
 - Trigger: the implementation engineer measured `computer-engine/server/index.mjs` at 491 non-empty lines today, about 600–620 after the design. That passes the 500-line limit, and the design did not address it.
 - Decision: option (a), a recorded deviation in `design-spec.md` § Task Design Health. The contract §4 forces one self-contained module. Splitting it with a bundling step at pack time (option b) adds a build step and changes `pack.mjs` and the test imports for the same shipped file. The section order is kept as the compensation, and code review checks the exception against the record.
 - 808 not merged yet: implementation builds against `ac4ed3d` on a local branch and rebases at 808's merge. Phase 2 live runs wait for the rebase. The PTM is asked to tell the implementation engineer when 808 merges.
+
+- AR27-003 (Low, ARCH-REV-003 Pass): the citation is corrected. The rule is in contract §2 (`extensions.md:59`) with `packageFiles` (`extension-package.mjs:39-42`); "Node built-ins only" is the module's own header (`index.mjs:9`). §4 stays cited only where the server part's interface is meant (DS-001's Failed message).

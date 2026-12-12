@@ -5,15 +5,15 @@
 - Upstream Requirements Doc: `requirements-doc.md` (SR-004 basis, approved for linux-x64; DEC-006 open)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-006)
-- Reviewed Design Spec: `design-spec.md` at branch `design/autobyteus-27-computer-engine-linux` @ `db1d1895da` (SR-007)
+- Reviewed Design Spec: `design-spec.md` at branch `design/autobyteus-27-computer-engine-linux` @ `76e7ef5492` (SR-008)
 - Supplemental Task Artifacts Reviewed: `evidence/P-2/readonly-probes.md` (cited), `evidence/P-2b/summary.md`, `evidence/P-2c/summary.md`, `folder-sharing-handoff-to-mac.md`, `phase1-recommendation.md` §3a (the `QEMU_STEP` source), `probes/p2b/engine-part-linux.mjs`
-- Relevant Solution Revision IDs: SR-004, SR-005, SR-006, SR-007
+- Relevant Solution Revision IDs: SR-004, SR-005, SR-006, SR-007, SR-008
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: `2`
-- Trigger: SR-007, the Solution Designer's answer to ARCH-REV-001 (AR27-001, AR27-002).
-- Prior Review Round Reviewed: `1` (`ARCH-REV-001`, Fail)
-- Latest Authoritative Round: `2`
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: `3`
+- Trigger: SR-008. Implementation raised a Design Impact: `server/index.mjs` will pass the 500-line rule, and the design records a deviation.
+- Prior Review Round Reviewed: `2` (`ARCH-REV-002`, Pass)
+- Latest Authoritative Round: `3`
 - Current-State Evidence Basis:
   - package `AutoByteus/autobyteus-extensions` `computer-engine/` @ `ac4ed3d` (read-only clone `/tmp/ab27-ro/ext`);
   - core at `origin/personal` `a8d348cd22` (the ticket worktree): `computer-engine-role.ts`, `extension-manager.ts`, `server-part-host.ts`, `computer-images.ts`, the live suites and `test-engine-host.mjs`;
@@ -194,7 +194,7 @@ Empty indirection check: `Pass`. The host probe sits at a real I/O boundary, wit
 
 | File | Singular | Matches Owner | Re-Tightened | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | Pass (one module by contract §4) | Pass | N/A | Pass | — |
+| `computer-engine/server/index.mjs` | Pass — deviation recorded, reason holds (SR-008; design-spec § Task Design Health) | Pass | N/A | Pass | About 600–620 non-empty lines, above the 500-line rule. The contract fixes the package to one `server/index.mjs` (`docs/modules/extensions.md:59`, §2), and `packageFiles` ships only that file (`scripts/lib/extension-package.mjs:39-42`). A source split bundled at pack time would add a build step and ship the same one file. The module still holds one owner (the part), in fixed, headed sections. One citation is wrong; see AR27-003 (Low). |
 | `computer-engine/extension.json` | Pass | Pass | N/A | Pass | — |
 | `tests/computer-engine.test.mjs` | Pass | Pass | N/A | Pass | — |
 | core live suites and `test-engine-host.mjs` | Pass | Pass | N/A | Pass | Inventoried line by line, split between 808 and this ticket (SR-007). Every cited line matches the code at `a8d348cd22`. |
@@ -276,11 +276,27 @@ None. REQ-002 itself names every refusal outcome.
 
 ## Review Decision
 
-`Pass`. Every category is at 10, and no finding is open.
+`Pass`. One `Low` finding (AR27-003) is open in category 9; every other category is at 10.
 
 ## Findings
 
-None open. AR27-001 and AR27-002 are resolved in SR-007; see `architecture-review-revision-record.md` ARCH-REV-002.
+AR27-001 and AR27-002 are resolved in SR-007 (ARCH-REV-002).
+
+### AR27-003 — The size deviation cites the wrong contract section
+
+- Type: Design Impact (how the design is written).
+- Severity: `Low`. It lowers category 9 (`Owner-To-File Mapping`).
+- Protects: the recorded deviation that code review checks the file against (REQ-001: the part as the contract defines it).
+- Scope status: Within Approved Scope. Changes approved behavior: No.
+- Problem: the deviation quotes "contract §4 … one self-contained ES module, Node built-ins only".
+  - The words "one self-contained ES module" are in §2 (The package, `docs/modules/extensions.md:59`).
+  - §4 (`:75`) is the server part's interface.
+  - "Node built-ins only" comes from the module's own header (`index.mjs:9`).
+
+  The reason still holds; only the citation is off.
+- Required update: cite §2 (`extensions.md:59`) and `packageFiles` (`scripts/lib/extension-package.mjs:39-42`) as the basis. Name the header comment as the source of "Node built-ins only".
+- Why proportionate: a one-line correction, so the exception code review checks against points at the right rule.
+- Recommended recipient: Solution Designer, in passing. It does not block implementation.
 
 ## Review Scorecard
 
@@ -294,11 +310,11 @@ None open. AR27-001 and AR27-002 are resolved in SR-007; see `architecture-revie
 | 6 | `Dependency Graph` | 10 (carried; no edge added) | — |
 | 7 | `Interface Boundaries` | 10 (carried) | — |
 | 8 | `Shared Structures` | 10 (carried) | — |
-| 9 | `Owner-To-File Mapping` | 10 (AR27-002 resolved) | — |
+| 9 | `Owner-To-File Mapping` | 9.5 (SR-008 deviation accepted; citation wrong) | AR27-003 (Low) |
 | 10 | `Removal And Legacy` | 10 (`QEMU_STEP` → `HOST_STEPS`; §3a marked superseded) | — |
 | 11 | `Design Walk` | 10 (AR27-001 resolved) | — |
 
-Overall: 10 / 10.
+Overall: 10.0 / 10 (9.95). Pass bar met: every category is at 9.5 or above.
 
 ## Classification
 
@@ -323,8 +339,9 @@ Implementation Engineer (`/implementation_engineer`). The Solution Designer gets
 
 - Review Decision: `Pass`.
 - Material-Premise Gate: `Pass`.
-- Score: overall 10 / 10; no category below 10.
+- Score: overall 10.0 / 10. Below 10: category 9 `Owner-To-File Mapping` 9.5 (AR27-003, Low).
 - Notes:
+  - SR-008: the file-size deviation is accepted. Code review should check the part against the recorded section order and headers.
   - Implementation follows the design's own change sequence: 808 merges first, then the rebase.
   - Nothing merges into `personal` before 808, the PTM's check with the Mac PTM, and the Mac's rerun with the founder's word.
   - Nothing is released without the founder's word.
