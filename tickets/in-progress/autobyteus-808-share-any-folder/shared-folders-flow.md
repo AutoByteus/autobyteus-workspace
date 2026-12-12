@@ -39,7 +39,7 @@
 1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files → it appears in the list under AutoByteus-Shared, "Can read".
 2. A folder the user makes inside AutoByteus-Shared with Finder/Files appears in the list too, the next time the list is shown.
 3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
-4. The user can switch any of these folders to **Can read and change**. It applies to computers created from then on.
+4. The user can switch any of these folders, and AutoByteus-Shared itself, to **Can read and change** ("Can read" is the default). Each has its own access: a computer given the whole AutoByteus-Shared gets AutoByteus-Shared's access; a computer given a folder inside it gets that folder's. It applies to computers created from then on.
 5. **It works at once, also while computers are running.** Running computers keep what they had.
 6. Removing: folders inside AutoByteus-Shared are not removed from the list. To stop sharing one, the user moves it out of AutoByteus-Shared, or deletes it, in Finder/Files. The row's menu says so and offers **Open** for that.
 
@@ -76,7 +76,11 @@
      - **With AutoByteus inside**: a separate AutoByteus with its own agents and data, in its own computer.
    - The default kind is **Plain** on Mac and Linux, where AutoByteus already runs on the computer itself.
    - The user ticks folders from the Shared folders list (each with its access).
-   - It starts and opens. The first computer ever also downloads the desktop (about 1.2 GB, about 2 minutes); the screen says so with progress. Later computers start in seconds.
+   - It starts and opens. The first computer of a kind downloads once, with progress (times measured on this Mac's connection; they vary):
+     - **Plain**: the desktop, about 1.2 GB, about 2 minutes;
+     - **With AutoByteus inside**: about 2.3 GB, about 4 minutes, when nothing is downloaded yet; about 1.1 GB, about 2 minutes, when a Plain computer already downloaded the desktop (the AutoByteus image is built on the same desktop, so they share it);
+     - after an AutoByteus update, a computer with AutoByteus inside downloads the new release at its next start (up to about 1.1 GB), with the same progress.
+     - Later computers of a kind start in seconds.
    - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
 3. **Open** shows the computer's screen in a window the user can type and click in (the same screen viewer as the Computers tab of a conversation).
 4. **Kept means kept:**
@@ -116,6 +120,9 @@
 | The Computer Engine is turned off or removed | No list; the list is kept on the node for when it comes back. |
 
 ### 7. What the engine's own page says ("How it works")
+
+- Its status line: "Running", or "Stopped: starts when a computer starts" (today's "starts when an agent creates a computer" is wrong once the user starts kept computers).
+- The page reports its height to AutoByteus like the other extensions' pages (contract §5 `{resize}`); today it never does, so "Loading…" stays drawn over it and the frame stays 120 px high (a bug at `autobyteus-extensions@ac4ed3d` `computer-engine/ui/index.html`, fixed in this ticket since it edits this page).
 
 - Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
 - Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
