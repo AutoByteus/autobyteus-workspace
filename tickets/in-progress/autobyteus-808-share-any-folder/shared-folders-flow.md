@@ -9,8 +9,8 @@
 | Word | Meaning |
 | --- | --- |
 | **AutoByteus-Shared** | One folder in the user's home, `~/AutoByteus-Shared`. It exists once the Computer Engine is installed. Anything in it can reach computers, with no restart. |
-| **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus-Shared and the folders inside it, then the other folders the user added. |
-| **Can read / Can read and change** | The access a folder gives computers. "Can read" is the default. |
+| **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus-Shared (with the names of the folders inside it), then the other folders the user added. |
+| **Can read / Can read and change** | The access a listed folder gives computers. "Can read" is the default. Everything inside the folder has the same access (the founder: "the parent folder and all the subfolders are inherited"). |
 | **Restart the Computer Engine** | Stop and start its virtual machine. Every running computer closes; their workspace files stay. |
 
 ## How the system behaves (facts the flow rests on)
@@ -36,10 +36,10 @@
 
 ### 2. The everyday way: AutoByteus-Shared (no restart, ever)
 
-1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files → it appears in the list under AutoByteus-Shared, "Can read".
+1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files → its name appears under AutoByteus-Shared (no access of its own: it has AutoByteus-Shared's).
 2. A folder the user makes inside AutoByteus-Shared with Finder/Files appears in the list too, the next time the list is shown.
 3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
-4. The user can switch any of these folders, and AutoByteus-Shared itself, to **Can read and change** ("Can read" is the default). Each has its own access: a computer given the whole AutoByteus-Shared gets AutoByteus-Shared's access; a computer given a folder inside it gets that folder's. It applies to computers created from then on.
+4. AutoByteus-Shared has one access, "Can read" by default, switchable to **Can read and change**. Everything inside it has that access: the folders inside it are listed by name only, with **Open**, and no access menu of their own. A change applies to computers created from then on.
 5. **It works at once, also while computers are running.** Running computers keep what they had.
 6. Removing: folders inside AutoByteus-Shared are not removed from the list. To stop sharing one, the user moves it out of AutoByteus-Shared, or deletes it, in Finder/Files. The row's menu says so and offers **Open** for that.
 
