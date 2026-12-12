@@ -1,6 +1,6 @@
 // autobyteus-27 IMP-05: the real Computer Engine part (the package's default export, real host probe, real pins) on this
 // Linux machine: install, status, start with one read-only and one writable folder, the 9p mounts, a container, stop,
-// then everything removed. Not the live suites (they wait for 808's /host layout); the folders here are below
+// then everything removed. Not the live suites (they wait for 808's folder mechanism); the folders here are below
 // /home/ryan-ai/hdd_drive, which Lima accepts as their own mount points.
 //
 //   node IMP-05-real-part-smoke.mjs <path to computer-engine/server/index.mjs> <data root> <downloads folder>
