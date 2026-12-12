@@ -1,0 +1,27 @@
+# AE-03-nuxt Sat Dec 12 19:20:35 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+19:20  up 11 days,  1:44, 9 users, load averages: 106.14 65.78 57.63
+ ✓ stores/__tests__/managedComputersStore.spec.ts (13 tests) 20ms
+ ✓ components/workspace/tools/__tests__/ComputersPanel.spec.ts (10 tests) 1629ms
+ ✓ components/settings/extensions/__tests__/ExtensionCard.spec.ts (12 tests) 55ms
+ ✓ stores/__tests__/extensionsStore.spec.ts (10 tests) 17ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (8 tests) 47ms
+ ✓ stores/__tests__/sharedFoldersStore.spec.ts (7 tests) 7ms
+ ✓ services/extensions/__tests__/extensionPageBridge.spec.ts (7 tests) 132ms
+ ✓ utils/__tests__/computersClient.spec.ts (5 tests) 4ms
+ ✓ components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts (4 tests) 16ms
+ ✓ tests/integration/product-license-packaging.integration.test.ts (4 tests | 1 skipped) 4ms
+ ✓ tests/integration/isolated-launch-marker.integration.test.ts (4 tests | 1 skipped) 3ms
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 22ms
+ ✓ components/settings/extensions/__tests__/ExtensionDialogs.spec.ts (2 tests) 14ms
+ ✓ services/extensions/__tests__/extensionActionClient.spec.ts (3 tests) 5ms
+ ✓ composables/__tests__/useControlledComputerNodes.spec.ts (3 tests) 3ms
+ ✓ utils/__tests__/computerToolResult.spec.ts (3 tests) 2ms
+ ↓ tests/integration/private-network-one-click-pair.integration.test.ts (1 test | 1 skipped)
+ ✓ tests/integration/voice-input-extension.integration.test.ts (2 tests) 385ms
+
+ Test Files  893 passed | 1 skipped (894)
+      Tests  7065 passed | 3 skipped (7068)
+   Start at  19:20:38
+   Duration  942.68s (transform 28.25s, setup 1340.12s, collect 118.18s, tests 94.03s, environment 124.76s, prepare 77.24s)
+
+exit 0

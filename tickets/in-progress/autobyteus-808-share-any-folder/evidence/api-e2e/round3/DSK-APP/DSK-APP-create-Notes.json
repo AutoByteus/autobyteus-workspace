@@ -1,0 +1,44 @@
+{
+  "header": "# DSK-APP/DSK-APP-create-Notes | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs create Notes",
+  "step": "create",
+  "label": "Notes",
+  "at": "2026-12-12T21:03:34.459Z",
+  "form": "New computer Name Kind Plain A Linux desktop with a browser, for agents to browse and work in. With AutoByteus A separate AutoByteus with its own agents and data. Folders it can use AutoByteus-Shared Read The first computer with AutoByteus downloads it once: about 1.1 GB, about 2 minutes. Cancel Create",
+  "readyMs": 7612,
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "title": "Notes",
+  "target": "cmp_61e5c803bf",
+  "mode": "View only",
+  "row": {
+    "computerId": "cmp_61e5c803bf",
+    "text": "Notes Running With AutoByteus · No folders Open Stop",
+    "state": "Running"
+  },
+  "entry": {
+    "id": "remote-05205785-d098-4280-adef-0b0734d29b25",
+    "name": "Notes",
+    "nodeId": "srv_0ArA1BABBOJXqBDhDERov0DzwsitqLmL",
+    "baseUrl": "http://127.0.0.1:61627",
+    "nodeType": "remote"
+  },
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-05205785-d098-4280-adef-0b0734d29b25",
+      "name": "Notes",
+      "nodeId": "srv_0ArA1BABBOJXqBDhDERov0DzwsitqLmL",
+      "baseUrl": "http://127.0.0.1:61627",
+      "nodeType": "remote"
+    }
+  ],
+  "ok": true
+}

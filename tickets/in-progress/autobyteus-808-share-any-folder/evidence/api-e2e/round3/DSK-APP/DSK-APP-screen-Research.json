@@ -1,0 +1,29 @@
+{
+  "header": "# DSK-APP/DSK-APP-screen-Research | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs screen Research",
+  "step": "screen",
+  "label": "Research",
+  "at": "2026-12-12T21:00:51.565Z",
+  "readyMs": 29,
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "title": "Research",
+  "target": "cmp_a7c05643b6",
+  "mode": "View only",
+  "row": {
+    "computerId": "cmp_a7c05643b6",
+    "text": "Research Running Plain · No folders Open Stop",
+    "state": "Running"
+  },
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": null,
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    }
+  ],
+  "ok": true
+}

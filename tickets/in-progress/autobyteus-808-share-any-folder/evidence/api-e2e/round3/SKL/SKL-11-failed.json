@@ -1,0 +1,49 @@
+{
+  "header": "# SKL-11 Sat Dec 12 19:10:06 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-SKL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery.sh",
+  "start": {
+    "state": "updating",
+    "updateFailure": null
+  },
+  "seen": [
+    "Downloading Computer Engine 1.0.1",
+    "Updating to Lima 2.3.1",
+    "Starting the virtual machine"
+  ],
+  "listing": {
+    "catalog": "verified",
+    "platform": "darwin-arm64",
+    "extensions": [
+      {
+        "id": "computer-engine",
+        "name": "Computer Engine",
+        "description": "Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password.",
+        "translations": {
+          "zh-CN": {
+            "name": "计算机引擎",
+            "description": "在这台电脑上的一个小型 Linux 虚拟机中为你和你的智能体运行计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。无需管理员密码。"
+          }
+        },
+        "platforms": [
+          "darwin-arm64"
+        ],
+        "provides": "computer-engine",
+        "networkKind": null,
+        "state": "installed",
+        "catalogVersion": "1.0.1",
+        "notAvailableReason": null,
+        "progress": null,
+        "installedVersion": "1.0.0",
+        "enabled": true,
+        "ready": false,
+        "message": "Update to 1.0.1 failed: The virtual machine did not start: time=\"2026-12-12T19:15:33+01:00\" level=info msg=\"Using the existing instance `c`\" | time=\"2026-12-12T19:15:33+01:00\" level=info msg=\"Starting the instance `c` with internal VM driver `vz`\" | time=\"2026-12-12T19:15:33+01:00\" level=fatal msg=\"open /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-37d8ab/vm/c8ce75/c/disk: permission denied\"",
+        "starting": false,
+        "update": "available",
+        "failureMessage": null,
+        "updateFailure": {
+          "version": "1.0.1",
+          "message": "The virtual machine did not start: time=\"2026-12-12T19:15:33+01:00\" level=info msg=\"Using the existing instance `c`\" | time=\"2026-12-12T19:15:33+01:00\" level=info msg=\"Starting the instance `c` with internal VM driver `vz`\" | time=\"2026-12-12T19:15:33+01:00\" level=fatal msg=\"open /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-37d8ab/vm/c8ce75/c/disk: permission denied\""
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "header": "# DSK-APP/DSK-APP-delete-Lab | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs delete Lab",
+  "step": "delete",
+  "label": "Lab",
+  "at": "2026-12-12T21:03:25.295Z",
+  "row": {
+    "computerId": "cmp_f6160ba5db",
+    "text": "Lab Running With AutoByteus · No folders Open Stop",
+    "state": "Running"
+  },
+  "entryBefore": {
+    "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+    "name": "Lab",
+    "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+    "baseUrl": "http://127.0.0.1:61145",
+    "nodeType": "remote"
+  },
+  "dialog": "Delete Lab? Its logins, browser settings and programs go. Its workspace folder stays on this computer. Cancel Delete",
+  "entryAfter": "gone",
+  "deleteMs": 2026,
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    }
+  ],
+  "ok": true
+}

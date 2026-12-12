@@ -104,3 +104,132 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-12 18:13 | AE-03-typecheck (2) | Completed | exit 0 | round2/AE-03-typecheck.log |
 | 2026-12-12 18:13 | AE-01-server (2) | Started | | pnpm -C autobyteus-server-ts typecheck |
 | 2026-12-12 18:14 | AE-01-server (2) | Completed | exit 0 | round2/AE-01-server.log |
+| 2026-12-12 19:04 | SKL-clone (3) | Started | | git clone -q --no-local --depth=1 --single-branch --no-tags -b codex/autobyteus-808-api-e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e /private/tmp/ab808w |
+| 2026-12-12 19:05 | SKL-clone (3) | Completed | exit 0 | round3/SKL-clone.log |
+| 2026-12-12 19:05 | SKL-pins (3) | Started | | env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/p2/fetch.sh /private/tmp/ab808d |
+| 2026-12-12 19:07 | SKL-pins (3) | Completed | exit 0 | round3/SKL-pins.log |
+| 2026-12-12 19:07 | SKL-install (3) | Started | | pnpm install --frozen-lockfile |
+| 2026-12-12 19:07 | SKL-install (3) | Completed | exit 0 | round3/SKL-install.log |
+| 2026-12-12 19:07 | SKL-build (3) | Started | | pnpm -C autobyteus-server-ts build |
+| 2026-12-12 19:09 | SKL-build (3) | Completed | Interrupted | platform restart, no exit; repeat build only |
+| 2026-12-12 19:09 | SKL-build-resume (3) | Started | | pnpm -C autobyteus-server-ts build |
+| 2026-12-12 19:10 | SKL-build-resume (3) | Completed | exit 0 | round3/SKL-build-resume.log |
+| 2026-12-12 19:10 | SKL-11 (3) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-SKL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery.sh |
+| 2026-12-12 19:12 | SKL-11 (3) | Checkpoint | | older test package installed, stopped and ready; kept desktop next |
+| 2026-12-12 19:16 | SKL-11 (3) | Completed | exit 0 | round3/SKL-11.log |
+| 2026-12-12 19:16 | AE-03-prep (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web exec nuxt prepare |
+| 2026-12-12 19:16 | AE-03-prep (3) | Completed | exit 0 | round3/AE-03-prep.log |
+| 2026-12-12 19:16 | SKL-11-card (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery-card.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round3/SKL |
+| 2026-12-12 19:16 | SKL-11-card (3) | Completed | exit 0 | round3/SKL-11-card.log |
+| 2026-12-12 19:17 | AE-03-codegen (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web codegen:check |
+| 2026-12-12 19:17 | AE-03-codegen (3) | Completed | exit 0 | round3/AE-03-codegen.log |
+| 2026-12-12 19:17 | AE-01-server (3) | Started | | pnpm -C autobyteus-server-ts typecheck |
+| 2026-12-12 19:18 | AE-01-server (3) | Completed | exit 0 | round3/AE-01-server.log |
+| 2026-12-12 19:18 | AE-03-typecheck (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web typecheck |
+| 2026-12-12 19:19 | AE-03-typecheck (3) | Completed | exit 0 | round3/AE-03-typecheck.log |
+| 2026-12-12 19:19 | AE-03-electron (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:electron --run --maxWorkers=2 |
+| 2026-12-12 19:20 | AE-03-electron (3) | Completed | exit 0 | round3/AE-03-electron.log |
+| 2026-12-12 19:20 | AE-03-nuxt (3) | Started | | env -i HOME=/private/tmp/ab808t/web PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2 |
+| 2026-12-12 19:26 | AE-03-nuxt (3) | Checkpoint | | 285 file passes reported |
+| 2026-12-12 19:31 | AE-03-nuxt (3) | Checkpoint | | 596 file passes reported |
+| 2026-12-12 19:36 | AE-03-nuxt (3) | Completed | exit 0 | round3/AE-03-nuxt.log |
+| 2026-12-12 19:36 | AE-04-prep (3) | Started | | pnpm -C autobyteus-server-ts test:integration:prepare |
+| 2026-12-12 19:36 | AE-04-prep (3) | Completed | exit 0 | round3/AE-04-prep.log |
+| 2026-12-12 19:36 | AE-04 (3) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/e2e TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm test:e2e |
+| 2026-12-12 19:41 | AE-04 (3) | Checkpoint | | 0 pass reports; ongoing |
+| 2026-12-12 19:46 | AE-04 (3) | Checkpoint | | 21 file passes, 51 gated; first checkpoint count ignored ANSI color |
+| 2026-12-12 19:52 | AE-04 (3) | Checkpoint | | 34 file passes, 70 gated; first checkpoint count ignored ANSI color |
+| 2026-12-12 19:56 | AE-04 (3) | Checkpoint | | 57 file passes, 102 gated; first checkpoint count ignored ANSI color |
+| 2026-12-12 20:01 | AE-04 (3) | Checkpoint | | 68 file passes, 127 gated; first checkpoint count ignored ANSI color |
+| 2026-12-12 20:07 | AE-04 (3) | Checkpoint | | 107 file passes, 156 gated; first checkpoint count ignored ANSI color |
+| 2026-12-12 20:11 | AE-04 (3) | Completed | exit 0 | round3/AE-04.log |
+| 2026-12-12 20:11 | AE-05-build (3) | Started | | env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web build:mobile-web |
+| 2026-12-12 20:11 | AE-05-build (3) | Completed | exit 0 | round3/AE-05-build.log |
+| 2026-12-12 20:11 | AE-05 (3) | Started | | env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/private/tmp/ab808t/AE-05 |
+| 2026-12-12 20:16 | AE-05 (3) | Checkpoint | | 12 pass reports; ongoing |
+| 2026-12-12 20:21 | AE-05 (3) | Checkpoint | | 26 pass reports; ongoing |
+| 2026-12-12 20:26 | AE-05 (3) | Checkpoint | | 35 pass reports; ongoing |
+| 2026-12-12 20:31 | AE-05 (3) | Checkpoint | | 41 pass reports; ongoing |
+| 2026-12-12 20:36 | AE-05 (3) | Checkpoint | | 58 pass reports; ongoing |
+| 2026-12-12 20:41 | AE-05 (3) | Checkpoint | | 66 pass reports; ongoing |
+| 2026-12-12 20:46 | AE-05 (3) | Checkpoint | | 72 pass reports; ongoing |
+| 2026-12-12 20:51 | AE-05 (3) | Checkpoint | | 77 pass reports; ongoing |
+| 2026-12-12 20:56 | AE-05 (3) | Checkpoint | | 87 pass reports; ongoing |
+| 2026-12-12 21:01 | AE-05 (3) | Checkpoint | | 94 pass reports; ongoing |
+| 2026-12-12 21:06 | AE-05 (3) | Checkpoint | | 106 pass reports; ongoing |
+| 2026-12-12 21:11 | AE-05 (3) | Checkpoint | | 122 pass reports; ongoing |
+| 2026-12-12 21:16 | AE-05 (3) | Checkpoint | | 134 pass reports; ongoing |
+| 2026-12-12 21:21 | AE-05 (3) | Checkpoint | | 146 pass reports; ongoing |
+| 2026-12-12 21:22 | AE-05 (3) | Completed | exit 1 | round3/AE-05.log |
+| 2026-12-12 21:22 | AE-05-timing (3) | Started | | env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-5 --output-dir=/private/tmp/ab808t/AE-05-timing |
+| 2026-12-12 21:25 | AE-05-timing (3) | Completed | exit 0 | round3/AE-05-timing.log |
+| 2026-12-12 21:25 | AE-05-83-5 (3) | Started | | env -i HOME=/private/tmp/ab808t/msp-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-5 --output-dir=/private/tmp/ab808t/AE-05-83-5 |
+| 2026-12-12 21:27 | AE-05-83-5 (3) | Completed | exit 0 | round3/AE-05-83-5.log |
+| 2026-12-12 21:27 | CEL (3) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-CEL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-(0[23789]&#124;1[23])  --no-watch --reporter=verbose |
+| 2026-12-12 21:31 | CEL (3) | Checkpoint | | CEL-02.json CEL-09.json  |
+| 2026-12-12 21:33 | CEL (3) | Completed | exit 0 | round3/CEL.log |
+| 2026-12-12 21:34 | DSK-clone (3) | Started | | git clone -q --no-local --depth=1 --single-branch --no-tags -b codex/autobyteus-808-api-e2e /private/tmp/ab808w /private/tmp/ab808z |
+| 2026-12-12 21:35 | DSK-clone (3) | Completed | exit 0 | round3/DSK-clone.log |
+| 2026-12-12 21:35 | DSK-install (3) | Started | | pnpm install --frozen-lockfile |
+| 2026-12-12 21:35 | DSK-install (3) | Completed | exit 0 | round3/DSK-install.log |
+| 2026-12-12 21:35 | DSK-APP-build (3) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/pkg-home TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false pnpm -C autobyteus-web build:electron:mac -- --arm64 |
+| 2026-12-12 21:37 | DSK-APP-build (3) | Completed | exit 1 | round3/DSK-APP-build.log |
+| 2026-12-12 21:38 | DSK-clone-r2 (3) | Started | | git clone -q --no-local --depth=1 --single-branch --no-tags -b codex/autobyteus-808-api-e2e /private/tmp/ab808w /private/tmp/ab808z |
+| 2026-12-12 21:40 | DSK-clone-r2 (3) | Completed | exit 0 | round3/DSK-clone-r2.log |
+| 2026-12-12 21:40 | DSK-install-r2 (3) | Started | | pnpm install --frozen-lockfile |
+| 2026-12-12 21:40 | DSK-install-r2 (3) | Completed | exit 0 | round3/DSK-install-r2.log |
+| 2026-12-12 21:40 | DSK-APP-build-r2 (3) | Started | | env -i npm_config_store_dir=/Users/normy/Library/pnpm/store PATH=<PATH> HOME=/private/tmp/ab808t/pkg-home TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false pnpm -C autobyteus-web build:electron:mac -- --arm64 |
+| 2026-12-12 21:41 | DSK-APP-build-r2 | Checkpoint | typecheck PASS, inner frozen install and Prisma generation passed | round3/DSK-APP-build-r2.log |
+| 2026-12-12 21:46 | DSK-APP-build-r2 (3) | Completed | exit 0 | round3/DSK-APP-build-r2.log |
+| 2026-12-12 21:46 | DSK-verify (3) | Started | | env -i HOME=/private/tmp/ab808t/pkg-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ bash /private/tmp/ab808t/DSK-verify.sh |
+| 2026-12-12 21:46 | DSK-verify (3) | Completed | exit 0 | round3/DSK-verify.log |
+| 2026-12-12 21:46 | DSK-packaged-tests (3) | Started | | env -i HOME=/private/tmp/ab808t/pkg-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm -C autobyteus-web test:nuxt tests/integration/product-license-packaging.integration.test.ts tests/integration/isolated-launch-marker.integration.test.ts --run --maxWorkers=2 |
+| 2026-12-12 21:47 | DSK-packaged-tests (3) | Completed | exit 0 | round3/DSK-packaged-tests.log |
+| 2026-12-12 21:47 | SKL-images (3) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/image-home TMPDIR=/private/tmp/ab808t AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-images.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e |
+| 2026-12-12 21:50 | SKL-images | Checkpoint | isolated VM installed (148152 ms), started (7466 ms); image pull | round3/SKL-images.log |
+| 2026-12-12 21:54 | SKL-images (3) | Completed | exit 0 | round3/SKL-images.log |
+| 2026-12-12 21:54 | DSK-APP-catalog | Started | | node J/dsk-app-catalog.mjs --extensions-repo=X --state-dir=D/desktop-catalog |
+| 2026-12-12 21:54 | DSK-APP-catalog | Completed | ready | loopback 59432, pack SHA f873509f |
+| 2026-12-12 21:54 | DSK-APP-start | Started | | isolated-app start --from-worktree --data-root /private/tmp/ab808i |
+| 2026-12-12 21:54 | DSK-APP-start | Completed | started | DSK-APP/start.json |
+| 2026-12-12 21:54 | DSK-APP-install (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs install --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 21:58 | DSK-APP-install (3) | Completed | exit 1 | round3/DSK-APP-install.log |
+| 2026-12-12 21:58 | DSK-APP-panels (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs panels --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 21:58 | DSK-APP-panels (3) | Completed | exit 0 | round3/DSK-APP-panels.log |
+| 2026-12-12 21:58 | DSK-APP-create-plain (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs create --name=Research --kind=plain --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:00 | DSK-APP-create-plain | Checkpoint | row cmp_a7c05643b6 + computer-download; VM c8ce75/c | live test app |
+| 2026-12-12 22:00 | DSK-APP-create-plain (3) | Completed | exit 0 | round3/DSK-APP-create-plain.log |
+| 2026-12-12 22:00 | DSK-APP-open-screen (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs screen --name=Research --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:00 | DSK-APP-open-screen (3) | Completed | exit 0 | round3/DSK-APP-open-screen.log |
+| 2026-12-12 22:00 | DSK-APP-load (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t DOCKER_CONFIG=/private/tmp/ab808i/server-data/extensions/computer-engine/data/docker-config DOCKER_HOST=unix:///private/tmp/ab808i/server-data/vm/c8ce75/c/sock/docker.sock /private/tmp/ab808i/server-data/extensions/computer-engine/data/docker/docker load --input /private/tmp/ab808t/node-images.tar |
+| 2026-12-12 22:01 | DSK-APP-load (3) | Completed | exit 0 | round3/DSK-APP-load.log |
+| 2026-12-12 22:01 | DSK-APP-create-Lab (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs create --name=Lab --kind=autobyteus --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:01 | DSK-APP-create-Lab (3) | Completed | exit 0 | round3/DSK-APP-create-Lab.log |
+| 2026-12-12 22:01 | DSK-APP-nodes-before-delete (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=before-delete --present=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:01 | DSK-APP-nodes-before-delete (3) | Completed | exit 0 | round3/DSK-APP-nodes-before-delete.log |
+| 2026-12-12 22:01 | DSK-APP-stop-Lab (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs stop --name=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:01 | DSK-APP-stop-Lab (3) | Completed | exit 0 | round3/DSK-APP-stop-Lab.log |
+| 2026-12-12 22:01 | DSK-APP-nodes-stopped (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=stopped --present=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:01 | DSK-APP-nodes-stopped (3) | Completed | exit 0 | round3/DSK-APP-nodes-stopped.log |
+| 2026-12-12 22:01 | DSK-APP-open-Lab (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs open-autobyteus --name=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:02 | DSK-APP-open-Lab (3) | Completed | exit 1 | round3/DSK-APP-open-Lab.log |
+| 2026-12-12 22:03 | DSK-APP-agents (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs agents --name=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:03 | DSK-APP-agents (3) | Completed | exit 0 | round3/DSK-APP-agents.log |
+| 2026-12-12 22:03 | DSK-APP-delete-Lab (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs delete --name=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:03 | DSK-APP-delete-Lab (3) | Completed | exit 0 | round3/DSK-APP-delete-Lab.log |
+| 2026-12-12 22:03 | DSK-APP-nodes-after-delete (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=after-delete --absent=Lab --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:03 | DSK-APP-nodes-after-delete (3) | Completed | exit 0 | round3/DSK-APP-nodes-after-delete.log |
+| 2026-12-12 22:03 | DSK-APP-create-Notes (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs create --name=Notes --kind=autobyteus --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:03 | DSK-APP-create-Notes (3) | Completed | exit 0 | round3/DSK-APP-create-Notes.log |
+| 2026-12-12 22:03 | DSK-APP-nodes-before-remove (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=before-remove --present=Notes --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:03 | DSK-APP-nodes-before-remove (3) | Completed | exit 0 | round3/DSK-APP-nodes-before-remove.log |
+| 2026-12-12 22:03 | DSK-APP-remove-engine (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs remove-engine --present=Notes --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:04 | DSK-APP-remove-engine (3) | Completed | exit 0 | round3/DSK-APP-remove-engine.log |
+| 2026-12-12 22:04 | DSK-APP-nodes-after-remove (3) | Started | | env -i HOME=/private/tmp/ab808t/isolated-home PATH=<PATH> TMPDIR=/private/tmp/ab808t node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-driver.mjs nodes --label=after-remove --absent=Notes --control-port=59455 --out=/private/tmp/ab808t/DSK-APP |
+| 2026-12-12 22:04 | DSK-APP-nodes-after-remove (3) | Completed | exit 0 | round3/DSK-APP-nodes-after-remove.log |
+| 2026-12-12 22:04 | DSK-APP-stop | Started | | isolated-app stop (test instance only) |
+| 2026-12-12 22:04 | DSK-APP-stop | Completed | stopped; unlisted | DSK-APP/stop.json |
+| 2026-12-12 22:05 | DSK-APP-receipts (3) | Started | | node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/dsk-app-receipts.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round3/DSK-APP |
+| 2026-12-12 22:05 | DSK-APP-receipts (3) | Completed | exit 0 | round3/DSK-APP-receipts.log |
+| 2026-12-12 22:06 | DSK-APP-cleanup | Started | | Check owned paths, VM and CLI; trash by exact name |
+| 2026-12-12 22:06 | DSK-APP-cleanup | Completed | clean; removed from working paths | round3/DSK-APP/cleanup.log |

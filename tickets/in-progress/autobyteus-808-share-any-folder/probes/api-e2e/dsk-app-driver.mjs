@@ -9,6 +9,10 @@
 //   node dsk-app-driver.mjs create --name=<name> --kind=<plain|autobyteus> --control-port=<n> --out=<dir>
 //   node dsk-app-driver.mjs nodes --label=<label> --control-port=<n> --out=<dir>
 //   node dsk-app-driver.mjs open-autobyteus --name=<name> --control-port=<n> --out=<dir>
+// Diagnostic transcript, not a CI test: open-autobyteus also tries the zero-agent UXJ-007 mock. This times out
+// *after* Open on a populated node. For the shipped Daily Assistant, inspect that same window next with:
+//   node dsk-app-driver.mjs agents --name=<name> --control-port=<n> --out=<dir>
+// See DSK-APP-receipts for the cross-step checks. The first install was run before adding showSettings().
 //   node dsk-app-driver.mjs delete --name=<name> --control-port=<n> --out=<dir>
 //   node dsk-app-driver.mjs remove-engine --control-port=<n> --out=<dir>
 import fs from 'node:fs/promises'
@@ -16,7 +20,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 
-const require = createRequire('/private/tmp/ab808w/autobyteus-web/package.json')
+const require = createRequire('/private/tmp/ab808z/autobyteus-web/package.json')
 const { chromium } = require('playwright-core')
 const [step] = process.argv.slice(2)
 const arg = (name, fallback) => process.argv.find((item) => item.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback
@@ -28,7 +32,7 @@ const result = { step, label, at: new Date().toISOString() }
 const receipt = JSON.parse(await fs.readFile('/private/tmp/ab808t/desktop-start.json','utf8'))
 assert.equal(receipt.controlPort,Number(arg('control-port')))
 assert.equal(receipt.dataRoot,'/private/tmp/ab808i')
-assert(receipt.executablePath.startsWith('/private/tmp/ab808w/autobyteus-web/electron-dist/'))
+assert(receipt.executablePath.startsWith('/private/tmp/ab808z/autobyteus-web/electron-dist/'))
 const browser = await chromium.connectOverCDP(`http://127.0.0.1:${arg('control-port')}`)
 const pages = () => browser.contexts().flatMap((context) => context.pages())
 const contextOf = (candidate) => candidate.evaluate(() => window.electronAPI?.getWindowContext?.()).catch(() => null)
@@ -69,10 +73,17 @@ const computerRows = async () => {
   return list
 }
 const rowNamed = async (name) => (await computerRows()).find((row) => row.text.startsWith(name) || row.text.includes(` ${name} `) || row.text.includes(name)) ?? null
+const showSettings = async () => {
+  const toggle = testid(`extension-toggle-page-${id}`)
+  await toggle.waitFor({state:'visible'})
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
+  await testid('computers-new').waitFor({state:'visible'})
+}
 const toExtensions = async () => {
   await routerPush('/settings?section=extensions')
   await waitFor('the Computer Engine card', async () => (await page.locator(`[data-testid="extension-card-${id}"]`).count()) > 0, 60000)
   await sleep(800)
+  if (step !== 'install') await showSettings()
 }
 const save = async (name, value) => {
   await fs.mkdir(out, { recursive: true })
@@ -94,26 +105,58 @@ try {
     }, 900000)
     result.installMs = Date.now() - started
     result.seen = seen
-    await testid('computers-new').waitFor({state:'visible'})
+  }
+  if (step === 'install' || step === 'panels') {
+    await showSettings()
+    result.root = await textOf('shared-folder-row-root')
     result.panels = (await testid('computer-engine-panels').count()) > 0
     result.rootOpen = await testid('shared-folder-open-root').isVisible()
     assert(result.panels && result.rootOpen)
-  } else if (step === 'create') {
+  } else if (step === 'create' || step === 'screen') {
     await toExtensions()
-    await testid('computers-new').click()
-    await testid('computer-form-name').fill(arg('name'))
-    await testid(`computer-form-kind-${arg('kind')}`).click()
-    result.form = (await testid('computer-form').innerText()).replace(/\s+/g, ' ').trim()
+    if (step === 'screen') {
+      const row = await waitFor('kept row', () => rowNamed(arg('name')))
+      await testid(`computer-open-${row.computerId}`).click()
+    } else {
+      await testid('computers-new').click()
+      await testid('computer-form-name').fill(arg('name'))
+      await testid(`computer-form-kind-${arg('kind')}`).click()
+      result.form = (await testid('computer-form').innerText()).replace(/\s+/g, ' ').trim()
+      await testid('computer-form-submit').click()
+    }
     const started = Date.now()
-    await testid('computer-form-submit').click()
-    const row = await waitFor(`${arg('name')} running`, async () => {
+    const tile = page.locator('[data-testid="desktop-tile"]').filter({
+      has: page.locator('[data-testid="desktop-tile-title"]', {hasText:arg('name')})
+    }).first()
+    // On create the screen opens as soon as the computer runs, which unmounts Settings.
+    const shown = await waitFor(`${arg('name')} screen`, async () => {
+      if (await tile.isVisible()) return true
       const found = await rowNamed(arg('name'))
-      if (found && /stopped/i.test(found.state ?? '') && await testid(`computer-note-${found.computerId}`).count())
-        throw Object.assign(new Error(found.text), {terminal:true})
-      return found && /running/i.test(found.state ?? '') ? found : null
+      const problem = await textOf('computer-form-error')
+      if (problem || (found && /stopped/i.test(found.state ?? '') && await testid(`computer-note-${found.computerId}`).count()))
+        throw Object.assign(new Error(problem || found.text), {terminal:true})
+      return null
     }, 1200000)
+    assert(shown)
     result.readyMs = Date.now() - started
-    result.row = row
+    const canvas = tile.locator('.vnc-display canvas').first()
+    await tile.locator('[data-testid="desktop-tile-mode"]').waitFor({state:'visible', timeout:60000})
+    await canvas.waitFor({state:'visible', timeout:60000})
+    result.screen = await waitFor('rendered desktop', async () => {
+      const dim = await canvas.evaluate(el => ({width: el.width,height:el.height}))
+      return dim.width > 100 && dim.height > 100 ? dim : null
+    })
+    result.title = await tile.locator('[data-testid="desktop-tile-title"]').innerText()
+    result.target = await tile.getAttribute('data-desktop-target')
+    result.mode = await tile.locator('[data-testid="desktop-tile-mode"]').innerText()
+    assert.match(result.target, /^cmp_/)
+    await sleep(900)
+    await page.screenshot({path:path.join(out,fileName+'-screen.png')})
+    await toExtensions()
+    result.row = await waitFor('the same running computer in Settings', async () => {
+      const row = await rowNamed(arg('name'))
+      return row?.computerId === result.target && /running/i.test(row.state) ? row : null
+    })
     // DS-012: once it runs, this desktop adds its node (the access code, as Add node by code).
     if (arg('kind') === 'autobyteus') {
       result.entry = await waitFor('its node in the list', async () => (await nodeEntries()).find((entry) => entry.name === arg('name')) ?? null, 180000)
@@ -121,7 +164,15 @@ try {
     result.nodes = await nodeEntries()
   } else if (step === 'nodes') {
     result.nodes = await nodeEntries()
-    await routerPush('/settings?section=nodes')
+    await routerPush('/nodes?nodeTab=manage')
+    await testid('node-manager-panel-manage').waitFor({state:'visible'})
+    if (arg('absent')) {
+      for (const id of ['node-list-empty','paired-list-empty']) {
+        await testid(id).waitFor({state:'visible'})
+        result[id] = await textOf(id)
+      }
+    } else await page.locator('[data-testid^="node-row-"]').first().waitFor({state:'visible'})
+    if (arg('present')) await page.locator('[data-testid^="node-computer-label-"]').first().waitFor({state:'visible'})
     await sleep(1500)
     const rows = page.locator('[data-testid^="node-row-"]')
     result.rows = []
@@ -149,6 +200,25 @@ try {
     },120000)
     result.nodes = await nodeEntries()
     assert(result.nodes.some(entry=>entry.name===arg('name')))
+  } else if (step === 'agents') {
+    const entry = (await nodeEntries()).find(entry => entry.name === arg('name'))
+    assert(entry)
+    for (const candidate of pages()) {
+      if ((await contextOf(candidate))?.entryId !== entry.id) continue
+      result.entry = entry
+      const route = () => candidate.evaluate(() => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$router.currentRoute.value.path)
+      result.initial = await route()
+      if (result.initial !== '/agents') await candidate.getByText('Agents',{exact:true}).first().click()
+      await waitFor('Agents page', async () => (await route()) === '/agents')
+      await sleep(2500)
+      result.agents = (await candidate.locator('body').innerText()).replace(/\s+/g,' ').slice(0,600)
+      result.builtin = await candidate.getByText('Daily Assistant',{exact:true}).first().isVisible()
+      result.empty = await candidate.getByTestId('computer-agents-empty').isVisible()
+      await candidate.screenshot({path:path.join(out,fileName+'-agents.png')})
+      assert(result.builtin && !result.empty)
+      break
+    }
+    assert(result.entry)
   } else if (step === 'open-autobyteus') {
     await toExtensions()
     const row = await rowNamed(arg('name'))
@@ -172,6 +242,11 @@ try {
     result.windowTitle = await opened.candidate.title().catch(() => null)
     result.windowText = (await opened.candidate.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300)
     await opened.candidate.screenshot({ path: path.join(out, `${fileName}-window.png`) }).catch(() => undefined)
+    const empty = opened.candidate.getByTestId('computer-agents-empty')
+    await empty.waitFor({state:'visible', timeout:45000})
+    result.empty = (await empty.innerText()).replace(/\s+/g,' ').trim()
+    assert(result.empty.includes(arg('name')+' has no agents yet'))
+    assert.equal(await empty.getByTestId('computer-agents-new').innerText(),'New agent')
   } else if (step === 'delete') {
     await toExtensions()
     const row = await rowNamed(arg('name'))

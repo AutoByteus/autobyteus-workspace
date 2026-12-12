@@ -1,0 +1,51 @@
+{
+  "header": "# CEL Sat Dec 12 21:27:19 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-CEL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-(0[23789]&#124;1[23])  --no-watch --reporter=verbose",
+  "installMs": 149384,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 4)",
+    "Downloading Docker Engine 29.10.2 (3 of 4)",
+    "Downloading Docker CLI 29.10.2 (4 of 4)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "item": {
+    "state": "installed",
+    "enabled": true,
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "installedVersion": "1.0.0"
+  },
+  "log": [
+    "2026-12-12T20:28:11.096Z install: computer-engine 1.0.0 from https://127.0.0.1:50890/computer-engine-1.0.0-60cbeedb.tar.gz",
+    "2026-12-12T20:28:11.106Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-12T20:28:11.109Z install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz",
+    "2026-12-12T20:28:11.214Z install: downloading Ubuntu 26.04 from /private/tmp/ab808d/ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+    "2026-12-12T20:28:12.534Z install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz",
+    "2026-12-12T20:28:12.681Z install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz",
+    "2026-12-12T20:28:13.260Z install: creating the virtual machine",
+    "2026-12-12T20:30:31.319Z install: installing Docker in the virtual machine",
+    "2026-12-12T20:30:34.119Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-12T20:30:40.188Z install: the virtual machine is set up and stopped",
+    "2026-12-12T20:30:40.189Z install: computer-engine 1.0.0 installed and turned on"
+  ],
+  "sizesKiB": {
+    "downloads": 1037476,
+    "lima": 115100,
+    "machine": 2840744
+  },
+  "shortDir": "<data>/vm/c8ce75",
+  "limaList": "{\"name\":\"c\",\"status\":\"Stopped\",\"dir\":\"/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/vm/c8ce75/c\",\"arch\":\"aarch64\",\"vmType\":\"vz\",\"limaVersion\":\"v2.3.1\"}",
+  "machineProcesses": [],
+  "nodeHomeLima": [
+    {
+      "path": "<home>/.lima",
+      "exists": false
+    },
+    {
+      "path": "<home>/Library/Caches/lima",
+      "exists": false
+    }
+  ],
+  "hostDockerCalls": []
+}

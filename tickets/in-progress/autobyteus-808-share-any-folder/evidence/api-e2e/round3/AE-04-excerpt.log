@@ -1,0 +1,18 @@
+# AE-04 Sat Dec 12 19:36:53 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/e2e TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ pnpm test:e2e
+19:36  up 11 days,  2:01, 9 users, load averages: 33.95 76.85 82.00
+ ↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/computers/computer-live.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/applications/application-computers-live.e2e.test.ts (11 tests | 11 skipped)
+ ↓ tests/e2e/computers/computer-engine-live.e2e.test.ts (13 tests | 13 skipped)
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/computers/plain-computer-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 6045ms
+ ↓ tests/e2e/computers/sandboxes-migration-live.e2e.test.ts (1 test | 1 skipped)
+
+ Test Files  155 passed | 199 skipped (354)
+      Tests  705 passed | 989 skipped (1694)
+   Start at  19:37:00
+   Duration  2056.73s (transform 26.44s, setup 14.11s, import 558.74s, tests 1448.28s, environment 20ms)
+
+exit 0
