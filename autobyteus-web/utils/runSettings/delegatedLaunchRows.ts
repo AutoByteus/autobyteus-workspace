@@ -35,6 +35,7 @@ type Launch = Readonly<{
 }> | null
 type RecordedSource = Readonly<{
   origin: Exclude<RunMemberLaunchSource, 'not_recorded'>
+  chooser?: string
   fallbacks: readonly RunMemberLaunchFallback[]
   /** The Model Router's choice (autobyteus-32): its task kind and reason. */
   routing?: Readonly<{ taskKind: string; reason: string }>
@@ -90,6 +91,7 @@ const draftLaunch = (input: Readonly<{ started: Launch; choice: Selection | null
  */
 const factsOf = (source: RecordedSource | null, ownNotes = true, badge?: RunMemberNode['badge'], decision: DecisionLocator | null = null): RunMemberLaunchFacts => ({
   ...(badge ? { badge } : {}),
+  ...(source?.chooser ? { chooser: source.chooser } : {}),
   sourceKey: source?.origin ?? 'not_recorded',
   notes: ownNotes ? (source?.fallbacks ?? []).map((fallback): RunMemberNote => ({ kind: 'fallback', ...fallback })) : [],
   ...(source?.routing ? { routing: { decision, taskKind: source.routing.taskKind, reason: source.routing.reason } } : {}),
@@ -138,12 +140,12 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, nameOf:
       stopping,
     }
     // A row with a user choice shows no origin (and so no router reason either).
-    const { sourceKey, routing, ...rest } = facts
+    const { sourceKey, chooser, routing, ...rest } = facts
     return {
       values: valuesOf(current.launch),
       delegated,
       locked: !input.remoteNode && control.editable && !input.running && !stopping ? MODEL_EDITABLE : LOCKED,
-      launch: { ...(current.chosen ? rest : { ...rest, sourceKey, ...(routing ? { routing } : {}) }), ...(input.remoteNode ? { remoteNode: input.remoteNode } : {}) },
+      launch: { ...(current.chosen ? rest : { ...rest, sourceKey, ...(chooser ? { chooser } : {}), ...(routing ? { routing } : {}) }), ...(input.remoteNode ? { remoteNode: input.remoteNode } : {}) },
     }
   }
   return {
@@ -167,6 +169,7 @@ const configuredFallbacks = <T extends { layer: string }>(fallbacks: readonly T[
   fallbacks.filter((fallback): fallback is T & { layer: RunMemberLaunchFallback['layer'] } => fallback.layer !== 'model_router')
 const sourceOf = (source: CollaborationLaunchConfigurationSourceDto | null | undefined): RecordedSource | null => source ? {
   origin: source.origin,
+  ...(source.origin === 'delegator' ? { chooser: source.chooser } : {}),
   fallbacks: configuredFallbacks(source.fallbacks).map(({ layer, runtimeKind, llmModelIdentifier, detail }) => ({ layer, runtimeKind, llmModelIdentifier, detail })),
   ...(source.origin === 'model_router' ? { routing: { taskKind: source.taskKind, reason: source.choiceReason } } : {}),
 } : null

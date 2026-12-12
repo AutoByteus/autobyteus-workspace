@@ -29,6 +29,11 @@ export const collaborationLaunchConfigurationSourceDtoSchema = z.union([
     fallbacks: collaborationLaunchFallbacksDtoSchema,
   }).strict(),
   z.object({
+    origin: z.literal("delegator"),
+    chooser: nonEmptyStringSchema,
+    fallbacks: z.tuple([]),
+  }).strict(),
+  z.object({
     origin: z.literal("model_router"),
     fallbacks: collaborationLaunchFallbacksDtoSchema,
     choiceReason: nonEmptyStringSchema,

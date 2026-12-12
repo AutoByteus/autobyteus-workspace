@@ -14,7 +14,7 @@ export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
  * (for a delegated run) the configured placement of the coordinating run it was started from (`configured`), or the
  * user's own Settings edit (`settings`, autobyteus-461 V-11: the edit is the run's own launch, shown with no origin).
  */
-export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings";
+export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings" | "delegator";
 
 export type LaunchConfigurationFallbackReason =
   | "incomplete"
@@ -45,8 +45,13 @@ export type LaunchConfigurationFallback = Readonly<{
  */
 export type LaunchConfigurationSource =
   | Readonly<{
-      origin: Exclude<LaunchConfigurationOrigin, "model_router">;
+      origin: Exclude<LaunchConfigurationOrigin, "model_router" | "delegator">;
       fallbacks: readonly LaunchConfigurationFallback[];
+    }>
+  | Readonly<{
+      origin: "delegator";
+      chooser: string;
+      fallbacks: readonly [];
     }>
   | Readonly<{
       origin: "model_router";
@@ -56,7 +61,7 @@ export type LaunchConfigurationSource =
     }>;
 
 export const LAUNCH_CONFIGURATION_ORIGINS: readonly LaunchConfigurationOrigin[] = [
-  "agent_default", "team_default", "model_router", "agent_history", "node_fallback", "inherited", "configured", "settings",
+  "agent_default", "team_default", "model_router", "agent_history", "node_fallback", "inherited", "configured", "settings", "delegator",
 ];
 export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
 export const SKIPPABLE_LAUNCH_LAYERS: readonly SkippableLaunchLayer[] = ["agent_default", "team_default", "model_router"];

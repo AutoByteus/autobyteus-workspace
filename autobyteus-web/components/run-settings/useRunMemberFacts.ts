@@ -14,6 +14,7 @@ const UNUSABLE_REASON_KEY: Readonly<Record<MemberLaunchNote['reason'], string>> 
 const SOURCE_LABEL_KEY: Readonly<Record<RunMemberLaunchSource, string | null>> = {
   agent_default: 'runSettings.delegated.source.agent_default',
   team_default: 'runSettings.delegated.source.team_default',
+  delegator: 'runSettings.delegated.source.delegator',
   model_router: 'runSettings.delegated.source.model_router',
   agent_history: 'runSettings.delegated.source.agent_history',
   node_fallback: 'runSettings.delegated.source.node_fallback',
@@ -40,9 +41,9 @@ export function useRunMemberFacts(node: () => RunMemberNode) {
     : t('runSettings.delegated.fallback', { layer: t(LAYER_LABEL_KEY[note.layer]), model: modelOf(note.runtimeKind, note.llmModelIdentifier), detail: note.detail })
   const noteTexts = computed(() => node().launchNotes.map(noteText))
   const sourceLabel = computed(() => {
-    const { sourceKey } = node()
+    const { sourceKey, chooser } = node()
     const key = sourceKey ? SOURCE_LABEL_KEY[sourceKey] : null
-    return key ? t(key) : null
+    return key ? t(key, chooser ? { chooser } : {}) : null
   })
   /** Opens Model Routing → Decisions at this copy's decision, with its team open (D9). */
   const openDecision = (): void => {

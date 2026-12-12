@@ -48,6 +48,7 @@ export type ChildRowProjection = Readonly<{ rowOf(row: SubtreeRow): Promise<Chil
 
 /** A recorded launch source on the wire (the rows carry it as the views did). */
 export const launchSourceDtoOf = (value: LaunchConfigurationSource): CollaborationLaunchConfigurationSourceDto => {
+  if (value.origin === "delegator") return { origin: value.origin, chooser: value.chooser, fallbacks: [] };
   const fallbacks = value.fallbacks.map(({ layer, runtimeKind, llmModelIdentifier, reason, detail }) =>
     ({ layer, runtimeKind, llmModelIdentifier, reason, detail }));
   return (value.origin === "model_router"
