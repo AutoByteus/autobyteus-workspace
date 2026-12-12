@@ -1,0 +1,151 @@
+# API-07 Linux ARM64, 866d1a5c07, 2026-12-12 F uid65534 Node 22.23.5 Go 1.27.4; API-06 frozen install, API-11 repo checks. Actual workflow run blocks, commands and output excerpt. Full log /tmp/api98/build.log.
+# env -i HOME=<temp> CI=true GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace GOTOOLCHAIN=local (Go 1.27.4 first on PATH; libarchive-tools from signed Ubuntu apt). Execution driver:
+from pathlib import Path
+import yaml,os,subprocess as sp,sys,datetime
+f=Path('/tmp/api98/fresh')
+tr=f/'desktop-trust'
+steps=yaml.safe_load(Path('.github/workflows/release-desktop.yml').read_text())['jobs']['build-linux-arm64']['steps']
+env={**os.environ,'RUNNER_TEMP':str(f),'DESKTOP_TRUST_MODE':'build-only','AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE':str(tr/'desktop-public.pem'),'AUTOBYTEUS_DESKTOP_TEST_KEY_FILE':str(tr/'desktop-test-private.pem')}
+print('API-07',sp.check_output(['git','rev-parse','HEAD'],text=True),datetime.datetime.now(datetime.timezone.utc),'uid',os.getuid(),flush=True)
+for step in steps:
+ name=step['name']
+ if 'run' not in step or name in ('Install Linux build deps','Install workspace dependencies'):continue
+ if 'clean Ubuntu' in name:
+  print('Not Tested - needs Docker:',name,flush=True)
+  continue
+ cwd=step.get('working-directory','.')
+ if sys.argv[1] not in name and sys.argv[1]!='all' and not (sys.argv[1]=='after-units' and name.startswith(('Build Electron','Sign build','Verify Linux'))):continue
+ print('===',name,'cwd',cwd,'\n'+step['run'],flush=True)
+ extra={'AUTOBYTEUS_BUILD_FLAVOR':'personal'} if name=='Build Electron Linux ARM64' else {}
+ rc=sp.run(['bash','-eo','pipefail','-c',step['run']],cwd=cwd,env={**env,**extra}).returncode
+ print('===',name,'exit',rc,datetime.datetime.now(datetime.timezone.utc),flush=True)
+ if rc:sys.exit(rc)
+# selected output
+API-07 866d1a5c07b34400cb1bd7efeb97d77decc162ee
+ 2026-12-12 16:02:56.117175+00:00 uid 65534
+=== Prepare desktop public trust or disposable build-only identity cwd .
+node scripts/desktop-package/prepare-build-trust.mjs "$DESKTOP_TRUST_MODE" "$RUNNER_TEMP/desktop-trust"
+=== Prepare desktop public trust or disposable build-only identity exit 0 2026-12-12 16:02:56.140962+00:00
+=== Check native and signed-record units cwd .
+node --test scripts/desktop-package/*.test.mjs
+cd autobyteus-web/linux-install
+go test ./...
+
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 473.681625
+?   	autobyteus.local/desktop/linux-install/cmd/client	[no test files]
+?   	autobyteus.local/desktop/linux-install/cmd/launcher	[no test files]
+ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.003s
+ok  	autobyteus.local/desktop/linux-install/cmd/writer	0.031s
+ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.010s
+?   	autobyteus.local/desktop/linux-install/internal/buildinfo	[no test files]
+?   	autobyteus.local/desktop/linux-install/internal/imagefile	[no test files]
+?   	autobyteus.local/desktop/linux-install/internal/install	[no test files]
+ok  	autobyteus.local/desktop/linux-install/internal/launch	0.168s
+?   	autobyteus.local/desktop/linux-install/internal/protocol	[no test files]
+ok  	autobyteus.local/desktop/linux-install/internal/release	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/store	0.023s
+=== Check native and signed-record units exit 0 2026-12-12 16:03:04.800186+00:00
+=== Build Electron Linux ARM64 cwd autobyteus-web
+pnpm build:electron:linux:arm64
+
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 82.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+=== Build Electron Linux ARM64 exit 0 2026-12-12 16:09:10.832327+00:00
+=== Sign build-only final bytes with disposable trust cwd .
+set -euo pipefail
+VERSION="$(node -p "require('./autobyteus-web/package.json').version")"
+IMAGE="autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-$VERSION.AppImage"
+node scripts/desktop-package/sign-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_TEST_KEY_FILE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+node scripts/desktop-package/verify-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+
+Verified signed desktop release 1.5.16-beta.5 arm64
+=== Sign build-only final bytes with disposable trust exit 0 2026-12-12 16:09:11.959555+00:00
+=== Verify Linux ARM64 AppImage and updater metadata cwd .
+APPIMAGE="$(find autobyteus-web/electron-dist -maxdepth 1 -type f -name '*linux-arm64*.AppImage' -print -quit)"
+test -n "$APPIMAGE"
+node scripts/desktop-package/verify-layout.mjs "$APPIMAGE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+file "$APPIMAGE"
+file "$APPIMAGE" | grep -Eq 'ARM aarch64|aarch64|ARM64'
+test -f autobyteus-web/electron-dist/latest-linux-arm64.yml
+python3 scripts/validate_linux_updater_metadata.py \
+  --metadata autobyteus-web/electron-dist/latest-linux-arm64.yml \
+  --arch-token linux-arm64 \
+  --image "$APPIMAGE"
+
+Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.16-beta.5.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851234c2ae571903cf7f089fe5ee5, stripped
+Validated autobyteus-web/electron-dist/latest-linux-arm64.yml: linux-arm64 AppImage metadata includes embedded blockMapSize
+=== Verify Linux ARM64 AppImage and updater metadata exit 0 2026-12-12 16:09:13.749592+00:00
+Not Tested - needs Docker: Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+=== Verify Linux ARM64 Prisma engines cwd .
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-linux-arm64-openssl-3.0.x"
+test -f "$ENGINES_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"
+
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+=== Verify Linux ARM64 Prisma engines exit 0 2026-12-12 16:09:13.813121+00:00
+=== Verify Linux ARM64 packaged server startup cwd .
+APP_UNPACKED_DIR="autobyteus-web/electron-dist/linux-arm64-unpacked"
+APP_SERVER_ROOT="$(find "$APP_UNPACKED_DIR" -path '*/resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+APP_EXECUTABLE="$(node -e "const fs=require('fs'); const path=require('path'); const dir=process.argv[1]; const entry=fs.readdirSync(dir).find((name)=>name.toLowerCase()==='autobyteus' && fs.statSync(path.join(dir,name)).isFile() && (fs.statSync(path.join(dir,name)).mode & 0o111)); if (!entry) process.exit(1); console.log(path.join(dir, entry));" "$APP_UNPACKED_DIR")"
+test -x "$APP_EXECUTABLE"
+echo "Using Linux ARM64 runtime executable: $APP_EXECUTABLE"
+node autobyteus-web/scripts/verify-packaged-server-startup.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --runtime-executable "$APP_EXECUTABLE"
+
+Using Linux ARM64 runtime executable: autobyteus-web/electron-dist/linux-arm64-unpacked/autobyteus
+Packaged server startup validation passed for /tmp/api98/fresh/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+=== Verify Linux ARM64 packaged server startup exit 0 2026-12-12 16:09:19.492160+00:00
+# job driver exit 0
+# post-build pnpm check:module-cycles --ticket, no args, --base HEAD
+scope:     ticket (evidence before integration only)
+target:    origin/personal = a8d348cd22fc932225b11786ef79da0436d18fee
+base:      a8d348cd22fc932225b11786ef79da0436d18fee
+candidate: 866d1a5c07b34400cb1bd7efeb97d77decc162ee (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+  total pairs: depth 1 97 -> 95; depth 2 232; depth 3 266
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+scope:     integrated (strict)
+target:    origin/personal = a8d348cd22fc932225b11786ef79da0436d18fee
+base:      a8d348cd22fc932225b11786ef79da0436d18fee
+candidate: 866d1a5c07b34400cb1bd7efeb97d77decc162ee (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+  total pairs: depth 1 97 -> 95; depth 2 232; depth 3 266
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+scope:     explicit (diagnostic only)
+target:    HEAD = 866d1a5c07b34400cb1bd7efeb97d77decc162ee
+base:      866d1a5c07b34400cb1bd7efeb97d77decc162ee
+candidate: 866d1a5c07b34400cb1bd7efeb97d77decc162ee (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+  total pairs: depth 1 95; depth 2 232; depth 3 266
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# post-build exits 0 (chained)

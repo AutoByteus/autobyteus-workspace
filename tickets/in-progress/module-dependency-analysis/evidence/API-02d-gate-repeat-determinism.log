@@ -1,0 +1,14 @@
+# check API-02d: repeat determinism of the ticket gate (AC-001 repeat, AC-006 reproducible report)
+# command: node scripts/module-cycles/check.mjs --ticket   (three runs, stdout to a file each, stderr to a file each)
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (HEAD); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, offline; date 2026-12-12T14:52:24Z
+
+f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679  rep-1.out
+f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679  rep-2.out
+f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679  rep-3.out
+stderr bytes: 0
+diff run1 run2: identical
+diff run2 run3: identical
+diff pnpm-run body (API-02a) vs node run: identical except the two trailer lines of the evidence file ('# exit', elapsed)
+report lines: 36; exit codes of the three runs: 0 0 0

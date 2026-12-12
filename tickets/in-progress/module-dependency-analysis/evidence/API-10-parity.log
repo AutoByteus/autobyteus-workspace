@@ -1,0 +1,14 @@
+# check API-10: transpile three files under build settings
+# command: node tickets/in-progress/module-dependency-analysis/evidence/emit-parity.mjs 10898b3806^ 10898b3806
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (docs(autobyteus-98): keep hosted proof with Delivery before merge (DEC); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, pnpm 10.28.2, offline; date 2026-12-12T14:59:11Z
+
+compiler 5.9.3; options from autobyteus-server-ts/tsconfig.build.json: module NodeNext, target ES2022, verbatimModuleSyntax false, importsNotUsedAsValues default
+before 10898b3806^ = 1498f18f65; after 10898b3806 = 10898b3806
+IDENTICAL  configured-agent-execution-handle.ts: emit 25928 chars (2dfe49c007dc) before, 25928 chars (2dfe49c007dc) after; source changed: true
+IDENTICAL  agent-tool-mcp-session.ts: emit 2255 chars (49b05f654288) before, 2255 chars (49b05f654288) after; source changed: true
+IDENTICAL  published-artifact-publisher.ts: emit 77 chars (d43aa81f5bc8) before, 77 chars (d43aa81f5bc8) after; source changed: true
+3 of 3 emits identical
+
+# exit 0; elapsed 0.6 s

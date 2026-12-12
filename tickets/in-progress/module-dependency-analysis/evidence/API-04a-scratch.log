@@ -1,0 +1,41 @@
+# API-04a 2026-12-12T15:02:34Z Linux arm64 Node 22.23.5; shared sparse scratch clone of 972ad19e5c3a3499c26f4b68395c7f490b6d78ce base ref set to that commit unless changed as reported; full Git trees; diff and output excerpts
+one value direction closes an existing D1 edge 3008b7256c096fbba521a3cecfc2760228b83d9f
+diff --git a/autobyteus-server-ts/src/config/app-config.ts b/autobyteus-server-ts/src/config/app-config.ts
+index 584de5c145..012a88fdbe 100644
+--- a/autobyteus-server-ts/src/config/app-config.ts
++++ b/autobyteus-server-ts/src/config/app-config.ts
+@@ -555,0 +556,2 @@ export class AppConfig {
++
++import "../agent-definition/providers/agent-definition-node-reader.js";
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+base:      972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+candidate: 3008b7256c096fbba521a3cecfc2760228b83d9f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4676 source files in 17 scopes (base), 4676 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 95 -> 96; depth 2 232 -> 233; depth 3 266 -> 267
+  package directions: 23
+new reciprocal folder pairs: 3
+  NEW autobyteus-server-ts/src depth 1: agent-definition <-> config
+    agent-definition -> config  T/V/D 1/2/0  autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts:4 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+    config -> agent-definition  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+  NEW autobyteus-server-ts/src depth 2: agent-definition/providers <-> config
+    agent-definition/providers -> config  T/V/D 1/1/0  autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts:4 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+    config -> agent-definition/providers  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+  NEW autobyteus-server-ts/src depth 3: agent-definition/providers <-> config
+    agent-definition/providers -> config  T/V/D 1/1/0  autobyteus-server-ts/src/agent-definition/providers/file-agent-definition-provider.ts:4 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+    config -> agent-definition/providers  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: config -> agent-definition  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 240 members; prior groups [240]; members that were in no cyclic group: none
+    new edge inside the group: config -> agent-definition/providers  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 273 members; prior groups [273]; members that were in no cyclic group: none
+    new edge inside the group: config -> agent-definition/providers  T/V/D 0/1/0  autobyteus-server-ts/src/config/app-config.ts:557 -> autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts (V)
+result: 3 new reciprocal folder pair(s) (exit 1)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 1
+All checks matched.
