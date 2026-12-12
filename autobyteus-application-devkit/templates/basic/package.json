@@ -14,11 +14,11 @@
     "release": "autobyteus-app release"
   },
   "dependencies": {
-    "@autobyteus/application-backend-sdk": "^0.2.0",
-    "@autobyteus/application-frontend-sdk": "^0.2.0"
+    "@autobyteus/application-backend-sdk": "^0.3.0",
+    "@autobyteus/application-frontend-sdk": "^0.3.0"
   },
   "devDependencies": {
-    "@autobyteus/application-devkit": "^0.2.0",
+    "@autobyteus/application-devkit": "^0.3.0",
     "@types/node": "^22.19.11",
     "typescript": "^5.9.3",
     "vitest": "~4.0.18"
