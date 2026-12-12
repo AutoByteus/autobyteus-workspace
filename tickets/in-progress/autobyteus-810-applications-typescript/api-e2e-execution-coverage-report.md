@@ -6,16 +6,23 @@ history is [api-e2e-revision-record.md](api-e2e-revision-record.md).
 ## Round
 
 - Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
-- API/E2E revision record and current revision ID: [api-e2e-revision-record.md](api-e2e-revision-record.md) / `API-REV-002`
+- API/E2E revision record and current revision ID: [api-e2e-revision-record.md](api-e2e-revision-record.md) / `API-REV-003`
 - Test progress log: [api-e2e-test-progress.md](api-e2e-test-progress.md)
-- Round and trigger: round 2; code review CRR-004 Pass of IR-003 (`/code_reviewer`, 2026-12-12): SR-008 brought FU-006
+- Round and trigger: round 3; delivery DR-001 (`/delivery_engineer`, 2026-12-12): blocked at the pre-tag licensing check,
+  which fails on this ticket's own change; the release rules send it to API/E2E to reproduce from a fresh start and put
+  the check where it belongs (API-10). Round 2: code review CRR-004 Pass of IR-003 (`/code_reviewer`, 2026-12-12): SR-008 brought FU-006
   into the ticket as REQ-015 / AC-013 (D-10, test-only commit `e0dd1a4823`, one devkit test file). Round 1: CRR-002 Pass.
-- Prior round reviewed: round 1 (API-REV-001, Pass 96%). `git diff --name-only 6cfea3b348 3a64fcce69` outside `tickets/` is
+- Prior round reviewed: round 2 (API-REV-002, Pass 96%) and round 1. Round 3 runs only API-10: the delivery commits
+  after `7c80f49322` change documents and `RELEASE.md` only. Round 1 (API-REV-001, Pass 96%): `git diff --name-only 6cfea3b348 3a64fcce69` outside `tickets/` is
   only `autobyteus-application-devkit/tests/application-config-terminal.test.mjs`, which no round-1 case other than API-03
   runs, so every other round-1 result still holds for the code under test.
 - Base merged since the prior round: `No`. autobyteus-789 is not merged into `origin/personal` (fetched 2026-12-12 16:16),
   so the implementation handoff's Step 0 rerun plan has nothing to rerun yet (API-09, `Not Tested`).
 - Deviations from the investigation's plan, and why:
+  - Round 3, a gap in round 1's own fresh-start proof: API-02 ran the desktop workflow's build job but not the checks
+    its earlier `Resolve Release Metadata` job runs (`check_repository_artifact_hygiene.py`, `check_licensing.py`),
+    because TESTING.md's "How" named only the build job's steps. TESTING.md now says to read the whole workflow and puts
+    both checks in the cheap gates (Durable Coverage Changed).
   - Round 2: AC-013 asks for Linux "where available". Docker Desktop (linux/arm64) was available, so API-03L ran the
     gate in a throwaway container instead of leaving Linux unproven.
   - The isolated instance was started with `node autobyteus-web/scripts/isolated-app/cli.mjs start` instead of
@@ -73,6 +80,7 @@ history is [api-e2e-revision-record.md](api-e2e-revision-record.md).
 | API-06 | UC-003, UC-004; AC-003, AC-004, QR-002; R-007 (Electron Node mode), DEC-003 | a real `dev` session on the built desktop's engine | `scripts/api-06-dev-journey.mjs`: `config set-secret --dev priceServiceKey`; `autobyteus-app dev --autobyteus <ENV-3 .app> --no-open`; open the dev page, wait for the echo, click Quote (the handler in `pricing.ts` throws with the secret in its message); save a type error in `src/frontend/app.ts`, wait for the reload, fix it; Ctrl-C; process check; secret scan of terminal, worker log, page and `.autobyteus` files | ENV-3 | Pass | `API-06-dev-terminal.txt`, `API-06-worker.stderr.log.txt`, `API-06-result.json`, `API-06-page-after-quote.png`, `API-06-driver.log` | terminal: `[err] Application backend request invokeApplicationCommand failed:`, `[err] Error: Price service refused 11 x widget for key <redacted-secret>`, `[err]     at priceFor (/private/tmp/ab810-api/starter/ts-journey/src/backend/pricing.ts:6:11)`; the same in the worker log, whose last frame is `…/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:78:42`; result: `"pageAnswer": "error: Price service refused 11 x widget for key <redacted-secret>"` (message only), `secretScan` all `False` with `redactionMarkerInTerminal: True`; AC-003: `[typecheck] src/frontend/app.ts(56,7): error TS2322`, `Found 1 error`, then `Standalone application ready` again and `"pageAfterTypeErrorReload": "page rendered…"`, then `Found 0 errors`; `"devExit": {"code": 0}` | `processes` shows the engine runner as `…/AutoByteus.app/Contents/MacOS/AutoByteus …/autobyteus-engine-runner.js`; the host spawns the worker with `process.execPath`, so source maps resolved under Electron's Node mode (R-007). The page's console 500 is the intended failing `quote` command. The listed "leftover" processes are the probe's own shell and script |
 | API-07 | UC-010, UC-004 in Studio; AC-011 (host's file install), DEC-008 | the desktop's "Install from file or folder" and the Studio worker log | `scripts/inst.mjs` + `step-install-file.mjs`, `step-open-app.mjs`: in the isolated instance open Settings → Applications → Install from file or folder, choose `ts-journey-0.1.0.tar.gz` (API-06a), read the warning, Install; open TS Journey, wait for the backend echo; click Quote with no secret set; read `server-data/applications/ts-journey/logs/worker.stderr.log` and `server.log` | ENV-4 | Pass | `API-07-install.json.txt`, `API-07-file-warning.png`, `API-07-after-install.png`, `API-07-open.json.txt`, `API-07-app-open.png`, `API-07-studio-worker.stderr.log.txt`, `API-07-instance-server.log.txt` | install: `Not checked by AutoByteus…Install it only if you trust who sent it.`, `"outcome": "dialog closed"`, `InstalledTS JourneyFrom a file`; open: `Backend checked at …; echo: Hello from bundle-app__…`, `"clickResult": "error: The secret is not set."`; worker log: `Application backend request invokeApplicationCommand failed:` / `ApplicationConfigurationError: The secret is not set.` with `at` frames; `server.log`: one `"statusCode":500` line for `/backend/commands/quote` and 0 `ApplicationConfigurationError` or stack lines | DEC-008 holds: in Studio the stack goes only to the application's worker log; the page and `server.log` get no stack. The console 500 is that one intended request |
 | API-08 | UC-005; AC-005 (the converted TypeScript examples run in the host) | the three examples' bundled pages in a running AutoByteus | in the clone `pnpm install --frozen-lockfile --offline`, `pnpm -C applications/<app> build` for brief-studio, socratic-math-teacher, computer-desk; in the instance `step-install-folder.mjs` imports each `dist/importable-package`; `step-open-app.mjs` / `step-brief.mjs` enter each and read its frame; Brief Studio: create a brief through the page | ENV-4 | Pass | `API-08-build.log.txt`, `API-08-install-<app>.json.txt`, `API-08-installed-<app>.png`, `API-08-open-<app>.json.txt`, `API-08-open-<app>.png`, `API-08-brief-create.json.txt`, `API-08-brief-studio-created.png` | build: `Generated importable package` ×3; each install `"outcome": "dialog closed"`; Socratic: `Socratic Math Teacher is ready` and `Lessons`; Computer Desk: `No computers yet` and `EVENTS THE BACKEND RECEIVED None yet`; Brief Studio: `"listed": true`, `API-08 TypeScript brief 1797090616730 Not_started`; the three apps' `worker.stderr.log` files are empty (0 bytes) | the console 500s in the Brief Studio probe are replays of the earlier TS Journey quote 500; the instance `server.log` has exactly one 500 |
+| API-10 | REQ-014 / UC-011 readiness (a tag from this tree must pass the release workflows); the AC-008 fixture as a tracked file | the release workflows' pre-build checks, fresh start | fresh depth-1 fetch of the branch tip `0f47bbb266` and of base `a8d348cd22`; from each clone's root under `env -i`: `python3 scripts/check_repository_artifact_hygiene.py`, then `python3 scripts/check_licensing.py` (the order of `release-desktop.yml` `Resolve Release Metadata`; the server Docker, Android and iOS workflows run the licensing check too) | macOS arm64, system Python 3 | Fail | `API-10-release-prebuild-checks.log` | tip: `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json (license missing; expected Apache-2.0)`, `check_licensing exit 1`; base: `Licensing is consistent.`, `check_licensing exit 0`; hygiene `exit 0` on both | the only file flagged is the 0.2.0 starter fixture added by `d14dccaa02` (AC-008). `scripts/check_licensing.py` exempts `autobyteus-application-devkit/templates/` (the starter's own `package.json` has no license either: it is the developer's application); the fixture is that same kind of file outside the exemption. Introduced by this ticket (the base passes). Fix options from delivery: add `"license": "Apache-2.0"` to the fixture, or add its folder to `MANIFEST_EXCLUDES` (then `scripts/tests/test_check_licensing.py`). After the fix: the licensing check exits 0, the devkit `test` and its 0.2.0-fixture case pass |
 | API-09 | Step 0 rerun plan after the autobyteus-789 rebase | — | the implementation handoff's Step 0 list | — | Not Tested | — | — | autobyteus-789 is not merged into `origin/personal`; the stage that merges the base runs the handoff's Step 0 plan (TESTING.md "Rerun by impact") |
 
 API-04 scope decision: TESTING.md asks for the server's E2E suite on a server change. This change touches seven server
@@ -98,6 +106,7 @@ server's integration tests for the stack report (API-R04) and its typecheck (IMP
 | AC-010 | Yes | API-01 (verify-packed `test` with npm and pnpm 10/11/12), API-05 (broken assertion: exit 1) | Proven | — |
 | AC-011 | Yes | API-06a (file, sha256 match, version `0.1` and type-error refusals), API-07 (installed through AutoByteus's own file install, entered and used) | Proven | — |
 | AC-012 | Yes | — | Not in this stage: delivery's step 9 (release, npm publication) | — |
+| REQ-014 readiness (pre-tag) | Yes | API-10 | Not Proven: the licensing check fails on the tip (Local Fix, implementation) | — |
 | AC-013 | Yes | API-R08 (macOS arm64: 33/33, alone 3/3, old-write guard fails), API-03L (Linux arm64: 33/33, alone 3/3); `git diff` of `e0dd1a4823` touches only that test file (Round) | Proven | — |
 
 ## Validation Confidence Scorecard (Mandatory)
@@ -157,7 +166,9 @@ Not applicable: the design's decision is `Not Affected`; the file and folder ins
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, or removed this round: `No`
+- Repository-resident durable coverage added, updated, or removed this round: `No` test file. Round 3 adds the durable
+  local check as a TESTING.md rule (below): a test would only re-run the same script, and the gap was that nothing
+  before delivery ran it.
 
 None.
 
@@ -166,6 +177,9 @@ None.
   "In-repository applications", the Fresh-start SDK paragraph, Rule 13): verify-packed now installs pnpm 11 and the latest
   with npm, not corepack; the apps now have `typecheck` and `test`, and all three apps are listed, with the build order
   that works from a fresh clone. Committed separately as `docs(testing)`.
+  Round 3: `TESTING.md` "Cheap gates" now runs `python3 scripts/check_licensing.py` and
+  `python3 scripts/check_repository_artifact_hygiene.py` after every change and every merge (2 s each), and
+  "Fresh-start build" says to read the whole workflow, running these checks first. Committed separately as `docs(testing)`.
 
 ## Dependencies Mocked Or Emulated
 
@@ -187,15 +201,26 @@ None.
 | journey and setup scripts | Yes | kept in `evidence/api-e2e/scripts/` | Kept |
 | round 2: Docker container `ab810-api-ac013-linux` (`--rm`), scratch `/private/tmp/ab810-api2` (script and output) | Yes | container removed by `--rm` (checked with `docker ps -a`); scratch removed by exact path | Done |
 
+## Preliminary Classification (On `Fail`)
+
+Round 3 (API-10): `Local Fix`, a manifest correction in a test fixture this ticket added
+(`autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json`), or in the licensing script's exclusion list.
+Recommended owner: implementation engineer. Not a requirement or design question: the design keeps the fixture as the
+unchanged 0.2.0 starter source (AC-008), and either fix keeps that. The failure-origin review confirms the owner.
+
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Criteria not proven, parts only the user can check, or accepted as unverified risk: `None` in this stage. AC-006 and
-  AC-012 are delivery's. API-09 (Step 0 after the 789 rebase) is `Not Tested`: the merging stage runs it.
+- Result: `Fail` (round 3, API-10). Rounds 1 and 2 (`Pass`, 96%) stand for everything else: the commits since
+  `7c80f49322` change documents and `RELEASE.md` only.
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: REQ-014 readiness: a tag from this
+  tree fails the desktop, server Docker, Android and iOS release workflows at `check_licensing.py` (API-10). AC-006 and
+  AC-012 are delivery's. API-09 (Step 0 after the 789 rebase) is `Not Tested`.
 - Evidence decisions requested: `None`
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (Pass on the reviewed Large/High route; test-code review `Not Applicable`: API/E2E changed no test file; round 2's test change is the implementation's, reviewed in CRR-004)
-- Notes: round 2 proves AC-013 on macOS arm64 (API-R08) and Linux arm64 (API-03L); FU-006 is now fixed in this ticket
-  (SR-008, D-10). Round 1 follow-ups added to [follow-ups.md](follow-ups.md): FU-006 (urgent: engine-config test 31, pre-existing PTY EIO, sent to the Solution Designer),
-  FU-007 (engine-config gate needs a signed-in Antigravity; ship the scripted CLI), FU-008 (devkit watcher test's fixed
-  5 s wait). Low observation for the Solution Designer: duplicate `tsc -b` error lines for backend and shared files
-  (API-05).
+- Preliminary classification and recommended owner: `Local Fix`, implementation engineer (fix options in API-10 Notes).
+- Next recipient from `get_handoff_rules`: `/code_reviewer`, focused failure-origin review (API/E2E's failure route;
+  delivery asked for the defect to go on as Local Fix to implementation).
+- After the fix, API/E2E reruns: API-10 on a fresh clone of the fixed commit (both checks exit 0); the devkit `test`
+  (the 0.2.0-fixture case included); `scripts/tests/test_check_licensing.py` if the script changes.
+- Notes: TESTING.md rule added (Durable Coverage Changed). Rounds 1–2: AC-013 proven on macOS arm64 (API-R08) and Linux
+  arm64 (API-03L); follow-ups FU-006 (fixed in this ticket by D-10), FU-007, FU-008; Low observation: duplicate
+  `tsc -b` error lines for backend and shared files (API-05).

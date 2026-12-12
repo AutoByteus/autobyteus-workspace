@@ -9,6 +9,7 @@ The latest [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, code-review-report CRR-002 Pass, round 1 | SR-007, ARCH-REV-003, IR-002, CRR-002 | N/A | Pass / 96% |
 | API-REV-002 | Code Reviewer, code-review-report CRR-004 Pass, round 2 | SR-008, ARCH-REV-004, IR-003, CRR-004 | Pass / 96% | Pass / 96% |
+| API-REV-003 | Delivery Engineer, release-deployment-report / delivery-revision-record DR-001, round 3 | DR-001 | Pass / 96% | Fail (API-10) |
 
 ## Revision Entries
 
@@ -67,3 +68,30 @@ None.
 - Recommended owner: —
 - Remaining risks, blocked evidence, or untested scope: unchanged from API-REV-001 (API-09 Step 0 after the 789 rebase;
   AC-006 and AC-012 are delivery's). The old-write guard is proven on macOS only, where the failure occurred.
+
+### API-REV-003 — Release pre-build licensing check fails on the AC-008 fixture
+
+- Triggering role, report path, and round: `/delivery_engineer`, [release-deployment-report.md](release-deployment-report.md)
+  "Escalation / Reroute" and [delivery-revision-record.md](delivery-revision-record.md) DR-001; API/E2E round 3.
+- Triggering finding or case IDs: `python3 scripts/check_licensing.py` exit 1 at the branch tip `0f47bbb266`; API-10.
+- Related revision IDs: DR-001.
+- Why recorded: a completed round 3 result (`Fail`).
+- Coverage decisions or durable test paths changed: no test file; `TESTING.md` gains the licensing and hygiene checks in
+  the cheap gates and the "read the whole workflow" rule in the fresh-start build.
+- Cases: API-10 added (fresh clones of the tip and the base). Rounds 1–2 cases unchanged (commits since `7c80f49322`
+  change documents and `RELEASE.md` only).
+- Commands, environment, fixture, or broader-validation delta: depth-1 fetches of `0f47bbb266` and `a8d348cd22`; the
+  two scripts under `env -i`.
+
+#### Prior Failure Resolution
+
+None (API-10 is new; FU-006's resolution is in API-REV-002).
+
+- Canonical artifacts and sections updated: investigation (meta, Round 3 Delta, Planned Cases), report (Round, Cases
+  API-10, AC proof, Durable Coverage Changed, Preliminary Classification, result), progress log, `TESTING.md`.
+- Prior result and confidence: `Pass`, 96%
+- Current result and confidence: `Fail` (API-10); confidence not rescored: the failure is one bounded manifest defect.
+- New or remaining failure IDs: API-10.
+- Recommended owner: implementation engineer (`Local Fix`), after the code reviewer's failure-origin review.
+- Remaining risks, blocked evidence, or untested scope: the release path stays blocked until the fix; then API/E2E reruns
+  API-10, the devkit `test`, and `scripts/tests/test_check_licensing.py` if the script changes.

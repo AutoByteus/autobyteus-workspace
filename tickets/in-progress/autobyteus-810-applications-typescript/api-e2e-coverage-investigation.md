@@ -18,9 +18,9 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Delivery Revision Record: N/A (first API/E2E round)
 - API/E2E Revision Record: [api-e2e-revision-record.md](api-e2e-revision-record.md)
-- Current API/E2E Revision ID: `API-REV-002`
-- Current Investigation Round: 2
-- Trigger: round 2, code review CRR-004 Pass of IR-003 (SR-008: REQ-015 / AC-013, D-10, test-only `e0dd1a4823`); round 1, CRR-002 Pass
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3
+- Trigger: round 3, delivery DR-001: the pre-tag licensing check fails on the branch tip `0f47bbb266`; round 2, code review CRR-004 Pass of IR-003 (SR-008: REQ-015 / AC-013, D-10, test-only `e0dd1a4823`); round 1, CRR-002 Pass
 - Prior Investigation Reviewed: round 1 (this file, API-REV-001)
 - Latest Authoritative Investigation: this file
 
@@ -37,6 +37,16 @@ worker log (DEC-008). The three examples are TypeScript end to end. The release 
 Code under test: `7042a9ea91..df06fa4152` plus `1fe7795f0f`; HEAD `b3dd5ccecd` adds only ticket documents. Base
 `a8d348cd22`. autobyteus-789 is still not merged into `origin/personal` (fetched 2026-12-12 16:16): the step-0 rebase
 has not happened.
+
+## Round 3 Delta (Delivery DR-001)
+
+- Release failure handed back by delivery: `python3 scripts/check_licensing.py` exits 1 on the tip. Plan: reproduce it on
+  a fresh clone of the tip and of the base (API-10), find why no earlier stage ran it, and put the check there.
+- Why it was missed: the release workflows run the licensing and hygiene checks in a job before the build job
+  (`release-desktop.yml` `Resolve Release Metadata`); round 1's fresh-start proof (API-02) followed TESTING.md, whose
+  "How" named only the build job. Nothing before delivery runs either script.
+- Durable local check: a TESTING.md rule (cheap gates; fresh-start: read the whole workflow). No test file: a test would
+  re-run the same script.
 
 ## Round 2 Delta (SR-008)
 
@@ -180,6 +190,7 @@ has not happened.
 | API-08 | AC-005 | the three examples in a running AutoByteus | Journey | pack each example in the clone; import each folder (Settings → Applications, install from a folder); open each, wait for its first backend answer; screenshot; no browser errors | the TS conversion's bundles in the real host page |
 | API-R08 | REQ-015, AC-013 (macOS arm64) | devkit engine-config PTY driver | Reused | IMP-16, IMP-17, IMP-18 | ran on `e0dd1a4823`, the code under test (round 2) |
 | API-03L | REQ-015, AC-013 (Linux) | devkit `config` against the built engine, on Linux | Existing Test | `docker run --rm node:22-bookworm` (linux/arm64): depth-1 fetch, frozen install, `test:engine-config` with the scripted `agy`, the "before Enter" case alone 3x | AC-013 asks for Linux where available (round 2) |
+| API-10 | REQ-014 readiness | the release workflows' pre-build checks | Existing Test | fresh depth-1 clones of the tip and the base; `check_repository_artifact_hygiene.py`, `check_licensing.py` | delivery DR-001 (round 3) |
 | API-09 | Step 0 rerun plan | after the autobyteus-789 rebase | Existing Test | the handoff's Step 0 list | Not runnable: 789 is not merged; waits for the merge |
 
 - Test progress log needed: `Yes` ([api-e2e-test-progress.md](api-e2e-test-progress.md)).
