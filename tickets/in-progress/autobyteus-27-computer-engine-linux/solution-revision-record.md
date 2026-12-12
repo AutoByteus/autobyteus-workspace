@@ -15,6 +15,7 @@
 | SR-006 | Design | 808's planned C-2 form; one package version | PTM 2026-12-12 | Design Ready | Design Ready | UC-004 (VM side) | design-spec revised; reviewer told |
 | SR-005 | Design (evidence) | 808's freshness question (REQ-010) | P-2c | Approved (engine) | Approved; DEC-009 added | DEC-009, REQ-005 | design spec Ready |
 | SR-004 | Requirements | 808 first (founder); folder rules out of 27 | PTM 2026-12-12 | Approved (engine) | Approved (linux-x64), scope narrowed | UC-004, REQ-004, REQ-005, AC-007, DEC-004, DEC-008 | design spec next |
+| SR-012 | Mixed | PTM 808 HOLD, IR-001 | C-C/D, CR-6, DS-015, DEC-041, SR-023 | SR-011; previous Linux design withdrawn | x64 requirements Approved, design Ready | UC-001…009, DEC-012 | Medium/High; renewed review only, no integration |
 
 ## Revision Entries
 
@@ -152,3 +153,10 @@
   - (c) is rejected.
 - DEC-011: the Phase 2 clone at `/home/ryan-ai/hdd_drive/w`: on the HDD, test-owned, deleted afterwards.
 - Follow-up FU-27-01 (low): after a refused Install, core's relayed message says "Install again" twice (770's composition around the host-check text).
+
+### SR-012 — mixed recovery: 808 approved contract replaces draft (2026-12-12)
+
+- Requirement Gap + Design Impact. PTM HOLD and Task revision; implementation IR-001 static delta; Mac 808 ARCH-REV-002/SR-018, CR-6, DEC-041, direct SR-023 correction. Prior Linux SR-002/004 + SR-010/011 assumed all-Read and accepted VM loss; architecture and code passes historical only. Draft → Ready → Approved for x64, old design Needs Revision.
+- Intended behavior changed: UC-004/005, new UC-007…009, preserved UC-001…003/006; REQ-003…006,008/009, AC-003…007,010…013, QR-004, continuity and scope. DEC-012: Linux SD approved SR-012 under founder direction, user notice “I’ve approved Linux x64 requirements SR-012”, 2026-12-12. Adopt 808 approved requirements SR-016 with clarifications 1232126e22 and fd8519f495 (AC-004/005), flow SR-016 copy 507a322ab2 and approved mock 0ef290c6; no Linux product fork. DEC-006 remains open; DEC-010 suspended, DEC-007/011 retained.
+- Rebuilt Linux requirements/ACs, investigation L1–5 and supplement inventory, design contract, paths, owners, size ceiling, scope, decommission and gates. Static `ir-001-delta-for-808.md` sent through PTM. No QEMU result on new basis. Data-contract notice to user “The revised start request carries …” (2026-12-12).
+- Architecture Design Complete: design Ready for fresh review, Medium / High (bounded existing owners; material isolation, persistence, lifecycle and release risks). ARCH-REV-002/003 on Linux SR-007/008 and CRR-001 on IR-001 are not approval. Route and constraints in `handoff-architecture-review.md`. Need both landings and rebases before integrated work, review pass, safe AC-001 fixture plan and then real gates. Founder/808/Mac gates still apply.

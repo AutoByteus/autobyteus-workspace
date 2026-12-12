@@ -9,17 +9,17 @@
 - Task worktree / branch: the path above, branch `design/autobyteus-27-computer-engine-linux`
 - Resolved base remote / branch / revision: `origin/personal` @ `a8d348cd22` (fetched 2026-12-12 04:50 CET; includes the 770 merge `fb93de87c9` and its archive `b9ce77d6bb`)
 - Finalization target remote / branch: `origin/personal` (the PTM is told before any merge; it checks with the Mac PTM)
-- Second repository: `AutoByteus/autobyteus-extensions` `main` @ `ac4ed3d` (read-only clone in `/tmp/ab27-ro/ext`; not cloned for work yet)
+- Second repository: `AutoByteus/autobyteus-extensions` `origin/main` @ `ac4ed3d` → `feat/autobyteus-27-computer-engine-linux` at `4230519`, `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions`; target main
 - Bootstrap result: worktree created from the fetched base; no blocker. The shared checkout (`autobyteus-workspace`, 15 commits behind) was not touched.
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-012
 - Authorities read: solution-designer `SKILL.md`; `references/requirements-engineering.md` (in full); `references/ticket-scope.md` (in full); `TESTING.md` §Environments, §Rules; the Task autobyteus-27 (get_project_task, 2026-12-12); `linux-slice-handoff.md`, `770-follow-ups.md`; 770's `requirements-doc.md`, `investigation-notes.md` (in full), `design-spec.md` (lines 1-351: contract, spines, file mapping, risks); the package `computer-engine/server/index.mjs` and `extension.json` at `ac4ed3d`; my semantic memory notes.
-- Investigation status: **Phase 1 (read-only) complete.** Items 1, 2, 3, 7, 8 answered by reading and read-only probes; items 4, 5, 6, 9 need a VM on this machine (P-2b), which waits for the founder's yes (Task constraint 1).
+- Phase 1 snapshot (historical, including tables through P-2 below): **Phase 1 (read-only) complete.** Items 1, 2, 3, 7, 8 answered by reading and read-only probes; items 4, 5, 6, 9 need a VM on this machine (P-2b), subsequently run with the founder’s yes (prior contract).
 
 ## Initial Request And Clarifications
 
 - Task (2026-12-12): bring the Computer Engine extension to Linux hosts (x86_64 and arm64; a node not in a container): Install; computers of both kinds ready; the same checks as 770's AC-002…AC-004 and AC-007. No administrator beyond one named step. Isolation not weaker: every computer in a container inside a VM; the agent's browser and commands never on the host. 770's REQ-011 / UC-011 / AC-010.
 - Phase 1: investigate with read-only probes (P-2 items 1–9), then send a recommendation to the PTM before building; the PTM takes it to the founder and the Mac PTM.
-- Constraints: founder's yes before any install or heavy run (name what and how much disk; prefer the SSD); never touch the founder's running AutoByteus (desktop node 29695, docker-8001/8002, their data, ports, containers); DESIGN/TESTING/RELEASE.md apply; no release without his word (order: app, package, catalog entry); tell the PTM before any merge; no change to `scripts/public/docker/`, TESTING.md, RELEASE.md, DESIGN.md without his yes.
+- Constraints: founder's yes before any install or heavy run (name what and how much disk; HDD only; DEC-007/011); never touch the founder's running AutoByteus (desktop node 29695, docker-8001/8002, their data, ports, containers); DESIGN/TESTING/RELEASE.md apply; no release without his word (order: app, package, catalog entry); tell the PTM before any merge; no change to `scripts/public/docker/`, TESTING.md, RELEASE.md, DESIGN.md without his yes.
 
 ## Source Log
 
@@ -51,7 +51,7 @@
 | Component | Current | Implication for Linux |
 | --- | --- | --- |
 | Core (`ComputerEngine`, `ComputerEngineRole`, `ComputerDocker`, refusal rule, `onStopping`, `ctx.shortDir`) | OS-independent | no change beyond the roots (confirmed by grep) |
-| `SHARED_FOLDER_ROOTS` | darwin only | add `linux` roots (DEC-004) with tests |
+| `SHARED_FOLDER_ROOTS` | darwin only | DEC-004 withdrawn; no Linux roots |
 | Package `vmYaml` | vz, aarch64, virtiofs | per platform: `vmType: qemu`, `arch: x86_64` / `aarch64`, `mountType: 9p` (DEC-003), x86_64 `firmware.legacyBIOS: true` (DEC-005) |
 | Package `PINS` | darwin only, a separate macOS CLI | a pin table per platform; on Linux one Docker tarball gives `dockerd` (VM) and `docker` (host) |
 | Package socket check | 104 bytes, macOS text | per OS: 108 on Linux; neutral text |
@@ -77,7 +77,7 @@ All read-only (evidence/P-2/readonly-probes.md).
 | 8 roots | `findmnt`, Docker Desktop for Linux and Mac precedent | candidates `/home`, `/mnt`, `/media`, `/srv`, `/tmp` (DEC-004) | Decision |
 | 9 start/stop/size/cleanup | — | needs a VM | **P-2b** |
 | — the desktop node | `ps`, `ss` | runs as `ryan-ai` from the AppImage, data `/home/ryan-ai/.autobyteus/server-data`; its processes are AppArmor `autobyteus-desktop-1000 (unconfined)` (memory note), so QEMU started from it is unconfined | Observed; QEMU from a packaged app is P-2b/API-E2E |
-| — test disk | `df` | `/tmp` is a 16 GiB tmpfs (RAM) → VM data for tests goes to `/var/tmp/ab27…` on the SSD | Measured |
+| — test disk | `df` | `/tmp` is a 16 GiB tmpfs (RAM); former SSD plan withdrawn, DEC-007 HDD only | Measured |
 
 ## External Contracts, Standards, And Dependencies
 
@@ -91,7 +91,7 @@ All read-only (evidence/P-2/readonly-probes.md).
 
 ## Persisted Data And State Facts
 
-- Same as 770: `computers.json` unchanged; the extension's `ctx.dir` and `ctx.shortDir` (`<app data>/vm/<6 hex>`) hold everything; Remove deletes both. On Linux Lima's cache goes to `ctx.dir/home/.cache/lima` (HOME is set there; no `XDG_*` passed).
+- Pre-808 only: `computers.json` unchanged; the extension's `ctx.dir` and `ctx.shortDir` (`<app data>/vm/<6 hex>`) hold everything; Remove deletes both. On Linux Lima's cache goes to `ctx.dir/home/.cache/lima` (HOME is set there; no `XDG_*` passed).
 - The QEMU packages, when the user installs them, are the user's system state: Remove does not and cannot remove them (no administrator rights).
 
 ## Assumptions, Unknowns, And Risks
@@ -105,22 +105,14 @@ All read-only (evidence/P-2/readonly-probes.md).
 | U-L5 | Unknown | linux-arm64: no arm64 Linux machine with KVM on this node; the founder's Mac (M1 Max) has no nested virtualization | DEC-006 (needs the founder) |
 | R-L1 | Risk | the seat ACL disappears when the user's local session ends or another user takes the seat: a running VM keeps its open `/dev/kvm`, the next start fails with the named step | design: the package checks at Install, `status` and `start` |
 | R-L2 | Risk | every computer can reach every service on the host's loopback (FU-770-01, pre-existing on the Mac); on this machine that includes the founder's node on 29695 | not weakened; tests never call it |
-| R-L3 | Risk | the VM sees the roots read-only with the node user's rights (its home, `~/.ssh` included), as on the Mac (`/Users`) | same boundary as the Mac; containers see only their bind mounts |
+| R-L3 | Risk | the VM sees the roots read-only with the node user's rights (its home, `~/.ssh` included), as on the Mac (`/Users`) | obsolete exposure forbidden under 808 |
 | R-L4 | Risk | other distributions' package names and paths (Fedora, Arch, openSUSE) are not testable here | DEC-002: text per distribution family from `/etc/os-release`; Debian/Ubuntu proven, others named as unverified |
 
-## Requirement Implications
+## Requirement Implications (SR-012)
 
-- No contract change: the Linux build is the package's per-platform pins, VM description, checks and texts, plus core's Linux roots.
-- "No administrator beyond one named step": with the distribution's QEMU the step is one command (QEMU; plus group `kvm` only where `/dev/kvm` is not openable); bundling QEMU would remove it on desktops with a seat ACL but adds a GPL binary we must build and patch (DEC-001).
-- "Isolation not weaker": 9p with QEMU's host-side `readonly=on` keeps the roots read-only against the VM itself, as vz does on the Mac; virtiofs on QEMU would not (DEC-003).
-- arm64 cannot be proven on this node (DEC-006).
-
-## Notes For Architecture Design
-
-- Per-platform table in the package (pins, `vmType`, `arch`, firmware, mount type, socket limit, prerequisite check and its text).
-- Prerequisite check before any download in `install`, again in `status` and `start` (reason as message; core: card Failed with the reason; `COMPUTER_START_FAILED` with the reason).
-- Linux live suites: widen the gates, platform-dependent roots in `computer-engine-live`.
-- P-2b = 770's P-3 walk (`engine-part.mjs`, `walk.mjs`) adapted for linux-x64.
+- Current status: old branch static evidence only, no old-contract work authorized. Authority for the replacements is 808 via the PTM; Linux must realize that behavior on QEMU. No top-level exports. Keeping a computer makes loss of the VM on update unacceptable. Old folder and update acceptance would approve the wrong behavior.
+- Keep one distribution-admin step (QEMU + kvm group only if needed), host-enforced read-only via 9p, and check loss of seat before every required boot. No arm64 proof here.
+- Earlier measurements are evidence of feasibility or risk, not validation of final C-2.
 
 ## Supplement Inventory
 
@@ -154,4 +146,38 @@ All read-only (evidence/P-2/readonly-probes.md).
   - bind mounts are fixed at container creation, so a kept computer whose folder place changes needs its container recreated;
   - the node's stop is usually a forced VM stop (3 s graceful against ≈ 15 s measured);
   - an Update with changed pins loses kept computers.
-- 27's design is unaffected. A start/stop contract change is adopted at the rebase.
+- Historical assessment superseded: preservation and restart affect 27, SR-012.
+
+## SR-012 — evidence on resumption, 2026-12-12
+
+### Authority, holds and supplement inventory (continuation)
+
+PTM updated autobyteus-27 (Mac -800) Phase 2, comments and urgent messages. Read both pairs of attachments; **external Mac references only**, same basenames are not this ticket's files. Directory M = `/home/ryan-ai/.autobyteus/server-data/memory/agents/project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805/received_files/project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`. Also in saved Task context. Earlier `808-requirements-doc.md` draft is not authority.
+
+| Source (M unless noted) | Owner, purpose / related IDs | Revision and standing |
+| --- | --- | --- |
+| linux-handoff-note.md | Mac 808 SD, exact Linux conditions UC-004…009 | after 808 ARCH-REV-002, incl. CR-6 extensions d2bf61e and DEC-041; SHA256 68d99ddb68f3f0aa70553aa3ff10bb3bff22b7da618c0dabb59db8963c4cca58 |
+| design-spec.md | Mac 808 SD, C-A…D, H/I, DS-001…016b, Linux integration boundary | SR-020 header; ARCH-REV-002 passed SR-018 (507a322ab2), SR-019 size exception, SR-020 UIS-006; SHA256 872c3961196b1b65bca016c979c53733254485e228a6af385f223f437c11530a |
+| requirements-doc.md | Mac 808 SD, UC-004…009 and 808:AC-012 | approved under founder delegation SR-016, header SR-020, clarifications through SR-022 (1232126e22); SHA256 0d8fec3d20f8c83e75ae3f7a99e68a08fc4fb0a15910691c645e2fce34f4156c |
+| Direct message Embedded Node `solution_designer_203abb71c38646eba7fc166f1d02fb3c` | 808 SD correction to that attachment | SR-023 fd8519f495 (not landing). AC-004 exactly four = two added plus writable AutoByteus-Shared and computers. AC-005 no other host folders or app data; those two mandatory exceptions. Confirms mmap + every-boot check, leaves size to Linux. No semantics change. |
+| shared-folders-flow.md | 808 SD, product behavior and warnings, UC-004…009 | approved SR-016, copy 507a322ab2 SHA256 e024f7f82868fc958db6a44cca04da6089c11ddca8b31c3c89cb2bbdaea875e0. Approved mock by reference only, autobyteus-web-design 0ef290c6 merged cf2251e8, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` + visual references. Not independently re-approved or copied here. |
+| ticket phase1-recommendation.md; folder-sharing-handoff-to-mac.md | Linux SD, DEC-001…009, split | historical; DEC-007 HDD supersedes SSD, no old roots |
+| ticket evidence/P-2b, P-2c, P-2d summaries and raw logs; probes/p2b | Linux SD, UC-001…005 | earlier dependencies only; don't rerun |
+| ticket implementation-handoff.md + revision record; evidence/IMP; code/design review reports and revision records; evidence/API and API/E2E records, probes/api-e2e | respective roles, UC-001…006 | historical IR-001, ARCH-REV-001…003, CRR-001, API-04…07; no credit for revised build |
+| ticket ir-001-delta-for-808.md | Linux SD, static delta UC-004…009 | sent to PTM for Mac; supporting evidence, no approval force |
+
+All five consumers confirmed HOLD (implementation, code and architecture review, API/E2E, delivery). Reports: zero local ticket jobs or queued work, VM removed, no additional active consumer known. No remote queue assertion. Historical artifacts preserved (API HOLD recorded core 6a4ba6a4cc). PTM has the delta and requested both landings; personal cd5720b8f0, main ac4ed3ddee and Mac document or CR commits do **not** establish them. No fetch/rebase, build, probe, test or VM operation this round. No QEMU refusal or swap divergence observed on final C-2 because it has not been run.
+
+### Source trace after approval (static unless labelled)
+
+Authorities: design-principles, design-examples 4/7/11/12, design-spec template, workspace DESIGN.md, TESTING.md, AGENTS, GLOSSARY.md:640–663, docs/design-cases.md cases 48/49, [migration guideline sections 1–2](../../../autobyteus-server-ts/docs/design/data_migration_guideline.md) at core 6a4ba6a4cc. No closer applicable DESIGN files. Commands: `git status -sb`, `git diff --name-only <base> HEAD`, `git show <rev>:<path> | nl -ba`, `git grep -nE` for hostFolders / engineHostFolders / vmPathOf / removeLeftovers / engineStopping / isSetUp / checkLinuxX64Host / sharedFolders / stamp / load across both repos excluding tickets; read logged fixtures, no executable test. Two untracked SDK dist directories in core pre-existed; not evidence. E = extensions 4230519, I = computer-engine/server/index.mjs there. W = core 6a4ba6a4cc, paths below under autobyteus-server-ts. These are **pre-808**. M is target path evidence, not locally landed code.
+
+| ID | Files / lines; findings | Implication / unknown |
+| --- | --- | --- |
+| L1 | W src/extensions/services/extension-manager.ts:68–77,111–171,441–479,521–533 unload tells listeners before stop; update stage calls install with persistent dirs **before** package swap. Failure records error, discards staged package, may start installed code. W src/extensions/server-parts/server-part-host.ts:9–11,83–123 fresh load URL, stop/status 5 s; docs/modules/extensions.md:59,111–151 single module, role + resize; E scripts/lib/extension-package.mjs:39–42 packs one server file. | staging does not undo VM changes; verify retry including failure between stamp and package swap, no assumed rollback. |
+| L2 | E I:32–99,103–125,126–252,371–387,413,438–463,555–618; hashes and host steps, isolated client, shared Docker artifact, four-hash comparator, unconditional download set and destructive mismatch. E tests/computer-engine.test.mjs:140–157,171–235,392,475–495,565ff encodes these. See static note for counts and exact calls. | replace expectations; distinguish logical installs from physical bytes; valid updates cannot enter fresh cleanup. |
+| L3 | W src/compositions/computer-composition.ts:39–62 wires manager/engine/role/listener; src/computers/computer-manager.ts:108–148,277–329,362–378,443–475 availability, bindings and temporary sweep; computer-engine.ts:44–117 cached return, epoch, docker connect, removes host containers; computer-engine-role.ts:68–105 refusals and action; computer-folders.ts:70–95 roots. E I:302–318,358–364,395–418,619–685 parses pairs, ignores new target, skips all running transitions. | not adequate for listed/kept contract; M C-A…D, H/I, DS-002/005/008/011/014…016b and CR-6 govern. |
+| L4 | W tests/e2e/computers/computer-engine-live.e2e.test.ts:137,285–288,511,610–657,720–804 old status, records, arbitrary share, root checks, temporary shutdown/update races. helpers/test-engine-host.mjs:36–44,77–81 raw pairs and endpoint; plain-computer-live.e2e.test.ts:85,105–140 empty hostFolders; computer-live.e2e.test.ts:374–385,702–705 path/refusal. W package.json:15–22 owns prepare:shared/prepare:source. E I:109 and ui/index.html:23–39 old status and no resize. | gates alone insufficient; include setup, record paths and affected indirect consumers. |
+| L5 | Read-only existing fixture review: evidence/P-2b/walk.json:23–30,57–89,128–145 real Docker 29.10.2, prior 9p exports, writes resisted remount, workspace uid=1000; walk-run1-system-path.log Lima rejects system targets. P-2c above; P-2d/space.json spaced path. API-06 stop ~0.1 s unexplained per api-e2e-test-progress.md. M design:377–398 and requirements “Architecture Phase Input” record Mac P-1/P-2 (older Lima/Docker → current, retained volumes, forced stop) not Linux. | real prototypes for dependencies, not final proof. New /host/r and /host/w, changed-list reboot, 12 exports, DS-015 and exact cleanup must be measured anew. |
+
+The five Linux criteria are in requirements-doc.md, corrected via SR-023. Separate possible fixture gap: `/tmp` here is tmpfs, not another disk; HDD under `/home`; system `/opt` not an authorized scratch area. No evidence that this machine already provides every allowed, isolated path. Do not equate tmpfs with another disk or create paths on founder's system. Exact cases stay open pending safe fixtures. No other user data inspected.

@@ -2,23 +2,24 @@
 
 ## Document Status
 
-- Status: `Approved` for linux-x64 (SR-002); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-011
+- Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
+- Current solution revision ID: SR-012
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
 - Requirements owner: Solution Designer
 - Date: 2026-12-12
-- Approved by and reference: User (the founder), 2026-12-12, in the Solution Designer's conversation, after the Phase 1 recommendation: "continue to work … your job is to make sure that the computer … features completely working on the current system … Linux, this is why you receive this task". Read as: yes to using this machine (DEC-007) and to the recommended DEC-001 (distribution QEMU) and DEC-004 (Linux roots); the founder was told this reading and can correct it. DEC-006 (arm64) is not answered.
-- Exact approved requirements baseline / solution revision: SR-002 (the parent requirement, 770's REQ-011 / UC-011 / AC-010, was approved by the founder on 2026-12-11)
-- Behavior-defining supplements: none
+- Prior SR-002 approval: User (the founder), 2026-12-12, in the Solution Designer's conversation, after the Phase 1 recommendation: "continue to work … your job is to make sure that the computer … features completely working on the current system … Linux, this is why you receive this task". Read as: yes to using this machine (DEC-007) and to the recommended DEC-001 (distribution QEMU) and DEC-004 (Linux roots); the founder was told this reading and can correct it. DEC-006 (arm64) is not answered.
+- SR-012: Linux adoption of 808, not a Linux redesign. Approved by Linux Solution Designer within the Task direction, 2026-12-12, message “I’ve approved Linux x64 requirements SR-012” (DEC-012); incorporates the following supplements. Parent 770 REQ-011/UC-011/AC-010 approved 2026-12-11. DEC-004/008 withdrawn; DEC-006 remains separate.
+- Behavior-defining inputs: Mac 808 approved by its Solution Designer 2026-12-12 under founder delegation, requirements SR-016 baseline (header SR-020, clarifications through SR-022, `1232126e22`), corrected AC-004/005 SR-023 `fd8519f495` from that designer directly; approved `shared-folders-flow.md` SR-016 (copy `507a322ab2`), mock `0ef290c6`. Technical input: ARCH-REV-002/SR-018 plus CR-6, not a Linux pass. See investigation SR-012 for paths and provenance. Unprefixed IDs below are Linux.
+- Authorities read: solution-designer SKILL, requirements-engineering, handoff, ticket-scope, finding-the-cause, project-documents; AGENTS (workspace/server/web), TESTING.md, Task and comments, Mac direction and supplements above.
 
 ## Problem And Desired Outcome
 
-- Problem: on a Linux computer, computers are refused (`COMPUTER_PLATFORM_NOT_SUPPORTED`): the Computer Engine offers `darwin-arm64` only. Core also accepts no shared folder on Linux (`SHARED_FOLDER_ROOTS` has macOS roots only, `computer-folders.ts:71`); that gap is closed by the Mac's autobyteus-808 (folder mechanism, contract C-2), not here (SR-004).
+- Problem: on the 770 baseline, Linux computers are refused (`COMPUTER_PLATFORM_NOT_SUPPORTED`): the Computer Engine offers `darwin-arm64` only. Core also accepts no shared folder on Linux (`SHARED_FOLDER_ROOTS` has macOS roots only, `computer-folders.ts:71`); that gap is closed by the Mac's autobyteus-808 (folder mechanism, contract C-2), not here (SR-004).
 - Affected actors: the owner of a Linux node not in a container (x86_64 or arm64); agents and applications that use computers.
 - Desired outcome: the owner turns on the same Computer Engine extension; it brings everything a computer needs except what only an administrator can add, which it names before downloading anything as one step; computers then work as on the Mac, each in a container inside a VM.
-- Observable definition of success: on a Linux x86_64 host with KVM, after Install in Settings → Extensions, `create_computer` returns a ready computer of either kind, and 770's checks AC-002…AC-004 and AC-007 pass there.
+- Observable definition of success: on a Linux x86_64 host with KVM, after Install in Settings → Extensions, `create_computer` returns a ready computer of either kind, and 770's checks AC-002…AC-004 and AC-007 pass there as amended by 808; folder isolation, changed lists, continuity and user-chosen update are proved on the real Linux VM.
 
 ## Stakeholders, Actors, And Outcomes
 
@@ -32,12 +33,15 @@
 
 | UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior | Desired Behavior | Validity |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | User | Owner of a Linux node (x86_64 or arm64, not in a container) opens Settings → Extensions and installs the Computer Engine | card shows what it downloads (about 0.9 GB) and the disk it may use; Install checks this computer first, then downloads, creates the VM, puts Docker in it; On, Ready | download or check fails → Failed with the reason, nothing half-installed (770 REQ-004) | New | card not available here (`platform`) | as steps | Supported Normal Scenario: founder 2026-12-11 "many people have Linux machine as well" (770 DEC-002, REQ-011) |
+| UC-001 | User | Owner of a Linux node (x86_64, not in a container; arm64 pending DEC-006) opens Settings → Extensions and installs the Computer Engine | card shows what it downloads (about 0.9 GB) and the disk it may use; Install checks this computer first, then downloads, creates the VM, puts Docker in it; On, Ready | download or check fails → Failed with the reason, nothing half-installed (770 REQ-004) | New | card not available here (`platform`) | as steps | Supported Normal Scenario: founder 2026-12-11 "many people have Linux machine as well" (770 DEC-002, REQ-011) |
 | UC-002 | User | as UC-001, on a host that lacks what the extension cannot bring: QEMU, access to `/dev/kvm`, or KVM at all | Install stops before any download; the card's Failed reason names exactly what is missing and the one step that adds it ("Install again" afterwards) | no `/dev/kvm` at all: names turning on virtualization in the computer's firmware settings (no OS step can add it); the engine never falls back to emulation | New | — | as steps | Supported Normal Scenario: 770 REQ-011, AC-010 |
-| UC-003 | System | Agent calls `create_computer` (plain or with AutoByteus) on a Linux node with the engine On | the engine starts if stopped; the computer starts in it; same result and features as on the Mac | the engine cannot start (e.g. `/dev/kvm` access lost since Install) → `COMPUTER_START_FAILED` "The Computer Engine could not start: <reason with the step>" | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` | as on the Mac (770 UC-002, UC-010) | Supported Normal Scenario |
-| UC-004 | System | Agent gives a computer a shared folder on Linux | core accepts or refuses the folder by 808's rule and passes the VM's folders to `start` as 808's C-2 says; the Linux VM mounts exactly those folders at the places C-2 names (read-only ones read-only, enforced by the host; the computers folder writable); the computer sees the folder read-only | refusals are 808's | New (rule owned by autobyteus-808; this ticket owns the Linux VM side) | every shared folder refused on Linux | as on the Mac after 808 | Supported Normal Scenario (770 REQ-003; founder FR-1/FR-2 in 808) |
-| UC-005 | Operational | last computer removed; node stop; extension Off / Update / Remove | as on the Mac (770 UC-006, UC-007): VM stops; Remove leaves no file of the extension and no Lima or QEMU process | — | New | — | as on the Mac | Supported Normal Scenario |
+| UC-003 | System | Agent calls `create_computer` (plain or with AutoByteus), or an application run requests its temporary computer on a Linux node with the engine On | the engine starts if stopped; the computer starts in it; same result and features as on the Mac | the engine cannot start (e.g. `/dev/kvm` access lost since Install) → `COMPUTER_START_FAILED` "The Computer Engine could not start: <reason with the step>" | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` | as on the Mac (770 UC-002, UC-010) | Supported Normal Scenario |
+| UC-004 | User / agent | Select an allowed listed folder or descendant | Computer gets only selected shares with inherited Read or Read, write. Live files appear without restart. | Missing omitted and shown; refused, unlisted, ambiguous or pending requests never bind | Changed | 770 roots only, no Linux | 808 list alone | Supported, 808 FR-1…5 |
+| UC-005 | Operational | Last running computer closes; node stop, Off, Update or Remove | Stop VM; temporary computers go, kept stop. Successful Remove alone clears extension and forgets remaining kept computers, after confirmation naming them. | Cancel or failed Remove does not forget | Changed | 770 temporary-only | preserve as UC-008/009 | Supported, 770 and 808 flow part 5 |
 | UC-006 | System | `create_computer` on Linux without the engine (not installed, Off, failed) or on a node in a container | refused as 770 C-3 says | `COMPUTER_ENGINE_UNAVAILABLE` / `COMPUTER_PLATFORM_NOT_SUPPORTED` `container` | Passing through | 770 refusal rule | Same as current | Supported Normal Scenario |
+| UC-007 | System | User changes access, adds or removes an external share | Idle: ready next start. Busy: pending until last closes (Later) or confirmed Restart now names affected computers and stops them; next start takes new list. | Cancel closes nothing. Pending unavailable; removal blocks new grants now. Stale running VM cannot satisfy a different requested list. | Changed | IR-001 reuses any running VM | Correct access on first applicable start | Supported, 808 REQ-006, DEC-036, CR-6 |
+| UC-008 | User / system | Create, use, stop, edit, restart or delete a kept Plain or With AutoByteus computer | Returns stopped with state preserved; only user deletes. User conversation agents may use by name. | Missing share omitted with notice; application agents excluded. Delete while Off needs no boot. | New | 770 sweep removes all | Same as 808 | Supported, 808 FR-6, REQ-018…022,024…025 |
+| UC-009 | User | Accept a program update on installed engine | Upgrade in place; keep machine, system, images, computers and data; new base OS only for fresh installs | Cannot complete → explain steps; keep and permit retry, never reset | Changed | IR-001 deletes VM on changed pin | Same as 808 | Supported, 808 DEC-022, REQ-026 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -52,12 +56,12 @@
 
 ### In Scope
 
-UC-001…UC-005 on Linux hosts; the package's Linux builds (`linux-x64`, and `linux-arm64` per DEC-006): pins, the QEMU/KVM check with the step per distribution, 9p mounts of the folders `start` receives laid out as 808's C-2 says; the card texts (en, zh-CN); `docs/modules/computers.md` and `extensions.md`'s Computer Engine section (Linux parts); the live suites' Linux gates.
+UC-001…009, Linux x64 build and parity: pins, host check and recovery step, QEMU 9p, sockets, integration of 808 behavior, en/zh-CN card, notices, Linux docs (computers and extensions), suites, real VM proof. Scope is the Linux side only. AC-008 stays open without authorizing arm64 work.
 
 ### Out Of Scope
 
 - Any change to the extension contract (C-1, C-2), core's engine path, the refusal rule, or macOS behavior. C-2's change comes from 808; this ticket follows it.
-- The folder mechanism (SR-004, owned by autobyteus-808): `computer-folders.ts`, `SHARED_FOLDER_ROOTS` (no Linux roots here), the never-list, translating Docker bind sources, the folder UI, the Mac package's `hostFolders`.
+- The folder mechanism (SR-004, owned by autobyteus-808): `computer-folders.ts`, `SHARED_FOLDER_ROOTS` (no Linux roots here), the never-list, translating Docker bind sources, the folder UI, Mac contract, managed-computer behavior, UI and persistence implementation.
 - Windows (770 DEC-002, FU-770-05); computers on a paired node.
 - The loopback exposure of computers (FU-770-01); the conversation's Install card (FU-770-04); the first-computer timeout (FU-770-07).
 - Installing QEMU or changing group membership for the user (the extension never runs `sudo`).
@@ -65,16 +69,16 @@ UC-001…UC-005 on Linux hosts; the package's Linux builds (`linux-x64`, and `li
 
 ### Non-Goals
 
-- Bundling QEMU (unless the founder chooses it in DEC-001).
+- Bundling QEMU; hot-adding mounts; broad exports; separate Linux UI, lifecycle, permission policy or storage migration.
 - Distributions other than Debian/Ubuntu proven on a real host (their step is named, not tested; R-L4).
 
 ### Preserved Behavior Boundary
 
-UC-006; every 770 behavior on macOS (its REQ-001…REQ-010, REQ-012, AC-001…AC-009, AC-011); computers.md rules (tools, refusal codes, limits 4 per node / 6 GiB / 4 CPUs, idle removal, lifecycle, folders kept, file ownership, screen).
+UC-006; preserve 770's tools, screen, refusal, workspace, limits and isolation except where 808 explicitly replaces behavior; preserve Mac 808 and application-owned temporary computers. No silently closing running computers to apply a user list edit.
 
 ### Prerequisites
 
-- autobyteus-808 (Mac team) merged into `personal` first (founder, 2026-12-12): it owns the folder mechanism and C-2. Until then this ticket builds everything that does not depend on the folder mechanism and rebases onto 808 when it is merged. The `/host/<dir>` layout (808's first proposal, proven here in P-2b run 2) was rejected by the founder on 2026-12-12 (SR-009): folders reach a computer only through an explicit list the user makes in the UI; 808 is revising its requirements with him; the final mechanism and C-2 change come through the PTM. Nothing of 27 merges before 808.
+- Active HOLD on the old contract, including all builds/tests/probes and keyless checks. 808 already assigned to Mac. Review this design now; await PTM-confirmed 808 landings on **both** workspace personal and extensions main, then both rebases and renewed Linux review before integrated runs. No merge or release without founder, 808 and Mac checks; coordinate both repos via PTM before any merge.
 
 ### Review Authority
 
@@ -84,13 +88,15 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 
 | ID | Requirement | UC | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | On Linux hosts (x86_64; arm64 per DEC-006), not in a container, the Computer Engine brings Lima, the Ubuntu image and Docker (each pinned, SHA-256 checked) and computers work there as on the Mac: 770 REQ-002…REQ-008 and REQ-010. | UC-001, UC-003, UC-005 | Must | 770 REQ-011 | pins and sizes measured (P-2); core OS-independent except the roots (grep); the VM path: P-2b | 770 REQ-011 |
+| REQ-001 | On Linux hosts (x86_64; arm64 per DEC-006), not in a container, the Computer Engine brings Lima, the Ubuntu image and Docker (each pinned, SHA-256 checked) and computers work there as on the Mac: 770 REQ-002…REQ-008 and REQ-010 as revised by 808. | UC-001, UC-003, UC-005 | Must | 770 REQ-011 | pins and sizes measured (P-2); core OS-independent except the roots (grep); the VM path: P-2b | 770 REQ-011 |
 | REQ-002 | Before any download, Install checks what the extension cannot bring: KVM present and openable by the node's user, QEMU (`qemu-system-<arch>` ≥ 6.2, `qemu-img`, on arm64 its UEFI firmware), and the `ssh` client. Each missing item is named with the exact step; the step is one administrator command at most (one line combining what is missing); nothing else needs an administrator. The engine never runs without KVM. | UC-002 | Must | "no administrator beyond one named step" | P-2 items 1, 2: udev ACL, Lima's lookup paths and TCG fallback, package names | Task; 770 AC-010 |
-| REQ-003 | The same check runs when the engine starts and in its status: access lost after Install (the user's seat session ended) refuses the start with the step; a running VM is not affected. | UC-003 | Must | the seat ACL follows the active local session (P-2 item 1) | P-2 | R-L1 |
-| REQ-004 | Isolation not weaker than on the Mac: every computer runs in a container inside the VM; the VM sees only the folders `start` receives (808's C-2), read-only ones enforced read-only by the host, and the node's computers folder writable; files a computer writes there belong to the node's user. | UC-003, UC-004 | Must | Task rule | 9p `readonly=on` is enforced by QEMU (Lima source); virtiofs on QEMU is not (DEC-003); ownership P-2b | Task; 770 REQ-002 |
-| REQ-005 | On Linux, 808's folder behavior works unchanged: the Linux VM mounts every folder `start` receives at the path C-2 names, so a shared folder core accepts is read-only in the computer. No Linux rule of its own (SR-004: Linux roots, DEC-004 and DEC-008 left this ticket for 808). | UC-004 | Must | the main use case (FR-2) must work on Linux too | P-2b run 2 (`/host/<dir>` layout, 26 PASS) | founder via PTM 2026-12-12 |
-| REQ-006 | The card says what it downloads on each platform and, on Linux, that QEMU from the distribution is needed (named at Install), in en and zh-CN. | UC-001, UC-002 | Must | the user knows the cost first (770 REQ-004) | sizes P-2 | 770 REQ-004 |
-| REQ-007 | Only redistributable open-source components are shipped, with their licence notices (Lima, Docker, Ubuntu image; QEMU's only if DEC-001 bundles it); nothing is installed outside the extension's folders. | UC-001 | Must | 770 REQ-010 | licences | 770 REQ-010 |
+| REQ-003 | Check before every required Linux boot, including changed list and update, and for stopped status. A lost seat blocks boot with the step, never silently falls back. Running unchanged is unaffected. | UC-003,007,009 | Must | ACL lifetime | P-2 | R-L1, CR-6 |
+| REQ-004 | Each computer is a container inside the VM. Only allowed host exports reach that VM; added Read is enforced by host even against guest root. Only own workspace, own node memory where applicable and selected shares reach each computer as host binds. Writable files belong to node user. | UC-003,004 | Must | isolation | P-2b earlier fixtures | 770, 808 REQ-003/005 |
+| REQ-005 | Use 808 list and recheck refusals at add and use. AutoByteus-Shared and computers always writable to VM. Default Read, one inherited access per listed folder selected only by user; for AutoByteus-Shared enforce at container, changes for new computers without restart. At most ten added, present and allowed only. External changes per UC-007, never reuse stale grants; live contents ≤5 s. | UC-004,007 | Must | timely least access | P-2c | 808 REQ-001…006,010,012,014…017 |
+| REQ-006 | en/zh-CN card gives platform download and Linux prerequisite before install, actionable failures; correct stopped status, page loads and sizes, 808 restart/update warnings unchanged. | UC-001,002,005,007…009 | Must | informed choice | existing card | 770 REQ-004, approved flow |
+| REQ-007 | Only redistributable open-source components are shipped, with their licence notices (Lima, Docker, Ubuntu image); no program is installed outside the extension's folders. | UC-001 | Must | 770 REQ-010 | licences | 770 REQ-010 |
+| REQ-008 | Keep both kinds through stops, idle, quit, restart, rebuild, Off and Update with logins, settings, files, identity, node data and pairing/control where applicable. Stop within existing 5 s node bound. Only deliberate Delete or successful confirmed Remove forgets; leave workspaces. Distinguish temporary cleanup. | UC-003,005,008 | Must | FR-6 | Mac P-2; QEMU pending | 808 REQ-020…022,024…025 |
+| REQ-009 | Only user-chosen Update changes installed programs, never replaces VM, stored OS or images. Failure keeps state and gives next steps. | UC-005,009 | Must | continuity | Mac P-2; QEMU pending | 808 REQ-026 |
 
 ## Acceptance Criteria
 
@@ -98,31 +104,50 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-006 | UC-001 | Linux x86_64 with KVM and QEMU; Install from a test-signed catalog | progress; On and Ready; no password prompt; downloads ≈ 0.9 GB, all SHA-checked | failed download → Failed, nothing left | live, this machine, test-owned node, data on the HDD (DEC-007) |
 | AC-002 | REQ-001 | UC-003 | `create_computer` plain and with AutoByteus | 770 AC-002 on Linux: both ready; Chromium; screen View/Control; command with time limit; folders; node paired, relay call, package import | engine start failure → `COMPUTER_START_FAILED` with the reason | the reworked live suites (CEL, PLC, RDC, CMP, CFA) on this machine |
-| AC-003 | REQ-004 | UC-003, UC-004 | inside a computer and inside the VM | 770 AC-003: only its own folders and its shared folders in the container; in the VM only the roots and the computers folder; a write by the VM's root into a root fails; a file the computer writes in its workspace belongs to the node's user | — | probe of mounts in container and VM |
-| AC-004 | REQ-001 | UC-005 | last computer removed; node stop | 770 AC-004: VM stopped; no `qemu-system-*` or `limactl` process | — | process listing |
-| AC-005 | REQ-001 | UC-005 | Off / Update / Remove with a live computer | 770 AC-007; after Remove no `ctx.dir`, `ctx.shortDir`, `~/.lima`, `~/.cache/lima`, QEMU or `limactl` process | — | probe |
-| AC-006 | REQ-002, REQ-003 | UC-002, UC-003 | no QEMU; `/dev/kvm` not openable; no `/dev/kvm` | Install fails before any download with the exact step named on the card; `create_computer` refuses (no computer starts); with access lost after Install, the start fails naming the step; never emulation | — | package tests with scripted checks; live: the no-QEMU Install before QEMU is installed on this machine |
-| AC-007 | REQ-005 | UC-004 | after the rebase onto 808: a shared folder core accepts on Linux (one in the user's home; one on another drive under `/home` or `/mnt`) | read-only in the computer; its files readable; a write fails; 808's refusals unchanged on Linux | — | live on this machine (808's folder checks run on Linux) |
+| AC-003 | REQ-004,005 | UC-003,004 | Two computers, distinct choices | Exact VM and per-computer isolation and user ownership per 808 crosswalk; own workspace writable | Guest root cannot change protected files | real VM and container inventories plus negative writes |
+| AC-004 | REQ-001,008 | UC-005,008 | Last running closes or node stops, including just-written kept data | No residual engine, QEMU or Lima process; node stop ≤5 s; restart intact, kept stopped | interrupted start cannot return a usable stale endpoint | timed real quit/restart, file and login, process inventory |
+| AC-005 | REQ-001,008,009 | UC-005,008,009 | Off, Update, Remove while live | Stop kept; close temporary. Successful confirmed Remove names kept and clears extension, VM, peers, ctx.dir/shortDir, no stray Lima/cache/process. Host files and list remain. | Cancel/failed Remove never forgets | isolated lifecycle, records and residue |
+| AC-006 | REQ-002,003 | UC-002,003,006,007,009 | Missing tools/KVM, access loss, unavailable or container node | Named step before downloads/required boots, no emulation. Without engine or in container preserve UC-006 codes. | Unchanged running unaffected | scripted host matrix and isolated missing-tool environment; do not uninstall or change host |
+| AC-007 | REQ-005,004 | UC-004,007 | Final C-2 on Linux | All five 808 checks below pass, plus refusal and capacity controls | no extra grant or missed write denial | real QEMU plus 808 Linux server checks |
 | AC-008 | REQ-001 | UC-001, UC-003 | linux-arm64 | per DEC-006 | — | per DEC-006 |
 | AC-009 | REQ-007 | UC-001 | package content | licence notices; `platforms` include `linux-x64` (and `linux-arm64` per DEC-006); pins per platform | — | package listing review |
+| AC-010 | REQ-003,005,006 | UC-004,007 | External add/remove, Read → Read, write → Read; running same vs different list | First applicable boot has exactly new access; unchanged no interruption. Confirm/Later/Cancel per UC-007; default folder contents and new access available to new computers without interruption. | No stale success on cancellation, missing host capability, invalid list or pending change | QEMU reboots and access checks, server, card |
+| AC-011 | REQ-008 | UC-003,005,008 | Plain and With AutoByteus, stop, idle, restart, edit folders, sweep and delete online/off | State survives; unchanged system survives, rebuild retains user state. Node stays paired/controlled. Unkept owned leftovers cleared at next start, kept/foreign/unlabelled spared. Temporary paired only. | Lost folder omitted; no boot on offline delete; no forgetting on failed removal | live markers + isolation/cleanup matrix |
+| AC-012 | REQ-009,003,006,008 | UC-005,009 | User updates from older valid programs to current; separately same pins, image alone and failures | Same VM and disk, images, both computers preserved, versions correct, no base OS change. Only new installs take new image. | No success on failure; explain, keep state and retry | real QEMU version transition plus partial-failure checks and card |
+| AC-013 | REQ-006 | UC-001,002,005,007…009 | Open card and package page in isolated app | Linux cost, prerequisites and recovery; Running or “Stopped: starts when a computer starts”; proper height, no Loading overlay; names and effects before confirmation | no duplicate controls or obsolete roots | en/zh-CN UI and frame checks |
+
+### Exact 808:AC-012 / DEC-041 crosswalk (not Linux AC-012)
+
+Linux AC-003/007 require **all five on real Linux QEMU, final C-2** before Linux release. PTM receives per-row evidence; not 808's own merge gate. Corrections below per 808 SR-023.
+
+| 808 AC | 808 REQ / UC | Linux acceptance (no substitute) |
+| --- | --- | --- |
+| 001 | 001,005 / 001,003 | List allowed test folders in the home, on another disk, outside old Mac roots at `/opt/<t>`, and on Linux under `/home` and `/tmp`. Each file readable at `/home/autobyteus/shared/<name>`. |
+| 003 | 005 / 009 | Two computers, different selections: each sees only its workspace, its own shared names and its node memory if applicable among host binds. |
+| 004 | 003 / 006 | Two added folders (Read and Read, write); **exactly four** host exports including writable computers and `~/AutoByteus-Shared`. Root cannot write Read even after remount,rw attempt. Computer writes Read, write; host user owns file. |
+| 005 | 003 / 006 | Same VM; use additions outside home. Nothing else visible: no home or other home folders except AutoByteus-Shared; no other AutoByteus data (DB, settings, keys, logs), only computers. |
+| 010 | 010 / 008 | While computer runs, host adds a file and changes an existing file; both contents visible in ≤5 s each. |
+
+- Linked conditions: 808 REQ-002 and Linux REQ-004 apply at add **and** use, including aliases. Refuse home and ancestors; protected entries, app data and test vault including inside/containing them; credential-folder names anywhere per 808; never under `/proc /sys /dev /run /boot /root /lost+found /cdrom`. Reject overlaps. No access beyond listing; missing, ambiguous and pending handled by 808; no agent permission changes. Read, write only inside home or `/media/*` or `/mnt/*`, never hidden, ~/Applications, program or system folders. Check 808 AC-002/011/016 refusals and AC-017 (12 exports start; 11th addition refused); not substitutes for the five.
+- HDD-only and isolation outrank convenient fixtures. No writing system locations or reading real secrets. If an exact case cannot be staged safely it remains unproved: request evidence decision and report unmet AC or required difference immediately via PTM as Design Impact, not a waiver.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: Yes (the card's description and Failed reason texts). Product Design not requested.
-- Required states: as 770 (Not installed with size, Installing, On, Failed with reason, Not available here); the Failed reason on Linux carries the step.
+- Preserve approved 808 flow and mock including owner window, pending/confirmation warnings, computer list, stopped state, Open and access. No new UI design; Linux adds platform information in existing card/text/Failed surface. Product mock/spec owned by Mac team, not recreated here.
 
 ## Quality And Non-Functional Requirements
 
 | ID | REQ / AC | Area | Requirement | Conditions | Verification |
 | --- | --- | --- | --- | --- | --- |
 | QR-001 | REQ-001 | Performance | plain computer ready ≤ 30 s with the engine running and the image present; first computer from a stopped engine (image present) ≤ 30 s (770 QR-001/002) | this machine, VM data on the HDD (DEC-007) | live |
-| QR-002 | REQ-001 | Operability | engine download ≤ about 1 GiB (measured 0.90 GiB x64, 0.96 GiB arm64); no engine process and no VM memory while no computer exists | — | release sizes; process listing |
+| QR-002 | REQ-001 | Operability | engine download ≤ about 1 GiB (measured 0.90 GiB x64, 0.96 GiB arm64); no engine process and no VM memory when no computer runs after shutdown | — | release sizes; process listing |
 | QR-003 | REQ-001 | Performance | first Install to a ready engine ≤ 5 minutes on a normal connection, computer images extra (770 QR-005) | this machine | probe |
+| QR-004 | REQ-005 | Performance | 12 shares start no more than 5 s slower than 2 (808 QR-002) | comparable warm cache | paired real starts |
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted data affected: No new data. The extension's folders as on the Mac.
-- Acceptable loss: the VM, its images and running computers on Off/Update/Remove (as 770).
+- 808 owns persisted list, records, peer state and kept volumes. Preserve VM and installed image, workspace and user files, list, logins, profile and node state. Temporary sessions end on closure. Rebuilding for changed folders/access or node release/offer resets system-layer installs, not home or node data; retain 808 warnings. Successful Remove deletes VM, images and kept internal state after naming losses. Explicit Delete drops only that kept state. Never delete host shares or workspaces.
+- No released legacy data transition: only unfinished/unreleased pre-808 test setup may be discarded, not an installed update or user data.
 - The QEMU packages the user installs stay; Remove names them as the user's own to remove (no administrator rights).
 
 ## External Contracts And Dependencies
@@ -132,16 +157,18 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | Lima 2.3.1 Linux | QEMU driver; `qemu-system-<arch>`, `qemu-img`, `ssh` on PATH | Lima source | — |
 | QEMU (distribution) | ≥ 6.2 recommended | Lima source; Ubuntu 26.04 has 10.2.1 | version spread (R-L4) |
 | KVM | `/dev/kvm` openable | P-2 | seat ACL (R-L1) |
-| Extension contract v3 | unchanged | 770 C-1, C-2 | — |
+| Extension contract v3 | unchanged v3 envelope; 808 role supersedes draft | 770 C-1; 808 C-C/D | — |
 
 ## Supplemental Artifacts
 
 | Artifact Path | Purpose | Related IDs | Status | Approval |
 | --- | --- | --- | --- | --- |
-| `evidence/P-2/readonly-probes.md` | P-2 read-only evidence | all | current | evidence |
-| `evidence/P-2b/summary.md` | P-2b real-VM evidence (`/host/<dir>` layout) | REQ-001…REQ-005 | current | evidence |
-| `evidence/P-2c/summary.md` | 9p freshness and read speed (asked by 808) | REQ-005, DEC-009 | current | evidence |
+| `evidence/P-2/readonly-probes.md` | P-2 read-only evidence | all | historical | evidence |
+| `evidence/P-2b/summary.md` | P-2b real-VM evidence (`/host/<dir>` layout) | REQ-001…REQ-005 | historical | evidence |
+| `evidence/P-2c/summary.md` | 9p freshness and read speed (asked by 808) | REQ-005, DEC-009 | historical | evidence |
 | `folder-sharing-handoff-to-mac.md` | what went to the Mac's 808 | UC-004, REQ-005 | sent | evidence |
+
+See also investigation SR-012 inventory (approved Mac supplements, authorities, review evidence and scope).
 
 ## Assumptions
 
@@ -153,25 +180,22 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 
 ## Decisions
 
-**SR-003 (2026-12-12):** the founder added "share any folder" (FR-1) and "create a folder and share it" as the main use case (FR-2), then moved both to the Mac team ("we do the task on the mac computer … they already worked on the computer feature"); see `folder-sharing-handoff-to-mac.md`. P-2b run 1 measured that Lima refuses `/home` and `/tmp` as mount points, so DEC-004's roots cannot stand as written; the folder mechanism (and with it DEC-004, DEC-008, REQ-005, AC-007) now waits for the Mac team's decision. This ticket keeps the Linux engine build.
+SR-003…010 history is indexed in the revision record. DEC-004/008 proposals were withdrawn by the founder's move of folder policy to 808. The earlier “only mount point” assumption is superseded.
 
 | ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEC-001 | QEMU: the distribution's package, or bundled with the extension? | the admin step, licence, security patching | A: distribution: one command (`sudo apt install --no-install-recommends qemu-system-x86 qemu-utils`; 19 packages, 18 MiB download, 109 MiB installed on Ubuntu 26.04); security fixes by the distribution; nothing GPL shipped. B: bundle: AutoByteus builds QEMU (+ `qemu-img`, firmware) for two CPUs (no upstream static builds), ships it under GPL-2.0 with its source, rebuilds for every QEMU security fix; about 30–60 MiB more download; removes the step on desktops with a seat ACL, but servers still need group `kvm` | QEMU's device emulation is the VM's border to the host: keeping it patched by the distribution is the safer, cheaper choice, and Lima, Podman and Colima all use the distribution's QEMU on Linux. B adds a second built-and-patched artifact (beside the Ubuntu image, R-2) for one command saved. **Recommend A**; revisit B if users find the step a barrier. Card text per distribution family: phase1-recommendation.md §3a. | Founder | Decided: A (founder 2026-12-12, see Document Status) |
-| DEC-002 | How the missing step reaches the user | UC-002 | a new contract field for host checks / the package's Install refusing first with the step as the Failed reason | No contract change: Install checks before any download and fails with the reason (the card already shows a Failed install's reason and offers Install again); `status` and `start` repeat the check. The text names the command for Debian/Ubuntu (from `/etc/os-release` `ID`/`ID_LIKE`); for Fedora, Arch, openSUSE their package command; otherwise "install QEMU (qemu-system-x86_64, qemu-img) with your distribution's packages". Missing `/dev/kvm` access: `sudo usermod -aG kvm $USER`, then log out and in; missing items joined into one line. | Solution Designer | Decided |
+| DEC-002 | How the missing step reaches the user | UC-002 | a new contract field for host checks / the package's Install refusing first with the step as the Failed reason | No contract change: Install checks before any download and fails with the reason (the card already shows a Failed install's reason and offers Install again); `status` and `start` repeat the check. The text names the command for Debian/Ubuntu (from `/etc/os-release` `ID`/`ID_LIKE`); for Fedora and Arch their package command; otherwise "install QEMU (qemu-system-x86_64, qemu-img) with your distribution's packages". Missing `/dev/kvm` access: `sudo usermod -aG kvm $USER`, then log out and in; missing items joined into one line. | Solution Designer | Decided |
 | DEC-003 | How the VM sees host folders on Linux | REQ-004 isolation | 9p (Lima's default on Linux; `readonly=on` enforced by QEMU on the host; no extra package) / virtiofs (read-only only inside the guest, virtiofsd#97; needs the `virtiofsd` package) / reverse-sshfs (slow) | The Mac's vz enforces read-only on the host; only 9p does on QEMU. **9p**; P-2b measures ownership, the nested writable folder and a file on another file system under `/home`. | Solution Designer | Decided (P-2b confirms) |
 | DEC-004 | Linux shared-folder roots (withdrawn, SR-004) | what the VM can read; which folders agents can share | `/home`, `/mnt`, `/media`, `/srv`, `/tmp` / only the node user's home | The Mac shares Docker Desktop's defaults (`/Users`, `/Volumes`, `/private`, which hold `/tmp` too). Linux equivalents: users' folders (`/home`), extra drives (`/mnt`, `/media`), served data (`/srv`) and scratch (`/tmp`). The VM reads them with the node user's rights only (QEMU runs as that user); a computer sees only the folders it is given. **Recommend `/home`, `/mnt`, `/media`, `/srv`, `/tmp`.** P-2b run 1: Lima refuses `/home` and `/tmp` as mount points. | Founder (security: what the VM sees) | Withdrawn from 27 (SR-004): no Linux roots; the mechanism is 808's |
 | DEC-005 | x86_64 firmware | one package less in the step | UEFI (needs `ovmf`) / SeaBIOS (`firmware.legacyBIOS: true`, part of `qemu-system-x86`) | The Ubuntu cloud image is built for both; SeaBIOS keeps the step to two packages. **SeaBIOS**; P-2b confirms the boot. | Solution Designer | Decided (P-2b confirms) |
 | DEC-006 | linux-arm64: how to prove it | AC-008; a supported platform | A: an arm64 Linux machine with KVM (a Raspberry Pi 5 with 8 GB, or a Linux arm64 machine the founder has) reached as a node / B: offer `linux-x64` only now, `linux-arm64` its own Task when such a machine exists (narrows REQ-011: needs the founder) / C: ship `linux-arm64` untested | arm64 differs in what can break: UEFI firmware package, `qemu-system-aarch64`, KVM on arm64 boards, the image. Shipping it untested (C) offers a platform we never ran. **Recommend A if the founder has or buys such a machine; otherwise B.** | Founder | Needs user |
 | DEC-008 | May a shared folder be a root itself (all of `/mnt`, `/tmp`; on the Mac `/Volumes`, `/private`)? | the container should never get a root (Mac PTM point 3) | today `within` accepts equality / strictly inside a root | A root whole gives a computer everything under it (other drives, every temp file); nothing needs that. **Strictly inside a root, on both OS** (one-line tightening, unit tests). Mac PTM agrees (2026-12-12: the root rule came with 770's a43d212707, in no release; no stored computer has an equal-root folder). Conditions: the refusal says what to pick instead (a folder inside it); per-platform tests through `platform` (equal-root refused, inside accepted, Mac roots unchanged); a Mac delta list sent to the PTM when the design is final; the Mac's real-VM checks (CEL-03, CMP) rerun before the merge, arranged by the Mac PTM. | Founder (asked by the PTM) | Withdrawn from 27 (SR-004): 808 decides what may be shared |
 | DEC-009 | The read-only 9p mounts' cache | REQ-005 / 808's REQ-010: a host change must show in a running computer within 5 s | Lima's default `fscache` / `mmap` / `none`; measured in P-2c (`evidence/P-2c/summary.md`) | `fscache` never showed changed contents within 30 s (new and deleted files were at once); `mmap` and `none` showed every change at the first poll (≈0.08 s); 100 MB read: `mmap` 0.17 s, `none` 1.1 s. **`mmap` on every 9p mount, set explicitly.** Lima applies a changed option one boot late, so it is in the VM description from 1.0.0. | Solution Designer | Decided (P-2c) |
-| DEC-010 | Evidence for AC-002's computers with AutoByteus (CMP-01…08, DSK-06/07) on Linux: this machine has no test vault | the Linux network path, pairing and relay inside the QEMU VM are unproven; provider calls are made by the host node and are OS-independent (770) | (a) the founder provisions the vault; (b) a keyless probe: pairing and one relayed call to a test-owned scripted provider stand-in; (c) accept as unverified | (c) is rejected: AC-002 names these features and a Linux-only failure would be invisible. **(b) is required now**: it proves the Linux-specific part (the VM network, pairing, relay, the amd64 node image) without keys. (a) is asked of the founder; if the vault is provisioned before Phase 2 ends, CMP and DSK-06/07 also run as written. Keys only through the vault (Mac PTM condition). | Solution Designer (evidence); the founder for (a) | Decided: (b); (a) requested |
+| DEC-010 | Evidence for AC-002's computers with AutoByteus (CMP-01…08, DSK-06/07) on Linux: this machine has no test vault | the Linux network path, pairing and relay inside the QEMU VM are unproven; provider calls are made by the host node and are OS-independent (770) | (a) the founder provisions the vault; (b) a keyless probe: pairing and one relayed call to a test-owned scripted provider stand-in; (c) accept as unverified | (c) is rejected: AC-002 names these features and a Linux-only failure would be invisible. **(b) is required only after the hold gates**: it proves the Linux-specific part (the VM network, pairing, relay, the amd64 node image) without keys. (a) is asked of the founder; if the vault is provisioned before Phase 2 ends, CMP and DSK-06/07 also run as written. Keys only through the vault (Mac PTM condition). | Solution Designer (evidence); the founder for (a) | Decided: (b); (a) requested |
 | DEC-011 | Where the Phase 2 clone may live | the CEL suite needs the data root's real path ≤ 69 bytes on Linux, so the clone path ≤ 26 bytes; `…/hdd_drive/ab27/w` gives 73 | `/home/ryan-ai/hdd_drive/w` (68 bytes) | The founder's rule (DEC-007) is the HDD, not the SSD; `ab27/` was the Solution Designer's own convention. `/home/ryan-ai/hdd_drive/w` is on the HDD (checked free 2026-12-12), test-owned, deleted by its exact path afterwards and named in the cleanup report. | Solution Designer | Decided |
-| DEC-007 | Using this machine for Phase 2 | Task constraint 1 | see the recommendation file §4 | **Recommend yes**, with the scope named there: QEMU installed by the founder (one command, ~110 MiB in `/usr`); everything else under `/var/tmp/ab27…` on the SSD, peak ≤ 25 GiB, deleted afterwards; one VM at a time; never the founder's nodes; secrets only through the test vault; a cleanup report at the end (Mac PTM, §3b). **Location changed by the founder (2026-12-12): "my SSD … possibly broken … better to use just normal disk": all test data on the HDD under `/home/ryan-ai/hdd_drive/ab27/`; nothing on the SSD** (the 0.9 GiB downloaded to `/var/tmp/ab27` moved there, re-verified, `/var/tmp/ab27` removed). | Founder | Decided: yes (founder 2026-12-12) |
-
-**SR-009 (2026-12-12):** the founder rejected 808's `/host/<dir>` approach (the VM reading every top-level folder): folders must reach a computer only through an explicit, user-made list in the UI. This ticket's requirements do not change: REQ-004 and REQ-005 already say the Linux VM mounts exactly the folders `start` receives, wherever C-2 places them. The folder layout, the Linux live runs (AC-002, AC-003, AC-007) and the rebase wait for 808's approved mechanism.
-
-**SR-004 (2026-12-12):** the founder confirmed that autobyteus-808 merges first and owns `computer-folders.ts`, the folder mechanism, C-2 and the Mac package's `hostFolders`. This ticket adds no Linux roots; DEC-004 and DEC-008 are withdrawn here; REQ-005 and AC-007 now say that 808's behavior works on Linux, checked live here after the rebase. 808's mechanism is not final until the founder approves 808's design; this ticket designs against the `/host/<dir>` layout until then.
+| DEC-007 | Use this machine | Task constraint 1 | Phase 1 recommendation; founder: “my SSD … possibly broken … better to use just normal disk” | QEMU installed by founder. Test data HDD only under `/home/ryan-ai/hdd_drive/ab27/` plus DEC-011, ≤25 GiB peak, one heavy at a time, exact cleanup and report, no host nodes or Docker. | Founder | Yes, 2026-12-12; HOLD now applies |
+| DEC-012 | Adopt 808 vs maintain earlier read-only and disposable update | Older AC contradicts kept computers and inherited access | Task, approved flow, corrected 808 AC-004/005 and CR-6 | Adopt Mac behavior and all Linux gate rows; no second Linux policy, no destructive update. HOLD incl. DEC-010 until review and both rebases. | Linux Solution Designer within founder direction | Decided |
 
 ## Traceability
 
@@ -179,25 +203,18 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | --- | --- | --- |
 | REQ-001 | UC-001, UC-003, UC-005 | AC-001, AC-002, AC-004, AC-005, AC-008 |
 | REQ-002 | UC-002 | AC-006 |
-| REQ-003 | UC-003 | AC-006 |
-| REQ-004 | UC-003, UC-004 | AC-003 |
-| REQ-005 | UC-004 | AC-007 |
-| REQ-006 | UC-001, UC-002 | AC-001 |
+| REQ-003 | UC-003,006,007,009 | AC-006,010,012 |
+| REQ-004 | UC-003,004 | AC-003,007 |
+| REQ-005 | UC-004,007 | AC-003,007,010 |
+| REQ-006 | UC-001,002,005,007…009 | AC-001,010,012,013 |
 | REQ-007 | UC-001 | AC-009 |
+| REQ-008 | UC-003,005,008 | AC-004,005,011,012 |
+| REQ-009 | UC-005,009 | AC-005,012 |
 
 ## Architecture Phase Input
 
-- Approved use cases: UC-001…UC-006 once approved.
-- Constraints: no contract change here (C-2's change is 808's); 770's design (C-1…C-4, DS-001…DS-006) stays; package per-platform table; no change to `computer-folders.ts`.
-- Deferred to design: the check's text per distribution; the package's platform table; the live suites' Linux gates.
-- Facts verified: U-L1…U-L4 (P-2b run 2, `evidence/P-2b/summary.md`).
+Use one 808 mechanism including C-C/D, DS-015 and CR-6. Linux-specific decisions: host check on all required boots, combined size, physical download sharing, real-VM and affected suite coverage. No new platform or product choices.
 
 ## Readiness Check
 
-- Use cases listed with current/desired behavior: Yes
-- Scope and non-goals clear: Yes
-- Requirements and ACs testable and traceable: Yes (AC-008 per DEC-006)
-- Scenario basis and rejected scenarios recorded: Yes
-- Decisions visible with reasoning: Yes
-- Content ready for approval: Yes
-- Approval recorded: Yes (SR-002) for linux-x64; DEC-006 open for arm64
+Use cases, guardrails, continuity, crosswalk, verification intent and decisions complete for x64. No 808 landing or Linux runtime result implied. Approved SR-012 as above. AC-008/DEC-006 separate.

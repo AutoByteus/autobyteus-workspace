@@ -1,172 +1,108 @@
-# Design Spec — autobyteus-27 Computer Engine on Linux hosts
+# Design spec — autobyteus-27 Computer Engine on Linux x64 (Mac -800)
 
-## Solution And Approval Basis
+## Solution and approval basis
 
-- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002); SR-008 records the part's size exception, raised by implementation, its citation corrected for AR27-003; SR-009 notes that the founder rejected 808's `/host/<dir>` layout; SR-010 takes 808's revised (draft) mechanism, within the escalation trigger)
-- Approved requirements baseline: `requirements-doc.md` SR-004, approved for linux-x64 by the founder 2026-12-12 (SR-002); scope narrowed by the founder's own decision that autobyteus-808 merges first (SR-004). linux-arm64 (AC-008) waits for DEC-006.
-- Behavior-defining supplements: none. Evidence supplements: `evidence/P-2/readonly-probes.md`, `evidence/P-2b/summary.md`, `evidence/P-2c/` (9p freshness), `folder-sharing-handoff-to-mac.md`.
-- User approval of the design: `Not required` (no new behavior; the founder's decisions DEC-001, DEC-007 are recorded). The shared description text changes for the Mac too (Mac delta list, below): the PTM brings it to the Mac PTM.
-- **SR-010 revision note (2026-12-12): 808's revised mechanism (808 SR-003, a draft until the founder approves).**
-  - C-2 is as planned in SR-006: `start { hostFolders: [{ path, writable, mountPoint }] }`. The list holds `~/AutoByteus Shared` (writable, always), the folders the user listed (writable only with "Can read and change"), and the computers folder (writable). Never top-level folders.
-  - `mountPoint` comes from core's `vmPathOf`, under `/host`, never a Lima system path. Core may change a folder's `mountPoint` when its access changes, so the change applies at once (P-2c finding 2: a new mount point applies at once; a changed option on a kept one applies one boot late).
-  - The package treats `mountPoint` as given: 808's one `mountPointOf(folder)` returns it after checking it (absolute, not a Lima system path), at its one call site in `vmYaml`. `cache: mmap` stays on every mount.
-  - Effect on this design: none beyond what SR-006 planned. Only each folder's mount point comes from C-2, so the escalation trigger is not met.
-    - The Linux build mounts exactly what it receives.
-    - A writable listed folder is a 9p `rw` mount like the computers folder (P-2b: files written there belong to the node's user).
-    - Read-only stays enforced by QEMU on the host. Lima builds QEMU's `-virtfs … readonly=on` from `lima.yaml` at every start (Read, `pkg/driver/qemu/qemu.go`), so an access change from "Can read and change" to "Can read" takes effect on the host side at the next start, whatever the guest's fstab says.
-  - Checked for this mechanism (P-2d, Measured): a mount point with a space (`…/AutoByteus Shared`) mounts and reads correctly on 9p, read-only and writable, on two boots. The pinned image's cloud-init escapes it in fstab. Lima's own repair covers only virtiofs, so a change of the image pin reruns P-2d.
-  - Effect on the code: at the rebase `vmYaml` calls `mountPointOf(folder)` instead of mounting at `folder.path`. Nothing else.
-  - Live suites: CEL-03's folder expectations become 808's listed folders. On Linux, the R-F folder is a folder the suite lists through core (808's API), still created under `os.tmpdir()`.
-- **SR-009 revision note (2026-12-12):** the founder rejected 808's `/host/<dir>` approach (every readable top-level folder in the VM). Folders reach a computer only through an explicit, user-made list in the UI, and 808 is revising its requirements with him.
-  - What stays: the seam. Core decides each folder's place in the VM (`vmPathOf`) and sends it in `start`; the package reads it only through `mountPointOf` and mounts exactly the folders it receives, 9p, read-only ones enforced by QEMU, `cache: mmap`.
-  - What changes: every mention of `/host<path>` or "top-level folders" below is now an example of 808's earlier proposal, not the design's input.
-  - Facts that stay true for any mechanism, because Lima refuses system paths as mount points (P-2b run 1): the place must be a non-system path, and Lima fixes mounts at each boot, so a folder added while the VM runs reaches it at the next engine start (770: "the folders apply at each start").
-  - Unaffected and built now: the build table, pins, QEMU/KVM check and card step, 9p `mmap`, socket limit.
-  - Waiting for 808's approved mechanism: the folder layout, the rows of `computer-engine-live` marked as 808's, the Linux live runs.
-- Design status: `Ready` for everything except the folder layout. One dependency: autobyteus-808's C-2 folder change, planned as below and final after the founder approves 808's mechanism and its architecture review. 808's planned form (808 SD via the PTM, 2026-12-12): core owns each folder's place in the VM (it uses the same place as the Docker bind source; core's `computer-folders.ts` `vmPathOf(hostPath)` = `/host<path>`) and sends `start { hostFolders: [{ path, writable, mountPoint }] }`; the package's one exported `mountPointOf(folder)` checks and returns that `mountPoint`, called in `vmYaml`. If the name or meaning changes after 808's review, the PTM passes it on and only that call follows.
-- Canonical investigation notes: `investigation-notes.md`
-- Authorities read (2026-12-12): `references/design-principles.md` (whole), `DESIGN.md` (worktree root, whole), `templates/design-spec-template.md`, `references/handoff.md`, `references/project-documents.md`, `references/finding-the-cause.md`; 770's `design-spec.md` (C-1…C-4, DS-001…DS-006).
-- Conflicts or discrepancies: none.
+- SR-012. Design status: **Ready** for renewed review. HOLD remains in force. Replaces SR-010's “only mount point” decision. No prior Linux pass applies.
+- Linux `requirements-doc.md` SR-012 approved by Solution Designer 2026-12-12, DEC-012 user notice, within founder direction (SR-002,004). Not a new product decision; separate design approval not required. DEC-006 / AC-008 stays open outside x64. No merge or release authorization.
+- Incorporated: externally approved 808 requirements SR-016 with clarifications 1232126e22 and direct SR-023 correction fd8519f495, flow SR-016 copy 507a322ab2, mock 0ef290c6. Mac design ARCH-REV-002/SR-018, header SR-020, **plus** handoff CR-6 d2bf61e. IDs here are Linux unless qualified. Not landing references.
+- Evidence and supplements: [investigation-notes.md](investigation-notes.md), SR-012 inventory and L1–L5. M = supplied 808 documents; I = extensions 4230519 computer-engine/server/index.mjs; W = core 6a4ba6a4cc. No claim to have inspected landed 808.
+- Authorities read 2026-12-12: solution-designer SKILL, references/design-principles.md, design-examples 4/7/11/12, design-spec template, handoff, ticket-scope, finding-the-cause, project-documents; worktree DESIGN.md (shared policy, no closer file), AGENTS, TESTING.md, GLOSSARY.md Computers, design cases 48/49 and server migration guideline sections 1–2. No conflict. Preserve project's single extension module; deviation below. No new glossary entry: Computer Engine still the extension, computer the desktop within it; use 808's kept vs temporary, never conflate engine image with desktop image.
 
-## Current-State Read
+## Current-state read, intended change and architecture investigation evidence
 
-- The Computer Engine package (`AutoByteus/autobyteus-extensions`, `computer-engine/`, 1.0.0, main `ac4ed3d`, unreleased) is one module, `server/index.mjs` (one self-contained ES module, contract §2, `extensions.md:59`; Node built-ins only, its header `index.mjs:9`), built for one platform:
-  - `PLATFORM = 'darwin-arm64'` (`index.mjs:55`); `install` refuses another (`:441`, `TEXT.noBuild`);
-  - one flat `PINS` (`:31-52`): Lima Darwin-arm64, Ubuntu arm64 image, Docker Engine linux-aarch64, Docker CLI darwin-aarch64;
-  - `vmYaml` (`:166-193`) hard-codes `vmType: vz`, `arch: aarch64`, `mountType: virtiofs`, and mounts each host folder at its own path;
-  - `UNIX_PATH_MAX = 104` (`:64`) and `TEXT.pathTooLong` say "macOS";
-  - the CLI is unpacked whole (`:413`); on Linux Docker's one static tarball holds the CLI and the daemons.
-  - Everything else (the action queue, cancel, stop bounds, downloads, stamp, Update rules) is OS-independent.
-- `extension.json` `platforms: ["darwin-arm64"]`; its description (en, zh-CN) ends "No administrator password." The contract has one description for every platform.
-- `ui/index.html` lists the components and their licences (the same four on Linux); its "How it works" names the macOS folders (808 rewrites that sentence).
-- Core (`autobyteus-server-ts`) is OS-independent on the engine path: `thisPlatform()` gives `linux-x64` / `linux-arm64` (`extension-description.ts:133`); the refusal rule reads the catalog's `platforms` (770 C-3); the card already labels `linux-x64` / `linux-arm64` (`ExtensionCard.vue:206`). Its one Linux gap, `SHARED_FOLDER_ROOTS` (`computer-folders.ts:71`), is 808's.
-- Live suites are gated to macOS: `computer-engine-live.e2e.test.ts:103-104` (`ON_MAC`, `arm64`), `:336` (other platform), `:477` (`toBe("darwin-arm64")`); `plain-computer-live:48`, `computer-live:90`, `computer-desktop-live:67`, `remove-docker-desktop-computers-live:45`, `sandboxes-migration-live:37`, `application-computers-live:80`. The test engine (`helpers/test-engine-host.mjs`) already passes `platform: ${process.platform}-${process.arch}`.
-- P-2b run 2 (a draft Linux part, `probes/p2b/engine-part-linux.mjs`, walked by `walk-linux.mjs`): 26 PASS / 0 FAIL on this machine with Lima 2.3.1 + QEMU 10.2.1/KVM, SeaBIOS, 9p, `/host/<dir>` layout (`evidence/P-2b/summary.md`).
+Restore the Linux **platform delta** on the approved 808 owners. The old extension's physical install and VM reuse assumptions are wrong for retained data and list permissions (L2/L3), not a bug report about 808. The owner window, server, Mac build, package page and common tests must come from 808, not recreated for Linux. L1 fixes boundaries and ordering, L4 exposes consumers a gate-only change misses, L5 bounds what earlier prototypes establish. See `ir-001-delta-for-808.md` for exact old lines; P-2…2d, IMP/API evidence and prior reviews are historical, not rerun authority.
 
-## Task Size And Architectural Risk (Mandatory)
+## Use cases and production paths
 
-- Task size: `Medium`.
-- Size rationale: one package module gains a per-platform build table and a host check (about 150 changed lines in `computer-engine/server/index.mjs`), `extension.json`, the page's licence list unchanged, README, the package tests; in core only live-suite gates and two docs. No core source file changes.
-- Architectural risk: `High`.
-- Risk rationale: a new platform for a security boundary (the VM is the isolation of agents' computers; on Linux the host enforces read-only through QEMU 9p, not vz); a host check that decides when the engine may run (never under emulation); a shared text and package module that the Mac's 808 also changes (merge order and a Mac rerun before merge); a deployment surface (a new `platforms` value in a signed catalog, release order app → package → catalog).
-- Escalation trigger: if 808's final C-2 changes more than the mount point of each folder (for example the package must enumerate host folders itself), or if a Linux check fails in Phase 2 live runs (9p, KVM, image boot), the design returns here before implementation continues.
+| UC / status | Real trigger and IR-001 path | Required target |
+| --- | --- | --- |
+| 001 New | Settings install → ExtensionManager → package setup (L1/2), old stamp | DS-001, verified fresh C-D |
+| 002 New | Install on deficient host → host check → Failed (I:596–599) | DS-001/004 step before download |
+| 003 New | agent or application → manager → role → VM → desktop or paired node (L3) | DS-002 both kinds, no host execution |
+| 004 Changed | user/agent folders → roots/pairs/direct binds (L3) | DS-005/002 listed boundaries only |
+| 005 Changed | idle, stop, Off, Remove, Update → unload/removal, no kept distinction (L1/3) | DS-003/006/007 preserve kept |
+| 006 Passing through | create → unavailable/container (role:68–105) | DS-002 refusal without boot |
+| 007 Changed | running VM used regardless of input (I:651–672) | DS-005 consent + DS-002 CR-6 |
+| 008 New | no kept entry; sweeps drop all (L3) | DS-006 both kinds, labels, state, peer |
+| 009 Changed | user Update → unload → install → destructive mismatch (L1/2) | DS-007 in place |
 
-## Architecture Investigation Evidence
+Normal paths from Task and 808 flow. Supported edges: lost seat (P-2), missing shares, cancellation, interrupted start, leftover Running after failed stop (W computer-engine.ts:78–98), changed lists on actual start per CR-6, failed update and removal. Not supported: forged state migrations, hot-add, emulation, host Docker or arm64 by extrapolation.
 
-| Source / Command / Probe | Exact Path / Reference | Observation | Design Decision Supported | Remaining Uncertainty |
-| --- | --- | --- | --- | --- |
-| Lima source | `/tmp/ab27-ro/lima` v2.3.1 `pkg/driver/qemu/qemu.go:1285` | `/dev/kvm` not accessible → silent TCG | the package checks KVM before every boot | — |
-| Lima source | `pkg/limayaml/validate.go:186` | mountPoint `/ /bin /dev /etc /home /opt /sbin /tmp /usr /var` refused | folders mount at `/host<path>` (808) | — |
-| Lima source | `pkg/limayaml/defaults.go:47-48, 845-847`; `pkg/cidata/cidata.go:259` | 9p cache default: `fscache` read-only, `mmap` writable; written into cloud-init's mounts at each start | DEC-009 | — |
-| Lima source | `pkg/driver/qemu/qemu.go` (`-virtfs … readonly=on`) | read-only enforced by QEMU on the host | 9p (DEC-003) | — |
-| P-2 | `evidence/P-2/readonly-probes.md` | KVM API 12, seat ACL; QEMU 10.2.1 candidate; pins and sizes; socket 68+n bytes | per-platform pins; host check text | — |
-| P-2b run 1 | `evidence/P-2b/walk-run1-system-path.log` | `/home`, `/tmp` refused as mount points | `/host` layout | — |
-| P-2b run 2 | `evidence/P-2b/walk.json`, `summary.md` | 26 PASS: SeaBIOS boot 20 s, 9p ro enforced, ownership uid 1000, host reach, limits, stop bounds, Remove clean | the whole Linux build | arm64 (DEC-006) |
-| P-2b | `evidence/P-2b/01-refusal-without-qemu.log` | Install refused before any download with the apt command; `ctx.dir` not created | REQ-002 order | — |
-| P-2c | `evidence/P-2c/summary.md`, `fresh.json`, `fresh-run2.json` | `fscache` (Lima's read-only default): changed contents never seen within 30 s; `mmap`: every change at the first poll (≈0.08 s), 100 MB in 0.17 s; `none`: ≈0.08 s, 100 MB in 1.1 s; a changed option applies one boot late | DEC-009: `9p.cache: mmap` on every mount, explicit | — |
-| Package | `computer-engine/server/index.mjs` (lines above) | darwin-only constants | build table | — |
-| Core | `extension-description.ts:133`, `ExtensionCard.vue:206`, 770 C-3 | Linux platform strings and labels exist | no core source change | — |
+## Task design health assessment
 
-## Intended Change
+Feature integration with changed behavior. **Missing invariant** in old basis: kept state and requested authority must survive every lifecycle transition. Refactor now by taking 808's owners, not by patching a second Linux branch into IR-001. Triggers: stored/derived contract and persistence (L2/3 → C-C/D), more kinds/forms (both computer kinds, both lifetimes and both platforms), repeated coordination and stale state (L1/3 → one host guard and action queue), capability reuse, vocabulary, ownership overlap, dynamic plugin loading, size and legacy pressure (L1/4 → checks below). No generic migration, event bus or wrapper.
 
-The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new, `linux-arm64` per DEC-006) and, on Linux, a check of what it cannot bring (KVM, QEMU, ssh) before any download and before every boot, which names the one command that adds what is missing. Core changes only tests and docs.
+## Data contract — first decision
 
-## Change Scope (Mandatory)
+Adopt M C-A…D, H/I and CR-6 exactly. No Linux-specific wire field, manifest version or on-disk selector. These are the fields the platform work reads or changes:
 
-- In scope: UC-001…UC-005 on Linux; the package module, description, README and tests; core live-suite gates; `computers.md` and `extensions.md` Linux parts.
-- Derived consumers: `extension.json` `platforms` feeds the signed catalog entry (`catalog.json`, written at release) and core's refusal rule; the catalog entry is regenerated at release from the package (release order). The description text feeds the card in both languages.
-- Deliberately left alone: `computer-folders.ts`, `SHARED_FOLDER_ROOTS`, the never-list, Docker bind translation, the folder UI, C-2's folder fields (all 808); the action queue, cancel and stop bounds, download, stamp and Update rules (770, OS-independent); the extension contract; macOS behavior except the shared description text.
-- Follow-ups: none yet.
+| Record / boundary | Writer, meaning and identity | Readers and lifecycle |
+| --- | --- | --- |
+| `extension.json` | package `platforms` includes darwin-arm64 and linux-x64, descriptions en/zh-CN; id computer-engine, 1.0.0, contractVersion 3, role unchanged | signed listing and core gate → card and server part `ctx.platform`. Unknown platform refuses. |
+| Build, keyed by platform | package `pins.{lima,image,cli,engine}` each label/file/url/sha256; `vm.{vmType,arch,mountType}`, Linux legacyBIOS/ninePCache, socketLimit, hostCheck | progress, verified downloads, YAML, path/host checks. CLI and engine may reference one immutable descriptor, not one action. |
+| M C-A/B | SharedFolders writes `computer-lists/shared-folders.json` (sharedRoot.writable; added name/real path/writable). Manager writes `computer-lists/computers.json`: computerId, run or user owner (runId vs name and requested folder names), state/timestamps, image, ports, workspace, optional node and applied spec | Both under app data, outside writable computers. Revalidate at use. Desired vs applied folders (name/vmPath/writable), image, ports and non-secret environment drive reuse, rebuild, UI and sweeps. Applied null means not known to match. Start generation is manager memory only. Linux neither duplicates nor relocates. |
+| C-C, C-2 `start` | core SharedFolders.hostFolders → ComputerEngineRole sends `{hostFolders:[{path,writable,mountPoint}]}`. Real checked source, boolean **VM** right, core vmPathOf result (access prefix + absolute path). Two invariants + 0…10 added. | `hostFoldersOf` retains triples; `mountPointOf` checks before use; VM YAML `location`, `writable`, `mountPoint` exactly supplied; running-list equality uses all three. Every Linux entry adds `9p.cache: mmap`. Docker binds use VM paths plus descendant. Core applied list for waiting and pending, not persisted as permission. |
+| Response | package `{dockerCommand,dockerHost,dockerConfig}` = private CLI, socket URI, config directory; stop `{}`. `status` returns ready/message; page posts `{resize:{height}}`. | role validates and ComputerDocker connects for this epoch only. Card readiness; frame height (W docs/modules/extensions.md:151). No credential or new transport. |
+| C-D, one `ctx.dir/engine.json` per installation | package writes `{pins:{lima,cli,engine},image:{file,sha256}}` last; pin values are **hashes** of installed programs. Fresh setup alone selects the installed image basename and digest. | `isSetUp` requires image metadata but compares only three program hashes. Install diffs those programs, keeps stamped image in downloads. All existing-instance YAML reads that file and digest, not a new candidate. |
+| M C-I volumes | core Docker names `autobyteus-<computerId>-home` → /home/vncuser; With AutoByteus adds -data → /home/autobyteus/data, -root → /root, -server-packages → /home/autobyteus/server-packages. Containers and each kept volume bear `autobyteus.computer=<computerId>` **and** `autobyteus.computer.host=<hostNodeId>`. | one or four per kept ID; reattach on rebuild. Core sweeps by host + computer labels against manager keep set, not name prefix. Temporary anonymous volumes retain prior lifecycle. |
 
-## Terminology
+### Data contract validation: walks with concrete examples
 
-- **Build**: what the package needs for one platform: its pins, how the VM is described, its socket limit and its host check.
-- **Host check**: on Linux, what the extension cannot bring itself, checked on this computer: KVM openable, QEMU, `qemu-img`, `ssh`.
-- **Step**: the one command (or firmware instruction) the host check names.
+| UC | Reads → writes or refusal | Finding |
+| --- | --- | --- |
+| 001 | linux-x64, fresh → pins lima=7689… cli=6813… engine=6813…, image ubuntu-26.04-server-cloudimg-amd64-20261129.img / 28e6… (I:56–74; hashes abbreviated here only) | three distinct files; **two** Docker uses |
+| 002 | kvm denied → Failed step, zero download or stamp | independent of input list |
+| 003 | plain or node, ready → endpoint for c, bind `/host/w/data/computers/cmp_4e1a7c9b20/workspace` and node memory only for node | no host daemon |
+| 004 | `{"path":"/opt/t","writable":false,"mountPoint":"/host/r/opt/t"}` → container shared/t ro. `/home/test/AutoByteus-Shared` maps to `/host/w/home/test/AutoByteus-Shared` even for Read. | VM and container rights differ intentionally. Reject unlisted or invalid inputs, no default target. |
+| 005 | Off with run R and kept K → R removed, K stopped. Remove fails → K remains. | stopping is not removal |
+| 006 | container node → platform-not-supported; Off → engine-unavailable | no endpoint |
+| 007 | `/mnt/a` Read → Read, write changes target from `/host/r/mnt/a` to `/host/w/mnt/a` on next applicable boot; cancel keeps pending; denied reboot yields no endpoint | corrected running shortcut |
+| 008 | host H, kept K, deleted D → keep={K}; H:D removed, H:K and other host spared; missing K share omitted from applied | labels needed on volumes too |
+| 009 | stamp (L0,C0,E0,I0), candidates (L1,C1,E1,I1) → (L1,C1,E1,I0); image-only stays current; failure before stamp does not advance it | candidate-pruning would break next boot |
 
-## Use Cases And Production Paths (Mandatory)
+Contract evidence: L1–5, M design contract validation and real Mac P-1/P-2 (including changed Docker/Lima); Linux P-2b/c/d demonstrate narrower dependency properties only. Static comparison found the mismatches above. No new Linux contract or independently invented schema. No runtime validation allowed this round; recheck every reader against landed source before running and prove combined behavior on QEMU. Do not equate paper walks with acceptance.
 
-| UC ID | Status | Current Production Path (Evidence) | Target Production Path | Spine IDs |
-| --- | --- | --- | --- | --- |
-| UC-001 | New | card "Not available here" (`platforms`) | card → core install → part `install`: build for `ctx.platform` → host check → socket check → downloads (deduped by file) → set-up (build's VM description) → stamp | DS-001 |
-| UC-002 | New | — | `install` → host check fails → throws the step before `downloads/` exists → card Failed with the reason | DS-001, DS-004 |
-| UC-003 | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` | core `start {hostFolders}` → part `start`: when not Running, host check → VM description with each folder at `mountPointOf` → `limactl start` → Docker answers → endpoint | DS-002, DS-004 |
-| UC-004 | New (808's rule) | every folder refused on Linux | as UC-003; core gives the folders and bind sources (808) | DS-002 |
-| UC-005 | New | — | unchanged part `stop` / lifecycle stop / Remove (770) on QEMU | DS-003 |
-| UC-006 | Passing through | 770 C-3 | unchanged | — |
+## Persisted data / state transition decision
 
-## Relevant Supplemental Task Artifacts
+[Migration guideline](../../../autobyteus-server-ts/docs/design/data_migration_guideline.md) section 2, L1–3, M:394–398. (1–3) No migration. Zero released Computer Engine stamps per 770/808; unreleased missing-image stamp **not set up**, like incomplete setup. Only disposable dev/test setup: **Discard or Rebuild** on explicit Install from verified pins, never use that cleanup for an installed update. Valid C-D **Directly Usable — No Migration**, including different candidate image. Released old temporary records (`computer-records-store.ts:13–27` per M) are ephemeral: 808 starts the new store empty and neither reads nor deletes old `computers/computers.json`. No real user files sampled. No released predecessor migration for this package.
+(4–6) Keep old user files; missing/unreadable list handled by 808 (logged/defaults, no rewrite on read). Engine issue blocks that capability, not app startup. No dual reads. Failed update preserves VM and prior stamp until successful commit; retry below, no journal or history scan. (7–10) One small stamp, bounded lists, existing node references and named volumes; no bulk rewrite of multi-GB disk. Check fresh, incomplete, valid, failed and changed stamps and state retention (AC-001/005/011/012). Independent architecture and code review required. Unknown deployed shape or any need to delete user data → stop for decision, never infer permission from a read error.
 
-| Artifact Path | Purpose | Related IDs | Relationship | Status |
-| --- | --- | --- | --- | --- |
-| `probes/p2b/engine-part-linux.mjs` | disposable draft Linux part | REQ-001…REQ-004 | proven shapes reused (vmYaml, host check); not code to copy wholesale | evidence |
-| `evidence/P-2b/summary.md` | real-VM walk | REQ-001…REQ-005 | basis of every Linux value | current |
-| `evidence/P-2c/` | 9p freshness and read speed | REQ-005 (808 REQ-010) | the read-only mounts' cache | current |
-| `phase1-recommendation.md` §3a | step text per distribution | REQ-002, DEC-002 | the `QEMU_STEP` table | approved (SR-002) |
+## Data-flow spine inventory and narratives
 
-## Task Design Health Assessment (Mandatory)
+Paths below extend the approved M spines, not a Linux controller. Primary arrows name the main actors in order. Parentheses identify the sequencing owner. Secondary flows name their attachment. The area is the owner and file inventory below.
 
-- Change posture: `Feature` (a new platform for an existing extension).
-- Current design issue found: `Yes`, small: the package's platform values are scattered constants (`PLATFORM`, `PINS`, `UNIX_PATH_MAX`, `vmYaml` literals) that would each need a branch per OS.
-- Structural triggers that fire:
-  - *Several kinds or forms* (Principle 1): one mechanism, several platforms. Response: one `BUILDS` table keyed by platform, read once per call by `buildFor(ctx.platform)`; no `if (linux)` branches outside the table and the host check.
-  - *Derived data* (Principle 14): `platforms` in `extension.json` and the keys of `BUILDS` say the same thing. Response: a package test asserts they are equal (the description is data the contract freezes; the module cannot import JSON at runtime without a file read, so the test is the single check).
-  - *Ownership overlap* (Principle 10): the folder's place in the VM is decided by core (`computer-folders.ts` `vmPathOf`, 808), which uses the same place for the Docker bind source, and sent in C-2 as `mountPoint`. Response: the package only reads it through 808's one exported `mountPointOf(folder)` (check and return); this ticket neither computes nor checks it again.
-  - Ruled out: *Data contract* (no field added: C-2 unchanged by this ticket; 808 owns its change); *Persisted data* (none); *Hidden dependency* (the host probe is passed in like `pins`/`env` today).
-- Deliberate deviations: one (SR-008, raised by implementation).
-  - Principle 15 and the implementation rule of at most 500 effective non-empty lines per source file: `computer-engine/server/index.mjs` grows from 491 to about 600–620 non-empty lines and stays one file.
-  - Why the reason holds: the extension contract §2 makes the package's server part "one self-contained ES module" (`autobyteus-server-ts/docs/modules/extensions.md:59`), and `packageFiles` (`scripts/lib/extension-package.mjs:39-42`) ships only `server/index.mjs` under `server/`; Node built-ins only is the module's own rule (`index.mjs:9`). The contract is out of scope (requirements § Out Of Scope).
-  - Rejected alternative: splitting the source into `server/src/*.mjs` bundled at pack time. It adds a build step to a package that has none, changes `pack.mjs` and how the tests import the part, and the shipped artifact would still be one file.
-  - Compensation: the module keeps the section order of § Draft File Responsibility Mapping, each section with a one-line header comment (pins per platform → `BUILDS` → `TEXT` → host probe, `HOST_STEPS` and `hostCheck` → layout and socket check → run/sha → `vmYaml` → provisioning → `createComputerEngine`).
-  - Code review checks the exception against this record, not against the general limit.
-- Root cause classification: `File Placement Or Responsibility Drift` (platform facts spread through the module).
-- Refactor needed now: `Yes`, local: gather the platform facts into `BUILDS`.
-- Evidence: `index.mjs:31-64, 166-193, 441`.
-- Design response: `BUILDS` + `buildFor`; `createComputerEngine({ builds, env, host })`.
-- Intentional deferrals: linux-arm64 row (DEC-006).
+| ID, UC | Primary execution → outward consequence |
+| --- | --- |
+| DS-001, 001/002 | Owner Install → ExtensionManager.install/stageAndPrepare (L1) → loaded part.install → DS-004 + socket check → setup from verified pins → boot empty → provision Docker offline, wait, stop → stamp → On, Ready or Failed. ExtensionManager governs operation, package governs setup. |
+| DS-002, 003/004/006/007/008 | Tool, user Start or application → ComputerManager eligibility and limits → ComputerEngine.ensureRunning(keep) → SharedFolders.hostFolders → ComputerEngineRole.start → provider action → VM/Docker → epoch check, connect, applied list and removeLeftovers(keep) → manager builds desired container → ComputerDocker → browser ready, node pairing if requested → result. Role unavailable/container exits before boot. |
+| DS-003, 005 | Last running closes/idle → manager.stopEngineIfIdle → engine.stop → role stop → package action stop. Separately node close or Off/Update/Remove → extension lifecycle → stopping notification/release → part.stop; only successful Remove clears extension dirs, then onRemoved → manager.engineRemoved forgets kept records and peers. |
+| DS-005, 004/007 | Owner list actions → 808 routes → SharedFolders checked mutation → view vs applied → waiting or ready. Confirm Restart now → manager.restartEngine ends generations, closes temporary, stops kept, queues engine stop → stopped → next requested DS-002. Later uses normal last close. |
+| DS-006, 008 | Owner New/Edit/Start/Open, or permitted run_in_computer by name → ComputerManager serialized record and generation → DS-002 → start or rebuild → ready, paired and controlled for kept node. Stop → stopped. Delete → claim removing, wait prior sequence, remove owned objects if running, peer and record → workspace stays. |
+| DS-007, 009 | Owner confirmed Update → ExtensionManager.runUpdate unload (DS-003) → staged part.install (M DS-015) → in-place program changes → stopped, stamp → package swap → status or explicit failure. |
+| DS-008, 001/002/005/009 | Settings opens extension → manager item → package status → card; package iframe → resize notification → host frame. The 808 panel, not the package, manages folders and computers. |
 
-## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
+### Return / event spines
 
-`Not Affected` by this ticket. C-1 (description), C-2 (`start {hostFolders}` → `{dockerCommand, dockerHost, dockerConfig}`, `stop`, `status`) and the stamp `engine.json { pins }` keep their shape here. `platforms` gains a value (a value, not a field). C-2's folder change is 808's: each `hostFolders` entry gains `mountPoint` (core's `vmPathOf`, `/host<path>`); this design consumes it only through `mountPointOf`, which returns it after 808's check. The Linux build adds no field and no rule of its own on folders. The stamp's `pins` map keeps the four names on every build (`lima`, `image`, `engine`, `cli`); on Linux `engine` and `cli` carry the same SHA-256 (one file).
+- R1 at DS-001/007 install (package): progress via ctx → ExtensionManager operation → card. Throw host reason or actual failed step, not success; distinguish Install Failed from Update failure (installed package remains). R2 at DS-008 status: current setup plus existing machine required; absent/not set up refuses, stopped Linux checks host; Running unaffected. Exact **Stopped: starts when a computer starts**, Running and page bridge height on load/height changes.
+- R3 at DS-002 role: action failure or bad endpoint → COMPUTER_START_FAILED and reason; unavailable/busy provider or container preserves 770 codes (L3). No stale connection. Manager reports ready workspace and selected shared paths, desktop or paired node; application receives temporary ready/removed. Kept failure returns stopped plus reason. A superseded kept generation reports COMPUTER_START_INTERRUPTED.
+- R4 at DS-005 SharedFolders removal: notify manager to drop forgotten names. New uses never see removed entries; existing running computers keep old grants until closure. Return NOT_LISTED (ask user), INVALID, AMBIGUOUS or PENDING with 808 guidance, never silently share. Cancel closes nothing. Confirmation names affected computers, temporary loss and kept rebuild effects per DEC-038. R5 at DS-003: provider stopping releases endpoint and ends kept starts; successful removal notification is separate. At DS-006 first kept node ready, app takes control via existing owner bridge; address changes update existing identity.
 
-## Persisted Data / State Transition Decision
+### Bounded local spines
 
-`Not Affected`: no stored data changes; a Linux install is new. A Mac install's stamp is unchanged (same names, same pins).
-
-## Data-Flow Spine Inventory
-
-| Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | UC-001, UC-002 | - | card Install | On/Ready or Failed with the step | part `install` | the check before any download |
-| DS-002 | Primary End-to-End | UC-003, UC-004 | - | core `start {hostFolders}` | endpoint, or refusal with the step | part `start` | never boots without KVM |
-| DS-003 | Primary End-to-End | UC-005 | - | core `stop` / lifecycle stop / Remove | VM stopped; nothing left | part `stop` (770) | unchanged on QEMU |
-| DS-004 | Bounded Local | UC-002, UC-003 | DS-001 at `install`, DS-002 at `start`, `status` | host probe | `null` or the reason with the step | `hostCheck` of the build | one place decides what is missing and the step |
-
-**Area:** `computer-engine/server/index.mjs` (`BUILDS`, `buildFor`, `hostCheck`, `vmYaml`, `mountPointOf` (808), `install`, `status`, `actions.start`), `computer-engine/extension.json`, `computer-engine/ui/index.html`, `README.md`, `tests/computer-engine.test.mjs`; core: the live suites and `test-engine-host.mjs`; docs `computers.md`, `extensions.md`.
-
-## Primary Execution Spine(s)
-
-- DS-001: `card → core installExtension → part.install(ctx) → buildFor(ctx.platform) → build.hostCheck(host) → checkSocketPaths(build) → download(unique pin files) → setUp(build: vmYaml, unpack CLI member) → stamp`
-- DS-002: `core ComputerEngineRole.start → part.actions.start(ctx, {hostFolders}) → buildFor → [state ≠ Running] build.hostCheck → vmYaml(build, hostFolders via mountPointOf) → limactl start → waitForDocker → endpoint`
-- DS-003: unchanged (770 DS-…): `part.stop` / `actions.stop` → `stopVm` → `limactl stop [--force]`.
-
-## Return Or Event Spine(s)
-
-- DS-001 at `install`: a thrown `Error(step)` → core marks the install Failed with `message` (contract §4; the card shows it and offers Install again).
-- DS-002 at `start`: a thrown `Error(step)` → core `COMPUTER_START_FAILED` "The Computer Engine could not start: <reason>" (770).
-- `status` returns `{ ready: false, message: step }` when the VM is not running and the check fails; `Running` is reported as today.
-
-## Bounded Local / Internal Spines
-
-- DS-004, attached at DS-001 `install`, DS-002 `start`, and `status`: `hostCheck(host) → open /dev/kvm (absent | denied | ok) → find qemu-system-<arch>, qemu-img (and on arm64 the UEFI file) on TOOL_PATH → qemu version ≥ 6.2 → find ssh → osFamily(/etc/os-release) → one reason line`. Matters because it is the only guard against Lima's silent emulation and the only place the step text is written.
+- **DS-004**, package at DS-001/002/007/008. One linux-x64 host probe and one rendering rule below. Run before downloads and required boots (including changed-list and maintenance, recheck after lengthy staging), and stopped status, not merely when initial state says Stopped. No change to a healthy running instance for seat loss alone. Keep `ctx.shortDir` real-path socket checks before install/start: max of Lima longest and Docker socket byte lengths must be <108 Linux, <104 Mac (I:237–252); include symlink and non-ASCII cases. Keep node status/stop bounds; never wait behind slow credentials or image pulls.
+- **L-start**, package at DS-002: queued start → validate all triples, platform/socket and C-D, inspect state. `path` real absolute source from core; target absolute, normalized non-root strictly below `/host/r/` or `/host/w/`, no parent segment, not a bare prefix; reject malformed/missing values. Use 808 validation, never reconstruct permissions or substitute host location. The core rule forbids a host root or a bare export prefix; there is no alias or top-level export mode. Require core-generated path/access agreement end-to-end. Use CR-6 comparison against running configuration (all applied triples, not requested paths alone). Only proven same may return without boot after Docker wait. Different or uncertain → stop old VM, confirm stopped, run DS-004 before boot, write new `lima.yaml` **while stopped** with installed image and exact list, start c, wait for Docker. Absent → not set up. Non-running partial instance → use bounded stop before rewrite. On failure no endpoint and no new applied state. Check cancellation after awaits, before boot and before returning. Do not treat a pending **UI edit** as a package start: 808 decides when to call; no forced closures on Later.
+- **L-stop**, package at DS-003: one queue per loaded part; stop action cancels start, joins lifecycle stop on cancellation. Lifecycle stop interrupts rather than waits behind actions (I:119–124,395–413,463ff,630–685), bounded list 400 ms, graceful up to 3 s then force ~1.4 s, direct force if in flight, within core 5 s; measure whole path. Ordinary action uses existing longer bounds. Do not leave an in-flight install/start to restart after lifecycle shutdown. No widened timeout.
+- **L-kept**, manager at DS-006/003 (M C-B/DS-008…014): create stopped; four kept and four running limits separately. Previous start settles before next Docker call; generation + starting checked before/after each, stop/delete invalidate, interrupted late start stops its own container. Reuse existing container via docker start only for matching image, applied folders/access/environment and available ports. Else prepare image, mark applied null, remove container without deleting named volumes, record new applied spec per M, recreate with same volumes, update ports/peer address as necessary. System installs can reset on rebuild; never treat it as VM replacement. Temporary ownership remains per run (application agents cannot use kept); 30 min idle removes temporary, stops kept. Node start sweep stops VM, clears temporaries and finished deletions, resets kept to stopped, retains their peers. First engine connection removes only this host's unkept labelled containers then volumes (including orphan volumes); remove individually, no prune. Delete while stopped/off removes record and peer without boot, leftovers next start. Failed extension Remove does not fire forgetting.
+- **L-update**, package at DS-007: inspect C-D after DS-004. Only incomplete fresh setup may clear unfinished artifacts; keep valid VM across equal pins, all changes and failures. Select differing **program** hashes first, deduplicate identical verified physical files by name and digest second (conflict refuses); fresh uses all four logical inputs. Program-only changes do not fetch candidate image. Verify SHA before use, including local download overrides. Retain installed image even when no longer a candidate, preserve prior files through failure. Equal or image-only: no replacement or new image fetch. Stopped VM required for host changes. Unpack changed Lima/CLI under `lima.new` / `docker.new` and rename into place per 808 (CLI member `docker/docker` alone, leave config alone). Replace same-filesystem staged directories using 808's replacement sequence, **not** assuming a rename overwrites a nonempty directory. Keep usable binaries or a safe retry on interrupted swap.
+- Changed engine: check host, boot **same** disk for maintenance without exposing stale folder grants (no computers or endpoint; use empty exports for maintenance), copy verified archive, guest `systemctl stop docker` → unpack into `/usr/local/bin` → `systemctl start docker` → wait for private Docker → stop VM → publish C-D last, preserving installed image. No guest provisioning/reset. Next user boot uses fresh C-C. On error surface failed step, stop maintenance VM, clear only temporary staging, keep data and old stamp before commit. No catch into fresh setup. A retry applies outstanding changes. If package swap fails **after** C-D, old part may be not ready; no claim that binary rollback occurred. Retry verified Update to reconcile, never delete VM. Verify this boundary and maintenance exports against actual 808; route any required difference before proceeding.
 
 ### The host check's steps (DS-004; AR27-001)
 
-`hostCheck` owns every text below; the package exports the table as `HOST_STEPS` (it replaces the narrower `QEMU_STEP`). The texts are English, as all of the part's messages are (770 `TEXT`).
+`hostCheck` owns every text below; the package exports the table as `HOST_STEPS`. The texts are English, as all of the part's messages are (770 `TEXT`).
 
 **Facts, in a fixed order** (from the host probe):
 1. KVM: `absent` (no `/dev/kvm`), `denied` (`/dev/kvm` cannot be opened read-write), or `ok`.
-2. QEMU: `missing` (`qemu-system-x86_64` or `qemu-img` not found on `TOOL_PATH`, the PATH `limactl` gets, `index.mjs:57, 259`), `old` (`qemu-system-x86_64 --version` below 6.2), or `ok`.
+2. QEMU: `missing` (`qemu-system-x86_64` or `qemu-img` not found on `TOOL_PATH`, the PATH `limactl` gets, I:103,413), `old` (`qemu-system-x86_64 --version` below 6.2), or `ok`.
    - The version is read with a 1 s bound, so `status` stays inside core's 5 s (`server-part-host.ts:9`).
    - A version that cannot be read counts as `ok`: Lima then fails at boot with its own message.
 3. ssh: `missing` (no `ssh` on `TOOL_PATH`) or `ok`.
@@ -206,7 +142,7 @@ The commands (c for a known family, and d) form a single "run: <c> && <d>" part.
 
 Sentence 2 is the first part capitalised, then the rest. When d is present, ", then log out and back in" follows. The sentence ends with ", and Install again."
 
-**Examples** (the exact texts test 3 asserts):
+**Examples** (assert all six in package tests):
 
 1. Ubuntu with no QEMU: "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils, and Install again."
 2. A Debian server with no QEMU, no ssh and no seat ACL: "The Computer Engine needs access to /dev/kvm, QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils openssh-client && sudo usermod -aG kvm $USER, then log out and back in, and Install again."
@@ -215,185 +151,61 @@ Sentence 2 is the first part capitalised, then the rest. When d is present, ", t
 5. Another distribution with no QEMU and no ssh: "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Install QEMU (qemu-system-x86_64 and qemu-img) and the OpenSSH client with your distribution's packages, and Install again."
 6. Arch with only ssh missing: "The Computer Engine needs the OpenSSH client (ssh). Run: sudo pacman -S openssh, and Install again."
 
-## Spine Narratives (Mandatory)
 
-| Spine ID | Short Narrative | Main Domain Subject Nodes | Governing Owner | Key Off-Spine Concerns |
-| --- | --- | --- | --- | --- |
-| DS-001 | Install picks the build for this computer; on Linux it checks the host first and refuses with the one step before creating any folder; then downloads each distinct file once, creates the VM from the build's description, provisions Docker offline, stops it, stamps | build, pins, VM | `install` | host check, socket limit |
-| DS-002 | A start that must boot re-checks the host (KVM access may be gone since Install), writes the VM description with every folder at its `/host` place, boots, waits for Docker, answers the endpoint; a running VM answers at once | build, host folders | `actions.start` | host check |
-| DS-003 | unchanged | VM | `stop` | — |
-| DS-004 | one function decides what is missing and writes the one line | host facts | `hostCheck` | os-release family |
 
-## Spine Actors / Main-Line Nodes
+## Ownership map and boundaries
 
-`install`, `actions.start`, `status`, `stop` (the part's contract surface); `buildFor`; `hostCheck`; `vmYaml`.
+Now → after is relative to IR-001. Cross-system rows refer to unchanged 808 owners by M identifiers (do not duplicate their algorithms).
 
-## Ownership Map
+| Owner (evidence) | Decides | Holds or writes | Creates | Starts | Publishes to | Used by | Does not own |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ExtensionManager / server part host (L1) | signed stage, unload, success | operation, installed package, load counter | fresh module context | install/status/stop | lifecycle listeners, card | 001/003/007/008 | guest data (part) |
+| Extension part (L2/3) | four-hash reset → C-D install/update; any-running → CR-6; host/boot check | private dirs, binaries, image, VM YAML, stamp, action queue | VM c and private CLI endpoint | downloads, Lima, bounded waits | progress, errors, status, endpoint to core | 001…004/007/008 | listing, bind policy or keep set |
+| SharedFolders (M C-A/C-C) | roots → user's allowed list, rechecks, VM targets | list, mutation tail | default folder | disk checks | view, triples, removals | 002/005 | boot or container lifecycle |
+| ComputerManager (L3, M C-B) | temporary-only → owner/access, lifecycle, generation, keep IDs | records, start generations | computer IDs and workspaces | readiness, pairing, idle sweep | tools, app and panel | 002/003/005/006 | VM state or folder permission |
+| ComputerEngine (W computer-engine.ts:44–117, M DS-002) | epoch, connection, selective leftovers | queue, connection and applied grants | connection epoch | role actions and cleanup | ready/refusal to manager, applied to list | 002/003/005/006 | user list or VM implementation |
+| ComputerEngineRole (W :68–105) | provider availability and result validation | existing manager dependency | typed refusal | provider call | engine | 002/003 | hardware or stored data |
+| ComputerDocker (M C-I/DS-008) | execution on supplied endpoint | connection | labelled containers and volumes from spec | CLI/stream | engine and manager | 002/006 | whose objects to keep |
+| 808 UI (M DS-005…012, flow parts 3/5/7) | interaction/confirmation | view and controlled node entry via app | owner request | refresh, screen | owner; iframe reports height | 001/005…008 | folder admissibility or host check |
 
-```text
-BUILDS (computer-engine/server/index.mjs; planned, replaces PLATFORM, PINS, UNIX_PATH_MAX and vmYaml's literals)
-- Decides: per platform: pins {lima, image, engine, cli}; vm {vmType, arch, mountType, legacyBIOS}; socketLimit; hostCheck (or none)
-- Holds: frozen constants only
-- Used by: DS-001, DS-002 via buildFor(ctx.platform)
-- Does not own: the folders (core / 808), the step texts (hostCheck)
+Numeric DS references here omit the DS- prefix. Off-spine: platform pins/build table, TEXT/HOST_STEPS, socket layout, hash/download/unpack, timeouts and logging all serve package lifecycle (I:32–252,371–555); do not move decisions to messages, UI or tests. Limit work to ≤12 exports, three program comparisons, only changed downloads and labelled leftovers of this host. No global user-data walk or new cache.
 
-buildFor(platform) (planned)
-- Decides: the build for ctx.platform, or throws TEXT.noBuild(platform) (today's refusal, :441)
-- Used by: install, status, actions.start
+### Ownership overlap check and reuse
 
-hostCheck (planned; linux builds only)
-- Decides: what is missing on this host and the one line naming the step (DEC-002), per arch and distribution family
-- Reads: the injected host probe { openKvm, findProgram, qemuVersion (1 s bound), osRelease } (default: the real host)
-- Holds: HOST_STEPS (families, packages, items, parts; § The host check's steps)
-- Used by: install (before anything), status (when the VM is not running), actions.start (before a boot)
-- Does not own: whether the engine is running (vmState)
+1. L1–L4 searches: one permission and target owner (M:251–266 vs I:358–364): core derives, package validates and refuses, never falls back. One boot policy (I:378–382/598/625/660) shared by setup, update, status and start. One C-D comparison; stop using I:383–387 four-way equality. Same Docker bytes at I:56–74 → one verified fetch, two required readers at :569/581. Only manager supplies keep IDs. No new state owner.
+2. Rechecked separate concerns: M:251–266 decides user access vs I:302–318 translates transport (changing cache touches only transport); W engine:44–58 records successful core connection vs I:651–672 evaluates Running VM config after process restart (a failed provider stop needs only the latter check); W manager:302–329 determines retained records vs W extension-manager:152–171 determines successful removal (installer error handling need not change record identity); I:569 vs :581 host CLI layout can change without guest install. No new overlaps, unresolved identities or cycles.
 
-vmYaml(ctx, build, hostFolders) (existing, modified)
-- Now: vz/aarch64/virtiofs literals, mounts at their own path (:166-193)
-- After: the build's vm values; each folder at mountPointOf(folder) (808); on Linux every mount carries `9p: { cache: mmap }` (DEC-009; build.vm.ninePCache)
+### Dependency rules, interfaces and composition
 
-mountPointOf(folder) (808 writes it; existing after the rebase; exported, one call site in vmYaml)
-- Decides: nothing of its own: checks and returns the mountPoint core sent (core's vmPathOf decides it: /host<path>)
-- Does not own here: anything Linux-specific
+- **Only changed runtime import surface:** package `computer-engine/server/index.mjs` → Node built-ins only (I:22–30 child_process, crypto, fs and fs/promises, os, path, stream and stream/promises, timers/promises). Host access via injected build/host and context (`createComputerEngine` I:371, default :689). No dependency on repository sources, siblings, global Docker, platform sniffing instead of ctx, or alternate composition.
+- **Retain 808 graph** (M dependency/file mappings; W src/compositions/computer-composition.ts:1–62). Composition wires manager → SharedFolders, records, spec, pairing/readiness, engine and Docker; engine → folder contract, role, Docker and refusals; role → ExtensionManager action boundary. Extensions → server-part-host → dynamic validated package (runtime flow, not a static import); bridge contract owned by W docs/modules/extensions.md sections 2/4/5. Linux adds **no** core production imports, hooks, callbacks, registries or endpoints. No Linux-specific permissions in UI, route directly to Docker, core importing package, role reading stamp or direct consumer of the VM's YAML. Narrow plugin role carries JSON and validates endpoint; no mixed identity selector.
+- Existing hidden dependencies: tools obtain typed ComputerManager via `computer-process-binding.ts:3–16`, composed before serving, throws when unbound; no call back into tool registry. Plugin import chosen by verified package at load and checked before invocation (L1); missing methods fail loudly. No reverse sequence. Test suites → helpers/test-engine and test-owned package (L4); helper/shims never providers in production. Review real import graph against landing and diff; no new cycle or bypass.
 
-checkSocketPaths (existing, modified): the limit from build.socketLimit; TEXT.pathTooLong names "this system" and the limit
-setUp (existing, modified): unpacks only `docker/docker` from build.pins.cli; the engine archive copied into the VM as today
-install's download loop (existing, modified): each distinct pin file once (Linux: engine = cli)
-```
 
-## Thin Entry Facades / Public Wrappers
+## File responsibility, structural choices and change inventory
 
-`N/A`: the part's default export is the contract surface (770).
+**One deliberate exception** (Principle 15 / 500 effective lines). Keep the engine lifecycle self-contained. L1, extension contract **section 2** (`extensions.md:59`), packer :39–42 and part host :106–123: siblings would not ship and would not share the fresh-load identity. No bundler, loader modification, split lifecycle or second platform implementation. Linux combined review ceiling **740 nonempty lines** in `computer-engine/server/index.mjs` only: 808 SR-019 limit 580 + measured old Linux increment 160 (491 → 651 by `awk 'NF{n++}END{print n}'`). This is an upper bound, not an actual merged count or additive waiver for future work. Keep named sections for platform pins, host check, layout and transport, stamp/setup/update, queue/start/stop/status and one lifecycle factory. Remove duplication first. Record actual base/final counts, changed-line signal and cohesion in handoff and review; excess or second responsibility returns for Design Impact. 808 FU-808-04 owns possible multi-file support. No change to general policy.
 
-## Off-Spine Concerns Around The Spine
+Draft → final: rejected a second Linux engine, a second mount mapper, bundled QEMU and new storage helpers. The tight immutable build descriptor, existing loader and release shape suffice. All paths relative to their repositories. Keep means retain **landed 808**, not checkout ours. M's own change inventory defines its internal unchanged files.
 
-| Off-Spine Concern | Related Spine ID(s) | Serves Which Owner | Responsibility | Why It Exists | Risk If Misplaced On Main Line |
-| --- | --- | --- | --- | --- | --- |
-| host probe (`openKvm`, `findProgram`, `qemuVersion`, `osRelease`) | DS-004 | `hostCheck` | read the host's facts | tests inject a scripted host, as they inject `pins`/`env` today | checks spread through install/start, untestable |
-| distribution family | DS-004 | `hostCheck` | `/etc/os-release` `ID`/`ID_LIKE` → debian / fedora / arch / other | the step's command | — |
+| File / group | Action and authority after rebase |
+| --- | --- |
+| extensions `computer-engine/server/index.mjs` | Modify. Preserve M and CR-6; integrate I:32–99 platform descriptors. linux-x64 Lima 2.3.1 Linux-x86_64, Ubuntu 26.04 amd64 20261129, Docker 29.10.2 linux-x86_64 both logical roles (exact HTTPS and checksums I:56–74). QEMU x86_64 legacyBIOS SeaBIOS, 9p mmap, socket 108, DS-004. Preserve 808 Mac pins, vz/aarch64/virtiofs, 104, no Linux check. Keep CPU/memory, disk and private HOME/LIMA_HOME per setup; no daemon on host. |
+| `computer-engine/extension.json`, `README.md` | Modify. Add only linux-x64 alongside darwin-arm64. Keep 808 product language, notices, actual image costs and accepted descriptions, not IR-001 “agents only”. Mention ~0.90 GiB Linux engine plus images, disk and one named step. Example suffix en “On Mac no administrator password is needed. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it.” zh-CN “在 Mac 上无需管理员密码。在 Linux 上需要 QEMU 和 KVM。安装时会说明缺少什么以及如何补齐。” Name distribution ownership; Remove does not uninstall it. |
+| `computer-engine/ui/index.html`; packer; catalog | Keep 808 page including resize, status semantics and component licences. Verify listing; never publish or bump 1.0.0 here. |
+| `tests/computer-engine.test.mjs` | Modify both builds' cases, including all expectations below. |
+| W `src/compositions/computer-composition.ts`; `src/computers/{computer-manager,computer-engine,computer-engine-role,computer-docker,computer-folders,computer-folder-refusals,computer-container-spec,shared-folders,computer-records-store,computer-pairing,computer-process-binding}.ts`; `src/extensions/{services/extension-manager,server-parts/server-part-host}.ts`; 808 routes, views, desktop and app flows | Keep 808; see L1/3 and M named owners. Compare actual landed names and contracts; report policy gaps to 808, do not implement a Linux-only fix. |
+| W `docs/modules/{computers,extensions}.md` | Modify Linux setup, limits, lifecycle, C-2 and in-place update notes; no root or disposable VM text. Keep 808 glossary and approved managed-computer behavior. |
+| W `tests/e2e/computers/computer-engine-live.e2e.test.ts` (CEL) | Modify per L4 and table. Take 808 status, records under computer-lists, actual user list setup, VM-path checks. Distinguish temporary disappearance from stopped kept records in CEL-06/07/12/13; preserve stop-race coverage. |
+| W `tests/e2e/computers/{plain-computer-live,computer-live,computer-desktop-live,remove-docker-desktop-computers-live,sandboxes-migration-live}.e2e.test.ts` (PLC/CMP/DSK/RDC/SMG) and `tests/e2e/applications/application-computers-live.e2e.test.ts` (CFA) | Modify gates and instructions for Linux x64 and Mac arm64 only, retain live/provider gates. Preserve 808 checked list/manager wiring, image and memory mappings, caller ownership; no broad path fixtures. Check every helper and applicable refusal, not just collection. |
+| W `tests/e2e/computers/helpers/test-engine-host.mjs` and `test-engine.ts` | Modify first for platform socket/path usage and final 808 inputs including triples; keep 808 endpoint shims in second, adapt fixtures only if required. Test-only role stand-ins do not prove package behavior. Preserve 808 engine, manager and role units, extension manager, UI and any new managed-computer suites; inventory again on landing. |
+| Further evidence | API/E2E owns durable gated keyless case (DEC-010/API-13) under W tests/e2e/computers plus any necessary dedicated parity cases there, with test-code review. Old ticket probes and logs remain historical, not executable instructions. |
 
-## Existing Capability / Subsystem Reuse Check
-
-| Need / Item | Search Terms | Places Searched | Existing Holder(s) Found | Decision | If New, Why |
-| --- | --- | --- | --- | --- | --- |
-| platform of this computer | platform, thisPlatform | core, package | `extension-description.ts:133` (core → `ctx.platform`) | Reuse | — |
-| refusal for another platform | noBuild | package | `index.mjs:72, 441` | Reuse | — |
-| program runner | spawn, run | package | `run` `index.mjs:128` | Reuse (qemu `--version`) | — |
-| host check | kvm, qemu, os-release | package, core, other extensions | none | Create New | nothing checks host prerequisites today |
-| folder's place in the VM | mountPoint, /host, vmPathOf | core and package after 808 | core `computer-folders.ts` `vmPathOf` (decides); package `mountPointOf` (reads) | Reuse | — |
-
-## Main Domain Subject Naming Check
-
-| Node / Subject | Name | Natural? | Same Everywhere? | Drift Risk | Action |
-| --- | --- | --- | --- | --- | --- |
-| per-platform set | `BUILDS`, `buildFor` | Yes | Yes ("no build for <platform>" already in TEXT) | Low | — |
-| prerequisite check | `hostCheck` | Yes | Yes | Low | — |
-
-## Ownership Overlap Check (Mandatory)
-
-| Pass | Item | Owners | Verdict | Owner Chosen / Reason | What Changes |
-| --- | --- | --- | --- | --- | --- |
-| 1 | platform list | `extension.json platforms`; `BUILDS` keys | One owner (the description, frozen data) | the test asserts `Object.keys(BUILDS)` equals `platforms` | test added |
-| 1 | folder place in VM | core `vmPathOf` (808); package `mountPointOf` (808); P-2b draft `/host${path}` | One owner: core's `vmPathOf`; the package reads it from C-2 | the draft's own computation is not ported | — |
-| 1 | the step text | `hostCheck`; card | One owner: `hostCheck` | the card shows the error message as is | — |
-| 1 | KVM/QEMU readiness at start | `hostCheck`; Lima (silent TCG) | One owner: `hostCheck` | runs before every boot | — |
-| 2 | (re-check) | — | nothing new | — | — |
-
-## Ownership Boundaries
-
-The part's contract surface (`install`, `status`, `stop`, `actions`) stays the only entry. `BUILDS`, `buildFor`, `hostCheck` and the probe are internal; tests reach them through `createComputerEngine({ builds, env, host })` and the exported `BUILDS`, `TEXT`, `QEMU_STEP`.
-
-## Boundary Encapsulation Map
-
-| Authoritative Boundary | Internal Mechanism | Upstream Callers | Forbidden Bypass | Fix If Too Thin |
-| --- | --- | --- | --- | --- |
-| part (default export) | BUILDS, hostCheck, vmYaml, limactl | core's extension host | core reading BUILDS or checking KVM itself | — |
-
-## Dependency Rules
-
-Inside one module there are no imports; the rules are the call direction: `install/status/actions.start → buildFor → BUILDS`; `→ build.hostCheck → host probe`; `actions.start → vmYaml → mountPointOf`. Forbidden: `hostCheck` calling `limactl` or the VM; any `process.platform` read in the part (the platform comes only from `ctx.platform`, as today).
-
-Core: the live suites import `helpers/test-engine.ts` as today; no new edge. A suite's platform gate reads `process.platform`/`process.arch` only in the suite (as today).
-
-| Contract | Owner | Files That Use It | Spine And Step |
-| --- | --- | --- | --- |
-| C-2 (`start`, `stop`, `status`) | 770 / 808 | core `computer-engine-role`, the part | DS-002 |
-
-Collaborators: `createComputerEngine({ builds = BUILDS, env = process.env, host = realHost })`; the default export uses the defaults. No process-wide lookup added.
-
-## Interface Boundary Mapping
-
-| Interface | Subject | Responsibility | Identity Shape | Notes |
-| --- | --- | --- | --- | --- |
-| `buildFor(platform)` | build | the build or `noBuild` | `<os>-<cpu>` | |
-| `hostCheck(host)` | host prerequisites | `null` or one reason line | — | per build (arch fixed by the build) |
-| host probe | host facts | `openKvm() → 'ok'|'absent'|'denied'`; `findProgram(name) → path|null`; `qemuVersion(path) → 'x.y.z'|null`; `osRelease() → text` | — | real by default; a scripted one in tests: adds a real seam (two implementations), not a forwarder |
-
-## Interface Boundary Check
-
-| Interface | Singular? | Explicit Identity? | Ambiguity | Action |
-| --- | --- | --- | --- | --- |
-| buildFor | Yes | Yes | Low | — |
-| hostCheck | Yes | Yes | Low | — |
-
-## Subsystem / Capability-Area Allocation
-
-| Area | Owns | Spines | Decision | Notes |
-| --- | --- | --- | --- | --- |
-| extensions repo `computer-engine/` | builds, host check, VM description | DS-001…DS-004 | Extend | one module (contract §2) |
-| core `tests/e2e/computers/` | Linux gates | — | Extend | no source change |
-| core docs | Linux facts | — | Extend | |
-
-## Draft File Responsibility Mapping
-
-The part stays one file by contract (§2: one self-contained ES module; `packageFiles` ships only it). Sections inside it in this order: pins per platform → `BUILDS` → `TEXT` → host probe and `hostCheck` → layout/socket check → run/sha → `vmYaml` (+ `mountPointOf`) → provisioning → `createComputerEngine`.
-
-## Reusable Owned Structures Check
-
-| Repeated Structure | Shared File | Owner | Why | Redundant Removed? | Overlap Removed? | Must Not Become |
-| --- | --- | --- | --- | --- | --- | --- |
-| build | `BUILDS` in `index.mjs` | the part | one shape per platform | Yes (no per-build optional fields except `hostCheck`, `legacyBIOS`) | Yes | a bag of OS flags read by branches |
-
-## Shared Structure Tightness Check
-
-| Structure | One Meaning? | Redundant Removed? | Overlap Risk | Action |
-| --- | --- | --- | --- | --- |
-| build `{ pins, vm: {vmType, arch, mountType, ninePCache, legacyBIOS}, socketLimit, hostCheck }` | Yes | Yes | Low | `ninePCache` and `legacyBIOS` only on the 9p/x86_64 builds; `hostCheck` `null` on darwin |
-
-## Final File Responsibility Mapping
-
-As the change inventory below.
-
-## Applied Patterns
-
-Strategy (small): the build's `hostCheck` and `vm` values select per-platform behavior behind one part.
-
-## Target Subsystem / Folder / File Mapping
-
-Extensions repo (`AutoByteus/autobyteus-extensions`):
-
-| Path | Kind | Change | Owner | Responsibility | Must Not Contain | Replaced By |
-| --- | --- | --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | File | Modify | the part | `BUILDS` (`darwin-arm64` as today; `linux-x64`: Lima `lima-2.3.1-Linux-x86_64.tar.gz` `7689effb…1f13`, image `ubuntu-26.04-server-cloudimg-amd64-20261129.img` `28e6cfe7…6ab6d`, Docker `docker-29.10.2-linux-x86_64.tgz` `6813af07…01d9` as `engine` and `cli`; `vm {qemu, x86_64, 9p, legacyBIOS: true}`; `socketLimit: 108`; `hostCheck`); `buildFor`; `hostCheck` + `QEMU_STEP` + host probe; `vmYaml` from the build (`9p.cache: mmap` on every mount, DEC-009); downloads deduped by file; CLI member `docker/docker` only; `TEXT.pathTooLong` OS-neutral; the header comment names both OS | a `process.platform` read; folder rules | `PLATFORM`, `PINS`, `UNIX_PATH_MAX` → `BUILDS` |
-| `computer-engine/extension.json` | File | Modify | description | `platforms: ["darwin-arm64", "linux-x64"]` (+ `linux-arm64` per DEC-006); description en/zh-CN (Mac delta 1) | — | — |
-| `computer-engine/ui/index.html` | File | Keep (Linux-true after 808's sentence) | page | licences unchanged (same four components; QEMU is the user's own) | — | — |
-| `README.md` | File | Modify | docs | the Computer Engine row and section: Linux x86_64, QEMU/KVM check, 9p `mmap`; folders as 808's approved mechanism describes | — | — |
-| `tests/computer-engine.test.mjs` | File | Modify | tests | today's cases on the darwin build via `builds`; new cases (below) | — | — |
-| `catalog.json` | File | Keep | release | written at release (order: app, package, catalog) | — | — |
-
-Core (`autobyteus-workspace`, branch of this ticket, rebased onto 808):
-
-| Path | Kind | Change | Responsibility |
-| --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts` | File | Modify | the lines below, split between 808 and this ticket (AR27-002) |
-| `…/plain-computer-live.e2e.test.ts` `:48`, `computer-live` `:90`, `computer-desktop-live` `:67`, `remove-docker-desktop-computers-live` `:45`, `sandboxes-migration-live` `:37`, `tests/e2e/applications/application-computers-live.e2e.test.ts` `:80` | File | Modify | the gate `process.platform === "darwin"` becomes darwin or linux; the gate comments say "on macOS or Linux" |
-| `…/helpers/test-engine-host.mjs` | File | Modify (this ticket's part) | header: the socket limit per OS (104 macOS, 108 Linux); a Linux usage line next to the macOS one. 808 owns its `--share-ro` arguments and the `mountPoint` it sends, because C-2 changes there |
-
-`computer-engine-live.e2e.test.ts`, line by line. **808 rewrites** what follows from the folder layout on both OS; **this ticket adds** the Linux values, on top of 808's version after the rebase:
+**AR27-002 trace: CEL pre-IR line anchors** (locate by behavior after 808; Linux extends, never restores old assertions).
 
 | Lines (at `a8d348cd22`) | What it is | 808 (layout, both OS) | This ticket (Linux) |
 | --- | --- | --- | --- |
-| `:21`, `:594`, `:624-626` | CEL-03: "mounts exactly the shared-folder roots"; the probe `ls /Users /Volumes /private`; the expected VM mounts | rewrites them to its approved layout (SR-009: an explicit, user-made folder list; the `/host` top-level layout was rejected) | nothing beyond 808's version: on Linux the same expectations hold with the folders the suite gives |
+| `:21`, `:594`, `:624-626` | CEL-03 old roots and VM expectations | 808 listed folders, VM paths, separate computer choices | compare every real 9p target, mode and denied write; extend to SR-023 four exports and other required fixtures |
 | `:49-55` | the gate's header: "on macOS", "Apple silicon", "PINS", "65 bytes (a clone under /private/tmp)" | — | "on macOS (Apple silicon) or Linux x86_64"; "the package's pinned files" instead of `PINS`; the data root's limit per OS: 65 bytes on macOS, 69 on Linux (the socket limits 104 and 108 minus the same 39 bytes); example clone roots `/private/tmp` (macOS) and a short folder of the tester's choice (Linux) |
 | `:19`, `:558`, `:796`, `:868` | nothing in the node's `~/.lima` or `~/Library/Caches/lima` | — | Lima's cache folder per OS: `Library/Caches/lima` on macOS, `.cache/lima` on Linux |
 | `:103-104`, `:297` | gates `ON_MAC`, `arm64` | — | a supported set `{darwin-arm64, linux-x64}` from `process.platform`/`process.arch`; CEL-01 runs on macOS and Linux |
@@ -401,128 +213,48 @@ Core (`autobyteus-workspace`, branch of this ticket, rebased onto 808):
 | `:404-405` | `virtualMachineCount`: `com.apple.Virtualization.VirtualMachine` processes | — | on Linux, `qemu-system-x86_64` processes whose command line names this node's machine folder |
 | `:407-410` | machine logs `serialv.log` | — | Linux: `serial.log` (QEMU's console) |
 | `:477` | `expect(platform).toBe("darwin-arm64")` | — | the platform is in the supported set |
-| `:479-484`, `:500` | R-F: a 16 MB HFS+ disk image under `/Volumes` (`hdiutil`), detached afterwards | 808 may change how the folder is given, not where it lives | Linux: the suite creates its R-F folder under its own test root, `fs.mkdtempSync(path.join(os.tmpdir(), "cel-rf-"))`, with no fixed or personal path. The evidence records whether it is on another file system than the data root (`stat().dev`); on this machine `/tmp` is tmpfs and the data root is on the HDD. The suite removes it by its exact path in `afterAll` |
+| `:479-484`, `:500` | R-F disk under `/Volumes` | keep Mac test disk and checked list setup | Linux must use a test-owned folder on an approved second disk, record device/mount evidence and exact cleanup. `os.tmpdir()` alone proves neither another disk nor HDD compliance; no substitution. |
 | `:568` | data root ≤ 65 bytes | — | the limit per OS (65 / 69) |
 | `:570` | listed `vmType: "vz"` | — | the platform's type: `vz` / `qemu` |
 | `:585` | `findmnt -t virtiofs` | — | the platform's mount type: `virtiofs` / `9p` |
 | `:616`, `:636` | evidence key `ownedByMacUser` | — | renamed `ownedByNodeUser` (same check, both OS) |
-| `autobyteus-server-ts/docs/modules/computers.md` | File | Modify | the engine on Linux: QEMU/KVM need and the step, 9p |
-| `autobyteus-server-ts/docs/modules/extensions.md` (§ Computer Engine) | File | Modify | offered on Apple silicon Macs and Linux x86_64; QEMU (Linux) vs vz (Mac); "no administrator password" only for the Mac |
-| `autobyteus-server-ts/src/**` | — | Keep | no change |
 
-New package tests (scripted host, no VM):
+## Legacy removal policy, decommission and backward-compatibility rejection log
 
-1. `BUILDS` keys equal `extension.json` `platforms`; each pin https + SHA-256.
-2. linux-x64 install: the VM description says `vmType: qemu`, `arch: x86_64`, `legacyBIOS: true`, `mountType: 9p`, and after a start every mount has `9p: { cache: "mmap" }`; three distinct files downloaded; `docker/docker` unpacked alone; stamp has four names.
-3. Host check, each refusing before `ctx.dir/downloads` exists, with the exact texts of § The host check's steps:
-   - examples 1–6;
-   - KVM `denied` alone;
-   - QEMU 6.1 alone (`old`), and 6.2.0 accepted;
-   - a version that cannot be read is accepted;
-   - the family from `os-release`: Mint (`ID_LIKE=ubuntu`) → debian, Manjaro (`ID_LIKE=arch`) → arch, CentOS (`ID_LIKE="rhel fedora"`) → other, no file → other;
-   - the version probe is called with its 1 s bound.
-4. `status`: stopped VM + check fails → `ready: false` with the step; running VM → `Running` regardless.
-5. `start`: stopped VM + check fails → rejects with the step, `limactl start` never called; running VM → endpoint without a check.
-6. Socket limit: linux 108, darwin 104 (today's test parameterized).
-7. darwin build unchanged: today's cases pass as before.
+- Reject fallback pair input, old roots, default host-path targets, implicit read-only binds, stale Running shortcut, old status, old store reads, sweeps of every container, and any deletion on changed pin. Replace at L1–L4 readers with the owners above; keep intentional cleanup only for fresh incomplete setup or confirmed removal.
+- Reject four-hash comparator, unconditional all-file downloads and candidate-only prune. One current C-D, no schema numbers, no dual reads. Keep single version of all shared flows; no compatibility wrapper, dependency on pre-808 packages, dormant ARM pin or test-only production switch.
+- Replace superseded tests (E :152,213–235,392,480–495; W L4), retain incomplete install tests (:171–194), progress, cancellation and access-loss coverage. No independently unreachable source established in inspected delta. Recheck landed references, dynamic exports, packer inputs, imports and unused symbols after integration; remove dead touched code and tests, not externally consumed entrypoints.
 
-## Folder Boundary Check
+## Change and verification sequence — HOLD, not permission to run
 
-| Path | Depth | Clear? | Risk | Note |
-| --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | Mixed Justified | Yes | Low | one module by contract §2; it passes the 500-line limit by recorded exception (Task Design Health, deviations; SR-008) |
+1. Fresh independent review of **this design**, including L-start, L-update, size and continuity. Wait for PTM-confirmed 808 landing SHAs **both** workspace personal and extensions main. Do not infer readiness from local docs, branch tips, d2bf61e or fd8519f495. Prior passes and DEC-010 do not permit any old-contract build, test, probe or rerun.
+2. Once authorized, preserve isolated branches and evidence, fetch and verify both landing ancestries, rebase both (workspace onto personal; extensions onto main). Record both bases and final trees. Resolve on 808 behavior first, replay platform-only delta; reconcile 808 review fixes, changed tests, M C-C/D, CR-6 and physical update/recovery against source. Reopen review on substantive difference. No integrated checks until both rebases, renewed review and reconciled code. Do not run even CEL-01 or keyless against old bits.
+3. Implementation self-checks then independent code review and API/E2E validation per routing. Apply TESTING.md and after-rebase impact inventory to incoming, own and crossing changes; previous Linux evidence not approval. Fresh HDD-only install with frozen lockfile for affected gates per DESIGN rule 12. W `package.json:15–22` prepare:source owns prepare:shared (autobyteus-ts, application-sdk-contracts, application-backend-sdk) plus generated Prisma client; verify gate-owned preparation from clean, no prebuilt SDK dist. No build-step/release-gate change intended. Recheck package, changed compile/typecheck surfaces including web if affected, test collection and affected gated cases. Do not infer a pass from skip or stand-in.
+4. **Extension units:** manifest/build agreement, licences, checksums, private CLI member only, arch/YAML/BIOS/cache, exact target validation including relative, prefix-only, traversal, normalization and old pairs, Mac parity, socket limits. DS-004 examples 1–6, denied alone, absent, QEMU 6.1 vs 6.2, unreadable version and 1 s probe, Mint/Manjaro/RHEL/unknown, lost access when stopped vs unchanged Running, changed Running and update boot; no download or boot after denial. Cover C-D missing image, absent VM, fresh failure, equal, image-only, Lima/CLI/engine changes alone and shared, distinct staged actions but one download, retained old image in YAML/prune; fail at download, rename, guest stop/unpack/start/readiness, shutdown, stamp or package swap. Verify actual state, no VM deletion, no false success, actionable card and retry. Observe late cancellation and no orphan endpoint.
+5. **Real Linux:** isolated signed test catalog + matching built server and extension; AC-001…007/009…013, QR-001…004 and **every row of requirements section “Exact 808:AC-012”**. Record package/core SHAs, mount inventories from VM and both containers, real reads, negative sentinels (test data only), remount attempt then write, UID and monotonic host add/change timings. Distinguish exact mounts from empty directories; exercise 2/12 shares, spaced paths and A→B→A, access changes both ways on first boot, same and changed Running lists plus forced interruption. Include denied aliases at add/use, protected names anywhere, never-list, absent/pending/ambiguous, access restrictions, overlap and 11th refusal, immediate default folder contents and container-vs-VM enforcement. Use non-home additions for 808 AC-004/005; do not omit invariant exports. AC-001 needs each location and a genuine second disk. Only safe test-owned HDD-backed paths; isolated approved mount views with actual absolute names and device proof if available. If absent seek evidence decision, **no** host mounts, sudo, SSD, tmpfs-as-disk, synthetic replacement or waived row.
+6. **Persistence and timing:** both kept kinds, temporary and foreign/unlabelled controls; inspect labels and identities, markers in workspace, profile/login, home and node state. Observe actual PID/socket cessation on idle, quit under 5 s after write, Off, interrupted start, restart, sweep, stop vs Remove failure/success and Delete while Off. Investigate API-06 timing via CEL-04/05/12, not log inference. With two approved real Linux test packages (older verified program versions → current), prove user-triggered DS-015 in kept QEMU VM including actual systemctl stop/unpack/start, changed CLI and guest versions, same VM identity/disk, retained desktop image ID, volumes and markers on next use. Test image-only/no-op separately. Use existing changed-version test catalog seam, no production version bump. If no safe older artifact or disk budget, keep open. Verify UI in changed isolated app, both locales, real height, consent, error steps and stopped status.
+7. CEL incl. all cancellation paths, PLC, CMP, DSK, CFA, RDC, SMG and affected 808 suites. Preserve command limits, screen View/Control, Chromium, relay, package import and owner refusals. DEC-010 after gates: mandatory gated test-owned amd64 node from this worktree, actual VM pairing + relay with scripted upstream, destroy and verify cleanup. Not real-provider proof. If founder provisions vault, run CMP and DSK-06/07 as written with live gates, `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault` and `pnpm test-vault status`; otherwise name gap, never read keys from env or .env, files or logs.
+8. Test-owned node, private VM and temp HOME only, Node 22, clean environment, HDD under `/home/ryan-ai/hdd_drive/ab27/` (DEC-011 short test clone `/home/ryan-ai/hdd_drive/w` only if still free and dedicated), ≤25 GiB peak, check load/space first, one heavy run at a time. Never use founder desktop 29695, docker-8001/8002, user data, host Docker or borrowed sockets. Exact process/path cleanup and report, no system changes. Preserve evidence and report unmet AC, required divergence, **any /host/r or /host/w refusal or different Docker swap immediately** as Design Impact through PTM to 808 SD. No silent workaround.
+9. **Mac delta for PTM:** common part now uses platform selection, changed-file dedup, host CLI-only extraction and OS-neutral socket error; keep Mac pins, 104, vz and 808 role/stamp/queue/resize. Shared localized description and live suite gates change. Mac PTM to arrange final package Install, CEL-03/CMP and required Mac checks with founder's word. No merge or release without founder, 808 and Mac checks; notify PTM before either merge. Release coordination 801: app reading v3 → single 1.0.0 package → catalog.
 
-## Derived Layering
+## Design walk
 
-`N/A`.
+| UC / check | Design result (not test evidence) |
+| --- | --- |
+| 001/002 | Fixed: DS-001 → DS-004 before download and boot, R1/R2 explain failure, three downloads but separate stamp keys. |
+| 003/006 | Pass: application/agent → manager → role; absent/container refuse; both kinds via DS-002/R3, agent temporary paired only. |
+| 004/007 | Fixed: DS-005 consent → DS-002 revalidation, CR-6 changed Running and seat check. R4 prevents removed, refused or pending new uses. Four exports not three. |
+| 005 | Fixed: DS-003/R5 distinguishes release and successful forgetting; lifecycle cancels and late endpoint rejected. |
+| 008 | Pass: DS-006 → L-kept, stop instead of loss, generation cancels, peer and host-labelled orphan boundaries explicit, workspace retained. |
+| 009 | Fixed: DS-007/L-update pins vs image, CLI/guest dual use, failure before/after package swap. No VM reset. |
+| Area | Two ownership passes settled; imports, plugin and notification paths and removals mapped. Compare landing before work; exact fixture availability, QEMU behavior and combined line count remain unverified. |
 
-## Legacy Removal Policy (Mandatory)
+## Change scope
 
-- Obsolete: `PLATFORM`, flat `PINS`, `UNIX_PATH_MAX`, `vmYaml`'s literals; the description's "No administrator password." for every platform.
-- Compatibility wrappers kept: `None`.
+UC-001…009 as above, x64 only: platform package, lifecycle integration, translated card text, docs, Linux checks. Derived consumers: status, YAML, installed cache, applied list and binds, views, sweep sets and suite fixtures use current owners. Do not change Mac policy, account/peer model, public Docker scripts, project rule files, release tooling, host, or 808's core behavior. FU-27-01 duplicate Install again text stays with upstream composition; no new local follow-up. DEC-006 separate.
 
-## Removal / Decommission Plan (Mandatory)
+## Task size and architectural risk
 
-| Item | Why Unnecessary | Replaced By | Notes |
-| --- | --- | --- | --- |
-| `PLATFORM` (`index.mjs:55`) | one platform no longer | `BUILDS` keys + `buildFor` | |
-| `PINS` export (`:31`) | pins are per build | `BUILDS[p].pins` (tests import `BUILDS`) | the README's `PINS[].file` wording follows |
-| `UNIX_PATH_MAX` export (`:64`) | per OS | `BUILDS[p].socketLimit` | |
-| P-2b drafts `probes/p2b/*.mjs` | evidence only | — | stay in the ticket as evidence, never shipped |
-
-## Backward-Compatibility Rejection Log (Mandatory)
-
-| Candidate | Why Considered | Decision | Clean-Cut |
-| --- | --- | --- | --- |
-| keep `PINS`/`UNIX_PATH_MAX` exports beside `BUILDS` | tests import them | Rejected | tests import `BUILDS` |
-| a per-platform description field in the contract | the "No administrator password" line | Rejected (contract change) | one text true on both OS |
-
-## Concrete Examples / Shape Guidance
-
-| Topic | Good | Avoided | Why |
-| --- | --- | --- | --- |
-| platform values | `const b = buildFor(ctx.platform); vmYaml(ctx, b, folders)` | `if (ctx.platform.startsWith('linux')) … else …` in install/start/vmYaml | one table, no scattered branches |
-| step text | example 2 of § The host check's steps (one line: what it needs, then one `run:` with every package and the group step) | three separate errors, or "QEMU missing" with no command | REQ-002: one line, one step |
-
-The build shape:
-
-```js
-export const BUILDS = Object.freeze({
-  'darwin-arm64': { pins: { lima, image, engine, cli }, vm: { vmType: 'vz', arch: 'aarch64', mountType: 'virtiofs' }, socketLimit: 104, hostCheck: null },
-  'linux-x64': { pins: { lima: limaLinuxX64, image: ubuntuAmd64, engine: dockerLinuxX64, cli: dockerLinuxX64 },
-    vm: { vmType: 'qemu', arch: 'x86_64', mountType: '9p', ninePCache: 'mmap', legacyBIOS: true }, socketLimit: 108, hostCheck: linuxHostCheck('x86_64') },
-})
-```
-
-Card description (Mac delta 1), en: "…Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). On a Mac it needs no administrator password. On Linux it needs QEMU and KVM: Install names the one command that adds what is missing." zh-CN: "…在 Mac 上无需管理员密码。在 Linux 上需要 QEMU 和 KVM：安装时会给出补齐所缺内容的那一条命令。"
-
-## Change / Refactor Sequence
-
-1. Wait for 808 to merge (core and extensions repo); rebase this branch and branch the extensions work from 808's package.
-2. Package: introduce `BUILDS` with the darwin build only; all of today's tests green (pure refactor).
-3. Add `linux-x64` build, host probe and `hostCheck`, `QEMU_STEP`; the description and `platforms`; new tests.
-4. Core: live-suite gates and docs.
-5. Phase 2 on this machine (HDD, one heavy run at a time): the live suites CEL, PLC, RDC, CMP, CFA with the real package; 808's folder checks on Linux (AC-007).
-6. Before merge: the PTM and the Mac PTM; the Mac reruns CEL-03, CMP and install on the final package with the founder's word.
-7. Release only on the founder's word: app → package → catalog.
-
-## Key Tradeoffs
-
-- Distribution QEMU (DEC-001 A) keeps the step but ships nothing GPL and gets security fixes from the distribution.
-- 9p over virtiofs: host-enforced read-only, no extra package. With `mmap` a 100 MB read takes 0.17 s from the host's page cache (P-2c).
-- One description for both OS (no contract change) at the cost of a slightly longer text.
-
-## Risks
-
-- R-L1 seat ACL lost → next start refused with the step (designed).
-- R-L4 Fedora/Arch steps untested.
-- 808's C-2 changes after its review → only the `mountPointOf` call follows; if more changes, escalation.
-- Package version: ONE version for 808's and this ticket's changes, no interim bump (808 SD, 2026-12-12): `extension.json` stays `1.0.0` (unreleased); both ride in the first version the Mac's Task 801 publishes.
-- 9p freshness (808 REQ-010): settled by DEC-009 (P-2c). A later version that changes a 9p option on a kept VM takes effect one boot late (Lima); such a change should also change a pin or recreate the VM.
-
-## Design Walk (Mandatory)
-
-| Walk | Result | What Changed |
-| --- | --- | --- |
-| UC-001 | Pass | downloads deduped by file (Linux engine = cli) added after the walk |
-| UC-002 | Pass | the check runs before `checkSocketPaths` and before `downloads/` is created (P-2b log 01) |
-| UC-003 | Pass | the check runs only when the VM must boot (a running VM unaffected, REQ-003) |
-| UC-004 | Pass (depends on 808) | `mountPoint` from core (C-2), read through 808's `mountPointOf` |
-| UC-005 | Pass | unchanged stop paths; P-2b timings |
-| UC-006 | Pass | `platforms` lacks the computer's platform → 770 refusal |
-| status | Fixed | first draft checked always; changed to only when not Running |
-| overlap check | Pass | 2 passes |
-| change inventory | Pass | every file in the area listed |
-
-## Guidance For Implementation
-
-- Start from: `probes/p2b/engine-part-linux.mjs` (proven Linux values; a draft, not product code) and the package at 808's merge.
-- Do not merge before 808 and the Mac rerun; tell the PTM before any merge into `personal`.
-- Phase 2 data on the HDD under `/home/ryan-ai/hdd_drive/ab27/`; never the founder's nodes or the host's Docker; keys only through the test vault.
-
-## Mac Delta List (for the PTM and the Mac PTM)
-
-1. `extension.json` description (en, zh-CN): "No administrator password." becomes the two-OS sentence above.
-2. `index.mjs`: the darwin values move into `BUILDS['darwin-arm64']` unchanged (same pins, same stamp); the CLI is unpacked as the member `docker/docker` (the Mac archive's only binary).
-3. `TEXT.pathTooLong` says "this system allows…" instead of "macOS allows…" (same limit 104 on the Mac).
-4. Live suites: gates widened; on the Mac they run as today.
+- `task_size=Medium`: one existing server part + manifest, shared test adaptation, real coverage and docs. Mac's broad list, UI, node and persistence implementation is a dependency, **not** a Linux rewrite. Payload volume is not structural size.
+- `architectural_risk=High`: VM isolation and writable grants, shared contract, queue cancellation, irreversible data-loss potential, update across two owners and deployment surface. No Linux runtime proof yet.
+- Re-review trigger: incompatible landing, required contract or policy change, excess size, unsafe fixture needing changed acceptance, data loss/rollback gap, inability to meet boot/stop or isolation requirements. Do not continue a dependent path on old approval.
