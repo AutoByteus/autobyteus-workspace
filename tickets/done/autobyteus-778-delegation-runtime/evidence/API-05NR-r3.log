@@ -1,0 +1,70 @@
+API-05NR Sat Dec 12 19:09:54 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 98580c7e2e (product 528da999bf) / 1-min load 50.09
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ FAIL  scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > has every icon name the source holds
+AssertionError: expected [ 'heroicons:chevron-up' ] to deeply equal []
+ FAIL  scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > is exactly what the source needs, with no name its collection lacks
+AssertionError: expected [ { prefix: 'heroicons', …(4) }, …(4) ] to deeply equal [ { prefix: 'heroicons', …(4) }, …(4) ]
+ Test Files  1 failed | 885 passed | 1 skipped (887)
+      Tests  2 failed | 7034 passed | 3 skipped (7039)
+   Duration  971.83s (transform 25.36s, setup 1407.07s, collect 106.16s, tests 87.85s, environment 134.50s, prepare 82.28s)
+exit 1
+ FAIL  scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > has every icon name the source holds
+AssertionError: expected [ 'heroicons:chevron-up' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "heroicons:chevron-up",
++ ]
+
+ ❯ scripts/__tests__/buildIconBundle.spec.ts:19:24
+     17|   it('has every icon name the source holds', () => {
+     18|     const unresolved = [...iconNamesInSource()].flatMap(([prefix, name…
+     19|     expect(unresolved).toEqual([]);
+       |                        ^
+     20|   });
+     21|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > is exactly what the source needs, with no name its collection lacks
+AssertionError: expected [ { prefix: 'heroicons', …(4) }, …(4) ] to deeply equal [ { prefix: 'heroicons', …(4) }, …(4) ]
+
+- Expected
++ Received
+
+@@ -200,10 +200,13 @@
+        "chevron-right-20-solid": {
+          "body": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10L8.22 6.28a.75.75 0 0 1 0-1.06\" clip-rule=\"evenodd\"/>",
+          "height": 20,
+          "width": 20,
+        },
++       "chevron-up": {
++         "body": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"m4.5 15.75l7.5-7.5l7.5 7.5\"/>",
++       },
+        "chevron-up-20-solid": {
+          "body": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M9.47 6.47a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 1 1-1.06 1.06L10 8.06l-3.72 3.72a.75.75 0 0 1-1.06-1.06z\" clip-rule=\"evenodd\"/>",
+          "height": 20,
+          "width": 20,
+        },
+
+ ❯ scripts/__tests__/buildIconBundle.spec.ts:34:20
+     32|     const { bundle, missing } = buildBundle();
+     33|     expect(missing).toEqual([]);
+     34|     expect(bundle).toEqual(committed);
+       |                    ^
+     35|   });
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 885 passed | 1 skipped (887)
+      Tests  2 failed | 7034 passed | 3 skipped (7039)
+   Start at  19:09:58
+   Duration  971.83s (transform 25.36s, setup 1407.07s, collect 106.16s, tests 87.85s, environment 134.50s, prepare 82.28s)
+
+ ELIFECYCLE  Command failed with exit code 1.

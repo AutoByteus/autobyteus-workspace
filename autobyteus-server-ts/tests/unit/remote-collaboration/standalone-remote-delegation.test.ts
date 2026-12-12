@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { createPeerRunOf, executePeerCommand } from "../../../src/agent-collaboration/execution/remote/peer-runs.js";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import { createChildRowProjection } from "../../../src/agent-collaboration/delegation/run-tree-records.js";
@@ -226,7 +227,7 @@ const buildNode = async (input: Readonly<{
     getAgentDefinition: async (id) => definitions.find((item) => item.id === id) ?? null, getTeamDefinition: async () => null,
   }, { validate: vi.fn(), validateMany: vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string } }[]) => inputs.map(({ selection }) =>
     models.available ? { kind: "valid" as const, selection: { llmModelIdentifier: selection.llmModelIdentifier, llmConfig: null } } : { kind: "model_unavailable" as const })) } as never,
-  { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null })) });
+  { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null })) }, NO_MODEL_ROUTING, { read: async () => null });
   const gateway = new PeerGateway({
     ownNodeId: async () => input.nodeId, peers: peerDirectory, receivedFiles: peerFiles.receivedFiles,
     delegatedRuns: new RemoteDelegationReceiver({ admission: () => admission, catalogPort: new NodeCatalogPort(path.join(memoryDir, "temp_workspace")),
@@ -326,7 +327,9 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
   it("A delegates to B's shared Agent by its catalog address; B prepares a standalone run with the back-link, A links it, then sends the work packet", async () => {
     const { a, b } = await twoNodes();
     const outcome = await delegate(a);
-    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "agent", agentRunId: "publisher_r1" }, node: "docker", taskId: "ad_hoc_task_1" });
+    expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "agent", agentRunId: "publisher_r1" },
+      launches: [{ name: "publisher", chosenBy: "agent_default", runtime: "claude_agent_sdk", model: "sonnet" }],
+      node: "docker", taskId: "ad_hoc_task_1" });
 
     // B: an ordinary standalone run with the Agent's default, the temp workspace, auto-approve on (autobyteus-245) and
     // `delegatedFrom`, activated by the packet.

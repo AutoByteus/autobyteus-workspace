@@ -77,12 +77,13 @@ describe("list_available_agents with node (BEH-402)", () => {
     expect(context.collaboration.listAvailableAgents).not.toHaveBeenCalled();
   });
 
-  it("has the optional node parameter and the DEC-406 wording", () => {
+  it("offers optional team and node selectors and explains their separate uses", () => {
     const schema = buildListAvailableAgentsParameterSchema().toJsonSchemaDict() as { properties: Record<string, { description: string }>; required?: string[] };
-    expect(Object.keys(schema.properties)).toEqual(["node"]);
+    expect(Object.keys(schema.properties)).toEqual(["team", "node"]);
     expect(schema.properties.node!.description).toBe(LIST_AVAILABLE_AGENTS_NODE_DESCRIPTION);
+    expect(schema.required ?? []).not.toContain("team");
     expect(schema.required ?? []).not.toContain("node");
-    expect(LIST_AVAILABLE_AGENTS_TOOL_DESCRIPTION).toBe("List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. This tool is read-only.");
+    expect(LIST_AVAILABLE_AGENTS_TOOL_DESCRIPTION).toBe("List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. With team, give a local team address from this list to see member names for runtime_model, the coordinator and configured runtime and model (omitted means not set). Do not combine team and node. This tool is read-only.");
     expect(LIST_AVAILABLE_AGENTS_NODE_DESCRIPTION).toBe("Optional: the name of a peer node registered on this node. Without it, this node's agents and agent teams are listed.");
   });
 });

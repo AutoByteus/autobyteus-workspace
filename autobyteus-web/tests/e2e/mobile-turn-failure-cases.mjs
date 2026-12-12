@@ -522,27 +522,29 @@ export const runTurnFailureCases = async (probe) => {
       // Promise.all(clicks) races Playwright's actionability checks: one accepted Continue can remove the
       // other phone's button before that click lands. Hold the two real outgoing frames until both clicks
       // land, then send them unchanged over the original sockets. Never hold a server response.
-      const holdContinue = (phone, turnId) => phone.page.evaluateHandle((id) => {
+      const holdContinue = (phone, runId, turnId) => phone.page.evaluateHandle(({ run, id }) => {
         const send = WebSocket.prototype.send;
         const pending = [];
         WebSocket.prototype.send = function (data) {
-          if (typeof data === 'string' && data.includes('CONTINUE_TURN')) {
+          if (typeof data === 'string' && data.includes('CONTINUE_TURN') && new URL(this.url).pathname === '/ws/agent/' + run) {
             const frame = JSON.parse(data);
             if (frame.type === 'CONTINUE_TURN' && frame.payload.turn_id === id) {
-              pending.push(() => send.call(this, data));
+              pending.push({ switching: !!frame.payload.switch_to, send: () => send.call(this, data) });
               return;
             }
           }
           return send.call(this, data);
         };
         return {
-          release() {
+          ready() { return pending.length > 0; },
+          check(switching) {
             if (pending.length !== 1) throw new Error(`Expected one Continue from this phone, got ${pending.length}`);
-            pending[0]();
+            if (pending[0].switching !== switching) throw new Error('Unexpected Continue or Switch command');
           },
+          release() { pending[0].send(); },
           restore() { WebSocket.prototype.send = send; },
         };
-      }, turnId);
+      }, { run: runId, id: turnId });
       const outcomes = [];
       for (const order of ['continue-first', 'switch-first']) {
         await setCodex('limit');
@@ -565,9 +567,13 @@ export const runTurnFailureCases = async (probe) => {
         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
         const [{ turnId }] = await phoneA.cardFacts();
         const phones = order === 'continue-first' ? [phoneA, phoneB] : [phoneB, phoneA];
-        const gates = await Promise.all(phones.map(phone => holdContinue(phone, turnId)));
+        const gates = await Promise.all(phones.map(phone => holdContinue(phone, runId, turnId)));
         try {
           await Promise.all([clickContinue(), clickSwitch()]);
+          await Promise.all(gates.map(async (gate, i) => {
+            await phones[i].page.waitForFunction(control => control.ready(), gate);
+            await gate.evaluate((control, switching) => control.check(switching), phones[i] === phoneB);
+          }));
           for (const gate of gates) await gate.evaluate(control => control.release());
         } finally {
           for (const gate of gates) {

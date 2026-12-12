@@ -1,3 +1,4 @@
+import type { LaunchConfigurationOrigin } from "../../domain/launch-configuration-source.js";
 import type { CollaborationMemberExecutionIdentity, RootSubjectKind } from "../domain/root-execution-identity.js";
 import type { TaskExecutionReference } from "./task-execution-reference.js";
 import type { RoutingDecisionDraft } from "../../../model-routing/domain/model-routing-types.js";
@@ -12,7 +13,6 @@ export type SpawnTaskInput =
   | Readonly<{ recipient_address: string; task_id: string; node?: string; description?: never; reference_files?: never }>
   | Readonly<{ recipient_address: string; description: string; reference_files?: string[]; node?: string; task_id?: never }>;
 
-/** `delegate_task` with a delegated run's own ID: assigns saved Task `taskId` to that existing delegated run of the sender's run. */
 /**
  * `delegate_task` with a task agent's run ID and a saved Task (S8). `node` (autobyteus-587 RF-14, SR-011): the peer a delegated run
  * on another node runs on; required for it, refused for a delegated run on this node.
@@ -20,7 +20,7 @@ export type SpawnTaskInput =
 export type AssignToExistingDelegatedRunInput = Readonly<{ delegatedRun: TaskExecutionReference; taskId: string; node?: string }>;
 
 /**
- * What dispatch reads from a root's placement: the launch notes of a fresh catalog admission (DS-003).
+ * What dispatch reads from a root's placement: the notes of this admission or explicit choice.
  * Structural, so task execution never depends on catalog admission.
  */
 export type TaskDelegatedRunPlacementLaunchNotes = Readonly<{
@@ -33,14 +33,25 @@ export type TaskDelegatedRunPlacementLaunchNotes = Readonly<{
 export type DelegatedRun =
   | Readonly<{ kind: "agent"; agentRunId: string }>
   | Readonly<{ kind: "team"; teamRunId: string; teamCoordinatorAgentRunId: string }>;
+export type DelegatedLaunch = Readonly<{
+  name: string;
+  runtime: string;
+  model: string;
+  settings?: Readonly<Record<string, unknown>>;
+  chosenBy: Exclude<LaunchConfigurationOrigin, "settings"> | "not_recorded";
+  chooser?: string;
+  reason?: string;
+}>;
+
 /**
  * Internal result of both delegation commands. Success names the delegated run, and `node` the peer it runs on when
- * it is a remote run (CM-11); `taskId` is present only when the delegation created a Task with no Project; `launchNotes` only when a new delegated run's freshly resolved launch
- * skipped a configured layer (REQ-008). Failure means nothing was started (or, after an existing delegated run's
+ * it is a remote run (CM-11); `taskId` is present only when the delegation created a Task with no Project.
+ * New starts carry `launches` plus any fresh `launchNotes` (skipped layers, routing, usage).
+ * Failure means nothing was started (or, after an existing delegated run's
  * commit, that its work was not delivered) and carries the reason.
  */
 export type TaskDelegationOutcome =
-  | Readonly<{ delegated: true; delegatedRun: DelegatedRun; taskId?: string; launchNotes?: readonly string[]; node?: string; filesSent?: number }>
+  | Readonly<{ delegated: true; delegatedRun: DelegatedRun; launches?: readonly DelegatedLaunch[]; taskId?: string; launchNotes?: readonly string[]; node?: string; filesSent?: number }>
   | Readonly<{ delegated: false; message: string }>;
 
 /** The delegated run at a target: its reference and ingress (the Agent itself, or the Team's coordinator). */

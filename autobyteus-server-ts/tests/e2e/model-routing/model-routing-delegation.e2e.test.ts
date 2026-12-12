@@ -43,6 +43,7 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  * collaboration tools (AC-011); MR-09 (C-05, CR-005) the router's CLI process dies mid-turn, then a turn fails with
  * an error: that request falls back with its reason, and the next routings are the router's again (restored run), also
  * after a router launch round trip.
+ * MR-778: local member choice bypasses routing, including for the other members.
  * About 5 minutes (MR-03 and MR-04 wait for the 40 s budget). `MODEL_ROUTING_E2E_EVIDENCE_DIR` keeps a JSON receipt.
  * Run (a disposable HOME, as TESTING.md asks for E2E): env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
  *   ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
@@ -135,9 +136,9 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
         nodes: Object.entries(members).map(([memberName, ref]) => ({ memberName, ref: ids[ref], refScope: "SHARED" })) } })).createAgentTeamDefinition.id;
   };
   /** A standalone delegator on AGY/MODEL with its input socket; `calls` sends one scripted tool call and returns the result. */
-  const delegator = async () => {
+  const delegator = async (definition = "manager") => {
     const created = (await graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
-      { input: { agentDefinitionId: ids.manager, workspaceRootPath: workspace, llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: AGY } })).createAgentRun;
+      { input: { agentDefinitionId: ids[definition], workspaceRootPath: workspace, llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: AGY } })).createAgentRun;
     expect(created.success, created.message).toBe(true);
     const runId = created.runId as string;
     runIds.push(runId);
@@ -470,4 +471,52 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     expect(notesOfStep("After a new router launch")).toContain("chosen by the Model Router (general): Back after throw.");
     for (const entry of observed) expect(entry.status, entry.label).toMatchObject({ enabled: true, active: true });
   }, 400_000);
+  it("MR-778 local named choices: discover, refuse the entire invalid start, correct it and start the late member without routing", async () => {
+    await setRouter(AGY, MODEL);
+    expect((await setEnabled(true)).setModelRoutingEnabled).toMatchObject({ active: true });
+    const before = { requests: await routerRequests(), groups: (await decisions()).groups ?? [] };
+    await agentDefinition("planner", null, ["list_available_agents", "list_available_agent_runtimes"]);
+    const manager = await delegator("planner");
+    const address = `/${segment(names.team!)}`;
+    const call = async (tool: string, args: object) => (await manager.calls(callTool(tool, args))).result;
+    const listed = await call("list_available_agents", { team: address });
+    expect(listed.team?.members, JSON.stringify(listed)).toEqual(expect.arrayContaining([
+      { name: "designer", coordinator: true, runtime: AGY, model: MODEL },
+      { name: "engineer" }, { name: "reviewer" },
+    ]));
+    expect((await call("list_available_agents", { team: `/${segment(names.solo!)}` })).isError).toBe(true);
+    const report = await call("list_available_agent_runtimes", { runtime: GROK });
+    expect(report.agentRuntimes, JSON.stringify(report)).toMatchObject([{ runtime: GROK, models: expect.arrayContaining([
+      expect.objectContaining({ id: GROK_MODEL }),
+    ]) }]);
+    const submit = (model: string) => call("delegate_task", {
+      recipient_address: address, description: "Draft a release note.",
+      runtime_model: { members: [{ name: "engineer", runtime: GROK, model }] },
+    });
+    const refused = await submit(MODEL);
+    expect(refused, JSON.stringify(refused)).toMatchObject({ delegated: false });
+    expect(refused.message).toContain("members[engineer].model");
+    expect(refused.message).toContain(GROK_MODEL);
+    expect((await manager.tree()).rows.filter(row => row.parentKey !== null)).toHaveLength(0);
+    const initialSessions = (await grokSessions()).length;
+    const started = await submit(GROK_MODEL);
+    const chooser = segment(names.planner!);
+    expect(started.launches, JSON.stringify(started)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "designer", runtime: AGY, model: MODEL, chosen_by: "agent_default" }),
+      expect.objectContaining({ name: "engineer", runtime: GROK, model: GROK_MODEL, chosen_by: "delegator", chooser }),
+      expect.objectContaining({ name: "reviewer", runtime: AGY, model: MODEL, chosen_by: "inherited" }),
+    ]));
+    expect(launchSources(await manager.tree())).toContainEqual(expect.objectContaining({
+      runtimeKind: GROK, model: GROK_MODEL, source: expect.objectContaining({ origin: "delegator", chooser }),
+    }));
+    expect(await grokSessions()).toHaveLength(initialSessions);
+    const sent = await call("send_message_to", { target_agent_run_id: started.target_team_coordinator_agent_run_id,
+      content: callTool("send_message_to", { recipient_address: "/engineer", content: "Review the note." }) });
+    expect(sent, JSON.stringify(sent)).toMatchObject({ accepted: true });
+    await until(async () => (await grokSessions()).length > initialSessions, "engineer's first session", 90_000);
+    expect((await grokSessions()).slice(initialSessions)).toEqual([GROK_MODEL]);
+    expect(await routerRequests()).toEqual(before.requests);
+    expect((await decisions()).groups ?? []).toEqual(before.groups);
+    evidence["MR-778"] = { listed, refused, started, firstSessionModel: (await grokSessions()).at(-1) };
+  }, 300_000);
 });

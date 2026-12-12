@@ -1,0 +1,18 @@
+API-08T Sat Dec 12 21:41:23 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root cbddc6aef7 (product 0c4216d01b) / 1-min load 87.91
+bash -ec cd\ autobyteus-web\;\ SPACE_28=yes\ node\ --import\ \"\$1/observe.mjs\"\ tests/e2e/mobile-shell-probe.mjs\ --cases=MSP-28\ --output-dir=\"\$1/phoneT\" _ /tmp/api778.WwySga
+exit 1
+[mobile-shell] MSP-28 …
+TRACE28 1797108151295 send
+TRACE28 1797108151346 GET draft png 200
+TRACE28 1797108151713 GET draft png 500 ENOENT
+TRACE28 1797108151835 POST file finalize 200
+TRACE28 1797108171939 GET file png 200
+TRACE28 1797108172191 GET file pdf 200
+TRACE28 1797108172375 GET file png 200
+TRACE28 1797108172505 GET file txt 200
+TRACE28 1797108172702 GET file png 200
+TRACE28 1797108153798 after-send { sent: true, thumbs: 1, chips: 3 }
+TRACE28 1797108173150 GET file png 200
+[mobile-shell] MSP-28 Fail: every attachment opens in the phone viewer with its content and Back returns (AC-002)
+mobile-shell probe: Fail
+{"sentPng":{"shown":{"title":"photo-450.png","image":null,"pdfCanvases":0,"error":"The file preview could not be opened."},"ready":false,"backToConversation":true},"cleanup":{"frontendExited":true,"serversLeft":0,"rootRemoved":true}}

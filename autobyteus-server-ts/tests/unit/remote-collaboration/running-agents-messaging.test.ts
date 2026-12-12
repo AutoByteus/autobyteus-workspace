@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -132,7 +133,7 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
   const admission = createCollaboratorAdmission({
     listAgentDefinitions: async () => definitions, listTeamDefinitions: async () => [], isAgentHidden: () => false,
     getAgentDefinition: async (id) => definitions.find((item) => item.id === id) ?? null, getTeamDefinition: async () => null,
-  }, { validate: vi.fn(), validateMany: vi.fn() } as never, { getRuntimeAvailability: vi.fn() } as never);
+  }, { validate: vi.fn(), validateMany: vi.fn() } as never, { getRuntimeAvailability: vi.fn() } as never, NO_MODEL_ROUTING, { read: async () => null });
   // As `composeRunningAgents` composes them, over this node's standalone roots. A live run is the General profile's
   // unless `applicationRuns` names it (autobyteus-80: the run's stamp, set once by the manager).
   const applicationRuns = new Set<string>();

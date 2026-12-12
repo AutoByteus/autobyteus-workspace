@@ -311,8 +311,10 @@ is a run of its own; what the view shows of it comes from its tree row, never fr
 member at its address:
 - its launch and origin as its own run has them (the row's `launch`, SR-084).
   `agentSourceSelectors.teamAgentSourceOf` answers only for the root Team's own configured
-  members, by run ID, and returns null for a run the Team delegated. A Team-level choice on a
-  delegated Team changes that Team's default only; each member keeps its own launch (CR-461-089);
+  members, by run ID, and returns null for a run the Team delegated. Changing the Team default in
+  Settings after delegation leaves individual launches intact. At launch, however,
+  a [whole-team choice](../../autobyteus-server-ts/docs/modules/agent_tools.md#choosing-the-launch-of-a-delegated-run)
+  applies to every member except those with a named choice;
 - a Team copy's coordinator, from the row's `openTarget`.
 
 A new copy arrives as the tree's next change, its row under the member that delegated it (CM-1:

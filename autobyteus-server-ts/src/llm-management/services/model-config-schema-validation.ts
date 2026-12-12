@@ -22,6 +22,10 @@ const normalizeParameter = (row: Record<string, unknown>): [string, JsonSchema] 
   const rawType = row.type;
   const type = rawType === "float" ? "number" : rawType === "enum" ? "string" : rawType;
   const schema: Record<string, unknown> = { type };
+  if (typeof row.description === "string") schema.description = row.description;
+  if (Object.hasOwn(row, "default_value")) schema.default = row.default_value;
+  else if (Object.hasOwn(row, "defaultValue")) schema.default = row.defaultValue;
+  else if (Object.hasOwn(row, "default")) schema.default = row.default;
   const enumValues = row.enum_values ?? row.enumValues;
   if (Array.isArray(enumValues)) schema.enum = enumValues;
   const minimum = row.minimum ?? row.min_value ?? row.minValue;
@@ -54,6 +58,17 @@ const normalizeSchema = (value: unknown): { properties: Record<string, JsonSchem
   }
   return { properties, required };
 };
+
+/** The public settings of an offered model, using the same two schema forms as validation. */
+export const modelSettingsView = (model: ModelInfo) =>
+  Object.entries(normalizeSchema(model.config_schema)?.properties ?? {}).map(([name, field]) => ({
+    name, type: typeof field.type === "string" ? field.type : "any",
+    ...(Array.isArray(field.enum) ? { values: field.enum as readonly unknown[] } : {}),
+    ...(typeof field.minimum === "number" ? { minimum: field.minimum } : {}),
+    ...(typeof field.maximum === "number" ? { maximum: field.maximum } : {}),
+    ...(field.default !== undefined ? { default: field.default } : {}),
+    ...(typeof field.description === "string" ? { description: field.description } : {}),
+  }));
 
 const validateValue = (
   value: unknown,
@@ -108,6 +123,26 @@ const validateValue = (
       }
     }
   }
+};
+
+/** Explain a rejected selection from the public setting constraints. Not a substitute for full schema validation. */
+export const explainSettingErrors = (
+  settings: Readonly<ReturnType<typeof modelSettingsView>>,
+  values: Readonly<Record<string, unknown>>,
+): RunModelConfigFieldError[] => {
+  const errors: RunModelConfigFieldError[] = [];
+  for (const [name, value] of Object.entries(values)) {
+    const field = settings.find(setting => setting.name === name);
+    if (!field) {
+      errors.push({ path: name, message: "Setting is not supported by this model." });
+      continue;
+    }
+    validateValue(value, {
+      type: field.type === "any" ? undefined : field.type,
+      enum: field.values, minimum: field.minimum, maximum: field.maximum,
+    }, name, errors);
+  }
+  return errors;
 };
 
 /**

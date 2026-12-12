@@ -53,7 +53,7 @@ describe("delegate_task by a member of an application-owned team (autobyteus-461
       ownedTaskOf: () => null,
     };
     const identity = f.identity("/coordinator", "run-coordinator");
-    const answer = async (input: DelegateTaskToolInput["input"]) => {
+    const answer = async (input: Extract<DelegateTaskToolInput, { subject: "new_copy" }>["input"]) => {
       try { return await tool.delegateTask({ identity, commands }, { subject: "new_copy", input } as DelegateTaskToolInput); }
       catch (error) { return toTaskDelegationToolErrorPayload(error); }
     };

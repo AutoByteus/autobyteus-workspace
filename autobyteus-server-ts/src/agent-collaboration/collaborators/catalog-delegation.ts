@@ -6,7 +6,8 @@ import {
   type TaskExecutionSource,
   type TaskTeamExecutionSource,
 } from "../../run-history/domain/run-execution-tree-shared-records.js";
-import type { CatalogTaskSource } from "./collaborator-admission.js";
+import type { RuntimeChoice } from "../runtime-choice/runtime-choice.js";
+import type { CatalogTaskSource, SnapshotChoice, SnapshotLaunches } from "./collaborator-admission.js";
 import { CollaboratorAddError, ownTeamDelegationRefusedMessage, selfDelegationRefusedMessage } from "./collaborator-errors.js";
 import type { PeerNodeRef } from "../execution/remote/remote-run-channel.js";
 import type { DelegationWork, RoutingDecisionDraft } from "../../model-routing/domain/model-routing-types.js";
@@ -22,8 +23,8 @@ export interface DelegationSourceIndexPort {
  * A delegation target in any root: an Agent or Agent Team placement. Every placement carries the
  * snapshot the delegated run starts from (`source`): a catalog definition's, or a configured placement's as it
  * is now (D-1).
- * `launchNotes` are present only on a fresh catalog admission's placement (never on a snapshot
- * re-projection or an in-run placement), so a recorded fallback is never repeated as new.
+ * `launchNotes` describe this call's catalog admission or explicit choice, never an old fallback
+ * carried by a re-projected snapshot.
  */
 export type DelegationPlacement =
   | Readonly<{
@@ -97,7 +98,9 @@ export const resolveDelegationPlacement = async (input: Readonly<{
   newDelegatedRunFolder: string | null;
   /** An in-run placement (the run's own configured one, else one its address step 2 reaches, SR-059). */
   resolveInRun(): Promise<DelegationPlacement>;
-  catalogSource(workspaceRootPath: string | null): Promise<CatalogTaskSource | null>;
+  choice: RuntimeChoice | null;
+  chooseOnSnapshot(input: SnapshotChoice): Promise<SnapshotLaunches>;
+  catalogSource(workspaceRootPath: string | null, choice: RuntimeChoice | null): Promise<CatalogTaskSource | null>;
 }>): Promise<DelegationPlacement> => {
   // The sender's own address is told apart from a teammate's, so the agent is not told to message itself.
   if (input.address === input.port.agentAddressOf(input.senderAgentRunId)) {
@@ -106,13 +109,14 @@ export const resolveDelegationPlacement = async (input: Readonly<{
   if (input.port.isOwnTeamAddress(input.senderAgentRunId, input.address)) {
     throw new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED", ownTeamDelegationRefusedMessage(input.address));
   }
+  let inRun: DelegationPlacement;
   try {
-    return placementInFolder(await input.resolveInRun(), input.newDelegatedRunFolder);
+    inRun = await input.resolveInRun();
   } catch (error) {
     if (!(error instanceof CollaborationContractError) || error.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
     let catalog: CatalogTaskSource | null;
     try {
-      catalog = await input.catalogSource(input.newDelegatedRunFolder);
+      catalog = await input.catalogSource(input.newDelegatedRunFolder, input.choice);
     } catch (cause) {
       if (cause instanceof CollaboratorAddError) {
         throw new CollaborationContractError(
@@ -125,4 +129,8 @@ export const resolveDelegationPlacement = async (input: Readonly<{
     if (!catalog) throw error;
     return sourcedPlacement(input.address, catalog.source, "team_definition", catalog);
   }
+  const placed = placementInFolder(inRun, input.newDelegatedRunFolder);
+  if (!input.choice || placed.kind === "remote_agent") return placed;
+  const chosen = await input.chooseOnSnapshot({ address: input.address, source: placed.source, choice: input.choice });
+  return Object.freeze({ ...placed, ...chosen }) as DelegationPlacement;
 };

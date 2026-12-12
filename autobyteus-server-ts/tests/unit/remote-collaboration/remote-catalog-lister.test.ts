@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
 import { AgentTeamDefinition, TeamMember } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
@@ -42,7 +43,7 @@ const setup = () => {
     getTeamDefinition: async (id) => teams.find((item) => item.id === id) ?? null,
   };
   const admission = createCollaboratorAdmission(catalog, { validate: vi.fn(), validateMany: vi.fn() } as unknown as RunModelSelectionValidator,
-    { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null })) });
+    { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null })) }, NO_MODEL_ROUTING, { read: async () => null });
   const port = new NodeCatalogPort("/data/temp_workspace");
   return { agents, teams, admission, port, lister: new RemoteCatalogLister({ policy: () => admission.policy, catalogPort: port }) };
 };

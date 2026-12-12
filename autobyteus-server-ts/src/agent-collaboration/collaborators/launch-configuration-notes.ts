@@ -25,6 +25,7 @@ const LAYER_LABEL: Readonly<Record<ConfiguredLaunchLayer, string>> = {
 const ORIGIN_LABEL: Readonly<Record<LaunchConfigurationOrigin, string>> = {
   agent_default: "its agent default",
   team_default: "its team default",
+  delegator: "chosen by the delegating agent",
   model_router: "chosen by the Model Router",
   agent_history: "chosen from its history",
   node_fallback: "chosen by the node",

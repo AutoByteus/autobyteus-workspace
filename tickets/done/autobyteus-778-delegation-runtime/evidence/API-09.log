@@ -1,0 +1,63 @@
+API-09 / Sat Dec 12 17:16:20 CET 2026 / ee3fc2a0d6 / macOS / sed excerpts from agent_tools.md + agent-team-collaboration-llm-contract.ts
+### Choosing the launch of a delegated run
+
+For a new delegated run **on this node**, add `runtime_model` to either
+address form. Use the same input on AutoByteus and Agent Tools MCP.
+For example, the Project Task Manager's skill says to give reviews high
+reasoning. The user asks for a review, not for a model. The manager reads
+`list_available_agent_runtimes`, then calls it with
+`{"runtime":"codex_app_server"}` to check the exact model IDs, limits and settings.
+It can send (IDs and settings here are illustrative; use this node's report):
+
+```json
+{"recipient_address":"/reviewer","description":"Review the design.","runtime_model":{"runtime":"codex_app_server","model":"gpt-5.5","settings":{"reasoning_effort":"high"}}}
+```
+
+For a team, get names from `list_available_agents({"team":"/design"})`. This read
+accepts only a team address on the caller's local list, never `node`. It returns
+the team's name, address and members, with `coordinator:true` on its coordinator
+and the configured runtime and model of each (omitted means not set). It reads
+the placement in this run first, otherwise the catalog; it does not start or route.
+
+Whole team:
+
+```json
+{"recipient_address":"/design","task_id":"ABC-7","runtime_model":{"runtime":"claude_agent_sdk","model":"opus"}}
+```
+
+Named members (also valid together with a whole-team choice):
+
+```json
+{"recipient_address":"/design","task_id":"ABC-7","runtime_model":{"members":[{"name":"reviewer","runtime":"codex_app_server","model":"gpt-5.5","settings":{"reasoning_effort":"high"}}]}}
+```
+
+A member choice wins over the whole choice, including settings; omitted
+settings use that model's defaults. A whole choice also sets this delegated
+run's team default. Other members keep their placement or use configured
+defaults then inheritance, as with Model Routing off. **Any** choice turns
+Model Routing off for the entire delegation. Omit the field for normal
+selection, including Model Routing when enabled. No definitions are changed.
+
+  "(2) recipient_address and task_id: creates a new task agent (or task agent team) for that saved Task (its description and files);",
+  "(3) exactly one of target_agent_run_id or target_team_run_id, with task_id: gives the saved Task to one of your task agents (or task agent teams), which continues with its conversation; use it for follow-up work that builds on what that task agent already did. This works only when you made its most recent assignment; its other open Tasks stay open, and it is freed when its last Task is closed.",
+  "With node in mode (1) or (2), the task agent starts on that peer node, from the agent or agent team at recipient_address there; the result also gives node: message it by its run id with that node. In mode (3), a task agent on another node takes node too: the node the delegation result named. The files go to that node: reference_files only from your workspace, a saved Task's own files with it; files_sent in the result says how many.",
+  "Only for a new delegated run on this node (never with node or a run id), pass runtime_model when the user or your instructions call for it. For example, a skill may tell you to choose high reasoning for review. If you have list_available_agent_runtimes, read usage first; pass runtime to see settings. Use each model's exact id, not its display name.",
+  'Agent example: runtime_model={"runtime":"codex_app_server","model":"gpt-5.5","settings":{"reasoning_effort":"high"}}. Whole team: runtime_model={"runtime":"claude_agent_sdk","model":"opus"}. Named members: runtime_model={"members":[{"name":"reviewer","runtime":"codex_app_server","model":"gpt-5.5"}]}. Get names with list_available_agents({team:"/team"}).',
+  "You can combine both team forms: member choice first, then whole team, then configured defaults or inheritance. Omitted settings use model defaults. Passing runtime_model turns Model Routing off for the entire delegation; omitting it keeps normal selection. A wrong, unavailable or blocked choice refuses the whole call. Correct it and try again; never silently drop it. New starts return launches with each agent's runtime, model and who chose it.",
+  "Never supply project_id. Delegating to yourself, a teammate or your own team is refused.",
+  "The task description and reference files become the task agent's first message (for a task agent team, its coordinator receives them), together with your run id.",
+selection, including Model Routing when enabled. No definitions are changed.
+
+Give the runtime and model together. Use a member name only once, and only
+for teams. Unknown fields, invalid settings, unavailable runtimes or models,
+and reported blocks refuse the whole call before anything is assigned, sent
+or started. Read the refusal, correct the choice (sign in or wait for the
+reported reset if needed), then try again. Never silently substitute a model.
+A missing runtime report service cannot check choices. Unknown usage alone
+does not block a launch; it adds a note. Usage is not a guarantee of API credit.
+Do not pass a choice to a peer or with a run ID.
+
+Every new start returns `launches`, one entry per task agent: `name`, `runtime`,
+`model`, optional `settings`, `chosen_by`, and `chooser` for the delegator
+or `reason` for the Model Router. Sources also include agent and team defaults,
+history, node fallback, inheritance, configured placements and unrecorded

@@ -118,3 +118,20 @@ describe("GraphQL availableAgentRuntimes (AC-010)", () => {
     expect((error as GraphQLError).extensions.code).toBe("AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE");
   });
 });
+
+it("forwards the focused read and lists known IDs on a bad name on both transports", async () => {
+  const report = { ...REPORT, agentRuntimes: [REPORT.agentRuntimes[0]] };
+  binding = configureAvailableAgentRuntimesService({
+    knownRuntimes: () => ["grok_build"],
+    readOne: async (kind: string) => kind === "grok_build" ? { report, signedOutRuntimes: new Set() } : null,
+  } as unknown as AvailableAgentRuntimesService);
+  registerAgentRuntimesTools();
+  const tool = defaultToolRegistry.createTool(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME);
+  const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider().getAdapters();
+  const mcp = (runtime: string) => adapter!.execute({ session: {} as never, rawArguments: { runtime } });
+  const text = await tool.execute({}, { runtime: "grok_build" });
+  expect(JSON.parse(String(text)).agentRuntimes).toHaveLength(1);
+  await expect(mcp("grok_build")).resolves.toMatchObject({ result: { content: [{ text }] } });
+  await expect(tool.execute({}, { runtime: "wrong" })).rejects.toThrow("Known runtimes: grok_build");
+  await expect(mcp("wrong")).resolves.toMatchObject({ result: { isError: true, content: [{ text: expect.stringContaining("Known runtimes: grok_build") }] } });
+});

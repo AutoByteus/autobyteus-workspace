@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { NOTHING_REACHED } from "../../../src/agent-collaboration/collaborators/collaborator-root-port.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
@@ -38,7 +39,7 @@ const treeOf = (host: { address: string; agentDefinitionId: string }): Standalon
 const pmTree = () => treeOf({ address: "/project_task_manager", agentDefinitionId: "pm" });
 
 describe("Agent-root catalog port per viewer (REQ-001..REQ-003)", () => {
-  const admission = createCollaboratorAdmission(catalog, runnable);
+  const admission = createCollaboratorAdmission(catalog, runnable, { getRuntimeAvailability: async runtimeKind => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
   const policy = admission.policy;
 
   it("the host never offers, resolves or lists itself (preserved host view)", async () => {
@@ -76,7 +77,7 @@ describe("Agent-root catalog port per viewer (REQ-001..REQ-003)", () => {
     await expect(policy.requireAdmissible(childView, { kind: "agent", definitionId: "pm" }))
       .rejects.toMatchObject({ code: "COLLABORATOR_MENTION_UNAVAILABLE", message: "Project Task Manager is already in this run." });
     await expect(admission.catalogDefinitionAt(childView, "/project_task_manager")).resolves.toBeNull();
-    await expect(admission.catalogTaskSource(childView, { address: "/project_task_manager", senderRunId: CHILD })).resolves.toBeNull();
+    await expect(admission.catalogTaskSource(childView, { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/project_task_manager", senderRunId: CHILD })).resolves.toBeNull();
   });
 
   it("catalog addresses of every other definition are the same for the host and for other agents (A-03, AR-001 normal case)", async () => {
@@ -91,7 +92,7 @@ describe("Agent-root catalog port per viewer (REQ-001..REQ-003)", () => {
   });
 
   it("the run agent is the only in-run placement of its definition for every other viewer", async () => {
-    const run = createCollaboratorAdmission(catalog, runnable);
+    const run = createCollaboratorAdmission(catalog, runnable, { getRuntimeAvailability: async runtimeKind => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
     const childView = standaloneRootCollaboratorPortFor(treeOf({ address: "/lead", agentDefinitionId: "lead" }), launch, "designer-run-3", NOTHING_REACHED);
     await expect(run.resolveMentions(childView, [{ kind: "agent", definitionId: "lead" }, { kind: "agent_team", definitionId: "product" }], { relation: () => "other", ownTeam: null }))
       .resolves.toEqual({ admitted: true, launchNotes: [], collaborators: [

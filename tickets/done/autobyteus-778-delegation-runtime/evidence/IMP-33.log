@@ -1,0 +1,33 @@
+IMP-33 | 2026-12-12 CET | 0c4216d01b | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm -C autobyteus-web test:nuxt scripts/__tests__/buildIconBundle.spec.ts components/conversation/__tests__/ToolCallIndicator.spec.ts --run --maxWorkers=1 --reporter=verbose
+DEC-011 (amended), serial. Before command: 20:14  up 11 days,  2:39, 9 users, load averages: 69.02 69.10 54.65
+
+Excerpt; full log in /tmp/impl778.PIoWhW/ir5spec (temporary).
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > has every icon name the source holds 140ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > holds every name the two file-type mapping tables can compute 52ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > is exactly what the source needs, with no name its collection lacks 103ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'success' and shows the Activity's icon and tone 18ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'error' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'approved' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'awaiting-approval' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'denied' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'interrupted' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'parsed' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center running label while preserving the executing spinner 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps the reclaimed header space focused on tool context content 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > renders AGY native generate_image pathless success and safe denial as normal chat cards 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps the full command summary available for responsive truncation instead of hard-cutting it in JavaScript 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps a failed tool compact without rendering any short error detail 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > does not copy a very large multiline diagnostic into center visible or DOM text 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps non-awaiting rows navigable to the Activity panel 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps failed-row keydown.enter navigation to the exact Activity item 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps failed-row keydown.space navigation to the exact Activity item 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > keeps awaiting-approval rows on the inline approval path instead of Activity navigation 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > Open computer (autobyteus-739) > a successful create_computer card opens the Computers tab and asks for that tile, without opening Activity 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > Open computer (autobyteus-739) > offers nothing for a refused create_computer, another tool, or on the phone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > shows the single agent and the delegator directly 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > shows the AGY delegation receipt in the conversation, but invents no launches for an old call 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > folds a large team, shows every member and reason, and keeps disclosure separate from navigation 4ms
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+exit 0

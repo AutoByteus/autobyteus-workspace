@@ -1,3 +1,5 @@
+import { toolResultRecord } from './toolResultRecord';
+
 /**
  * What Studio reads from the computer tools' calls (autobyteus-739). The tools reach Studio by their bare names on
  * every runtime (Agent Tools MCP names carry no server prefix in run events). A native tool's result is the object;
@@ -11,33 +13,9 @@ export const DESTROY_COMPUTER_TOOL = 'destroy_computer';
 export const changesRunComputers = (toolName: string): boolean =>
   toolName === CREATE_COMPUTER_TOOL || toolName === DESTROY_COMPUTER_TOOL;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const parseJsonRecord = (text: string): Record<string, unknown> | null => {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return isRecord(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
-const resultRecord = (result: unknown): Record<string, unknown> | null => {
-  if (typeof result === 'string') return parseJsonRecord(result.trim());
-  if (!isRecord(result)) return null;
-  if (isRecord(result.structuredContent)) return result.structuredContent;
-  if (Array.isArray(result.content)) {
-    const text = result.content.find((part): part is { type: 'text'; text: string } =>
-      isRecord(part) && part.type === 'text' && typeof part.text === 'string');
-    return text ? parseJsonRecord(text.text.trim()) : null;
-  }
-  return result;
-};
-
 /** The ID of the computer a successful `create_computer` call made; null for any other result (a refusal has none). */
 export const computerIdOfCreateResult = (result: unknown): string | null => {
-  const record = resultRecord(result);
+  const record = toolResultRecord(result);
   const computerId = record?.computerId;
   return typeof computerId === 'string' && computerId.length > 0 ? computerId : null;
 };

@@ -1,0 +1,7 @@
+API-05O Sat Dec 12 19:26:34 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 98580c7e2e (product 528da999bf) / 1-min load 119.51
+clean pnpm test:conversation-order --maxWorkers=2
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  156.74s (transform 9.76s, setup 18.27s, collect 13.04s, tests 155.02s, environment 613ms, prepare 389ms)
+exit 0

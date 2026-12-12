@@ -960,6 +960,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   personal settings: edits go into their files. Contract and rules:
   [personal_settings.md](autobyteus-server-ts/docs/modules/personal_settings.md).
 
+## Delegation launches
+
+- **Delegation target:** the agent or team a delegation at an address starts: its in-run placement, else its catalog definition.
+- **Runtime choice** (`RuntimeChoice`): what the delegating agent passes in `delegate_task`'s `runtime_model`.
+  Its **whole choice** (`runtime`, `model`, optional `settings`) applies to the agent or to every team member
+  without an individual **member choice** in `members`.
+- **Member name:** a member's address relative to its team, e.g. `code_reviewer`. Unique in that team, unlike the definition name.
+- **Chosen launch request** (`ChosenLaunchRequest`): one requested runtime, model and settings before checking.
+  Not the Model Router's Launch choice.
+- **Chooser:** the delegating agent's name (the basename of its member address). The launch source
+  **`delegator`** means the agent named by `chooser` chose those launch values.
+
 ## Model Routing
 
 - **Model Routing:** a node's one switch for automatic runtime choices (off by default; Settings → Model Routing,

@@ -1,0 +1,9 @@
+API-05N Sat Dec 12 18:52:25 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 98580c7e2e (product 528da999bf) / 1-min load 19.89
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+Application restart interrupted session 56329: 768 check marks, no exit status. Last lines:
+stdout | types/agent/__tests__/AgentContext.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ types/agent/__tests__/AgentContext.spec.ts (2 tests) 2ms

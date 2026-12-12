@@ -65,6 +65,11 @@ export class StandaloneRunAgentContextBuilder {
             ? active.deliverLogicalMessage(identity, message)
             : { accepted: false, code: "COLLABORATION_ROOT_NOT_ACTIVE", message: ROOT_NOT_ACTIVE_MESSAGE };
         },
+        describeTeam: async address => {
+          const active = this.options.getActiveRoot(metadata.runId);
+          if (!active) throw new Error(ROOT_NOT_ACTIVE_MESSAGE);
+          return active.describeTeam(identity, address);
+        },
         listAvailableAgents: async () => {
           const active = this.options.getActiveRoot(metadata.runId);
           if (!active) throw new Error(ROOT_NOT_ACTIVE_MESSAGE);

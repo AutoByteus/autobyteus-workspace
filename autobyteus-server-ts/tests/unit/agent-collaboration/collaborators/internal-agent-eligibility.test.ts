@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../../src/agent-definition/domain/models.js";
 import { InternalAgentVisibility } from "../../../../src/agent-definition/services/internal-agent-visibility.js";
@@ -37,7 +38,7 @@ const setup = () => {
     visibility,
   });
   const admission = createCollaboratorAdmission(catalog, { validate: vi.fn(), validateMany: vi.fn() } as unknown as RunModelSelectionValidator,
-    { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) });
+    { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
   const port = new NodeCatalogPort("/data/temp_workspace");
   return { admission, port, show: (value: boolean) => { shown = value; }, lister: new RemoteCatalogLister({ policy: () => admission.policy, catalogPort: port }) };
 };

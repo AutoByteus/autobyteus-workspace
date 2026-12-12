@@ -1,0 +1,10 @@
+IMP-07 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): ad23a1cde5
+Command or step (server cwd unless indicated): pnpm exec vitest run --no-watch tests/unit/agent-collaboration/{collaborators/collaborator-admission-launch-defaults,delegation/task-delegation}.test.ts tests/unit/agent-tools/task-delegation tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts tests/unit/agent-collaboration/collaborators/{runtime-choice,collaborator-launch-resolver,collaborator-launch-resolver-exhaustion}.test.ts tests/unit/agent-tools/agent-discovery/list-available-agents-tool.test.ts tests/unit/agent-collaboration/delegation/{delegator-source,collaboration-tree-in-run}.test.ts tests/unit/agent-collaboration/execution/task/delegator-catalog.test.ts --maxWorkers=1
+Named/whole, contexts, strict settings, provenance, refusal before start, fallback, discovery. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+finaltests:
+ Test Files  12 passed (12)
+      Tests  129 passed (129)
+   Start at  16:36:02
+   Duration  11.17s (transform 4.11s, setup 547ms, import 8.77s, tests 297ms, environment 1ms)
