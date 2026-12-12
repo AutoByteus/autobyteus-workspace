@@ -1,0 +1,36 @@
+# check IMP-09: server integration suite
+# command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<temp dir> TMPDIR=/tmp pnpm test:integration:prepare (once; exit 0), then env -i PATH=$PATH HOME=<temp dir> TMPDIR=/tmp pnpm test:integration -- --testTimeout=180000 --hookTimeout=180000
+# commit: 10898b3806 (Round 1); environment: linux (root), node v22.23.5, no provider keys, no running node, no network service; date 2026-12-12T14:27Z; excerpt of the full log
+# look for the totals below and the named UC-010/011 anchors
+
+prepare: Integration test prerequisites are present. PREPARE_EXIT 0 
+ Test Files  102 passed | 21 skipped (123)
+      Tests  599 passed | 73 skipped (672)
+   Duration  330.06s (transform 19.04s, setup 7.00s, import 189.88s, tests 107.72s, environment 8ms)
+vitest exit code: 0
+
+# Named evidence for UC-010 and UC-011 (and the application path around UC-012), from the same run:
+#   ✓ tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts (15 tests)
+#   ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts (1 test)
+
+# Application and published-artifact integration files in the same run:
+#   ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests)
+#   ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests)
+#   ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (2 tests)
+#   ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts (3 tests)
+#   ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests)
+#   ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test)
+#   ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts (11 tests)
+#   ✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test)
+#   ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests)
+#   ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts (4 tests)
+#   ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts (7 tests)
+#   ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts (5 tests)
+#   ✓ tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts (3 tests)
+#   ✓ tests/integration/application-backend/brief-studio-team-config.integration.test.ts (4 tests)
+#   ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts (1 test)
+#   ✓ tests/integration/run-history/application-run-visibility.integration.test.ts (5 tests)
+#   ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests)
+#   ✓ tests/integration/application-backend/application-agent-tool-worker.integration.test.ts (3 tests)
+#   ✓ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test)
+#   ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts (1 test)

@@ -1,0 +1,73 @@
+# check API-03b: pin register and edge audit
+# command: python3 /tmp/api98/audit.py
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (docs(autobyteus-98): keep hosted proof with Delivery before merge (DEC); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, pnpm 10.28.2, offline; date 2026-12-12T14:59:38Z
+
+reciprocal keys and direction counts, both witnesses, type-only rule, category sums: 595/595; 51 summary rows
+Counter({'T': 225, 'M': 169, 'L': 121, 'P': 40, 'C': 40})
+autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts 500 539
+autobyteus-server-ts/src/computers/computer-manager.ts 494 528
+autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configuration-service.ts 334 349
+autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts 499 532
+autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts 498 509
+autobyteus-server-ts/src/services/agent-streaming/agent-stream-handler.ts 498 544
+autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts 498 516
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts 490 524
+autobyteus-web/components/agents/AgentDefinitionForm.vue 495 535
+autobyteus-web/build/scripts/build.ts 457 528
+autobyteus-server-ts/src/agent-execution/backends/codex/thread/codex-thread.ts 475 538
+autobyteus-server-ts/tests/unit/agent-execution/backends/codex/thread/codex-thread-manager.test.ts 476 512
+autobyteus-ts/src/memory/memory-manager.ts 488 546
+autobyteus-server-ts/src/agent-execution/domain/agent-run.ts 480 532
+distinct size rows matched: 14/14
+agent-execution/services/agent-run-provisioning-service.ts 21 } from "../../run-history/services/agent-run-history-catalog-service.js";
+run-history/services/standalone-run-liveness.ts 26     const { AgentRunManager } = await import("../../agent-execution/services/agent-run-manager.js");
+['autobyteus-server-ts/src', '1', 'agent-execution', 'run-history', 'M:write metadata vs query live managers', '0', '18/22/0', 'agent-execution/runtime/application-run-access.ts:5 -> run-history/services/published-artifact-projection-service.ts (V)', '12/12/1', 'run-history/projection/history-run-events.ts:1 -> agent-execution/domain/agent-run-event.ts (V)']
+| 6 | History liveness: inject existing lookup capabilities at construction; separately uncouple live projections from stored metadata. | Cuts the demonstrated long loop; medium–high (startup, cancellation and delete). | Active vs dormant, shutdown failure, restore and stop, studio and standalone host. |
+- DEC-005 (user, decided): "Yeah I think you can do that ... in the ticket ... some kind of static like a command" in direct response to the mandatory check recommendation. Adopt mandatory enforcement, not a report-only check. Only its documented place in existing checks is included; no new infrastructure, host settings or broad design policy approved.
+- DEC-007 (user): affirmative reply “Yeah ... we will do it ... step by step ... each round we refactor a little bit” to the explicit request to authorize Round 1, three server imports, alongside the check. No blanket approval of later rounds, rule changes, merge or release.
+
+# exit 0; elapsed 0.8 s
+# audit.py
+from pathlib import Path
+import collections,csv,subprocess,re
+root=Path('tickets/in-progress/module-dependency-analysis')
+def read(t):return list(csv.reader(open(root/'evidence'/(t+'.tsv')),delimiter='\t'))[1:]
+edges={(r,d,a,b):k for r,d,a,b,k in read('edges')}
+keys={(r,d,a,b) for r,d,a,b in edges if a<b and (r,d,b,a) in edges}
+pairs=read('pairs')
+assert len(pairs)==len(keys)==595 and keys=={tuple(p[:4]) for p in pairs}
+cats=collections.Counter()
+for r,d,a,b,c,vl,x,w,y,v in pairs:
+ assert x==edges[r,d,a,b] and y==edges[r,d,b,a]
+ assert (c.startswith('T:'))==any(t.endswith('/0/0') for t in (x,y))
+ assert ' -> ' in w and ' -> ' in v
+ cats[r,d,c[0]]+=1
+for r,d,f,m,e,n,*row in read('summary'):
+ assert int(n)==sum(int(x) for x in row[:5])
+ assert list(map(int,row[:5]))==[cats[r,d,c] for c in 'TLCMP']
+print('reciprocal keys and direction counts, both witnesses, type-only rule, category sums: 595/595; 51 summary rows')
+print(collections.Counter(p[4][0] for p in pairs))
+pin='a8d348cd22'
+def lines(p):return subprocess.check_output(['git','show',pin+':'+p]).decode().splitlines()
+paths=set()
+for line in (root/'structure-register.md').read_text().splitlines():
+ if not re.search(r'\| \d+ / \d+ \|',line):continue
+ _,_,p,n,*_=line.split('|')
+ prefix,_,file=p.strip().rpartition(' ')
+ path={'**core**':'autobyteus-ts/src','**web**':'autobyteus-web','**server**':'autobyteus-server-ts','':'autobyteus-server-ts/src'}[prefix]+'/'+file
+ assert path not in paths
+ paths.add(path)
+ data=lines(path)
+ measured=[sum(bool(x.strip()) for x in data),len(data)]
+ print(path,*measured)
+ assert measured==list(map(int,n.split('/')))
+assert len(paths)==14
+print('distinct size rows matched: 14/14')
+for p,l in [('agent-execution/services/agent-run-provisioning-service.ts',21),('run-history/services/standalone-run-liveness.ts',26)]:
+ print(p,l,lines('autobyteus-server-ts/src/'+p)[l-1])
+for p in pairs:
+ if p[:4]==['autobyteus-server-ts/src','1','agent-execution','run-history']:print(p)
+for f,match in [('analysis.md','| 6 | History'),('requirements-doc.md','- DEC-005 (user'),('requirements-doc.md','- DEC-007 (user')]:
+ print(next(x for x in (root/f).read_text().splitlines() if x.startswith(match)))

@@ -1,0 +1,18 @@
+# check API-04g: API-02 bodies replay and maxRSS
+# command: python3 /tmp/api98/measure.py
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (docs(autobyteus-98): keep hosted proof with Delivery before merge (DEC); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, pnpm 10.28.2, offline; date 2026-12-12T15:06:13Z
+
+['--ticket'] 1 elapsed 13.34s cumulative child maxRSS KiB 397664 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 2 elapsed 12.28s cumulative child maxRSS KiB 408668 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 3 elapsed 13.18s cumulative child maxRSS KiB 408668 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 4 elapsed 14.51s cumulative child maxRSS KiB 408668 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 5 elapsed 10.21s cumulative child maxRSS KiB 410808 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 6 elapsed 11.06s cumulative child maxRSS KiB 410808 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+['--ticket'] 7 elapsed 8.67s cumulative child maxRSS KiB 410808 sha256 f47cd37b1c1f2fe3a3cdbdb804121c6bc07bf2e38b735e037287db8928f60679
+[] 1 elapsed 9.03s cumulative child maxRSS KiB 410808 sha256 ce2dcf3cb9edb41a7e4f8044dbefc4f84c7bc20f09e937dd91bf42afb92af29d
+['--base', '10898b3806^'] 1 elapsed 10.30s cumulative child maxRSS KiB 410808 sha256 357380b98fdab256cc98370177aec7bc04c9d4a114820c02f205956fbf8d6de0
+all matched API-02 bodies; no stderr
+
+# exit 0; elapsed 102.6 s

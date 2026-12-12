@@ -1,0 +1,242 @@
+autobyteus-application-devkit/src	development	engine	L:process lifetime policy
+autobyteus-application-frontend-sdk/src	.	application-startup	P:barrel re-export above clients
+autobyteus-server-ts/src	agent-collaboration	agent-execution	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration	agent-memory	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration	agent-org-execution	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration	agent-team-definition	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-collaboration	agent-team-execution	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution	agent-execution/input	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution	agent-memory/services	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution	agent-memory/store	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution	agent-org-execution/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution	agent-team-execution/domain	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution	agent-team-execution/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution/domain	agent-collaboration/execution/task	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration/execution/remote	agent-collaboration/execution/task	L:peer refusal constants
+autobyteus-server-ts/src	agent-collaboration/execution	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution	run-history/store	L:storage error and message schema
+autobyteus-server-ts/src	agent-collaboration/execution/services	agent-org-execution/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution/services	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution/services	token-usage/providers	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution/task	agent-team-execution/domain	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution/task	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration/execution	token-usage/providers	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-collaboration	run-history	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-collaboration	token-usage	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-communication	agent-execution	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-definition	agent-org-definition	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-definition	agent-package-definitions	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-definition	agent-team-definition	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-definition	application-bundles	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-episodic-catalog	agent-memory	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-episodic-catalog/services	agent-memory/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution	agent-memory	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution	agent-org-execution	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	agent-team-execution	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	agent-tools	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution	agent-work-journal	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution/backends	agent-execution/domain	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-execution/backends/claude	runtime-management/claude/client	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution/backends	llm-management/services	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution/backends	runtime-management/claude	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution/backends/shared	agent-execution/domain	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-execution/domain	agent-execution/events	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution/domain	agent-execution/events/processors	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-execution/domain	agent-execution/input	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution	launch-preferences	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	llm-management	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution	model-routing	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	run-history	M:write metadata vs query live managers
+autobyteus-server-ts/src	agent-execution/runtime	agent-execution/services	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	runtime-management	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution/runtime	services/published-artifacts	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-execution	services	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	agent-execution/services	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution/services	services/agent-streaming	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	agent-execution/services	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-execution	standalone-agent-run-root	C:supervisor constructs collaborating owners
+autobyteus-server-ts/src	agent-execution	token-usage	L:provider fact or conversion
+autobyteus-server-ts/src	agent-execution	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-memory	agent-org-execution	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-memory	agent-work-journal	L:journal path constants
+autobyteus-server-ts/src	agent-memory	memory-sync	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-memory	run-history	M:locate persisted members vs summarize memory
+autobyteus-server-ts/src	agent-memory/services	memory-sync/hub	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-memory/services	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-org-definition	agent-package-definitions	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-org-definition	agent-team-definition	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-org-definition	collaboration-definition-admission	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-org-execution/container	agent-org-execution/membership	L:shared identity/address or envelope
+autobyteus-server-ts/src	agent-org-execution/container	agent-org-execution/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-org-execution/container	run-history/store	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-org-execution	run-history	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-org-execution/services	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-package-definitions	agent-team-definition	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-team-definition	application-bundles	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-team-definition	collaboration-definition-admission	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	agent-team-execution/domain	agent-team-execution/local	L:domain rule, data shape or constant
+autobyteus-server-ts/src	agent-team-execution/domain	agent-team-execution/membership	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/domain	agent-team-execution/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/domain	services/team-communication	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/local	agent-team-execution/local/registries	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	agent-team-execution	run-history	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution	services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/services	run-history/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/services	services/team-communication	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution/services	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-team-execution	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	agent-tools	api	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	agent-tools/mcp	agent-tools/mcp/configured-mcp	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	agent-tools/mcp	agent-tools/mcp/providers	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	agent-tools/media	services	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	agent-tools	services	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	agent-work-journal/rendering	agent-work-journal/rendering/platform	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	agent-work-journal/rendering	agent-work-journal/rendering/runtimes	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	api	compositions	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	api	credential-proxy	L:domain rule, data shape or constant
+autobyteus-server-ts/src	api/graphql	api/graphql/types	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	api/graphql	compositions	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	api/graphql/converters	api/graphql/types	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	api	mcp-gateway	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	api	remote-access	L:domain rule, data shape or constant
+autobyteus-server-ts/src	api/security	remote-access/services	L:domain rule, data shape or constant
+autobyteus-server-ts/src	app-data-migrations/frozen	app-data-migrations/frozen/released-run-package-shapes	P:frozen historical shapes grouped together
+autobyteus-server-ts/src	app-data-migrations/frozen	app-data-migrations/frozen/team-run-execution-tree-v1	P:frozen historical shapes grouped together
+autobyteus-server-ts/src	app-data-migrations/frozen/released-run-package-shapes	app-data-migrations/frozen/server	P:frozen historical shapes grouped together
+autobyteus-server-ts/src	application-agent-tools	application-engine	L:domain rule, data shape or constant
+autobyteus-server-ts/src	application-bundles	application-packages	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	application-orchestration	application-platform	C:runtime constructs services that reach its availability registry
+autobyteus-server-ts/src	application-orchestration/services	application-platform/runtime	C:runtime constructs services that reach its availability registry
+autobyteus-server-ts/src	application-platform	standalone-application-host	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	compositions	standalone-application-host	C:feature registration, composition access or assembly
+autobyteus-server-ts/src	config	config/migrations	L:domain rule, data shape or constant
+autobyteus-server-ts/src	config	secret-management	L:domain rule, data shape or constant
+autobyteus-server-ts/src	config	secret-management/provisioning	L:domain rule, data shape or constant
+autobyteus-server-ts/src	credential-proxy	credential-proxy/provider-relay-peer	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	credential-proxy	credential-proxy/provider-relays	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	file-explorer	file-explorer/search-snapshot	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	file-explorer	file-explorer/watcher	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	file-explorer	workspaces	L:domain rule, data shape or constant
+autobyteus-server-ts/src	llm-management/llm-providers	llm-management/services	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	llm-management/llm-providers/services	llm-management/services	M:catalog/definition lookup and validation
+autobyteus-server-ts/src	memory-sync/hub	memory-sync/source	L:hub configuration used by source
+autobyteus-server-ts/src	remote-access	server-addressing	L:provider fact or conversion
+autobyteus-server-ts/src	remote-access/services	server-addressing	L:provider fact or conversion
+autobyteus-server-ts/src	remote-collaboration/channel	remote-collaboration/pairing	L:shared identity/address or envelope
+autobyteus-server-ts/src	run-history	services	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	run-history/services	services/agent-streaming	M:transport or projection reaches back into consumer
+autobyteus-server-ts/src	run-history/services	services/team-communication	M:execution/location or task lifecycle
+autobyteus-server-ts/src	run-history/services	token-usage/providers	M:execution/location or task lifecycle
+autobyteus-server-ts/src	run-history	standalone-agent-run-root	M:execution/location or task lifecycle
+autobyteus-server-ts/src	run-history	token-usage	M:execution/location or task lifecycle
+autobyteus-server-ts/src	runtime-management/agent-runtimes	runtime-management/deepseek-harness	L:provider fact or conversion
+autobyteus-server-ts/src	runtime-management/agent-runtimes	runtime-management/grok	L:provider fact or conversion
+autobyteus-server-ts/src	runtime-management	runtime-management/agent-runtimes	L:provider fact or conversion
+autobyteus-server-ts/src	runtime-management	runtime-management/claude/client	L:provider fact or conversion
+autobyteus-server-ts/src	runtime-management	runtime-management/claude	L:provider fact or conversion
+autobyteus-server-ts/src	runtime-management	runtime-management/grok	L:provider fact or conversion
+autobyteus-server-ts/src	services/agent-streaming	services/agent-streaming/websocket-egress	P:parent combines consumer and lower primitives
+autobyteus-server-ts/src	services	update-notifications	L:domain rule, data shape or constant
+autobyteus-server-ts/src	skills/services	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	skills	workspaces	M:execution/location or task lifecycle
+autobyteus-server-ts/src	standalone-agent-run-root/domain	standalone-agent-run-root/services	M:execution/location or task lifecycle
+autobyteus-server-ts/src	token-usage/domain	token-usage/projections	L:domain rule, data shape or constant
+autobyteus-ts/src	agent	agent/context	M:agent, memory or registry lifecycle
+autobyteus-ts/src	agent	agent/loop	M:agent, memory or registry lifecycle
+autobyteus-ts/src	agent	agent/message	L:shared input, model or provider fact
+autobyteus-ts/src	agent	agent/runtime	L:shared input, model or provider fact
+autobyteus-ts/src	agent/events	agent/status	L:shared input, model or provider fact
+autobyteus-ts/src	agent	memory	L:shared input, model or provider fact
+autobyteus-ts/src	agent/message	memory/models	L:shared input, model or provider fact
+autobyteus-ts/src	agent	tools	L:shared input, model or provider fact
+autobyteus-ts/src	llm/api	llm/prompt-renderers	L:shared input, model or provider fact
+autobyteus-ts/src	llm	llm/api	C:factory, registration or provider selection
+autobyteus-ts/src	llm	llm/extensions	M:agent, memory or registry lifecycle
+autobyteus-ts/src	llm	llm/metadata	L:shared input, model or provider fact
+autobyteus-ts/src	llm/token-counter	llm/utils	L:shared input, model or provider fact
+autobyteus-ts/src	llm	utils	L:shared input, model or provider fact
+autobyteus-ts/src	memory	memory/compaction	M:agent, memory or registry lifecycle
+autobyteus-ts/src	memory	memory/models	L:shared input, model or provider fact
+autobyteus-ts/src	memory	memory/store	M:agent, memory or registry lifecycle
+autobyteus-ts/src	multimedia/audio	multimedia/audio/api	C:factory, registration or provider selection
+autobyteus-ts/src	multimedia/image	multimedia/image/api	C:factory, registration or provider selection
+autobyteus-ts/src	multimedia	multimedia/audio	L:shared input, model or provider fact
+autobyteus-ts/src	multimedia	multimedia/image	L:shared input, model or provider fact
+autobyteus-ts/src	multimedia	multimedia/video	L:shared input, model or provider fact
+autobyteus-ts/src	multimedia/video	multimedia/video/api	C:factory, registration or provider selection
+autobyteus-ts/src	secrets	secrets/vault	C:factory, registration or provider selection
+autobyteus-ts/src	tools/mcp	tools/mcp/server	M:agent, memory or registry lifecycle
+autobyteus-ts/src	tools/terminal	tools/terminal/command-execution	L:shared input, model or provider fact
+autobyteus-ts/src	tools	tools/file	C:factory, registration or provider selection
+autobyteus-ts/src	tools	tools/multimedia	C:factory, registration or provider selection
+autobyteus-ts/src	tools	tools/registry	M:agent, memory or registry lifecycle
+autobyteus-ts/src	tools	tools/terminal	C:factory, registration or provider selection
+autobyteus-ts/src	tools	tools/terminal/tools	C:factory, registration or provider selection
+autobyteus-ts/src	tools	tools/web	C:factory, registration or provider selection
+autobyteus-web	components/agentInput	components/chat	M:feature components embed each other’s controls
+autobyteus-web	components/agentTeams	components/launch-config	L:presentation helper or shared component
+autobyteus-web	components/applications	components/applications/fullMode	P:parent combines layout and reusable child primitives
+autobyteus-web	components/chat	components/run-settings	M:feature components embed each other’s controls
+autobyteus-web	components/chat	composables/agentInput	L:presentation helper or shared component
+autobyteus-web	components/chat	composables/chat	L:presentation helper or shared component
+autobyteus-web	components	composables	L:presentation helper or shared component
+autobyteus-web	components/conversation	components/conversation/segments	P:parent combines layout and reusable child primitives
+autobyteus-web	components/mobile	components/mobile/applications	P:parent combines layout and reusable child primitives
+autobyteus-web	components/mobile	components/mobile/connection	P:parent combines layout and reusable child primitives
+autobyteus-web	components/mobile	components/mobile/newRun	P:parent combines layout and reusable child primitives
+autobyteus-web	components/mobile	components/mobile/runList	P:parent combines layout and reusable child primitives
+autobyteus-web	components/mobile	components/mobile/views	P:parent combines layout and reusable child primitives
+autobyteus-web	components/runList	components/workspace/history	M:panel owns list and list consumes history rows
+autobyteus-web	components/runList	components/workspace	M:feature components embed each other’s controls
+autobyteus-web	components/run-settings	components/workspace	M:feature components embed each other’s controls
+autobyteus-web	components/settings	components/settings/nodes	P:parent combines layout and reusable child primitives
+autobyteus-web	components	utils	L:presentation helper or shared component
+autobyteus-web	composables/applications	stores	M:state readers and commands share store dependencies
+autobyteus-web	composables	composables/mobile	P:shared localization beside feature-specific callers
+autobyteus-web	composables	composables/remoteRuns	P:shared localization beside feature-specific callers
+autobyteus-web	composables	services	M:state readers and commands share store dependencies
+autobyteus-web	composables	stores	M:state readers and commands share store dependencies
+autobyteus-web	composables	utils	L:presentation helper or shared component
+autobyteus-web	demo	demo/rest	P:demo entry points and shared demo primitives
+autobyteus-web	demo	demo/streams	P:demo entry points and shared demo primitives
+autobyteus-web	demo	demo/world/content	P:demo entry points and shared demo primitives
+autobyteus-web	demo	demo/world	M:demo runtime and world mutually consume projections
+autobyteus-web	electron	electron/application	C:startup/plugin binding
+autobyteus-web	electron	electron/launch-profile	P:Electron entry and logging or path primitives
+autobyteus-web	electron	electron/local-file-protocol	P:Electron entry and logging or path primitives
+autobyteus-web	plugins	utils	C:Apollo binding key defined by plugin
+autobyteus-web	services/agentCollaboration	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/agentOrgExecution	services/collaborationMessages	L:presentation helper or shared component
+autobyteus-web	services/agentOrgExecution	services/runConfigEditing	L:presentation helper or shared component
+autobyteus-web	services/agentOrgExecution	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/agentStreaming	services/agentStreaming/handlers	P:parent combines layout and reusable child primitives
+autobyteus-web	services/agentStreaming	services/eventMonitor	L:presentation helper or shared component
+autobyteus-web	services/agentStreaming	services/liveStreamLifecycle	M:stream lifecycle or presentation services
+autobyteus-web	services/agentStreaming	services/runStatus	L:presentation helper or shared component
+autobyteus-web	services/agentStreaming	services/runSubmission	L:presentation helper or shared component
+autobyteus-web	services/agentStreaming	services/teamExecution	M:stream lifecycle or presentation services
+autobyteus-web	services/agentStreaming	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/collaborators	services/teamExecution	L:presentation helper or shared component
+autobyteus-web	services/eventMonitor	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/nodeCollaboration	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/peerRuns	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/projects	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runConfigEditing	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runContinuation	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runHydration	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runHydration	utils	L:presentation helper or shared component
+autobyteus-web	services/runOpen	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runSettings	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runStatus	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/runSubmission	stores	M:state readers and commands share store dependencies
+autobyteus-web	services	stores	M:state readers and commands share store dependencies
+autobyteus-web	services/teamExecution	stores	M:state readers and commands share store dependencies
+autobyteus-web	services	utils	M:stream lifecycle or presentation services
+autobyteus-web	services/workspace	stores	M:state readers and commands share store dependencies
+autobyteus-web	stores	stores/voiceInput	M:state readers and commands share store dependencies
+autobyteus-web	stores	utils/contextFiles	M:state readers and commands share store dependencies
+autobyteus-web	stores	utils	M:state readers and commands share store dependencies
+autobyteus-web	stores	utils/remoteAccess	M:state readers and commands share store dependencies
+autobyteus-web	types/agent	utils	L:presentation helper or shared component
+autobyteus-web	types	utils	L:presentation helper or shared component
+autobyteus-web	utils/eventMonitorFilePaths	utils/fileExplorer	L:presentation helper or shared component

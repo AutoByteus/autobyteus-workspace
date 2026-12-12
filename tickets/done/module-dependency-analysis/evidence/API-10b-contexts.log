@@ -1,0 +1,81 @@
+# API-10b, 963152f65d, 2026-12-12 Linux arm64 root, Node v22.23.5 pnpm 10.28.2; cd autobyteus-server-ts; env -i PATH=... HOME=<temp> TMPDIR=/tmp USER=root python3 /tmp/api98/contexts.py
+ ✓ tests/unit/agent-collaboration/api98-configured-agent-execution-handle.test.ts > API-10b Team context bound=false reaches preparation 4ms
+ ✓ tests/unit/agent-collaboration/api98-configured-agent-execution-handle.test.ts > API-10b Team context bound=true reaches preparation 1ms
+ ✓ tests/unit/services/published-artifacts/api98-published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > API-10b active=true: live event over fallback, absent context never relays 7ms
+ ✓ tests/unit/services/published-artifacts/api98-published-artifact-publication-service.test.ts > PublishedArtifactPublicationService > API-10b active=false: live event over fallback, absent context never relays 3ms
+ ✓ tests/unit/agent-tools/mcp/api98-agent-tool-mcp-session-service.test.ts > API-10b registered context is a deep snapshot; unbound has no application exposure 4ms
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Duration  7.66s (transform 4.46s, setup 344ms, import 6.33s, tests 22ms, environment 0ms)
+# exit 0
+# Temporary probe source
+# Execute in autobyteus-server-ts; create temporary cases beside the approved unit fixtures.
+from pathlib import Path
+import subprocess
+paths=[]
+def generate(name,delimiter,new,edit=lambda s:s):
+ src=Path('tests/unit/'+name+'.test.ts')
+ dest=src.with_name('api98-'+src.name)
+ code=src.read_text().split(delimiter)[0]
+ assert len(code)<src.stat().st_size
+ with dest.open('x') as out:
+  paths.append(dest)
+  out.write(edit(code)+new)
+try:
+ generate('agent-collaboration/configured-agent-execution-handle','describe("ConfiguredAgentExecutionHandle"',"""
+ it.each([false,true])("API-10b Team context bound=%s reaches preparation",async bound=>{
+   const expected=bound?{applicationId:'studio',bindingId:'binding',producer:{agentRunId:'agent-run',displayName:'Worker'}}:null;
+   const f=build('agent_team',undefined,undefined,undefined,undefined,undefined,expected??undefined);
+   await expect(f.handle.getOrCreateAgentRun()).resolves.toBe(f.fakeRun);
+   const config=f.prepareNewAgentRun.mock.calls[0][0].config;
+   expect(config.applicationExecutionContext).toEqual(expected);
+   expect(config.memberExecutionContext).toBe(f.memberExecutionContext);
+ })
+""",lambda s:s.replace('= EXISTING_AGENT_DEFINITIONS,','= EXISTING_AGENT_DEFINITIONS, applicationExecutionContext?: any,').replace('activationMode: mode,','activationMode: mode, applicationExecutionContext,'))
+ generate('agent-tools/mcp/agent-tool-mcp-session-service','class FakeConfiguredMcpTool',"""
+ it("API-10b registered context is a deep snapshot; unbound has no application exposure",()=>{
+   const registry=new AgentToolMcpSessionRegistry();
+   const resolveSelectedRoutes=vi.fn(()=>new Map());
+   const service=buildService(registry,new AgentToolMcpCatalog({adapters:[]}),undefined,{resolveSelectedRoutes} as never);
+   const activate=(runId:string,app?:any)=>service.activateForRun({owner:{runId},sender:buildSender(runId),
+     runtimeExposure:buildRuntimeAgentToolExposure(["get_brief_context"]),executionContext:{applicationExecutionContext:app}});
+   const empty=registry.getSession(activate('general').sessionId)!;
+   expect(empty.executionContext.applicationExecutionContext).toBeNull();
+   expect(resolveSelectedRoutes).not.toHaveBeenCalled();
+   expect(empty.enabledTools).not.toContain('get_brief_context');
+   const app={applicationId:'brief-studio',bindingId:'b',producer:{agentRunId:'app',displayName:'Worker'}};
+   const snapshot=structuredClone(app);
+   const session=activate('app',app);
+   expect(resolveSelectedRoutes).toHaveBeenCalled();
+   app.bindingId='changed'; app.producer.displayName='other';
+   expect(registry.getSession(session.sessionId)!.executionContext.applicationExecutionContext).toEqual(snapshot);
+ })
+""")
+ generate('services/published-artifacts/published-artifact-publication-service','  it("publishes an in-workspace',"""
+ it.each([true,false])("API-10b active=%s: live event over fallback, absent context never relays",async active=>{
+   const {run,workspaceRoot,memoryDir,localEvents}=await createRunHarness();
+   const relay=vi.fn().mockResolvedValue(undefined);
+   const profiles=profilesRelayingWith(relay);
+   const context={applicationId:"studio",bindingId:"b",producer:{agentRunId:run.runId,displayName:"Worker"}};
+   run.config.applicationExecutionContext=context;
+   const emit=vi.fn();
+   const service=new PublishedArtifactPublicationService({
+     activeRunReader:{getActiveRun:()=>active?run:null} as never,
+     profiles:profiles as never,
+     workspaceManager:{getOrCreateRunWorkspace:async()=>({getBasePath:()=>workspaceRoot})} as never,
+     projectionStore:new PublishedArtifactProjectionStore(),snapshotStore:new PublishedArtifactSnapshotStore()
+   });
+   await fs.writeFile(path.join(workspaceRoot,'story.md'),'story');
+   const artifact=await service.publishForRun({runId:run.runId,path:'story.md',description:'story',
+    fallbackRuntimeContext:{memoryDir,workspaceRootPath:workspaceRoot,applicationExecutionContext:active?context:null,emitArtifactPersisted:emit}});
+   expect(artifact.status).toBe("available");
+   expect(localEvents).toHaveLength(active?1:0);
+   expect(emit).toHaveBeenCalledTimes(active?0:1);
+   expect(relay).not.toHaveBeenCalled();
+   expect(profiles.executionProfile).not.toHaveBeenCalled();
+ })
+})
+""")
+ raise SystemExit(subprocess.run(['pnpm','exec','vitest','run',*paths,'--no-watch','--reporter=verbose']).returncode)
+finally:
+ for p in paths:p.unlink()

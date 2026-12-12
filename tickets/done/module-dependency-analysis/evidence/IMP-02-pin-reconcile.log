@@ -1,0 +1,53 @@
+# check IMP-02-pin-reconcile: one-time reconciliation with the pinned evidence: the pin and the gate commit reconcile exactly with the CR-001-fixed tool; Round 1 HEAD differs by exactly its own delta
+# command: reconcile-pin.mjs a8d348cd22 | reconcile-pin.mjs 1498f18f65 | reconcile-pin.mjs HEAD
+# commit: 0e0ce86738 (CR-001 fix; gate 1498f18f65, Round 1 10898b3806; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T14:36Z
+
+$ node tickets/in-progress/module-dependency-analysis/evidence/reconcile-pin.mjs a8d348cd22
+OK       inputs and scopes: 4676 source files in 17 scopes (pinned 4676 in 17)
+OK       pair identities: 595 here, 595 pinned; only here 0, only pinned 0
+OK       pairs per depth: 97/232/266
+OK       pair T/V/D counts and witnesses: 0 differing of 595
+OK       directed folder edges: 8164 here, 8164 pinned; only here 0, only pinned 0, different T/V/D 0
+OK       summary rows (files, modules, edges, pairs, cyclic-group sizes): 0 differing of 51
+OK       cyclic groups by member (file, file without T, folders depth 1-3): 0 differing of 85
+OK       package directions and occurrences: 23 here, 23 pinned; different counts 0
+OK       package cyclic groups
+OK       computed sites: 8 here, 8 pinned
+OK       asset references: 4 here, 4 pinned
+OK       same-root occurrences: 17992 (T 6152 / V 11810 / D 30)
+OK       occurrences across packages: 1003
+RECONCILED at a8d348cd22fc932225b11786ef79da0436d18fee
+
+$ node tickets/in-progress/module-dependency-analysis/evidence/reconcile-pin.mjs 1498f18f65
+OK       inputs and scopes: 4676 source files in 17 scopes (pinned 4676 in 17)
+OK       pair identities: 595 here, 595 pinned; only here 0, only pinned 0
+OK       pairs per depth: 97/232/266
+OK       pair T/V/D counts and witnesses: 0 differing of 595
+OK       directed folder edges: 8164 here, 8164 pinned; only here 0, only pinned 0, different T/V/D 0
+OK       summary rows (files, modules, edges, pairs, cyclic-group sizes): 0 differing of 51
+OK       cyclic groups by member (file, file without T, folders depth 1-3): 0 differing of 85
+OK       package directions and occurrences: 23 here, 23 pinned; different counts 0
+OK       package cyclic groups
+OK       computed sites: 8 here, 8 pinned
+OK       asset references: 4 here, 4 pinned
+OK       same-root occurrences: 17992 (T 6152 / V 11810 / D 30)
+OK       occurrences across packages: 1003
+RECONCILED at 1498f18f655d781ae69ff2b9a6abd94b599a5be3
+
+$ node tickets/in-progress/module-dependency-analysis/evidence/reconcile-pin.mjs HEAD
+OK       inputs and scopes: 4676 source files in 17 scopes (pinned 4676 in 17)
+MISMATCH pair identities: 593 here, 595 pinned; only here 0, only pinned 2
+MISMATCH pairs per depth: 95/232/266
+OK       pair T/V/D counts and witnesses: 0 differing of 595
+MISMATCH directed folder edges: 8155 here, 8164 pinned; only here 0, only pinned 9, different T/V/D 0
+MISMATCH summary rows (files, modules, edges, pairs, cyclic-group sizes): 3 differing of 51
+OK       cyclic groups by member (file, file without T, folders depth 1-3): 0 differing of 85
+MISMATCH package directions and occurrences: 23 here, 23 pinned; different counts 1
+OK       package cyclic groups
+OK       computed sites: 8 here, 8 pinned
+OK       asset references: 4 here, 4 pinned
+MISMATCH same-root occurrences: 17989 (T 6149 / V 11810 / D 30)
+MISMATCH occurrences across packages: 1006
+NOT RECONCILED at 0e0ce8673860b6f9049b6152009afd24aa57af93
+
