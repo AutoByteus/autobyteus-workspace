@@ -16,6 +16,7 @@
 | CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-004 (after the base merge) | Pass (CRR-008; CRR-009) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
 | CRR-011 | `code-review-report.md` | Implementation Review, IR-007 (beta.8 merge, DR-002 Local Fix) | Pass (CRR-009; CRR-010 test review) | Pass, 9.9/10, three Lows | none new; CR-8, CR-9, CR-10 (open, Low) |
 | CRR-012 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-005 (after the beta.8 merge) | Pass (CRR-010; CRR-011) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
+| CRR-013 | `code-review-report.md` | Implementation Review, IR-008 (SR-027 / DEC-045, contract version 4; CR-8, CR-9, CR-10) | Pass (CRR-011; CRR-012 test review) | Pass, 10/10 (9.95), one Low | CR-8, CR-9, CR-10 (resolved); CR-11 (new, Low) |
 
 ## Revision Entries
 
@@ -432,3 +433,43 @@ None.
 - New or remaining finding IDs: none from this review; the source Lows CR-8, CR-9, CR-10 are open
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the founder's Mac gate (DEC-040), with CMP in it; AC-012 belongs to the Linux build (DEC-041); FU-808-06.
+
+### CRR-013 — Review of SR-027 (contract version 4) and the three Lows
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 10
+- Review scope: `Targeted Delta Review`. `5d159078a5..b107081ab4` changes, outside `tickets/`:
+  - two constants and comments in `extension-description.ts`;
+  - the lines of CR-8, CR-9 and CR-10;
+  - the engine fixtures and tests, and two docs.
+  `7990933..eeb89b5` changes `extension.json`, the packer's rule, comments, the README and the package test.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-008); DR-003 → SR-027
+- Relevant solution revision IDs: SR-027 / DEC-045 (`efa4fc5d82`)
+- Relevant architecture-review revision IDs: ARCH-REV-004 (Pass, note 8)
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: N/A (next)
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: CRR-011 Pass (implementation); CRR-012 Pass (test-code)
+- Current authoritative result: `Pass`, 10/10 (9.95), at `b107081ab4` / `3952beb94d`, extensions `eeb89b5`. One open `Low`: CR-11.
+- What changed in the review result and why:
+  - Core reads `computer-engine` only from version 4 and supports `[1, 2, 3, 4]`.
+  - The package declares 4, and the packer refuses the role below 4.
+  - Every engine fixture moved from 3 to 4, and every "newer" fixture from 4 to 5. A search for `contractVersion: 3` and `4` outside `tickets/` finds only the intended ones.
+  - The released apps give `newerAutoByteus` (IMP-70).
+  - CR-8, CR-9 and CR-10 are verified resolved.
+  - New CR-11 (Low): three headers still say "versions 1 to 3".
+- Supported product scenario / material-premise basis changes: DEC-045 replaces SR-017's premise that "contract v3 is unreleased". R-14 (a version-3 engine in this app) is rejected: none was published, and the packer refuses one.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8 | Open, Low | Resolved | IR-008 | `ExtensionItemGql`'s comment directly above its class |
+| CR-9 | Open, Low | Resolved | IR-008 | `extension-manager.ts:458`; the double-failure test asserts the absence |
+| CR-10 | Open, Low | Resolved | IR-008 | `autobyteus-web/utils/computerTitle.ts` (100% rename); five imports; IMP-81 without the web edge |
+| CR-1…CR-7 | Resolved | Resolved, unchanged | — | not touched |
+
+- New or remaining finding IDs: CR-11 (Low, category 8, new)
+- Material score or classification changes: categories 1 and 5 back to 10; category 8 is 9.5 (CR-11)
+- Recommended recipient: `/api_e2e_engineer` (the real-VM start on the final pair); then an informational note to `/implementation_engineer` naming CR-11
+- Remaining risks or uncertainty: the strict module-cycles comparison after delivery integrates `7f37c1d1c5`; the Linux build declares 4 at 808's merge.

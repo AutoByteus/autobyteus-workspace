@@ -2,7 +2,17 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (CRR-011, round 9: IR-007, the beta.8 base merge for the delivery engineer's DR-002 Local Fix). Round 8 (CRR-009) and earlier are kept below; CRR-008 and CRR-010 (test-code reviews) are in `api-e2e-test-review-report.md`.
+- Review Entry Point: `Implementation Review` (CRR-013, round 10: IR-008, which implements SR-027 / DEC-045, the Computer Engine role at extension contract version 4 (DR-003, ARCH-REV-004 Pass, note 8), and resolves CR-8, CR-9 and CR-10). Round 9 (CRR-011) and earlier are kept below; CRR-008, CRR-010 and CRR-012 (test-code reviews) are in `api-e2e-test-review-report.md`.
+- Round 10 (CRR-013):
+  - Reviewed commits: superrepo `b107081ab4` (code, tests, docs; on `5d159078a5`, the ARCH-REV-004 record) and `3952beb94d` (records, evidence); extensions `eeb89b5` (on `7990933`); skills `c30007e`, unchanged.
+  - Basis: `requirements-doc.md` DEC-045 (`:290`); `design-spec.md` at `3952beb94d`: C-2's version boundary (`:253`, `:270-275`), the mapping rows (`:799`, `:836-838`), the risk rows (`:964-965`), note 8 (`:975-976`).
+  - Review Scope: `Targeted Delta Review`. `git diff 5d159078a5 b107081ab4` changes, outside `tickets/`, only:
+    - two constants and their doc comments in `extension-description.ts`;
+    - the three Lows' lines (`api/graphql/types/extensions.ts`, `extension-manager.ts:458`, the `computerTitle.ts` move and its five imports);
+    - the engine fixtures and tests, and two docs.
+    `7990933..eeb89b5` changes `extension.json`, the packer's rule, two comments, the README and the package test. `start`'s input shape is unchanged; only who may call it changes.
+  - Checks reused (run on this code): IMP-70 (the released apps beta.6/7/8 give `newerAutoByteus` for the version-4 package), IMP-71…79 (package 63/63; typechecks; 657 server units; 289 web specs; guards; codegen; licensing), IMP-81 (ticket-mode module-cycles: three findings, the CR-10 web edge gone). IMP-80 (strict) could not compare, because `origin/personal` moved to `7f37c1d1c5`. Delivery integrates that base.
+- Round 9 (CRR-011): IR-007, IR-007, the beta.8 base merge for the delivery engineer's DR-002 Local Fix). Round 8 (CRR-009) and earlier are kept below; CRR-008 and CRR-010 (test-code reviews) are in `api-e2e-test-review-report.md`.
 - Round 9 (CRR-011):
   - Reviewed commits: merge `38db0eeebc` (parents `c69052d922`, the delivery engineer's merge of the CRR-010 receipts, identical to `3d8ddd65d6` outside `tickets/`, and `origin/personal` `5e81330a61`, beta.8), records `536b2d48e1`. Merge-base `441b6f8666`. Extensions `7990933` and skills `c30007e` unchanged.
   - Review Scope: `Targeted Delta Review` of a base merge. Evidence:
@@ -49,11 +59,11 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 (Pass of SR-025, `9b4e045e34`, notes 6–7)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005, IR-006 (base merge), IR-007 (beta.8 merge)
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005, IR-006 (base merge), IR-007 (beta.8 merge), IR-008 (SR-027; CR-8, CR-9, CR-10)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-011`
-- Current Review Round: 9 (implementation review rounds; CRR-008 and CRR-010 were test-code reviews)
-- Review Scope: `Targeted Delta Review` of the beta.8 merge (round 9, evidence above). Round 8 was a `Targeted Delta Review` of the earlier base merge. Round 7 was a `Full Re-Audit` of the update path. Round 6 was a `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-013`
+- Current Review Round: 10 (implementation review rounds; CRR-008, CRR-010 and CRR-012 were test-code reviews)
+- Review Scope: `Targeted Delta Review` of SR-027 and the three Lows (round 10, evidence above). Round 9 was a `Targeted Delta Review` of the beta.8 merge. Round 8 was a `Targeted Delta Review` of the earlier base merge. Round 7 was a `Full Re-Audit` of the update path. Round 6 was a `Targeted Delta Review`
 - Review Scope Evidence (round 6):
   - `git diff 3a6ac7441b 1509763a63` changes, outside `tickets/`, only C-J's files: `extension-item.ts`, `extension-manager.ts`, the GraphQL extension types, the web fragment, `generated/graphql.ts`, `types/extensions.ts`, `ExtensionsManager.vue`, one slot line in `ExtensionCard.vue`, the new `EngineUpdateSteps.vue`, four keys in each language, their tests and docs.
   - One additive field, `ExtensionItem.updateFailure`, nullable. Its set and clear moments are unchanged.
@@ -82,7 +92,7 @@
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
 - Prior Review Round Reviewed: 7 (CRR-007, Pass, and CRR-008, test-code Pass); before it, 6 (CRR-006, Pass; superseded by SR-025 before API/E2E used it); before it, 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 9 (CRR-011)
+- Latest Authoritative Round: 10 (CRR-013)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -177,6 +187,8 @@
 | R-11 (CRR-009) | `compositions → application-storage/stores` and `compositions → application-orchestration/stores` (`build-studio-server.ts:37-38`), flagged by the same check | DS-013; design-spec.md (composition owns the one run lookup) | — | the composition root builds the one run lookup Studio passes to its computers and to the application platform | `IMP-52…log:45`, `:48-52` | Reject | — | the composition root is where shared objects are built; the edge is planned (DS-013, R-5) |
 | R-12 (CRR-009) | `computers → node-access` (`computer-kept.ts:5` → `node-access/domain/access-code.ts`) | design-spec.md (access code "keep, reused"); CRR-001's dependency check | — | reuse of the access-code encoding | `IMP-52…log:46` | Reject | — | planned edge, already accepted in CRR-001 |
 | R-13 (CRR-009) | IMP-54/55: `test:integration:prepare` fails at the devkit (`tar` missing) and 5 integration files are Blocked on the stale packed Brief Studio | — | the incoming devkit's new dependency, not installed in this worktree (no installs without the founder's word) | the files read `applications/brief-studio/dist/importable-package` built for frontend contract 6 | `IMP-54-merged-integration-prepare.log`, `IMP-55-merged-integrations-by-impact.log` | Reject (as a finding) | — | an environment block, recorded as Blocked, not as a pass; they stay required for API/E2E once dependencies are installed with the owner's word |
+| CR-11 (CRR-013) | Three headers still say the contract has "versions 1 to 3": `autobyteus-server-ts/docs/modules/extensions.md:13` (`## The extension contract (versions 1 to 3)`, while `:33` of the same doc says "versions 1 to 4"); extensions `README.md:5`; `scripts/lib/extension-package.mjs:1` | note 8 (design-spec.md:975: update the docs' version list); comments state what the code does | — | a reader of the heading or the packer's header gets the wrong version list; no runtime effect | the three lines at `b107081ab4` / `eeb89b5` | Promote | This ticket (SR-027 added version 4) | Say "versions 1 to 4" in the three places. Low |
+| R-14 (CRR-013) | A version-3 description naming `computer-engine` is still "available" in this app (supported version) but provides no role | DEC-045 | — | it would install as a plain extension with no role | `extension-description.ts` `ROLE_CONTRACT_VERSION`; the manager test's "shipped" entry | Reject | — | no version-3 engine was ever published (DEC-045), and the packer refuses one, so no supported path reaches it |
 | R-1 | `DELETE /rest/computers/:id` answers 204 for a temporary id | S-5 | — | — | — | Reject | — | no product path |
 | R-2 | the folder resolve and the engine start can race | S-6 | — | — | — | Reject | — | contrived timing |
 | R-3 | `open-folder` could launch an `.app` bundle through `shell.openPath` | — | only the user's own listed paths reach it | — | `electronApplication.ts` `open-folder` | Reject | — | the user's own folder, opened by the user |
@@ -386,6 +398,18 @@ CRR-006 (round 6, Targeted Delta Review) re-scores the categories IR-004 touches
 
 Categories 3, 5, 6, 9 and 10 carry from CRR-004 at 10. Overall: 10/10 rounded (109.5/11 ≈ 9.95). Pass, with one `Low` (CR-8).
 
+CRR-013 (round 10, Targeted Delta Review of SR-027 and the three Lows) re-scores the categories it touches:
+
+| # | Category | Score at CRR-013 | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 (CR-9 resolved; SR-027 traced: a released app at `[1,2,3]` reads the version-4 engine as `newerAutoByteus` before Install (IMP-70), this app reads the role from 4) | — |
+| 2 | Data Contract And Data-Model Tightness | 10 (the contract boundary moves in core, package and packer together; `start`'s shape unchanged; no `mountPoint` fallback) | — |
+| 5 | Dependency Graph And Direction | 10 (CR-10 resolved: `utils/computerTitle.ts`; IMP-81 no longer lists the web edge) | — |
+| 8 | Naming Quality And Local Readability | 9.5 (CR-8 resolved; CR-11 new) | CR-11 (Low) |
+| 11 | Tests And API/E2E Readiness | 10 (the required durable tests on both sides: version 4 provides the role, 3 and 2 none, 5 `newerAutoByteus`; the packer refuses 3 and 2; each fails on the old rules) | — |
+
+The other categories carry at 10. Overall: 109.5/11 ≈ 9.95, shown as 10/10. Pass, with one `Low` (CR-11). CRR-011 carried CRR-009's scores.
+
 CRR-009 (round 8, Targeted Delta Review of the base merge) re-scores the category the merge's check touches:
 
 | # | Category | Score at CRR-009 | Open finding IDs |
@@ -413,6 +437,24 @@ CRR-007 (round 7, Full Re-Audit of the update path) re-scores every category:
 Overall: 109/11 ≈ 9.91, shown as 9.9/10. Pass, with two `Low`s in different categories (CR-8, CR-9).
 
 ## Findings
+
+CRR-013: CR-8, CR-9 and CR-10 are resolved. One new `Low`, CR-11, is open; it doesn't block a pass.
+
+| Finding | Status | Verification at `b107081ab4` / `eeb89b5` |
+| --- | --- | --- |
+| CR-8 | Resolved (CRR-013) | `api/graphql/types/extensions.ts`: `ExtensionUpdateFailureGql` keeps its own comment; `ExtensionItemGql`'s comment is back directly above its `@ObjectType()` |
+| CR-9 | Resolved (CRR-013) | `extension-manager.ts:458` logs "update to x failed: <error>" with no claim about the installed version; the double-failure test asserts the line contains no "the installed version stays" |
+| CR-10 | Resolved (CRR-013) | `computerTitle.ts` moved unchanged (100% rename) to `autobyteus-web/utils/`; the five imports updated; no reference to the old path is left outside `tickets/`; IMP-81 lists no `components/workspace → components/settings` edge |
+
+### CR-11 — Low, category 8 (open, CRR-013): three headers still give the contract's versions as "1 to 3"
+
+- Protects: note 8 (design-spec.md:975, "update the docs: … the version list"), and comments that state what the code does.
+- Problem: version 4 is now supported (`extension-description.ts` `SUPPORTED_CONTRACT_VERSIONS`), and the body of `extensions.md` says "versions 1 to 4" (`:33`). Three headers still say "versions 1 to 3":
+  - the heading `autobyteus-server-ts/docs/modules/extensions.md:13`;
+  - extensions `README.md:5`;
+  - the packer's header `scripts/lib/extension-package.mjs:1`, in the file whose rule SR-027 changed.
+- Required action: say "versions 1 to 4" in the three places. It can go with the next change; it doesn't block API/E2E.
+- Classification: `Local Fix`, implementation (Low).
 
 CRR-009: no `Medium` or `High` is open. One new `Low`, CR-10. CR-8 and CR-9 (`Low`) are still open. None blocks a pass.
 
@@ -590,6 +632,8 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
+- CRR-013: the review passes. CR-11 is an open `Low` (`Local Fix`, implementation). CR-8, CR-9 and CR-10 are resolved.
+
 - CRR-011: the review passes; no new finding. CR-8, CR-9 and CR-10 stay open `Low`s.
 
 - CRR-009: the review passes. CR-8, CR-9 and CR-10 are open `Low`s (`Local Fix`, implementation), allowed by the bar.
@@ -604,6 +648,8 @@ The round-1 entries below are kept for the record.
 
 ## Recommended Recipient
 
+- CRR-013: `/api_e2e_engineer`, then `/implementation_engineer` with an informational note naming CR-11. API/E2E runs the real-VM start on the final pair: only the intended mounts (AC-004/AC-005), with the version-4 package installed by this app (design-spec.md:976).
+
 - CRR-011: `/api_e2e_engineer`, then `/implementation_engineer` with an informational note. API/E2E runs PANEL CP-02 on `38db0eeebc`, and assesses CMP-03/06 and DSK-06 against 778's delegation paths (CMP is coordinated with the founder's final gate, DEC-040).
 
 - CRR-009: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns on `3d8ddd65d6` what the merge plan leaves to it: MSP-83-1…6 (both orders of -5); CFA-01…11 (fixture contract 7); AC-023 and SKL-09 against the merged lookup; the application and standalone configuration E2Es. The 5 Blocked integrations need `pnpm install` first, which takes the founder's or the delivery owner's word.
@@ -616,6 +662,10 @@ The round-1 entries below are kept for the record.
 - CRR-002 (for the record): `/api_e2e_engineer`, then `/implementation_engineer` with an informational pass note.
 
 ## Residual Risks
+
+- CRR-013:
+  - The strict module-cycles comparison (IMP-80) waits for delivery's integration of the new base `7f37c1d1c5`. The ticket-mode check passes.
+  - The Linux build (autobyteus-27) must declare version 4 too. It is told at 808's merge (design-spec.md:275).
 
 - CRR-009:
   - 5 integration files (Brief Studio and standalone) are Blocked by the missing devkit dependency (R-13). They are not passes.
@@ -645,7 +695,11 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-011, round 9, Targeted Delta Review of the beta.8 merge, IR-007 / DR-002)
+- Review Decision: `Pass` (CRR-013, round 10, Targeted Delta Review of SR-027 and the three Lows, IR-008)
+- Score: 10/10 (109.5/11 ≈ 9.95). Category 8 is 9.5 (CR-11, Low); all others 10.
+- Reviewed commits: superrepo `b107081ab4`, `3952beb94d`; extensions `eeb89b5`; skills `c30007e`.
+- Recommended Recipient: `/api_e2e_engineer`
+- CRR-011 (for the record): Pass (Targeted Delta Review of the beta.8 merge, IR-007 / DR-002)
 - Score: 9.9/10, carried from CRR-009 (categories 1, 5 and 8 at 9.5 for CR-9, CR-10, CR-8; all others 10).
 - Reviewed commits: merge `38db0eeebc`, records `536b2d48e1`; extensions `7990933`, skills `c30007e`.
 - Recommended Recipient: `/api_e2e_engineer`
