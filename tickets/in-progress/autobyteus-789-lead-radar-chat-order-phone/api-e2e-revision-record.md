@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer / `code-review-report.md` CRR-002 / API/E2E round 1 | CRR-002, SR-005 | N/A | Fail / 76% |
 | API-REV-002 | Code Reviewer / `code-review-report.md` CRR-004 / API/E2E round 2 | IR-003, CRR-003..004, SR-008..011 | Fail / 76% | Fail / 87% |
+| API-REV-003 | Code Reviewer / `code-review-report.md` CRR-006 / API/E2E round 3 | IR-004, CRR-005..006, SR-012 | Fail / 87% | Pass / 96% |
 
 ## Revision Entries
 
@@ -54,3 +55,21 @@ None.
 - Active finding: F-6, native silent action requests after a completed search. Recommend Lead Radar implementation, Local Fix, subject to focused failure-origin review.
 - Remaining: real Tavily proof before release (DEC-009/015/016); Known Risk 1 outside supported scenarios (DEC-018); 66 default API-11 IDs and fresh unsigned desktop API-15 on corrected revision at safe load. No finished whole-phone or desktop-build result claimed.
 - Administrative supplement to API-REV-002 after the result: [SR-012 base notice](handoff-base-update-810.md) for the next implementation and overlap checks. No change to the tested builds, evidence at `992cd115a4`, classification or score.
+
+### API-REV-003 — Chat follow-ups act again; verified the 810 integration
+
+- Trigger: Code Reviewer, `code-review-report.md` CRR-006 on IR-004. CRR-005 CR-008 identified unscoped first-search stop instructions; SR-012 merged 810 at c76435dee5. Reviewed Large/High remains unchanged.
+- Coverage changes: AB `d2cf0d95c4` extends `autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts` with actual standalone conversation routes. AB `aeb6f88677` fixes the existing MSP-83-5 harness in `autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs`: racing Playwright actionability checks could remove the second target, so hold both outgoing commands until both clicks land and check each reply. LR `01b4d07` corrects `tests/e2e/lead-radar.ui.e2e.test.ts` to rewrite the first draft **after** re-ranking, checking the same card and all other texts. No removals or product edits.
+- Execution delta: IR-004 AB 205b517820 and LR 6d7e094 + test changes. Rechecked API-10n then API-10 on the merged SDK and 1.2.0 tarball, controlled dated posts, no diagnostic replay. Rechecked API-05/06/07/14/14e/16/18 and added API-19 (packed typed examples, both starter generations, real standalone host). Completed 66 outstanding API-11 IDs and clean unsigned API-15. Reused unaffected checks including prior real migrations, devices and broad suites; see Cases. Evidence committed in `4b99c0e345`.
+- API-11: initial MSP-27 desktop cold dependency reload resolved after warm-up; initial MSP-83-5 failed click reproduced and corrected in the harness. Final passing IDs verified against all 154 registered less three explicitly live-gated IDs. The one-click control was diagnostic only.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| F-6 native silent chat actions | Local Fix, CR-008 | After completion, native answered a question and selected rank and rewrite. Changed order in reverse, top 218 → 124 characters in question. Codex also rewrote, 266 → 154 characters. | API-10n, API-10, API-06, API-07 |
+| F-5 age choice | Withdrawn (DEC-019) | Both native runs included the 400-day URL, once with its date omitted; Codex excluded it. The app supplies instructions and dates and applies no age filter. | API-10n, API-10, API-10i |
+
+- Updated canonical artifacts: coverage investigation (IR-004 delta and fixture decisions), execution report (Cases, proof, scoring, cleanup and current result), progress log and follow-ups.
+- Prior: Fail, 87%. Current: Pass, 96%. No open product failure in scope. Next: Code Reviewer for proportional durable test-code review.
+- Residual: real Tavily search and date coverage remain open for founder access before Lead Radar release (DEC-009/015/016). Known Risk 1 accepted outside supported scenarios (DEC-018, FU-007); FU-009 records the separate losing-phone feedback observation. No SDK publication, remote branch verification run, signed packaging or other OS packaging asserted. Delivery carries SR-012 and API-17.

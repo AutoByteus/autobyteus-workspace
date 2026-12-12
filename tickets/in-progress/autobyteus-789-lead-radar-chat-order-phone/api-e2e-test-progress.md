@@ -105,3 +105,72 @@
 | 2026-12-12 18:45 | API-10i | Started | DEC-019/SR-011 recorded. AC-004 explicitly requires a unit check of age instructions, missing in existing manifest/agent tests. Add focused guard, no model-output assertion. |
 | 2026-12-12 18:45 | API-10i | Completed | Pass: unit (1 test) and both instructions in packed agent used in native test. F-5 superseded by DEC-019; record observations per model. |
 | 2026-12-12 18:49 | cleanup | Completed | API-REV-002 test worktrees retained. Deleted own scratch, isolated data, credential links, temporary devices, diagnostics and detached base worktree; removed generated untracked outputs. Evidence committed separately from product code. |
+| 2026-12-12 19:19 | setup | Started | Round 3, CRR-006. Fast-forwarded AB to 205b517820 and LR to 6d7e094. Narrow preflight: test vault status and dependency sync for changed lockfile. |
+| 2026-12-12 19:20 | setup | Completed | vault status: OpenAI configured, server built by pnpm test-vault; frozen install lock current; bins to be relinked after devkit build. |
+| 2026-12-12 19:20 | API-16 | Started | Merged workspace packages (0.3.0/contract 7), pack serially and prepare a fresh LR clone using local dependencies only; avoid stale 0.2.0 lock. |
+| 2026-12-12 19:21 | API-16 | Checkpoint | 0.3.0 tarballs ready. pnpm offline relink explicitly reuses worktree store; throwaway HOME resolves another store and would require removing node_modules. |
+| 2026-12-12 19:21 | API-16 | Checkpoint | CI retained the contracts 0.2.0 tarball via overrides. Update all four dependencies including overrides and regenerate only the scratch clone lock per IMP-29; rerun. |
+| 2026-12-12 19:21 | API-16 | Completed | Pass on scratch clone, all four local packs 0.3.0 with contract 7, npm ci after lock regeneration, validate, release sha dc4f9a5d... and secret check. |
+| 2026-12-12 19:21 | API-10n | Started | IR-004 reverse gpt-5.4-mini, dated synthetic corpus; capture real inputs and stream outcomes without diagnostic replay. |
+| 2026-12-12 19:22 | API-10n | Checkpoint | Reverse: five leads/drafts; rank tool repaired schema, order changed but dates not strictly oldest-first, rewrite_drafts accepted. Prior output limited to 160 chars, same top prefix. Log complete draft text in scratch copy for question. |
+| 2026-12-12 19:22 | API-10n | Started | IR-004 question gpt-5.4-mini, dated synthetic corpus; capture real inputs and stream outcomes without diagnostic replay. |
+| 2026-12-12 19:25 | API-10n | Completed | Pass F-6 reverse and question. Question answered; best-fit order unchanged after tool, top text changed in persisted state. No silent turn. No vault key detected. |
+| 2026-12-12 19:25 | API-10 | Started | IR004 isolated Codex chat, same release as native |
+| 2026-12-12 19:26 | API-19 | Started | SR-012 guide examples, starter 0.3.0 and 0.2.0 with four packed SDK files; negative frontend 6. |
+| 2026-12-12 19:27 | API-10 | Completed | Pass: 5 leads, 4 drafts; newest-first rank tool (already sorted), top text changed, empty submission refused, searched again then reported no new match. No key echoed. |
+| 2026-12-12 19:27 | API-19 | Checkpoint | Starter typecheck, 4-pack install, handlers and pack passed. Unpinned standalone validate selected installed beta.6 (contract 6), refused 7; isolated home. Pin --autobyteus at built server under test. Negative source plus validate if needed. |
+| 2026-12-12 19:27 | API-19 | Started | SR-012 guide examples, starter 0.3.0 and 0.2.0 with four packed SDK files; negative frontend 6. |
+| 2026-12-12 19:28 | API-19 | Checkpoint | Both starters with contract 7 built and validated in package and this standalone engine; changing either to 6 rejected on build. Guide TS with chat + negative types and handler test passed. |
+| 2026-12-12 19:28 | API-11 | Started | Production phone bundle: reconnect (MSP-21,MSP-22,MSP-23,MSP-24,MSP-25,MSP-26,MSP-34,MSP-27,MSP-35), one browser. |
+| 2026-12-12 19:30 | API-14 | Started | Merged SDK release branch metadata and toolchain preflight. No publish. |
+| 2026-12-12 19:33 | API-11 | Checkpoint | MSP-21..23 pass on merged build, moving to task cases. |
+| 2026-12-12 19:37 | API-11 | Checkpoint | Reconnect: 9/9 assertions, aggregate Fail: four unknown desktop console lines only in MSP-27: 504 Outdated Optimize Dep twice, pages/index.vue load and related initialization. Keep them. TESTING.md cold Nuxt: recheck affected desktop case now warm with next file cases. |
+| 2026-12-12 19:37 | API-11 | Started | Production phone bundle: files (MSP-27,MSP-28,MSP-29,MSP-30,MSP-89,MSP-91,MSP-92,MSP-31,MSP-37,MSP-90,MSP-39,MSP-40,MSP-41,MSP-42), one browser. |
+| 2026-12-12 19:42 | API-11 | Checkpoint | Warm desktop MSP-27 and initial seven file cases passed, no unknown browser errors; MSP-37 in progress. |
+| 2026-12-12 19:46 | API-11 | Checkpoint | Warm desktop 27 plus 13 file cases Pass, unknownBrowserErrors 0. 107/151 covered so far, 44 not yet run. |
+| 2026-12-12 19:46 | API-19 | Started | Built standalone real host, launch, read, reopen attached, interrupt held AGY, confirm idle and configuration. |
+| 2026-12-12 19:46 | API-19 | Completed | Pass: standalone 2/2 incl. AGY first exchange, attached reopen, held turn, interrupt and idle; packed starter examples, contract rejections as above. |
+| 2026-12-12 19:46 | API-05 | Started | Merged built Studio server conversation, owner and phone lifecycle. |
+| 2026-12-12 19:47 | API-05 | Completed | Pass 8/8 at IR004, including control cases; errors read immediately in three samples. |
+| 2026-12-12 19:47 | API-06 | Started | Merged SDK, worker and node, scoped tool result on IR-004, byte checks. |
+| 2026-12-12 19:51 | API-06 | Completed | Pass on IR004 24/24 real node, incl. API-789-01 through 09. |
+| 2026-12-12 19:51 | API-15 | Checkpoint | Prepare clean clone: git clone --no-local --depth 1 from this AB worktree to /private/tmp/api789/desktop. |
+| 2026-12-12 19:53 | API-14e | Started | Merged real devkit terminal/command host, export and lock checks. |
+| 2026-12-12 19:55 | API-14e | Completed | IR-004 33/33 real CLI configuration, terminal input, lock and export serial. |
+| 2026-12-12 19:55 | API-15 | Started | Fresh 205b517820 clone, unsigned package on macOS and arm64 Prisma and terminal probes. |
+| 2026-12-12 19:59 | API-15 | Checkpoint | Release metadata hygiene and licensing passed; three dist directories are tracked contracts. Fresh install and desktop build to deployment symlink cleanup. |
+| 2026-12-12 20:04 | API-15 | Completed | Pass: clean unsigned macOS ARM64 DMG 401514159 bytes, both Prisma checks, both terminal paths and Electron node-pty spawn probe. |
+| 2026-12-12 20:04 | API-14 | Checkpoint | Prepare clean clone: git clone --no-local --depth 1 from this AB worktree to /private/tmp/api789/sdk-clean. |
+| 2026-12-12 20:05 | API-07 | Started | IR-004 targeted real UI rank and rewrite with merged SDK. |
+| 2026-12-12 20:06 | API-07 | Completed | Merged panel journey passed; 1/1 UI-789-01, other 7 not selected, five failure lines retained again. |
+| 2026-12-12 20:06 | API-11 | Started | Production phone bundle: stopped (MSP-56,MSP-57,MSP-58,MSP-704-1,MSP-53,MSP-55,MSP-122,MSP-101-1,MSP-101-2,MSP-101-3,MSP-101-4), one browser. |
+| 2026-12-12 20:07 | API-07 | Checkpoint | Visual review: scripted 'first draft' still targeted Reddit after X moved to top. Strengthen UI-789-01 fixture, identity and unaffected-row checks before acceptance. |
+| 2026-12-12 20:10 | API-11 | Checkpoint | 11/11 stopped and file-size cases, unknown browser errors 0. 118/151 covered. |
+| 2026-12-12 20:10 | API-18 | Started | LR with merged SDK, UI-789-01 addresses current first lead. |
+| 2026-12-12 20:10 | API-18 | Checkpoint | Lead Radar typecheck with UI-789-01 update passes backend and frontend. |
+| 2026-12-12 20:10 | API-07 | Started | UI-789-01 targets newly first X after rank; verifies same ID, approval reset and all other texts. |
+| 2026-12-12 20:11 | API-07 | Completed | Corrected first-after-reorder assertion passed: X top card shortened, approval reset; all other texts unchanged. UI-789-01 five-sample error retention passed. |
+| 2026-12-12 20:11 | API-11 | Started | Production phone bundle: restored (MSP-75,MSP-76,MSP-77,MSP-99,MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6,MSP-93,MSP-738-1,MSP-738-2,MSP-738-3), one browser. |
+| 2026-12-12 20:15 | API-11 | Checkpoint | MSP-75..77,99 and 83-1 Pass. 83-2 in progress. |
+| 2026-12-12 20:20 | API-11 | Checkpoint | Restored: 13/14 Pass, zero unknown errors. MSP-83-5 timeout: phone B submit initially resolves, unstable and detached as A continues. Diagnose real browser race before test-only correction. |
+| 2026-12-12 20:20 | API-11 | Started | Production phone bundle: 83-diagnostic (MSP-83-5), one browser. |
+| 2026-12-12 20:22 | API-11 | Checkpoint | MSP-83-5 control (NOT a result): B submit visible and enabled at ...1310. A sent CONTINUE_TURN ...1323. B got AGENT_STATUS ...1326, A accepted ...1346, B submit detached ...1347. A alone removes B target in 24ms; Promise.all of actionability checks does not stage simultaneous submissions. |
+| 2026-12-12 20:22 | API-11 | Started | Production phone bundle: dual (MSP-83-5), one browser. |
+| 2026-12-12 20:24 | API-11 | Checkpoint | Both staged real clicks now send exactly one Continue command each; one continuation in both orders. Switch-first final DOM has no refusal after 4s: verify actual refusal frames per turn for both clients rather than infer from cards. |
+| 2026-12-12 20:24 | API-11 | Started | Production phone bundle: dual-wire (MSP-83-5), one browser. |
+| 2026-12-12 20:26 | API-11 | Checkpoint | Staged race with exact wire assertions Pass. A accepted/B already_continued then B accepted/A already_continued; one provider continuation in each. Four seconds later rejection visible only in Continue-first. Test-only baseline fix, no changes to emitted frames or server. |
+| 2026-12-12 20:26 | API-11 | Started | Production phone bundle: viewer (MSP-44,MSP-45,MSP-46,MSP-100,MSP-101,MSP-50,MSP-51,MSP-52,MSP-108,MSP-110,MSP-109,MSP-111,MSP-112,MSP-113,MSP-114,MSP-115,MSP-116,MSP-117,MSP-118), one browser. |
+| 2026-12-12 20:31 | API-11 | Checkpoint | Viewer: 44..46,100,101,50..52 passed, MSP-108 in progress. 140/151 covered so far. |
+| 2026-12-12 20:34 | API-11 | Completed | All 151 default IDs covered across sessions: 85 earlier + 66 resumed. No live gates for MSP-98, 106, 107. Initial MSP-27 and MSP-83-5 failures retained; affected IDs pass after warmup and aeb6f88677 baseline harness correction respectively. |
+| 2026-12-12 20:34 | API-14 | Checkpoint | High load: run narrow workflow steps sequentially beginning with npm versions and unittest on fresh clone. Frozen install separately, single child. |
+| 2026-12-12 20:34 | API-14 | Checkpoint | Two npm versions × 11 workflow checks pass. Install only from frozen lock, dedicated pnpm 10.28.2, npm_config_child_concurrency=1 npm_config_network_concurrency=4. |
+| 2026-12-12 20:36 | API-14 | Checkpoint | Fresh clone frozen install passed. Small SDK packages only, isolated, one build at a time in job order. |
+| 2026-12-12 20:36 | API-14 | Checkpoint | All four package builds passed. Contract, frontend and backend unit and type checks in sequence. |
+| 2026-12-12 20:36 | API-14 | Checkpoint | Three checks passed. Devkit package, release command unit tests and version verify (serial). |
+| 2026-12-12 20:37 | API-14 | Checkpoint | Devkit and release command tests passed. Verify packed SDK and starter installs against npm, pinned pnpm, 11 and latest. |
+| 2026-12-12 20:38 | API-14 | Checkpoint | Packed installs and negative checks passed. Four tarball npm publish --dry-run only. |
+| 2026-12-12 20:38 | API-14 | Completed | Fresh clone passes: 11 workflow checks per npm, 15/43/14/116 tests, 13 release tests, versions verify, npm and pnpm 10/11/12 starter, four publish dry runs. No GitHub branch run yet; no publishing. |
+| 2026-12-12 20:38 | API-18 | Started | Merged: tracked contract dist and server typecheck for standalone test; one package; no baseline changes. |
+| 2026-12-12 20:39 | API-18 | Checkpoint | 3 tracked dist packages clean. Server merged gate passes, zero production, 860 test errors/278 files at baseline, no new errors. |
+| 2026-12-12 20:41 | API-18 | Completed | Pass: IR-004 and durable changes at d2cf0d95c4 + 01b4d07, contract dist, LR and server TS gates, artifact hygiene with evidence staged, licensing, shell/adapter syntax and no credential-pattern matches in new logs. |
+| 2026-12-12 20:44 | API-REV-003 | Completed | Pass 96%, evidence 4b99c0e345; temporary homes, clones, scratch sources and build artifacts removed. Real Tavily still open per DEC-015/009 before release. Large/High proportional test review. |
