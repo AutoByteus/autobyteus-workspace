@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-006 | Design | 808's planned C-2 form; one package version | PTM 2026-12-12 | Design Ready | Design Ready | UC-004 (VM side) | design-spec revised; reviewer told |
 | SR-005 | Design (evidence) | 808's freshness question (REQ-010) | P-2c | Approved (engine) | Approved; DEC-009 added | DEC-009, REQ-005 | design spec Ready |
 | SR-004 | Requirements | 808 first (founder); folder rules out of 27 | PTM 2026-12-12 | Approved (engine) | Approved (linux-x64), scope narrowed | UC-004, REQ-004, REQ-005, AC-007, DEC-004, DEC-008 | design spec next |
 
@@ -71,3 +72,17 @@
 - Affected: DEC-009 added (`mmap` on every 9p mount); `design-spec.md` written on SR-004 + DEC-009.
 - Approval: not needed (no behavior change; it makes REQ-005 hold).
 - Next action: the result to the Mac SD (copy to the PTM); classify and route the design.
+
+### SR-006 — 808's planned C-2 form; one package version
+
+- Phase: Design (alignment with 808). No intended behavior changed.
+- Trigger: the PTM, 2026-12-12, with the 808 SD's answers:
+  - P-2c settles REQ-010 on Linux (mmap);
+  - the Mac delta (a)–(d) does not conflict with 808;
+  - one package version for both changes;
+  - C-2 planned form.
+- The planned C-2 form, subject to the founder's approval of 808's DEC-004 and its review:
+  - core owns each folder's place in the VM (`computer-folders.ts` `vmPathOf`, `/host<path>`) and sends `hostFolders: [{ path, writable, mountPoint }]`;
+  - the package's one exported `mountPointOf(folder)` checks and returns it, called in `vmYaml`.
+- Affected: `design-spec.md` (status, Data Contract, overlap check, Ownership Map, Reuse, Risks, walk UC-004). `extension.json` stays 1.0.0.
+- Next action: the architecture reviewer gets the revised design spec.

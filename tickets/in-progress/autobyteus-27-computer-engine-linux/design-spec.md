@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c)
+- Current solution revision ID: SR-006 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version)
 - Approved requirements baseline: `requirements-doc.md` SR-004, approved for linux-x64 by the founder 2026-12-12 (SR-002); scope narrowed by the founder's own decision that autobyteus-808 merges first (SR-004). linux-arm64 (AC-008) waits for DEC-006.
 - Behavior-defining supplements: none. Evidence supplements: `evidence/P-2/readonly-probes.md`, `evidence/P-2b/summary.md`, `evidence/P-2c/` (9p freshness), `folder-sharing-handoff-to-mac.md`.
 - User approval of the design: `Not required` (no new behavior; the founder's decisions DEC-001, DEC-007 are recorded). The shared description text changes for the Mac too (Mac delta list, below): the PTM brings it to the Mac PTM.
-- Design status: `Ready`, with one dependency: autobyteus-808's final C-2 (how core names each folder's place in the VM). This design uses the `/host<path>` rule 808 proposes; when the founder approves 808, only `mountPointOf` (below) follows it.
+- Design status: `Ready`, with one dependency: autobyteus-808's C-2 folder change, planned as below and final after the founder approves 808's DEC-004 and its architecture review. 808's planned form (808 SD via the PTM, 2026-12-12): core owns each folder's place in the VM (it uses the same place as the Docker bind source; core's `computer-folders.ts` `vmPathOf(hostPath)` = `/host<path>`) and sends `start { hostFolders: [{ path, writable, mountPoint }] }`; the package's one exported `mountPointOf(folder)` checks and returns that `mountPoint`, called in `vmYaml`. If the name or meaning changes after 808's review, the PTM passes it on and only that call follows.
 - Canonical investigation notes: `investigation-notes.md`
 - Authorities read (2026-12-12): `references/design-principles.md` (whole), `DESIGN.md` (worktree root, whole), `templates/design-spec-template.md`, `references/handoff.md`, `references/project-documents.md`, `references/finding-the-cause.md`; 770's `design-spec.md` (C-1…C-4, DS-001…DS-006).
 - Conflicts or discrepancies: none.
@@ -94,7 +94,7 @@ The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new
 - Structural triggers that fire:
   - *Several kinds or forms* (Principle 1): one mechanism, several platforms. Response: one `BUILDS` table keyed by platform, read once per call by `buildFor(ctx.platform)`; no `if (linux)` branches outside the table and the host check.
   - *Derived data* (Principle 14): `platforms` in `extension.json` and the keys of `BUILDS` say the same thing. Response: a package test asserts they are equal (the description is data the contract freezes; the module cannot import JSON at runtime without a file read, so the test is the single check).
-  - *Ownership overlap* (Principle 10): the folder's place in the VM (`/host<path>`) is decided by 808 for both OS. Response: one function `mountPointOf(folder)` in the package, written by 808; this ticket uses it and does not define its own.
+  - *Ownership overlap* (Principle 10): the folder's place in the VM is decided by core (`computer-folders.ts` `vmPathOf`, 808), which uses the same place for the Docker bind source, and sent in C-2 as `mountPoint`. Response: the package only reads it through 808's one exported `mountPointOf(folder)` (check and return); this ticket neither computes nor checks it again.
   - Ruled out: *Data contract* (no field added: C-2 unchanged by this ticket; 808 owns its change); *Persisted data* (none); *Hidden dependency* (the host probe is passed in like `pins`/`env` today).
 - Deliberate deviations: none.
 - Root cause classification: `File Placement Or Responsibility Drift` (platform facts spread through the module).
@@ -105,7 +105,7 @@ The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
-`Not Affected` by this ticket. C-1 (description), C-2 (`start {hostFolders}` → `{dockerCommand, dockerHost, dockerConfig}`, `stop`, `status`) and the stamp `engine.json { pins }` keep their shape. `platforms` gains a value (a value, not a field). C-2's folder change is 808's; this design consumes it through `mountPointOf`. The stamp's `pins` map keeps the four names on every build (`lima`, `image`, `engine`, `cli`); on Linux `engine` and `cli` carry the same SHA-256 (one file).
+`Not Affected` by this ticket. C-1 (description), C-2 (`start {hostFolders}` → `{dockerCommand, dockerHost, dockerConfig}`, `stop`, `status`) and the stamp `engine.json { pins }` keep their shape here. `platforms` gains a value (a value, not a field). C-2's folder change is 808's: each `hostFolders` entry gains `mountPoint` (core's `vmPathOf`, `/host<path>`); this design consumes it only through `mountPointOf`, which returns it after 808's check. The Linux build adds no field and no rule of its own on folders. The stamp's `pins` map keeps the four names on every build (`lima`, `image`, `engine`, `cli`); on Linux `engine` and `cli` carry the same SHA-256 (one file).
 
 ## Persisted Data / State Transition Decision
 
@@ -174,8 +174,8 @@ vmYaml(ctx, build, hostFolders) (existing, modified)
 - Now: vz/aarch64/virtiofs literals, mounts at their own path (:166-193)
 - After: the build's vm values; each folder at mountPointOf(folder) (808); on Linux every mount carries `9p: { cache: mmap }` (DEC-009; build.vm.ninePCache)
 
-mountPointOf(folder) (808 writes it; existing after the rebase)
-- Decides: the folder's place in the VM (proposed /host<path>)
+mountPointOf(folder) (808 writes it; existing after the rebase; exported, one call site in vmYaml)
+- Decides: nothing of its own: checks and returns the mountPoint core sent (core's vmPathOf decides it: /host<path>)
 - Does not own here: anything Linux-specific
 
 checkSocketPaths (existing, modified): the limit from build.socketLimit; TEXT.pathTooLong names "this system" and the limit
@@ -202,7 +202,7 @@ install's download loop (existing, modified): each distinct pin file once (Linux
 | refusal for another platform | noBuild | package | `index.mjs:72, 441` | Reuse | — |
 | program runner | spawn, run | package | `run` `index.mjs:128` | Reuse (qemu `--version`) | — |
 | host check | kvm, qemu, os-release | package, core, other extensions | none | Create New | nothing checks host prerequisites today |
-| folder's place in the VM | mountPoint, /host | package after 808 | 808's `mountPointOf` | Reuse | — |
+| folder's place in the VM | mountPoint, /host, vmPathOf | core and package after 808 | core `computer-folders.ts` `vmPathOf` (decides); package `mountPointOf` (reads) | Reuse | — |
 
 ## Main Domain Subject Naming Check
 
@@ -216,7 +216,7 @@ install's download loop (existing, modified): each distinct pin file once (Linux
 | Pass | Item | Owners | Verdict | Owner Chosen / Reason | What Changes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | platform list | `extension.json platforms`; `BUILDS` keys | One owner (the description, frozen data) | the test asserts `Object.keys(BUILDS)` equals `platforms` | test added |
-| 1 | folder place in VM | 808 `mountPointOf`; P-2b draft `/host${path}` | One owner: 808 | the draft is not ported | — |
+| 1 | folder place in VM | core `vmPathOf` (808); package `mountPointOf` (808); P-2b draft `/host${path}` | One owner: core's `vmPathOf`; the package reads it from C-2 | the draft's own computation is not ported | — |
 | 1 | the step text | `hostCheck`; card | One owner: `hostCheck` | the card shows the error message as is | — |
 | 1 | KVM/QEMU readiness at start | `hostCheck`; Lima (silent TCG) | One owner: `hostCheck` | runs before every boot | — |
 | 2 | (re-check) | — | nothing new | — | — |
@@ -394,7 +394,8 @@ Card description (Mac delta 1), en: "…Each kind of computer downloads its imag
 
 - R-L1 seat ACL lost → next start refused with the step (designed).
 - R-L4 Fedora/Arch steps untested.
-- 808's final C-2 differs from `/host<path>` → `mountPointOf` follows; if more changes, escalation.
+- 808's C-2 changes after its review → only the `mountPointOf` call follows; if more changes, escalation.
+- Package version: ONE version for 808's and this ticket's changes, no interim bump (808 SD, 2026-12-12): `extension.json` stays `1.0.0` (unreleased); both ride in the first version the Mac's Task 801 publishes.
 - 9p freshness (808 REQ-010): settled by DEC-009 (P-2c). A later version that changes a 9p option on a kept VM takes effect one boot late (Lima); such a change should also change a pin or recreate the VM.
 
 ## Design Walk (Mandatory)
@@ -404,7 +405,7 @@ Card description (Mac delta 1), en: "…Each kind of computer downloads its imag
 | UC-001 | Pass | downloads deduped by file (Linux engine = cli) added after the walk |
 | UC-002 | Pass | the check runs before `checkSocketPaths` and before `downloads/` is created (P-2b log 01) |
 | UC-003 | Pass | the check runs only when the VM must boot (a running VM unaffected, REQ-003) |
-| UC-004 | Pass (depends on 808) | `mountPointOf` from 808 |
+| UC-004 | Pass (depends on 808) | `mountPoint` from core (C-2), read through 808's `mountPointOf` |
 | UC-005 | Pass | unchanged stop paths; P-2b timings |
 | UC-006 | Pass | `platforms` lacks the computer's platform → 770 refusal |
 | status | Fixed | first draft checked always; changed to only when not Running |
