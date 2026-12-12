@@ -1,0 +1,12 @@
+# SKL setup fetch.sh /private/tmp/ab808d 6f0944bacb; d2bf61e macOS arm64 Sat Dec 12 17:42:20 CET 2026
+OK lima-2.3.1-Darwin-arm64.tar.gz
+OK ubuntu-26.04-server-cloudimg-arm64-20261129.img
+OK docker-29.10.2-linux-aarch64.tgz
+OK docker-29.10.2-darwin-aarch64.tgz
+GOT lima-2.3.0-Darwin-arm64.tar.gz b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc
+GOT docker-29.10.1-linux-aarch64.tgz a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e
+GOT docker-29.10.1-darwin-aarch64.tgz c4fc3a3afe720b76a23d499a8f43d5b9774a09f7b85f1af75d9005b32a7b2cf4
+GOT lima-2.3.0-SHA256SUMS 5f9eaa93d2b58986273347d0f139b95f8fb87f117d98897760dee8d5b9d45ca6
+b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc  lima-2.3.0-Darwin-arm64.tar.gz
+f43a1523a3a0a45692ca9cb3e5c61ae11b69ef04ca80081e8e05fe4df816a35a  lima-additional-guestagents-2.3.0-Darwin-arm64.tar.gz
+DONE

@@ -1,0 +1,71 @@
+# QR-002 Sat Dec 12 18:07:25 CET 2026 6f0944bacb d2bf61e macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/qr-home PATH=<PATH> TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/qr-002.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions /private/tmp/ab808d
+18:07  up 11 days, 31 mins, 9 users, load averages: 21.37 25.83 31.17
+2026-12-12T17:07:25.652Z install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-12T17:07:25.756Z install: downloading Ubuntu 26.04 from /private/tmp/ab808d/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-12T17:07:27.348Z install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz
+2026-12-12T17:07:27.686Z install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz
+2026-12-12T17:07:28.124Z install: creating the virtual machine
+2026-12-12T17:09:46.523Z install: installing Docker in the virtual machine
+2026-12-12T17:09:50.298Z install: Docker 29.10.2 answers in the virtual machine
+2026-12-12T17:09:52.924Z install: the virtual machine is set up and stopped
+2026-12-12T17:09:52.951Z start: starting the virtual machine with 2 shared folder(s)
+{"label":"stopped","count":2,"load":22.21044921875,"ms":8301,"bootId":"1f38d6ae-075c-4c6e-805c-95dfb8dd7998","mounts":["/host/w/private/tmp/ab808t/qr-MCO3F8/home/AutoByteus-Shared","/host/w/private/tmp/ab808t/qr-MCO3F8/node-data/computers"]}
+2026-12-12T17:10:05.502Z start: starting the virtual machine with 12 shared folder(s)
+{"label":"stopped","count":12,"load":27.23583984375,"ms":8634,"bootId":"a7abe058-17f3-46a1-9cbe-a6670654a6bf","mounts":["/host/r/private/tmp/ab808t/qr-MCO3F8/Added-10","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-11","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-4","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-5","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-6","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-7","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-8","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-9","/host/w/private/tmp/ab808t/qr-MCO3F8/Added-3","/host/w/private/tmp/ab808t/qr-MCO3F8/home/AutoByteus-Shared","/host/w/private/tmp/ab808t/qr-MCO3F8/node-data/computers"]}
+QR-002: 12 minus 2 (ms) 333
+{"label":"running/same","count":12,"load":25.40869140625,"ms":83,"bootId":"a7abe058-17f3-46a1-9cbe-a6670654a6bf","mounts":["/host/r/private/tmp/ab808t/qr-MCO3F8/Added-10","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-11","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-4","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-5","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-6","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-7","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-8","/host/r/private/tmp/ab808t/qr-MCO3F8/Added-9","/host/w/private/tmp/ab808t/qr-MCO3F8/Added-3","/host/w/private/tmp/ab808t/qr-MCO3F8/home/AutoByteus-Shared","/host/w/private/tmp/ab808t/qr-MCO3F8/node-data/computers"]}
+2026-12-12T17:10:14.559Z start: the running virtual machine shares other folders; it starts again with these
+2026-12-12T17:10:18.638Z start: starting the virtual machine with 4 shared folder(s)
+{"label":"running/different","count":4,"load":25.40869140625,"ms":12670,"bootId":"9a300fb0-757a-4c35-9388-e5e25198680a","mounts":["/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2","/host/w/private/tmp/ab808t/qr-MCO3F8/Added-3","/host/w/private/tmp/ab808t/qr-MCO3F8/home/AutoByteus-Shared","/host/w/private/tmp/ab808t/qr-MCO3F8/node-data/computers"]}
+CR-6: identical list kept the boot, changed list rebooted and dropped all eight removed folders
+touch: cannot touch '/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2/written': Read-only file system
+touch: cannot touch '/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2/written': Permission denied
+/host/r/private/tmp/ab808t/qr-MCO3F8/Added-2 ro,relatime
+/host/w/private/tmp/ab808t/qr-MCO3F8/Added-3 rw,relatime
+/host/w/private/tmp/ab808t/qr-MCO3F8/home/AutoByteus-Shared rw,relatime
+/host/w/private/tmp/ab808t/qr-MCO3F8/node-data/computers rw,relatime
+AC-005: home: AutoByteus-Shared; node data: computers
+root write refused
+remount returned success
+root write still refused after remount attempt
+AC-004: exactly four shares; host confirms files only on three writable shares
+AE-Linux: disposable node image, no network and no binds
+Loaded image: ab808/autobyteus-server:1.5.16-skl1
+Loaded image: ab808/autobyteus-server:1.5.16-skl2
+
+/proc system
+/sys system
+/dev system
+/run system
+/boot system
+/root system
+/lost+found system
+/cdrom system
+/proc/self system
+/sys/kernel system
+/dev/shm system
+/run/808-test system
+/tmp/copy/.ssh/sub credentials
+/tmp/copy/.aws/sub credentials
+/tmp/copy/.gnupg/sub credentials
+/tmp/copy/.claude/sub credentials
+/tmp/copy/.codex/sub credentials
+/tmp/copy/.grok/sub credentials
+/tmp/copy/.docker/sub credentials
+/tmp/copy/.kube/sub credentials
+/tmp/copy/.config/sub credentials
+/tmp/808-alias home
+/tmp/808-link credentials
+/tmp/808-vault appData
+/home/ann808/Work /host/r/home/ann808/Work
+/home/ann808/Work /host/w/home/ann808/Work
+/tmp/808-work /host/r/tmp/808-work
+/tmp/808-work /host/w/tmp/808-work
+PASS Linux node rules only; not a Linux host VM check
+
+time="2026-12-12T18:11:19+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-12T18:11:19+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-12T18:11:19+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/ab808t/qr-MCO3F8/v/c`"
+time="2026-12-12T18:11:19+01:00" level=info msg="Removing `/private/tmp/ab808t/qr-MCO3F8/v/c/boot-session.tmp`"
+time="2026-12-12T18:11:20+01:00" level=info msg="Deleted `c` (`/private/tmp/ab808t/qr-MCO3F8/v/c`)"
+exit 0

@@ -12,6 +12,7 @@
 //   node dsk-app-driver.mjs delete --name=<name> --control-port=<n> --out=<dir>
 //   node dsk-app-driver.mjs remove-engine --control-port=<n> --out=<dir>
 import fs from 'node:fs/promises'
+import assert from 'node:assert/strict'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 
@@ -24,6 +25,10 @@ const label = arg('label', arg('name', ''))
 const id = 'computer-engine'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const result = { step, label, at: new Date().toISOString() }
+const receipt = JSON.parse(await fs.readFile('/private/tmp/ab808t/desktop-start.json','utf8'))
+assert.equal(receipt.controlPort,Number(arg('control-port')))
+assert.equal(receipt.dataRoot,'/private/tmp/ab808i')
+assert(receipt.executablePath.startsWith('/private/tmp/ab808w/autobyteus-web/electron-dist/'))
 const browser = await chromium.connectOverCDP(`http://127.0.0.1:${arg('control-port')}`)
 const pages = () => browser.contexts().flatMap((context) => context.pages())
 const contextOf = (candidate) => candidate.evaluate(() => window.electronAPI?.getWindowContext?.()).catch(() => null)
@@ -34,7 +39,7 @@ const waitFor = async (description, fn, ms = 30000) => {
   const deadline = Date.now() + ms
   let last
   while (Date.now() < deadline) {
-    try { const value = await fn(); if (value) return value } catch (error) { last = error }
+    try { const value = await fn(); if (value) return value } catch (error) { if (error.terminal) throw error; last = error }
     await sleep(250)
   }
   throw new Error(`Timed out waiting for ${description}${last ? `: ${last.message}` : ''}`)
@@ -89,7 +94,10 @@ try {
     }, 900000)
     result.installMs = Date.now() - started
     result.seen = seen
+    await testid('computers-new').waitFor({state:'visible'})
     result.panels = (await testid('computer-engine-panels').count()) > 0
+    result.rootOpen = await testid('shared-folder-open-root').isVisible()
+    assert(result.panels && result.rootOpen)
   } else if (step === 'create') {
     await toExtensions()
     await testid('computers-new').click()
@@ -100,6 +108,8 @@ try {
     await testid('computer-form-submit').click()
     const row = await waitFor(`${arg('name')} running`, async () => {
       const found = await rowNamed(arg('name'))
+      if (found && /stopped/i.test(found.state ?? '') && await testid(`computer-note-${found.computerId}`).count())
+        throw Object.assign(new Error(found.text), {terminal:true})
       return found && /running/i.test(found.state ?? '') ? found : null
     }, 1200000)
     result.readyMs = Date.now() - started
@@ -117,6 +127,28 @@ try {
     result.rows = []
     for (let i = 0; i < await rows.count(); i += 1) result.rows.push((await rows.nth(i).innerText()).replace(/\s+/g, ' ').trim())
     result.computerLabels = await page.locator('[data-testid^="node-computer-label-"]').allInnerTexts()
+    const present = arg('present')
+    const absent = arg('absent')
+    if (present) {
+      assert(result.nodes.some(entry=>entry.name === present))
+      assert(result.rows.some(text=>text.includes(present)))
+      assert(result.computerLabels.length)
+    }
+    if (absent) {
+      assert(!result.nodes.some(entry=>entry.name===absent))
+      assert(!result.rows.some(text=>text.includes(absent)))
+    }
+  } else if (step === 'stop') {
+    await toExtensions()
+    const row = await rowNamed(arg('name'))
+    assert(row)
+    await testid(`computer-stop-${row.computerId}`).click()
+    result.stopped = await waitFor('Stopped', async () => {
+      const current = await rowNamed(arg('name'))
+      return current && /stopped/i.test(current.state) ? current : null
+    },120000)
+    result.nodes = await nodeEntries()
+    assert(result.nodes.some(entry=>entry.name===arg('name')))
   } else if (step === 'open-autobyteus') {
     await toExtensions()
     const row = await rowNamed(arg('name'))
@@ -136,6 +168,7 @@ try {
     result.entry = (await nodeEntries()).find((entry) => entry.id === opened.context.entryId) ?? null
     await opened.candidate.waitForLoadState('load').catch(() => undefined)
     await sleep(4000)
+    assert.equal(result.entry?.name,arg('name'))
     result.windowTitle = await opened.candidate.title().catch(() => null)
     result.windowText = (await opened.candidate.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300)
     await opened.candidate.screenshot({ path: path.join(out, `${fileName}-window.png`) }).catch(() => undefined)
@@ -168,6 +201,12 @@ try {
     result.removeMs = Date.now() - started
     await sleep(3000)
     result.nodesAfter = await nodeEntries()
+    const wanted = arg('present')
+    if (wanted) {
+      assert(result.nodesBefore.some(entry=>entry.name===wanted))
+      assert(result.keptNamed.some(name=>name.includes(wanted)))
+      assert(!result.nodesAfter.some(entry=>entry.name===wanted))
+    }
   } else {
     throw new Error(`unknown step ${step}`)
   }
