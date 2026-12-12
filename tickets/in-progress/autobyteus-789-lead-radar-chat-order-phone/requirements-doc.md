@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` (DEC-009, a Tavily key for tests, stays open as a validation-evidence matter; it changes no intended behavior)
-- Current solution revision ID: `SR-005` (SR-003: DEC-012 revised, no "New"/"Rewritten" marks; SR-005: UC-017 names the phone Run settings screen, which shows the same shared rows, and AC-011 also checks the restored 1.1.0 agent's instructions and tools. Both are clarifications within the approved direction; no intended behavior changed)
+- Current solution revision ID: `SR-009` (DEC-017 confirmed by the founder: a continued conversation follows the agent's latest instructions). Earlier: `SR-005` (SR-003: DEC-012 revised, no "New"/"Rewritten" marks; SR-005: UC-017 names the phone Run settings screen, which shows the same shared rows, and AC-011 also checks the restored 1.1.0 agent's instructions and tools. Both are clarifications within the approved direction; no intended behavior changed)
 - Package identifier: `autobyteus-789-lead-radar-chat-order-phone`
 - Request / ticket: Project Task `autobyteus-789` (with 807 and 809 merged in)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's word
 - Requirements owner: Solution Designer (Software Engineering Team `software_engineering_team_68f812f8726d47838c4a1c11acdb6948`)
 - Date: 2026-12-12
 - Approved by and reference: the founder's own decisions DEC-001..DEC-004 and DEC-013 (this conversation, 2026-12-12); the mock approved by the Solution Designer on his delegation ("if solution designer approves, then its automatic approval", `mock-consistency-check.md`); the remaining decisions (DEC-005..DEC-008, DEC-010..DEC-012, DEC-014) by the Solution Designer within his direction, the founder informed in this conversation 2026-12-12
-- Exact approved requirements baseline / solution revision: this document at SR-002 (UC-001..UC-017, REQ-001..REQ-022, AC-001..AC-015, DEC-001..DEC-014)
+- Exact approved requirements baseline / solution revision: this document at SR-002 (UC-001..UC-017, REQ-001..REQ-022, AC-001..AC-015, DEC-001..DEC-017)
 - Behavior-defining supplements: Lead Radar UI/UX spec `/Users/normy/autobyteus_org/lead-radar-design/tickets/done/lead-radar-chat-phone-789/ui-ux-spec.md` (design repo `/Users/normy/autobyteus_org/lead-radar-design` main `f9ebb80`, record `2195152`) and AutoByteus phone UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/lead-radar-chat-phone-789/ui-ux-spec.md` (design repo `/Users/normy/autobyteus_org/autobyteus-web-design` personal `ecff7f53`, record `6d5de884`), both approved 2026-12-12 via `mock-consistency-check.md`
 
 ## Problem And Desired Outcome
@@ -67,12 +67,13 @@
 
 UC-001..UC-015 in three code bases: Lead Radar (search, chat, order, dates, agent instructions); the AutoByteus application framework (SDK contracts, backend and frontend SDK, server: what UC-015 and UC-010/UC-011 need); the AutoByteus phone Configure screen (UC-014). Framework improvements are in scope where Lead Radar's chat needs them and they serve any app (DEC-001).
 
+The releases are in scope (DEC-016, the founder, 2026-12-12: "this ticket needs to release"): after the merge, in the release order R-001 and each repository's RELEASE.md: (1) an AutoByteus release with the SDK packages published to npm (contracts, backend SDK, frontend SDK, devkit); (2) Lead Radar 1.2.0 built on those published packages, released, and its listing entry updated. The ticket is done only when both are out.
+
 ### Out Of Scope
 
 - AutoByteus's normal chat view for app runs (autobyteus-732), voice/images in app chats.
 - The desktop Configure screen (unchanged), the phone apps' native code (pages come from the node).
 - Lead Radar's sites list, scoring rules, companies, Tavily-only rule, key handling.
-- Releases and publications: AutoByteus release, SDK npm publication, Lead Radar release and listing update happen only on the founder's word (Task).
 
 ### Non-Goals
 
@@ -204,6 +205,9 @@ None found. (A Tavily key for tests is a resource decision, DEC-009, not other f
 | DEC-012 | "New" and "Rewritten" marks on leads and drafts | Visible behavior | Until seen vs. for a day vs. none | **None** (revised 2026-12-12, SR-003). The founder asked whether they are needed; the Solution Designer advised dropping them and the founder was told. The chat's note with Show already points at what changed: Show scrolls to the changed leads or drafts and briefly highlights them, on the page only, with nothing stored. A rewritten draft shows as waiting for a decision through its reset decision (DEC-007). No stored "added"/"rewritten" times | Solution Designer, on the founder's question | Decided (revised) |
 | DEC-013 | Stop and messages sent while the agent works | UC-008, UC-009 | — | Founder (round 2): Stop on the chat's send button while the agent works and the box is empty; typing turns it back into Send and the message waits until the agent reads it next; Stop also stays on the search page as in 1.1.0 | Founder | Decided |
 | DEC-014 | Length of the search sentence | REQ-001 | — | Up to 1,000 characters; the count shows near the limit | Solution Designer (mock check) | Decided |
+| DEC-017 | Which instructions does a continued old conversation follow? (CRR-003 CR-005) | UC-011, AC-011: a 1.1.0 search's chat must follow the 1.2.0 instructions | (a) the runtime restores with the agent's current instructions (Codex and Claude already do; the native runtime kept the stored ones); (b) Lead Radar starts a fresh run seeded with the search's data; (c) nothing: an old conversation keeps its first instructions | (a): one rule for every runtime and every app (a restored run follows its agent's current instructions), and the agent keeps its memory of the conversation; (b) loses that memory and needs a second binding per search. Also affects the user's own native runs: after an agent's instructions are edited, a continued run follows the new ones, as Codex and Claude runs already do. The founder (2026-12-12, SR-009) first leaned to (c), then chose (a): "if we can use the latest instruction that's much better … if it is really doable I would go for it" | Founder | Decided: (a) |
+| DEC-016 | Does this ticket release? | Done criteria, delivery route | Release in this ticket vs. merge only | The founder (2026-12-12): "this ticket needs to release", and the release belongs in the requirements. Both releases are in scope (Scope Guardrail). Lead Radar's RELEASE.md requires one real search with a real Tavily key before its release, so DEC-009's key is now needed before Lead Radar can release (not optional). AutoByteus RELEASE.md: beta or stable is the founder's choice at verification (Delivery asks then) | Founder | Decided: release; the Tavily key Needs user |
+| DEC-015 | Evidence for AC-002's real-Tavily part (API/E2E request, 2026-12-12) | The test vault has no Tavily key, and the only other path (the `LEAD_RADAR_TAVILY_KEY` environment variable) is forbidden (AGENTS.md, FU-002), so no real Tavily call can run safely | (a) a test-only Tavily key in the vault (DEC-009 a); (b) accept the real date coverage as unverified; (c) the founder checks one search after release | **Use other evidence now; the real part stays with DEC-009.** AC-002's code path is proven by the unit tests on recorded Tavily answers and the real-node cases over the Tavily stand-in (`include_published_date` sent; `publishedDate` reaches the agent; `postedAt` stored; age or "Date unknown" shown), and AC-003/AC-004 by live Codex runs over a dated stand-in corpus. Unproven: how often real Tavily fills `published_date` for posts on the nine sites (U-001). Not accepted as a low risk, because the founder's age rules (DEC-004) depend on it; a key is a credential, so the founder decides: with a key, API/E2E runs one real posts search and reports the coverage; without one, the coverage stays unproven in this ticket's result and Lead Radar's own release gate (a real Tavily search) must show it before any release | Solution Designer (evidence route); founder (the key) | Decided for this round; the real part Needs user (DEC-009) |
 
 ## Traceability
 
@@ -224,7 +228,7 @@ None found. (A Tavily key for tests is a resource decision, DEC-009, not other f
 ## Architecture Phase Input
 
 - Use cases to map: UC-001..UC-015; preserved UC-016, UC-017.
-- Constraints: Lead Radar DESIGN.md rules; 781 phone rules; published-SDK-only for Lead Radar; releases on the founder's word; machine-load rule.
+- Constraints: Lead Radar DESIGN.md rules; 781 phone rules; published-SDK-only for Lead Radar; both releases in scope (DEC-016), per each RELEASE.md; machine-load rule.
 - Deferred to design: search state model for follow-up work; reopen vs. new conversation for ended ones (FG-2); whether idle open conversations hold processes (U-003); the shape of history and activity events; the chat panel's styling hooks; the release order (SDK, AutoByteus, Lead Radar).
 - Technical facts to verify: U-001 (dates), U-003 (idle runs), the page WebSocket for agent conversations on phones with a real app.
 

@@ -61,3 +61,50 @@ Canonical report: `design-review-report.md` (this folder).
   - (2) The team restore refusal text from `unrestorableRoot` (a follow-up candidate).
   - (3) A cited line number has drifted.
   - (4) The team root split's effect on the delegated idle path.
+
+## ARCH-REV-003
+
+- Date: 2026-12-12
+- Round: 3
+- Trigger: Solution Designer round-3 handoff (SR-008), answering code review CRR-003.
+  - Design Impact: CR-005, CR-006.
+  - Local Fixes carried: CR-003, CR-004.
+- Prior decision: `Pass` (ARCH-REV-002)
+- Base: `4e64142ecb` (0 behind `origin/personal`); Lead Radar `7f027b8`. Load 28–35; no heavy command ran.
+- Decision: **`Fail`**, `Design Impact`.
+- Score: overall 9.8. Category 2 = 8 (AR-009); every other category is 10.
+- Answers verified:
+  - CR-005 / DEC-017 holds. Restore uses the current definition (`autobyteus-agent-run-backend-factory.ts:235-300`). `SystemPromptProcessingStep` runs before the snapshot restore and already traces the current prompt. The bootstrapper ignores `_systemPrompt`. Compacted memory is not in the system message.
+  - CR-004 holds (`initialInput` is optional).
+  - CR-003 needs no design change.
+  - CR-006 holds in part (`TURN_FAILED` → `ERROR`; team variant; de-duplication).
+- New finding:
+
+| ID | Severity | Category | Summary |
+| --- | --- | --- | --- |
+| AR-009 | Medium | 2 | Contract A says a failed turn's `ERROR` comes before `TURN_COMPLETED`. On Codex (`codex-turn-event-converter.ts:72-80`) and for runtime-global errors, the turn-terminal raw `ERROR` is the turn's end and no `TURN_COMPLETED` follows. With raw `ERROR` no longer projected, apps get no turn end, Lead Radar never asks for the idle shutdown, and the run stays live (FAILED). Decide one app turn end per turn for every runtime, and update the readers |
+
+- Note: the same gap was present in the SR-005 design that ARCH-REV-002 passed; my round-2 walk did not trace a Codex failure to its turn end.
+- Prior-finding resolution: AR-001..AR-008 remain resolved.
+
+## ARCH-REV-004
+
+- Date: 2026-12-12
+- Round: 4
+- Trigger: Solution Designer round-4 handoff (SR-009), answering ARCH-REV-003 AR-009 with option (b). DEC-017 is now confirmed by the founder.
+- Prior decision: `Fail` (ARCH-REV-003)
+- Base: `4e64142ecb` (0 behind `origin/personal`); Lead Radar `7f027b8`. Load about 100; reads only.
+- Decision: **`Pass`**. Overall 10 / 10.
+- Prior-finding resolution:
+  - AR-009: Resolved.
+    - Contract A "Turn ends": exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR` per turn, on every runtime.
+    - Per runtime: Codex and runtime-global failures give one `ERROR` from `TURN_FAILED`; native's trailing `TURN_COMPLETED` is dropped by the subscription.
+    - DS-F4 settles on `ERROR`. The monitor maps the three ends with no pairing state.
+    - RUN_FAILED runs `shutDownIfIdle`, and worker start ends FAILED bindings (U-003).
+    - Walk rows and a Codex failed-turn API/E2E case are added.
+  - AR-001..AR-008 remain resolved.
+- New findings: none.
+- Residual suggestions:
+  - (1) The settle re-read has no persistence barrier: suggest awaiting the recorder's `whenPersisted` on the newest-page read, or have API/E2E check the native failed-turn panel after the settle.
+  - (2) Key the trailing-end drop by member and turn ID on team subscriptions.
+  - (3) Earlier residuals carried.

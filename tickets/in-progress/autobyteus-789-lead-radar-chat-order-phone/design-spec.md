@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (design revised for ARCH-REV-001 findings AR-001..AR-008 and its residual risks; requirements at SR-005, two clarifications only)
+- Current solution revision ID: `SR-009` (SR-005: ARCH-REV-001 answered; SR-008: CRR-003 CR-005/CR-006 answered, CR-004's launch order in DS-L1; SR-009: ARCH-REV-003 AR-009, the app's turn ends; requirements at SR-007 plus DEC-015..DEC-017)
 - Approved requirements: `requirements-doc.md` at SR-003. The founder decided DEC-001..DEC-004 and DEC-013. He approved the mock through his delegated check (`mock-consistency-check.md`). The other decisions were made within his direction, and he was told.
 - Founder decisions given during design (2026-12-12):
   - "New"/"Rewritten" marks dropped (DEC-012 revised, SR-003).
@@ -69,7 +69,7 @@ Constraints:
   - A Lead Radar data migration that renames a column.
 - Escalation trigger: return to design if any of these turns out false in implementation or validation:
   - restoring an ended app run cannot continue with its memory on a supported runtime (Codex app server, Claude, native);
-  - a restored 1.1.0 Lead Radar run keeps its 1.1.0 instructions or lacks the 1.2.0 tools (`rank_leads`, `rewrite_drafts`), so UC-011 cannot be served by reopening (AC-011 checks it);
+  - a restored run on Codex or Claude does not follow its agent's current instructions (the native runtime is fixed here: "Restored runs follow the current instructions"; API/E2E round 1 proved the tools are current, CRR-003 CR-005);
   - the existing quiescent preparation (`tryPrepareAgentRunTerminationIfQuiescent`, the team root's) cannot be split from its finish as the idle shutdown order below needs;
   - the history projection cannot give tool names as the app declared them.
 
@@ -91,7 +91,8 @@ Constraints:
 | Code | `application-run-observer-service.ts:115-167, 226-271` | `attachBinding` waits for the initial ATTACHED handling only with `emitAttachedEvent`, which also appends RUN_STARTED | New option `awaitInitialAttached` (AR-002) | — |
 | Code | `application-run-binding-terminal-transition-service.ts:91-107` | A terminal transition appends RUN_TERMINATED with `payload.reason` and publishes the end | Lead Radar tells its own idle shutdown by `reason: "idle_shutdown"` (AR-003) | — |
 | Code | Lead Radar `search-lifecycle-service.ts:16-29, 79-105`; `search-run-monitor.ts:47-55`; `on-run-ended.ts` | Today every stream signal fails a running search and ends the run; RUN_TERMINATED/FAILED/ORPHANED fail a running search | The run-end rule table (section "Lead Radar run-end rules") replaces `failureForSignal`/`onStreamSignal` (AR-003) | — |
-| Code | `agent-run-resource-manager.ts:95-97`; `turn-failure-replay-placement.ts:9-24`; `history-run-events.ts:90-92` | A failed turn: ERROR, then TURN_FAILED, then the event that ends the turn (TURN_COMPLETED). History keeps a `turn_failure` replay event with its message | Contract B gets a `TURN_FAILURE` entry (AR-007); Lead Radar's monitor pairs an ERROR with its turn's end (AR-003) | — |
+| Code | `agent-turn-failures.ts` (the one turn-failure decision), `lifecycle-status-event-transformer.ts:79`, `agent-run-resource-manager.ts:95-97`; `turn-failure-replay-placement.ts:9-24`; `history-run-events.ts:90-92` | (Corrected in SR-008, CRR-003 CR-006: SR-005 said "ERROR, then TURN_FAILED".) Runtimes report a failure in different raw shapes: Codex sends three turn-terminal `ERROR`s for one failure; the native runtime sends only diagnostic `ERROR`s and an error answer; others a runtime-global `ERROR`. The lifecycle turns every shape into **one `TURN_FAILED` per failed turn**; a later classification (usage limit) re-emits `TURN_FAILED` for the same turn. (Corrected again in SR-009, ARCH-REV-003 AR-009:) what ends a failed turn differs by runtime: native sends `TURN_FAILED`, then `TURN_COMPLETED` (`agent-run-resource-manager.ts:95-97`); Codex reports a failed `turn/completed` as one turn-terminal `ERROR` and no `TURN_COMPLETED` (`codex-turn-event-converter.ts:72-80`), and that `ERROR` ends the turn (`agent-turn-lifecycle-state.ts:254-263`); a runtime-global `ERROR` retires the active turn the same way (`:246-251`). The app projector mapped only raw non-diagnostic `ERROR`, so a native failure reached apps as nothing and a Codex failure as three errors. History keeps one `turn_failure` replay event per failed turn | The app's `ERROR` is projected from `TURN_FAILED`, once per turn, and **is** the failed turn's end for apps on every runtime (section A, "Turn ends"); contract B's `TURN_FAILURE` (AR-007) | — |
+| Code | `autobyteus-ts/src/memory/restore/working-context-snapshot-bootstrapper.ts:24-60`; `agent/bootstrap-steps/agent-bootstrapper.ts:12-15`; Codex `codex-thread-bootstrapper.ts:200-228` + `codex-thread-manager.ts:263-276` (`thread/resume` with `baseInstructions`); Claude `claude-session-bootstrapper.ts:103-125` | Codex and Claude rebuild the run's instructions from the agent's current definition when a run is restored. The native runtime processes the current system prompt first (`SystemPromptProcessingStep`) but the snapshot restore ignores it (`_systemPrompt`) and keeps the snapshot's stored system message. API/E2E round 1: a reopened 1.1.0 run on native kept its 1.1.0 prompt; its tools were current and `rank_leads` worked (`API-09-upgrade-from-1.1.0.log`) | The native restore puts the current system prompt into the restored working context, as the other runtimes do (CRR-003 CR-005; DEC-017 confirmed by the founder, SR-009) | Codex honouring `baseInstructions` on `thread/resume` is checked live in API/E2E (AC-011 on Codex) |
 | Code | `tests/architecture/application-framework-boundaries.test.ts:126-129, 638-671`; `application-platform-runtime-contracts.ts`; `process-run-supervisor.ts:355-363`; `create-application-orchestration-services.ts:235` | AFB-001: routes take application services only through the runtime contracts. AFB-004: run machinery comes from `ApplicationRunAccess`. `application-agent-communication/` is composed there already | The conversation read lives in `application-agent-communication/`, reads history through the scope's port over `ApplicationRunAccess` (AR-004) | — |
 | Code | frontend SDK `package.json` (`build: tsc`), devkit `frontend-builder.ts:71-82` (esbuild `outfile: app.js`) | A CSS file in the SDK is neither shipped by `tsc` nor linked by the devkit | The panel injects its own style element (AR-008) | — |
 | Code | `autobyteus-web/components/workspace/config/ModelConfigSection.vue`; `utils/llmThinkingConfigAdapter.ts:171-369`; `utils/llmConfigSchema.ts:258-306` | The desktop section owns the model-setting edit rules: thinking state, toggle and dependent edits, defaults and sanitizing, read-only reason, validation error per key, historical fallback | One composable extracted from it serves the desktop section and the phone rows (AR-006) | — |
@@ -212,8 +213,14 @@ Constraints:
 | `TOOL_FINISHED` | Same | `invocationId`, `toolName` | As above | Projector | Panel |
 | | | `outcome` | `SUCCEEDED` \| `FAILED` \| `INTERRUPTED` \| `DENIED` | Projector (TOOL_EXECUTION_SUCCEEDED/FAILED/INTERRUPTED, TOOL_DENIED) | Panel (step ✓ / !) |
 | | | `error` | Failure or denial text; `null` otherwise | Projector | Panel (step detail) |
+| `ERROR` (existing type, meaning made exact in SR-008/SR-009) | Same | `message` | **The current turn failed, and it has ended**, with the node's reason: one event per failed turn, projected from the run's `TURN_FAILED` (agent run event; for a team member, the same event on the team stream, added to `TeamAgentEvent`). It is that turn's end (see "Turn ends" below). Raw runtime `ERROR` events are no longer projected: their turn failures arrive as `TURN_FAILED`, and a run failure outside a turn reaches the app as RUN_FAILED (binding FAILED), as today | Projector + subscription | Panel (turn end with an error line), Lead Radar monitor (`turnEnded` with the message), any app (Socratic already treats it as a terminal turn event) |
 
 Tool results are not forwarded: nothing reads them, they can be large, and apps get results through their own tools.
+
+**Turn ends (ARCH-REV-003 AR-009).** Every turn an app sees start ends with exactly one of `TURN_COMPLETED` (it finished), `TURN_INTERRUPTED` (it was stopped) or `ERROR` (it failed), on every runtime. The stream subscription (`application-agent-stream-subscription.ts`) keeps this exact with two per-subscription rules:
+- after it sends `ERROR` for turn T, it drops the next `TURN_COMPLETED` / `TURN_INTERRUPTED` whose turn ID is T or absent, until the next `TURN_STARTED` (the native runtime's trailing `TURN_COMPLETED` of a failed turn);
+- it drops a `TURN_FAILED` of a turn it already reported (a later usage-limit classification); it remembers the last 32 failed turn IDs.
+Codex and runtime-global failures need no rule: their `TURN_FAILED` is the only end the app gets. A subscription that connects after a turn's `ERROR` and then sees only its re-emitted classification may show one extra error line; the settle re-read corrects it (cosmetic, as the review notes).
 
 ### B. Framework: conversation read (page)
 
@@ -341,8 +348,8 @@ The signals a search's run gives Lead Radar, and what each one writes. Today eve
 - **The idle shutdown's own echoes write nothing.** `onRunEnded` ignores RUN_TERMINATED with `payload.reason: "idle_shutdown"` (only Lead Radar asks for it on its bindings). The monitor's `closed` with `BINDING_ENDED` only unwatches: every binding end also reaches `onRunEnded`, which the framework delivers at least once.
 
 Signal changes in `search-run-monitor.ts` (what the monitor tells the lifecycle):
-- `turnEnded { interrupted: boolean; errorMessage: string | null }` replaces `turnCompleted`, `turnInterrupted` and `error`. The monitor keeps the last `ERROR` message of the current turn on its watch entry and attaches it to the turn's end (`TURN_COMPLETED` or `TURN_INTERRUPTED`), because a failed turn sends `ERROR`, then the event that ends it (`agent-run-resource-manager.ts:95-97`). An `ERROR` forwards nothing by itself.
-- `closed { reason; errorMessage }` and `followFailed` stay.
+- `turnEnded { interrupted: boolean; errorMessage: string | null }` replaces `turnCompleted`, `turnInterrupted` and `error`, one per turn end (section A, "Turn ends"): `TURN_COMPLETED` → `{ interrupted: false, errorMessage: null }`; `TURN_INTERRUPTED` → `{ interrupted: true, errorMessage: null }`; `ERROR` → `{ interrupted: false, errorMessage: message }`. No pairing state is kept. A failed turn therefore always reads as `run_failed`, never `incomplete`, on every runtime and whether it is handled before or after RUN_FAILED (CRR-003 CR-006, ARCH-REV-003 AR-009).
+- `closed { reason }` and `followFailed` stay.
 
 Every handler runs in the per-search queue (`search-work-queue.ts`), so a send, a turn end and a run end of one search never interleave in the worker. Every write is a conditional update, as today.
 
@@ -353,16 +360,16 @@ States at the time of the signal: **R** = the first search is running (`status =
 | `turnEnded` | `shutDownIfIdle` | `shutDown: true` → fail: `run_failed` with `errorMessage` if the turn failed; else `stopped` "The run was interrupted." if `interrupted`; else `incomplete` "The agent finished without delivering results." (today's kinds and texts). `shutDown: false` → nothing (input waits, or the binding already ended and its end event decides) | `shutDown: true` → clear chat work. `false` → nothing | `shutDown: true` → both: the R write, then clear chat work. `false` → nothing | `shutDown: true` → nothing to write. `false` → nothing |
 | then, when `shutDown: true` | — | unwatch; notify if a row changed | same | same | unwatch |
 | `closed`, reason `BINDING_ENDED` | — | unwatch only (`onRunEnded` decides) | same | same | same |
-| `closed`, any other reason (`STREAM_FAILED`, `RUNTIME_UNAVAILABLE`, `ABORTED`, `WORKER_STOPPED`); `followFailed` | after the writes: `terminate` | fail `run_failed` (today's texts; the turn's `errorMessage` if any) | clear chat work | both | — |
+| `closed`, any other reason (`STREAM_FAILED`, `RUNTIME_UNAVAILABLE`, `ABORTED`, `WORKER_STOPPED`); `followFailed` | after the writes: `terminate` | fail `run_failed` (today's texts) | clear chat work | both | — |
 | then | — | unwatch; notify | same | same | unwatch |
 | RUN_TERMINATED, reason `idle_shutdown` | — | nothing (the turn end above wrote) | nothing | nothing | nothing |
 | RUN_TERMINATED, any other reason (`user_stopped` from Agent activity, `application_stopped`, `runtime_terminated`, Lead Radar's own `explicit_terminate`) | — | fail `run_failed` "The run ended before delivering results." (today) | clear chat work | both | — |
-| RUN_FAILED | — | fail `run_failed` with the binding's error (today) | clear chat work | both | — |
+| RUN_FAILED | after the writes: `shutDownIfIdle` (accepted for FAILED bindings) | fail `run_failed` with the binding's error (today) | clear chat work | both | `shutDownIfIdle` only |
 | RUN_ORPHANED | — | fail `interrupted` (today) | clear chat work | both | — |
-| then (each run end) | — | unwatch, except RUN_FAILED: the watch stays, because a FAILED binding still streams and its next `turnEnded` runs the idle shutdown (accepted for FAILED bindings), so its run is not left live; notify if a row changed | same | same | same |
+| then (each run end) | — | unwatch; for RUN_FAILED only when `shutDown: true`. When `shutDown: false` (a turn still runs) the watch stays, and that turn's end (`turnEnded`, always sent: section A) runs the idle shutdown again, so a failed run is never left live waiting for a message (U-003). Notify if a row changed | same | same | same |
 | Stop (`stopSearch`, from the page or the panel) | after the writes: `terminate` | fail `stopped` "You stopped this search." (today) | clear chat work | both | — |
 | then | — | unwatch; notify | same | same | unwatch |
-| Worker start (`recoverOnStart`) | after the writes: `terminate` every ATTACHED binding (today) | fail `interrupted` (today) | clear all chat work (`clearAllChatWork`) | both | — |
+| Worker start (`recoverOnStart`) | after the writes: `terminate` every ATTACHED and every FAILED binding (today: ATTACHED only; a FAILED binding's run may still be live) | fail `interrupted` (today) | clear all chat work (`clearAllChatWork`) | both | — |
 
 Who writes first: on every path the R write and the chat-work clear are made by one handler, inside the queue, before the handler unwatches; the only end Lead Radar causes without writing first (the idle shutdown) is answered by the turn-end handler after it returns, and its echoes write nothing. Lead Radar's own Stop and `followFailed` write first, then terminate, as today, so their RUN_TERMINATED finds nothing left to change.
 
@@ -492,7 +499,9 @@ AutoByteus bindings need no migration: the status values are unchanged; only a n
 - DS-F3:
   `Page → GET /rest/application-pages/:app/:token/agent-conversations/:bindingId?member=…&before=… (api/rest/application-page-agent-conversations.ts, registered by api/rest/application-pages.ts) → ApplicationPlatformRestContracts.agentConversations.read (AFB-001) → ApplicationAgentConversationService.read(app, address, before) → host.getRunBinding (the app's own; any status) + host.isBindingWorking → scope.history.agentRunHistory(runId, page) / teamMemberHistory(teamRunId, memberRunId, page) [ApplicationRunAccess.runViews: AgentRunViewProjectionService / TeamMemberRunViewProjectionService, AFB-004] → ApplicationAgentConversationMapper (entries, TURN_FAILURE, size rule, cursor wrap) → page`. The standalone host registers the same route in `register-standalone-application-rest.ts` over the same contract.
 - DS-L1:
-  `Page startSearch → SearchLaunchService.start (request ≤ 1,000, website from sentence) → row → startAgent(launch message) → watchSearchRun → agent: search_tavily(posts, publishedDate) → submit_profile → submit_leads (first list, ordered) → submit_drafts (complete) → read ORDER BY position`
+  `Page startSearch → SearchLaunchService.start [per-search queue] (request ≤ 1,000, website from sentence) → row → startAgent(no initial input) → watchSearchRun → agentExecution.sendInput(launch message) → agent: search_tavily(posts, publishedDate) → submit_profile → submit_leads (first list, ordered) → submit_drafts (complete) → read ORDER BY position`
+  - Why this order (CRR-003 CR-004; the same rule as the chat send, "Concrete Examples"): a first turn that ends at once (the agent gives up, or answers in text only) must reach the watch, or the search stays running and the binding ATTACHED. The launch holds the per-search queue until `sendInput` returns, so a turn end that arrives meanwhile is handled after it.
+  - Refusals: `startAgent` fails → `failLaunch` (as today). The watch cannot subscribe → `followFailed` (rule table). `sendInput` refused or throws → `failLaunch` with the node's text, then `terminate` the binding and unwatch.
 - DS-L2:
   `Panel send → command sendChatMessage → SearchChatService.send [per-search queue] → beginChatWork (conditional) → binding TERMINATED ? agentExecution.reopen : — → watchSearchRun (if not watched) → agentExecution.sendInput → notify → … monitor turnEnded {interrupted, errorMessage} → SearchLifecycleService.onTurnEnded [per-search queue] → agentExecution.shutDownIfIdle → shutDown ? (rule table: first-search write, clear chat work, unwatch, notify) : nothing`
   - Refusal: reopen or `sendInput` rejects → `endChatWork` (conditional) → notify → the command rejects with the node's text.
@@ -506,7 +515,7 @@ AutoByteus bindings need no migration: the status values are unchanged; only a n
 ## Return Or Event Spine(s) (If Applicable)
 
 - DS-F1:
-  `AgentRun event (TOOL_EXECUTION_*, SEGMENT_CONTENT, TURN_*) → ApplicationAgentStreamRuntimeSource → ApplicationAgentStreamEventProjector.project / projectTeam → subscription → (backend) worker observer / (page) communication session → frontend validator → panel` (attached at DS-L2 at AgentRun, and at DS-F4 at the connection).
+  `AgentRun event (TOOL_EXECUTION_*, SEGMENT_CONTENT, TURN_STARTED/COMPLETED/INTERRUPTED, TURN_FAILED) → ApplicationAgentStreamRuntimeSource → ApplicationAgentStreamEventProjector.project / projectTeam (TURN_FAILED → ERROR) → subscription (drops a TURN_FAILED of a turn it already reported) → (backend) worker observer / (page) communication session → frontend validator → panel` (attached at DS-L2 at AgentRun, and at DS-F4 at the connection).
 - DS-L4:
   `SearchResultService accept → publishNotification(search-changed) → page app controller → getSearch → diff with the previous snapshot (new lead IDs, drafts whose text changed, order change) → redraw → chat.addNote({text, action: Show})` (attached at DS-L3 at the notify step).
 - DS-L6 (attached at DS-L2 at the idle shutdown, and at any run end):
@@ -517,10 +526,10 @@ AutoByteus bindings need no migration: the status values are unchanged; only a n
 ## Bounded Local / Internal Spines (If Applicable)
 
 - **DS-F4, the panel controller** (attached at DS-F3 at the panel).
-  - Chain: `setConversation → readConversation → render(entries, working) → (!ended) connect → READY → re-read newest page (catch-up) → live events [TURN_STARTED busy; TOOL_* steps; TEXT_DELTA stream; TURN_COMPLETED/INTERRUPTED → settle: re-read newest page, replace live turn; ERROR → error box] → close BINDING_ENDED → idle/ended`.
+  - Chain: `setConversation → readConversation → render(entries, working) → (!ended) connect → READY → re-read newest page (catch-up) → live events [TURN_STARTED busy; TOOL_* steps; TEXT_DELTA stream; TURN_COMPLETED / TURN_INTERRUPTED / ERROR (the three turn ends) → settle: re-read newest page, replace live turn] → close BINDING_ENDED → idle/ended`.
   - Send: `optimistic bubble (waiting if busy) → send() → (not connected) connect → busy`.
   - Stop: `stop() → "Stopped" line on TURN_INTERRUPTED or BINDING_ENDED`.
-  - Errors: a live `ERROR` shows in the turn as an error line; at settle the history's `TURN_FAILURE` entry of that turn replaces it with the same look, so it stays after the settle and after a reload. A rejected `send` (reopen refused, input refused) shows its text in the panel's error box and keeps the typed message in the input.
+  - Errors: a live `ERROR` ends the turn (busy off, running steps marked failed) and shows as the turn's error line; it settles like any turn end (SR-009: `ERROR` returns "turn ended" in the panel model), and the history's `TURN_FAILURE` entry of that turn replaces the live line with the same look, so it stays after the settle and after a reload. A rejected `send` (reopen refused, input refused) shows its text in the panel's error box and keeps the typed message in the input.
   - Styles: the first mount adds the panel's style element (section D).
   - Why: one owner for history + live + send/stop. The settle re-read makes the stored history the source of truth, so events missed before connecting never leave the chat wrong.
 - **Lead Radar per-search queue** (attached at DS-L2 at `SearchChatService`/`SearchLifecycleService`, and at DS-L6):
@@ -603,7 +612,16 @@ ApplicationExecutionScope (…/application-platform/execution/application-execut
 - Used by: continuation service, host, conversation service (AFB-004: run machinery only from `ApplicationRunAccess`)
 
 ApplicationAgentStreamEventProjector (…/application-agent-stream-event-projector.ts; existing, modified)
-- Decides: After: + TOOL_STARTED/TOOL_FINISHED from agent and team tool events; arguments over the limit → null
+- Decides: After: + TOOL_STARTED/TOOL_FINISHED from agent and team tool events; arguments over the limit → null; `ERROR` from `TURN_FAILED` (agent and team), no longer from raw `ERROR`
+- Its subscription (`application-agent-stream-subscription.ts`) drops a `TURN_FAILED` of a turn it already reported (the last 32 turn IDs)
+
+WorkingContextSnapshotBootstrapper (autobyteus-ts/src/memory/restore/working-context-snapshot-bootstrapper.ts; existing, modified) + MemoryManager (autobyteus-ts/src/memory/memory-manager.ts; existing, modified)
+- Decides: After: a restored native run's working context carries the run's current system prompt (the one `SystemPromptProcessingStep` just built from the agent's current definition): `MemoryManager.replaceWorkingContextSystemMessage(content)` replaces the leading system message's content (or puts one first when the snapshot has none), before the tool-protocol repair and the snapshot persist that `bootstrap` already does. An empty prompt keeps the stored one
+- Does not own: composing the prompt (`SystemPromptProcessingStep`), the conversation messages (kept as stored)
+- Why here: the native runtime is the one runtime whose restore ignored the current instructions; Codex (`baseInstructions` on `thread/resume`) and Claude (the session's `carpenterSystemPrompt`, rebuilt at restore) already follow them
+
+TeamAgentEvent (autobyteus-server-ts/src/agent-team-execution/domain/team-agent-event.ts; existing, modified)
+- After: + the `TURN_FAILED` variant the presentation adapter already publishes (`agent-presentation-event.ts:113`, `collaboration-agent-presentation-adapter.ts:309-312`); the union was missing it
 - Used by: DS-F1
 - Does not own: delivery, validation
 
@@ -619,6 +637,9 @@ agent-chat panel (autobyteus-application-frontend-sdk/src/agent-chat/; planned)
 - Creates: DOM inside the given page; its one style element in the page's document
 - Used by: DS-F4
 - Does not own: send/stop policy when the app gives handlers; step words (app); notes (app)
+
+Lead Radar SearchLaunchService (src/backend/services/search-launch-service.ts; existing, modified)
+- Decides: After: the launch order `startAgent` (no initial input) → watch → `sendInput`, inside the per-search queue; a refused first send is a launch failure (CRR-003 CR-004)
 
 Lead Radar SearchChatService (src/backend/services/search-chat-service.ts; planned)
 - Decides: the order of a chat send (chat work → reopen → watch → send); refusals (no conversation, text limits)
@@ -670,7 +691,7 @@ MobileModelSettingRows (autobyteus-web/components/mobile/newRun/MobileModelSetti
 | Concern | Spines | Serves | Responsibility | Why | Risk If On Main Line |
 | --- | --- | --- | --- | --- | --- |
 | Per-binding operation queue | DS-F2 | Host, continuation service | Serialize send/reopen/idle shutdown/end/delete of one binding (`ApplicationBindingOperationQueue`) | No shutdown between an admitted input and its turn | Races hidden in callers |
-| Turn-error pairing | DS-L2 | Lead Radar monitor | Keep a turn's `ERROR` message until its end | The failure kind is the turn's | Kinds decided by arrival order |
+| One end per turn | DS-F1 | Stream subscription | Drop native's trailing `TURN_COMPLETED` after a failed turn's `ERROR`; drop re-emitted `TURN_FAILED` | Every app sees exactly one turn end on every runtime | Each app de-duplicating, or waiting for an end that never comes on Codex |
 | Conversation mapper | DS-F3 | Conversation service | Replay events → entries; tool name as declared | One mapping | Duplicated mapping in routes |
 | Event size rule | DS-F1, DS-F3 | Projector, conversation mapper (one shared function) | Arguments over the limit → null, in events and in history | Bounded frames and pages | Oversized frames break streams |
 | Website-in-sentence extraction | DS-L1 | Launch service | First website token → domain | Own-site check | Rule spread |
@@ -837,7 +858,12 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `…/src/agent-chat/agent-chat.ts` | File | Add | Panel | Panel controller + DOM (from the mock's `agent-chat.ts`) | App words, colours |
 | `…/src/agent-chat/agent-chat-styles.ts` | File | Add | Panel | The stylesheet text (from the mock's `agent-chat.css`) on `--agent-chat-*`, and `ensureAgentChatStyles(document)` (one `<style data-autobyteus-agent-chat>`) | Colours of its own |
 | `…/src/agent-chat.ts` + `package.json` `exports["./agent-chat"]` (`dist/agent-chat.js`, `.d.ts`) and the `test` script's new test file | File | Add/Modify | Panel | Entry | — |
-| `autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts` | File | Modify | Projector | Tool events (agent + team) | — |
+| `autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts` | File | Modify | Projector | Tool events (agent + team); `ERROR` from `TURN_FAILED` (agent + team); the raw `ERROR` case removed | — |
+| `…/application-agent-streaming/services/application-agent-stream-subscription.ts` | File | Modify | Subscription | Exactly one turn end per turn: one `ERROR` per failed turn (remembered turn IDs), native's trailing `TURN_COMPLETED` of a failed turn dropped | — |
+| `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-model.ts` | File | Modify | Panel | `ERROR` is a turn end ("turn_ended" → settle) | — |
+| `…/agent-team-execution/domain/team-agent-event.ts` | File | Modify | Team events | + `TURN_FAILED` variant | — |
+| `autobyteus-ts/src/memory/restore/working-context-snapshot-bootstrapper.ts`, `autobyteus-ts/src/memory/memory-manager.ts` (+ `memory-manager-working-context-controller.ts` if the replace lives there) | File | Modify | Native restore | Current system prompt into the restored working context | Message changes other than the system message |
+| `autobyteus-ts/docs/agent_memory_design_nodejs.md` (and `agent_memory_design.md`) | File | Modify | Docs | Restore: the system message is the current prompt | — |
 | `…/application-agent-streaming/services/application-agent-stream-event-mapper.ts` | File | Modify (if it enumerates types) | Streaming | Pass the new types | — |
 | `…/application-agent-streaming/domain/application-agent-event-arguments.ts` | File | Add | Streaming | The arguments size rule (JSON over `APPLICATION_AGENT_EVENT_TEXT_LIMIT` → `null`), used by the projector and the conversation mapper | — |
 | `…/application-orchestration/services/application-orchestration-host-service.ts` | File | Modify | Host | Entries `reopenRunBinding`, `shutDownRunBindingIfIdle`, `interruptRun`; reads `getRunBinding`, `isBindingWorking`; its send/terminate/end/delete run in the queue | The orders; the queue's code |
@@ -865,7 +891,7 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `applications/{brief-studio,computer-desk,socratic-math-teacher}/application.json` (+ bundle sdkCompatibility) | File | Modify | Built-in apps | Contract 7 | — |
 | `autobyteus-application-devkit` templates | File | Modify | Devkit | Contract 7 | — |
 | `autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs` | File | Modify | Tests | Contract 7 | — |
-| `docs/custom-application-development.md` | File | Modify | Docs | "A chat with your agent" (panel, reopen, idle shutdown, events, `TURN_FAILURE`, the panel's style element) | — |
+| `docs/custom-application-development.md` | File | Modify | Docs | "A chat with your agent" (panel, reopen, idle shutdown, events, the three turn ends, `TURN_FAILURE`, the panel's style element) | — |
 | `autobyteus-server-ts/docs/modules/application_communication_model.md`, `application_orchestration.md` | File | Modify | Docs | Reopen, idle shutdown, conversation read, events | — |
 | `autobyteus-web/components/mobile/applications/MobileApplicationConfigure.vue` | File | Modify | Phone | Rows per kind, Save bar after a change, refusals at field | — |
 | `…/mobile/applications/MobileApplicationSettingRow.vue` | File | Modify | Phone | Kind → row + sheet | Inline inputs |
@@ -896,8 +922,8 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `src/backend/services/search-lifecycle-service.ts` | File | Modify | Lifecycle | The run-end rule table: `onTurnEnded`, `onClosed`, `onFollowFailed`, `onRunEnded` (ignores `idle_shutdown`), Stop, recovery | Send |
 | `src/backend/event-handlers/on-run-ended.ts` | File | Modify | Handler | Passes `payload.reason` for RUN_TERMINATED | Rules |
 | `src/backend/services/search-work-queue.ts` | File | Add | Lifecycle | Per-search queue | — |
-| `src/backend/services/search-run-monitor.ts` | File | Modify | Monitor | `isWatched`; signals `turnEnded {interrupted, errorMessage}`, `closed {reason, errorMessage}`, `followFailed`; keeps the turn's last ERROR on the watch entry | Rules |
-| `src/backend/services/search-launch-service.ts` | File | Modify | Launch | `request`, website from sentence, launch message | — |
+| `src/backend/services/search-run-monitor.ts` | File | Modify | Monitor | `isWatched`; signals `turnEnded {interrupted, errorMessage}` (from any of the three turn ends), `closed {reason}`, `followFailed` | Rules; pairing state |
+| `src/backend/services/search-launch-service.ts` | File | Modify | Launch | `request`, website from sentence, launch message; order `startAgent` (no input) → watch → `sendInput` in the per-search queue (CR-004) | — |
 | `src/backend/services/quote-matcher.ts` | File | Modify | Rules | `websiteIn(sentence)` | — |
 | `src/backend/services/tavily-client.ts`, `tavily-search-service.ts` | File | Modify | Tavily | `include_published_date`, `timeRange`, `publishedDate` in output | Key exposure |
 | `src/backend/services/search-read-service.ts` | File | Modify | Read | `request`, `working`, `conversation` | — |
@@ -946,6 +972,8 @@ N/A. The existing layers hold.
 | `leadRepository.replaceForSearch` | Add semantics | `appendForSearch`, `setOrder` | — |
 | `ORDER BY score DESC, position` | DEC-003 | `ORDER BY position` | — |
 | `endRun` at every turn end | Idle shutdown semantics | `shutDownIfIdle` at the turn end; `terminate` only for Stop, `followFailed`/`closed` (other reasons) and recovery | — |
+| The projector's raw `ERROR` case (`application-agent-stream-event-projector.ts`) | A failed turn's fact is `TURN_FAILED`; raw errors vary by runtime (none for native, three for Codex) | `TURN_FAILED` → `ERROR`, once per turn | Run failures outside a turn stay RUN_FAILED |
+| Lead Radar `startAgent(initialInput)` at launch | Misses a first turn that ends before the watch | `startAgent` → watch → `sendInput` | CR-004 |
 | `failureForSignal`, `onStreamSignal` (`search-lifecycle-service.ts:16-29, 98-103`) | Their single rule "fail, then end" is wrong with chat work and idle shutdown (AR-003) | `onTurnEnded`, `onClosed`, `onFollowFailed` and the rule table | Same kinds and texts per cause |
 | Monitor signals `turnCompleted`, `turnInterrupted`, `error` | The failure kind must be the turn's | `turnEnded { interrupted, errorMessage }` | — |
 | `ModelConfigSection.vue`'s inline rule code (thinking state, toggle, dependent edits, defaults/sanitize watch, read-only reason, validation lookup) | Two presentations need one owner | `useModelConfigEditing` | Desktop behavior unchanged |
@@ -1003,7 +1031,7 @@ N/A. The existing layers hold.
    - agent.md;
    - page and chat glue;
    - docs.
-6. **Release order** (only on the founder's word; RELEASE.md files):
+6. **Release order** (in scope, DEC-016; each repository's RELEASE.md; Lead Radar's gate needs one real Tavily search, DEC-009):
    - the AutoByteus release with SDK packages published (contracts, frontend SDK, backend SDK, devkit at a new minor version);
    - then Lead Radar 1.2.0 on the published packages, its listing entry (`requires` frontend 7);
    - until then Lead Radar's branch builds from packed tarballs, and its merge waits for the published versions (R-001).
@@ -1020,7 +1048,7 @@ N/A. The existing layers hold.
 - Codex reports app tools under an MCP-qualified name. Mitigation: the projector and mapper use the declared name (`normalizeCodexAgentToolsToolNameForEvent` exists); the prototype checks it on native; validation checks Codex.
 - The model may ignore ranking and age rules. Mitigation: AC-003/AC-004 judged on a live run; instructions are the only lever (DEC-003, DEC-004).
 - Tavily date coverage is unknown (U-001, DEC-009).
-- A restored 1.1.0 run may keep its 1.1.0 instructions or tool list (the run's stored launch). Mitigation: AC-011 asks a 1.1.0 search for a re-rank on a real node; if it fails, the escalation trigger returns to design (the options then are a fresh run seeded from the search's data, or a restore that refreshes the app's agent definition).
+- A restored run's instructions (CRR-003 CR-005, decided in SR-008, confirmed by the founder in SR-009): the native runtime kept the snapshot's old system message. Fixed at its owner: the native restore puts the current system prompt into the restored working context, as Codex and Claude already do; the tools were already current. It is one replacement at restore, no wider refactor. The other option, a fresh run seeded from the search's data for Lead Radar only, was rejected: it loses the agent's memory of the conversation, needs a second binding per search, and leaves the runtime difference in place for every other app. Remaining risk: Codex honouring `baseInstructions` on `thread/resume`; API/E2E checks AC-011 on Codex live.
 - The team root's split (`tryPrepareShutdownIfQuiet`) touches the delegated team idle path. Mitigation: `shutDownIfQuiet` is rewritten on the split, and its existing tests must stay green.
 
 ## Design Walk (Mandatory)
@@ -1036,11 +1064,17 @@ N/A. The existing layers hold.
 | UC-005 reopen while Codex is signed out (round 2) | Fixed | SR-004's path lost the reason (`resolveAgentRun` swallows it). Now: `restoreAgentRun` rethrows → `RUN_NOT_RESTORED` with the text → Lead Radar clears chat work → the panel shows the text |
 | UC-005 a turn fails (round 2) | Fixed | Live `ERROR` line; at settle the history's `TURN_FAILURE` keeps it; after a reload too |
 | UC-016 first search ends without results (round 2) | Fixed | SR-004: the idle shutdown's RUN_TERMINATED and `closed` raced the `incomplete` rule. Now: the turn end writes `incomplete` after `shutDown:true`; `onRunEnded` ignores `idle_shutdown`; `closed BINDING_ENDED` only unwatches |
-| UC-016 a failed first-search turn (round 2) | Pass | `ERROR` kept on the watch → `turnEnded {errorMessage}` → `run_failed` with that text, as today |
+| UC-016 a failed first-search turn (round 2; SR-009) | Pass | `ERROR` (the turn's end) → `turnEnded {errorMessage}` → `run_failed` with that text, as today |
 | UC-009/UC-016 a stop from Agent activity during chat work (round 2) | Pass | RUN_TERMINATED `user_stopped` → chat work cleared (and the first search fails `run_failed` if running, as today) |
 | UC-015 a developer mounts the panel (round 2) | Fixed | No stylesheet to link; the panel adds its style element |
 | UC-017 Run settings of a live run and of a stopped run (round 2) | Pass | Disabled rows; saved values, edit, Save; rules from `useModelConfigEditing` |
 | Idle shutdown when a step after the preparation fails (round 2) | Pass | Before `finish`: `cancel`, re-attach, rethrow. After: owner Stop, transition written |
+| UC-011 a 1.1.0 search on native, then on Codex (SR-008) | Fixed | Native restore: current system prompt; Codex/Claude: already current; tools current |
+| UC-005 a native turn fails (SR-008) | Fixed | `TURN_FAILED` → one app `ERROR` → panel line → `turnEnded {errorMessage}` → `run_failed` for a first search; a Codex failure gives one `ERROR`, not three |
+| UC-001 the agent gives up in its first turn (SR-008) | Fixed | Watch before the first input: `turnEnded` is seen; the rule table writes `incomplete` after `shutDown: true` |
+| UC-005/UC-016 a Codex turn fails (SR-009, AR-009) | Fixed | Codex: one terminal `ERROR`, no `TURN_COMPLETED` → `TURN_FAILED` → app `ERROR` = the turn's end → panel settles; monitor `turnEnded {errorMessage}` → `shutDownIfIdle` → `run_failed` for a first search, chat work cleared, the run ended (no live run left) |
+| A runtime-global failure during a turn (SR-009) | Fixed | The active turn's `TURN_FAILED` → app `ERROR` = its end, as Codex. If the binding goes FAILED: RUN_FAILED → writes → `shutDownIfIdle` (quiet → ended; not quiet → the next turn end retries) |
+| A native turn fails (SR-009) | Pass | `TURN_FAILED` → app `ERROR`; the trailing `TURN_COMPLETED` of that turn dropped by the subscription: one end |
 | UC-009 Stop in chat work, then a new message | Pass | Terminate → TERMINATED → reopen on next send |
 | UC-011 1.1.0 search | Pass | Reopen; `request` = old target; first message shown as the request |
 | UC-013 delete after chatting | Pass | One binding |
@@ -1065,6 +1099,21 @@ N/A. The existing layers hold.
 | Residual: host size | Continuation service and queue in their own files; the host keeps entries | Ownership Map |
 | Residual: history arguments size | One shared size function for events and history, tested on both | B; File Mapping |
 | Residual: reopen during an app Stop | Reopen keeps `requireApplicationActive` | C; DS-F2 |
+
+## Failure-Origin Response (CRR-003)
+
+| Item | Classification | Answer | Where |
+| --- | --- | --- | --- |
+| CR-005 (AC-011): a reopened 1.1.0 run kept its 1.1.0 system prompt | Design Impact (the escalation trigger fired) | The native restore takes the current system prompt, as Codex and Claude already do (confirmed by the founder in SR-009); a fresh seeded run was rejected (memory lost, a second binding, the runtime gap left for other apps). AC-011 runs again, on native and on Codex live | Evidence; Ownership Map (`WorkingContextSnapshotBootstrapper`); File Mapping; Risks; Task Size escalation trigger |
+| CR-006 (AC-014, AC-005): a failed turn sent no app `ERROR`; SR-005's event order was wrong | Design Impact | The app's `ERROR` is projected from `TURN_FAILED`, one per failed turn, agent and team; the raw `ERROR` case is removed; Lead Radar's pairing then always sees the turn's error before its end, so a failed turn never reads as `incomplete`. The settle's `TURN_FAILURE` stays (history after a reload) | Evidence (corrected); A; DS-F1; "Lead Radar run-end rules"; Removal Plan |
+| CR-004 (Local Fix, carried): first turn missed at launch | Implementation, written into the design | DS-L1 launch order: `startAgent` (no input) → watch → `sendInput`, in the per-search queue; refused first send = launch failure | DS-L1; Ownership Map; File Mapping |
+| CR-003 (Local Fix, carried): earlier pages expire | Implementation | No design change: the cursor's `beforeTurnId` is the replay turn ID (unwrapped with `turnIdOfReplayTurnGroup`), as contract B's "opaque cursor that wraps the history cursor and the page's first turn ID" intends | — |
+
+## Review Response (ARCH-REV-003)
+
+| Finding | Answer | Where |
+| --- | --- | --- |
+| AR-009 a failed turn has no app turn end on Codex or for runtime-global failures | Option (b): the app's `ERROR` is the failed turn's end on every runtime; the subscription drops native's trailing `TURN_COMPLETED` of that turn, so every turn has exactly one end (`TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR`). The panel settles on `ERROR`; Lead Radar's monitor maps each end to `turnEnded` without pairing state; the rule table runs the idle shutdown after RUN_FAILED too, and worker start ends FAILED bindings' runs, so no failed run stays live (U-003). Walk: Codex failed turn, runtime-global failure, native failed turn. API/E2E adds a Codex failed-turn case | A ("Turn ends"); DS-F1 off-spine "One end per turn"; DS-F4; "Lead Radar run-end rules"; File Mapping; Design Walk |
 
 ## Guidance For Implementation
 

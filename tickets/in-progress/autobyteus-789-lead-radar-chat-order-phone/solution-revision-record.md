@@ -99,3 +99,50 @@
 - Other: FU-003 reworded to idle shutdown
 - Classification: Large / High → architecture review, round 2
 - Next action: hand off to the architecture reviewer
+
+### SR-006 — Evidence decision DEC-015 (AC-002's real-Tavily part)
+
+- Phase and classification: Evidence Decision (validation); no requirement or design change
+- Trigger: API/E2E (run `api_e2e_engineer_7600be4a0d244a22adfcad75491bdf0f`): no safe way to make a real Tavily call (no vault key; the environment-variable path is forbidden)
+- Affected IDs: AC-002, REQ-003, U-001, DEC-009
+- Decision: the recorded-answer unit tests, the real-node cases over the Tavily stand-in and the live Codex runs over a dated stand-in corpus serve as AC-002's evidence for this round. The real date coverage stays unproven and stays with DEC-009 (the founder's key). Not accepted as low risk (DEC-004 depends on it). Without a key, this ticket's result names it, and Lead Radar's release gate must show it before a release
+- Approval: Solution Designer for the evidence route; the founder asked again in plain words for the key (credentials)
+- Next action: tell API/E2E; tell the founder
+
+### SR-007 — Releases are in this ticket's scope (DEC-016)
+
+- Phase and classification: Requirement correction (scope)
+- Trigger: the founder (2026-12-12): "this ticket needs to release", and "the release is also in the requirement". The requirements had listed the releases under Out Of Scope ("only on the founder's word"); that was wrong for this ticket
+- Change: Scope Guardrail now holds both releases in order R-001 (AutoByteus release with the SDK packages on npm, then Lead Radar 1.2.0 and its listing entry); the out-of-scope line is removed; DEC-016 added. Done = both released
+- Effect: Lead Radar's release gate (one real Tavily search) makes DEC-009's test key necessary; the founder was asked. AutoByteus beta or stable is chosen by the founder at verification (RELEASE.md). Design unchanged (its release order R-001 already describes the sequence)
+- Next action: the package continues on its route; Delivery releases after its gates
+
+### SR-008 — Design revised for the failure-origin review CRR-003 (API/E2E round 1)
+
+- Phase and classification: Design revision (Design Impact CR-005, CR-006) and one requirement decision (DEC-017); the Local Fixes CR-003 and CR-004 carried in the same implementation round
+- Trigger: code review CRR-003 (`code-review-report.md`, "Failure-Origin Review (CRR-003)", commit `4e64142ecb`), from API/E2E round 1 evidence `evidence/api-e2e/logs/API-09-upgrade-from-1.1.0.log`, `API-05-application-agent-conversation.log`, `PROBE-first-turn-race.log`
+- Affected IDs: UC-001, UC-005, UC-011, UC-015, UC-016; AC-005, AC-008, AC-011, AC-012, AC-014, AC-015
+- Changes (`design-spec.md`, section "Failure-Origin Response (CRR-003)"):
+  - CR-005: the native runtime's restore takes the run's current system prompt (Codex and Claude already do); DEC-017. The seeded-fresh-run option rejected.
+  - CR-006: the evidence row corrected (a failed turn is one `TURN_FAILED`, not "ERROR then TURN_FAILED"); the app's `ERROR` is projected from `TURN_FAILED`, once per turn, agent and team (`TeamAgentEvent` gains `TURN_FAILED`); raw `ERROR` no longer projected. Lead Radar's pairing then always carries a failed turn's message.
+  - CR-004: DS-L1 launch order `startAgent` (no input) → watch → `sendInput`, in the per-search queue.
+  - CR-003: implementation only (cursor turn ID).
+- Prior state: SR-005 (ARCH-REV-002 Pass), SR-006/SR-007 (evidence and release decisions). The branch `codex/autobyteus-789-lead-radar-chat-order-phone` was fast-forwarded to `codex/autobyteus-789-api-e2e` `4e64142ecb` so this revision sits on the latest package
+- Classification: Large / High → architecture review (round 3), then implementation with CR-003/CR-004
+- Remaining gaps: DEC-009 Tavily key (needed for Lead Radar's release, DEC-016); FU-005 (urgent before the 1.2.0 release)
+
+### SR-009 — Design revised for architecture review ARCH-REV-003 (AR-009: a failed turn's end); DEC-017 confirmed by the founder
+
+- Phase and classification: Design revision (Design Impact AR-009); one requirement decision confirmed (DEC-017)
+- Trigger: `design-review-report.md` ARCH-REV-003 (Fail, AR-009, Medium); the founder's messages on old searches (2026-12-12)
+- Affected IDs: UC-001, UC-005, UC-011, UC-016; AC-005, AC-008, AC-011, AC-012
+- Changes (`design-spec.md`, section "Review Response (ARCH-REV-003)"):
+  - The evidence row corrected again: native ends a failed turn with `TURN_FAILED` then `TURN_COMPLETED`; Codex with one turn-terminal `ERROR` and no `TURN_COMPLETED`; a runtime-global `ERROR` retires the active turn.
+  - Contract A "Turn ends": every turn ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR`, on every runtime. The app's `ERROR` is the failed turn's end; the subscription drops native's trailing `TURN_COMPLETED` of a failed turn and re-emitted `TURN_FAILED`.
+  - Panel: `ERROR` settles like any turn end. Lead Radar monitor: each turn end maps to `turnEnded` with no pairing state (off-spine "Turn-error pairing" replaced by "One end per turn").
+  - Rule table: RUN_FAILED runs `shutDownIfIdle` after its writes; unwatch only when `shutDown: true`; worker start terminates ATTACHED and FAILED bindings. No failed run stays live.
+  - Walk rows: Codex failed turn, runtime-global failure, native failed turn. API/E2E adds a Codex failed-turn case.
+  - DEC-017: the founder first said old searches should be left as history, then chose the latest instructions for a continued conversation ("if it is really doable I would go for it"). The SR-008 native restore change stays as designed.
+- Prior state: SR-008 (ARCH-REV-003 Fail on AR-009)
+- Classification: Large / High → architecture review (round 4)
+- Remaining gaps: DEC-009 Tavily key (needed for Lead Radar's release, DEC-016); FU-005 (urgent before the 1.2.0 release)
