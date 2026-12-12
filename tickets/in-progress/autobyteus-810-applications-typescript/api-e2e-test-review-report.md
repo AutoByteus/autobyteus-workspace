@@ -7,11 +7,11 @@
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-006)
 - Investigation Notes Reviewed As Context: N/A (no durable test changed)
 - Solution Revision Record Reviewed As Context: N/A (no durable test changed)
-- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-007), as in CRR-002
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-008; D-10 as in CRR-004)
 - Supplemental Task Artifacts Reviewed As Context: [follow-ups.md](follow-ups.md) (FU-006..FU-008 added by API/E2E)
 - Architecture Review Revision Record Reviewed As Context: N/A
 - Implementation Revision Record Reviewed As Context: N/A
-- Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002, Pass)
+- Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-004, Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Current Code Review Revision ID: `CRR-005` (round 1: `CRR-003`)
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
