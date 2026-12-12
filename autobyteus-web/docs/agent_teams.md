@@ -243,11 +243,16 @@ runs, and Org-internal Team rows) shows one
 universal Team status dot before the slate people-group icon. It shows the
 highest state among the Agents shown under the row, collapsed or not:
 busy (running or starting, pulsing blue) > error (red) > idle (green) >
-offline (gray). Closed task work does not count. A stopped run is gray. A TEAMS
+offline (gray). Closed task work does not count. A stopped run is gray, unless
+a member's latest turn failed and the failure is still open: that member reads
+Error although it is offline, so the Team reads Error (red) exactly when its
+own status is idle or offline and a member's failure is open. A working member
+keeps the Team running (autobyteus-83; liveness, Stop and input keep reading
+the raw status, where offline means not live). A TEAMS
 group row shows the highest status among its runs. So the restored Team above
 reads gray while its Stop button stays. The status is derived on the client
-from the Agent statuses and root liveness. It is not a root lifecycle and does
-not decide Stop, archive or delete. See
+from the Agent statuses, their `last_turn_failed` flags and root liveness. It is
+not a root lifecycle and does not decide Stop, archive or delete. See
 [Agent Execution Architecture](agent_execution_architecture.md) for the rule
 owner.
 

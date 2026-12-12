@@ -1,0 +1,38 @@
+G1a-server-typecheck exit=0
+G1b-web-typecheck exit=0
+G1c-contract-dist exit=0
+G1d-guard-web-boundary exit=0
+G1e-guard-localization-boundary exit=0
+G1f-audit-localization-literals exit=0
+G1g-codegen-check exit=0
+G1h-demo-operation-coverage exit=0
+ALL_DONE
+G2-build exit=0 2026-12-12T00:42:14Z
+G3a-server-unit-own exit=0
+G3b-server-integration-own exit=0
+G3c-autobyteus-ts-own exit=0
+G3d-contracts-agent-presentation exit=0
+G3d-contracts-collaboration exit=0
+G3d-contracts-team exit=0
+G3e-web-own-specs exit=0
+G3-specs-DONE
+G4a-server-architecture-and-incoming exit=0
+G4b-web-incoming-specs exit=0
+G5a-tfc-built-server exit=0
+G5b-ul-scripted exit=0
+G5c-ul16-live-router exit=0
+G5d-mh01-rs10 exit=0
+G5e-lt90-003-and-command-status exit=0
+G4c-server-e2e-incoming exit=0
+G5f-conversation-order exit=0
+G5-DONE
+G5g-ts-live-keep-input exit=0
+G6a-build-mobile-web exit=0
+G6b-phone-probe exit=0
+G6c-desktop-probe exit=0
+G6d-standalone-agent-error-stop-probe exit=0
+G6d-codex-command-failure-detail-probe exit=1
+G6d-agent-org-draft-retention-probe exit=0
+G6d-agent-org-task-team-disclosure-probe exit=0
+G6d-background-agent-renderer-contention-probe exit=0
+G6-DONE

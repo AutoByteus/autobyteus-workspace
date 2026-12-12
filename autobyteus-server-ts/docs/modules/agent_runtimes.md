@@ -166,6 +166,12 @@ progress (several agents, the page) share it, so their runtime processes never
 overlap. The answer resolves as soon as it is complete; the read stays the one
 in progress until its client holds are released.
 
+The query `fallbackLaunchSuggestion(agentDefinitionId, failedRuntimeKind, failedLlmModelIdentifier)` (autobyteus-83,
+same file) is the model picker's suggestion on a failed turn's card: the launch the node would choose among what is
+usable now (this agent's history, then the node's most used; `FallbackChooser.fallbackLaunch` in
+[Model Routing](./model_routing.md)), never the launch that just failed, or `null` when nothing fits. It reads and
+changes nothing; the web lists it first and preselects it.
+
 `readRuntime(kind)` (autobyteus-646) reads one external runtime the same way,
 its limits and models with their blocks, or `null` when it is not installed or
 signed out. It gives a usage limit's scope and reset to the usage-limit detector

@@ -213,6 +213,12 @@ General lifecycle owners:
   made at the first pending save, kept by later saves of the same switch, new after an undo; it is part of the switch key
   `runtime_switch:<runId>:<switchId>`). A second save before the first message keeps the first `from`. No memory file is
   touched by the save.
+- **Whose standing a run has** (`AgentRunHistoryCatalogService.standingOf(runId)`, autobyteus-83: `present`, `archived` or
+  `absent`; it reads only and never enters the write queue). A standalone run answers from its own catalog row. A unit run
+  of an Org container has no row of its own (`recordPreparedUnit`): its metadata's `containedIn` names its Org and it answers
+  from the Org's row, so an Org's agent unit switches like any run (Model Routing's automatic switch, and the person's
+  "Switch model" on a failed turn's card, both through `StandaloneInPlaceRuntimeSwitch`), and an archived Org's unit is
+  refused as "the run was archived", not found-and-switched. `commitRunRuntimeSwitch` asks the same answer inside its queue.
 - The first message makes the switch real in `StandaloneAgentRunLifecycleService.activateSwitched` (the pending field
   decides, inside the same transition lane), through the one `RuntimeSwitchMemory` port (`begin`, `record`, `discard`) in
   this order: `begin` takes a ticket (the switch and the watermark: the ID of the last record the previous agent wrote;
