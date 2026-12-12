@@ -9,6 +9,7 @@
 | SR-005 | Requirements + Design | ARCH-REV-001 Fail (AR-001..009) and the founder's change (no swap rule, `runtime_model`) | Approved (SR-003); Design Ready (SR-004), review Fail | Approved by the founder; Design Ready; Large / High | UC-005..008 changed, UC-006 removed; REQ-002..004/006/010; AC-004/005/009; DEC-005 superseded, DEC-009 | To architecture review (ARCH-REV-002) |
 | SR-006 | Design | ARCH-REV-002 Fail (AR-010, AR-011) | Design Ready (SR-005), review Fail | Design Ready; Large / High | UC-004/005/007/008 (no requirement change) | To architecture review (ARCH-REV-003) |
 | SR-007 | Requirements + Design | Founder: Model Routing off when `runtime_model` is passed (DEC-010) | Approved (SR-005); Design Ready (SR-006), ARCH-REV-003 Pass | Approved by the founder; Design Ready; Large / High | REQ-003/004/007, AC-004; DS-002/003 | To architecture review (ARCH-REV-004); implementation of affected steps on hold |
+| SR-008 | Requirements | Founder: release this ticket | Approved (SR-007) | Approved by the founder | REQ-011, AC-010, DEC-012; Scope guardrail | Delivery releases a beta after the merge; no design change |
 
 ## SR-001 — Explicit local launch requests and transparent receipts (2026-12-12)
 - Initial baseline, new intended behavior proposed. Request from /project_task_manager, founder 10–12 Dec. Task re-read after handover and before approval request. No prior authoritative solution, finding, review or approval.
@@ -113,3 +114,13 @@
 - **Decision (Solution Designer, within the direction):** the environment is this host, used when the Machine load rule allows. The checks run one at a time in a fixed order: build and typechecks, then suites, then two nodes, then packaged UI. Nothing is accepted as unverified. Checked: `uptime` 114/68/48 at 17:08, with the load from other tickets' runs.
 - **Requirements/design impact:** none. Recorded as DEC-011 in the requirements' Decisions.
 - **DEC-011 amended (2026-12-12):** asked by the implementation engineer for CRR-005 / API-F02. When a role has no other work left, it runs its next heavy run anyway, one at a time with capped workers, and records the load. Basis: the founder's word on autobyteus-808 the same day, whose reason is general. Load at 17:41: 22/32/36.
+
+## SR-008 — release required (2026-12-12)
+- **Trigger:** the founder in this conversation: "Release needs to be done for this ticket", then "please write release as requirement".
+- **Requirements change:**
+  - REQ-011 and AC-010 added: a beta release after the merge into personal, following RELEASE.md.
+  - DEC-012: the kind is beta, on the Solution Designer's recommendation; a stable release stays the founder's call.
+  - The out-of-scope "release" is removed; the Success line is extended.
+  - **Approval:** the founder's own words (quoted in Document status).
+- **Design impact:** none. The release is delivery-owned per RELEASE.md, and the design's Change Scope is unchanged.
+- **Next:** the package reaches `/delivery_engineer` through the normal route, with the requirements at SR-008.
