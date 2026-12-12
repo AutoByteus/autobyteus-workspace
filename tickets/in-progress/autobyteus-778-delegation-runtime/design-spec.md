@@ -8,7 +8,7 @@
   - The SR-005 change was approved by the founder in this conversation on 2026-12-12; his words are quoted in the requirements' Document status.
 - **Behavior-defining supplements:** none.
 - **User approval of the design:** not required before review. The founder's standing rule is that an architecture-review Pass counts as design approval. He reviewed the input shape in this conversation and shaped it himself (no swap, the name `runtime_model`, member > team > today).
-- **Design status:** `Ready`.
+- **Design status:** `Ready`. ARCH-REV-003 passed SR-006 (10/10, 2026-12-12), which is the founder's design approval under his standing rule.
 - **Investigation notes:** [investigation-notes.md](investigation-notes.md): E1–E12, P1/P2, A1–A16 (SR-004), A17–A22 (SR-005), A23–A24 (SR-006).
 - **Authorities read (design reading gate, 2026-12-12):**
   - `references/design-principles.md` (all of it);
