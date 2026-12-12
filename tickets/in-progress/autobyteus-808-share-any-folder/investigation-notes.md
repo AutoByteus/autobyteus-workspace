@@ -65,6 +65,19 @@
 | C. Hot-add mounts | — | No | virtiofs on QEMU: no (virtiofsd#97) | narrow | Not possible with Lima (9p and vz cannot; virtiofs not offered) |
 | D. Copy into the computer | No | No | N/A | narrow | Rejected: not live, doubles disk |
 
+## Adding A Folder To A Running VM (SR-003; what was checked, and how)
+
+| Where | Fact | How established |
+| --- | --- | --- |
+| Lima 2.3.1 on the Mac (vz) | Shares are attached only while the VM's configuration is built, before `machine.Start()` (`attachFolderMounts` → `SetDirectorySharingDevicesVirtualMachineConfiguration`, called from `createVM` in `startVM`). No code changes a share on a running VM. Read-only per share: `vz.NewSharedDirectory(mount.Location, !*mount.Writable)`. | Read in Lima's source, `pkg/driver/vz/vm_darwin.go` at v2.3.1 (fetched 2026-12-12). Not measured. |
+| Apple's Virtualization framework | `VZVirtioFileSystemDevice.share` is `{ get set }` on the running device (macOS 12+), and `VZMultipleDirectoryShare` exists, so the framework itself allows changing shares at runtime. Lima does not use it. | Apple documentation (`vzvirtiofilesystemdevice`, `…/share`); an Apple forum thread (732128). Not measured. |
+| `limactl edit --mount` | The docs say nothing about running instances. Mounts go into `lima.yaml`, which applies at start. | lima-vm.io `limactl_edit` (fetched). The package rewrites `lima.yaml` at each start. |
+| QEMU 9p (Linux) | There is no `fsdev_add`, so a 9p share's host side exists only on the command line; `device_add virtio-9p` can only use an fsdev given at start. | QEMU developer list, 2018 (lists.gnu.org qemu-devel 2017-12/msg03856), and libvirt threads. Not rechecked against QEMU 10.2 (the Linux team can check with `query-commands`). |
+| QEMU virtiofs (Linux) | `vhost-user-fs` can be hot-plugged, and Rust virtiofsd now documents `--readonly` (docs.rs virtiofsd 1.14.0). That would be new work: QMP calls and a virtiofsd per share, outside Lima. | docs.rs; libvirt 11.0 notes. Not measured. |
+| Lima on Linux | A changed 9p option on a kept mount applies one boot late; a new mount point applies at once. | Linux P-2c (measured). |
+
+Conclusion: with Lima, a change to the VM's folders needs an engine restart on both OS. Hot-add is possible only by building on Apple's runtime `share` (Mac) or on QEMU's virtiofs hot-plug (Linux), outside Lima: follow-up FU-808-01. One folder fixed from the VM's creation (`~/AutoByteus Shared`, FR-5) avoids restarts for everything put inside it.
+
 ## Unknowns
 
 - ASM-001: freshness of host changes.
