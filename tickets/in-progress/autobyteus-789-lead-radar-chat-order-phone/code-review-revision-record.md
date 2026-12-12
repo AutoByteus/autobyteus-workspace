@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail (Local Fix) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, targeted delta) | Fail (Local Fix) | Pass | CR-001, CR-002 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API/E2E round 1 Fail, F-1..F-4) | Pass | Fail (Design Impact + Local Fix) | CR-003, CR-004, CR-005, CR-006 |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003, full re-audit of the delta) | Fail (CRR-003) | Pass | CR-003..CR-006 (resolved) |
 
 ## Revision Entries
 
@@ -90,3 +91,33 @@ None.
 - Material score or classification changes: category 1 10 → 7 (CR-003, CR-004)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: whether F-1 reproduces with 1.1.0 on the base node was not established; this does not change the owner. FU-005 urgent (release file).
+
+### CRR-004 — Implementation review of IR-003 (SR-008/SR-009): all CRR-003 findings resolved
+
+- Canonical review report updated: `code-review-report.md` (section "Implementation Review Round 4 (CRR-004)")
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Full Re-Audit` of the IR-003 delta (event spine, shared `TeamAgentEvent`, native restore, Lead Radar launch and run-end rules)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003); CR-003..CR-006, AR-009
+- Relevant solution revision IDs: `SR-008`, `SR-009`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003` (AutoByteus `42c2c678ee`, `339712526f`; Lead Radar `ca6e1a3`)
+- Relevant API/E2E revision IDs: API/E2E round 1 (context)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: each CRR-003 finding was verified in the code, and the deadlock fix was checked against the worker's event queue and every user of the search queue. The madge delta adds only planned edges, with no SCC growth.
+- Supported product scenario / material-premise basis changes: CRR-003's contradicted premise (ERROR on a failed turn) is replaced by the design's "Turn ends" contract (SR-009) and implemented.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open (High, Local Fix) | Resolved | IR-003 `42c2c678ee` | `toCursor` unwraps with `turnIdOfReplayTurnGroup`; real-group-ID paging tests through `readHistoryByTurns` |
+| CR-004 | Open (High, Local Fix) | Resolved | IR-003 Lead Radar `ca6e1a3`; SR-008 DS-L1 | launch: `startAgent` → watch → `sendInput` in the search queue; refused send → `failLaunch` + terminate + unwatch |
+| CR-005 | Open (Design Impact) | Resolved as designed | SR-008, DEC-017 | bootstrapper replaces the system message before repair and persist |
+| CR-006 | Open (Design Impact) | Resolved as designed | SR-008, SR-009 (AR-009) | `TURN_FAILED` → `ERROR`; per-subscription turn-end filter; panel settles on ERROR; monitor without pairing |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 7 → 10; all categories 10
+- Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
+- Remaining risks or uncertainty: Known Risk 6 (newest-page read before `whenPersisted`); AC-011 on Codex live; the Codex failed-turn case; Claude Known Risk 1. Docs sync: `application_communication_model.md` should describe the new `ERROR` turn-end rule.

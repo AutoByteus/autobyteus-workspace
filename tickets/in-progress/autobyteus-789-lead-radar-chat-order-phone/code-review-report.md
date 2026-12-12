@@ -14,11 +14,12 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-002`
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (checks IMP-01..IMP-13, 11 deviations, Known Risks)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
+- Relevant Solution / Architecture Revision IDs (round 4): `SR-008`, `SR-009`; `ARCH-REV-003`, `ARCH-REV-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003` (API/E2E failure-origin review; the implementation-review sections below are CRR-002's, kept as context)
-- Current Review Round: 3 (failure-origin)
-- Review Scope: `N/A` (failure-origin round); CRR-002 was `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-004` (implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
+- Current Review Round: 4
+- Review Scope: `Full Re-Audit` of the IR-003 delta. It changes the event spine (projection, subscription), a shared type (`TeamAgentEvent`), the native restore in `autobyteus-ts`, and the Lead Radar launch and run-end rules, beyond the files of CR-003..CR-006. All structural checks were rerun on the delta; evidence for unchanged code is carried from CRR-001/CRR-002
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (round 1, Fail, confidence 76%)
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
@@ -27,12 +28,49 @@
 - Exact Failing Commands: `evidence/api-e2e/scripts/lead-radar-suites.sh tests/e2e/lead-radar.e2e.test.ts` and `… tests/e2e/search-deletion.e2e.test.ts`; `scripts/server-e2e-file.sh tests/e2e/applications/application-agent-conversation.e2e.test.ts`; `RELEASE_FILE=/private/tmp/api789/lr120-nometa/lead-radar-1.2.0.tar.gz scripts/lead-radar-suites.sh tests/e2e/upgrade-from-1.1.0.e2e.test.ts`
 - Failure Evidence Paths: `evidence/api-e2e/logs/` (API-17-worker-log-excerpt.txt, PROBE-first-turn-race.log, API-08-search-deletion.log, API-05-application-agent-conversation.log, API-09-upgrade-from-1.1.0.log)
 - CRR-002 Review Scope Evidence: IR-002 is one Lead Radar commit `7f027b8` (`8ae4532..7f027b8`): `agent-config.json` (+2 tool names), `tests/manifest.test.ts` (+1 case), `lead-radar-model.ts` (−1 constant), `DESIGN.md` (+1 sentence). All inside CR-001/CR-002's files and behavior; no AutoByteus code changed (`480e1a8b23` is ticket docs and a log only). Round-1 evidence for every other check is carried forward.
-- Trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
-- Prior Review Round Reviewed: 2 (`CRR-002`, Pass)
-- Latest Authoritative Round: 3 (failure-origin, `CRR-003`)
+- Trigger (round 4): implementation engineer, IR-003 (AutoByteus `42c2c678ee` on `10ee21e974`, docs `339712526f`; Lead Radar `ca6e1a3` on `7f027b8`)
+- Round-3 trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
+- Prior Review Round Reviewed: 3 (`CRR-003`, Fail)
+- Latest Authoritative Round: 4 (`CRR-004`)
 - Delivery fields: N/A
 
-## Failure-Origin Review (CRR-003, latest authoritative result)
+## Implementation Review Round 4 (CRR-004, latest authoritative result)
+
+Result: **Pass**. Score 10 in every category; no open findings.
+
+### Prior findings
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-003 cursor turn ID | Resolved | `application-agent-conversation-mapper.ts` `toCursor` unwraps with `turnIdOfReplayTurnGroup`, and returns `null` when the first rows have no turn. Tests use real group IDs and page newest → earlier → first through the real `readHistoryByTurns` |
+| CR-004 launch order | Resolved | Lead Radar `search-launch-service.ts`: in `runInSearchQueue`, `startAgent` (no input) → `watchSearchRun` → `sendInput`. A refused send calls `failLaunch`, then `terminate`, then unwatches; a failed watch returns before sending (the queued `followFailed` fails the search and ends the run) |
+| CR-005 restored instructions | Resolved as designed (DEC-017) | `working-context-snapshot-bootstrapper.ts:48-50` calls `MemoryManager.replaceWorkingContextSystemMessage(systemPrompt)` before the tool-protocol repair, the validation and `persistWorkingContextSnapshot`. The controller replaces the leading system message's content (keeping its provenance) or puts one first. An empty prompt keeps the stored message. Live AC-011 stays with API/E2E |
+| CR-006 failed-turn ERROR | Resolved as designed (SR-008/SR-009, AR-009) | The projector maps `TURN_FAILED` → `ERROR` (agent via `readTurnFailedPayload`, team via the new `TeamAgentEvent` variant); the raw `ERROR` case is removed. `ApplicationAgentTurnEndFilter` (per subscription, keyed by producer run) drops native's trailing completed/interrupted end of the failed turn (or of an end with no turn ID) until the next `TURN_STARTED`, and drops a repeated failure of a reported turn (last 32). The mapper reads the turn ID from `turn_id` or `turnId` (runtimes use both). The panel model returns `turn_ended` on `ERROR`. Lead Radar's monitor maps each of the three ends to one `turnEnded`, with no pairing state |
+
+### Traced paths and lifecycle
+
+- The rule table changes: `onRunEnded` for `failed` runs `shutDownIfIdle` after its writes and unwatches only on `shutDown: true`; `onTurnEnded` retries later. `terminateBinding` and `recoverOnStart` now cover FAILED bindings, and the host's `endBinding` accepts FAILED (it refuses only TERMINATED and ORPHANED).
+- Deadlock fix (handoff deviation 15): `watchSearchRun` returns a boolean and queues `followFailed` with `void forward(...)`, because launch and chat both call it inside the search queue that the signal also uses. I checked for a further lock: the worker drains stream events in a per-subscription queue (`application-agent-stream-observer-registry.ts` `enqueue`/`drain`), so a turn end blocked on the search queue does not hold up the `sendInput` reply. No agent tool handler uses the search queue (`git grep runInSearchQueue`: chat, launch and lifecycle only), so a running turn's tools never wait on launch. `sendInput` returns once the run accepts the input (`application-execution-scope.ts` `postAgentInput`), so launch holds the queue briefly; a Stop during it waits only that long.
+- Test expectations moved by IR-003 (snapshot v5, team admission, app WS integration) now assert the new contract more strictly: the WS test checks the delivered sequence `["TEXT_DELTA", "ERROR"]` and that the raw provider secret is absent. None was weakened.
+
+### Structural checks (delta)
+
+- Dependency graph (madge, `10ee21e974` vs `42c2c678ee`, server): new edges are `conversation-mapper → run-history/projection/historical-replay-event-identity`, `stream-event-projector → agent-execution/domain/turn-failure-payload` (replacing `→ agent-run-error-evidence`), and `stream-subscription → turn-end-filter`. There is no new folder edge, and file SCC sizes are unchanged ([6, 10, 400]).
+- Sizes (effective lines): `memory-manager.ts` 481 → 486, `stream-subscription.ts` 258 → 260, new `turn-end-filter.ts` 34, Lead Radar `search-launch-service.ts` 80 → 92. All under the limits.
+- Unused code: Lead Radar `tsc --noUnusedLocals --noUnusedParameters` gives 0 errors; the removed `isDiagnostic` and `requiredErrorMessage` have no remaining callers. (Non-finding: `replaceWorkingContextSystemMessage` returns a boolean that the bootstrapper does not read.)
+- Ownership: the one-end-per-turn rule has one owner, the subscription's filter; the projector only maps events; the panel and Lead Radar consume ends without de-duplicating them. Restore stays in `autobyteus-ts` memory, where the design placed it.
+- Checks recorded (IMP-15..IMP-21): server unit 10,641 passed after 2 recorded fixes; integration rerun after 1 fix; typechecks; `autobyteus-ts` restore 424; SDK 43; Lead Radar 254 passed, build and validate.
+
+### Docs impact (for delivery)
+
+`custom-application-development.md` and `autobyteus-ts/docs/agent_memory_design.md` are updated. `autobyteus-server-ts/docs/modules/application_communication_model.md` (lines 45-52) still describes the stream's `ERROR` only as a redacted message. It should also say that `ERROR` is the failed turn's end, projected from `TURN_FAILED` once per turn, and describe the subscription's one-end rule. This is a documentation sync item, not a code finding.
+
+### Residual risks for API/E2E
+
+- Known Risk 6 (suggestion 1, not done): the newest-page read does not await the memory recorder's `whenPersisted`, so a read right after a turn end might miss its last rows until the next settle.
+- Codex honouring `baseInstructions` on `thread/resume` (AC-011 on Codex live), the Codex failed-turn case, Claude Known Risk 1, and the round-1 cases that were not run.
+
+## Failure-Origin Review (CRR-003, superseded by CRR-004)
 
 Each failing scenario still represents approved behavior. Each was checked against its supported scenario and traced in the production code at `c7bb93bcc9` (AutoByteus) and `7f027b8` (Lead Radar).
 
@@ -281,7 +319,9 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ## Latest Authoritative Result
 
-CRR-003 (failure-origin) supersedes CRR-002's pass:
+CRR-004 (implementation review of IR-003): **Pass**. Score 10/10 in every category; no open findings (CR-003, CR-004 resolved; CR-005, CR-006 resolved as designed in SR-008/SR-009). Recommended recipient: `/api_e2e_engineer`.
+
+CRR-003 (failure-origin, superseded):
 
 - Review Decision: `Fail` (API/E2E failure-origin review)
 - Review Entry Point: `API/E2E Failure-Origin Review`
