@@ -52,3 +52,85 @@ Plan: api-e2e-coverage-investigation.md; record: api-e2e-execution-coverage-repo
 | 2026-12-12 17:35:03 CET | API-10C | Checkpoint | - | Discarded empty base vs base selection. Fix set to 14 files for both. |
 | 2026-12-12 17:35:29 CET | API-10C | Completed | Fail | Same 14 files: base matches, CRR-004 five lower (no increases) |
 | 2026-12-12 17:35:29 CET | API-05 | Completed | Not Tested | 789 whole E2E ongoing at every checkpoint, 808 also testing. No heavy slot under DEC-011. |
+| 2026-12-12 17:46:44 CET | API-10B | Started | - | CR-006 scoped rerun |
+| 2026-12-12 17:46:59 CET | API-10B | Checkpoint | - | Corrected temporary script head declaration order before diagnostic collection |
+| 2026-12-12 17:47:08 CET | API-10B | Completed | Pass | Verified 14; comparator clean |
+| 2026-12-12 17:47:08 CET | API-10C | Started | - | CR-006 scoped rerun |
+| 2026-12-12 17:47:22 CET | API-10C | Completed | Pass | Verified 14; comparator clean |
+| 2026-12-12 17:47:28 CET | API-05B | Started | - | Clean server build |
+| 2026-12-12 17:48:00 CET | API-05B | Completed | Pass | Clean server build; load 42.91, exit 0 |
+| 2026-12-12 17:48:01 CET | API-05W | Started | - | Web typecheck |
+| 2026-12-12 17:49:53 CET | API-05W | Completed | Pass | Web typecheck; load 39.58, exit 0 |
+| 2026-12-12 17:49:53 CET | API-05D | Started | - | Contract dist |
+| 2026-12-12 17:49:56 CET | API-05D | Completed | Pass | Contract dist; load 28.74, exit 0 |
+| 2026-12-12 17:49:56 CET | API-05U | Started | - | Server unit |
+| 2026-12-12 17:50:44 CET | API-05U | Checkpoint | - | Unit suite in progress, package gates green; load recorded on each run |
+| 2026-12-12 17:53:53 CET | API-05U | Checkpoint | - | Running, 19514 bytes captured |
+| 2026-12-12 17:55:20 CET | API-05U | Checkpoint | - | Standalone host spec failure: malformed untyped source suspected. Inspect final trace before fixture correction. |
+| 2026-12-12 17:59:34 CET | API-05U | Checkpoint | - | Running, 40566 bytes captured |
+| 2026-12-12 18:04:35 CET | API-05U | Checkpoint | - | Running, 54255 bytes captured |
+| 2026-12-12 18:08:36 CET | API-05U | Completed | Fail | Server unit; load 28.68, exit 1 |
+| 2026-12-12 18:08:42 CET | API-05HR | Started | - | Host fixture repro |
+| 2026-12-12 18:08:49 CET | API-05HR | Completed | Fail | Host fixture repro; load 21.95, exit 1 |
+| 2026-12-12 18:09:01 CET | API-05H | Started | - | Host fixture corrected |
+| 2026-12-12 18:09:07 CET | API-05H | Completed | Pass | Host fixture corrected; load 19.95, exit 0 |
+| 2026-12-12 18:09:11 CET | API-10H | Started | - | Narrow TS diagnostics after removing fixture casts |
+| 2026-12-12 18:09:26 CET | API-10H | Completed | Pass | 0 diagnostics, 1 test file |
+| 2026-12-12 18:09:28 CET | API-05ST | Started | - | Server typecheck |
+| 2026-12-12 18:10:28 CET | API-05ST | Completed | Pass | Server typecheck; load 19.62, exit 0 |
+| 2026-12-12 18:10:28 CET | API-05IP | Started | - | Integration prep |
+| 2026-12-12 18:10:58 CET | API-05IP | Completed | Pass | Integration prep; load 24.53, exit 0 |
+| 2026-12-12 18:10:58 CET | API-05I | Started | - | Server integration |
+| 2026-12-12 18:12:45 CET | API-05I | Checkpoint | - | Running, 9765 bytes captured |
+| 2026-12-12 18:15:16 CET | API-05I | Completed | Pass | Server integration; load 27.63, exit 0 |
+| 2026-12-12 18:15:16 CET | API-05E | Started | - | Server whole E2E |
+| 2026-12-12 18:17:58 CET | API-05E | Checkpoint | - | Running, 67214 bytes captured |
+| 2026-12-12 18:23:24 CET | API-05E | Checkpoint | - | Running; 62 test files reported |
+| 2026-12-12 18:28:34 CET | API-05E | Checkpoint | - | Running; 87 test files reported |
+| 2026-12-12 18:33:42 CET | API-05E | Checkpoint | - | Running; 130 test files reported |
+| 2026-12-12 18:38:25 CET | API-05E | Checkpoint | - | Running; 181 test files reported |
+| 2026-12-12 18:43:01 CET | API-05E | Checkpoint | - | Running; 235 test files reported |
+| 2026-12-12 18:47:54 CET | API-05E | Checkpoint | - | Running; 338 test files reported |
+| 2026-12-12 18:48:37 CET | API-05E | Completed | Fail | RRB-2 teardown ENOTEMPTY checkpoint-nodejs; 706 passed, 983 skipped |
+| 2026-12-12 18:50:35 CET | API-05ER | Started | - | RRB startup after checkpoint isolation |
+| 2026-12-12 18:50:58 CET | API-05ER | Completed | Pass | RRB startup after checkpoint isolation; load 19.34, exit 0 |
+| 2026-12-12 18:51:10 CET | API-05STR | Started | - | Server typecheck after RRB |
+| 2026-12-12 18:52:25 CET | API-05STR | Completed | Pass | Server typecheck after RRB; load 16.19, exit 0 |
+| 2026-12-12 18:52:25 CET | API-05N | Started | - | Nuxt suite |
+| 2026-12-12 18:57:40 CET | API-05N | Checkpoint | - | Running; 208 test result markers,  2168895 bytes captured |
+| 2026-12-12 19:02:59 CET | API-05N | Checkpoint | - | Running; 480 test result markers,  2426075 bytes captured |
+| 2026-12-12 19:07:36 CET | API-05N | Checkpoint | - | Running; 745 test result markers,  2577567 bytes captured |
+| 2026-12-12 19:09:54 CET | API-05N | Completed | Not Tested | Application update interrupted command before summary; no process left, no exit status. |
+| 2026-12-12 19:09:54 CET | API-05NR | Started | - | Full Nuxt suite |
+| 2026-12-12 19:14:54 CET | API-05NR | Checkpoint | - | Running; 284 test result markers,  2242767 bytes captured |
+| 2026-12-12 19:19:31 CET | API-05NR | Checkpoint | - | Running; 565 test result markers,  2485589 bytes captured |
+| 2026-12-12 19:24:14 CET | API-05NR | Checkpoint | - | Running; 819 test result markers,  2610692 bytes captured |
+| 2026-12-12 19:26:10 CET | API-05NR | Completed | Fail | Full Nuxt suite; load 50.09, exit 1 |
+| 2026-12-12 19:26:33 CET | API-05IC | Started | - | Icon bundle check |
+| 2026-12-12 19:26:34 CET | API-05IC | Completed | Fail | Icon bundle check; load 119.51, exit 1 |
+| 2026-12-12 19:26:34 CET | API-05O | Started | - | Conversation order |
+| 2026-12-12 19:26:54 CET | API-05IX | Started | - | Iconify runtime registry: committed vs generated in memory |
+| 2026-12-12 19:27:10 CET | API-05IX | Checkpoint | - | Corrected diagnostic import: this package exports iconLoaded rather than iconExists. |
+| 2026-12-12 19:27:25 CET | API-05IX | Completed | Fail | Committed lookup false for up, true for down; generated up true; removing it from generated bytes matches committed |
+| 2026-12-12 19:28:08 CET | API-05O | Checkpoint | - | Running; 20 test result markers,  1643561 bytes captured |
+| 2026-12-12 19:29:16 CET | API-05O | Completed | Pass | Conversation order; load 119.51, exit 0 |
+| 2026-12-12 19:29:17 CET | API-04P | Started | - | Projects |
+| 2026-12-12 19:33:45 CET | API-04P | Completed | Pass | Projects; load 96.21, exit 0 |
+| 2026-12-12 19:33:45 CET | API-04J | Started | - | Existing task |
+| 2026-12-12 19:34:26 CET | API-04J | Checkpoint | - | Running; 0 test result markers,    58072 bytes captured |
+| 2026-12-12 19:37:12 CET | API-04J | Completed | Pass | Existing task; load 104.13, exit 0 |
+| 2026-12-12 19:37:12 CET | API-04M | Started | - | Model routing |
+| 2026-12-12 19:39:12 CET | API-04M | Checkpoint | - | Running; 2 test result markers,   797651 bytes captured |
+| 2026-12-12 19:43:48 CET | API-04M | Checkpoint | - | Running; 8 test result markers,  3277290 bytes captured |
+| 2026-12-12 19:45:03 CET | API-04M | Completed | Pass | Model routing; load 32.67, exit 0 |
+| 2026-12-12 19:45:03 CET | API-04 | Started | - | Peer |
+| 2026-12-12 19:48:37 CET | API-04 | Checkpoint | - | Running; 33 test result markers,    24962 bytes captured |
+| 2026-12-12 19:52:51 CET | API-04 | Checkpoint | - | Running; 43 test result markers,    29491 bytes captured |
+| 2026-12-12 19:56:26 CET | API-04 | Completed | Fail | Peer; load 25.78, exit 1 |
+| 2026-12-12 19:56:41 CET | API-04R | Started | - | Peer corrected shared session |
+| 2026-12-12 20:01:27 CET | API-04R | Checkpoint | - | Running; 34 test result markers,    20730 bytes captured |
+| 2026-12-12 20:06:45 CET | API-04R | Checkpoint | - | Running; 52 test result markers,    28778 bytes captured |
+| 2026-12-12 20:10:59 CET | API-04R | Completed | Pass | Peer corrected shared session; load 21.57, exit 0 |
+| 2026-12-12 20:10:59 CET | API-05STP | Started | - | Server typecheck after RC edits |
+| 2026-12-12 20:11:25 CET | API-05STP | Checkpoint | - | Running; 0 test result markers,     1797 bytes captured |
+| 2026-12-12 20:11:56 CET | API-05STP | Completed | Pass | Server typecheck after RC edits; load 71.49, exit 0 |
