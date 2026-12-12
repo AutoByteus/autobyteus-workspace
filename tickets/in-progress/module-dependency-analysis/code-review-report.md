@@ -1,6 +1,78 @@
 # Code Review Report — autobyteus-98 `module-dependency-analysis`
 
-## CRR-002 — Targeted Delta Review of IR-002 (latest authoritative result)
+## CRR-003: Failure-Origin Review of API-REV-001 (latest authoritative result)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. Review Scope: `N/A` (failure-origin round). No scorecard.
+- Trigger: API-REV-001 `Fail`, API-08 (UC-004 / AC-010).
+  - Failed tests: 4 of 1682 (NAS-07/11, NAS-29, E-002, E-004). Also the IMP-08 unit baseline: 11 failures in 6 files.
+  - Branch head `5d6048ca90`. Product and tool code are as reviewed in CRR-002; only documents changed since.
+- Classification: Medium / High (unchanged). Independent source review was required, and this round is the failure-origin exception.
+- Reviewed:
+  - `api-e2e-execution-coverage-report.md` (Cases, AC proof, Preliminary Classification), `api-e2e-coverage-investigation.md`, `api-e2e-revision-record.md`
+  - `follow-ups.md` (FU-009), `evidence-decision-010.md`
+  - evidence: `API-08-server.log`, `API-08-environment.log`, `API-08b-controls.log`, `IMP-08-server-unit.log`, `API-10-parity.log`
+
+### Origin: pre-existing problems, unrelated to this change (FU-009)
+
+**1. The change has no causal path to these failures.**
+
+I checked `git diff a8d348cd22 HEAD` outside `tickets/`. The only server change is three `import type { ApplicationExecutionContext }` specifiers. A type-only import is erased by `tsc` and by vitest's transform, so it loads no module either before or after the change.
+
+- API-10 / IMP-05 found the emitted JavaScript identical for all 3 files.
+- The other changes do not touch the test runs:
+  - `scripts/module-cycles/*`: nothing in `test:e2e` (`pnpm --filter autobyteus-server-ts test --run tests/e2e`) invokes it.
+  - One added root script, `check:module-cycles`.
+  - `TESTING.md` and `docs/design-cases.md`: documents only.
+- No test, fixture, configuration, lockfile or tsconfig changed.
+- Both failing E2E files were last changed long before this branch: `e180c02607` (autobyteus-739) and earlier.
+
+**2. The E2E failures come from the test environment.**
+
+- **NAS-07/11 and NAS-29.** `runs-in-container.ts:10` returns `fs.existsSync("/.dockerenv")`, and `/.dockerenv` exists on this host. So the admission rule for a node running in a container (`network-admission.ts:111`, NA-4) applies instead of the non-container rule the test expects (NA-3). The test does not pin this fact; it has no `vi.mock` of `runsInContainer`.
+  - The unmodified file fails the same way (2 of 23 tests).
+  - A copy whose only change is mocking `runsInContainer()` to false passes 23/23 (API-08b).
+- **E-002 and E-004.** The runner is root (`id -u` = 0), and root ignores `chmod 0555`, so the removal the test means to make fail succeeds. With the root permission override dropped (`setpriv --bounding-set=-dac_override,-dac_read_search`), both tests pass (API-08b).
+
+**3. The IMP-08 unit failures (11 in 6 files) are the same kind.**
+
+- 7 fail identically with the three product files restored to their base text: root permissions (unreadable-package-root ×2, app-config ×1), the known NAS-08 environment failure (private-network-resolver ×2) and the macOS-only allow-list (computer-manager ×2).
+- 3 are an ETag timing flake (user-file-routes F3, F10, F11). Different tests fail on each run, and the code is identical JavaScript that never reaches the changed type.
+- 1 is caused by the run's own flags: the hook-timeout test asserts the default timeout, and the run passed `--hookTimeout=180000`. It passes alone without the flag.
+
+**4. The AC is not blocked.**
+
+- AC-010 asks for identical emitted JavaScript plus the affected cases passing within the mandated suites.
+  - The emit is proven identical (API-10).
+  - The affected cases pass: handle 44, session 14, publication 18, relay 2, architecture, IMP-09 integration and API-10b.
+- UC-004's "preserve existing test outcomes" holds by construction: the same tests run against identical JavaScript.
+- None of the failing tests is an affected case. So this is not this ticket's problem or a prerequisite (ticket-scope). It is a follow-up.
+
+**5. Review gap: none.**
+
+The failures depend on the runner (Docker marker, root, a timing flake, command flags), not on source the review could have caught. CRR-001/CRR-002 stand. No finding or score changes.
+
+### Follow-up
+
+- FU-009 is already recorded (API/E2E, urgent, sent to `/project_task_manager` 2026-12-12, linked to autobyteus-16). It covers this.
+- Its row names the NAS cases. E-002/E-004 fall under its "non-root runner" action, and the unit failures under its IMP-08 reference. I added no new follow-up.
+
+### Classification and route
+
+- Not a source defect and no `Local Fix` in this ticket: no implementation or test-code change is required.
+- Returned to `/api_e2e_engineer` with FU-009, to record API-08 and the IMP-08 baseline failures as out of scope.
+- API/E2E does not need to rerun the affected suites for this.
+- The pre-merge holds API/E2E carries are unchanged:
+  - DEC-010 hosted five-target build at Delivery
+  - the strict check against a freshly fetched `origin/personal`
+  - user approval of the TESTING.md wording
+
+### Note on the working tree
+
+`git status` shows `autobyteus-web/docker-compose.yml` and one `tickets/done/.../electron-mac-build-latest.log` as modified. Neither has a content diff (`git diff --stat` is empty), and the compose file is a symlink whose target is unchanged. Only its file metadata changed, which matches API/E2E's note. Nothing to act on.
+
+---
+
+## CRR-002 — Targeted Delta Review of IR-002
 
 - Review Entry Point: `Implementation Review`, round 2. Scope: `Targeted Delta Review` of `a0f15e2a44..0e0ce86738`.
   - It touches only CR-001's files: `source-index.mjs` (+5 net) and the two tests.
