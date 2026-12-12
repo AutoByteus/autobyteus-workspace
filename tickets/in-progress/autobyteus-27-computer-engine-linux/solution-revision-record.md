@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-005 | Design (evidence) | 808's freshness question (REQ-010) | P-2c | Approved (engine) | Approved; DEC-009 added | DEC-009, REQ-005 | design spec Ready |
 | SR-004 | Requirements | 808 first (founder); folder rules out of 27 | PTM 2026-12-12 | Approved (engine) | Approved (linux-x64), scope narrowed | UC-004, REQ-004, REQ-005, AC-007, DEC-004, DEC-008 | design spec next |
 
 ## Revision Entries
@@ -58,3 +59,15 @@
 - Code to drop: none (the branch has ticket documents only, `git diff --name-only origin/personal...HEAD`).
 - Approval: scope narrowed by the founder's own decision; no intended behavior of this ticket changed beyond moving its owner.
 - Next action: the design spec for the Linux engine build, then classification and routing; implementation does not merge before 808 and the Mac rerun.
+
+### SR-005 — 9p freshness (P-2c) and the design spec
+
+- Phase: Design (evidence-only; no intended behavior changed). Classification: technical decision.
+- Trigger: autobyteus-808's Solution Designer asked for a Linux measurement for its REQ-010 (a host change visible in a running computer within 5 s).
+- Evidence: `evidence/P-2c/summary.md` (two real-VM runs on this machine, cleaned up).
+  - Lima's default `fscache` serves stale contents for changed files (more than 30 s).
+  - `mmap` is live (≈0.08 s) at 0.17 s per 100 MB.
+  - Lima applies a changed 9p option one boot late.
+- Affected: DEC-009 added (`mmap` on every 9p mount); `design-spec.md` written on SR-004 + DEC-009.
+- Approval: not needed (no behavior change; it makes REQ-005 hold).
+- Next action: the result to the Mac SD (copy to the PTM); classify and route the design.

@@ -128,3 +128,13 @@ All read-only (evidence/P-2/readonly-probes.md).
 | --- | --- | --- | --- | --- |
 | `evidence/P-2/readonly-probes.md` | raw read-only probe output | UC-001…UC-006 | current | evidence, no approval |
 | 770 `linux-slice-handoff.md`, `770-follow-ups.md` (Task context files) | the Mac team's input | all | input | — |
+
+## P-2c — 9p freshness (2026-12-12, Measured)
+
+- Asked by autobyteus-808 (REQ-010). Real VM, two runs, cleaned up.
+- Probe: `probes/p2b/fresh-linux.mjs`. Evidence: `evidence/P-2c/summary.md`, `fresh.json`, `fresh-run2.json`.
+- Lima's read-only default `fscache` (`defaults.go:47`) serves a changed file's old contents for more than 30 s. New and deleted files show at once.
+- `mmap` and `none` show every change at the first poll (≈0.08 s).
+- 100 MB read from the host page cache: `mmap` 0.17 s, `none` 1.1 s, `fscache` 0.16 s / 0.08 s.
+- Lima writes the 9p options into cloud-init's mounts at every start (`cidata.go:259`), but the mount in force is the previous boot's option. On the first boot after Install the mounts are new and take the option at once.
+- Decision: DEC-009 (`mmap` on every 9p mount).

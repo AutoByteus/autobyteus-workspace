@@ -99,7 +99,10 @@ const vmYaml = (ctx, hostFolders) => {
   const l = layout(ctx);
   const memoryGiB = Math.max(4, Math.floor(os.totalmem() / 2 ** 30 / 2));
   // Every host folder at /host<path> in the VM (Lima refuses /home, /tmp, /usr … as mount points, validate.go:186).
-  const mounts = hostFolders.map((f) => `- location: ${JSON.stringify(f.path)}\n  mountPoint: ${JSON.stringify(`/host${f.path}`)}\n  writable: ${f.writable}`).join("\n");
+  // P-2c (808's REQ-010 question): the read-only mounts' 9p cache, when the probe names one (Lima's default: fscache).
+  const roCache = process.env.AB27_9P_RO_CACHE?.trim();
+  const cacheOf = (f) => (!f.writable && roCache ? `\n  9p:\n    cache: ${JSON.stringify(roCache)}` : "");
+  const mounts = hostFolders.map((f) => `- location: ${JSON.stringify(f.path)}\n  mountPoint: ${JSON.stringify(`/host${f.path}`)}\n  writable: ${f.writable}${cacheOf(f)}`).join("\n");
   return `vmType: qemu
 os: Linux
 arch: x86_64

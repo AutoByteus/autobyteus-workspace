@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-002); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -140,6 +140,7 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | --- | --- | --- | --- | --- |
 | `evidence/P-2/readonly-probes.md` | P-2 read-only evidence | all | current | evidence |
 | `evidence/P-2b/summary.md` | P-2b real-VM evidence (`/host/<dir>` layout) | REQ-001…REQ-005 | current | evidence |
+| `evidence/P-2c/summary.md` | 9p freshness and read speed (asked by 808) | REQ-005, DEC-009 | current | evidence |
 | `folder-sharing-handoff-to-mac.md` | what went to the Mac's 808 | UC-004, REQ-005 | sent | evidence |
 
 ## Assumptions
@@ -163,6 +164,7 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | DEC-005 | x86_64 firmware | one package less in the step | UEFI (needs `ovmf`) / SeaBIOS (`firmware.legacyBIOS: true`, part of `qemu-system-x86`) | The Ubuntu cloud image is built for both; SeaBIOS keeps the step to two packages. **SeaBIOS**; P-2b confirms the boot. | Solution Designer | Decided (P-2b confirms) |
 | DEC-006 | linux-arm64: how to prove it | AC-008; a supported platform | A: an arm64 Linux machine with KVM (a Raspberry Pi 5 with 8 GB, or a Linux arm64 machine the founder has) reached as a node / B: offer `linux-x64` only now, `linux-arm64` its own Task when such a machine exists (narrows REQ-011: needs the founder) / C: ship `linux-arm64` untested | arm64 differs in what can break: UEFI firmware package, `qemu-system-aarch64`, KVM on arm64 boards, the image. Shipping it untested (C) offers a platform we never ran. **Recommend A if the founder has or buys such a machine; otherwise B.** | Founder | Needs user |
 | DEC-008 | May a shared folder be a root itself (all of `/mnt`, `/tmp`; on the Mac `/Volumes`, `/private`)? | the container should never get a root (Mac PTM point 3) | today `within` accepts equality / strictly inside a root | A root whole gives a computer everything under it (other drives, every temp file); nothing needs that. **Strictly inside a root, on both OS** (one-line tightening, unit tests). Mac PTM agrees (2026-12-12: the root rule came with 770's a43d212707, in no release; no stored computer has an equal-root folder). Conditions: the refusal says what to pick instead (a folder inside it); per-platform tests through `platform` (equal-root refused, inside accepted, Mac roots unchanged); a Mac delta list sent to the PTM when the design is final; the Mac's real-VM checks (CEL-03, CMP) rerun before the merge, arranged by the Mac PTM. | Founder (asked by the PTM) | Withdrawn from 27 (SR-004): 808 decides what may be shared |
+| DEC-009 | The read-only 9p mounts' cache | REQ-005 / 808's REQ-010: a host change must show in a running computer within 5 s | Lima's default `fscache` / `mmap` / `none`; measured in P-2c (`evidence/P-2c/summary.md`) | `fscache` never showed changed contents within 30 s (new and deleted files were at once); `mmap` and `none` showed every change at the first poll (≈0.08 s); 100 MB read: `mmap` 0.17 s, `none` 1.1 s. **`mmap` on every 9p mount, set explicitly.** Lima applies a changed option one boot late, so it is in the VM description from 1.0.0. | Solution Designer | Decided (P-2c) |
 | DEC-007 | Using this machine for Phase 2 | Task constraint 1 | see the recommendation file §4 | **Recommend yes**, with the scope named there: QEMU installed by the founder (one command, ~110 MiB in `/usr`); everything else under `/var/tmp/ab27…` on the SSD, peak ≤ 25 GiB, deleted afterwards; one VM at a time; never the founder's nodes; secrets only through the test vault; a cleanup report at the end (Mac PTM, §3b). **Location changed by the founder (2026-12-12): "my SSD … possibly broken … better to use just normal disk": all test data on the HDD under `/home/ryan-ai/hdd_drive/ab27/`; nothing on the SSD** (the 0.9 GiB downloaded to `/var/tmp/ab27` moved there, re-verified, `/var/tmp/ab27` removed). | Founder | Decided: yes (founder 2026-12-12) |
 
 **SR-004 (2026-12-12):** the founder confirmed that autobyteus-808 merges first and owns `computer-folders.ts`, the folder mechanism, C-2 and the Mac package's `hostFolders`. This ticket adds no Linux roots; DEC-004 and DEC-008 are withdrawn here; REQ-005 and AC-007 now say that 808's behavior works on Linux, checked live here after the rebase. 808's mechanism is not final until the founder approves 808's design; this ticket designs against the `/host/<dir>` layout until then.
