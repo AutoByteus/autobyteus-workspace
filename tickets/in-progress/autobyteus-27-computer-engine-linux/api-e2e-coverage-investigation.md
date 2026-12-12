@@ -1,5 +1,7 @@
 # API/E2E Coverage Investigation — autobyteus-27 Computer Engine on Linux hosts
 
+**HOLD — 2026-12-12, PTM via Solution Designer (Linux autobyteus-27 / Mac -800).** The pre-808 plan below is historical. No old-contract build, test, probe, keyless run or rerun is authorized. The Mac 808 handoff (SR-018, ARCH-REV-002, plus CR-6 at extensions `d2bf61e`) supersedes draft C-2 assumptions. See the execution report's Latest Authoritative Result for the restart conditions.
+
 The plan: what must be proven, how, the decisions about existing tests, and the planned cases. Results are in `api-e2e-execution-coverage-report.md`.
 
 ## Investigation Meta

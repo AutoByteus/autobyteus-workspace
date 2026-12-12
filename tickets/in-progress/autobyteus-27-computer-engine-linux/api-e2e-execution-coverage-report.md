@@ -1,5 +1,7 @@
 # API/E2E Execution Coverage Report — autobyteus-27 Computer Engine on Linux hosts
 
+**HOLD — 2026-12-12.** The cases, proof and scores below describe the old contract only. They are not approval or a confidence score for the 808-based Linux build. No API/E2E result has been forwarded.
+
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
@@ -123,7 +125,7 @@ A note on the run itself: a diagnostic node (08:00–08:02) overlapped API-05's 
 
 ## Latest Authoritative Result
 
-- Result: waiting for the rebase. No result is sent this round.
+- Result: on hold by PTM via Solution Designer (autobyteus-27 / Mac -800). No old-contract builds or tests, including probes, keyless checks or queued reruns.
   - Both decisions arrived (SR-011, commit `f506298446`):
     - DEC-010: API-13 is required; the vault is requested of the founder.
     - DEC-011: the clone at `/home/ryan-ai/hdd_drive/w`.
@@ -137,9 +139,5 @@ A note on the run itself: a diagnostic node (08:00–08:02) overlapped API-05's 
 - Notes:
   - AC-006 needs no evidence decision: API-05 and API-06 prove it without a root change.
   - "Install again" said twice: recorded by the Solution Designer as follow-up FU-27-01 (low; core's 770 composition), not this ticket.
-  - How work resumes:
-    1. When the rebased commits arrive, write the rerun plan (API-12) and build.
-    2. Clone to `/home/ryan-ai/hdd_drive/w` and run API-08 there.
-    3. Run API-09, then API-11, then API-13. Check `pnpm test-vault status` for API-10.
-    4. Rerun API-01, and API-05 only if the rebase touched the host check.
-    5. Delete the clone by its exact path and record it in the cleanup report.
+  - Restart only on a renewed Linux review handoff after autobyteus-808 lands in **both** core and extensions and both Linux branches have been rebased. Reassess coverage against the resulting commits, not the pre-808 plan. Keep HDD-only storage, test isolation and vault rules. No merge or release without founder, 808 and Mac checks.
+  - Authority for the 808 contract: Mac `linux-handoff-note.md` and accompanying 808 design (SR-018, ARCH-REV-002, plus CR-6; extensions `d2bf61e`). Linux AC-012 is a separate gate. A QEMU refusal of `/host/r` or `/host/w` or a different in-place Docker swap (DS-015) goes immediately to the Solution Designer as Design Impact for PTM. No such check has run against the new contract.
