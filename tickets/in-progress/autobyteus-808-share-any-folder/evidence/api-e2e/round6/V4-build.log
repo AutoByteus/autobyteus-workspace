@@ -1,0 +1,12 @@
+# V4-build Sat Dec 12 23:58:05 CET 2026 b107081ab4 eeb89b5 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false pnpm -C autobyteus-server-ts run build:full
+23:58  up 11 days,  6:22, 9 users, load averages: 22.55 16.03 14.53
+
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/ab808w/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:36759) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

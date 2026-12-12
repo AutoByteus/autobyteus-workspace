@@ -7,6 +7,7 @@
 | API-REV-003 | CRR-007 Pass, round 3, code reviewer | SR-024/025 DEC-042/043 / ARCH-REV-003 / IR-004/005 | Fail F-808-2, 78.6% | Pass, 95% |
 | API-REV-004 | CRR-009 Pass, round 4, code reviewer after DR-001 | SR-026 DEC-044 / ARCH-REV-003 / IR-006 | Pass, 95% before base refresh | Pass, 95% on merge |
 | API-REV-005 | CRR-011 Pass, round 5, code reviewer after DR-002 | SR-026 DEC-040/041/044 / ARCH-REV-003 / IR-007 | Pass, 95% on beta.7 | Pass, 95% on beta.8 |
+| API-REV-006 | CRR-013 Pass, round 6, code reviewer after DR-003 | SR-027 DEC-045 / ARCH-REV-004 / IR-008 | Pass, 95% before contract correction | Pass, 95% on contract 4 |
 
 ## API-REV-001 — Mac real engine and interrupted-start recovery
 
@@ -52,3 +53,9 @@ No new permanent tests. Eight CRR-008 paths unchanged, phone file replaced with 
 - Trigger: /code_reviewer, code-review-report.md CRR-011 Pass, IR-007 Local Fix (38db0eeebc, 5e81330a61 into c69052d922). No behavior or authority change. Prior failure resolution: none pending; F-808-1/2 remain resolved under R2/R3. DR-002 lacked merged evidence; IMP-60…69, PANEL CP-02 and the peer-path assessment now cover the intersections.
 - Reused the eight reviewed paths and earlier unaffected proof. No new durable change. Isolated offline copies, no install; existing panel probe on a new guest, seven successful checks including a fresh stream for the matching computer. No live model rerun: DELEGATION trace, IMP-69 and R1 CMP-03/06 and DSK-06 cover the no-choice peer effects. Retain the final CMP for DEC-040.
 - Canonical investigation and execution report API-REV-005, including Cases and Acceptance-Criteria Proof; evidence/api-e2e/round5. API-REV-004 Pass 95% → 92.1% post-repository → Pass 95%. No failure IDs added; proportional test review requested. Prior Lows, final Mac and separate Linux gate unchanged. No release.
+
+## API-REV-006 — DR-003, released hosts and the version-4 engine
+
+- Trigger: /code_reviewer, code-review-report.md CRR-013 Pass. IR-008 after ARCH-REV-004 and SR-027/DEC-045. Validation pair b107081ab4 + X eeb89b5, skills c30007e. Prior API-REV-005 Pass 95%, CRR-012. No durable delta by API/E2E; IR-008 revised the CEL-01 and stand-in fixtures.
+- DR-003 Design Impact: released beta.6–8 would install the previous package and fail on start. Resolved by version 4, not a compatibility fallback. IMP-70: all three refuse before Install. CEL-01: 5 too new, 4 offered. SKL-02/03: verified catalog, actual Install, real plain computer and only four specified mounts. Initial probe expected temp write access contrary to REQ-014; corrected with test disk and proved both denial and grant on rerun. No new product failure. F-808-1/2 remain resolved.
+- Updated canonical investigation, execution report Cases and Acceptance-Criteria Proof, evidence/api-e2e/round6. Repository 92.9% → final Pass 95%. Request proportional test review. CR-11 Low. Delivery still needs strict module cycles after base integration and the separate DEC-040 Mac gate. DEC-041 Linux gate unchanged. No release.

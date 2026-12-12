@@ -8,22 +8,22 @@ Paths: `S/` = `autobyteus-server-ts/`, `T/` = this ticket folder, `EV/` = `T/evi
 
 - Requirements Doc: `T/requirements-doc.md`
 - Investigation Notes: `T/investigation-notes.md`
-- Solution Revision Record: `T/solution-revision-record.md` (through SR-026, DEC-044 on implementation branch at 786ec28d95; DEC-040 and DEC-041 still apply)
+- Solution Revision Record: `T/solution-revision-record.md` (through SR-027, DEC-045 at efa4fc5d82; DEC-040 and DEC-041 still apply)
 - Design Spec (required on every route): `T/design-spec.md`
 - Supplemental Task Artifacts: `T/shared-folders-flow.md`, `T/product-design-brief.md`, `T/evidence-decision-dec-040.md`, `T/linux-handoff-note.md`, `T/probes/p2/` (fetch.sh, walk.mjs)
 - Design Review Report: `T/design-review-report.md`
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
 - Implementation Handoff: `T/implementation-handoff.md`
 - Implementation Revision Record: `T/implementation-revision-record.md`
-- Code Review Report: `T/code-review-report.md` (CRR-011, Pass; CR-8, CR-9, CR-10 open Low; also api-e2e-test-review-report.md CRR-008 and CRR-010)
+- Code Review Report: `T/code-review-report.md` (CRR-013, Pass; CR-11 open Low; also api-e2e-test-review-report.md through CRR-012)
 - Code Review Revision Record: `T/code-review-revision-record.md`
 - Delivery Revision Record (delivery re-entry only): delivery-revision-record.md and release-deployment-report.md on codex/autobyteus-808-share-any-folder (untracked, read in place)
-- Relevant Delivery Revision IDs: DR-001 and DR-002 (base conflicts, Local Fix)
+- Relevant Delivery Revision IDs: DR-001 and DR-002 (base conflicts, Local Fix); DR-003 (Design Impact, host contract)
 - API/E2E Revision Record (created after the first completed result): `T/api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-005`
-- Current Investigation Round: 5 (IR-007, ARCH-REV-003, CRR-011 after CRR-010 and DR-002; see deltas at end)
+- Current API/E2E Revision ID: `API-REV-006`
+- Current Investigation Round: 6 (IR-008, ARCH-REV-004, CRR-013 after CRR-012 and DR-003; see deltas at end)
 - Initial trigger: `/code_reviewer` CRR-002 Pass, ready for API/E2E; Solution Designer's evidence decision DEC-040 (option A with A′-1: real-VM runs on this Mac, test-owned only); the user, directly: "Don't have to wait for the load" (overrides DEC-040's load ≤ 20 wait; every other DEC-040 condition holds).
-- Prior Investigation Reviewed: API-REV-001 through API-REV-004, including F-808-1 and F-808-2, both resolved. Round 3: /code_reviewer after the full update-path re-audit. The subsequent receipt in 3146d2047d only updates implementation records, not the validation tree.
+- Prior Investigation Reviewed: API-REV-001 through API-REV-005, including F-808-1 and F-808-2, both resolved. Round 3: /code_reviewer after the full update-path re-audit. The subsequent receipt in 3146d2047d only updates implementation records, not the validation tree.
 - Latest Authoritative Investigation: this file
 
 Initial tested commits: superrepo `92cd7ce4c1` (implementation `e49777df4c` + review `a5c1271019` + SR-021/DEC-040 docs), extensions `a0eb4a5`, skills `c30007e`.
@@ -280,3 +280,11 @@ None.
 - PANEL CP-02 (UC-024; supports UC-015, AC-019/024): the incoming result extraction and ToolCallIndicator meet the 808 computer list and Open path. Require a single Open on the successful create_computer, none on the executing card, then disconnect and click and see a new View stream for that particular ID. Use the full existing single-journey computers-panel-probe.mjs (no case switch); browser, Nuxt, actual VNC in the isolated VM, stub list and connection bridge. No claim about authorization from that stub.
 - DEC-040 plus load override; no host programs or package installs (DEC-044's clone install was specific to DR-001). Use a new private clone at 38db0eeebc with isolated copies of the implementation worktree's existing dependencies and web contract dists; current checked pins, one test engine at a time, no host Docker or installed app. Clean up the page/container, test guest via helper --remove and scratch by exact path. No new desktop package, worker, migration, phone or recovery proof needed on this intersection.
 - Setup detail: leave the three tracked contract dists in W; copy only the two untracked application SDK dists. Web uses cached 10.28.1, root 10.28.2. Both present locally; no fetch/install. No change to a test. Mobile-turn-failure-cases.mjs differs from beta.7, including tighter frame capture and switch verification in MSP-83-5, but is exactly the incoming base 5e81330a61 version. No 808 edit left there; do not extend R4's execution claim to the new base probe (IR-007; IMP-67 checks mobile case IDs).
+
+## API-REV-006 — DR-003 released host contract (SR-027, DEC-045)
+
+- /code_reviewer, IR-008 / CRR-013 after ARCH-REV-004. Fast-forward from API-REV-005 through 6fc6cc5320 (its receipts, CRR-012) to e69fa6cbb3. Validation pair b107081ab4 + X eeb89b5; skills c30007e. Read the DR-003 delivery records in place, approved SR-027, C-2 version boundary and guidance, review and implementation deltas incl legacy removal and persisted-data checks. Same TESTING.md, AGENTS.md, shared reuse rules, DEC-040 and load override. No new base merge, build-input change or altered persistence. CR-8/9/10 fixed (comment, log, import move); CR-11 wording only.
+- First address DR-003: reuse IMP-70's check of the actual three released tags, IMP-71…76/78/79/81 on reviewed code incl role parser and packer negatives and moved import. IMP-77/80 are not strict passes; the changed upstream branch awaits delivery integration. Reuse earlier API results except where the new version boundary meets real installation and start. No new phone, provider, desktop or VM upgrade run: no other change reaches those behaviors, package executable differs only in comments. No fallback or old-engine reader. Stand-in helper and CEL refusal fixture updated by IR-008 (4 and 5 respectively), Still Valid; recheck CEL-01 on a fresh isolated built node. Earlier eight API test paths remain valid, no additional durable coverage planned.
+- SR-027 / REQ-012, AC-004/005, UC-006/014: SKL-02/03 focused final-pair probe. Use current package unmodified from X in a verified test-only catalog, actual GraphQL offer and Install, two test-owned listed folders outside the node home and data, one Read and one Read, write. Create a plain computer through the node. Require exactly four VM shares incl AutoByteus-Shared and computers, exact paths and modes, guest root RO write denial even after remount attempt, host-owned RW write through the computer. Check no unrelated host root, home/data siblings or marker, no host Docker. Destroy and Remove through the product. Temporary probe only: the durable SKL-03 has a third added folder and old-pin prerequisites, and QR-002 alone bypasses app discovery. No change to those tests.
+- W=/private/tmp/ab808w detached on reviewed code. No package install: private copies of existing local dependencies and generated prerequisites, rebuild the server, no user app or Desktop, no real provider. New engine and all test data disposable. No release catalog, release signing or publication.
+- SKL-03 fixture correction: the first probe requested write access on a path under the test temp root outside HOME. REQ-014 permits Read only there (computer-folder-refusals.ts:148, shared-folders.ts:135). Correct the test setup, not the product. Repeat that PATCH as an explicit negative for alpha; use the existing SKL disk setup with hdiutil and the disposable /Volumes path for inputs. Keep home and node data otherwise unlisted. Fresh Install required as the failsafe removed the first VM.

@@ -1,0 +1,7 @@
+# V4-cleanup Sun Dec 13 00:08:44 CET 2026 b107081ab4 eeb89b5 macOS arm64 | confirm case teardown; trash exact test paths
+Both helpers confirmed no VM process. No remaining machine folder, container, computer or host Docker calls.
+No remaining processes with these private test paths (including limactl, VZ and test nodes); test disk detached. No tracked changes in W.
+Sun Dec 13 00:08:45 CET 2026 removed /private/tmp/ab808w by exact name to macOS Trash
+Sun Dec 13 00:08:46 CET 2026 removed /private/tmp/ab808t by exact name to macOS Trash
+Sun Dec 13 00:08:46 CET 2026 removed /private/tmp/ab808d by exact name to macOS Trash
+OK
