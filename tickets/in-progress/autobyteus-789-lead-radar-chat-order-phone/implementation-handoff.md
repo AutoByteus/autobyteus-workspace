@@ -16,7 +16,7 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-
   - `<ticket>/evidence/prototype/`.
 - Design review report: `<ticket>/design-review-report.md`.
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md`.
-- Triggering rework report: N/A (initial round).
+- Triggering rework report: `<ticket>/code-review-report.md` and `<ticket>/code-review-revision-record.md` (CRR-001, Fail, Local Fix CR-001 and CR-002), for IR-002.
 
 ## Current Implementation Summary
 
@@ -45,7 +45,10 @@ Two code bases on two branches.
 - The IR-001 documents commit: this handoff, the revision record and the evidence.
 
 **Lead Radar** (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app`)
-- Branch `codex/autobyteus-789-chat-order-phone`, base `bbf2ced`, commits `d091a1f` (the feature) and `8ae4532` (the migration test extended to the design's 1.1.0 free-text dates), version 1.2.0.
+- Branch `codex/autobyteus-789-chat-order-phone`, base `bbf2ced`, version 1.2.0. Commits:
+  - `d091a1f`: the feature;
+  - `8ae4532`: the migration test extended to the design's 1.1.0 free-text dates;
+  - `7f027b8` (IR-002): the agent selects `rank_leads` and `rewrite_drafts` (CR-001), with a test that the agent's `toolNames` equal the declared tools, and `TAVILY_TIME_RANGES` removed (CR-002).
 - Migration 002 (`target`→`request`, `chat_work_since`).
 - The `canWork` gate; add semantics for `submit_leads` and `submit_drafts`; new `rank_leads` and `rewrite_drafts`; `ORDER BY position`.
 - Monitor `turnEnded`, the run-end rule table and the per-search queue; the chat service (chat work → reopen → watch → send).
@@ -55,13 +58,14 @@ Two code bases on two branches.
 - It builds from locally packed SDK tarballs (`.local-sdk/`, gitignored) until publication.
 
 **Revision IDs**
-- Implementation cycle: `Initial`.
+- Implementation cycle: `Rework` (IR-002 after CRR-001; IR-001 was the initial round).
 - Implementation revision record: `<ticket>/implementation-revision-record.md`.
-- Current implementation revision ID: `IR-001`.
+- Current implementation revision ID: `IR-002`.
 - Related solution revision IDs: SR-005.
 - Related architecture-review revision IDs: ARCH-REV-002.
-- Related code-review, API/E2E and delivery revision IDs: N/A.
-- Triggering finding IDs: N/A.
+- Related code-review revision IDs: CRR-001.
+- Related API/E2E and delivery revision IDs: N/A.
+- Triggering finding IDs: CR-001, CR-002.
 
 ## Routing Classification (Mandatory)
 
@@ -92,12 +96,12 @@ Two code bases on two branches.
 | UC-004 | Page mounts the framework panel for the selected search's binding | `app.ts` (`mountAgentChat` once, `showSearchInChat` → `setConversation` keyed by binding), `search-chat.ts` (`searchConversation`) | Done (render check) |
 | UC-005 | Message → `sendChatMessage` → reopen if needed → watch → send; refusals shown | Lead Radar `search-chat-service.ts` (inside `runInSearchQueue`); framework `ApplicationRunBindingContinuationService.reopen` (`restoreAgentRun` / `restoreForInput` first, then `attachBinding({awaitInitialAttached})`; refusal `RUN_NOT_RESTORED` with the node's text); panel `presentUserMessage` drops the launch prefix | Done. Unit tests on refusal and order. Real restore is AC-005/AC-010 (real node) |
 | UC-006 | `submit_leads` and `submit_drafts` add; each accepted call notifies; page redraws and adds a note with Show | `search-result-service.ts`, `tool-call.ts` (`countOf`), `change-notes.ts`, `app.ts` (`showInPage`) | Done. Unit and render check |
-| UC-007 | `rewrite_drafts` replaces the text and resets the decision to pending | `agent-tools/rewrite-drafts.ts`, `draft-repository.ts`, `search-result-service.ts` | Done. Unit |
+| UC-007 | `rewrite_drafts` replaces the text and resets the decision to pending | `agent-tools/rewrite-drafts.ts`, `draft-repository.ts`, `search-result-service.ts`; the agent selects the tool in `agents/lead-radar/agent-config.json` (IR-002) | Done. Unit; `manifest.test.ts` pins the selection |
 | UC-008 | A message while the agent works is queued by the run; idle shutdown does nothing while input waits | Lead Radar turn end → `shutDownIfIdle` → write only when `shutDown`; framework `prepareIdleShutdownAsOwner` over `tryPrepareAgentRunTerminationIfQuiescent`, serialized with send by `ApplicationBindingOperationQueue` | Done. Unit (framework and Lead Radar). See Known Risks 1 |
 | UC-009 | Stop: the first search fails "stopped" and terminates; in chat work, the chat work is cleared and the run terminated; the chat stays usable | `search-lifecycle-service.ts` (`stop`), `search-chat.ts` (stop → `stopSearch`), `lead-radar-renderer.ts` (Stopped pill, no failure alert) | Done |
 | UC-010 | Panel reads history; a new message reopens and continues | Framework `ApplicationAgentConversationService` and mapper (`application-agent-communication/services/`), routes `GET …/agent-conversations/:bindingId`, `POST …/reopen`, `POST …/interrupt` (Studio and standalone); SDK `application-agent-conversation-client.ts`, panel model settle | Done. Real restart is AC-010 |
 | UC-011 | A 1.1.0 binding reopens with its memory | Same as UC-010; `requestOfLaunchMessage` also reads the 1.1.0 prefix "Find leads for this target: " so the old first message shows as the request | Code path done; AC-011 (real 1.1.0 data on a real node) is an escalation trigger for API/E2E |
-| UC-012 | `rank_leads` | `agent-tools/rank-leads.ts`, `search-result-service.ts` (exact URL match), `lead-repository.setOrder` | Done. Unit |
+| UC-012 | `rank_leads` | `agent-tools/rank-leads.ts`, `search-result-service.ts` (exact URL match), `lead-repository.setOrder`; the agent selects the tool in `agent-config.json` (IR-002) | Done. Unit; `manifest.test.ts` pins the selection |
 | UC-013 | Delete removes the one binding and its rows | Unchanged path; `search-deletion` tests updated | Done |
 | UC-014 | Phone Configure: rows open sheets, help under the rows, Save bar after a change, refusal at the setting | `MobileSettingRowShell.vue`, `MobileTextSheet.vue`, `MobileMultiChoiceSheet.vue`, `MobileChoiceSheet.vue`, `MobileApplicationSettingRow.vue`, `MobileApplicationConfigure.vue` | Done. Component tests and render check IMP-12 |
 | UC-015 | `mountAgentChat` + `readConversation` + `reopen` + `interrupt` + activity events; backend `reopen` and `shutDownIfIdle` | SDK `agent-chat/` (model, view, styles, `agent-chat.ts`), `application-client.ts`; backend SDK types; worker protocol (`application-handler-context-factory.ts`, `application-worker-host-bridge-client.ts`, `application-engine-context-capability-handler.ts`); docs `docs/custom-application-development.md`, SDK READMEs | Done. Used by Lead Radar |
@@ -133,7 +137,7 @@ Two code bases on two branches.
 **Lead Radar**
 - `src/backend/migrations/002_chat_and_request.sql`.
 - `src/backend/services/` (`search-chat-service.ts`, `search-work-queue.ts`, `search-lifecycle-service.ts`, `search-run-monitor.ts`, `search-result-service.ts`, `search-launch-service.ts`, `search-read-service.ts`, `tavily-*.ts`, `tool-call.ts`).
-- `src/backend/agent-tools/{rank-leads,rewrite-drafts,search-tavily}.ts` and `src/agents/lead-radar/agent.md`.
+- `src/backend/agent-tools/{rank-leads,rewrite-drafts,search-tavily}.ts`, `src/agents/lead-radar/agent.md` and `agent-config.json` (the tools the agent selects).
 - `src/frontend/{app,search-chat,change-notes,post-age,lead-radar-renderer,results-renderer}.ts`.
 
 ## Important Assumptions
@@ -247,6 +251,7 @@ Loads were read in their own command before each heavy run. Load at each run is 
 | IMP-11 | Lead Radar page render check: the real page bundle with only `startApplication` faked, desktop width and 390 px | panel and page as in `8ab279b82b` / `d091a1f` | load about 21 (esbuild and a static server) | `app.ts`, renderers, styles, the `agent-chat` panel | UC-001, UC-002, UC-004..UC-007, UC-009; VIS-L* | Pass after one fix | `<ticket>/evidence/implementation/lead-radar-render/result.md` + PNGs | the table in `result.md`; the defect "a note cuts a streaming reply" fixed in `8ab279b82b` |
 | IMP-12 | Phone rows and sheets render check in Nuxt dev (temporary page, not committed), 390 px frames and DOM reads | `8ab279b82b` | load 18 | `MobileSettingRowShell`, `MobileTextSheet`, `MobileMultiChoiceSheet`, `MobileApplicationSettingRow`, `MobileModelSettingRows` | UC-014, UC-017; VIS-W02, W03, W05, W06, W08, W09, W10 | Pass | `<ticket>/evidence/implementation/phone-rows-render/result.md`, `phone-rows-390-refused-and-saved-key.png` | the table in `result.md`; no defects |
 | IMP-13 | Lead Radar `npm run build` (devkit `pack`), then `npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts` under `env -i` | Lead Radar `8ae4532`, engine AutoByteus `c7bb93bcc9` (server built by IMP-04's prepare) | load 20 | the packed 1.2.0 package (contract "7", the two new tools, migration 002) against this branch's engine | UC-015; the Lead Radar manifest | Pass | `<ticket>/evidence/implementation/lead-radar-validate.log` | `Package is valid: …/dist/importable-package`. Run against the installed AutoByteus 1.5.16-beta.5 it refuses "Unsupported ui.frontendSdkContractVersion '7'", as expected before the release |
+| IMP-14 | IR-002 rerun in Lead Radar: `npm run typecheck`; `npx vitest run --no-watch --maxWorkers=2`; `scripts/check_secrets.sh`; `npm run build`; `npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts`; the packed `agent-config.json` read back | Lead Radar `7f027b8` (run on its working tree; the DESIGN.md sentence was added after, text only); engine AutoByteus `c7bb93bcc9` build | load 14 | the agent's tool selection, the manifest test, the whole Lead Radar suite, the packed package | CR-001, CR-002; UC-007, UC-011, UC-012 | Pass | `<ticket>/evidence/implementation/lead-radar-checks-ir002.log` | `Tests  249 passed \| 28 skipped`; `Package is valid`; packed `toolNames` lists `rank_leads` and `rewrite_drafts`. The new manifest case failed without the fix (`×`) and passes with it. IMP-09 and IMP-10 are superseded for Lead Radar; the AutoByteus rows stand (no AutoByteus code changed) |
 
 - Base merged this round: `No`.
 - Earlier rounds, superseded by the rows above. Focused server runs during implementation, at `7d93860e72`, had no log files and are not counted:
