@@ -122,7 +122,8 @@ that action then answers with it (autobyteus-770 SR-008, SR-009):
   computers folder writable, and the folders the user added to the Shared folders list with their access
   (autobyteus-808). Each is at its `mountPoint` in the machine: `/host/w<path>` when writable, `/host/r<path>` when not
   (an absolute, normalized path under `/host/r/` or `/host/w/` without `..`; anything else refuses the start). A machine
-  running with other folders is restarted with these. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
+  running with other folders (the `mounts` of its `lima.yaml`) is stopped and started with these; with the same ones it
+  answers at once. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
   Docker socket (`unix://…`), `dockerConfig` a CLI config folder of its own (the user's `~/.docker` never applies). A
   start that cannot start the engine throws with the reason.
 - **`stop`** `{}` → `{}`: stops the machine; every container in it stops with it. A stopped engine answers at once.

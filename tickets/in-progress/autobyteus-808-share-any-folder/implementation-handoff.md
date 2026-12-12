@@ -16,19 +16,19 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001, ARCH-REV-002)
-- Triggering rework report: `<ticket>/code-review-report.md` CRR-001 (Fail; CR-1…CR-4 Local Fix, CR-5 → SR-020).
+- Triggering rework report: CRR-003 (failure-origin review of API/E2E F-808-1, API-REV-001), CR-6 Local Fix, at `b6caffac3c` on `codex/autobyteus-808-api-e2e`; earlier CRR-001 (CR-1…CR-5).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 2, after CRR-001)
+- Implementation cycle: `Local Fix` (round 3, after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (IR-001 the baseline)
+- Current implementation revision ID: `IR-003` (IR-001 the baseline, IR-002 CRR-001's fixes)
 - Related solution revision IDs: SR-001…SR-020 (SR-020 / DEC-039: UIS-006's owner)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001
-- Related API/E2E revision IDs: N/A
+- Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003
+- Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1)
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-1, CR-2, CR-3, CR-4, CR-5
+- Triggering finding IDs: CR-6 (this round); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -87,6 +87,7 @@ code review checks it against 580.** Its labelled sections, in order: 1 pins and
 | UC-003 | Add folder (picker) with refusals and names | Web `startPick` → Electron `show-folder-dialog` (createDirectory) → `POST /rest/shared-folders/added` → `SharedFolders.add` | Unit: shared-folders, route, store; rendered (see below) |
 | UC-004 | Open, Copy path, Remove | Electron `open-folder`; `DELETE …/added/:name` → `remove` → `onRemoved` → `ComputerManager.forgetFolder` | Unit: shared-folders, computer-kept, preload, store |
 | UC-006, UC-010 | The engine's machine gets the list with mount points | `ComputerEngine.ensureRunning` → `SharedFolders.hostFolders` → role `start { hostFolders }` → package `mountPointOf` + `vmYaml` | Unit: engine, role; package tests (IMP-01) |
+| DS-002, C-2 (CR-6) | The machine shares exactly the folders of its start; a failed start leaves no machine running | core `ensureRunning`: a rejected `role.start` → `stopProvider`; package `start`: a running machine whose `lima.yaml` `mounts` differ → `stopVm` → new `lima.yaml` → boot | Unit: engine (IMP-31); package `CRR-003 CR-6` (IMP-30) |
 | UC-007 | Refusals under every name of a folder | `computer-folder-refusals.ts` `checkShareable` (identity chain), at add, at each engine start and each build | Unit: folder-refusals |
 | UC-008, UC-009 | Passing through | unchanged binds, from the VM path | — |
 | UC-011, UC-012 | Access; waiting; Restart now / Later | `PATCH …/added/:name`, `PUT …/autobyteus-shared`; `view.waiting` vs `engine.applied()`; `POST /rest/computer-engine/restart` → `ComputerManager.restartEngine` | Unit: shared-folders, manager, routes; store specs |
@@ -136,6 +137,11 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
 - Round 2 (CRR-001): CR-1 was a regression of the base's `COMPUTER_IMAGE_UNKNOWN` (the pull through the Engine API
   dropped the daemon's `{"message"}` body); fixed and now covered by a scripted-socket test that fails on the old code.
   The pull against a real daemon stays with API/E2E. UIS-006 is built (SR-020).
+- Round 3 (CRR-003 CR-6, from API/E2E's real-VM run): a start that failed after the machine booted (Docker did not
+  answer) left it running while core counted the engine stopped, and the next start answered success with the old
+  folders (`applied` wrong). Core now stops the provider after a failed start; the package restarts a running machine
+  whose folders differ. Proved with scripted `limactl` and role; the real VM is API/E2E's SKL-R and SKL-08/09. The
+  first Docker timeout of SKL-r3 is not attributed and nothing was changed for it.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -169,7 +175,8 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   `electronApplication.ts` 497 (484 before, +13 for `open-folder`), `computer-manager.ts` 432, `NodeRow.vue` 428,
   `build-studio-server.ts` 427, `computer-kept.ts` 378. Round 2: `computer-docker.ts` 270, `AgentList.vue` 269,
   `managedComputersStore.ts` 253, `extensionsStore.ts` 204, `ExtensionDialogs.vue` 104, `useControlledComputerNodes.ts` 65,
-  `NodeAgentsEmpty.vue` 26.
+  `NodeAgentsEmpty.vue` 26. Round 3: `computer-engine.ts` 146; the package's `index.mjs` 580 effective
+  lines, at SR-019's bound of 580 (+10 for CR-6).
 - Notes: the `dist/` folders of `autobyteus-application-sdk-contracts` and `autobyteus-application-backend-sdk` are
   untracked build output and are not committed.
 
@@ -198,7 +205,7 @@ commit tested is the working tree over each repository's base, committed unchang
 - `autobyteus-workspace-superrepo`: round 1 `32984bde4e` on `ee0cab68fd` (the base `507a322ab2` plus the Solution
   Designer's SR-019 docs); round 2 (IMP-21…IMP-29) the commit that carries this revision, on `55f2f2ef1e` (CRR-001 and
   SR-020 docs).
-- `autobyteus-extensions`: `a0eb4a5` on `ac4ed3d`.
+- `autobyteus-extensions`: `a0eb4a5` on `ac4ed3d`; round 3 `d2bf61e` (CR-6).
 - `autobyteus-skills`: `c30007e` on `9473526`.
 
 | ID | Check | Code exercised | Result | Evidence |
@@ -227,6 +234,9 @@ commit tested is the working tree over each repository's base, committed unchang
 | IMP-26 | Web guards (round 2) | as IMP-12, with the new keys | Pass | `IMP-26-web-guards.log` |
 | IMP-27 | Web focused specs (round 2) | IMP-14's 21 files + `AgentList.spec`, `useControlledComputerNodes.spec`, `extensionsStore.spec`, `ExtensionDialogs.spec` | **Pass**, 25 files, 264 tests | `IMP-27-web-focused-specs.log` |
 | IMP-28 | Rendered self-check (round 2, first run) | as IMP-29 | Error: a script bug (the init script did not take the window's entry) | `IMP-28-render/` |
+| IMP-30 | Extensions `npm test` (round 3) | the package with CR-6's restart on other folders | **Pass**, 60/60; the new test fails on `a0eb4a5`'s `index.mjs` | `IMP-30-extensions-node-test.log` |
+| IMP-31 | Server units and guards (round 3) | `tests/unit/computers/`, `application-computers/`, `agent-tools/`, `extensions/`, `tests/architecture/` | **Pass**, 76 files, 718 tests; the two changed engine tests fail on `e49777df4c`'s `computer-engine.ts` | `IMP-31-server-computers-units-and-architecture.log` |
+| IMP-32 | Server `pnpm typecheck` (round 3) | src and tests | Pass | `IMP-32-server-typecheck.log` |
 | IMP-29 | Rendered self-check (round 2) | R1–R9 again, R6e (CR-2), R10 (UIS-006) | **Pass**, R1–R10 and R6e; script `IMP-29-render/render.mjs` | `IMP-29-render/` |
 
 Each log's header gives its load at the start (36 to 88). The founder said not to wait for the load; checks ran one
