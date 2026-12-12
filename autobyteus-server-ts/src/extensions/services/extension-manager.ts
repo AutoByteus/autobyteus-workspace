@@ -455,7 +455,7 @@ export class ExtensionManager {
       this.deps.log.append(id, withLeftover(`update: ${id} ${entry.version} installed`, swap));
     } catch (error) {
       this.updateFailures.set(id, { version: entry.version, message: errorMessage(error) });
-      this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}; the installed version stays`);
+      this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {
       this.operations.delete(id);

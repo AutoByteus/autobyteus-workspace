@@ -31,7 +31,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import type { NodeComputer } from '~/utils/computersClient';
-import { computerTitleOf } from '~/components/settings/sharedFolders/computerTitle';
+import { computerTitleOf } from '~/utils/computerTitle';
 
 const { t } = useLocalization();
 const store = useManagedComputersStore();

@@ -12,7 +12,6 @@ export class ExtensionProgressGql {
   @Field(() => Float, { nullable: true }) percent!: number | null;
 }
 
-/** One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field. */
 /** An extension's last failed Update (autobyteus-808 C-J). */
 @ObjectType()
 export class ExtensionUpdateFailureGql {
@@ -20,6 +19,7 @@ export class ExtensionUpdateFailureGql {
   @Field(() => String) message!: string;
 }
 
+/** One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field. */
 @ObjectType()
 export class ExtensionItemGql {
   @Field(() => String) id!: string;

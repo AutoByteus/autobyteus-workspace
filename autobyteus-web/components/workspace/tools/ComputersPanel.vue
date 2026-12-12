@@ -87,7 +87,7 @@ import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailabi
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { computerTitleOf } from '~/components/settings/sharedFolders/computerTitle';
+import { computerTitleOf } from '~/utils/computerTitle';
 import { changesRunComputers } from '~/utils/computerToolResult';
 import type { NodeComputer } from '~/utils/computersClient';
 import { NODE_DESKTOP_TARGET, type DesktopStreamEnd } from '~/utils/desktopStreamClient';

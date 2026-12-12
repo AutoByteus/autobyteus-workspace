@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { roleUnavailableReason, unavailableReason } from "../../../src/extensions/domain/extension-availability.js";
-import type { ExtensionCatalogEntry } from "../../../src/extensions/domain/extension-description.js";
+import { readExtensionCatalogEntry, type ExtensionCatalogEntry } from "../../../src/extensions/domain/extension-description.js";
 
 const entry = (overrides: Partial<ExtensionCatalogEntry> = {}): ExtensionCatalogEntry => ({
-  id: "computer-engine", name: "Computer Engine", description: "Runs computers.", version: "1.0.0", contractVersion: 3,
+  id: "computer-engine", name: "Computer Engine", description: "Runs computers.", version: "1.0.0", contractVersion: 4,
   offeredOn: "desktop-node", platforms: ["darwin-arm64"], translations: null, provides: "computer-engine", networkKind: null,
   needsHostNetwork: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
 });
@@ -31,7 +31,7 @@ describe("unavailableReason", () => {
   });
 
   it("newerAutoByteus comes first, then container, then platform", () => {
-    expect(unavailableReason(entry({ contractVersion: 4, platforms: ["other-os"] }), CONTAINER)).toBe("newerAutoByteus");
+    expect(unavailableReason(entry({ contractVersion: 5, platforms: ["other-os"] }), CONTAINER)).toBe("newerAutoByteus");
     expect(unavailableReason(entry({ platforms: ["other-os"] }), CONTAINER)).toBe("container");
     expect(unavailableReason(entry({ platforms: ["other-os"] }), MAC)).toBe("platform");
   });
@@ -41,5 +41,23 @@ describe("unavailableReason", () => {
     expect(unavailableReason(vpn, CONTAINER)).toBe("container");
     expect(unavailableReason({ ...vpn, needsHostNetwork: false }, CONTAINER)).toBeNull();
     expect(unavailableReason(entry({ platforms: ["linux-arm64"] }), CONTAINER)).toBe("container");
+  });
+});
+
+describe("the Computer Engine's contract version (autobyteus-808 SR-027, C-2)", () => {
+  const read = (contractVersion: number): ExtensionCatalogEntry => readExtensionCatalogEntry({ ...entry(), contractVersion });
+
+  it("a version-4 engine is available here and provides the role", () => {
+    expect(read(4).provides).toBe("computer-engine");
+    expect(unavailableReason(read(4), MAC)).toBeNull();
+  });
+
+  it("a version-3 description naming `computer-engine` provides no role, as the released apps' engine would", () => {
+    expect(read(3).provides).toBeNull();
+    expect(read(2).provides).toBeNull();
+  });
+
+  it("version 5 needs a newer AutoByteus", () => {
+    expect(unavailableReason(read(5), MAC)).toBe("newerAutoByteus");
   });
 });

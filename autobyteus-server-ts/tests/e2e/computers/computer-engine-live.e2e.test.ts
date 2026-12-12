@@ -150,7 +150,7 @@ describe.skipIf(!(GATE && ON_MAC))("the Computer Engine's refusals on a node wit
     const otherPlatform = platform === "darwin-x64" ? "darwin-arm64" : "darwin-x64";
     await offered(standInEngineDescription(otherPlatform));
     await refusal(`offered for ${otherPlatform} only`, { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.platform(platform) });
-    await offered({ ...standInEngineDescription(platform), contractVersion: 4 });
+    await offered({ ...standInEngineDescription(platform), contractVersion: 5 });
     await refusal("it needs a newer AutoByteus", { code: "COMPUTER_PLATFORM_NOT_SUPPORTED", message: TEXT.newerAutoByteus });
     await offered(standInEngineDescription(platform), "export default { async install() { throw new Error(\"the test's install fails on purpose\"); },"
       + " async start() {}, async status() { return { ready: false, message: \"never\" }; }, async stop() {}, actions: {} };\n");

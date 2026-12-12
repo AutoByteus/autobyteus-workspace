@@ -70,7 +70,7 @@ import { useNodeListStore } from '~/stores/nodeListStore';
 import { shownStateOf, useManagedComputersStore } from '~/stores/managedComputersStore';
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore';
 import type { NodeComputer } from '~/utils/computersClient';
-import { computerTitleOf } from '~/components/settings/sharedFolders/computerTitle';
+import { computerTitleOf } from '~/utils/computerTitle';
 import RowMenu from '~/components/settings/sharedFolders/RowMenu.vue';
 
 const props = defineProps<{ computer: NodeComputer }>();

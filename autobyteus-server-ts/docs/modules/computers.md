@@ -294,7 +294,7 @@ manager's queue.
 
 ## The Computer Engine
 
-Computers run in the extension that provides the role `computer-engine` (contract version 3, [extensions.md](./extensions.md);
+Computers run in the extension that provides the role `computer-engine` (contract version 4, [extensions.md](./extensions.md);
 the package `computer-engine` in `AutoByteus/autobyteus-extensions`: Lima vz with rootful Docker Engine inside, Apple
 silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `ExtensionManager.enabledProvider` and
 `callAction`.

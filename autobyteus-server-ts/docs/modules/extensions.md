@@ -23,8 +23,14 @@ core cannot admit, discover or address over the computer's VPN), so it needs the
 
 **Version 3** (autobyteus-770) is version 2 plus the role **`computer-engine`**: the engine agents' computers run in
 ([part 4, the role `computer-engine`](#the-role-computer-engine)). An older AutoByteus would install it and keep using
-Docker Desktop, so the role is read only from version 3 (`provides: "computer-engine"` in an older version reads as no
-role). This AutoByteus runs extensions of versions 1 to 3.
+Docker Desktop. Released apps v1.5.16-beta.6 to beta.8 read this role from version 3 and send `start` the broad roots
+without `mountPoint`.
+
+**Version 4** (autobyteus-808) is version 3 plus, for the role `computer-engine`, `start`'s `hostFolders` as the folders
+the node lists (AutoByteus-Shared, the Shared folders list, the computers folder), each with its `mountPoint`. An
+AutoByteus at version 3 would send the broad roots, which this engine refuses, so the role is read only from version 4
+(`provides: "computer-engine"` in an older version reads as no role) and such an AutoByteus shows "Needs a newer
+AutoByteus" before Install. This AutoByteus runs extensions of versions 1 to 4.
 
 ### 1. `extension.json` (package root)
 
@@ -50,7 +56,7 @@ role). This AutoByteus runs extensions of versions 1 to 3.
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 3, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine). At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in; a node in a container lists it `notAvailableHere` with the reason `container`: it cannot run a virtual machine). At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
 
@@ -283,8 +289,8 @@ and interface on the VPN, the other connected VPNs, and Stop using.
 
 ## Computer Engine (`computer-engine`)
 
-Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`), contract version 3, `provides:
-"computer-engine"` (autobyteus-770): the engine agents' computers run in, without Docker Desktop. Its server part runs a
+Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`), contract version 4, `provides:
+"computer-engine"` (autobyteus-770, 808): the engine agents' computers run in, without Docker Desktop. Its server part runs a
 Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx.shortDir` and everything else in
 `ctx.dir`, no administrator password. Install
 downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the

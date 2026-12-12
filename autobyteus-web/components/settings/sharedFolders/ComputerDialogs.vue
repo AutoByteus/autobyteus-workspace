@@ -125,7 +125,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { firstDownload, isKept, useManagedComputersStore } from '~/stores/managedComputersStore';
 import { SHARED_ROOT_NAME, inComputerName, useSharedFoldersStore } from '~/stores/sharedFoldersStore';
 import type { ComputerKind } from '~/utils/computersClient';
-import { computerTitleOf } from '~/components/settings/sharedFolders/computerTitle';
+import { computerTitleOf } from '~/utils/computerTitle';
 import ComputerConfirmDialog from '~/components/settings/sharedFolders/ComputerConfirmDialog.vue';
 import EngineRestartDialog from '~/components/settings/sharedFolders/EngineRestartDialog.vue';
 

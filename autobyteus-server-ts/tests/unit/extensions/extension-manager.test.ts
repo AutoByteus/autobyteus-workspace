@@ -94,7 +94,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   it("shows notAvailableHere for another platform or a newer contract, and refuses their install", async () => {
     publisher.publishCatalog([
       await publisher.publishPackage(describeTestExtension({ id: "elsewhere", platforms: ["other-os-x64"] })),
-      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 4 })),
+      await publisher.publishPackage(describeTestExtension({ id: "future", version: "2.0.0", contractVersion: 5 })),
     ]);
     const list = await manager.list({ refreshCatalog: true });
     expect(list.extensions.map((item) => [item.id, item.state, item.notAvailableReason])).toEqual([
@@ -310,8 +310,9 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
       await until(async () => (await itemOf("hello"))?.state === "notInstalled", "the Update ended without a package");
       vi.restoreAllMocks();
       expect(await itemOf("hello")).toMatchObject({ state: "notInstalled", installedVersion: null, updateFailure: null });
-      expect((await manager.readLog("hello")).join("\n")).toContain(
-        "update to 1.1.0 failed: EPERM: publish refused; the earlier package could not be put back either: EACCES: restore refused");
+      const log = (await manager.readLog("hello")).join("\n");
+      expect(log).toContain("update to 1.1.0 failed: EPERM: publish refused; the earlier package could not be put back either: EACCES: restore refused");
+      expect(log).not.toContain("the installed version stays"); // CR-9: no package is left, so the line claims none
       publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "1.2.0" }))]);
       await itemOf("hello", true);
       await installed();
@@ -360,7 +361,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("shows 'needs a newer AutoByteus' for a newer version with a newer contract (V13-05)", async () => {
     await installed();
-    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 4 }))]);
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ version: "2.0.0", contractVersion: 5 }))]);
     expect(await itemOf("hello", true)).toMatchObject({ state: "installed", update: "needsNewerAutoByteus", catalogVersion: "2.0.0" });
     await expect(manager.update("hello")).rejects.toMatchObject({ code: "EXTENSION_NOT_AVAILABLE" });
   });
@@ -460,7 +461,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
   });
 
   it("autobyteus-770 DS-004: tells its stopping listeners before the part stops at Off, Update and Remove, and awaits them; not at the node's stop", async () => {
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0"))]);
     await manager.list({ refreshCatalog: true });
     const calls = () => steer("engine").calls;
@@ -507,7 +508,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("autobyteus-770 DS-004 step 5: a part that does not stop: Remove deletes nothing (EXTENSION_STOP_FAILED), Update keeps the installed version and does not start it again", async () => {
     const shortDir = path.join(root, "vm", createHash("sha256").update("engine").digest("hex").slice(0, 6));
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0"))]);
     await manager.list({ refreshCatalog: true });
     const removed: unknown[] = [];
@@ -544,7 +545,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
 
   it("autobyteus-770 SR-007: a computer-engine part gets its short folder; Update keeps it; Remove deletes it; other roles get none", async () => {
     const shortDir = path.join(root, "vm", createHash("sha256").update("engine").digest("hex").slice(0, 6));
-    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 3, provides: "computer-engine" });
+    const engine = (version: string) => describeTestExtension({ id: "engine", name: "Engine", version, contractVersion: 4, provides: "computer-engine" });
     publisher.publishCatalog([await publisher.publishPackage(engine("1.0.0")), await publisher.publishPackage(describeTestExtension())]);
     await manager.list({ refreshCatalog: true });
     await installed("engine");
@@ -566,13 +567,16 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     await expect(fs.readdir(path.join(root, "vm"))).resolves.toEqual([]);
   });
 
-  it("autobyteus-770 C-1: `provides: computer-engine` is read from contract version 3; an older contract provides nothing", async () => {
+  it("autobyteus-808 SR-027: `provides: computer-engine` is read from contract version 4; an older contract provides nothing", async () => {
     publisher.publishCatalog([
-      await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" })),
+      await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 4, provides: "computer-engine" })),
+      await publisher.publishPackage(describeTestExtension({ id: "shipped", name: "Shipped", contractVersion: 3, provides: "computer-engine" })),
       await publisher.publishPackage(describeTestExtension({ id: "early", name: "Early", contractVersion: 2, provides: "computer-engine" })),
     ]);
     const offered = (await manager.list({ refreshCatalog: true })).extensions;
-    expect(offered.map(({ id, provides }) => ({ id, provides }))).toEqual([{ id: "engine", provides: "computer-engine" }, { id: "early", provides: null }]);
+    expect(offered.map(({ id, provides }) => ({ id, provides }))).toEqual([
+      { id: "engine", provides: "computer-engine" }, { id: "shipped", provides: null }, { id: "early", provides: null },
+    ]);
     await installed("engine");
     await expect(manager.enabledProvider("computer-engine")).resolves.toBe("engine");
     expect(manager.roleUnavailableHere("computer-engine")).toBeNull();
@@ -623,7 +627,7 @@ describe("ExtensionManager (extension-contract.md §6, §7; design DS-001…DS-0
     });
 
     it("autobyteus-770 SR-007: an unfinished computer-engine install: its staged part stops with its short folder, then both folders go", async () => {
-      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 3, provides: "computer-engine" }))]);
+      publisher.publishCatalog([await publisher.publishPackage(describeTestExtension({ id: "engine", name: "Engine", contractVersion: 4, provides: "computer-engine" }))]);
       await manager.list({ refreshCatalog: true });
       const hex = createHash("sha256").update("engine").digest("hex").slice(0, 6);
       const crashed = path.join(root, "crashed");

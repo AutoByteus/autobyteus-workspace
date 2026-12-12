@@ -51,7 +51,7 @@ import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { buildAgentRunChatRoute, resolveSelectionRoute } from '~/services/workspace/workspaceNavigationService';
 import { shownStateOf, useManagedComputersStore } from '~/stores/managedComputersStore';
-import { computerTitleOf } from '~/components/settings/sharedFolders/computerTitle';
+import { computerTitleOf } from '~/utils/computerTitle';
 import ComputerRow from '~/components/settings/sharedFolders/ComputerRow.vue';
 import ComputerDialogs from '~/components/settings/sharedFolders/ComputerDialogs.vue';
 
