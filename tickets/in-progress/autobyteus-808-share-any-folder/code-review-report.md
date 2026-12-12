@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-003, F-808-1). The previous result, `Implementation Review` CRR-002 (Pass), is kept below as context.
+- Review Entry Point: `Implementation Review` (CRR-004, round 4: IR-003, the fix for CR-6). The failure-origin context of CRR-003 (F-808-1) is kept below.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001…UC-024, REQ-001…026, AC-001…027, DEC-001…038)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (the parts the design cites)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
@@ -14,11 +14,17 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3 (failure-origin)
-- Review Scope: `N/A` (failure-origin round). The CRR-002 scope below is kept as context.
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round 4):
+  - `git diff 92cd7ce4c1 49e54cf513` changes, outside `tickets/`, only `computer-engine.ts` (`ensureRunning` and the shared `stopProvider`), its unit test, and two doc paragraphs (`computers.md`, `extensions.md`).
+  - `git diff a0eb4a5 d2bf61e` (extensions) changes only `index.mjs` (`mountsOf` and the `Running` branch of `start`) and one package test.
+  - Both stay within CR-6's files and behavior. No shared interface, stored shape or contract changed. The web and the skills (`c30007e`) are untouched.
+- Reviewed commits (round 4): superrepo `49e54cf513` (on `92cd7ce4c1`; my CRR-003 commit cherry-picked on top as `3e361ed1bf`); extensions `d2bf61e` (on `a0eb4a5`).
+- Round 3 (CRR-003, failure-origin) context follows.
 - Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md` (Cases SKL-08/09; Preliminary classification F-808-1)
 - API/E2E Revision Record Reviewed (failure-origin entry point): `api-e2e-revision-record.md`
@@ -33,9 +39,9 @@
   - `git diff 32984bde4e e49777df4c` touches only the files of CR-1 to CR-4 (`computer-docker.ts`, `computer-lifecycle.ts`, `computer-manager.ts`, the web Delete/Remove path), plus CR-5's SR-020 owner (`AgentList.vue`, the new `NodeAgentsEmpty.vue`, three message keys in each language), their tests and their docs.
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
-- Trigger: API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asks for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
-- Prior Review Round Reviewed: 2 (CRR-002, Pass); before it, 1 (CRR-001, Fail)
-- Latest Authoritative Round: 3 (CRR-003, failure-origin)
+- Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
+- Prior Review Round Reviewed: 3 (CRR-003, failure-origin: CR-6); before it, 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
+- Latest Authoritative Round: 4 (CRR-004)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -232,11 +238,32 @@ None. ARCH-REV-002's premises stand, and the scenarios above carry the review.
 
 Overall at CRR-002: 10/10, Pass.
 
-CRR-003 (failure-origin) updates only the affected rationale: category 1 now has an open `High`, CR-6, a gap in the earlier review. So category 1 is `7`, and the change no longer meets the bar. The other categories carry from CRR-002. The full scorecard is re-scored at the next implementation review.
+CRR-003 (failure-origin) updated only the affected rationale: category 1 had an open `High`, CR-6, a gap in the earlier review, so it was `7`.
+
+CRR-004 (round 4, Targeted Delta Review) re-scores the categories the fix touches:
+
+| # | Category | Score at CRR-004 | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 (CR-6 resolved) | — |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 (DS-002 now holds on the failure branch too: a rejected start stops the provider; the package applies C-2 to a running machine) | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 (each owner fixes its own half: the package owns what the VM shares; `ComputerEngine` owns `running`/`applied`; one `stopProvider` for both of core's stop paths) | — |
+| 5 | Dependency Graph And Direction | 10 (no import added on either side) | — |
+| 7 | Separation Of Concerns And File Placement | 10 (`index.mjs` at 580 non-blank lines, exactly SR-019's bound: Pass, deviation recorded, reason holds; no headroom left, see Residual Risks) | — |
+| 11 | Tests And API/E2E Readiness | 10 (tests on both sides, each failing on the old code) | — |
+
+Categories 2, 6, 8, 9 and 10 carry from CRR-002 at 10. Overall: 10/10, Pass.
 
 ## Findings
 
-### CR-6 — High, category 1 (open, CRR-003): after a failed engine start, the next start reports folders the VM does not have
+CRR-004: no open findings. CR-6 is resolved, as verified in the code:
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-6 | Resolved (CRR-004) | **Package (`d2bf61e`):** `start` (`index.mjs:550`) compares the `mounts:` block of the running machine's instance `lima.yaml` with the one `vmYaml` writes for the request (`mountsOf`, `:204`; the comparison at `:563`). If they differ, it stops the machine (graceful, then forced, `:565`), and the existing stopped path writes the new `lima.yaml` and boots. A missing or unreadable `lima.yaml` reads as different, so it restarts: the safe side. With the same folders it answers as before. **Core (`49e54cf513`):** in `ensureRunning`, a rejected `role.start` stops the provider when it is still the same epoch (`computer-engine.ts:70-73`), through `stopProvider` (`:116`), which `stop()` shares (`:112`). A start released meanwhile stops nothing; the provider's own stop handles it. With no provider, `role.stop` does nothing (`computer-engine-role.ts:103-106`). **Tests:** the package test (`tests/computer-engine.test.mjs:331`) covers a folder added, an access changed, a folder removed, and the same folders → no `limactl` call. The core tests (`computer-engine.test.ts:92`, `:106`, `:122`) cover: stop after a failure; `applied()` null; the next start passes the current folders; a failing stop is logged and doesn't hide the start's reason; no stop after a release. Recorded results: IMP-30 60/60, IMP-31 718/718 in 76 files, IMP-32 typecheck. |
+
+The CRR-003 entry below is kept for the record.
+
+### CR-6 — High, category 1 (CRR-003; resolved in CRR-004): after a failed engine start, the next start reports folders the VM does not have
 
 - Protects:
   - UC-006, UC-012 and UC-017; DS-002 (the package start writes the folder list and boots the VM, then core records `applied = hostFolders`);
@@ -344,17 +371,22 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
+- CRR-004: none; the review passes.
 - CRR-003 (failure-origin, F-808-1): CR-6 is a `Local Fix` owned by implementation. Its origin is an implementation defect and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear`, held for evidence, and not attributed.
 - Round 2: none; the review passed.
 - Round 1 (CRR-001): CR-1 to CR-4 were `Local Fix` (implementation); CR-5 was `Design Impact` (Solution Designer).
 
 ## Recommended Recipient
 
+- CRR-004: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns SKL-R first, then the live SKL-08/09 path, then its open items.
 - CRR-003: `/implementation_engineer` (rule: "API/E2E failure-origin review confirms that the owning problem is an implementation defect"). After the fix, the change returns through implementation review, then API/E2E (SKL-R first, then the live SKL-08/09 path).
 - CRR-002 (for the record): `/api_e2e_engineer`, then `/implementation_engineer` with an informational pass note.
 
 ## Residual Risks
 
+- CRR-004: proved only with a scripted `limactl` and a scripted role. On the real VM, the fix still needs SKL-R and SKL-08/09.
+- CRR-004: a failed start now stops the VM, so a retry boots it again and gets a fresh 60 s Docker deadline. Before, a retry with the same folders found the VM still running, and Docker had already had extra time. If the first SKL-r3 timeout (R-6, cause unknown) came from a slow Docker under machine load, a retry could now time out again where it used to succeed by accident. This is held for evidence, not a finding: the old behavior was the defect, and its extra time came from a VM nobody knew about. If API/E2E sees repeated timeouts on the real VM, collect the guest's `journalctl -u docker` and Lima's host-agent logs before attributing them, and give the Docker deadline to the Solution Designer as a question.
+- CRR-004: `index.mjs` is at 580 non-blank lines, exactly SR-019's bound. Any further package change needs FU-808-04 (splitting the server part) or a new decision first.
 - CRR-003: the cause of the first SKL-r3 Docker timeout is unknown (R-6). Per API-REV-001, these remain open: AE-03/04, QR-002, the packaged DSK-APP, a clean full SKL run, and the founder's final Mac run.
 - These were not run at CRR-002: the live engine, the live computers e2e suites and the computers-panel probe (typechecked only). They are API/E2E's. The live paths that need checking:
   - a real pull, both a successful one and an unknown tag (`COMPUTER_IMAGE_UNKNOWN`);
@@ -366,11 +398,11 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (CRR-003, API/E2E failure-origin review of F-808-1)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (S-7 is supported)
+- Review Decision: `Pass` (CRR-004, round 4, Targeted Delta Review of IR-003)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass` (S-7 is satisfied)
 - Material-Premise Gate: `Pass`
-- Score: not re-scored in a failure-origin round. Affected rationale: category 1 has an open `High`, CR-6 (7); the others carry from CRR-002.
-- Failure Origin: an implementation defect (CR-6), and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear` and not attributed (R-6).
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Code at `30493eb648`, whose product code equals `e49777df4c`; extensions `a0eb4a5`. Previous result: CRR-002, Pass, 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.
+- Score: overall 10/10; every category is at 10. No `Low` finding is open.
+- Failure Origin: N/A at CRR-004. CRR-003's origin was an implementation defect (CR-6, now resolved) and a gap in the earlier review. The first SKL-r3 Docker timeout is still `Unclear` (R-6).
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Reviewed commits: superrepo `49e54cf513`, extensions `d2bf61e`, skills `c30007e` (unchanged). CRR-003 (Fail) reviewed `30493eb648`, whose product code equals `e49777df4c`, with extensions `a0eb4a5`. Before it, CRR-002 passed at 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.
