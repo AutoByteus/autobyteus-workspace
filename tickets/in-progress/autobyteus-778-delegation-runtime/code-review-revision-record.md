@@ -15,6 +15,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-007 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-003 API-F03 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-007 |
 | CRR-008 | code-review-report.md | Implementation Review, round 8 / IR-005 Local Fix | Fail (CRR-007) | Pass (10.0) | CR-007 (resolved) |
 | CRR-009 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-004 API-F04 | Pass | Pre-existing unrelated → FU-005; review stays Pass (10.0) | none |
+| CRR-010 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review / API-REV-004 Pass | N/A (first test review) | Pass | none |
 
 ## Revision Entries
 
@@ -253,3 +254,28 @@ CR-001..CR-007 stay resolved.
 - Material score or classification changes: none; Large / High unchanged.
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no base run of MSP-28; the origin rests on the unchanged code path and the trace.
+
+### CRR-010 — Proportional review of API/E2E durable test changes (API-REV-001..004)
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1 (cumulative)
+- Review scope: 14 durable test paths in f5b0a8853d, ac3cf237fb, 4e1ee6f7fc, 98580c7e2e, 1a29d1d81e, f6831b5a41, 7654d94991, cbddc6aef7
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (ad10751c49); API-REV-004 Pass
+- Relevant solution revision IDs: SR-007, DEC-011 (amended)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001..004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review (implementation review `Pass`, CRR-008/009)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the tests enter through real triggers, assert at the product boundary and stay isolated. The baseline fixes (RC-03, RRB teardown, standalone host typing, MSP-83-5 frame ordering) are justified and commented. No findings; nothing rerun.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (first test review). CR-001..CR-007 remain resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; Large / High unchanged.
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: per the execution report, no paid inference, physical handset, signing or other OS; FU-005 open.
