@@ -5,6 +5,8 @@
 - Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux`, branch `design/autobyteus-27-computer-engine-linux`, base `origin/personal` @ `a8d348cd22` (the 770 merge and archive included)
 - Documents: `requirements-doc.md` (Ready for Approval, SR-001), `investigation-notes.md`, `evidence/P-2/readonly-probes.md`, `solution-revision-record.md` (same folder)
 
+- Route: no team handoff rule applies (requirements not yet approved; nothing to design or build). As the Task asks, this goes back to the delegator `/project_task_manager`, which brings it to the founder and the Mac PTM. Committed locally as `9bb9c89d4c` (not pushed).
+
 ## 1. Short answer
 
 Linux works with the same design and **no contract change**. The core change is small: Linux folder roots. Most of the work is in the package: a Linux build of the same engine (Lima + QEMU/KVM + Docker inside a VM). It needs one thing from an administrator: **QEMU from the distribution, installed with one command**. On desktops like this one, access to `/dev/kvm` is already granted. Isolation stays as on the Mac: every computer runs in a container inside a VM, and the VM sees the shared roots read-only, enforced by QEMU on the host.
