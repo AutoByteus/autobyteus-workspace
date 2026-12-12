@@ -1,0 +1,13 @@
+# MERGE-deps-r3 Sat Dec 12 23:20:07 CET 2026 38db0eeebc 7990933 macOS arm64 v22.23.1 env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps-r3.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+23:20  up 11 days,  5:44, 9 users, load averages: 18.60 17.83 27.00
+nuxt resolved inside clone
+ws resolved inside clone
+playwright-core resolved inside clone
+@autobyteus/application-frontend-sdk resolved inside clone
+@autobyteus/agent-presentation-contracts resolved inside clone
+@autobyteus/team-stream-contracts resolved inside clone
+@autobyteus/collaboration-stream-contracts resolved inside clone
+@autobyteus/application-sdk-contracts resolved inside clone
+10.28.1
+3.37.0
+exit 0

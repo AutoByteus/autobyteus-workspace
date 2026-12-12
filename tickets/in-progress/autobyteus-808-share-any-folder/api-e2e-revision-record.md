@@ -6,6 +6,7 @@
 | API-REV-002 | CRR-004 Pass, round 2, code reviewer | SR-022/023 DEC-041 / ARCH-REV-002 / IR-003 | Fail F-808-1, 77.9% | Fail F-808-2, 78.6% |
 | API-REV-003 | CRR-007 Pass, round 3, code reviewer | SR-024/025 DEC-042/043 / ARCH-REV-003 / IR-004/005 | Fail F-808-2, 78.6% | Pass, 95% |
 | API-REV-004 | CRR-009 Pass, round 4, code reviewer after DR-001 | SR-026 DEC-044 / ARCH-REV-003 / IR-006 | Pass, 95% before base refresh | Pass, 95% on merge |
+| API-REV-005 | CRR-011 Pass, round 5, code reviewer after DR-002 | SR-026 DEC-040/041/044 / ARCH-REV-003 / IR-007 | Pass, 95% on beta.7 | Pass, 95% on beta.8 |
 
 ## API-REV-001 — Mac real engine and interrupted-start recovery
 
@@ -45,3 +46,9 @@ Trigger: /code_reviewer CRR-009 Pass (IR-006, DR-001 Local Fix). Prior API-REV-0
 | F-808-1/2 | resolved in R2/R3 | unchanged, prior evidence retained | R2 QR-002 + SKL-R, R3 SKL-11 and card |
 
 No new permanent tests. Eight CRR-008 paths unchanged, phone file replaced with the reviewed base version in IR-006. Three focused probes in the ticket exercised real application exclusion and a user agent with a kept computer. Reuse by impact per IR-006. Updated investigation, test progress, execution report R4 Cases, Acceptance-Criteria Proof and confidence, evidence/api-e2e/round4. Current Pass 95.0% after required live validation. No open API/E2E failure. Return to Code Reviewer for proportional review of integrated results including reuse of CRR-008. Open Low CR-8/9/10; FU-808-06 separate. DEC-040 final user Mac gate and DEC-041 Linux gate remain outside this round.
+
+## API-REV-005 — beta.8 merge after DR-002
+
+- Trigger: /code_reviewer, code-review-report.md CRR-011 Pass, IR-007 Local Fix (38db0eeebc, 5e81330a61 into c69052d922). No behavior or authority change. Prior failure resolution: none pending; F-808-1/2 remain resolved under R2/R3. DR-002 lacked merged evidence; IMP-60…69, PANEL CP-02 and the peer-path assessment now cover the intersections.
+- Reused the eight reviewed paths and earlier unaffected proof. No new durable change. Isolated offline copies, no install; existing panel probe on a new guest, seven successful checks including a fresh stream for the matching computer. No live model rerun: DELEGATION trace, IMP-69 and R1 CMP-03/06 and DSK-06 cover the no-choice peer effects. Retain the final CMP for DEC-040.
+- Canonical investigation and execution report API-REV-005, including Cases and Acceptance-Criteria Proof; evidence/api-e2e/round5. API-REV-004 Pass 95% → 92.1% post-repository → Pass 95%. No failure IDs added; proportional test review requested. Prior Lows, final Mac and separate Linux gate unchanged. No release.

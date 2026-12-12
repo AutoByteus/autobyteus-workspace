@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-808
 
-> **API-REV-004: Pass, 95%** (reviewed, Large / High). See the final Acceptance-Criteria Proof and Latest Authoritative Result. Earlier case tables and evidence remain the source for unchanged checks.
+> **API-REV-005: Pass, 95%** (reviewed, Large / High). See the final Acceptance-Criteria Proof and Latest Authoritative Result. Earlier case tables and evidence remain the source for unchanged checks.
 
 ## Round 1
 
@@ -338,7 +338,7 @@ Seven equally weighted scores after signed catalog, VM and phone probes, before 
 - J/dsk-app-driver.mjs, CDP 59455, one existing isolated desktop session, visible controls after route navigation. JSON from each step includes the actual fields and names, not credentials. The command headers and P give the arguments. Corresponding PNGs in DSK-APP/ are from those same steps. For Nodes see the DOM rows, including both empty-state texts, and the renderer's registry snapshot (not merely the top of a long page). DSK-APP-receipts.log is the independent cross-step check; replay on the committed receipts with the command above.
 - **Open vs empty state:** the new window was the correct remote ID. It opened **Chat**, not the empty Agents mock. The earlier unconditional 45 s wait in DSK-APP-open-Lab was an invalid assumption: this node already reported 1 Agent before Stop, and clicking Agents in that same window showed the shipped Daily Assistant. See S/src/built-in-agents/built-in-agent-registry.ts and DSK-APP/DSK-APP-agents-Lab.json. REQ-025 requires a separate controlled window after starting, not the removal of its built-in agent. DEC-039 and design-spec.md:964 require the named empty view only with **no agents at all** and no search. That state is covered by AE-03-nuxt.log (AgentList.spec.ts, 11) and IMP-29 R10, not by the packaged run. Do not promise UXJ-007's empty illustration on every fresh node.
 
-### Acceptance-Criteria Proof — API-REV-003 (basis for round 4)
+### Acceptance-Criteria Proof — API-REV-003 (basis for rounds 4 and 5)
 
 All in-scope criteria treated as critical. Case identifiers refer to the tables above; R1 paths under EV, R2 under EV/round2, R3 under EV/round3. R3 changes are to failed Update, publication and stamp handling and the extension listing/card. The unaffected gates keep their earlier proofs per the investigation; R3 replaces affected lifecycle, Update and renderer results. No reliance on R1's failed retry, R2's failed upgrade or a replay instead of a real upgrade.
 
@@ -442,7 +442,7 @@ Evidence under EV/round4; W=/private/tmp/ab808w detached at 3d8ddd65d6, D=/priva
 | SKL-09 summary | AC-023 positive and destruction refusal | J/skl-09-merged.sh; exact SKL-09 body from the repository with focused beforeAll (signed current test catalog, alpha + inputs, create plain Research and seed its home). Product Remove after the test. | W built node, separate actual engine and VM | Pass | SKL-09-excerpt.log: original test digest 71a489b7…, 2 passed incl cleanup. SKL/SKL-09.json: stopped Research with both folders, ran by name in 13082 ms, kept-file, ready, destroy → COMPUTER_NOT_YOURS | not a repeat of SKL-01…08 or -10…12; only the setup this user action needs |
 | MERGE-cleanup | teardown | helper --remove and product Remove; process and path checks; /usr/bin/trash four owned paths, exact names | Mac | Pass | SKL/SKL-09-cleanup.json: no guest folder, list empty; SKL/SKL-cleanup.json and MERGE-cleanup.log: no machine processes, no host Docker calls, owned directories gone | no installed app, host Docker or founder environments used |
 
-### Acceptance-Criteria Proof — API-REV-004 (current)
+### Acceptance-Criteria Proof — API-REV-004
 
 This is the integrated result. Use the complete R3 table above and its case/evidence references with the following changes. The four merge groups are enumerated in IR-006’s Base merge section; the applicable changes and reuses are in the R4 Cases here.
 
@@ -466,6 +466,83 @@ Equal weights: **92.9% → 95.0%**. Broader validation **Required, completed**. 
 
 Durable coverage delta: **none added or edited by API/E2E this round**. CRR-008's seven server files and SharedFolderRow.spec.ts stand. The ninth path, autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs, was replaced in full by the base version by IR-006, verified equal to 441b6f8666. The ticket's old double-interception risk is gone: one hold per turn, both result frames checked. This round adds three temporary probes in J only. Request proportional review of the integrated evidence and confirmation of reuse of the earlier test review, not a second full source audit.
 
-## Latest Authoritative Result
+## Historical result — API-REV-004
 
 **API-REV-004: Pass, 95%, Large / High, reviewed.** Merge 3d8ddd65d6, extensions 7990933, skills c30007e. CR-8, CR-9 and CR-10 remain Low as in CRR-009. No new finding. DR-001's affected validation now complete; review handoff only, not permission to merge to personal or release.
+
+## Round 5 — API-REV-005, DR-002 (beta.8)
+
+**Basis.** 38db0eeebc + extensions 7990933 and skills c30007e. CRR-011. The plan in IR-007 applies to the change from 3d8ddd65d6; see API-REV-005 in the investigation. No previous failure outstanding. T, EV and J as above, new evidence relative to EV/round5; IMP logs in T/evidence/implementation. The following are the merge checks, not a new whole-product run.
+
+### Cases — API-REV-005 repository and setup
+
+| ID | Coverage | Command | Environment | Result | Evidence | Notes |
+|---|---|---|---|---|---|---|
+| IMP-60…66 | Group 1 and guards for 2 | Reused: exact command in each IMP-6n-beta8-*.log head | IR-007 on 38db0eeebc | Pass | exit code 0 on all seven; server production clean, 848 server test and 85 web baseline errors, current codegen and 3 contract dists, licensing and hygiene, no new reciprocal pairs, localization audit zero unresolved | IMP-65 four findings disposition unchanged per CRR-011 including CR-10 |
+| IMP-67/68 | Groups 2, 3 and 4 | Reused: commands in IMP-67-beta8-web-specs.log and IMP-68-beta8-electron-preload.log | same | Pass | 215/215 in 35 files incl locale catalogs, indicator and result specs, 6/6 preload | cannot prove stream ID after clicking the card |
+| IMP-69 | Groups 3 and 4 | Reused: command in IMP-69-beta8-server-units-by-impact.log | same | Pass | 321 files, 2409/2409 tests; agent-tools, remote and agent collaboration, runtimes, computer and app suites | complement to live no-choice evidence, not a live model |
+| MERGE-clone | new private source clone | git clone -q --no-local --depth=3 --no-checkout --single-branch --no-tags -b codex/autobyteus-808-api-e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e /private/tmp/ab808w | A | Pass | MERGE-clone.log exit 0 | see header |
+| MERGE-checkout | reviewed beta.8 integration | git checkout --quiet --detach 38db0eeebc | W | Pass | MERGE-checkout.log exit 0 | see header |
+| MERGE-deps | no-install setup, first attempt | bash MERGE-deps.sh with B (implementation checkout) | W | Setup stopped | MERGE-deps.log exit 5 | no-overwrite check caught an already tracked contract dist; no application run. Keep all three tracked dists from 38db0eeebc; only the two untracked application SDK dists need copying. |
+| MERGE-deps-r2 | preserve 3 checked-in contract dists; isolated dependencies | bash MERGE-deps-r2.sh B | W | Setup stopped | MERGE-deps-r2.log exit 1 | all eight entry points in W. Offline Corepack refused a fetch: web pins pnpm 10.28.1, root 10.28.2. Copy the already cached web version as well. |
+| MERGE-deps-r3 | resolve all dependencies inside W; private existing web Corepack cache, offline | env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-deps-r3.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder | W | Pass | MERGE-deps-r3.log exit 0 | see header |
+| DELEGATION | CMP-03/06, DSK-06 merge impact: inspect callers, remote path and defaults only | bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/DELEGATION.sh | A (review docs over merge) | Pass | DELEGATION.log exit 0 | source trace, not another live run |
+| CMP-03 | delegated file, memory isolation and read-only input | R1 CMP command and new DELEGATION trace | R1 A, plus IMP-69 | Pass (reused) | EV/CMP/CMP-03.json: done, one matching file, touch=1, no scan hits | the CMP test's AC numbers refer to its original ticket. Supports UC-009, not UC-010 Linux. |
+| CMP-06 | remote work counts as use | same | same | Pass (reused) | EV/CMP/CMP-06.json: answer true, +65,237 ms last use, no run_in_computer, removed with folders kept | temporary computer, not the kept-computer idle timer |
+| DSK-06 | active peer and eventual removal | R1 DSK command and DELEGATION trace | R1 A, plus IMP-69 | Pass (reused) | EV/DSK/DSK-06.json: provider null, ready after 249 s of work, removed 160 s later, 0 peers left | same no-choice single-agent remote path |
+
+**Why the three delegated results stand.** DELEGATION.log sections 1–5: the callers pass node, recipient_address and description to a single imported agent with a default, not runtime_model. The parser immediately takes parseWork; the node branch still dispatches remote before the new local choice path. The receiver explicitly passes null. This still opens normal routing, with an empty chosen map and no choice notes; the change to effectiveMemberLaunchSource is for teams, not the single-agent launch here. The computer lifetime and peer usage code, file movement and relay did not change in this merge. The merged IMP-69 suites actually test peer input (including refusal *with* runtime_model), default-only launch, receiving an agent, linked runs and delegated files. Retain the R1 observations for those effects, not as live beta.8 executions or as proof of explicit choices. No model or credential needed here; CMP remains mandatory on the founder's final Mac package, not duplicated in this round.
+
+### Post-repository confidence — API-REV-005
+
+| Category | Score | Basis |
+|---|---:|---|
+| Requirements and AC | 90% | R3/R4 proofs stand except the rendered Open intersection. |
+| Changed-boundary directness | 90% | Merged reader and indicator specs; not yet a click through the bridge. |
+| Integration realism | 90% | Peer defaults and prior live observations agree. Reconnect in the integrated browser not yet seen. |
+| Environment and fixtures | 95% | Exact merge, tracked contract dists, checked local dependency resolution, no runner claim. |
+| Failure and recovery | 95% | R3 recovery unchanged; merged refusal specs, separate pending Mac gate. |
+| User surface | 90% | Locale checks and prior GUI; need the actual successful vs executing cards. |
+| Durable regressions | 95% | Eight reviewed paths and both sides' impact suites; no new invalid assertions. |
+
+**92.1% (645/7), broader validation Required.** Exercise the card in a browser, using the existing panel probe in one journey. No new 808 intersection in the Electron shell, packaging sequence or base-only phone race fixture; earlier results retained, not new package claims.
+
+**Environment P5.** W=/private/tmp/ab808w detached at 38db0eeebc; D=/private/tmp/ab808t, isolated HOME and TMPDIR; local existing Corepack and pnpm 10.28.1 copied to test paths, network disabled for package management. Test-engine-host.mjs --remove using the checked extension and downloads under /private/tmp/ab808d, no shared folders needed. Require test CLI, config and socket under /private/tmp/ab808e before pulling the plain digest from S/docker/system-level.json. Launch only the test CLI there. In W/autobyteus-web, Nuxt on a private loopback port and a Playwright Chrome profile; synthetic node gives the list, errors and WS bridge to the actual desktop. Test-created resources only. No signing, native Finder or user data.
+
+### Cases — API-REV-005 browser
+
+| ID | Coverage | Command | Environment | Result | Evidence | Notes |
+|---|---|---|---|---|---|---|
+| MERGE-pins | DEC-040 current engine pins only | env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/MERGE-pins.sh /private/tmp/ab808d | W | Pass | MERGE-pins.log exit 0 | see header |
+| PANEL | CP-02 successful vs executing create_computer, Open to the same tile | env -i HOME=/private/tmp/ab808t/panel-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/panel-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/PANEL.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions | P5 | Pass | PANEL.log exit 0 | repository probe full journey; see PANEL.json |
+| CP-01/02 | real screen and click after disconnect, node desktop Retry | PANEL.mjs → in W/autobyteus-web: node tests/e2e/computers-panel-probe.mjs --image=autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247 --output-dir=/private/tmp/ab808t/PANEL | P5 | Pass | PANEL.json: RFB 003.008, canvas 293×165 rounded, cardButtons 1, cardLabel Open computer, newStreams same cmp_probeecf1c, view; PANEL-CP-02-open-computer.png | first card has the button, second spinner has none. Tile is Connected · View only. |
+| CP-03/04/05/06 | removed, retry, locales and input modes | same PANEL journey | P5 | Pass | PANEL.json: errorGone true, This computer was removed, 打开电脑, about:blank#cmp739control only after Control. PANEL-CP-05a-zh-computers.png and PANEL-CP-06-control-typed.png | 7/7 checks total. PANEL-nuxt.log: Nuxt 3.21.11, duplicate store import warnings, dev server up. The stub deliberately returns 503 for unrelated loads (red Workspaces in screenshot), 500/4404 for error cases. Clipboard permission denied by design. No unexpected browser errors. |
+| MERGE-cleanup | teardown | probe cleanup, helper --remove, inspect processes, ports, tracked changes, /usr/bin/trash four exact owned names | P5 | Pass | PANEL.log: No containers or fixture page left, Deleted c; MERGE-cleanup.log: no case processes, ports or active scratch | Trash not emptied |
+
+### Acceptance-Criteria Proof — API-REV-005 (current)
+
+Use the R3 full table with the R4 integrated proof and this DR-002 delta. The earlier cases and their limits stand where no change met them (IR-007).
+
+- **UC-024 running screen; Open portion of UC-015 / AC-019 and AC-024**: proven on 38db0eeebc with CP-01/02/06. A structuredContent result reaches the real indicator, disconnecting then clicking opens a new view stream for exactly the ID of the ready tile, not its starting neighbor. Only Control sends the typed address. See PANEL.json, PANEL.log and the CP-02 screenshot. CP-05 shows the corresponding Chinese labels. IMP-67 covers alternate result shapes. PANEL uses a stub for lists and routing: keep R2 SKL-06, R1 DSK and R3 DSK-APP plus R4 CFA for actual user/agent listing, Stop, Close, access and owner controls. This does not substitute a card for Settings.
+- **UC-009 / AC-003 and temporary computer lifetime regressions:** the DELEGATION trace and IMP-69 support reusing CMP-03/06 and DSK-06; R3's CEL isolation evidence stands. No new claim of a live provider on the merge. **AC-023:** R4 SKL-09 and CFA-DS013, same Studio lookup and access boundary. The 778 delegation choice is not part of a run_in_computer call.
+- **All other AC-001…027:** no change to the CR-6 or CR-7 fixes, shared folder policy, applied mounts, timing, recovery, update and deletion evidence or Discard or Rebuild decision. No legacy path reintroduced (IR-007 handoff). **AC-012 moved to the Linux build's gate (DEC-041).** Before personal, the final Mac package still needs the founder's authorization for install, CEL-03, CMP, owner-created /opt test folder and native checks (DEC-040; see R3 for the isolated alternatives already tried). Not a release or final-package result.
+
+### Final confidence and disposition — API-REV-005
+
+| Category | Repository | Final | Evidence and remaining limit |
+|---|---:|---:|---|
+| Requirements and AC | 90% | 95% | Open now exercised on the merge. Final Mac and Linux checks retain their own gates. |
+| Changed-boundary directness | 90% | 95% | CP-02 and IMP-67, from tool result to the matching stream. Not a real run creating the fixture card. |
+| Integration realism | 90% | 95% | Real Chromium, Nuxt, guest, VNC and WebSocket bridge; synthetic node. Earlier actual node and provider evidence reused, not repeated. |
+| Environment and fixtures | 95% | 95% | Merged web tree, checked pins and digest, no host daemon. Unsigned local context. |
+| Failure and recovery | 95% | 95% | Retry, gone, View-input denial, deterministic earlier recovery. R-6/R-7 causes still unknown; no new timeout. |
+| User surface | 90% | 95% | Single button and matching tile, translated card and real control; packaged shell evidence from R3, no user clipboard. |
+| Durable regressions | 95% | 95% | Existing repository probe and reviewed eight durable paths. No duplication of the base's mobile hold. |
+
+Equal weights **92.1% → 95.0% (665/7 final)**. Broader validation **Required, completed**. No critical unproven behavior in this gate, new failure or pending evidence decision. The two setup stops preceded product execution and were resolved offline. MERGE-cleanup.log confirms cleanup; no background tasks, program installs on the host, host Docker, founder app or live credentials used.
+
+**Durable coverage:** no additions, edits or removals by API/E2E this round. The seven server paths under Durable Coverage Changed plus autobyteus-web/components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts are unchanged from CRR-010. The temporary launch/inspection scripts under EV/round5 bind or inspect existing tests only. The R4 mobile probe was subsequently tightened by the base (run-specific frame hold, ready and switch assertions); its blob on this merge equals 5e81330a61. No 808 edit left there; R4's MSP-83-5 result is for the prior probe, not a run of this incoming version. FU-808-06 remains separate.
+
+## Latest Authoritative Result
+
+**API-REV-005: Pass, 95%, Large / High, reviewed.** Merge 38db0eeebc, extensions 7990933, skills c30007e. DR-002's API/E2E checks complete; request proportional test review reusing CRR-008 and CRR-010. CR-8, CR-9 and CR-10 remain Low per CRR-011. Not permission to merge to personal or release.

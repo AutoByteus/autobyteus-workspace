@@ -1,0 +1,39 @@
+# PANEL Sat Dec 12 23:22:18 CET 2026 38db0eeebc 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/panel-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/panel-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round5/PANEL.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+
+  ➜ Local:    http://127.0.0.1:64299/
+  ➜ Network:  use --host to expose
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+✔ Vite client built in 66ms
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab808w/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab808w/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+✔ Vite server built in 273ms
+[nitro] ✔ Nuxt Nitro server built in 4325ms
+ℹ Vite client warmed up in 1ms
+ℹ ✨ new dependencies optimized: @novnc/novnc
+ℹ ✨ optimized dependencies changed. reloading
