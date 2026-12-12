@@ -296,3 +296,7 @@ changed the code.
 - Remaining limitations or risks: the strict module-cycles check cannot compare until the newer `origin/personal`
   (`7f37c1d1c5`) is integrated (delivery's step); the real-VM start on the final pair is API/E2E's; DEC-040's founder
   gate unchanged.
+- Review result (recorded after the round): CRR-013 Pass on IR-008, 10/10 (report `<ticket>/code-review-report.md`,
+  recorded `e69fa6cbb3`); CR-8, CR-9 and CR-10 resolved. New CR-11 (Low): three headers still say "versions 1 to 3"
+  (`docs/modules/extensions.md:13`, the extensions `README.md:5`, `scripts/lib/extension-package.mjs:1`); goes with the
+  next change. Next: API/E2E, sent by the code reviewer.

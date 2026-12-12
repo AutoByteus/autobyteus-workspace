@@ -41,8 +41,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
   path; recorded `5168fb45c4`), CRR-009 (Pass on IR-006, the base merge at `3d8ddd65d6`/`fe1f4774cd`; recorded
   `ce0090cf94`), CRR-011 (Pass on IR-007, the beta.8 merge at `38db0eeebc`/`536b2d48e1`, no new finding; recorded
-  `0dda869e97`), CRR-012 (Pass, test code after the beta.8 merge). CR-8, CR-9 and CR-10 resolved in round 8: see
-  Known Risks
+  `0dda869e97`), CRR-012 (Pass, test code after the beta.8 merge), CRR-013 (Pass on IR-008, 10/10, recorded
+  `e69fa6cbb3`). CR-8, CR-9 and CR-10 resolved in round 8; CR-11 (Low, open): see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps); API-REV-003…005 (Pass)
 - Related delivery revision IDs: DR-001 (closed by IR-006), DR-002 (closed by IR-007), DR-003 (the released apps and
   contract 3; routed to the Solution Designer, SR-027)
@@ -188,6 +188,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
 - Round 8 (SR-027): a developer's or test's contract-3 engine package now provides no role and the Computers page
   says the engine is not set up; none was ever published (design C-2). The live E2E suites were moved to version 4
   (`test-engine.ts`) and their "needs a newer AutoByteus" case to 5, for the typecheck only; not run.
+- CRR-013 CR-11 (Low, open): three headers still say the contract has "versions 1 to 3":
+  `autobyteus-server-ts/docs/modules/extensions.md:13` (its `:33` says "1 to 4"), the extensions `README.md:5`, and
+  `scripts/lib/extension-package.mjs:1`. They are corrected with the next change, as the reviewer allows.
 - `origin/personal` moved to `7f37c1d1c5` (autobyteus-778 docs, after beta.8) since the round-7 merge, so the strict
   module-cycles check refuses to compare (IMP-80, exit 2: base not contained). The ticket-mode check (IMP-81) is this
   round's evidence; integrating the new base is the delivery engineer's step.
