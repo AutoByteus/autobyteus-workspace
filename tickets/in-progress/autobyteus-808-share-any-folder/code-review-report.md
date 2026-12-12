@@ -2,7 +2,15 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (CRR-007, round 7: IR-005, which implements SR-025 / DEC-043, the update-failure recovery from the Linux team's AR27-005/006). The context of CRR-006, CRR-005 (F-808-2), CRR-004 and CRR-003 is kept below.
+- Review Entry Point: `Implementation Review` (CRR-009, round 8: IR-006, the base merge of `origin/personal` for the delivery engineer's DR-001 Local Fix). Rounds 7 (CRR-007) and earlier are kept below; CRR-008 (test-code review) is in `api-e2e-test-review-report.md`.
+- Round 8 (CRR-009):
+  - Reviewed commits: merge `3d8ddd65d6` (parents `fc62797871`, the delivery engineer's merge of the API/E2E tip `43e9ecb7e7` into the ticket, and `origin/personal` `441b6f8666`), records `fe1f4774cd`. Merge-base `a8d348cd22`. Extensions `7990933` and skills `c30007e` unchanged.
+  - Review Scope: `Targeted Delta Review` of a base merge, as `reusing-test-results.md` defines it: where the two sides meet, not the 296 incoming files. Evidence:
+    - `git diff --name-only fc62797871 3d8ddd65d6 -- ':!tickets'`: 296 files. Every one equals its version in `441b6f8666`, except the 7 that both sides changed (below).
+    - The 7 files both sides changed since the merge-base: `GLOSSARY.md`, `api/rest/index.ts`, `build-application-platform-runtime.ts`, `studio-application-services.ts`, `run-binding-deletion-computers.integration.test.ts`, `node-route-permissions.test.ts`, `mobile-turn-failure-cases.mjs`. No other ticket file is changed by the merge.
+    - Three were resolved by hand (`git show --cc 3d8ddd65d6`); the other four merged automatically and were read on both sides.
+  - The implementer's rerun plan ("Base merge (round 6, DR-001)" in `implementation-handoff.md` at `fe1f4774cd`) was checked against the four groups.
+- Round 7 (CRR-007): IR-005, which implements SR-025 / DEC-043, the update-failure recovery from the Linux team's AR27-005/006). The context of CRR-006, CRR-005 (F-808-2), CRR-004 and CRR-003 is kept below.
 - Round 7 (CRR-007):
   - Reviewed commits: superrepo `aaec5ea6ea` (on `9b4e045e34`, ARCH-REV-003 Pass of SR-025); extensions `7990933` (on `d2bf61e`); skills `c30007e`, unchanged. Read with `git show <commit>:<path>`.
   - Basis: `requirements-doc.md` DEC-043 (`:288`); `design-spec.md` at `aaec5ea6ea`: C-D's stamp rule (`:276-281`), C-J (`:365-381`), DS-015 (`:481`), the mapping rows (`:791`, `:792`, `:810`, `:825`), the risk rows (`:944-951`), the texts (`:966-969`); ARCH-REV-003's implementation notes 6 (the marker goes before the first `placeProgram` or VM start) and 7 (after a double publish failure the card shows Install with no failure line: accepted).
@@ -26,11 +34,11 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 (Pass of SR-025, `9b4e045e34`, notes 6–7)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005, IR-006 (base merge)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-007`
-- Current Review Round: 7
-- Review Scope: `Full Re-Audit` of the update path (round 7, evidence above). Round 6 was a `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-009`
+- Current Review Round: 8 (implementation review rounds; CRR-008 was the test-code review)
+- Review Scope: `Targeted Delta Review` of the base merge (round 8, evidence above). Round 7 was a `Full Re-Audit` of the update path. Round 6 was a `Targeted Delta Review`
 - Review Scope Evidence (round 6):
   - `git diff 3a6ac7441b 1509763a63` changes, outside `tickets/`, only C-J's files: `extension-item.ts`, `extension-manager.ts`, the GraphQL extension types, the web fragment, `generated/graphql.ts`, `types/extensions.ts`, `ExtensionsManager.vue`, one slot line in `ExtensionCard.vue`, the new `EngineUpdateSteps.vue`, four keys in each language, their tests and docs.
   - One additive field, `ExtensionItem.updateFailure`, nullable. Its set and clear moments are unchanged.
@@ -58,8 +66,8 @@
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
-- Prior Review Round Reviewed: 6 (CRR-006, Pass; superseded by SR-025 before API/E2E used it); before it, 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 7 (CRR-007)
+- Prior Review Round Reviewed: 7 (CRR-007, Pass, and CRR-008, test-code Pass); before it, 6 (CRR-006, Pass; superseded by SR-025 before API/E2E used it); before it, 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
+- Latest Authoritative Round: 8 (CRR-009)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -150,6 +158,10 @@
 | R-8 (CRR-007) | The marker is written before `placeProgram`'s unpack, so an unpack failure marks a program that was not yet touched, and the old version reads "Not set up" although it would still work | S-9; ARCH-REV-003 note 6 | an archive that cannot be unpacked | the old version reads "Not set up: update it again"; Update again redoes the steps | `index.mjs:476` before `:479`; note 6 places the marker before the first `placeProgram` | Reject | — | the design chose the conservative side: one marker before any program step, never a certified half-replaced program. The cost is one extra Update in a rare case |
 | R-9 (CRR-007) | `prepareAndPublish` now ends with `swapIn` (implementer's point 1) | Principle 10 (one owner, no duplication) | — | `runInstall` and `runUpdate` each called `stageAndPrepare` then `swapIn` with the same arguments; the fold removes that pair and keeps the publish in the one place that stages it | `extension-manager.ts:426`, `:454`, `:468-482` | Reject | — | a good change: the name says what it does, both callers need the same sequence, and the `installingParts` cleanup still runs before the publish |
 | R-10 (CRR-007) | A crash between `swapIn`'s two renames leaves `package.old` and no `package/`; the sweep deletes `package.new` | S-10 | — | — | `extension-install-sweep.ts` (770, unchanged) | Reject | — | contrived timing, and the state is the same one the double failure reaches, which Install recovers (row :950) |
+| CR-10 (CRR-009) | The Computers tab imports the computer-title helper from the settings feature folder: `components/workspace/tools/ComputersPanel.vue:90` → `components/settings/sharedFolders/computerTitle.ts` | Principle 11 (the planned dependency graph; design-spec.md:811 plans `ComputersPanel.vue` reading `managedComputersStore`, not settings components); `DESIGN.md` dependency direction | the project's strict module-cycles check (new in the base) reports it as a new edge inside the cyclic web group at depth 2 | one feature folder depends on another for a pure helper that belongs to neither; the edge adds to an existing cycle group (no new reciprocal pair) | `IMP-52-merged-module-cycles-strict.log:54`; the helper reads only `NodeComputer` from `utils/computersClient.ts` and is used by four settings files and the tab (`git grep computerTitleOf 3d8ddd65d6`) | Promote | This ticket (added in round 1, `32984bde4e`; my CRR-001 compared only the server graph and missed it) | Move `computerTitle.ts` to a neutral place both features already depend on, such as `utils/` beside `computersClient.ts`, and update the five imports. Low: no runtime effect, and the check exits 0 |
+| R-11 (CRR-009) | `compositions → application-storage/stores` and `compositions → application-orchestration/stores` (`build-studio-server.ts:37-38`), flagged by the same check | DS-013; design-spec.md (composition owns the one run lookup) | — | the composition root builds the one run lookup Studio passes to its computers and to the application platform | `IMP-52…log:45`, `:48-52` | Reject | — | the composition root is where shared objects are built; the edge is planned (DS-013, R-5) |
+| R-12 (CRR-009) | `computers → node-access` (`computer-kept.ts:5` → `node-access/domain/access-code.ts`) | design-spec.md (access code "keep, reused"); CRR-001's dependency check | — | reuse of the access-code encoding | `IMP-52…log:46` | Reject | — | planned edge, already accepted in CRR-001 |
+| R-13 (CRR-009) | IMP-54/55: `test:integration:prepare` fails at the devkit (`tar` missing) and 5 integration files are Blocked on the stale packed Brief Studio | — | the incoming devkit's new dependency, not installed in this worktree (no installs without the founder's word) | the files read `applications/brief-studio/dist/importable-package` built for frontend contract 6 | `IMP-54-merged-integration-prepare.log`, `IMP-55-merged-integrations-by-impact.log` | Reject (as a finding) | — | an environment block, recorded as Blocked, not as a pass; they stay required for API/E2E once dependencies are installed with the owner's word |
 | R-1 | `DELETE /rest/computers/:id` answers 204 for a temporary id | S-5 | — | — | — | Reject | — | no product path |
 | R-2 | the folder resolve and the engine start can race | S-6 | — | — | — | Reject | — | contrived timing |
 | R-3 | `open-folder` could launch an `.app` bundle through `shell.openPath` | — | only the user's own listed paths reach it | — | `electronApplication.ts` `open-folder` | Reject | — | the user's own folder, opened by the user |
@@ -220,6 +232,34 @@ Every `updateFailures` write and clear (EM `:118`, `:133`, `:165`, `:457`) match
 | No legacy | 9 | Pass | the `installed` prop and the `keep` key are gone, not kept beside the new ones; the catalog spec asserts `keep` is undefined in both languages |
 | Cleanup | 10 | Pass | no dead code; `stageAndPrepare` renamed, not kept |
 | Tests | 11 | Pass | package: four update tests (all three marked after a guest failure, then the retry; a replacement cut between its renames; the stamp at boot already marked; the rename-only stamp write and a torn `.tmp`). Core: three manager tests (refused publish, double failure then Install, leftover) and three installer tests. Each new test fails on the old code (IMP-40; the core ones on `1d60a83c3a`, implementation-handoff.md) |
+
+### Round 8 (CRR-009): the base merge `3d8ddd65d6`
+
+Hand-resolved conflicts (`git show --cc 3d8ddd65d6`):
+
+| File | Resolution | Verdict |
+| --- | --- | --- |
+| `S/src/application-platform/runtime/build-application-platform-runtime.ts` | `ApplicationPlatformBuildInput` keeps both fields: 808's optional `runLookupStore` (`:92`) and 810's `workerStderrEcho` (`:94`). The body is each side's: `input.runLookupStore ?? new ApplicationRunLookupStore(…)` (`:112`), `workerStderrEcho: input.workerStderrEcho` (`:197`) | Pass |
+| `S/src/compositions/studio-application-services.ts` | Studio passes `runLookupStore: input.runLookupStore` (DS-013) and `workerStderrEcho: null` (810 DEC-008). The standalone host (base file, automatic) passes `workerStderrEcho: process.stderr` (`start-standalone-application-host.ts:311`) and no lookup, so the runtime builds its own | Pass |
+| `W/tests/e2e/mobile-turn-failure-cases.mjs` | the base's whole file (`aeb6f88677`, autobyteus-789's baseline fix), blob-equal to `441b6f8666`. Both sides fixed the same MSP-83-5 race; the base holds each phone's outgoing `CONTINUE_TURN` and checks both result frames (`accepted`, `already_continued`). The ticket's `routeWebSocket` hold (`5e9b989630`, reviewed in CRR-008) is dropped, so one mechanism remains | Pass |
+
+Automatic merges, read on both sides:
+- `api/rest/index.ts`: the base adds `agentConversations`; the ticket adds the shared-folder routes and the computers' dependency type.
+- `node-route-permissions.test.ts`: the base adds the phone rows of the application page's agent conversation; the ticket's owner-only rows for computers and shared folders are unchanged.
+- `run-binding-deletion-computers.integration.test.ts`: the base adds `ApplicationBindingOperationQueue` to the host; the ticket's ownership and deletion cases are unchanged.
+- `GLOSSARY.md`: 789's and 810's terms; no clash with 808's.
+Each keeps both sides.
+
+The rerun plan against the four groups (`reusing-test-results.md`):
+
+| Group | Reran (implementation-handoff.md, "Base merge (round 6, DR-001)") | Covered? |
+| --- | --- | --- |
+| 1. Cheap whole-tree checks | server and web typechecks (IMP-47/48), `codegen:check` (IMP-49), licensing and hygiene (IMP-50), contract-dist (IMP-51), strict module-cycles (IMP-52, exit 0; four findings, dispositions above: CR-10, R-11, R-12) | Yes |
+| 2. Tests of the hand-resolved files | the units of application-platform, compositions and the standalone host (IMP-53, 1,598 tests); `application-worker-stack-report` (810's echo through the merged composition, IMP-55); the phone probe parses and its case IDs pass (IMP-59). The MSP-83 run itself is listed for API/E2E | Yes; MSP-83-1…6 left to API/E2E |
+| 3. The ticket's tests the base changed | `run-binding-deletion-computers` (IMP-55, Pass); `node-route-permissions` (IMP-53, Pass); the CFA fixture moved to frontend contract 7: listed for API/E2E | Yes; CFA-01…11 left to API/E2E |
+| 4. Incoming tests over the ticket's code | application-orchestration and application-backend integrations (IMP-55: binding deletion, single stop, configuration worker, agent-communication WS: Pass); the incoming web specs in settings and mobile (IMP-57, 522 tests); 5 Brief Studio and standalone integrations Blocked by IMP-54 (R-13) | Yes, except the 5 Blocked files, listed for API/E2E after the install |
+
+What stands: the engine package (IMP-40), the skills and the rendered check (IMP-46). No incoming change touches the Extensions page, its panels, the Computers tab, the engine package or the computers module (`git diff --name-only a8d348cd22 441b6f8666` lists none of them).
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -331,6 +371,14 @@ CRR-006 (round 6, Targeted Delta Review) re-scores the categories IR-004 touches
 
 Categories 3, 5, 6, 9 and 10 carry from CRR-004 at 10. Overall: 10/10 rounded (109.5/11 ≈ 9.95). Pass, with one `Low` (CR-8).
 
+CRR-009 (round 8, Targeted Delta Review of the base merge) re-scores the category the merge's check touches:
+
+| # | Category | Score at CRR-009 | Open finding IDs |
+| --- | --- | --- | --- |
+| 5 | Dependency Graph And Direction | 9.5 (the strict module-cycles check: no new reciprocal pair; two server edges planned; one web edge across feature folders) | CR-10 (Low) |
+
+Categories 1 (9.5, CR-9), 8 (9.5, CR-8) and the rest (10) carry from CRR-007. The merge's resolutions keep both sides and change no behavior of this ticket. Overall: 108.5/11 ≈ 9.86, shown as 9.9/10. Pass, with three `Low`s, one in each of three categories (CR-8, CR-9, CR-10).
+
 CRR-007 (round 7, Full Re-Audit of the update path) re-scores every category:
 
 | # | Category | Score at CRR-007 | Open finding IDs |
@@ -350,6 +398,15 @@ CRR-007 (round 7, Full Re-Audit of the update path) re-scores every category:
 Overall: 109/11 ≈ 9.91, shown as 9.9/10. Pass, with two `Low`s in different categories (CR-8, CR-9).
 
 ## Findings
+
+CRR-009: no `Medium` or `High` is open. One new `Low`, CR-10. CR-8 and CR-9 (`Low`) are still open. None blocks a pass.
+
+### CR-10 — Low, category 5 (open, CRR-009): the Computers tab depends on the settings feature folder for its title helper
+
+- Protects: Principle 11 (the real dependency graph matches the planned one) and the project's folder-cycle rule. The project's strict `check:module-cycles`, which came with the base, flags the edge for a disposition.
+- Problem: `components/workspace/tools/ComputersPanel.vue:90` imports `computerTitleOf` from `components/settings/sharedFolders/computerTitle.ts`. The helper reads only `NodeComputer` (`utils/computersClient.ts`), and it serves both features: four settings files and the tab. So it belongs to neither feature. The import adds a new edge inside the already cyclic web group at depth 2 (`IMP-52-merged-module-cycles-strict.log:54`). The design plans the tab to read `managedComputersStore` (design-spec.md:811), not settings components. The edge has been there since round 1 (`32984bde4e`). My CRR-001 dependency check compared only the server graph, so I missed it.
+- Required action: move `computerTitle.ts` to a neutral place both features already use, for example `utils/computerTitle.ts` beside `computersClient.ts`, and update the five imports. It can go with the next change to these files, together with CR-8 and CR-9. It doesn't block API/E2E.
+- Classification: `Local Fix`, implementation (Low). The implementer recorded it as a candidate follow-up. It is this ticket's, because this ticket added the edge.
 
 CRR-007: no `Medium` or `High` is open. One new `Low`, CR-9; CR-8 (`Low`) is still open. Neither blocks a pass.
 
@@ -518,6 +575,8 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
+- CRR-009: the review passes. CR-8, CR-9 and CR-10 are open `Low`s (`Local Fix`, implementation), allowed by the bar.
+
 - CRR-007: the review passes. CR-8 and CR-9 are open `Low`s (`Local Fix`, implementation), in two categories, allowed by the bar.
 - CRR-006: the review passes. CR-8 is an open `Low` (`Local Fix`, implementation), allowed by the bar.
 - CRR-005 (failure-origin, F-808-2): CR-7 is a `Design Impact` owned by the Solution Designer: an incomplete design, not an implementation defect. The boot failure is `Unclear`, held for evidence (R-7).
@@ -528,6 +587,8 @@ The round-1 entries below are kept for the record.
 
 ## Recommended Recipient
 
+- CRR-009: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns on `3d8ddd65d6` what the merge plan leaves to it: MSP-83-1…6 (both orders of -5); CFA-01…11 (fixture contract 7); AC-023 and SKL-09 against the merged lookup; the application and standalone configuration E2Es. The 5 Blocked integrations need `pnpm install` first, which takes the founder's or the delivery owner's word.
+
 - CRR-007: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note naming CR-8 and CR-9. API/E2E runs the failed Update and its retry on the real VM first (SR-025: the marker, then Update again).
 - CRR-006: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note naming CR-8. API/E2E runs the update error and its retry first, as SR-024 says.
 - CRR-005: `/solution_designer` (rule: "review identifies a Design Impact, Requirement Gap, or Unclear issue that requires upstream requirements or design revision"). After the decision, the implementation goes through implementation review, then API/E2E (the update error and its retry first).
@@ -536,6 +597,10 @@ The round-1 entries below are kept for the record.
 - CRR-002 (for the record): `/api_e2e_engineer`, then `/implementation_engineer` with an informational pass note.
 
 ## Residual Risks
+
+- CRR-009:
+  - 5 integration files (Brief Studio and standalone) are Blocked by the missing devkit dependency (R-13). They are not passes.
+  - The merge was checked under load 21–89, above DEC-040's bound of 20. The founder had said not to wait, and heavy runs were done one at a time.
 
 - CRR-007:
   - Proved with a scripted `limactl` and Docker (IMP-40) and core unit tests only. On the real VM, API/E2E still needs: a guest-step or boot failure, then "Not set up: update it again", then Update again converging with the kept computers' volumes intact.
@@ -561,7 +626,11 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-007, round 7, Full Re-Audit of the update path, IR-005 / SR-025)
+- Review Decision: `Pass` (CRR-009, round 8, Targeted Delta Review of the base merge, IR-006 / DR-001)
+- Score: 9.9/10 (108.5/11 ≈ 9.86). Category 1 is 9.5 (CR-9), 5 is 9.5 (CR-10), 8 is 9.5 (CR-8); all others are 10.
+- Reviewed commits: merge `3d8ddd65d6`, records `fe1f4774cd`; extensions `7990933`, skills `c30007e`.
+- Recommended Recipient: `/api_e2e_engineer`
+- CRR-007 (for the record): Pass (Full Re-Audit of the update path, IR-005 / SR-025)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass` (S-9: every exit of a failed Update matches DEC-043; S-10 rejected)
 - Material-Premise Gate: `Pass`

@@ -12,6 +12,7 @@
 | CRR-006 | `code-review-report.md` | Implementation Review, IR-004 (SR-024 / DEC-042 for CR-7) | Fail (CRR-005) | Pass, 10/10 (9.95), one Low | CR-7 (resolved), CR-8 (new, Low) |
 | CRR-007 | `code-review-report.md` | Implementation Review, IR-005 (SR-025 / DEC-043, the update-failure recovery) | Pass (CRR-006, superseded by SR-025) | Pass, 9.9/10, two Lows | CR-8 (open, Low), CR-9 (new, Low) |
 | CRR-008 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-003 | Pass (CRR-007) | Pass | none (CR-8, CR-9 unchanged) |
+| CRR-009 | `code-review-report.md` | Implementation Review, IR-006 (base merge of `origin/personal`, DR-001 Local Fix) | Pass (CRR-007; CRR-008 test review) | Pass, 9.9/10, three Lows | CR-10 (new, Low); CR-8, CR-9 (open, Low) |
 
 ## Revision Entries
 
@@ -309,3 +310,42 @@ None.
 - Material score or classification changes: N/A (no scorecard in a test-code review)
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the owner checks of DEC-040 before the personal merge (the final Mac install, CEL-03 and CMP with the founder's word, `/opt`, Finder); AC-012 belongs to the Linux build (DEC-041).
+
+### CRR-009 — Review of the base merge (DR-001)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 8
+- Review scope: `Targeted Delta Review` of the base merge `3d8ddd65d6` (parents `fc62797871` and `origin/personal` `441b6f8666`; merge-base `a8d348cd22`).
+  - 296 incoming files. Each equals its version in the base, except the 7 that both sides changed.
+  - 3 conflicts resolved by hand; 4 automatic merges read on both sides.
+  - The rerun plan was checked against the four groups of `reusing-test-results.md`.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-006, "Base merge (round 6, DR-001)"); the delivery engineer's DR-001
+- Relevant solution revision IDs: SR-025 (unchanged)
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-003 (the validated basis before the merge)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: CRR-007, Pass (implementation); CRR-008, Pass (test-code)
+- Current authoritative result: `Pass`, 9.9/10, at `3d8ddd65d6` (records `fe1f4774cd`). Open `Low`s: CR-8, CR-9, CR-10.
+- What changed in the review result and why:
+  - The resolutions keep both sides: 808's optional `runLookupStore` and 810's `workerStderrEcho` (`build-application-platform-runtime.ts:92-94`, `:112`, `:197`). Studio passes `null`; the standalone host passes `process.stderr`.
+  - The phone probe takes the base's file, which fixed the same MSP-83-5 race (one mechanism remains).
+  - New CR-10 (Low, category 5): `ComputersPanel.vue:90` imports a helper from `components/settings/`. The base's strict module-cycles check flags it (`IMP-52…log:54`). It has been there since round 1, a gap in my CRR-001 dependency check, which compared only the server graph.
+  - Two server edges were flagged by the same check and rejected as planned (R-11, R-12).
+  - The Blocked integrations are an environment block (R-13), not a finding.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8, CR-9 | Open, Low | Open, Low, unchanged | — | the merge does not touch their lines |
+| CR-1…CR-7 | Resolved | Resolved, unchanged | — | no incoming file touches their code |
+
+- New or remaining finding IDs: CR-10 (Low, category 5, new); CR-8, CR-9 (Low, open)
+- Material score or classification changes: category 5 is 9.5 (CR-10)
+- Recommended recipient: `/api_e2e_engineer`; then an informational note to `/implementation_engineer` naming CR-8, CR-9 and CR-10
+- Remaining risks or uncertainty:
+  - The 5 Blocked integrations need `pnpm install`, which takes the owner's word.
+  - The merge was checked under load above DEC-040's bound.
+  - API/E2E still has to run MSP-83, CFA-01…11, AC-023 and SKL-09, and the configuration E2Es on the merged commit.
