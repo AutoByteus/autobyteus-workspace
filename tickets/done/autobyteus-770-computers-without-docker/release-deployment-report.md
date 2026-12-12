@@ -201,4 +201,21 @@ See the Initial Delivery Integration Refresh (the plan and its results) and Veri
 
 ### Archive Finalization
 
-Written before the merge: the finalization states of the archive (commit, merge, push, the user's checkout, the cleanup) are recorded here by the record commit that follows the merge into `personal`.
+Finalization target: `origin/personal` (RELEASE.md). The archive is documents only; no release, tag, publication or deployment.
+
+| Step | Result |
+| --- | --- |
+| Ticket branch | The Solution Designer's `58ee357f47` and `355d209f1d` (as asked: `355d209f1d` instead of `58ee357f47`) on `codex/autobyteus-770-computers-without-docker`, a fast-forward of `origin/personal` `aa3689f274`; then the archive commit `c45835130c` (`git mv tickets/in-progress/autobyteus-770-computers-without-docker tickets/done/…`: 422 renames; the edited records: `delivery-revision-record.md` DR-002, `release-deployment-report.md`, `handoff-summary.md`). Gates on it: `check_repository_artifact_hygiene.py` exit 0 (it checks names Windows cannot check out), `check_licensing.py` exit 0, Secret Gate over 3 commits PASS. Pushed to the ticket branch (it started no workflow: the documents are outside every path filter) |
+| Finalization merge | Worktree `/tmp/del770b/finalize`, branch `finalize/autobyteus-770-archive` from `origin/personal` `aa3689f274` (unchanged at every fetch); `git merge --no-ff c45835130c` -> `b9ce77d6bb`, tree `64dfc4b64d` equal to the archive commit's tree. Hygiene exit 0, licensing exit 0, Secret Gate PASS on the merged state |
+| Pushed | `git push origin HEAD:personal`: `aa3689f274..b9ce77d6bb`; no workflow started (`gh run list`). `tickets/done/autobyteus-770-computers-without-docker/` is on `origin/personal`; `tickets/in-progress/` holds no 770 folder |
+| The user's checkout | `autobyteus-workspace-superrepo` on `personal`, 0 local commits, 48 uncommitted entries that are the user's own, none among the files the update changed: `git merge --ff-only origin/personal` `c1c29f4283` -> `b9ce77d6bb`, the dirty set identical before and after; no stash, reset or commit. Updated again after the record commit (below) |
+
+- **Released worktrees and branches** (the Solution Designer's request; by exact name; the contents are on `personal`, the extensions `main` and the skills `main`):
+  - `autobyteus-770-computers-without-docker` worktree; branch `codex/autobyteus-770-computers-without-docker` deleted locally and on the remote (it was `c45835130c`, an ancestor of `origin/personal`);
+  - `autobyteus-770-extensions` worktree (extensions repo); branch `codex/autobyteus-770-computer-engine` (`ac4ed3d`, on `main`) deleted locally and on the remote;
+  - `autobyteus-770-skills` worktree (skills repo); branch `codex/autobyteus-770-computer-engine` (`6145f6a`, merged by PR #16) deleted locally and on the remote;
+  - API/E2E's `autobyteus-770-api-e2e` worktree and branch `codex/autobyteus-770-api-e2e` (`bdfb34a56d`, on `personal`, no remote copy), and its two clone folders `autobyteus-770-api-e2e-extensions` and `autobyteus-770-api-e2e-skills` (detached at `ac4ed3d` and `6145f6a`, nothing uncommitted): asked twice through `send_message_to` whether it still held anything; no reply, so nothing held; removed.
+  - `git worktree list` shows no 770 worktree; no `*770*` branch exists locally in the three repositories or on their remotes.
+- Delivery's own scratch (`/tmp/del770b`, the finalize worktree and branch `finalize/autobyteus-770-archive`) is removed after this record commit is pushed; no background task is running.
+- Not touched: `/private/tmp/ab770e` and other scratch of the API/E2E and Solution Designer runs (theirs).
+- This round's record commit: a docs-only commit after `b9ce77d6bb`; `personal`'s tip and the user's checkout after it are named in the terminal message.
