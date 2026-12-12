@@ -1,0 +1,17 @@
+# IMP-23 Step 0 item 3: contracts, backend SDK, frontend SDK test (merge of origin/personal c76435dee5 in progress), load: { 83.52 53.35 56.68 }
+## autobyteus-application-sdk-contracts
+# tests 15
+# pass 15
+# fail 0
+exit 0
+## autobyteus-application-backend-sdk
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+exit 0
+## autobyteus-application-frontend-sdk
+# Subtest: a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+ok 7 - a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+# tests 43
+# pass 43
+# fail 0
+exit 0
