@@ -23,7 +23,6 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
 import {
@@ -278,8 +277,10 @@ export const buildStudioServer = async (input: {
       closedDelegations,
       taskResources: taskSide.resources,
     });
+    // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
-      relayOffer: () => currentCredentialProxyHost.relayOffer() });
+      relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions });
     releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
@@ -291,7 +292,8 @@ export const buildStudioServer = async (input: {
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
+    const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
@@ -317,9 +319,6 @@ export const buildStudioServer = async (input: {
     });
     studioApiHandle = configureStudioApplicationApiServices({
       bundleService: packages.bundleService,
-      capabilityService: new ApplicationCapabilityService({
-        applicationBundleService: packages.bundleService,
-      }),
       packageQueries: packages.packageRegistryService,
       packageCommands: applicationServices.packageCommandService,
       applicationListing: applicationServices.applicationListingService, applicationAgentActivity: currentApplicationRuntime.queries.agentActivity,
@@ -343,7 +342,6 @@ export const buildStudioServer = async (input: {
       turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
-    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
 
     const app = fastify({
       logger: getFastifyLoggerOptions(input.loggingConfig),
@@ -377,7 +375,6 @@ export const buildStudioServer = async (input: {
       await app.register(multipart);
       await registerNodeAccessPlugin(app, currentNodeAccess.gate);
       await registerMobileWebStaticRoutes(app);
-      const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens
       await app.register(
         async (restApp) => registerRestRoutes(restApp, {
           lifecycleReadiness: currentApplicationRuntime.lifecycle,

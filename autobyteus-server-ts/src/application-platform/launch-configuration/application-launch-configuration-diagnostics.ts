@@ -21,12 +21,10 @@ export const buildApplicationLaunchIssue = (input: {
   scope: ApplicationLaunchIssue["scope"];
   code: ApplicationLaunchIssue["code"];
   message: string;
-  staleMembers?: ApplicationLaunchIssue["staleMembers"];
 }): ApplicationLaunchIssue => ({
   severity: "blocking",
   slotKey: input.slotKey,
   scope: input.scope,
   code: input.code,
   message: input.message,
-  ...(input.staleMembers ? { staleMembers: structuredClone(input.staleMembers) } : {}),
 });

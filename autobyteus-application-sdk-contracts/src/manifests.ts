@@ -1,48 +1,16 @@
-import type {
-  ApplicationExecutionResourceKind,
-  ApplicationExecutionResourceSource,
-  ApplicationExecutionResourceRef,
-} from "./execution-resources.js";
+import type { ApplicationBundleExecutionResourceRef } from "./execution-resources.js";
 import type { ApplicationAgentToolDeclaration } from "./application-agent-tools.js";
 import type { ApplicationConfigurationFieldDeclaration } from "./application-configuration.js";
 
 export const APPLICATION_MANIFEST_VERSION = "5" as const;
 
-export type ApplicationSupportedAgentLaunchConfigDeclaration = {
-  llmModelIdentifier?: boolean | null;
-  runtimeKind?: boolean | null;
-  llmConfig?: boolean | null;
-  workspaceRootPath?: boolean | null;
-};
-
-export type ApplicationSupportedTeamMemberOverrideDeclaration = {
-  llmModelIdentifier?: boolean | null;
-  runtimeKind?: boolean | null;
-  llmConfig?: boolean | null;
-};
-
-export type ApplicationSupportedTeamLaunchConfigDeclaration = {
-  llmModelIdentifier?: boolean | null;
-  runtimeKind?: boolean | null;
-  llmConfig?: boolean | null;
-  workspaceRootPath?: boolean | null;
-  memberOverrides?: ApplicationSupportedTeamMemberOverrideDeclaration | null;
-};
-
-export type ApplicationSupportedLaunchConfigDeclaration = {
-  AGENT?: ApplicationSupportedAgentLaunchConfigDeclaration | null;
-  AGENT_TEAM?: ApplicationSupportedTeamLaunchConfigDeclaration | null;
-};
-
+/**
+ * One agent or team the application owns (an entry of `application.json` `executionResourceSlots`). The application
+ * always uses it; the node reads only these two keys and ignores any other key an older package still carries.
+ */
 export type ApplicationExecutionResourceSlotDeclaration = {
   slotKey: string;
-  name: string;
-  description?: string | null;
-  allowedExecutionResourceKinds: ApplicationExecutionResourceKind[];
-  allowedExecutionResourceSources?: ApplicationExecutionResourceSource[] | null;
-  required?: boolean | null;
-  supportedLaunchConfig?: ApplicationSupportedLaunchConfigDeclaration | null;
-  defaultExecutionResourceRef?: ApplicationExecutionResourceRef | null;
+  defaultExecutionResourceRef: ApplicationBundleExecutionResourceRef;
 };
 
 export type ApplicationManifest = {

@@ -1,0 +1,15 @@
+application-listing-probe.mjs, round 2 (first runs of the rewritten probe). Raw folders: /private/tmp/api774/ev-r2/API-02-run1..run8, API-02-fix.
+run 1  P01 stop: the probe wanted the word "retired" in the refusal; the node refuses with SERVER_SETTING_UPDATE_REJECTED
+       (retired-setting rule, app-config.ts:546). Probe error → assertion accepts the refusal.
+run 2  P02 stop: warmed on /settings, whose layout has no main navigation. Probe error → warm on /.
+run 3  P02 stop: cold nuxt dev answered "504 Outdated Optimize Dep" and never rendered. Harness → warm-up reloads until the
+       navigation shows (noise kept in devServerWarmup), as projects-left-navigation-probe does.
+run 4  P02 stop: waited for the collapsed strip; at 1280 px the expanded left panel shows. Probe error → either.
+run 5  P01–P07 Pass; P08 product finding F-1 (after Replace the card stays "Installed").
+run 6  (the founder: continue after a product failure) P08 records F-1 and goes on; P08 product finding F-2 (Esc does not
+       close the dialog after a refused file: focus on BODY).
+run 7  P01–P14 reach their end; console noise from the probe: P06 left the app page before its read finished (P07's goto
+       aborted it) → P06 waits for the page's Enter; P14's own restart refuses sockets → allowed for P14.
+run 8  P01–P14 Pass, no unexpected browser errors, productFindings F-1, F-2 → result-r2-before-fix.json. Sent to
+       /implementation_engineer at the founder's request.
+fix    on IR-003 2183723713: P01–P14 Pass, productFindings [], P08 replacedMark true, escClosed true → result-r2.json.

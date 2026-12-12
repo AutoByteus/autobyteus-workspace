@@ -1,0 +1,36 @@
+# API-06 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-06 in api-e2e-execution-coverage-report.md
+# API-06 deepseek-llm.test.ts live, fake key on throwaway vault, AUTOBYTEUS_LIVE_STRICT=0; commit 306b6dd4ca; 2026-12-11T07:11:29Z; env -i
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/a779/repo/autobyteus-ts[39m
+
+(node:61305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM reasoning continuation payloads[2m > [22msends memory-preserved reasoning_content on assistant tool-call messages through the configured DeepSeekLLM path[32m 10[2mms[22m[39m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould successfully make a simple completion call
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [2m[90m↓[39m[22m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould successfully make a simple completion call[33m 358[2mms[22m[39m[2m[90m [provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)][39m[22m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould stream response incrementally
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [2m[90m↓[39m[22m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould stream response incrementally[32m 290[2mms[22m[39m[2m[90m [provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)][39m[22m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould support public sendUserMessage
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [2m[90m↓[39m[22m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public sendUserMessage[32m 281[2mms[22m[39m[2m[90m [provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)][39m[22m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould support public streamUserMessage
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [2m[90m↓[39m[22m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public streamUserMessage[32m 272[2mms[22m[39m[2m[90m [provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)][39m[22m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould accept tools without forced tool_choice and continue if the model chooses a tool call
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [2m[90m↓[39m[22m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould accept tools without forced tool_choice and continue if the model chooses a tool call[32m 278[2mms[22m[39m[2m[90m [provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)][39m[22m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (6)[39m
+[2m   Start at [22m 08:11:30
+[2m   Duration [22m 2.08s[2m (transform 358ms, setup 51ms, import 450ms, tests 1.49s, environment 0ms)[22m
+
+exit=0

@@ -1,0 +1,12 @@
+# VM baseline before the first VM case; Fri Dec 11 18:29:37 CET 2026
+## ~/.lima, ~/Library/Caches/lima
+ls: /Users/normy/.lima: No such file or directory
+ls: /Users/normy/Library/Caches/lima: No such file or directory
+## limactl / lima hostagent processes
+(end)
+## com.apple.Virtualization.VirtualMachine processes (not attributable; the Mac already runs one)
+2
+## uptime
+18:29  up 10 days, 53 mins, 9 users, load averages: 61.58 57.08 52.39
+## free disk
+/dev/disk3s1   1.8Ti   1.6Ti   205Gi    89%     36M  2.1G    2%   /System/Volumes/Data

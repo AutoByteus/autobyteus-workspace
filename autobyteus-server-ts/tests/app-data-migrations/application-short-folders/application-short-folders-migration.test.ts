@@ -283,7 +283,7 @@ describe("ApplicationShortFoldersMigration (20261204_application_short_folders)"
     const at = ids.indexOf(APPLICATION_SHORT_FOLDERS_MIGRATION_ID);
     // Only autobyteus-737's and 739's follow it: the Tailscale extension's id, the peers' provider, sandboxes to computers (no application folder).
     expect(ids.slice(at + 1)).toEqual(["20261206_extension_private_network_tailscale_id", "20261206_peer_private_network_provider",
-      "20261207_sandboxes_to_computers"]);
+      "20261207_sandboxes_to_computers", "20261211_remove_docker_desktop_computers"]);
     expect(Object.keys(APPLICATION_SHORT_FOLDERS_PREDECESSORS).sort()).toEqual(ids.slice(0, at).sort());
     const definition = new AppDataMigrationRegistry().getDefinition(APPLICATION_SHORT_FOLDERS_MIGRATION_ID)!;
     expect(definition).toMatchObject({ requiredOnStartup: true, executionPolicy: "STARTUP_ONLY", holdsBackCapabilities: ["application_storage"] });

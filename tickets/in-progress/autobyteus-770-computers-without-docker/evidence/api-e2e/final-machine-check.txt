@@ -1,0 +1,9 @@
+# final machine check Fri Dec 11 22:34:09 CET 2026
+limactl/hostagent processes: 0
+Virtualization VM processes: 1
+12238 10-04:54:32 /System/Library/Frameworks/Virtualization.
+ls: /Users/normy/.lima: No such file or directory
+ls: /Users/normy/Library/Caches/lima: No such file or directory
+/Volumes: Macintosh HD OmO 0.0.59 Installer Orca 1.4.285-arm64 
+scratch left: /private/tmp/ab770p3 /private/tmp/ab770w 
+server-data

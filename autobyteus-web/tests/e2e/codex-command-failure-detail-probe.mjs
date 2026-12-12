@@ -159,7 +159,6 @@ const stubBackend = async (route) => {
     contentType: 'application/json',
     body: JSON.stringify(health ? { status: 'ok' } : {
       data: {
-        applicationsCapability: { enabled: false, scope: 'BOUND_NODE', settingKey: 'ENABLE_APPLICATIONS', source: 'INITIALIZED_EMPTY_CATALOG' },
         providerModelCatalogSnapshots: [], agentDefinitions: [], agentTeamDefinitions: [],
         workspaces: [], workspaceInfos: [], workspacesWithMetadata: [],
       },

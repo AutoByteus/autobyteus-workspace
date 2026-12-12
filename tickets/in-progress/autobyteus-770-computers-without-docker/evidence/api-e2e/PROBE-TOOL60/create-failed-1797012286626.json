@@ -1,0 +1,16 @@
+{
+  "args": {
+    "sharedFolders": [
+      {
+        "path": "/Volumes/cel8e1c86/inputs",
+        "name": "inputs"
+      }
+    ]
+  },
+  "code": "MCP_CALL_ERROR",
+  "message": "Request timed out",
+  "readyMs": 60370,
+  "records": [
+    "cmp_fe3cd784ad:starting"
+  ]
+}

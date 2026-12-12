@@ -8,11 +8,12 @@ import type { PeerDirectory } from "../remote-collaboration/settings/peer-direct
 import { PROVIDER_RELAY_PEER_SETTING } from "../credential-proxy/provider-relays/provider-relay-settings.js";
 import type { DesktopTarget } from "../desktop-streams/desktop-stream.js";
 import type { ComputerDocker } from "./computer-docker.js";
-import { DATA_IN_COMPUTER, MEMORY_IN_COMPUTER, SHARED_FOLDER_ROOT_IN_COMPUTER, WORKSPACE_IN_COMPUTER } from "./computer-folders.js";
+import type { ComputerEngine } from "./computer-engine.js";
+import { computersFolder, DATA_IN_COMPUTER, MEMORY_IN_COMPUTER, SHARED_FOLDER_ROOT_IN_COMPUTER, WORKSPACE_IN_COMPUTER } from "./computer-folders.js";
+import type { CollaboratorAddress, ComputerCaller, ComputerCommandResult, CreateComputerInput, CreatedComputer, RunComputer } from "./computer-calls.js";
 import { resolveAgentPackages, resolveSharedFolders, type SharedFolder } from "./computer-inputs.js";
 import type { ComputerLifecycleEvent, ComputerLifecycleListener, ComputerRemovalReason, ComputerSummary } from "./computer-lifecycle.js";
 import { ComputerPairingError, type ComputerPairing } from "./computer-pairing.js";
-import type { ComputerPlatformCheck } from "./computer-platform.js";
 import type { ComputerReadiness } from "./computer-readiness.js";
 import type { ComputerRecord, ComputerRecordsStore } from "./computer-records-store.js";
 import { ComputerRefusal } from "./computer-refusal.js";
@@ -33,42 +34,6 @@ const USE_THROTTLE_MS = 60_000;
 const IDLE_SWEEP_INTERVAL_MS = 60_000;
 /** The base image's switch that starts Chromium without its own sandbox (DEC-003). */
 const CHROMIUM_NO_SANDBOX_SWITCH = { CHROMIUM_NO_SANDBOX: "1" } as const;
-
-/** Who asks: the run of an agent that has the tools (the only way a computer is created, used or removed). */
-export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
-
-export type CreateComputerInput = Readonly<{
-  sharedFolders: readonly SharedFolder[];
-  /** Present: a computer with AutoByteus, with these agent packages imported into its node. */
-  autobyteus: Readonly<{ agentPackages: readonly string[] }> | null;
-}>;
-
-type CollaboratorAddress = Readonly<{ name: string; address: string }>;
-
-/** data-contract §1.1. */
-export type CreatedComputer = Readonly<{
-  computerId: string;
-  workspaceFolder: string;
-  sharedFolders: readonly Readonly<{ name: string; pathInComputer: string }>[];
-  node: Readonly<{
-    peerName: string;
-    runMemoryFolder: string;
-    agents: readonly CollaboratorAddress[];
-    teams: readonly CollaboratorAddress[];
-  }> | null;
-}>;
-
-/** data-contract §1.2: `timedOut` means the command was stopped inside the computer at its limit. */
-export type ComputerCommandResult = Readonly<{
-  exitCode: number | null;
-  timedOut: boolean;
-  stdout: string;
-  stderr: string;
-  truncated: boolean;
-}>;
-
-/** One computer of a run as Studio lists it (data-contract §2). */
-export type RunComputer = Readonly<{ computerId: string; state: "starting" | "ready" }>;
 
 const freeLoopbackPort = (): Promise<number> => new Promise((resolve, reject) => {
   const server = createServer();
@@ -100,7 +65,8 @@ const removedWhileStarting = () => new ComputerRefusal("COMPUTER_REMOVED_WHILE_S
  * this node), waits until its Chromium answers, runs time-limited commands in it, records its use, and removes it on
  * destroy, after `idleMinutes` without use, at this node's start and when its application asks (autobyteus-752). The
  * limit check and the `starting` write are serialized. Removal removes the container and its volumes, unpairs its node,
- * and keeps its folders.
+ * and keeps its folders. Computers run only in the Computer Engine (autobyteus-770): its start is enqueued in the step that
+ * writes a record, its stop in the step that deletes the last one, and every computer goes when its provider stops.
  *
  * Lifecycle (autobyteus-752, AR-001): every state change is a compare-and-set in the serialized tail. `starting → ready`
  * is written and announced in one step; a removal claims `starting | ready → removing`, and only its winner removes;
@@ -115,12 +81,13 @@ export class ComputerManager {
   private readonly listeners: ComputerLifecycleListener[] = [];
 
   constructor(private readonly deps: Readonly<{
-    docker: Pick<ComputerDocker, "startContainer" | "exec" | "remove" | "listHostComputers">;
+    /** `remove` is called only through `engine.whenRunning` (a container in a stopped engine is gone with it). */
+    docker: Pick<ComputerDocker, "startContainer" | "exec" | "remove">;
+    engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "release">;
     readiness: Pick<ComputerReadiness, "waitForBrowser">;
     records: Pick<ComputerRecordsStore, "read" | "write">;
     pairing: Pick<ComputerPairing, "connect" | "pair" | "importPackages">;
     peers: Pick<PeerDirectory, "list" | "remove">;
-    checkPlatform: () => Promise<ComputerPlatformCheck>;
     hostNodeId: () => Promise<string>;
     /** C1's relay lists this node offers a new computer's node now (DEC-109). */
     relayOffer: () => Promise<Readonly<Record<string, string>>>;
@@ -138,8 +105,8 @@ export class ComputerManager {
   }>) {}
 
   async create(caller: ComputerCaller, input: CreateComputerInput): Promise<CreatedComputer> {
-    const platform = await this.deps.checkPlatform();
-    if (!platform.supported) throw new ComputerRefusal(platform.code, platform.message);
+    const refusal = await this.deps.engine.availability();
+    if (refusal) throw refusal;
     const autobyteus = input.autobyteus;
     const image = autobyteus ? this.deps.images.node() : this.deps.images.plain();
     if (!image) {
@@ -152,7 +119,7 @@ export class ComputerManager {
     const shared = await resolveSharedFolders(input.sharedFolders, protectedFolders);
 
     const computerId = `cmp_${randomBytes(5).toString("hex")}`;
-    const folderRoot = path.join(this.deps.appDataDir, "computers", computerId);
+    const folderRoot = path.join(await computersFolder(this.deps.appDataDir), computerId);
     const freePort = this.deps.freePort ?? freeLoopbackPort;
     const createdAt = new Date(this.now()).toISOString();
     const record: ComputerRecord = Object.freeze({
@@ -168,7 +135,7 @@ export class ComputerManager {
       createdByRunId: caller.runId,
       state: "starting",
     });
-    await this.serialized(async () => {
+    const { engineReady } = await this.serialized(async () => {
       // SR-005 (AR-006): every remover ends the runs first and lists afterwards, so a run that ended writes nothing.
       if (!this.deps.isRunActive(caller.runId)) throw new ComputerRefusal("COMPUTER_RUN_ENDED", "The run that asked for this computer has ended.");
       const records = await this.deps.records.read();
@@ -176,8 +143,13 @@ export class ComputerManager {
         throw new ComputerRefusal("COMPUTER_LIMIT_REACHED", `This node already has ${COMPUTER_LIMITS.maxComputers} computers: destroy one first.`);
       }
       await this.deps.records.write([...records, record]);
+      // autobyteus-770 DS-002: enqueued in this step (not awaited in it), so the engine sees starts and stops in the order
+      // the records changed; a failure is a value here and the start's cleanup below.
+      return { engineReady: this.deps.engine.ensureRunning().then(() => null, (error: unknown) => error) };
     });
     try {
+      const engineFailure = await engineReady;
+      if (engineFailure) throw engineFailure;
       return await this.startComputer(record, packages, shared);
     } catch (error) {
       if (error instanceof ComputerRefusal && error.code === "COMPUTER_REMOVED_WHILE_STARTING") throw error;
@@ -321,6 +293,25 @@ export class ComputerManager {
     }
   }
 
+  /**
+   * The provider of the Computer Engine is about to stop (autobyteus-770 DS-004 step 3: turned off, updated or removed):
+   * the engine is released at once, then every `starting | ready` computer is removed with `computer_engine_stopped`
+   * before the virtual machine goes. Its container is skipped (the engine is released), so no removal waits on the
+   * engine's queue or calls Docker on a socket that is going away. Logs and goes on; never rejects.
+   */
+  async engineStopping(): Promise<void> {
+    try {
+      this.deps.engine.release();
+      for (const record of await this.deps.records.read()) {
+        await this.claimRemoval(record.computerId)
+          .then((claimed) => (claimed ? this.removeClaimed(claimed, "computer_engine_stopped") : undefined))
+          .catch((error) => logger.warn(`Computer ${record.computerId} not removed as the Computer Engine stopped: ${String(error)}`));
+      }
+    } catch (error) {
+      logger.warn(`The computers were not removed as the Computer Engine stopped: ${String(error)}`);
+    }
+  }
+
   /** This node's start (752 DS-009): the start sweep, then the idle sweep; called once the application side listens. */
   async start(): Promise<void> {
     await this.sweepAtStart();
@@ -328,22 +319,18 @@ export class ComputerManager {
   }
 
   /**
-   * At this node's start (DS-003): every computer from before it has no owner run any more. Removes every listed one
-   * (also one an earlier process left `removing`; `removed(node_restarted)` announced for those persisted `ready`),
-   * every container labelled with this node, and every peer marked `computer`. Logs and goes on; never throws.
+   * At this node's start (DS-003; autobyteus-770 DS-006): every computer from before it has no owner run any more. Stops
+   * the engine first (a crash may have left it running; its containers stop with it and go at its next start), then
+   * removes every listed computer (also one an earlier process left `removing`; `removed(node_restarted)` announced for
+   * those persisted `ready`) and every peer marked `computer`. Logs and goes on; never throws.
    */
   async sweepAtStart(): Promise<void> {
     try {
+      await this.deps.engine.stop();
       for (const record of await this.deps.records.read()) {
         await this.claimRemoval(record.computerId, { leftRemoving: true })
           .then((claimed) => (claimed ? this.removeClaimed(claimed, "node_restarted") : undefined))
           .catch((error) => logger.warn(`Computer ${record.computerId} not removed at start: ${String(error)}`));
-      }
-      const hostNodeId = await this.deps.hostNodeId();
-      const containers = await this.deps.docker.listHostComputers(hostNodeId).catch(() => [] as readonly string[]);
-      for (const computerId of containers) {
-        await this.deps.docker.remove(computerId)
-          .catch((error) => logger.warn(`Computer container ${computerId} not removed at start: ${String(error)}`));
       }
       for (const peer of await this.deps.peers.list()) {
         if (peer.computer) await this.deps.peers.remove(peer.nodeId).catch(() => undefined);
@@ -456,13 +443,14 @@ export class ComputerManager {
    * Removes a claimed computer: container and volumes → its node's pairing (record and mark gone) → record, announcing
    * `removed(reason)` in the same step iff it was `ready`; its folders stay unless its start failed. When the container
    * or pairing cannot be removed, a `ready` record is put back, so the next removal (destroy, the idle sweep, Stop's Try
-   * again) repeats it and its `removed` is still announced once.
+   * again) repeats it and its `removed` is still announced once. The step that deletes the last record enqueues the
+   * engine's stop (autobyteus-770 DS-003, REQ-005).
    */
   private async removeClaimed(claimed: ComputerRecord, reason: ComputerRemovalReason): Promise<void> {
     const { computerId, node } = claimed;
     this.useNotedAt.delete(computerId);
     try {
-      await this.deps.docker.remove(computerId);
+      await this.deps.engine.whenRunning(() => this.deps.docker.remove(computerId));
       if (node) {
         const peer = (await this.deps.peers.list()).find((entry) =>
           (node.nodeId !== null && entry.nodeId === node.nodeId) || (entry.computer && entry.name === computerId));
@@ -481,8 +469,10 @@ export class ComputerManager {
       throw error;
     }
     await this.serialized(async () => {
-      await this.deps.records.write((await this.deps.records.read()).filter((entry) => entry.computerId !== computerId));
+      const left = (await this.deps.records.read()).filter((entry) => entry.computerId !== computerId);
+      await this.deps.records.write(left);
       if (claimed.state === "ready") this.announce({ type: "removed", computer: summaryOf(claimed), reason });
+      if (left.length === 0) void this.deps.engine.stop();
     });
     if (reason === "start_failed") await rm(path.dirname(claimed.workspaceFolder), { recursive: true, force: true });
   }

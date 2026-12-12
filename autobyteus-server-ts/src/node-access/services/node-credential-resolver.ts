@@ -3,6 +3,8 @@ import type {
   CredentialVerification,
   PeerRequestVerifier,
   PeerSignedRequest,
+  PhoneDeviceVerifier,
+  PhonePagePassReader,
 } from "../domain/credential-verification.js";
 import { NODE_ACCESS_REFUSALS } from "../domain/node-access-refusal.js";
 
@@ -10,6 +12,17 @@ import { NODE_ACCESS_REFUSALS } from "../domain/node-access-refusal.js";
 export type CredentialRequest = PeerSignedRequest & Readonly<{
   /** The browser WebSocket credential (`access_token` query); only an upgrade may carry it. */
   webSocketQueryCredential: string | null;
+  /**
+   * The application page path the request is under, only when it matched an application page route (autobyteus-781):
+   * its page token may be a phone page pass.
+   */
+  applicationPage: Readonly<{ applicationId: string; pageToken: string }> | null;
+}>;
+
+/** The phone page pass form (autobyteus-781): the pass reader and the check that the phone it names may use the node. */
+export type PhonePagePassForm = Readonly<{
+  passes: PhonePagePassReader;
+  devices: PhoneDeviceVerifier;
 }>;
 
 const BEARER_PATTERN = /^\s*Bearer\s+(\S+)\s*$/i;
@@ -20,10 +33,10 @@ const readBearer = (header: string | string[] | undefined): string | null => {
 };
 
 /**
- * Reads the one credential form of a request (a Bearer header, the WebSocket `access_token` query, or peer signature
- * headers) and returns the client identity the verifier of that kind establishes (design DS-001). A request with
- * none is `NODE_CREDENTIAL_REQUIRED`; with more than one form, or a credential of no known kind,
- * `NODE_CREDENTIAL_INVALID`.
+ * Reads the one credential form of a request (a Bearer header, the WebSocket `access_token` query, peer signature
+ * headers, or a phone page pass in an application page path) and returns the client identity the verifier of that kind
+ * establishes (design DS-001; autobyteus-781 DS-003). A request with none is `NODE_CREDENTIAL_REQUIRED`; with more than
+ * one form, or a credential of no known kind, `NODE_CREDENTIAL_INVALID`.
  */
 export class NodeCredentialResolver {
   private readonly bearerVerifiers: ReadonlyMap<string, BearerCredentialVerifier>;
@@ -31,6 +44,7 @@ export class NodeCredentialResolver {
   constructor(
     bearerVerifiers: readonly BearerCredentialVerifier[],
     private readonly peerVerifier: PeerRequestVerifier,
+    private readonly phonePages: PhonePagePassForm,
   ) {
     this.bearerVerifiers = new Map(bearerVerifiers.map((verifier) => [verifier.prefix, verifier]));
   }
@@ -40,7 +54,9 @@ export class NodeCredentialResolver {
     const hasAuthorizationHeader = request.headers.authorization !== undefined;
     const query = request.webSocketQueryCredential;
     const signed = this.peerVerifier.isSigned(request);
-    const forms = Number(hasAuthorizationHeader) + Number(query !== null) + Number(signed);
+    const page = request.applicationPage;
+    const passDeviceId = page ? this.phonePages.passes.readPhonePass(page.applicationId, page.pageToken) : null;
+    const forms = Number(hasAuthorizationHeader) + Number(query !== null) + Number(signed) + Number(passDeviceId !== null);
     if (forms === 0) {
       return { ok: false, refusal: NODE_ACCESS_REFUSALS.credentialRequired };
     }
@@ -49,6 +65,9 @@ export class NodeCredentialResolver {
     }
     if (signed) {
       return this.peerVerifier.verify(request);
+    }
+    if (passDeviceId !== null) {
+      return this.phonePages.devices.verifyDevice(passDeviceId);
     }
     const credential = hasAuthorizationHeader ? bearer : query;
     const verifier = credential ? this.verifierFor(credential) : null;

@@ -1,0 +1,16 @@
+# IMP-06 negative controls: each guard broken alone, its focused test run, file restored
+# script: /tmp/ie779/negative-controls.sh (copied below as IMP-06-negative-controls.sh)
+# commit: f527ea0a18 + IR-001 working tree; env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T05:58:24Z
+edit-without-selector: caught | AssertionError: expected function to throw an error, but it didn't
+isolation-strips: caught | AssertionError: AUTOBYTEUS_EDIT_TEST_VAULT: expected { PATH: '/usr/bin:/bin', …(13) } to not have property "AUTOBYTEUS_EDIT_TEST_VAULT"
+known-id-remove: caught | AssertionError: promise resolved "undefined" instead of rejecting
+known-id-save: caught | AssertionError: promise resolved "undefined" instead of rejecting
+launch-drops-inherited: caught | not ok 3 - the test-vault edit setting reaches the app only through an explicit launch opt-in (autobyteus-779)
+pick-baseline-forward: caught | AssertionError: expected undefined to be 'true' // Object.is equality
+real-data-first: caught | AssertionError: /srv/vault undefined: expected { kind: 'test', …(2) } to deeply equal { kind: 'application', …(2) }
+refusal-hint: caught | AssertionError: expected 'provider refused GLM: invalid_or_miss…' to be 'provider refused GLM: invalid_or_miss…' // Object.is equality
+restart-contract: caught | not ok 26 - restart of an editable instance re-checks the selector and contract 2 and leaves it running when refused
+restart-replay: caught | not ok 23 - an editable start launches with the edit setting, records it, and restart replays it
+runtime-branch: caught | SecretVaultError: SECRET_VAULT_READ_ONLY
+start-contract: caught | not ok 22 - --edit-test-vault refuses an app with isolated-launch contract 1; a plain launch of it still starts
+start-selector: caught | not ok 21 - --edit-test-vault without the test-vault selector is a usage error before any build or launch

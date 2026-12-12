@@ -1,0 +1,34 @@
+{
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 1; skipped 0; failed 0.",
+    "errorMessage": null
+  },
+  "output": [],
+  "containersLeft": {
+    "plain": false,
+    "nodeKind": false,
+    "unrecorded": false,
+    "dockerNode": true,
+    "unlabelled": true,
+    "otherHost": true
+  },
+  "volumesLeft": {
+    "plain": false,
+    "nodeKind": false,
+    "unrecorded": false
+  },
+  "records": [],
+  "peers": [
+    "lan-peer"
+  ],
+  "resultsKept": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.computer.host=srv_8n9AsxgHRceIfP019eFki9nQ1jO21iMM --format {{.Label \"autobyteus.computer\"}}",
+    "rm -f -v autobyteus-cmp_6bd7e22ce3",
+    "rm -f -v autobyteus-cmp_624851fa9b",
+    "rm -f -v autobyteus-cmp_446a6a27aa"
+  ]
+}

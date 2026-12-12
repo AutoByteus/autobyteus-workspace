@@ -10,16 +10,23 @@ const isStringList = (value: unknown): value is string[] => Array.isArray(value)
 
 export const parseRunningApplicationsMessage = (raw: string): RunningApplicationsMessage | null => {
   try {
-    const value = JSON.parse(raw) as { type?: unknown; payload?: { applications?: unknown; stoppedApplicationIds?: unknown } }
+    const value = JSON.parse(raw) as {
+      type?: unknown
+      payload?: { applications?: unknown; stoppedApplicationIds?: unknown; nodeInstanceId?: unknown }
+    }
     const payload = value?.payload
-    if (value?.type !== 'RUNNING_APPLICATIONS' || !payload || !Array.isArray(payload.applications) || !isStringList(payload.stoppedApplicationIds)) {
+    if (value?.type !== 'RUNNING_APPLICATIONS' || !payload || !Array.isArray(payload.applications) || !isStringList(payload.stoppedApplicationIds)
+      || typeof payload.nodeInstanceId !== 'string' || !payload.nodeInstanceId) {
       return null
     }
     const applications = payload.applications.filter((item): item is RunningApplicationsMessage['payload']['applications'][number] => (
       Boolean(item) && typeof item.applicationId === 'string' && ['STARTING', 'RUNNING', 'STOPPING'].includes(item.state)
       && typeof item.workingAgentCount === 'number' && typeof item.agentActivityRevision === 'number'
     ))
-    return { type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: payload.stoppedApplicationIds } }
+    return {
+      type: 'RUNNING_APPLICATIONS',
+      payload: { applications, stoppedApplicationIds: payload.stoppedApplicationIds, nodeInstanceId: payload.nodeInstanceId },
+    }
   } catch {
     return null
   }
@@ -27,8 +34,9 @@ export const parseRunningApplicationsMessage = (raw: string): RunningApplication
 
 /**
  * The window node's `/ws/applications/running` feed (autobyteus-732, DS-005). The node sends the whole list on connect
- * and on every change, so its first frame is the connection's opening frame. The layout's application host retains it
- * while Applications are on.
+ * and on every change, so its first frame is the connection's opening frame. The desktop's application host retains it
+ * while Applications are on; the phone's application host while Applications or an application is shown, or a page is
+ * kept (autobyteus-781).
  */
 export class RunningApplicationsFeed extends NodeChangeFeed<RunningApplicationsMessage> {
   constructor(options: Readonly<{

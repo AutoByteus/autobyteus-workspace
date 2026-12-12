@@ -452,7 +452,6 @@ describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)
     const current = await view();
     const leaves = current.slots[0]!.effectiveConfiguration.leaves;
     const put = await rest("PUT", `/applications/${encoded}/execution-resource-configurations/draftingTeam`, {
-      executionResourceRef: current.slots[0]!.slot.defaultExecutionResourceRef,
       launchOverride: {
         kind: "AGENT_TEAM",
         defaults: { runtimeKind: "deepseek_harness", llmModelIdentifier: MODEL, llmConfig: { reasoning_effort: EFFORT } },

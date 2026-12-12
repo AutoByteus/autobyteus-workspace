@@ -8,6 +8,9 @@ import { useMobileRunOpeningStore } from '~/stores/mobileRunOpeningStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { agentRunIdOfRowKey } from '~/utils/runListProjection';
 
+/** Screens with no run on them: nothing to reopen at page start. */
+const SCREENS_WITHOUT_RUN: ReadonlySet<string> = new Set(['list', 'new', 'applications', 'app']);
+
 /** A delegated row of an agent run, `agent:<runId>/<rowKey>`: its row exists once the host's view is published. */
 const treeRunOf = (key: string): string | null => {
   const slash = key.indexOf('/');
@@ -44,7 +47,8 @@ export function useMobileSubjectRestore(input: {
   const collaboration = useAgentRunCollaborationStore();
   const key = navigation.openRowKey.value;
   const screen = navigation.screen.value;
-  const restoring = ref(Boolean(key) && screen !== 'list' && screen !== 'new' && !useActiveContextStore().activeWorkspaceTarget);
+  // Applications and an application (autobyteus-781) show no run: a failed reopen must not send them to the list.
+  const restoring = ref(Boolean(key) && !SCREENS_WITHOUT_RUN.has(screen) && !useActiveContextStore().activeWorkspaceTarget);
   if (!restoring.value || !key) return { restoring: readonly(restoring) };
 
   pendingOpen.begin(key);

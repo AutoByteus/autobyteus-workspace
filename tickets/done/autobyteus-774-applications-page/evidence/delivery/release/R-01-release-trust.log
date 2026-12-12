@@ -1,0 +1,12 @@
+# desktop signing readiness Fri Dec 11 14:22:51 CET 2026
+commit: 89cb279a5af6345727b81deea756141e96af1b38
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.3',
+  sha: '67b8e7e0bf173d61e04796a9fc020ae225bf32e2',
+  runId: 48400380470,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+exit=0

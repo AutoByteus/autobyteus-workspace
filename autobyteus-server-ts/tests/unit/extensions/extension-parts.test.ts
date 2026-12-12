@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -242,6 +243,20 @@ describe("ServerPartHost (contract §4)", () => {
     expect(changed).toBe(1);
   });
 
+  it("autobyteus-770 SR-007: ctx.shortDir only for the computer-engine role, and core does not create it", async () => {
+    const host = new ServerPartHost({ platform: "p", log: () => undefined });
+    await writePart(path.join(root, "h"), "export default { install() {}, status() { return { ready: true, message: '' }; }, stop() {}, actions: {"
+      + " async look(ctx) { return ctx.shortDir ?? null; } } };");
+    const short = path.join(root, "vm", "abc123");
+    const look = async (description: Parameters<ServerPartHost["load"]>[3], shortDir: string | null = short) =>
+      (await host.load("h", path.join(root, "h"), path.join(root, "h-data"), description, shortDir)).call("look", { json: null, bytes: null });
+    await expect(look({ provides: "computer-engine", networkKind: null })).resolves.toBe(short);
+    await expect(look({ provides: "private-network", networkKind: "routed" })).resolves.toBeNull();
+    await expect(look(null)).resolves.toBeNull();
+    await expect(look({ provides: "computer-engine", networkKind: null }, null)).resolves.toBeNull();
+    await expect(fs.access(short)).rejects.toThrow();
+  });
+
   it("gives ctx.dir, ctx.platform and ctx.log, and refuses a status that never answers", async () => {
     const lines: string[] = [];
     const host = new ServerPartHost({ platform: "test-os-x64", log: (id, line) => lines.push(`${id}: ${line}`) });
@@ -265,7 +280,7 @@ describe("ServerPartHost (contract §4)", () => {
 
 describe("ExtensionLog and ExtensionStateStore (contract §7)", () => {
   it("cuts the log to its newer half beyond 1 MB, and drops lines once the folder is gone", async () => {
-    const store = new ExtensionStateStore(root);
+    const store = new ExtensionStateStore(root, root);
     const log = new ExtensionLog((id) => store.logFile(id));
     await fs.mkdir(store.folder("x"), { recursive: true });
     const long = "y".repeat(1000);
@@ -282,8 +297,16 @@ describe("ExtensionLog and ExtensionStateStore (contract §7)", () => {
     await expect(fs.access(store.folder("x"))).rejects.toThrow();
   });
 
+  it("autobyteus-770 SR-007: shortDir is <app data>/vm/<first 6 hex of SHA-256(id)>, one per extension", () => {
+    const store = new ExtensionStateStore(path.join(root, "app", "extensions"), path.join(root, "app"));
+    const hex = createHash("sha256").update("computer-engine").digest("hex").slice(0, 6);
+    expect(store.shortDir("computer-engine")).toBe(path.join(root, "app", "vm", hex));
+    expect(path.basename(store.shortDir("computer-engine"))).toMatch(/^[0-9a-f]{6}$/);
+    expect(store.shortDir("other-engine")).not.toBe(store.shortDir("computer-engine"));
+  });
+
   it("writes state.json atomically, one change after another", async () => {
-    const store = new ExtensionStateStore(root);
+    const store = new ExtensionStateStore(root, root);
     await Promise.all([
       store.update((states) => { states.a = { enabled: true }; }),
       store.update((states) => { states.b = { enabled: false }; }),

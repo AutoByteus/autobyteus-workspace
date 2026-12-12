@@ -1,32 +1,55 @@
 <template>
+  <!-- autobyteus-774 (REQ-001..REQ-007): one page for the node's applications. Settings → Applications and the Applications
+       on/off switch are gone; everything they held is here.
+       - Installed: the node's applications, shown at once (Open, or Running with Stop and Enter). An owner window also sees
+         Update to x, a ⋯ with Reload (folders) and Remove…, and every state of an install.
+       - Available to install: the signed list's applications this node has not installed (owner window; the list is
+         fetched when the page opens), with Install. Its banners (cannot be reached / not verified, Try again), loading,
+         empty and "every application is installed" lines live in this section.
+       - Toolbar: "Install from file or folder" (owner window) opens the dialog, like Skills → Sources; Refresh.
+       - A window without the owner credential: installed applications only, and the note that names the node. -->
   <div class="h-full flex-1 overflow-auto bg-slate-50">
     <div class="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
       <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <!-- application-full-mode-exit-732 (REQ-010): the developer sentence under the title is gone. -->
+          <!-- autobyteus-732 (REQ-010): the developer sentence under the title is gone. -->
           <h1 class="text-3xl font-semibold text-slate-900">{{ $t('applications.pages.applications.index.title') }}</h1>
         </div>
 
-        <button
-          type="button"
-          class="inline-flex items-center self-start rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-          :disabled="loading"
-          @click="refreshApplications"
-        >
-          {{ loading
-            ? $t('applications.pages.applications.index.refreshingCatalog')
-            : $t('applications.pages.applications.index.refreshCatalog') }}
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            v-if="owner"
+            type="button"
+            data-testid="applications-install-your-own"
+            class="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+            @click="installDialogOpen = true"
+          >
+            {{ $t('applicationsPage.installYourOwn') }}
+          </button>
+          <button
+            type="button"
+            data-testid="applications-refresh"
+            class="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+            :disabled="refreshing"
+            @click="refresh"
+          >
+            {{ refreshing
+              ? $t('applications.pages.applications.index.refreshingCatalog')
+              : $t('applications.pages.applications.index.refreshCatalog') }}
+          </button>
+        </div>
       </header>
 
-      <div
-        v-if="!applicationStore.isApplicationsEnabled()"
-        class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
-      >
-        {{ $t('applications.pages.applications.index.applicationsDisabled') }}
+      <!-- No owner credential for this window's node: installing code on it is an owner action -->
+      <div v-if="!owner" class="mb-6 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700" data-testid="applications-owner-note">
+        <Icon icon="heroicons:lock-closed" class="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+        <p>
+          {{ $t('applicationsPage.ownerOnly', { node: nodeName }) }}
+          <NuxtLink to="/nodes?nodeTab=manage" class="font-medium text-blue-700 hover:text-blue-800">{{ $t('applicationsPage.ownerOnlyLink') }}</NuxtLink>
+        </p>
       </div>
 
-      <div v-else-if="loading && applications.length === 0" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
+      <div v-if="loading && applications.length === 0" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
         <div class="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-b-2 border-blue-600"></div>
         <p class="text-slate-600">{{ $t('applications.pages.applications.index.loadingApplications') }}</p>
       </div>
@@ -36,45 +59,159 @@
         <p class="mt-1">{{ error.message }}</p>
       </div>
 
-      <div v-else-if="applications.length === 0" class="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">{{ $t('applications.pages.applications.index.noApplicationsFound') }}</h2>
-        <p class="mt-2 text-sm text-slate-500">
-          {{ $t('applications.pages.applications.index.emptyStateHelp') }}
-        </p>
-      </div>
+      <div v-else class="flex flex-col gap-10">
+        <!-- Installed: shown whenever something is installed, or (nothing installed) when there is nothing to install below -->
+        <section v-if="installed.length > 0 || !showAvailable" aria-labelledby="applications-installed-title" data-testid="applications-installed">
+          <h2 v-if="showAvailable" id="applications-installed-title" class="mb-3 text-base font-semibold text-slate-900">{{ $t('applicationsPage.installed') }}</h2>
+          <h2 v-else id="applications-installed-title" class="sr-only">{{ $t('applicationsPage.installed') }}</h2>
+          <div v-if="installed.length === 0" class="rounded-xl border border-slate-200 bg-white py-16 text-center shadow-sm" data-testid="applications-nothing-installed">
+            <h3 class="text-lg font-semibold text-slate-900">{{ $t('applicationsPage.nothingInstalled') }}</h3>
+          </div>
+          <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ApplicationCard
+              v-for="application in installed"
+              :key="application.id"
+              :application="application"
+              :owner="owner"
+              :pkg="packageOf(application)"
+              :listing-item="listingItemOf(application)"
+              :together="togetherOf(application)"
+              :listing-pending="listingPendingOf(application)"
+              :package-pending="page.pending[application.packageId] ?? null"
+              :failure="failureOf(application)"
+              :failed-update="failedUpdateOf(application)"
+              :mark="page.marks[application.packageId] ?? null"
+              :list-verified="listing.listing?.status === 'VERIFIED'"
+              @open="openApplication"
+              @update="update"
+              @reload="page.reload"
+              @remove="(app) => page.askRemove(app, packageOf(app), listingItemOf(app))"
+            />
+          </div>
+        </section>
 
-      <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <ApplicationCard
-          v-for="application in applications"
-          :key="application.id"
-          :application="application"
-          @open="openApplication"
-        />
+        <!-- Available to install (owner window) -->
+        <section v-if="showAvailable" aria-labelledby="applications-available-title" data-testid="applications-available">
+          <h2 id="applications-available-title" class="mb-3 text-base font-semibold text-slate-900">{{ $t('applicationsPage.available') }}</h2>
+
+          <div v-if="listing.listing?.status === 'UNVERIFIED'" class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800" role="alert" data-testid="applications-listing-unverified">
+            <Icon icon="heroicons:exclamation-circle" class="mt-1 h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
+            <p>
+              {{ $t('applicationsPage.listing.unverified') }}
+              <button type="button" class="ml-1 font-medium underline underline-offset-2 hover:text-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" data-testid="applications-listing-retry" @click="listing.read(true)">{{ $t('applicationsPage.listing.retry') }}</button>
+            </p>
+          </div>
+          <div v-else-if="listing.listing?.status === 'UNREACHABLE'" class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700" role="status" data-testid="applications-listing-offline">
+            <Icon icon="heroicons:signal-slash" class="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <p>
+              {{ $t('applicationsPage.listing.unreachable') }}
+              <button type="button" class="ml-1 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="applications-listing-retry" @click="listing.read(true)">{{ $t('applicationsPage.listing.retry') }}</button>
+            </p>
+          </div>
+          <div v-else-if="listing.error" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-testid="applications-listing-error">{{ listing.error }}</div>
+          <p v-else-if="!listing.listing" class="flex items-center gap-2 text-sm text-slate-500" data-testid="applications-listing-loading">
+            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />
+            {{ $t('applicationsPage.loading') }}
+          </p>
+          <p v-else-if="listing.items.length === 0" class="text-sm text-slate-500" data-testid="applications-listing-empty">{{ $t('applicationsPage.listing.empty') }}</p>
+          <p v-else-if="available.length === 0" class="text-sm text-slate-500" data-testid="applications-all-installed">{{ $t('applicationsPage.allInstalled') }}</p>
+          <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ApplicationAvailableCard
+              v-for="item in available"
+              :key="item.listingId"
+              :item="item"
+              :can-install="listing.canInstall"
+              :pending="listing.pending[item.listingId] ?? null"
+              :failure="listing.failures[item.listingId] ?? null"
+              @install="page.install"
+            />
+          </div>
+        </section>
       </div>
     </div>
+
+    <ApplicationInstallDialog v-if="installDialogOpen" @close="installDialogOpen = false" />
+    <ApplicationRemoveDialog :target="page.removing" @cancel="page.removing = null" @confirm="page.confirmRemove" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Icon } from '@iconify/vue'
+import ApplicationAvailableCard from '~/components/applications/ApplicationAvailableCard.vue'
 import ApplicationCard from '~/components/applications/ApplicationCard.vue'
+import ApplicationInstallDialog from '~/components/applications/ApplicationInstallDialog.vue'
+import ApplicationRemoveDialog from '~/components/applications/ApplicationRemoveDialog.vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { useApplicationStore } from '~/stores/applicationStore'
+import { useApplicationListingStore } from '~/stores/applicationListingStore'
+import { useApplicationPackagesStore } from '~/stores/applicationPackagesStore'
+import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
+import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
+import { useNodeStore } from '~/stores/nodeStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 
 const { t: $t } = useLocalization()
 const applicationStore = useApplicationStore()
-const { applications, loading, error } = storeToRefs(applicationStore)
+const { applications: catalog, loading, error } = storeToRefs(applicationStore)
+const listing = useApplicationListingStore()
+const packages = useApplicationPackagesStore()
+const page = useApplicationsPageStore()
+const nodeStore = useNodeStore()
+const windowNode = useWindowNodeContextStore()
 
-onMounted(() => {
-  void applicationStore.fetchApplications()
-})
+const installDialogOpen = ref(false)
+const refreshing = ref(false)
 
-const refreshApplications = async (): Promise<void> => {
-  await applicationStore.fetchApplications(true)
+const owner = computed(() => page.isOwner)
+const nodeName = computed(() => nodeStore.getEntryById(windowNode.entryId)?.name ?? $t('applicationsPage.thisNode'))
+const applications = computed(() => catalog.value)
+const installed = computed(() => [...catalog.value].sort((a, b) => a.name.localeCompare(b.name)))
+const available = computed(() => listing.items.filter((item) => item.installedPackageId === null && item.version !== null))
+/** The Available section shows for an owner, with the list or with what the list could not do. */
+const showAvailable = computed(() => owner.value)
+
+const packageOf = (application: ApplicationCatalogEntry) => packages.applicationPackages.find((row) => row.packageId === application.packageId) ?? null
+const listingItemOf = (application: ApplicationCatalogEntry) => listing.items.find((item) => item.installedPackageId === application.packageId) ?? null
+const togetherOf = (application: ApplicationCatalogEntry) => catalog.value
+  .filter((candidate) => candidate.packageId === application.packageId).map((candidate) => candidate.name).sort((a, b) => a.localeCompare(b))
+const listingPendingOf = (application: ApplicationCatalogEntry) => {
+  const item = listingItemOf(application)
+  return item ? listing.pending[item.listingId] ?? null : null
+}
+const updateFailed = ref<Record<string, boolean>>({})
+const failureOf = (application: ApplicationCatalogEntry) => {
+  const item = listingItemOf(application)
+  return (item ? listing.failures[item.listingId] : null) ?? page.failures[application.packageId] ?? null
+}
+const failedUpdateOf = (application: ApplicationCatalogEntry) => {
+  const item = listingItemOf(application)
+  return Boolean(item && updateFailed.value[item.listingId] && listing.failures[item.listingId])
+}
+
+const update = async (listingId: string): Promise<void> => {
+  updateFailed.value[listingId] = true
+  await page.update(listingId)
+}
+
+const refresh = async (): Promise<void> => {
+  refreshing.value = true
+  try { await page.refresh() } finally { refreshing.value = false }
 }
 
 const openApplication = async (applicationId: string): Promise<void> => {
   await navigateTo(`/applications/${encodeURIComponent(applicationId)}`)
 }
+
+// An install the list reports (another window's, or one that finished while the page polled) that the installed
+// applications do not hold yet: read them again, so the card moves from Available to Installed.
+watch(() => listing.items.map((item) => item.installedPackageId).filter(Boolean).join('|'), () => {
+  const missing = listing.items.some((item) => item.installedPackageId && !catalog.value.some((app) => app.packageId === item.installedPackageId))
+  if (missing) void applicationStore.fetchApplications(true)
+})
+
+onMounted(() => { void page.open(); void nodeStore.initializeRegistry().catch(() => undefined) })
+// Another node binding this window opens the page again for that node.
+watch(() => windowNode.bindingRevision, () => { void page.open() })
+onBeforeUnmount(() => page.close())
 </script>

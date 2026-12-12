@@ -1,0 +1,11 @@
+# WIN-00 build-only release run; pnpm release:test --ref codex/autobyteus-790-windows-start-failure (scripts/desktop-release.sh test → gh workflow run release-desktop.yml -f publish_release=false -f prerelease=true); commit aa15f2f287; 2026-12-11T18:12:13Z
+run=48838638682 branch=codex/autobyteus-790-windows-start-failure sha=aa15f2f287c50aff8e8913e5c835e9305ea30072 completed success https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48838638682
+  Resolve Release Metadata: success
+  Build macOS Intel x64: success
+  Build Linux x64: success
+  Build macOS ARM64: success
+  Build Windows x64: success
+  Build Linux ARM64: success
+  Sign authenticated Linux desktop releases: skipped
+  Publish GitHub Release: skipped
+windows-x64 artifact: AutoByteus_personal_windows-1.5.16-beta.4.exe size=274987015 sha256=51e6269fb5b9523cb2034dbd9829780b3ca7038affdf2e85fa9a9af56419aa34 (downloaded once locally to hash it, then deleted)

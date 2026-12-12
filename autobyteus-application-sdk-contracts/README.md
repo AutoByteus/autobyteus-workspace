@@ -38,7 +38,7 @@ New external custom applications should start with `@autobyteus/application-devk
   - requires `manifestVersion: "5"`
   - requires `ui.frontendSdkContractVersion: "6"`
   - requires `backend.bundleManifest`
-  - may declare app-consumable `executionResourceSlots[]` for host-managed saved setup
+  - may declare app-consumable `executionResourceSlots[]` for host-managed saved setup: each entry is `{ slotKey, defaultExecutionResourceRef }`, and the default names the application's own agent or team (`source: "bundle"`). The user changes that agent's or team's run settings (runtime, model, thinking, folder), never which agent or team is used. Older entries may carry other keys (`name`, `required`, `supportedLaunchConfig`, ...); they are ignored
   - may declare static application-owned `agentTools[]`; a declaration is available only to an application run whose Agent/Team definition selects its name
   - may declare `configurationFields[]` (`text`, `number`, `boolean`, `choice`, `multiChoice`, `secret`; a secret has no default); `parseApplicationConfigurationFields` and `validateApplicationConfigurationValue` are the one definition of a valid declaration and value
   - does **not** declare a singular launch-time `runtimeTarget`

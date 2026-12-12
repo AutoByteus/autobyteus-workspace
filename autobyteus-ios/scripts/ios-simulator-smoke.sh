@@ -11,8 +11,8 @@ CURRENT_PROJECT_VERSION="${CURRENT_PROJECT_VERSION:-1}"
 # Every UI test runs on the iPhone simulator and none may skip, except `DemoIPadUITests` (iPad layout, autobyteus-279),
 # which needs an iPad destination: `xcodebuild … -only-testing:AutoByteusMobileUITests/DemoIPadUITests test`, and
 # `NativeMediaPlayerUITests` (autobyteus-574), which needs the fake node started with a video (its file says how), and
-# `NativeVideoRealNodeUITests` (autobyteus-574 API/E2E) and `NativeMediaRealNodeUITests` (autobyteus-642 API/E2E), which
-# need a real node (`native-video-node.mjs`; their files say how).
+# every class whose name ends in `RealNodeUITests`, which needs a real node (its file says how): the smoke leaves those
+# out by that suffix, read from the class declarations, so a new real-node UI test class must be named that way.
 mkdir -p "$EVIDENCE_DIR"
 
 if [[ ! "$MARKETING_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -36,6 +36,19 @@ UDID="$("$ROOT_DIR/scripts/select-ios-simulator.py")"
 xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$UDID" -b
 
+# The UI tests left out: the two fixed ones above, and every class declared with the `RealNodeUITests` suffix.
+SKIP_ARGS=(
+  -skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+  -skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+)
+REAL_NODE_CLASSES=""
+while IFS= read -r class_name; do
+  SKIP_ARGS+=("-skip-testing:AutoByteusMobileUITests/$class_name")
+  REAL_NODE_CLASSES="$REAL_NODE_CLASSES $class_name"
+done < <(sed -nE 's/^[[:space:]]*(final[[:space:]]+)?class[[:space:]]+([A-Za-z0-9_]+RealNodeUITests)([^A-Za-z0-9_].*)?$/\2/p' \
+  "$ROOT_DIR"/AutoByteusMobileUITests/*.swift | sort -u)
+echo "Simulator smoke leaves out the real-node UI test classes:${REAL_NODE_CLASSES:- none}"
+
 rm -rf "$EVIDENCE_DIR/AutoByteusMobile.xcresult"
 xcodebuild \
   -project "$ROOT_DIR/AutoByteusMobile.xcodeproj" \
@@ -43,10 +56,7 @@ xcodebuild \
   -destination "platform=iOS Simulator,id=$UDID" \
   -resultBundlePath "$EVIDENCE_DIR/AutoByteusMobile.xcresult" \
   -only-testing:AutoByteusMobileUITests \
-  -skip-testing:AutoByteusMobileUITests/DemoIPadUITests \
-  -skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests \
-  -skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests \
-  -skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests \
+  "${SKIP_ARGS[@]}" \
   IOS_BUNDLE_ID="$IOS_BUNDLE_ID" \
   IOS_SHARE_EXTENSION_BUNDLE_ID="$IOS_SHARE_EXTENSION_BUNDLE_ID" \
   MARKETING_VERSION="$MARKETING_VERSION" \

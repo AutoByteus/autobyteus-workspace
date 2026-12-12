@@ -1,0 +1,45 @@
+/**
+ * autobyteus-770 C-1: the one availability rule of a catalog entry on this node, in its order (a contract this
+ * AutoByteus does not support, then a node in a container where the entry needs the computer's own network or its role
+ * needs this computer, then no build for the platform), and its local part `roleUnavailableReason`.
+ */
+import { describe, expect, it } from "vitest";
+import { roleUnavailableReason, unavailableReason } from "../../../src/extensions/domain/extension-availability.js";
+import type { ExtensionCatalogEntry } from "../../../src/extensions/domain/extension-description.js";
+
+const entry = (overrides: Partial<ExtensionCatalogEntry> = {}): ExtensionCatalogEntry => ({
+  id: "computer-engine", name: "Computer Engine", description: "Runs computers.", version: "1.0.0", contractVersion: 3,
+  offeredOn: "desktop-node", platforms: ["darwin-arm64"], translations: null, provides: "computer-engine", networkKind: null,
+  needsHostNetwork: false, packageUrl: "https://example.test/computer-engine.tgz", sha256: "0".repeat(64), ...overrides,
+});
+const MAC = { platform: "darwin-arm64", runsInContainer: false };
+const CONTAINER = { platform: "linux-arm64", runsInContainer: true };
+
+describe("roleUnavailableReason", () => {
+  it("the Computer Engine's role in a container is `container`; outside one, or another role or none, is null", () => {
+    expect(roleUnavailableReason("computer-engine", CONTAINER)).toBe("container");
+    expect(roleUnavailableReason("computer-engine", MAC)).toBeNull();
+    expect(roleUnavailableReason("private-network", CONTAINER)).toBeNull();
+    expect(roleUnavailableReason(null, CONTAINER)).toBeNull();
+  });
+});
+
+describe("unavailableReason", () => {
+  it("available: a supported contract, not in a container, a build for this platform", () => {
+    expect(unavailableReason(entry(), MAC)).toBeNull();
+    expect(unavailableReason(entry({ provides: null, contractVersion: 1, platforms: ["linux-arm64"] }), CONTAINER)).toBeNull();
+  });
+
+  it("newerAutoByteus comes first, then container, then platform", () => {
+    expect(unavailableReason(entry({ contractVersion: 4, platforms: ["other-os"] }), CONTAINER)).toBe("newerAutoByteus");
+    expect(unavailableReason(entry({ platforms: ["other-os"] }), CONTAINER)).toBe("container");
+    expect(unavailableReason(entry({ platforms: ["other-os"] }), MAC)).toBe("platform");
+  });
+
+  it("container: the computer's own network (autobyteus-736) or the Computer Engine's role", () => {
+    const vpn = entry({ provides: "private-network", contractVersion: 2, networkKind: "routed", needsHostNetwork: true, platforms: ["linux-arm64"] });
+    expect(unavailableReason(vpn, CONTAINER)).toBe("container");
+    expect(unavailableReason({ ...vpn, needsHostNetwork: false }, CONTAINER)).toBeNull();
+    expect(unavailableReason(entry({ platforms: ["linux-arm64"] }), CONTAINER)).toBe("container");
+  });
+});

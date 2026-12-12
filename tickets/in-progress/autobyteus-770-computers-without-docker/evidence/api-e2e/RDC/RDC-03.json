@@ -1,0 +1,20 @@
+{
+  "tookMs": 22629,
+  "sweepMs": 252,
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED_WITH_WARNINGS",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 0; skipped 0; failed 1.",
+    "errorMessage": "containers: docker ps did not answer in time. Remove these containers in Docker Desktop: autobyteus-cmp_51a6abb5fc, autobyteus-cmp_7b31ac4edb."
+  },
+  "output": [],
+  "records": [],
+  "peers": [
+    "lan-peer"
+  ],
+  "resultsKept": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.computer.host=srv_dQY6eleRxq1FDhr7O8xDVHMuFwJYo_l5 --format {{.Label \"autobyteus.computer\"}}"
+  ]
+}

@@ -39,6 +39,11 @@ export const PHONE_WEBSOCKET_ROUTES: ReadonlySet<string> = new Set([
   "/ws/agent-package-definitions",
   "/ws/file-explorer/:workspaceId",
   "/ws/node-desktop",
+  // autobyteus-781: an application page's three WebSockets (not its computers' screens) and the running applications.
+  "/ws/application-pages/:applicationId/:pageToken/backend/notifications",
+  "/ws/application-pages/:applicationId/:pageToken/backend/routes/*",
+  "/ws/application-pages/:applicationId/:pageToken/agent-communication/*",
+  "/ws/applications/running",
 ]);
 
 const EXEMPT: RouteAccess = Object.freeze({ kind: "exempt" });
@@ -92,16 +97,13 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/application-pages/:applicationId/:pageToken/computers";
 
 /**
- * Owner application actions (NA-7, autobyteus-749 REQ-008): starting, stopping, reloading and configuring an application,
- * and its link trust, by method and registered route pattern. A phone keeps the reads and the selection preview, which
- * writes nothing.
+ * Owner application actions (NA-7, autobyteus-749 REQ-008): stopping and reloading an application's backend, and its link
+ * trust, by method and registered route pattern. A phone may start an application and configure it (autobyteus-781,
+ * DEC-003, DEC-016); the configuration owner refuses a phone's secret changes (DEC-017).
  */
 const OWNER_APPLICATION_ACTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ["/rest/applications/:applicationId/backend/ensure-ready", new Set(["POST"])],
   ["/rest/applications/:applicationId/backend/stop", new Set(["POST"])],
   ["/rest/applications/:applicationId/backend/reload", new Set(["POST"])],
-  ["/rest/applications/:applicationId/configuration", new Set(["PUT"])],
-  ["/rest/applications/:applicationId/execution-resource-configurations/:slotKey", new Set(["PUT", "DELETE"])],
   ["/rest/applications/:applicationId/link-settings", new Set(["GET", "PUT"])],
 ]);
 

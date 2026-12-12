@@ -126,10 +126,11 @@ describe("application pages: the node admits Origin null only on an application'
     const token = tokens.tokenFor(APP_A);
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(tokens.tokenFor(APP_A)).toBe(token);
-    expect(tokens.verify(APP_A, token)).toBe(true);
-    expect(tokens.verify(APP_B, token)).toBe(false);
-    expect(tokens.verify(APP_A, GUESSED_TOKEN)).toBe(false);
-    expect(tokens.verify(APP_A, token.slice(1))).toBe(false);
+    expect(tokens.isPagePathOf(APP_A, token)).toBe(true);
+    expect(tokens.isPagePathOf(APP_B, token)).toBe(false);
+    expect(tokens.isPagePathOf(APP_A, GUESSED_TOKEN)).toBe(false);
+    expect(tokens.isPagePathOf(APP_A, token.slice(1))).toBe(false);
+    expect(tokens.readPhonePass(APP_A, token)).toBeNull();
     expect(new ApplicationPageTokens().tokenFor(APP_A)).not.toBe(token);
   });
 

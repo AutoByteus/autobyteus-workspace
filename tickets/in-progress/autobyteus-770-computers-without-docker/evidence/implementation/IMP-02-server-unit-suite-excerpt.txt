@@ -1,0 +1,18 @@
+# IMP-02 excerpt of IMP-02-server-unit-suite.log
+# Command: cd autobyteus-server-ts && pnpm test:unit
+# Commit: superrepo 464c44e0d7
+# Environment: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1
+# Date: 2026-12-11
+
+Test Files  6 failed | 1210 passed | 5 skipped (1221)
+Tests  6 failed | 10299 passed | 9 skipped (10314)
+Duration  914.59s (transform 26.23s, setup 45.64s, import 387.52s, tests 364.66s, environment 881ms)
+exit=1
+
+The six failures (each pins the registry's last entries; fixed in 9f646363f6, rerun in IMP-03):
+FAIL  tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts > ApplicationShortFoldersMigration (20261204_application_short_folders) > is appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+FAIL  tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts > 20261015_collaborators_to_delegated_runs_v1 > is registered right before task-agent-own-run (then the append-only log conversion), required on startup and startup-only
+FAIL  tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts > 20261019_delegated_copy_own_file_complete_v1 > is registered after every released run-tree migration (then the Skill Improvement data removal, the autobyteus-290 stored-name renames, the raw-trace manifest runtime names, and autobyteus-461's conversion), required on startup and startup-only
+FAIL  tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts > the follow-up after 20261017_task_agent_own_run_v1 (M-7, S-3b) > is registered right after the migration, both after the newest released entry (SR-017), required on startup, with no capability held back
+FAIL  tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts > ExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id) > is registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+FAIL  tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts > PeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider) > is registered after every released migration (only 739's sandboxes_to_computers follows it), runs at startup only and holds nothing back

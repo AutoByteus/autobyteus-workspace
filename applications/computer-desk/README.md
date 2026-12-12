@@ -15,7 +15,8 @@ lists them and shows a screen, and the backend records their ready and removed e
   screen of the chosen computer from `showComputerScreen` (`@autobyteus/application-frontend-sdk/computer-screen`) with
   a View/Control switch, and the events the backend received.
 
-Computers need AutoByteus Studio on macOS with Docker Desktop. Develop it in Studio:
+Computers need AutoByteus Studio on an Apple silicon Mac with the Computer Engine installed (Settings → Extensions).
+Develop it in Studio:
 
 ```bash
 pnpm build

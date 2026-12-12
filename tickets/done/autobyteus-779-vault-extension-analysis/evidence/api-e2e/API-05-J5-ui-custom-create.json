@@ -1,0 +1,17 @@
+{
+ "mode": "create",
+ "providerRows": [
+  "Fake 779 Journey",
+  "Fake 779 Journey",
+  "Fake 779 Journey"
+ ],
+ "notes": [
+  "Configured",
+  "Custom provider saved successfully"
+ ],
+ "valueVisibleInPage": false
+}
+## after create
+[{"consumer":"llm:provider_fake_779_journey","status":"CONFIGURED","matchesExpected":true}]
+## secret IDs in the vault file (IDs only, read-only sqlite)
+provider.deepseek.api-key provider.lmstudio.api-key provider.openai-compatible.provider_fake_779_journey.api-key provider.openai.api-key search.serper.api-key

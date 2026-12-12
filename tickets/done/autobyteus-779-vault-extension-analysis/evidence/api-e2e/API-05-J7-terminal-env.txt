@@ -1,0 +1,25 @@
+# API-05 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-05 in api-e2e-execution-coverage-report.md
+# API-05 J7 terminal shell in the editable instance. 2026-12-11T07:08:28Z
+shell_pid=44309
+edit_setting_count=0
+autobyteus_names:
+AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL
+AUTOBYTEUS_BROWSER_BRIDGE_TOKEN
+AUTOBYTEUS_DESKTOP_EMBEDDED_NODE
+AUTOBYTEUS_MEMORY_DIR
+AUTOBYTEUS_PTY_BRIDGE_COLS
+AUTOBYTEUS_PTY_BRIDGE_REQUIRE_FROM
+AUTOBYTEUS_PTY_BRIDGE_ROWS
+AUTOBYTEUS_RELEASE_VERSION
+AUTOBYTEUS_SERVER_HOST
+AUTOBYTEUS_TEST_VAULT
+## process ancestry of the shell
+44309 44298 bash
+44298 30427 /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+30427 30421 /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+30421     1 /private/tmp/a779/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+## ps -wwE of the shell: AUTOBYTEUS_EDIT_TEST_VAULT occurrences in its exec environment
+0
+## same check on the embedded server process 30427 (launch env, for contrast)
+1

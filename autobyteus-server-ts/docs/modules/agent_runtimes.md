@@ -134,13 +134,19 @@ the port.
 
 ## Application Launch Readiness
 
-`application-provider-credential-readiness-adapter.ts` reads Codex and Claude
-sign-in through `AgentRuntimeSignInReader` (built in
+`application-provider-credential-readiness-adapter.ts` reads runtime sign-in
+through `AgentRuntimeSignInReader` (built in
 `create-application-orchestration-services.ts`) instead of running its own
-commands. Its rules and reason texts are unchanged, except one case: a Claude
-status read that times out now takes 10 s and gives the reason "Command timed
-out after 10000ms.". Grok and Antigravity application readiness are still
-`unsupported` (see [Grok Build Runtime](./grok_build_runtime.md#known-limits)).
+commands: Codex per workspace, and Claude, Antigravity and Grok by their own
+login, once per process and runtime (authority `runtime_sign_in`; autobyteus-774).
+A signed-out reading is a missing sign-in (`SIGN_IN_REQUIRED`); an unknown
+reading is not configured with no cause. A Claude status read that times out
+takes 10 s and gives the reason "Command timed out after 10000ms.". The
+launch check (`application-launch-host-capability-validator.ts`) reports a
+runtime whose availability is signed out (Antigravity's `agy models`) as
+`RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`, not as
+unavailable, as normal launches do. On a relayed node the reader's relayed
+reading decides: Antigravity cannot run relayed and reads as signed out.
 
 ## Available Agent Runtimes
 

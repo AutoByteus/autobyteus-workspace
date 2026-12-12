@@ -7,7 +7,7 @@ It now demonstrates:
 - one provider-neutral `startApplication(...)` entry for Studio and standalone
 - one app-owned GraphQL lesson API hosted under the platform backend mount
 - one app-owned `lessonId` business identity
-- one required manifest `executionResourceSlots[]` team slot resolved through the host-managed setup-first launch gate
+- one manifest `executionResourceSlots[]` entry naming the application's own team, resolved through the host-managed setup-first launch gate
 - one long-lived binding reused through `agentExecution.sendInput(...)`
 - one standard frontend `agentCommunication.connect(...)` session that selects logical member `/tutor` from the binding and projects that member's exact binding-owned `agentRunId`
 - READY-before-input sequencing so the mounted UI observes the first provider-neutral live response

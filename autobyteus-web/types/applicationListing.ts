@@ -5,7 +5,7 @@ export interface ApplicationListingTranslations {
   [language: string]: { name?: string; description?: string }
 }
 
-/** One card of Settings → Applications: a listed entry, or an installed application the verified listing no longer holds. */
+/** One listed application of the Applications page: a listed entry, or an installed application the verified listing no longer holds. */
 export interface ApplicationListingItem {
   listingId: string
   name: string

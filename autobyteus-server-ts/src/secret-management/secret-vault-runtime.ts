@@ -4,6 +4,7 @@ import { SecretVaultError, type SecretVaultHealth } from "autobyteus-ts/secrets/
 import { SecretVaultRepository } from "./persistence/secret-vault-repository.js";
 import type { SecretVaultSource } from "./secret-vault-source.js";
 import { SecretManagementService } from "./services/secret-management-service.js";
+import { openEditableTestVault } from "./test-vault/editable-test-vault.js";
 import { openReadOnlyTestVault } from "./test-vault/read-only-test-vault.js";
 import { TEST_VAULT_SETTING_NAME } from "autobyteus-ts/secrets/test-vault-setting.js";
 
@@ -24,7 +25,8 @@ export class SecretVaultRuntime {
   /**
    * Opens the selected vault source.
    *
-   * - `test`: opens the test vault read-only. If it is invalid, forbidden,
+   * - `test`: opens the test vault read-only, or editable for provider keys
+   *   when the source's access is `editable`. If it is invalid, forbidden,
    *   missing or not READY, this throws `SecretVaultError` and opens nothing;
    *   there is no fallback to the application vault.
    * - `application`: initializes or verifies the vault in the server's own
@@ -33,10 +35,15 @@ export class SecretVaultRuntime {
   async initialize(source: SecretVaultSource): Promise<void> {
     if (this.service) return;
     if (source.kind === "test") {
-      const vault = await openReadOnlyTestVault(source.directory);
+      const editable = source.access === "editable";
+      const vault = editable
+        ? await openEditableTestVault(source.directory)
+        : await openReadOnlyTestVault(source.directory);
       this.service = vault.service;
       this.closeSource = vault.close;
-      this.announcer.info(`Secret vault: test vault ${vault.location.directory} (read-only)`);
+      this.announcer.info(
+        `Secret vault: test vault ${vault.location.directory} (${editable ? "editable: provider keys" : "read-only"})`,
+      );
       return;
     }
     if (source.notice) {

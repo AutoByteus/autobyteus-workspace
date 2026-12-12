@@ -1,0 +1,18 @@
+# Excerpt of IMP-10-autobyteus-ts-test.log (full log beside it): header, failures, summary
+# IMP-10 autobyteus-ts-test
+# command: (cd autobyteus-ts) pnpm exec vitest run --maxWorkers=2
+# commit: 985c2c1340 (IR-002 code committed; uncommitted: ticket docs only)
+# env: env -i PATH HOME=<scratch> TMPDIR, v22.23.1, macOS
+# date: 2026-12-11T06:27:38Z
+# load before: { 15.54 25.07 34.70 }
+     × timeout and Stop apply to the foreground part, stop the whole group and add no wrapper output 2023ms
+     × should emit tool calls for LM Studio 4483ms
+ FAIL  tests/integration/llm/api/lmstudio-llm.test.ts > LMStudioLLM Integration > should emit tool calls for LM Studio
+AssertionError: expected 0 to be greater than 0
+ FAIL  tests/integration/tools/terminal/run-bash-wrapper.test.ts > run_bash command wrapper: R-0 regression list > timeout and Stop apply to the foreground part, stop the whole group and add no wrapper output
+AssertionError: expected 'Command did not start within 1 s: Com…' to be 'before\n' // Object.is equality
+ Test Files  2 failed | 409 passed | 28 skipped (439)
+      Tests  2 failed | 2684 passed | 112 skipped (2798)
+   Duration  175.72s (transform 5.87s, setup 4.95s, import 43.02s, tests 260.46s, environment 24ms)
+# load after: { 13.68 21.21 31.32 }
+# exit 1

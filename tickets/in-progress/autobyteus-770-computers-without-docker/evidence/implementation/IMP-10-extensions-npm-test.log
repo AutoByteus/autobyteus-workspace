@@ -1,0 +1,314 @@
+# IMP-10
+# Command: cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-extensions && npm test
+# Commit: autobyteus-extensions 3c198f0 (package code b6a52ca; 3c198f0 changes the README only)
+# Environment: macOS 26 (Darwin 25.5.0) arm64, Node v22.23.1
+# Date: 2026-12-11
+
+
+> test
+> node --test "tests/*.test.mjs"
+
+TAP version 13
+# Subtest: the description: contract version 3, provides computer-engine, every node, Apple silicon Macs only
+ok 1 - the description: contract version 3, provides computer-engine, every node, Apple silicon Macs only
+  ---
+  duration_ms: 25.880834
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 14.13
+  type: 'test'
+  ...
+# Subtest: install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+ok 3 - install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+  ---
+  duration_ms: 705.543542
+  type: 'test'
+  ...
+# Subtest: a download that does not match its pin: refused, nothing created, no partial file
+ok 4 - a download that does not match its pin: refused, nothing created, no partial file
+  ---
+  duration_ms: 3.410875
+  type: 'test'
+  ...
+# Subtest: a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+ok 5 - a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+  ---
+  duration_ms: 1216.358417
+  type: 'test'
+  ...
+# Subtest: an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 6 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+  ---
+  duration_ms: 384.583166
+  type: 'test'
+  ...
+# Subtest: an Update that fails after the old machine was deleted: the old version is not set up, its start says so
+ok 7 - an Update that fails after the old machine was deleted: the old version is not set up, its start says so
+  ---
+  duration_ms: 933.357666
+  type: 'test'
+  ...
+# Subtest: an Update with changed pins recreates the machine and drops the old downloads; with the same pins it keeps it
+ok 8 - an Update with changed pins recreates the machine and drops the old downloads; with the same pins it keeps it
+  ---
+  duration_ms: 664.662209
+  type: 'test'
+  ...
+# Subtest: start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 9 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+  ---
+  duration_ms: 463.373958
+  type: 'test'
+  ...
+# Subtest: start and stop run in call order: a stop during a start stops what it started
+ok 10 - start and stop run in call order: a stop during a start stops what it started
+  ---
+  duration_ms: 963.437583
+  type: 'test'
+  ...
+# Subtest: the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+ok 11 - the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+  ---
+  duration_ms: 3407.547417
+  type: 'test'
+  ...
+# Subtest: a start that fails says why; another platform is refused at install
+ok 12 - a start that fails says why; another platform is refused at install
+  ---
+  duration_ms: 360.268792
+  type: 'test'
+  ...
+# Subtest: packs voice-input with the contract layout, the same bytes each time
+ok 13 - packs voice-input with the contract layout, the same bytes each time
+  ---
+  duration_ms: 18.007542
+  type: 'test'
+  ...
+# Subtest: checks catalog entries against their packages
+ok 14 - checks catalog entries against their packages
+  ---
+  duration_ms: 16.449417
+  type: 'test'
+  ...
+# Subtest: signs the exact catalog bytes with the key from the environment, checked against the public key
+ok 15 - signs the exact catalog bytes with the key from the environment, checked against the public key
+  ---
+  duration_ms: 84.324791
+  type: 'test'
+  ...
+# Subtest: the description: contract version 2, a routed private-network provider that needs the host network, on every node
+ok 16 - the description: contract version 2, a routed private-network provider that needs the host network, on every node
+  ---
+  duration_ms: 7.757708
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout and downloads nothing
+ok 17 - the package packs with the contract layout and downloads nothing
+  ---
+  duration_ms: 15.563209
+  type: 'test'
+  ...
+# Subtest: turned off: the card says so; on with no VPN: not ready, no VPN found
+ok 18 - turned off: the card says so; on with no VPN: not ready, no VPN found
+  ---
+  duration_ms: 1.656916
+  type: 'test'
+  ...
+# Subtest: one VPN is offered; Use stores it by its network, tells core, and the node uses it
+ok 19 - one VPN is offered; Use stores it by its network, tells core, and the node uses it
+  ---
+  duration_ms: 3.108125
+  type: 'test'
+  ...
+# Subtest: a VPN that does not say its network is stored by its address
+ok 20 - a VPN that does not say its network is stored by its address
+  ---
+  duration_ms: 3.036458
+  type: 'test'
+  ...
+# Subtest: Use with an address that is not a connected VPN changes nothing
+ok 21 - Use with an address that is not a connected VPN changes nothing
+  ---
+  duration_ms: 1.407041
+  type: 'test'
+  ...
+# Subtest: the VPN app disconnects: not ready, the last facts kept; it reconnects on another interface: in use again by itself
+ok 22 - the VPN app disconnects: not ready, the last facts kept; it reconnects on another interface: in use again by itself
+  ---
+  duration_ms: 4.4125
+  type: 'test'
+  ...
+# Subtest: status reads at the same time after the VPN came back on another interface all answer, and leave one choice file
+ok 23 - status reads at the same time after the VPN came back on another interface all answer, and leave one choice file
+  ---
+  duration_ms: 5.269208
+  type: 'test'
+  ...
+# Subtest: a different VPN connected: offered, never used silently
+ok 24 - a different VPN connected: offered, never used silently
+  ---
+  duration_ms: 2.808792
+  type: 'test'
+  ...
+# Subtest: several VPNs: offered together; the one in use lists the others as also connected
+ok 25 - several VPNs: offered together; the one in use lists the others as also connected
+  ---
+  duration_ms: 2.675667
+  type: 'test'
+  ...
+# Subtest: Stop using forgets the choice and tells core; a choice file this part did not write counts as none
+ok 26 - Stop using forgets the choice and tells core; a choice file this part did not write counts as none
+  ---
+  duration_ms: 2.897958
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no host network: the card asks for an update
+ok 27 - an AutoByteus that gives no host network: the card asks for an update
+  ---
+  duration_ms: 1.698083
+  type: 'test'
+  ...
+# Subtest: the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+ok 28 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+  ---
+  duration_ms: 130.478667
+  type: 'test'
+  ...
+# Subtest: the release pin: all five platforms at v0.2.0 of AutoByteus/autobyteus-tailscale, each the SHA-256 of that release's archive
+ok 29 - the release pin: all five platforms at v0.2.0 of AutoByteus/autobyteus-tailscale, each the SHA-256 of that release's archive
+  ---
+  duration_ms: 8.842542
+  type: 'test'
+  ...
+# Subtest: without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+ok 30 - without an override, install downloads the pinned release's archive for its platform (the release URL and file name)
+  ---
+  duration_ms: 6.353208
+  type: 'test'
+  ...
+# Subtest: a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+ok 31 - a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+  ---
+  duration_ms: 4.78325
+  type: 'test'
+  ...
+# Subtest: install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+ok 32 - install from a developer folder: SHA256SUMS, a download with its percent, the checksum, the binary only
+  ---
+  duration_ms: 19.105667
+  type: 'test'
+  ...
+# Subtest: a download that does not match its checksum installs nothing
+ok 33 - a download that does not match its checksum installs nothing
+  ---
+  duration_ms: 7.097792
+  type: 'test'
+  ...
+# Subtest: start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+ok 34 - start runs the program with its state, the node's caller socket and port 8000; the card says the approved text for each state
+  ---
+  duration_ms: 451.550125
+  type: 'test'
+  ...
+# Subtest: sign-in links and auth keys reach the page and the program, never the log
+ok 35 - sign-in links and auth keys reach the page and the program, never the log
+  ---
+  duration_ms: 381.227333
+  type: 'test'
+  ...
+# Subtest: a program that stops is started again with its state; what it printed is logged without links or keys
+ok 36 - a program that stops is started again with its state; what it printed is logged without links or keys
+  ---
+  duration_ms: 1423.2385
+  type: 'test'
+  ...
+# Subtest: a stop during start leaves no program running; without the node's socket the start says so
+ok 37 - a stop during start leaves no program running; without the node's socket the start says so
+  ---
+  duration_ms: 404.834458
+  type: 'test'
+  ...
+# Subtest: the Windows archive: the binary is read from a .zip, stored or deflated
+ok 38 - the Windows archive: the binary is read from a .zip, stored or deflated
+  ---
+  duration_ms: 2.700375
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; it provides the private-network role on every node
+ok 39 - the package packs with the contract layout; it provides the private-network role on every node
+  ---
+  duration_ms: 5.80325
+  type: 'test'
+  ...
+# Subtest: the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+ok 40 - the page sends the sign-in link only to AutoByteus as openUrl, and logs nothing
+  ---
+  duration_ms: 1.430083
+  type: 'test'
+  ...
+# Subtest: the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+ok 41 - the open page follows the network while joined: a machine that joins appears; a hidden page waits, then refreshes when shown
+  ---
+  duration_ms: 46.245417
+  type: 'test'
+  ...
+# Subtest: autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+ok 42 - autobyteus-737: an update with the same program version keeps the program and the tailnet state, and downloads nothing
+  ---
+  duration_ms: 4.068584
+  type: 'test'
+  ...
+# Subtest: autobyteus-737 AC-016: the update from 1.0.0 downloads the renamed program 0.2.0, replaces autobyteus-network and keeps state/
+ok 43 - autobyteus-737 AC-016: the update from 1.0.0 downloads the renamed program 0.2.0, replaces autobyteus-network and keeps state/
+  ---
+  duration_ms: 7.289125
+  type: 'test'
+  ...
+# Subtest: install downloads and checks the runtime, prepares the model, and reports progress without a percent
+ok 44 - install downloads and checks the runtime, prepares the model, and reports progress without a percent
+  ---
+  duration_ms: 206.591666
+  type: 'test'
+  ...
+# Subtest: start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+ok 45 - start warms the worker: Getting ready while it loads, Ready after; transcribe uses the warm worker
+  ---
+  duration_ms: 572.688042
+  type: 'test'
+  ...
+# Subtest: a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+ok 46 - a failed start rejects with the worker reason and reports not ready (the microphone button hides)
+  ---
+  duration_ms: 443.343667
+  type: 'test'
+  ...
+# Subtest: settings: language is validated and kept in ctx.dir; getSettings gives the folder
+ok 47 - settings: language is validated and kept in ctx.dir; getSettings gives the folder
+  ---
+  duration_ms: 253.354083
+  type: 'test'
+  ...
+# Subtest: without its runtime it is not ready and says so; transcribe needs bytes
+ok 48 - without its runtime it is not ready and says so; transcribe needs bytes
+  ---
+  duration_ms: 1.999875
+  type: 'test'
+  ...
+# Subtest: refuses a runtime archive that does not match its checksum
+ok 49 - refuses a runtime archive that does not match its checksum
+  ---
+  duration_ms: 8.108667
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9208.17375

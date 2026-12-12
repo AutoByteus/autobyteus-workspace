@@ -10,7 +10,7 @@ export type SetupRest = (method: "GET" | "POST" | "PUT" | "DELETE", route: strin
 
 type LaunchView = {
   readiness: { status: string; issues: Array<{ code: string; scope: string; memberAddress?: string; message: string; cause?: unknown }> };
-  slots: Array<{ slot: { slotKey: string; defaultExecutionResourceRef: unknown }; effectiveConfiguration: { leaves: Array<{ memberAddress: string; displayName: string; agentDefinitionId: string }> } }>;
+  slots: Array<{ slot: { slotKey: string; defaultExecutionResourceRef: unknown }; resourceName: string; effectiveConfiguration: { leaves: Array<{ memberAddress: string; displayName: string; agentDefinitionId: string }> } }>;
 };
 
 export const CODEX = "codex_app_server";
@@ -48,7 +48,6 @@ export const createSetupChecks = (input: Readonly<{
   const putChoice = async (current: LaunchView, runtimeKind: string, llmModelIdentifier: string) => {
     const leaves = current.slots[0]!.effectiveConfiguration.leaves;
     return input.rest("PUT", `${base}/execution-resource-configurations/${current.slots[0]!.slot.slotKey}`, {
-      executionResourceRef: current.slots[0]!.slot.defaultExecutionResourceRef,
       launchOverride: {
         kind: "AGENT_TEAM",
         defaults: { runtimeKind, llmModelIdentifier },
@@ -63,10 +62,8 @@ export const createSetupChecks = (input: Readonly<{
 
   /** The application's setup works, the choices save, launches stay refused until a slot can run, no restart. */
   const expectSetupServedWithoutDefaultRuntime = async (): Promise<void> => {
-    // The application is available: its setup is read, previewed and listed (before the fix: 503 QUARANTINED).
+    // The application is available: its setup is read (before the fix: 503 QUARANTINED).
     const signedOut = await expectSignedOutCodexView("signed-out default");
-    const resources = await input.rest("GET", `${base}/available-execution-resources`);
-    expect(resources.status, brief(resources.body)).toBe(200);
     const status = await input.rest("GET", `${base}/backend/status`);
     expect(status.status, brief(status.body)).toBe(200);
 

@@ -1,0 +1,32 @@
+# IMP-02 Electron server env spec + marker integration test
+# command: (cd autobyteus-web) pnpm exec vitest run --config electron/vitest.config.ts electron/server/__tests__/serverRuntimeEnv.spec.ts; NUXT_TEST=true pnpm exec vitest run tests/integration/isolated-launch-marker.integration.test.ts
+# commit: 2816a4f7e2 + IR-002 working tree
+# env: env -i PATH HOME=<scratch> TMPDIR; macOS v22.23.1; 2026-12-11T06:07:23Z; load { 27.34 38.16 49.87 }
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly 1ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001) 1ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > passes no location of the server's state, own or inherited (autobyteus-623 REQ-010) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > merges runtime override values last 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > never sets generic PORT/SERVER_PORT either, for the same reason as the inherit-caller policy (AC-001) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > never passes production AutoByteus, database, provider or runtime settings 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault selector so an isolated instance uses the test vault 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > does not forward a blank test-vault selector 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault edit setting by name; the server validates it (autobyteus-779) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > falls back to the caller PATH when no login-shell PATH is available 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > matches baseline names case-insensitively for Windows environments 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001) 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > lists the development renderer origin in AUTOBYTEUS_ALLOWED_ORIGINS 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > appends it after the caller value under inherit-caller 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > does not inherit the caller value under isolated-baseline 0ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > adds nothing when packaged (no development renderer) and the caller lists none 0ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+ ✓ tests/integration/isolated-launch-marker.integration.test.ts > isolated-launch capability marker packaging > commits the marker with the current contract 1ms
+ ✓ tests/integration/isolated-launch-marker.integration.test.ts > isolated-launch capability marker packaging > ships the marker to <resources>/isolated-launch.json for every desktop target 1ms
+ ✓ tests/integration/isolated-launch-marker.integration.test.ts > isolated-launch capability marker packaging > meets what the isolated-app lifecycle requires, for plain and editable test-vault launches 0ms
+ ↓ tests/integration/isolated-launch-marker.integration.test.ts > isolated-launch capability marker packaging > is present in packaged output
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)

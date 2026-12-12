@@ -76,6 +76,11 @@ export class PairedDeviceService {
     return records.find((record) => hashesEqual(record.credentialHash, credentialHash)) ?? null;
   }
 
+  /** The paired device with this ID (a phone page pass names it, autobyteus-781); from memory after the first load. */
+  async findDeviceById(deviceId: string): Promise<PairedDeviceRecord | null> {
+    return (await this.loadedRecords()).find((record) => record.deviceId === deviceId) ?? null;
+  }
+
   /** Resolves once every write started so far has finished (the node waits for it before it stops). */
   settled(): Promise<void> {
     return this.writes;

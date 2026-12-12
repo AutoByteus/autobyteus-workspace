@@ -1,0 +1,116 @@
+{
+  "crossApp": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_8087f21da1."
+    }
+  },
+  "unknown": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_0000000000."
+    }
+  },
+  "removed": {
+    "removed": true
+  },
+  "viewerEnd": {
+    "code": 4502,
+    "reason": "COMPUTER_DESKTOP_DISCONNECTED"
+  },
+  "yEvents": [
+    {
+      "eventId": "a630942e-d05c-47b2-a648-ec1f9dcf8346",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d612d784c4b38427a2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ed1025e2-cd61-4466-8d19-dc41a7f9e09f",
+      "producer": {
+        "agentRunId": "operator_2c2d6925a4a44870a5fca32db426cc9b",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_8087f21da1",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T23:42:35.881Z",
+      "deliveredAt": "2026-12-11T23:42:35.887Z"
+    },
+    {
+      "eventId": "b15576d0-ca92-47a5-94af-86f616a2c967",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d612d784c4b38427a2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ed1025e2-cd61-4466-8d19-dc41a7f9e09f",
+      "producer": {
+        "agentRunId": "operator_2c2d6925a4a44870a5fca32db426cc9b",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_8087f21da1",
+        "kind": "plain",
+        "reason": "removed_by_application"
+      },
+      "publishedAt": "2026-12-11T23:43:51.222Z",
+      "deliveredAt": "2026-12-11T23:43:51.229Z"
+    }
+  ],
+  "yContainerGone": true,
+  "listAfterY": [
+    {
+      "computerId": "cmp_7d2e89ac84",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_94d4c99f74804d64bfe0e1c167d9dfb6",
+      "bindingId": "37d0bec2-1b00-4ee3-aef8-112e28e04f41"
+    }
+  ],
+  "removedAgain": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_8087f21da1."
+    }
+  },
+  "destroyed": {
+    "ok": true,
+    "code": null
+  },
+  "xEvents": [
+    {
+      "eventId": "a509f492-e451-4813-9cb8-bf6c8de117cb",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d612d784c4b38427a2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "37d0bec2-1b00-4ee3-aef8-112e28e04f41",
+      "producer": {
+        "agentRunId": "computer_agent_94d4c99f74804d64bfe0e1c167d9dfb6",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_7d2e89ac84",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T23:42:32.361Z",
+      "deliveredAt": "2026-12-11T23:42:32.368Z"
+    },
+    {
+      "eventId": "c0663bb6-c755-4a16-b312-5826355ed5ea",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d612d784c4b38427a2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "37d0bec2-1b00-4ee3-aef8-112e28e04f41",
+      "producer": {
+        "agentRunId": "computer_agent_94d4c99f74804d64bfe0e1c167d9dfb6",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_7d2e89ac84",
+        "kind": "plain",
+        "reason": "destroyed_by_agent"
+      },
+      "publishedAt": "2026-12-11T23:43:51.531Z",
+      "deliveredAt": "2026-12-11T23:43:51.538Z"
+    }
+  ],
+  "xContainerGone": true,
+  "bEvents": []
+}

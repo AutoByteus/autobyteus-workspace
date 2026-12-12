@@ -1,0 +1,71 @@
+# API-06 | commit 306b6dd4ca (+ a924b02400 durable test) | clone /private/tmp/a779/repo | env -i, HOME=/private/tmp/a779/home or mktemp | 2026-12-11
+# step: see the Cases row for API-06 in api-e2e-execution-coverage-report.md
+# API-06 deepseek-llm.test.ts live, fake key on throwaway vault, AUTOBYTEUS_LIVE_STRICT=1; commit 306b6dd4ca; 2026-12-11T07:11:27Z; env -i
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/a779/repo/autobyteus-ts[39m
+
+(node:61292) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould successfully make a simple completion call
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [32m✓[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM reasoning continuation payloads[2m > [22msends memory-preserved reasoning_content on assistant tool-call messages through the configured DeepSeekLLM path[32m 10[2mms[22m[39m
+ [31m×[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould successfully make a simple completion call[33m 378[2mms[22m[39m
+[31m   → LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould stream response incrementally
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [31m×[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould stream response incrementally[32m 277[2mms[22m[39m
+[31m   → LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould support public sendUserMessage
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [31m×[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public sendUserMessage[32m 280[2mms[22m[39m
+[31m   → LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould support public streamUserMessage
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [31m×[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public streamUserMessage[32m 280[2mms[22m[39m
+[31m   → LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+[90mstderr[2m | tests/integration/llm/api/deepseek-llm.test.ts[2m > [22m[2mDeepSeekLLM Integration[2m > [22m[2mshould accept tools without forced tool_choice and continue if the model chooses a tool call
+[22m[39m[live provider skip] provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)
+
+ [31m×[39m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould accept tools without forced tool_choice and continue if the model chooses a tool call[32m 279[2mms[22m[39m
+[31m   → LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould successfully make a simple completion call
+[41m[1m FAIL [22m[49m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould stream response incrementally
+[41m[1m FAIL [22m[49m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public sendUserMessage
+[41m[1m FAIL [22m[49m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould support public streamUserMessage
+[41m[1m FAIL [22m[49m tests/integration/llm/api/deepseek-llm.test.ts[2m > [22mDeepSeekLLM Integration[2m > [22mshould accept tools without forced tool_choice and continue if the model chooses a tool call
+[31m[1mError[22m: LIVE_PROVIDER_UNAVAILABLE: provider refused DeepSeek: invalid_or_missing_credentials; replace test-vault key provider.deepseek.api-key (Settings of an isolated instance started with --edit-test-vault, or pnpm test-vault setup --source <file> --replace)[39m
+[36m [2m❯[22m reportUnavailable ../test-support/test-vault/live-provider-test.ts:[2m88:21[22m[39m
+    [90m 86|[39m )[33m:[39m never [33m=>[39m {
+    [90m 87|[39m   console[33m.[39m[34mwarn[39m([32m`[live provider skip] [39m[36m${[39mreason[36m}[39m[32m`[39m)[33m;[39m
+    [90m 88|[39m   if (strict) throw new Error(`LIVE_PROVIDER_UNAVAILABLE: ${reason}`, …
+    [90m   |[39m                     [31m^[39m
+    [90m 89|[39m   [35mreturn[39m context[33m.[39m[34mskip[39m(reason)[33m;[39m
+    [90m 90|[39m }[33m;[39m
+[90m [2m❯[22m ../test-support/test-vault/live-provider-test.ts:[2m121:11[22m[39m
+
+[31m[1mCaused by: Error[22m: 401 Authentication Fails, Your api key: ****alue is invalid (request_id: dff298dc-3f89-41b4-9b77-5c3e74096815)[39m
+[90m [2m❯[22m Function.generate ../node_modules/.pnpm/openai@6.22.0_ws@8.22.0_zod@4.3.6/node_modules/openai/core/error.mjs:[2m44:20[22m[39m
+[90m [2m❯[22m OpenAI.makeStatusError ../node_modules/.pnpm/openai@6.22.0_ws@8.22.0_zod@4.3.6/node_modules/openai/client.mjs:[2m164:32[22m[39m
+[90m [2m❯[22m OpenAI.makeRequest ../node_modules/.pnpm/openai@6.22.0_ws@8.22.0_zod@4.3.6/node_modules/openai/client.mjs:[2m332:30[22m[39m
+[36m [2m❯[22m DeepSeekLLM._sendMessagesToLLM src/llm/api/openai-compatible-llm.ts:[2m170:24[22m[39m
+[90m [2m❯[22m tests/integration/llm/api/deepseek-llm.test.ts:[2m246:24[22m[39m
+[90m [2m❯[22m ../test-support/test-vault/live-provider-test.ts:[2m117:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ status: 401, headers: { constructor: 'Function<Headers>', append: 'Function<append>', delete: 'Function<delete>', get: 'Function<get>', has: 'Function<has>', set: 'Function<set>', getSetCookie: 'Function<getSetCookie>', keys: 'Function<keys>', values: 'Function<values>', entries: 'Function<entries>', forEach: 'Function<forEach>' }, requestID: null, error: { message: 'Authentication Fails, Your api key: ****alue is invalid (request_id: dff298dc-3f89-41b4-9b77-5c3e74096815)', type: 'authentication_error', param: null, code: 'authentication_error' }, code: 'authentication_error', param: null }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 08:11:27
+[2m   Duration [22m 2.24s[2m (transform 406ms, setup 61ms, import 575ms, tests 1.51s, environment 0ms)[22m
+
+exit=1

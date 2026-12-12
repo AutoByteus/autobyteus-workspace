@@ -262,13 +262,7 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
   it("NAS-09 refuses a phone credential on WebSocket routes the phone does not offer (AC-004)", async () => {
     const terminalConnect = vi.spyOn(TerminalHandler.prototype, "connect");
     const query = `access_token=${encodeURIComponent(phone.credential)}`;
-    for (const pathname of [
-      "/ws/terminal/phone-probe",
-      "/ws/update-notifications",
-      "/ws/application-pages/app-1/page-token/backend/notifications",
-      "/ws/application-pages/app-1/page-token/backend/routes/x",
-      "/ws/application-pages/app-1/page-token/agent-communication/x",
-    ]) {
+    for (const pathname of ["/ws/terminal/phone-probe", "/ws/update-notifications"]) {
       expect({ pathname, outcome: await upgrade(`${pathname}?${query}`) }).toEqual({
         pathname,
         outcome: { kind: "opened", close: { code: 4403, reason: "PHONE_ACCESS_ROUTE_REFUSED" } },
@@ -279,22 +273,34 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
     expect(terminalConnect).not.toHaveBeenCalled();
   });
 
-  it("NAS-05 accepts a phone credential on every phone WebSocket route (AC-005)", async () => {
+  it("NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path", async () => {
     const query = `access_token=${encodeURIComponent(phone.credential)}`;
     for (const routePattern of PHONE_WEBSOCKET_ROUTES) {
       expect({ routePattern, registered: started.fastify.hasRoute({ method: "GET", url: routePattern }) })
         .toEqual({ routePattern, registered: true });
     }
+    // autobyteus-781: the page's three WebSockets are phone routes now; the route rule admits the phone, and the page
+    // hook still answers a made-up page path 404 (no application has that page token). A real page path opens them with
+    // the phone's page pass: application-owner-actions-and-link-trust.e2e.test.ts OA-02 (NAS-72).
+    const isPageRoute = (routePattern: string) => routePattern.startsWith("/ws/application-pages/");
     const routes = [...PHONE_WEBSOCKET_ROUTES];
     const outcomes = await Promise.all(routes.map((routePattern) =>
-      upgrade(`${routePattern.replace(/:[A-Za-z]+/g, "phone-probe")}?${query}`)));
+      upgrade(`${routePattern.replace(/:[A-Za-z]+/g, "phone-probe").replace("*", "phone-probe")}?${query}`)));
     routes.forEach((routePattern, index) => {
       const outcome = outcomes[index]!;
+      if (isPageRoute(routePattern)) {
+        expect(outcome, routePattern).toEqual({ kind: "refused", status: 404 });
+        return;
+      }
       expect(outcome.kind, routePattern).toBe("opened");
       const reason = outcome.kind === "opened" ? outcome.close?.reason ?? "" : "";
       expect(reason, routePattern).not.toMatch(/^(REMOTE_ACCESS_|PHONE_ACCESS_)/);
     });
-    expect(refusalLines()).toEqual([]);
+    expect(routes.filter(isPageRoute)).toHaveLength(3);
+    // Only the page hook refused (the made-up page path), never the route rule; the page token stays redacted.
+    expect(refusalLines()).toEqual([
+      "backend/notifications", "backend/routes/phone-probe", "agent-communication/phone-probe",
+    ].map((rest) => `Node request refused APPLICATION_PAGE_NOT_FOUND /ws/application-pages/phone-probe/[REDACTED]/${rest}?access_token=%5BREDACTED%5D from 127.0.0.1`));
   });
 
   it("NAS-29 logs every refusal once with its code, redacted URL and client address, and never a credential (AC-006)", async () => {

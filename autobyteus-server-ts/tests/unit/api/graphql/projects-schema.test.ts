@@ -38,7 +38,7 @@ describe("Projects GraphQL schema", () => {
     vi.clearAllMocks();
   });
 
-  it("exposes the projects operations and no Projects capability (projects-always-on)", () => {
+  it("exposes the projects operations and no Projects or Applications capability (projects-always-on, autobyteus-774)", () => {
     const queryFields = schema.getQueryType()?.getFields() ?? {};
     const mutationFields = schema.getMutationType()?.getFields() ?? {};
 
@@ -53,8 +53,8 @@ describe("Projects GraphQL schema", () => {
     ]));
     expect(queryFields.projectsCapability).toBeUndefined();
     expect(mutationFields.setProjectsEnabled).toBeUndefined();
-    expect(queryFields.applicationsCapability).toBeDefined();
-    expect(mutationFields.setApplicationsEnabled).toBeDefined();
+    expect(queryFields.applicationsCapability).toBeUndefined();
+    expect(mutationFields.setApplicationsEnabled).toBeUndefined();
   });
 
   it("exposes only path association fields and refuses old ID mutation inputs", async () => {

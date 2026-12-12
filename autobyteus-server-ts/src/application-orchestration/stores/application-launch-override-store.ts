@@ -1,8 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type {
-  ApplicationExecutionResourceRef,
-  ApplicationLaunchOverride,
-} from "@autobyteus/application-sdk-contracts";
+import type { ApplicationLaunchOverride } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 
 export type StoredJsonCell =
@@ -12,7 +9,6 @@ export type StoredJsonCell =
 
 export type StoredApplicationLaunchOverride = {
   slotKey: string;
-  executionResourceRef: StoredJsonCell;
   launchOverride: StoredJsonCell;
   legacyLaunchDefaults: StoredJsonCell;
   updatedAt: string;
@@ -20,7 +16,6 @@ export type StoredApplicationLaunchOverride = {
 
 export type ApplicationLaunchOverrideWrite = {
   slotKey: string;
-  executionResourceRef: ApplicationExecutionResourceRef | null;
   launchOverride: ApplicationLaunchOverride | null;
   updatedAt: string;
 };
@@ -37,6 +32,8 @@ const hasCurrentTable = (db: DatabaseSync): boolean => Boolean(
   ).get(TABLE_NAME),
 );
 
+// `resource_ref_json` held a saved choice of another agent or team. An application always uses its own now, so the
+// column is no longer read and is written NULL; it stays in the table, which existing applications already have.
 const ensureCurrentTableForWrite = (db: DatabaseSync): void => {
   db.exec(`
     CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
@@ -61,7 +58,6 @@ const hydrateCell = (value: unknown): StoredJsonCell => {
 
 const hydrateRecord = (row: Record<string, unknown>): StoredApplicationLaunchOverride => ({
   slotKey: String(row.slot_key),
-  executionResourceRef: hydrateCell(row.resource_ref_json),
   launchOverride: hydrateCell(row.launch_profile_json),
   legacyLaunchDefaults: hydrateCell(row.launch_defaults_json),
   updatedAt: String(row.updated_at),
@@ -87,7 +83,7 @@ export class ApplicationLaunchOverrideStore {
         return null;
       }
       const row = db.prepare(
-        `SELECT slot_key, resource_ref_json, launch_profile_json, launch_defaults_json, updated_at
+        `SELECT slot_key, launch_profile_json, launch_defaults_json, updated_at
            FROM ${TABLE_NAME}
           WHERE slot_key = ?
           LIMIT 1`,
@@ -103,7 +99,7 @@ export class ApplicationLaunchOverrideStore {
         return [];
       }
       const rows = db.prepare(
-        `SELECT slot_key, resource_ref_json, launch_profile_json, launch_defaults_json, updated_at
+        `SELECT slot_key, launch_profile_json, launch_defaults_json, updated_at
            FROM ${TABLE_NAME}
           ORDER BY slot_key ASC`,
       ).all() as Record<string, unknown>[];
@@ -129,16 +125,13 @@ export class ApplicationLaunchOverrideStore {
            updated_at = excluded.updated_at`,
       ).run(
         input.slotKey,
-        input.executionResourceRef ? JSON.stringify(input.executionResourceRef) : null,
+        null,
         input.launchOverride ? JSON.stringify(input.launchOverride) : null,
         null,
         input.updatedAt,
       );
       return {
         slotKey: input.slotKey,
-        executionResourceRef: input.executionResourceRef
-          ? { state: "parsed", value: structuredClone(input.executionResourceRef) }
-          : { state: "absent" },
         launchOverride: input.launchOverride
           ? { state: "parsed", value: structuredClone(input.launchOverride) }
           : { state: "absent" },

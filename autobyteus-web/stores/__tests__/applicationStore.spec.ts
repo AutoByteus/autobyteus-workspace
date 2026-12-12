@@ -17,30 +17,9 @@ vi.mock('~/graphql/queries/applicationQueries', () => ({
   GetApplicationById: { kind: 'GetApplicationById' },
 }))
 
-vi.mock('~/graphql/queries/applicationCapabilityQueries', () => ({
-  ApplicationsCapabilityFields: { kind: 'ApplicationsCapabilityFields' },
-  GetApplicationsCapability: { kind: 'GetApplicationsCapability' },
-}))
-
-vi.mock('~/graphql/mutations/applicationCapabilityMutations', () => ({
-  SetApplicationsEnabled: { kind: 'SetApplicationsEnabled' },
-}))
-
 import { GetApplicationById, ListApplications } from '~/graphql/queries/applicationQueries'
-import { GetApplicationsCapability } from '~/graphql/queries/applicationCapabilityQueries'
-import { useApplicationsCapabilityStore } from '../applicationsCapabilityStore'
 import { useApplicationStore } from '../applicationStore'
 import { useWindowNodeContextStore } from '../windowNodeContextStore'
-
-const buildCapability = (
-  enabled: boolean,
-  source: 'SERVER_SETTING' | 'INITIALIZED_FROM_DISCOVERED_APPLICATIONS' | 'INITIALIZED_EMPTY_CATALOG' = 'SERVER_SETTING',
-) => ({
-  enabled,
-  scope: 'BOUND_NODE' as const,
-  settingKey: 'ENABLE_APPLICATIONS' as const,
-  source,
-})
 
 const createDeferred = <T>() => {
   let resolve!: (value: T) => void
@@ -61,12 +40,6 @@ const buildCatalogQueryRecord = (
   name,
   description: `${name} description`,
   iconAssetPath: null,
-  executionResourceSlots: [
-    {
-      slotKey: `${id}-team`,
-      required: true,
-    },
-  ],
 })
 
 const buildDetailQueryRecord = (
@@ -100,12 +73,8 @@ describe('applicationStore', () => {
     )
   })
 
-  it('fetches and sorts application catalog records from the API', async () => {
+  it('fetches and sorts application catalog records from the API, with no setting to read first (REQ-002)', async () => {
     apolloClientMock.query.mockImplementation(async ({ query }: { query: unknown }) => {
-      if (query === GetApplicationsCapability) {
-        return { data: { applicationsCapability: buildCapability(true) } }
-      }
-
       if (query === ListApplications) {
         return {
           data: {
@@ -123,7 +92,7 @@ describe('applicationStore', () => {
     const store = useApplicationStore()
     const result = await store.fetchApplications()
 
-    expect(apolloClientMock.query).toHaveBeenCalledTimes(2)
+    expect(apolloClientMock.query).toHaveBeenCalledTimes(1)
     expect(result.map((entry) => entry.id)).toEqual(['a', 'b'])
     expect(store.applications.map((entry) => entry.id)).toEqual(['a', 'b'])
     expect(store.applications.map((entry) => entry.packageId)).toEqual(['pkg-a', 'pkg-b'])
@@ -135,8 +104,8 @@ describe('applicationStore', () => {
   it('finds the application a package holds, and answers null while the catalog does not hold it (REQ-001: an installed card opens it)', () => {
     const store = useApplicationStore()
     store.applications = [
-      { id: 'application:pkg-a:a', packageId: 'pkg-a', name: 'Alpha', description: null, iconAssetPath: null, executionResourceSlots: [] },
-      { id: 'application:pkg-b:b', packageId: 'pkg-b', name: 'Beta', description: null, iconAssetPath: null, executionResourceSlots: [] },
+      { id: 'application:pkg-a:a', packageId: 'pkg-a', name: 'Alpha', description: null, iconAssetPath: null },
+      { id: 'application:pkg-b:b', packageId: 'pkg-b', name: 'Beta', description: null, iconAssetPath: null },
     ]
 
     expect(store.applicationIdOfPackage('pkg-b')).toBe('application:pkg-b:b')
@@ -146,10 +115,6 @@ describe('applicationStore', () => {
   })
 
   it('returns cached applications when already fetched and force is false', async () => {
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(true)
-    capabilityStore.status = 'resolved'
-
     const store = useApplicationStore()
     store.applications = [
       {
@@ -158,7 +123,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
-        executionResourceSlots: [],
       },
     ]
     store.hasFetched = true
@@ -182,10 +146,6 @@ describe('applicationStore', () => {
       throw new Error(`Unexpected query: ${String((query as { kind?: string })?.kind)}`)
     })
 
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(true)
-    capabilityStore.status = 'resolved'
-
     const store = useApplicationStore()
     store.applications = [
       {
@@ -194,7 +154,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
-        executionResourceSlots: [],
       },
     ]
 
@@ -219,91 +178,7 @@ describe('applicationStore', () => {
     })
   })
 
-  it('clears catalog state when applications capability is disabled before fetch', async () => {
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(false, 'INITIALIZED_EMPTY_CATALOG')
-    capabilityStore.status = 'resolved'
-
-    const store = useApplicationStore()
-    store.applications = [{
-      id: 'app-1',
-      packageId: 'pkg',
-      name: 'App 1',
-      description: null,
-      iconAssetPath: null,
-      executionResourceSlots: [],
-    }]
-    store.applicationDetails = {
-      'app-1': {
-        id: 'app-1',
-        packageId: 'pkg',
-        name: 'App 1',
-        description: null,
-        iconAssetPath: null,
-        executionResourceSlots: [],
-        technicalDetails: {
-          localApplicationId: 'app-1',
-          writable: true,
-          bundleResources: [],
-        },
-      },
-    }
-    store.hasFetched = true
-
-    const result = await store.fetchApplications()
-
-    expect(result).toEqual([])
-    expect(store.applications).toEqual([])
-    expect(store.applicationDetails).toEqual({})
-    expect(store.hasFetched).toBe(false)
-    expect(apolloClientMock.query).not.toHaveBeenCalled()
-  })
-
-  it('clears stale catalog state when the runtime capability flips to disabled', async () => {
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(true)
-    capabilityStore.status = 'resolved'
-
-    const store = useApplicationStore()
-    store.applications = [{
-      id: 'app-1',
-      packageId: 'pkg',
-      name: 'App 1',
-      description: null,
-      iconAssetPath: null,
-      executionResourceSlots: [],
-    }]
-    store.applicationDetails = {
-      'app-1': {
-        id: 'app-1',
-        packageId: 'pkg',
-        name: 'App 1',
-        description: null,
-        iconAssetPath: null,
-        executionResourceSlots: [],
-        technicalDetails: {
-          localApplicationId: 'app-1',
-          writable: true,
-          bundleResources: [],
-        },
-      },
-    }
-    store.hasFetched = true
-
-    capabilityStore.capability = buildCapability(false, 'SERVER_SETTING')
-    capabilityStore.status = 'resolved'
-    await nextTick()
-
-    expect(store.applications).toEqual([])
-    expect(store.applicationDetails).toEqual({})
-    expect(store.hasFetched).toBe(false)
-  })
-
   it('clears stale catalog state when the bound node changes', async () => {
-    apolloClientMock.query.mockResolvedValue({
-      data: { applicationsCapability: buildCapability(true) },
-    })
-
     const store = useApplicationStore()
     store.applications = [{
       id: 'app-1',
@@ -311,7 +186,6 @@ describe('applicationStore', () => {
       name: 'App 1',
       description: null,
       iconAssetPath: null,
-      executionResourceSlots: [],
     }]
     store.applicationDetails = {
       'app-1': {
@@ -320,7 +194,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: null,
         iconAssetPath: null,
-        executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
           writable: true,
@@ -348,10 +221,6 @@ describe('applicationStore', () => {
 
       throw new Error(`Unexpected query: ${String((query as { kind?: string })?.kind)}`)
     })
-
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(true)
-    capabilityStore.status = 'resolved'
 
     const store = useApplicationStore()
     const pendingFetch = store.fetchApplications(true)
@@ -386,10 +255,6 @@ describe('applicationStore', () => {
 
       throw new Error(`Unexpected query: ${String((query as { kind?: string })?.kind)}`)
     })
-
-    const capabilityStore = useApplicationsCapabilityStore()
-    capabilityStore.capability = buildCapability(true)
-    capabilityStore.status = 'resolved'
 
     const store = useApplicationStore()
     const pendingFetch = store.fetchApplicationById('stale-app', true)

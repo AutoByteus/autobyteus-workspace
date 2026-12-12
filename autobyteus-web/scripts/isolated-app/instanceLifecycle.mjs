@@ -7,12 +7,18 @@ import {
   AppExecutableNotFoundError,
   AppImageExtractionRequiredError,
   AppIsolationUnsupportedError,
+  AppTestVaultEditUnsupportedError,
+  assertTestVaultEditSupported,
   discoverWorktreeExecutable,
   readIsolatedLaunchContract,
   resolveExplicitExecutable,
   resolveInstalledExecutable,
 } from '../electron-launch/appExecutable.mjs'
-import { buildIsolatedLaunchEnvironment } from '../electron-launch/launchEnvironment.mjs'
+import {
+  buildIsolatedLaunchEnvironment,
+  hasTestVaultSelector,
+  TEST_VAULT_SETTING_ENV,
+} from '../electron-launch/launchEnvironment.mjs'
 import {
   assertValidListenerPort,
   isPortAvailable,
@@ -77,6 +83,7 @@ export function describeInstance(record) {
     ownsDataRoot: record.ownsDataRoot,
     keepDataRoot: record.keepDataRoot,
     testUpdateFeedUrl: record.testUpdateFeedUrl ?? null,
+    editTestVault: record.editTestVault === true,
     databaseUrl: `file:${path.join(record.dataRoot, 'server-data', 'db', 'production.db')}`,
     logPath: record.logPath,
   }
@@ -127,16 +134,27 @@ export function createInstanceLifecycle({
     )
   }
 
-  /** Refuse app builds that cannot honor an isolated launch (before any port, root or spawn work). */
-  async function assertIsolatedLaunchSupported(executablePath) {
+  /**
+   * Refuse app builds that cannot honor an isolated launch (before any port, root or spawn work), and, for an
+   * editable launch, builds that would not forward the test-vault edit setting.
+   */
+  async function assertIsolatedLaunchSupported(executablePath, { editTestVault }) {
     try {
-      await isolationGate(executablePath)
+      const contract = await isolationGate(executablePath)
+      if (editTestVault) assertTestVaultEditSupported(executablePath, contract)
     } catch (error) {
       if (error instanceof AppImageExtractionRequiredError) throw usageError(error.code, error.message)
-      if (error instanceof AppIsolationUnsupportedError) {
+      if (error instanceof AppIsolationUnsupportedError || error instanceof AppTestVaultEditUnsupportedError) {
         throw environmentError(error.code, error.message, { executablePath })
       }
       throw error
+    }
+  }
+
+  /** An editable launch needs the selector: there is no test vault to edit without it. */
+  function assertTestVaultSelectedForEdit(editTestVault, flag) {
+    if (editTestVault && !hasTestVaultSelector(sourceEnv)) {
+      throw usageError('USAGE_ERROR', `${flag} needs ${TEST_VAULT_SETTING_ENV}`)
     }
   }
 
@@ -225,7 +243,12 @@ export function createInstanceLifecycle({
     const args = buildInstanceArgs({ instanceId: plan.id, controlPort: plan.controlPort })
     const env = buildIsolatedLaunchEnvironment({
       sourceEnv,
-      launch: { port: plan.serverPort, dataRoot: plan.dataRoot, testUpdateFeedUrl: plan.testUpdateFeedUrl },
+      launch: {
+        port: plan.serverPort,
+        dataRoot: plan.dataRoot,
+        testUpdateFeedUrl: plan.testUpdateFeedUrl,
+        editTestVault: plan.editTestVault,
+      },
     })
     fs.mkdirSync(registry.dir, { recursive: true, mode: 0o700 })
 
@@ -249,6 +272,7 @@ export function createInstanceLifecycle({
       ownsDataRoot: plan.ownsDataRoot,
       keepDataRoot: plan.keepDataRoot,
       testUpdateFeedUrl: plan.testUpdateFeedUrl,
+      editTestVault: plan.editTestVault,
       logPath,
       startedAt: new Date().toISOString(),
     })
@@ -289,6 +313,8 @@ export function createInstanceLifecycle({
     if (options.app && (options.fromWorktree || options.build)) {
       throw usageError('USAGE_ERROR', '--app cannot be combined with --from-worktree or --build')
     }
+    const editTestVault = Boolean(options.editTestVault)
+    assertTestVaultSelectedForEdit(editTestVault, '--edit-test-vault')
     if (options.controlPort !== undefined) {
       try {
         assertValidListenerPort(options.controlPort, '--control-port')
@@ -303,7 +329,7 @@ export function createInstanceLifecycle({
       app: options.app,
       fromWorktree: options.fromWorktree || options.build,
     })
-    await assertIsolatedLaunchSupported(executablePath)
+    await assertIsolatedLaunchSupported(executablePath, { editTestVault })
     const controlPort = await resolveControlPort(options.controlPort, options.serverPort)
     const serverPort = await selectServerPort(options.serverPort, controlPort)
     const ownsDataRoot = !options.dataRoot
@@ -318,6 +344,7 @@ export function createInstanceLifecycle({
       ownsDataRoot,
       keepDataRoot: Boolean(options.keep),
       testUpdateFeedUrl: options.testUpdateFeedUrl ?? null,
+      editTestVault,
     }
     return launchRecord(plan, {
       onFailure: (record) => {
@@ -393,8 +420,11 @@ export function createInstanceLifecycle({
   async function restart({ instanceId } = {}) {
     const id = registry.resolveId(instanceId)
     const record = registry.read(id)
-    // Checked before stopping: a refused app leaves the running instance untouched.
-    await assertIsolatedLaunchSupported(record.executablePath)
+    // A record written before autobyteus-779 has no field: that instance was started read-only.
+    const editTestVault = record.editTestVault === true
+    // Checked before stopping: a refused restart leaves the running instance untouched.
+    assertTestVaultSelectedForEdit(editTestVault, `Instance ${id} was started with --edit-test-vault and`)
+    await assertIsolatedLaunchSupported(record.executablePath, { editTestVault })
     await endInstanceProcess(record)
     await waitForPortsReleased([record.controlPort, record.serverPort])
     for (const [code, port] of [['CONTROL_PORT_IN_USE', record.controlPort], ['SERVER_PORT_IN_USE', record.serverPort]]) {
@@ -411,6 +441,7 @@ export function createInstanceLifecycle({
       ownsDataRoot: record.ownsDataRoot,
       keepDataRoot: record.keepDataRoot,
       testUpdateFeedUrl: record.testUpdateFeedUrl ?? null,
+      editTestVault,
     }, {
       // The record stays (not running) so a later `stop` still applies the data-root rule.
       onFailure: () => undefined,

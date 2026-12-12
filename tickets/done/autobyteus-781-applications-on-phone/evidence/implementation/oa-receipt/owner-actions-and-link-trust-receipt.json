@@ -1,0 +1,174 @@
+{
+  "OA-01.phoneRefused": [
+    {
+      "method": "POST",
+      "route": "/backend/stop",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "POST",
+      "route": "/backend/reload",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "GET",
+      "route": "/link-settings",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "PUT",
+      "route": "/link-settings",
+      "status": 403,
+      "code": "NODE_ROUTE_NOT_PERMITTED"
+    },
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 403,
+      "code": "APPLICATION_SECRET_OWNER_ONLY"
+    },
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 403,
+      "code": "APPLICATION_SECRET_OWNER_ONLY"
+    }
+  ],
+  "OA-01.reads": [
+    {
+      "method": "GET",
+      "route": "/backend/status",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/page",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/configuration",
+      "owner": 200,
+      "phone": 200
+    },
+    {
+      "method": "GET",
+      "route": "/execution-resource-configurations",
+      "owner": 200,
+      "phone": 200
+    }
+  ],
+  "OA-01.phoneActs": [
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/backend/ensure-ready",
+      "status": 200
+    }
+  ],
+  "OA-01.owner": [
+    {
+      "method": "POST",
+      "route": "/backend/ensure-ready",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/backend/reload",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/backend/stop",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/configuration",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "route": "/execution-resource-configurations/probeTeam",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/link-settings",
+      "status": 200
+    }
+  ],
+  "OA-02.passRefusals": [
+    {
+      "label": "tampered pass",
+      "status": 401,
+      "code": "NODE_CREDENTIAL_REQUIRED"
+    },
+    {
+      "label": "another application's path",
+      "status": 401,
+      "code": "NODE_CREDENTIAL_REQUIRED"
+    },
+    {
+      "label": "pass beside a header credential",
+      "status": 401,
+      "code": "NODE_CREDENTIAL_INVALID"
+    }
+  ],
+  "OA-02.feedHasNodeInstanceId": true,
+  "OA-02.revocationCloses": {
+    "page": {
+      "code": 4403,
+      "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+    },
+    "feed": {
+      "code": 4403,
+      "reason": "REMOTE_ACCESS_DEVICE_REVOKED"
+    }
+  },
+  "LT-01.afterRemoval": {
+    "rows": [],
+    "status": 404
+  },
+  "LT-02": {
+    "rows": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d435334724e362532467061636b616765__636f6e66696775726174696f6e2d70726f6265"
+    ]
+  },
+  "LT-03": {
+    "rows": [
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d7061636b6167652d435334724e362532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+      "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170702d6c697374696e672d74776f2d617070732d5739795542452532467061636b616765__6c696e6b732d6b657074"
+    ],
+    "dropped": {
+      "status": 404
+    },
+    "kept": {
+      "askBeforeOpening": false
+    }
+  }
+}

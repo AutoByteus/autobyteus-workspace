@@ -7,6 +7,12 @@ export const COMPUTER_HOST_LABEL = "autobyteus.computer.host";
 /** The container name of a computer. */
 export const computerContainerName = (computerId: string): string => `autobyteus-${computerId}`;
 
+/**
+ * Where the Computer Engine's Docker answers (autobyteus-770 C-2, the role action `start`'s answer): the Docker CLI the
+ * engine brought, its socket on this computer, and a Docker CLI config folder of its own.
+ */
+export type ComputerEngineEndpoint = Readonly<{ dockerCommand: string; dockerHost: string; dockerConfig: string }>;
+
 /** One `docker` command's outcome; output is capped at `maxOutputBytes` per stream. */
 export type DockerCommandResult = Readonly<{
   exitCode: number | null;
@@ -37,19 +43,23 @@ export type ComputerContainerSpec = Readonly<{
 const DEFAULT_OUTPUT_CAP = 64 * 1024;
 
 /**
- * The host's Docker (the only owner of Docker calls). Every command is an argument list for the `docker` CLI, never a
- * shell string. Values in a container's environment are passed by name from this process's environment
- * (`-e NAME`), so they never appear in a command line.
+ * The Computer Engine's Docker (the only owner of Docker calls; autobyteus-770 REQ-006). It calls only the endpoint it
+ * was connected to, never the host's default Docker: no `DOCKER_*` setting of this process applies, and the engine's own
+ * config folder replaces the user's `~/.docker` (contexts, credential helpers). While disconnected every call is refused.
+ * Every command is an argument list for the `docker` CLI, never a shell string. Values in a container's environment are
+ * passed by name from this process's environment (`-e NAME`), so they never appear in a command line.
  */
 export class ComputerDocker {
-  constructor(private readonly options: Readonly<{ command?: string }> = {}) {}
+  private endpoint: ComputerEngineEndpoint | null = null;
 
-  /** Whether a Docker daemon answers, and what it is (`Docker Desktop` on macOS). */
-  async info(): Promise<Readonly<{ available: boolean; operatingSystem: string | null }>> {
-    const result = await this.run(["info", "--format", "{{.OperatingSystem}}"], { timeoutMs: 15_000 });
-    return result.exitCode === 0
-      ? { available: true, operatingSystem: result.stdout.trim() || null }
-      : { available: false, operatingSystem: null };
+  /** Calls go to this endpoint from now on (the engine is running). */
+  connect(endpoint: ComputerEngineEndpoint): void {
+    this.endpoint = endpoint;
+  }
+
+  /** The engine stopped: every call is refused until the next `connect`. */
+  disconnect(): void {
+    this.endpoint = null;
   }
 
   /** Starts one computer container (detached); the result's stderr tells why when it fails (an unknown image). */
@@ -116,9 +126,12 @@ export class ComputerDocker {
     options: Readonly<{ timeoutMs: number; maxOutputBytes?: number; env?: Readonly<Record<string, string>> }>,
   ): Promise<DockerCommandResult> {
     const cap = options.maxOutputBytes ?? DEFAULT_OUTPUT_CAP;
+    const endpoint = this.endpoint;
+    if (!endpoint) return Promise.reject(new Error("The Computer Engine is not running."));
+    const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("DOCKER_")));
     return new Promise((resolve) => {
-      const child = spawn(this.options.command ?? "docker", [...args], {
-        env: { ...process.env, ...(options.env ?? {}) },
+      const child = spawn(endpoint.dockerCommand, [...args], {
+        env: { ...inherited, ...(options.env ?? {}), DOCKER_HOST: endpoint.dockerHost, DOCKER_CONFIG: endpoint.dockerConfig },
         stdio: ["ignore", "pipe", "pipe"],
       });
       const out = { stdout: [] as Buffer[], stderr: [] as Buffer[], sizes: { stdout: 0, stderr: 0 }, truncated: false };

@@ -69,13 +69,9 @@ Owns application-authored runtime orchestration after an application backend is 
 - bundled application resources discovered from the owning bundle (`source = bundle`), and
 - shared agent / team definitions that remain visible to the application (`source = shared`).
 
-`agentResources.getConfigured(slotKey)` resolves the effective resource selection for one manifest-declared slot after validating:
+`agentResources.getConfigured(slotKey)` resolves one manifest-declared entry after validating that the entry exists for the application and that its default (always the application's own agent or team, `source = bundle`) still resolves. The resource is always that own agent or team; the user's saved run settings are overlaid on its defaults (autobyteus-774).
 
-- the slot exists for the application,
-- the persisted override (if any) still satisfies the slot's allowed source/kind contract, and
-- the manifest default still resolves when no persisted override exists.
-
-This read-time validation is authoritative: stale persisted overrides or invalid manifest defaults fail here before app launch code can call `startAgent(...)` or `startAgentTeam(...)`.
+This read-time validation is authoritative: an invalid manifest default fails here before app launch code can call `startAgent(...)` or `startAgentTeam(...)`.
 
 `startAgent(...)` and `startAgentTeam(...)` require:
 
@@ -96,13 +92,17 @@ Application Team binding members and execution producers omit the redundant appl
 
 The application-platform launch-configuration boundary owns portable package
 defaults and optional Studio overrides for manifest-declared
-`executionResourceSlots[]`. Every slot view keeps four meanings separate:
+`executionResourceSlots[]`. An entry is `{ slotKey, defaultExecutionResourceRef }`
+and the default names the application's own agent or team; the user changes its
+run settings, never which agent or team is used (autobyteus-774). Older entries
+may carry other keys (`name`, `required`, `supportedLaunchConfig`, ...); the
+reader ignores them. Every slot view names the resource (`resourceName`) and
+keeps three meanings separate:
 
-- `packageBaseline`: the bundle-owned resource choice and complete kind-aware
+- `packageBaseline`: the bundle-owned resource and complete kind-aware
   launch configuration shipped in the package;
-- `selectedResourceBaseline`: a no-write preview of defaults for a resource the
-  user is considering;
-- `savedOverride`: a sparse, host-owned Studio override, when one exists; and
+- `savedOverride`: a sparse, host-owned Studio override (run settings only),
+  when one exists; and
 - `effectiveConfiguration`: the package baseline with a valid saved override
   overlaid on top.
 
@@ -112,13 +112,19 @@ saved override that becomes invalid is preserved and surfaced with
 the platform does not silently repair or delete it. Explicit reset removes the
 override and reveals the package baseline again.
 
-Package baselines must be bundle-owned, complete for every required slot, and
-portable across Studio and standalone. Host validation re-resolves current
-definitions and credentials before accepting an override or declaring a launch
-runnable. Agent configurations can include `runtimeKind`,
-`llmModelIdentifier`, and `workspaceRootPath` only when the slot supports them.
-Team configurations use shared defaults plus current member runtime/model
-overrides, with `workspaceRootPath` on the shared defaults.
+Package baselines must be bundle-owned, complete for every entry (every entry
+counts toward readiness), and portable across Studio and standalone. Host
+validation re-resolves current definitions and credentials before accepting an
+override or declaring a launch runnable. Agent configurations can include
+`runtimeKind`, `llmModelIdentifier`, `llmConfig` and `workspaceRootPath`. Team
+configurations use shared defaults plus member runtime/model/`llmConfig`
+overrides, with `workspaceRootPath` on the shared defaults. Saved members are
+matched to the team's current members by address and agent: a member that left
+the team, or whose agent changed, is dropped and follows the team; a member
+that joined follows the team. A stored row written before autobyteus-774 may
+name another team in `resource_ref_json`; the column is no longer read (new
+rows write it `NULL`), so the application's own team is used with the row's
+run settings.
 For an effective saved/seeded model, host validation resolves the exact current
 descriptor through `ModelCatalogService.resolveExactCurrentLlmModel`, rather
 than treating the selection-facing offered list as the authority for an
@@ -137,12 +143,10 @@ built against the older SDK is not read.
 legacy-named launch-setup routes:
 
 - `GET /applications/:applicationId/execution-resource-configurations`
-- `POST /applications/:applicationId/execution-resource-configurations/:slotKey/selection-preview`
-- `PUT /applications/:applicationId/execution-resource-configurations/:slotKey`
+- `PUT /applications/:applicationId/execution-resource-configurations/:slotKey` (body `{ launchOverride }`)
 - `DELETE /applications/:applicationId/execution-resource-configurations/:slotKey`
-- `GET /applications/:applicationId/available-execution-resources`
 
-The preview route is read-only. `PUT` validates and re-resolves current
+`PUT` validates and re-resolves current
 definitions before storing a sparse override. `DELETE` is the explicit reset
 operation. The `GET` view also names the application's own folder for its agents and teams
 (`defaultWorkspaceRootPath`, `<data>/applications/<folder name>/workspace`, record L of autobyteus-732): the agent and team
@@ -153,7 +157,7 @@ package default.
 
 Only the issue's scope decides what quarantines: `PACKAGE` issues are definition
 errors and quarantine the application; `HOST_OVERRIDE` and `HOST_CAPABILITY`
-issues (this computer or the saved choice lacks something) never do, so an
+issues (this computer or a saved run setting lacks something) never do, so an
 application whose bundled default cannot run (for example Codex is signed out)
 stays `ACTIVE` with its setup readable and savable, and a launch of it is
 refused with 409 `APPLICATION_SETUP_REQUIRED` until a slot can run. A

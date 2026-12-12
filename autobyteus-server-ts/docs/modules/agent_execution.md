@@ -372,11 +372,17 @@ anything selected by port are never signalled. The exit code is 1, and the
 Windows IPC result `failed`, when the cleanup failed, the bound expired, or the
 sweep could not confirm that every target is gone (for example when `ps` cannot
 be read). On Windows the sweep is not applicable: there the exit code depends
-only on the cleanup and the bound, and nothing is swept after a clean exit. A
+only on the cleanup, the bound and the IPC, and nothing is swept after a clean
+exit. The IPC `ready` message the server sends at start has no time limit of
+its own, because start-up blocks synchronously right after it (the migrations)
+and on Windows the pipe confirms the send only after the timers that fell due
+meanwhile (autobyteus-790); a send error ends the server with exit 1 and the
+logged line `Shutdown IPC readiness failed: <error>`, and a stop waits at most
+250 ms for a confirmation still missing, then ends with exit 1 and `failed`. A
 busy shutdown normally exits in about a second once its turns are interrupted;
-the worst case is about 14.25 s (the 10 s bound, one `ps` read of up to 2 s,
-the 1.5 s grace, the 0.5 s kill confirmation and the IPC flush), inside the
-desktop's 20 s wait.
+the worst case is about 14.5 s (the 10 s bound, one `ps` read of up to 2 s,
+the 1.5 s grace, the 0.5 s kill confirmation, the readiness wait and the IPC
+flush), inside the desktop's 20 s wait.
 
 **Closing never waits on a client beyond a short grace.** Fastify runs
 `onClose`, where the studio's run cleanup lives, only after the HTTP server has

@@ -1,0 +1,269 @@
+[
+  {
+    "case": "VIS-002-list",
+    "query": "view=list",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nAN\nAtlas Notebook\nRunning · 2 agents working\nNotes that write themselves from your meetings, with action items and owners.\nSD\nSignal Desk\nFinds leads on Reddit and X and drafts the first reply for you to check.\nTP\nTide Planner\nNot set up\nPlans the week.\nPR\nProofline\nNot set up\nChecks a document against its sources.\nWP\nWeek Planner\nYour week, planned by your own agents."
+  },
+  {
+    "case": "VIS-003-list-loading",
+    "query": "view=list&scenario=loading",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications"
+  },
+  {
+    "case": "VIS-004-list-empty",
+    "query": "view=list&scenario=empty",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\n\nNo applications on Office Mac\n\nInstall them from AutoByteus on your computer."
+  },
+  {
+    "case": "VIS-005-list-offline",
+    "query": "view=list&scenario=offline",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\n\nCan’t reach Office Mac.\n\nCheck\n\nCouldn’t load applications.\n\nRetry"
+  },
+  {
+    "case": "VIS-015-not-set-up-phone",
+    "query": "view=host&screen=app&app=tide",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nTide Planner\nTP\n\nTide Planner isn’t set up yet\n\nYour name is required.\n\nConfigure"
+  },
+  {
+    "case": "VIS-016-not-set-up-computer",
+    "query": "view=host&screen=app&app=vault",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nProofline\nPR\n\nProofline isn’t set up yet\n\nFinish setting it up in AutoByteus on your computer.\n\nTry again"
+  },
+  {
+    "case": "VIS-009-starting",
+    "query": "view=host&screen=app&app=signal&scenario=starting",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nSignal Desk\nSD\n\nStarting Signal Desk…"
+  },
+  {
+    "case": "VIS-011-couldnt-start",
+    "query": "view=host&screen=app&app=signal&scenario=start-failed",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nSignal Desk\nSD\n\nCouldn’t start Signal Desk\n\nCodex App Server isn’t signed in on Office Mac.\n\nConfigure\nTry again"
+  },
+  {
+    "case": "VIS-010-couldnt-open",
+    "query": "view=host&screen=app&app=atlas",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch application 'atlas': ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nAtlas Notebook\nAN\n\nCouldn’t open Atlas Notebook\n\nFailed to fetch\n\nTry again"
+  },
+  {
+    "case": "VIS-012-restarted",
+    "query": "view=host&screen=app&app=atlas",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch application 'atlas': ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nAtlas Notebook\nAN\n\nOffice Mac restarted\n\nAtlas Notebook stopped.\n\nTry again"
+  },
+  {
+    "case": "VIS-013-stopped",
+    "query": "view=host&screen=app&app=atlas",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch application 'atlas': ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nAtlas Notebook\nAN\n\nAtlas Notebook was stopped\n\nStopped from your computer.\n\nTry again"
+  },
+  {
+    "case": "VIS-014-link-sheet",
+    "query": "view=host&screen=app&app=atlas",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch application 'atlas': ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Applications\nAtlas Notebook\nAN\n\nCouldn’t open Atlas Notebook\n\nFailed to fetch\n\nTry again\nOpen docs.example.com in your browser?\nCancel\nOpen"
+  },
+  {
+    "case": "VIS-017-configure",
+    "query": "view=configure",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch all workspace metadata: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Week Planner\nConfigure Week Planner\nWP\nWeek Planner Agent\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault folder\nPR\nPlan Reviewer\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault folder\nSettings\nYour name\nMaximum leads\nTavily API key\nSaved\n\nKeys change in AutoByteus on your computer.\n\nSave"
+  },
+  {
+    "case": "VIS-018-configure-notice",
+    "query": "view=configure&scenario=notice",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch all workspace metadata: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Week Planner\nConfigure Week Planner\nWeek Planner can't run yet\nWeek Planner is set to use Codex App Server, which isn't signed in on Office Mac.\n\nUntil this is fixed, Week Planner can't start its agents, so you can't enter it yet.\n\nChoose another runtime or model for Week Planner Agent below (for example Claude, a model with an API key, or a local model), then press Save.\n\nCheck again\nWP\nWeek Planner Agent\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault folder\nPR\nPlan Reviewer\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault "
+  },
+  {
+    "case": "VIS-019-configure-keys-unavailable",
+    "query": "view=configure&scenario=vault-unavailable",
+    "errors": [
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch all workspace metadata: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to fetch runtime availabilities: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:3321:26)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=cff99afc:5504:66\n    at both (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2801:17)\n    at http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2789:16)\n    at Object.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:2803:39)\n    at notifySubscription (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1743:18)\n    at onNotify (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:56133/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=cff99afc:1817:5)",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+      "console: WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    ],
+    "text": "Week Planner\nConfigure Week Planner\nWP\nWeek Planner Agent\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault folder\nPR\nPlan Reviewer\nRuntime\nChoose\nModel\ngpt-5.6-luna\n\nCouldn’t load the models. Retry\n\nFolder\nDefault folder\nSettings\nYour name\nMaximum leads\nTavily API key\nCan’t be saved right now\n\nKeys change in AutoByteus on your computer.\n\nSave"
+  }
+]

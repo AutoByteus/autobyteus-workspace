@@ -1,0 +1,14 @@
+# Excerpt of IMP-12-web-test-nuxt.log (full log beside it): header, failures, summary
+# IMP-12 web-test-nuxt
+# command: (cd autobyteus-web) env NUXT_TEST=true pnpm exec vitest run --maxWorkers=2
+# commit: 985c2c1340 (IR-002 code committed; uncommitted: ticket docs only)
+# env: env -i PATH HOME=<scratch> TMPDIR, v22.23.1, macOS
+# date: 2026-12-11T06:30:58Z
+# load before: { 22.22 22.51 31.54 }
+stderr | components/projects/__tests__/TaskParts.spec.ts > TaskPartOfPicker (UXJ-004; VIS-011a–e, QR-004) > removes the parent with its labelled ×, returning focus to the search (TR-007)
+stderr | components/projects/__tests__/TaskKeysAndDependencies.spec.ts > TaskDependencyPicker (UXJ-003, VIS-007–009, QR-004) > removes a chosen Task with its labelled ×, returning focus to the search
+ Test Files  867 passed | 1 skipped (868)
+      Tests  6868 passed | 3 skipped (6871)
+   Duration  813.25s (transform 26.32s, setup 1147.02s, collect 91.92s, tests 85.56s, environment 118.90s, prepare 71.94s)
+# load after: { 15.41 14.56 20.27 }
+# exit 0

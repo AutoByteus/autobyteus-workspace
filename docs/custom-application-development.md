@@ -30,6 +30,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.1.2 | 5 | 6 | 7 | 1 | 1.5.15-beta.14 |
 | 0.1.3 | 5 | 6 | 7 | 1 | 1.5.16-beta.2 |
 | 0.1.4 | 5 | 6 | 7 | 1 | 1.5.16-beta.3 |
+| 0.2.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.4 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -132,11 +133,11 @@ application from a repository URL.
    Under `applications/` the file holds exactly one folder, `applications/<app-id>/`; at its root it may also hold plain
    files such as the `README.md` the devkit writes. It holds only files and folders (no links); at most 100 MiB.
    Publish it where anyone can download it without signing in, for example as a release asset of your repository.
-2. **Share the file.** Send the `.tar.gz` to a person. They install it in **Settings → Applications → Install it
-   yourself → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
+2. **Share the file.** Send the `.tar.gz` to a person. They install it on the **Applications** page with **Install from file or
+   folder → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
    (everything except the listing's checksum). A second file of the same application asks to replace the first and keeps the
    application's data and configuration.
-3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards in Settings → Applications, with
+3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards on the Applications page, with
    one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds an entry
    (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
    [Application Listing](../autobyteus-server-ts/docs/modules/application_listing.md)). The repository's checks download
@@ -225,16 +226,18 @@ In GitHub Actions, `gh` has no credential unless the step passes one, and `gh re
 
 ## Import into AutoByteus
 
-In AutoByteus, open **Settings → Application Packages**, enter the absolute path of `dist/importable-package`, and choose **Import Package**. Import the generated package root, never the source project.
+In AutoByteus, open the **Applications** page, choose **Install from file or folder**, enter the absolute path of `dist/importable-package` under **From a folder**, and choose **Install**. Install the generated package root, never the source project. After a rebuild, choose **Reload** in the application's ⋯ menu.
 
 ## Portable launch defaults
 
-Distributable applications declare complete bundle-owned launch defaults for
-every required execution-resource slot. Standalone uses those package defaults
-directly and does not copy Studio settings. Studio may store a sparse,
-host-owned override; resetting it reveals the original package default.
-Invalid saved overrides remain visible for correction rather than being
-silently repaired or deleted.
+Each execution-resource slot names the agent or team of the package it uses
+(`defaultExecutionResourceRef`), and the package declares complete launch
+defaults for it. Standalone uses those package defaults directly and does not
+copy Studio settings. In Studio the user changes only run settings (model,
+Thinking and the model's other settings, per member of a team) and the folder,
+saved as a sparse, host-owned override; resetting it reveals the original
+package default. A saved override the node cannot read stays visible for
+correction rather than being silently repaired or deleted.
 
 ## Agent-published artifacts
 
@@ -602,7 +605,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **Events.** The backend's `eventHandlers.computerReady` and `eventHandlers.computerRemoved` receive the families
   `COMPUTER_READY` (`payload: { computerId, kind }`) and `COMPUTER_REMOVED` (`payload: { computerId, kind, reason }`), with
   the owning `binding` and `producer: { agentRunId, displayName }` (for a team the member's name). `reason` is
-  `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped` or `node_restarted`. Delivery is at
+  `destroyed_by_agent`, `idle`, `removed_by_application`, `application_stopped`, `node_restarted` or
+  `computer_engine_stopped` (the user turned off, updated or removed the Computer Engine). Delivery is at
   least once, like every execution event: deduplicate by `event.eventId`. Only a computer that was ready is reported:
   a computer removed while it started gives no event. After a crash of AutoByteus, a `COMPUTER_REMOVED`
   (`node_restarted`) may name a computer whose `COMPUTER_READY` your backend never received, and a computer that was being

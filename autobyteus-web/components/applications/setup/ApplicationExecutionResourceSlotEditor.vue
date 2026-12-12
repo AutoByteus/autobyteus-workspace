@@ -1,405 +1,85 @@
 <template>
-  <!-- application-full-mode-exit-732 (DEC-012): only the choices a user makes. The baseline / override / effective grid,
-       the issue scope and code, and "Use manifest default ·" are gone; the fields share one two-column grid.
-       autobyteus-55: the server's issue sentences are not shown here; the page's notice says what cannot run, and a choice
-       that cannot be used says so in a fixed plain text (below). -->
-  <div class="grid gap-x-6 gap-y-4 md:grid-cols-2">
-    <!-- Addition 2 (founder): the application uses the agent or team it names; the line only says which, with no chooser.
-         Rare cases on the same line: an earlier saved choice of the user's own ("your earlier choice", one-way back to the
-         app's), a saved choice that is gone (warning, back to the app's), an optional slot (on/off switch). Only a slot
-         whose app names none shows a plain "Choose an agent" dropdown. -->
-    <div class="min-w-0 md:col-span-2" data-testid="application-slot-resource">
-      <span class="mb-1 block text-sm font-medium text-slate-700">{{ $t(resourceLabelKey) }}</span>
-
-      <div
-        v-if="hasAppResource"
-        class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
-        :class="unavailableSavedSelection ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-slate-50'"
-      >
-        <span class="flex min-w-0 flex-1 basis-56 items-center gap-2">
-          <span
-            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[0.625rem] font-semibold ring-1 ring-slate-200"
-            :class="slotOff ? 'text-slate-400' : 'text-slate-600'"
-            aria-hidden="true"
-          >{{ initialsOf(currentName) }}</span>
-          <span class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-            <span class="min-w-0 max-w-full truncate text-sm font-medium" :class="slotOff ? 'text-slate-400' : 'text-slate-900'">{{ currentName }}</span>
-            <span
-              data-testid="application-slot-resource-tag"
-              class="whitespace-nowrap text-xs"
-              :class="unavailableSavedSelection ? 'text-amber-800' : usingAppResource || slotOff ? 'text-slate-500' : 'text-blue-700'"
-            >{{ currentTag }}</span>
-          </span>
-        </span>
-        <button
-          v-if="!usingAppResource && !slotOff"
-          type="button"
-          data-testid="application-slot-use-app-resource"
-          class="-mx-2 shrink-0 rounded-md px-2 py-1 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-          :disabled="disabled"
-          @click="updateSelection(MANIFEST_DEFAULT_SELECTION)"
-        >
-          {{ $t(useAppResourceKey) }}
-        </button>
-        <button
-          v-if="!view.slot.required"
-          type="button"
-          role="switch"
-          data-testid="application-slot-switch"
-          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-          :class="slotOff ? 'bg-slate-300' : 'bg-emerald-500'"
-          :aria-checked="!slotOff"
-          :aria-label="$t(useSlotKey, { name: currentName })"
-          :disabled="disabled"
-          @click="updateSelection(slotOff ? MANIFEST_DEFAULT_SELECTION : '')"
-        >
-          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="slotOff ? 'translate-x-0.5' : 'translate-x-5'" />
-        </button>
-      </div>
-
-      <div v-else class="relative">
-        <select
-          data-testid="application-slot-chooser"
-          :value="draft.selection || '__choose__'"
-          class="block w-full appearance-none rounded-md border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-          :disabled="disabled"
-          @change="updateSelection(($event.target as HTMLSelectElement).value)"
-        >
-          <option value="__choose__" disabled>{{ $t(choosePlaceholderKey) }}</option>
-          <option
-            v-for="resource in slotResources"
-            :key="buildResourceRefKey(summaryToResourceRef(resource))"
-            :value="buildResourceRefKey(summaryToResourceRef(resource))"
-          >
-            {{ resource.name }}
-          </option>
-          <option v-if="!view.slot.required" value="">
-            {{ $t('applications.components.applications.ApplicationExecutionResourceSlotEditor.dontUse') }}
-          </option>
-        </select>
-        <Icon icon="heroicons:chevron-down-20-solid" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-      </div>
-    </div>
-
-    <p
-      v-if="selectionProjectionPending"
-      data-testid="application-selection-preview-pending"
-      class="self-end pb-2 text-sm text-slate-500"
-    >
-      {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
-    </p>
-    <p
-      v-else-if="selectionProjectionError && !agentLineSaysGone"
-      data-testid="application-selection-preview-error"
-      class="self-end pb-2 text-sm text-red-700"
-    >
-      {{ selectionProjectionError }}
-    </p>
+  <!-- autobyteus-774 (REQ-011, REQ-014, REQ-016): every agent or team an application lists is its own and is always used.
+       It appears once, by its own name with its initials, as the entry's heading; no job-name heading, tag, chooser or
+       switch. Then its run settings. autobyteus-55: what cannot run is said once, by the page's notice. -->
+  <div class="space-y-4">
+    <h3 class="flex min-w-0 items-center gap-2.5" data-testid="application-slot-resource">
+      <span
+        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[0.6875rem] font-semibold text-slate-600"
+        aria-hidden="true"
+      >{{ initials }}</span>
+      <span class="sr-only">{{ kindLabel }}:</span>
+      <span class="min-w-0 truncate text-base font-semibold text-slate-900">{{ view.resourceName }}</span>
+    </h3>
 
     <ApplicationAgentLaunchProfileEditor
-      v-if="selectedResourceRef?.kind === 'AGENT' && agentDraft"
-      :key="buildResourceRefKey(selectedResourceRef)"
-      :slot="view.slot"
-      :draft="agentDraft"
-      :inherited-profile="agentInheritedProfile"
+      v-if="draft.kind === 'AGENT' && baseline"
+      :slot-key="view.slot.slotKey"
+      :name="view.resourceName"
+      :draft="draft"
+      :baseline="applicationAgentBaseline(view)"
+      :saved-draft="savedDraft.kind === 'AGENT' ? savedDraft : null"
       :default-folder="defaultFolder"
-      :server-origin-draft="serverOriginAgentDraft"
-      :disabled="editorDisabled"
-      @update:draft="emit('update:launchProfile', $event)"
-      @readiness-change="profileReadiness = $event"
+      :disabled="disabled"
+      @update:draft="emit('update:draft', $event)"
+      @readiness-change="emit('readiness-change', $event)"
     />
 
     <ApplicationTeamLaunchProfileEditor
-      v-else-if="selectedResourceRef?.kind === 'AGENT_TEAM' && teamDraft"
-      :key="buildResourceRefKey(selectedResourceRef)"
-      :slot="view.slot"
-      :draft="teamDraft"
-      :inherited-profiles="selectedBaseline?.leaves ?? []"
+      v-else-if="draft.kind === 'AGENT_TEAM' && baseline?.resourceKind === 'AGENT_TEAM'"
+      :slot-key="view.slot.slotKey"
+      :name="view.resourceName"
+      :draft="draft"
+      :team-baseline="applicationTeamBaseline(view)"
+      :leaves="baseline.leaves"
+      :saved-draft="savedDraft.kind === 'AGENT_TEAM' ? savedDraft : null"
       :default-folder="defaultFolder"
-      :server-origin-draft="serverOriginTeamDraft"
-      :preserve-invalid-saved-override="preserveInvalidSavedTeamOverride"
-      :choice-unavailable="selectionProjectionError !== null"
-      :disabled="editorDisabled"
-      @update:draft="emit('update:launchProfile', $event)"
-      @readiness-change="profileReadiness = $event"
+      :disabled="disabled"
+      @update:draft="emit('update:draft', $event)"
+      @readiness-change="emit('readiness-change', $event)"
     />
-
-    <p
-      v-else-if="selectedResourceRef"
-      class="hidden"
-    >
-      {{ $t('applications.components.applications.ApplicationExecutionResourceSlotEditor.noEditorForSelection') }}
-    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Icon } from '@iconify/vue'
-import { computed, ref, watch } from 'vue'
-import type {
-  ApplicationExecutionResourceRef,
-  ApplicationExecutionResourceSummary,
-  ApplicationLaunchSlotView,
-  ApplicationResolvedResourceLaunchBaseline,
-} from '@autobyteus/application-sdk-contracts'
+import { computed, watch } from 'vue'
+import type { ApplicationLaunchSlotView } from '@autobyteus/application-sdk-contracts'
 import ApplicationAgentLaunchProfileEditor from '~/components/applications/setup/ApplicationAgentLaunchProfileEditor.vue'
 import ApplicationTeamLaunchProfileEditor from '~/components/applications/setup/ApplicationTeamLaunchProfileEditor.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import {
-  MANIFEST_DEFAULT_SELECTION,
-  buildEmptyLaunchProfileDraft,
   buildDraftFromView,
-  buildResourceRefKey,
-  describeResourceRef,
-  isSameResourceRef,
-  resourcesForSlot,
-  resolveEffectiveResourceRef,
-  resolveSelectedResourceRef,
-  summaryToResourceRef,
-  type ApplicationAgentLaunchProfileDraft,
   type ApplicationSlotDraft,
   type ApplicationSlotEditorReadiness,
-  type ApplicationTeamLaunchProfileDraft,
 } from '~/utils/application/applicationLaunchProfile'
-import type { ApplicationSelectionPreviewState } from '~/composables/useApplicationLaunchSelectionPreviews'
+import { applicationAgentBaseline, applicationTeamBaseline } from '~/utils/application/applicationSlotScope'
 
 const props = withDefaults(defineProps<{
   view: ApplicationLaunchSlotView
   draft: ApplicationSlotDraft
-  availableResources: ApplicationExecutionResourceSummary[]
-  /** The app's own folder (record L), shown under "Default folder" whether or not a custom folder is saved. */
+  /** The application's own folder, shown as "Default folder" whether or not a custom folder is saved. */
   defaultFolder: string | null
-  selectionPreviewState?: ApplicationSelectionPreviewState | null
   disabled?: boolean
 }>(), {
-  selectionPreviewState: null,
   disabled: false,
 })
 
 const emit = defineEmits<{
-  (e: 'update:selection', value: string): void
-  (e: 'update:launchProfile', value: import('~/utils/application/applicationLaunchProfile').ApplicationLaunchProfileDraft): void
+  (e: 'update:draft', value: ApplicationSlotDraft): void
   (e: 'readiness-change', value: ApplicationSlotEditorReadiness): void
 }>()
 
 const { t: $t } = useLocalization()
-const slotResources = computed(() => resourcesForSlot(props.view.slot, props.availableResources))
-// application-full-mode-exit-732: each choice once. The app's default is the "(default)" entry; the same resource is not
-// listed a second time, and a saved selection equal to the default shows as the default.
-const defaultRefKey = computed(() => (props.view.slot.defaultExecutionResourceRef ? buildResourceRefKey(props.view.slot.defaultExecutionResourceRef) : null))
-const displayedSelection = computed(() => (defaultRefKey.value && props.draft.selection === defaultRefKey.value ? MANIFEST_DEFAULT_SELECTION : props.draft.selection))
-const resourceNameForRef = (ref: ApplicationExecutionResourceRef): string => (
-  props.availableResources.find((resource) => buildResourceRefKey(summaryToResourceRef(resource)) === buildResourceRefKey(ref))?.name
-  ?? describeResourceRefForView(ref)
-)
-/** Addition 2: what the slot uses now, said plainly. */
-const hasAppResource = computed(() => Boolean(defaultRefKey.value))
-const usingAppResource = computed(() => hasAppResource.value && displayedSelection.value === MANIFEST_DEFAULT_SELECTION)
-/** The agent line already says the saved choice is gone ("Your earlier choice isn't available any more"): no second line saying it again. */
-const agentLineSaysGone = computed(() => hasAppResource.value && Boolean(unavailableSavedSelection.value))
-/** An optional slot switched off (the app runs without it). */
-const slotOff = computed(() => hasAppResource.value && !props.view.slot.required && !props.draft.selection && !unavailableSavedSelection.value)
-const isTeamSlot = computed(() => resourceLabelKey.value.endsWith('teamLabel'))
-const appResourceName = computed(() => (props.view.slot.defaultExecutionResourceRef ? resourceNameForRef(props.view.slot.defaultExecutionResourceRef) : ''))
-const currentName = computed(() => {
-  if (usingAppResource.value || slotOff.value) return appResourceName.value
-  if (unavailableSavedSelection.value) return $t(`${setupKey}.choiceSavedGone`)
-  const ref = selectedResourceRef.value
-  return ref ? resourceNameForRef(ref) : appResourceName.value
-})
-const currentTag = computed(() => {
-  if (unavailableSavedSelection.value) return $t(`${editorKey}.notAvailable`)
-  if (slotOff.value) return $t(`${editorKey}.notUsed`)
-  return usingAppResource.value ? $t(`${editorKey}.comesWithApp`) : $t(`${editorKey}.yourEarlierChoice`)
-})
-const editorKey = 'applications.components.applications.ApplicationExecutionResourceSlotEditor'
-const setupKey = 'applications.components.applications.ApplicationSetup'
-const useAppResourceKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useAppTeam' : 'useAppAgent'}`)
-const choosePlaceholderKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'chooseTeam' : 'chooseAgent'}`)
-const useSlotKey = computed(() => `${editorKey}.${isTeamSlot.value ? 'useTeamSwitch' : 'useAgentSwitch'}`)
-const initialsOf = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('')
+const baseline = computed(() => props.view.packageBaseline)
+const savedDraft = computed(() => buildDraftFromView(props.view))
+const kindLabel = computed(() => $t(props.view.slot.defaultExecutionResourceRef.kind === 'AGENT_TEAM'
+  ? 'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel'
+  : 'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel'))
+const initials = computed(() => props.view.resourceName
+  .split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join(''))
 
-const resourceLabelKey = computed(() => {
-  const kinds = new Set(slotResources.value.map((resource) => resource.kind))
-  if (kinds.size === 1 && kinds.has('AGENT_TEAM')) return 'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel'
-  if (kinds.size === 1 && kinds.has('AGENT')) return 'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel'
-  return 'applications.components.applications.ApplicationLaunchSetupPanel.resourceLabel'
-})
-const selectedResourceRef = computed(() => resolveEffectiveResourceRef(props.view, props.draft, props.availableResources))
-const agentDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT' ? props.draft.launchProfile as ApplicationAgentLaunchProfileDraft : null)
-const teamDraft = computed(() => props.draft.launchProfile?.kind === 'AGENT_TEAM' ? props.draft.launchProfile as ApplicationTeamLaunchProfileDraft : null)
-const serverOriginProfile = computed(() => isPersistedSelection.value ? buildDraftFromView(props.view).launchProfile : null)
-const serverOriginAgentDraft = computed(() => serverOriginProfile.value?.kind === 'AGENT' ? serverOriginProfile.value : null)
-const serverOriginTeamDraft = computed(() => serverOriginProfile.value?.kind === 'AGENT_TEAM' ? serverOriginProfile.value : null)
-const unavailableSavedSelection = computed(() => {
-  const savedRef = props.view.savedOverride?.executionResourceRef ?? null
-  if (!savedRef || props.draft.selection !== buildResourceRefKey(savedRef)) return null
-  return props.availableResources.some((resource) => (
-    isSameResourceRef(summaryToResourceRef(resource), savedRef)
-  )) ? null : savedRef
-})
-const persistedSelectionRef = computed(() => (
-  props.view.savedOverride?.executionResourceRef
-    ?? props.view.slot.defaultExecutionResourceRef
-    ?? null
-))
-const isPersistedSelection = computed(() => (
-  isSameResourceRef(selectedResourceRef.value, persistedSelectionRef.value)
-))
-const selectedBaseline = computed<ApplicationResolvedResourceLaunchBaseline | null>(() => {
-  const selectedRef = selectedResourceRef.value
-  if (!selectedRef) return null
-  if (isPersistedSelection.value) {
-    return props.view.selectedResourceBaseline
-      && isSameResourceRef(props.view.selectedResourceBaseline.executionResourceRef, selectedRef)
-      ? props.view.selectedResourceBaseline
-      : null
-  }
-  const preview = props.selectionPreviewState?.preview
-  return preview?.status === 'RESOLVED'
-    && isSameResourceRef(preview.executionResourceRef, selectedRef)
-    ? preview.selectedResourceBaseline
-    : null
-})
-const selectionProjectionPending = computed(() => (
-  !isPersistedSelection.value && props.selectionPreviewState?.status === 'PENDING'
-))
-/**
- * autobyteus-55 (REQ-022): why the chosen agent or team cannot be used, in a fixed plain text (never the server's sentence).
- * `null` while its setup can still arrive (a preview that is pending) and when nothing is wrong.
- */
-const selectionProjectionError = computed(() => {
-  if (isPersistedSelection.value) {
-    return selectedResourceRef.value && !selectedBaseline.value ? $t(`${setupKey}.choiceUnavailable`) : null
-  }
-  return props.selectionPreviewState?.status === 'INVALID' ? $t(`${setupKey}.choiceInvalid`) : null
-})
-const selectionProjectionReady = computed(() => (
-  !selectedResourceRef.value
-    ? props.view.slot.required !== true
-    : Boolean(selectedBaseline.value)
-))
-const editorDisabled = computed(() => props.disabled || !selectionProjectionReady.value)
-const agentInheritedProfile = computed(() => selectedBaseline.value?.leaves[0] ?? null)
-const profileReadiness = ref<ApplicationSlotEditorReadiness>({
-  isReady: false,
-  blockingReason: null,
-  hasEffectiveResource: false,
-})
-const preserveInvalidSavedOverride = computed(() => {
-  if (
-    props.view.savedOverrideState !== 'INVALID'
-    || !props.view.savedOverride
-  ) {
-    return false
-  }
-  const originalDraft = buildDraftFromView(props.view)
-  return (
-    props.draft.selection === originalDraft.selection
-    && JSON.stringify(props.draft.launchProfile) === JSON.stringify(originalDraft.launchProfile)
-  )
-})
-const preserveInvalidSavedTeamOverride = computed(() => (
-  preserveInvalidSavedOverride.value
-  && props.view.savedOverride?.launchOverride?.kind === 'AGENT_TEAM'
-  && props.view.issues.some((issue) => issue.code === 'SAVED_MEMBER_TOPOLOGY_STALE')
-))
-const hasKindSpecificEditor = computed(() => {
-  if (!selectedResourceRef.value) {
-    return false
-  }
-  return selectedResourceRef.value.kind === 'AGENT'
-    ? Boolean(props.view.slot.supportedLaunchConfig?.AGENT)
-    : Boolean(props.view.slot.supportedLaunchConfig?.AGENT_TEAM)
-})
-
-watch(
-  () => selectedResourceRef.value?.kind ?? null,
-  (resourceKind) => {
-    if (!resourceKind) {
-      if (props.draft.launchProfile && !preserveInvalidSavedOverride.value) {
-        emit('update:launchProfile', null)
-      }
-      return
-    }
-    if (!hasKindSpecificEditor.value) {
-      if (props.draft.launchProfile) {
-        emit('update:launchProfile', null)
-      }
-      return
-    }
-    if (props.draft.launchProfile?.kind !== resourceKind) {
-      emit('update:launchProfile', buildEmptyLaunchProfileDraft(resourceKind))
-    }
-  },
-  { immediate: true },
-)
-
-watch(
-  () => [
-    selectedResourceRef.value,
-    props.view.slot.required,
-    selectionProjectionReady.value,
-    selectionProjectionPending.value,
-    selectionProjectionError.value,
-    profileReadiness.value,
-  ] as const,
-  () => {
-    if (!selectedResourceRef.value) {
-      emit('readiness-change', {
-        isReady: props.view.slot.required !== true,
-        blockingReason: props.view.slot.required
-          ? $t('applications.components.applications.ApplicationLaunchSetupPanel.requiredResourceBeforeEntry', {
-            slot: props.view.slot.name,
-          })
-          : null,
-        hasEffectiveResource: false,
-      })
-      return
-    }
-
-    if (!selectionProjectionReady.value) {
-      emit('readiness-change', {
-        isReady: false,
-        blockingReason: selectionProjectionError.value
-          ?? $t('applications.components.applications.ApplicationLaunchSetupPanel.loading'),
-        hasEffectiveResource: true,
-      })
-      return
-    }
-
-    if (!hasKindSpecificEditor.value) {
-      emit('readiness-change', {
-        isReady: true,
-        blockingReason: null,
-        hasEffectiveResource: true,
-      })
-      return
-    }
-
-    emit('readiness-change', profileReadiness.value)
-  },
-  { deep: true, immediate: true },
-)
-
-const updateSelection = (value: string) => {
-  emit('update:selection', value)
-  const nextResourceRef = value === MANIFEST_DEFAULT_SELECTION
-    ? props.view.slot.defaultExecutionResourceRef ?? null
-    : resolveSelectedResourceRef(value, props.availableResources)
-  emit(
-    'update:launchProfile',
-    nextResourceRef && (
-      nextResourceRef.kind === 'AGENT'
-        ? Boolean(props.view.slot.supportedLaunchConfig?.AGENT)
-        : Boolean(props.view.slot.supportedLaunchConfig?.AGENT_TEAM)
-    )
-      ? buildEmptyLaunchProfileDraft(nextResourceRef.kind)
-      : null,
-  )
-}
-
-const describeResourceRefForView = (executionResourceRef: ApplicationExecutionResourceRef): string => (
-  describeResourceRef(executionResourceRef, props.availableResources, $t)
-)
+// The node cannot read the agent or team (the page's notice says so): there is nothing to set up.
+watch(baseline, (value) => {
+  if (!value) emit('readiness-change', { isReady: false, blockingReason: null })
+}, { immediate: true })
 </script>

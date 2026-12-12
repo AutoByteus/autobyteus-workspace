@@ -17,7 +17,7 @@ class FakeSocket extends EventEmitter {
 
 const MESSAGE: RunningApplicationsMessage = {
   type: "RUNNING_APPLICATIONS",
-  payload: { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+  payload: { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: "node-1" },
 };
 
 const routeHandler = async (feed: { subscribe: (listener: (message: RunningApplicationsMessage) => void) => () => void }) => {
@@ -49,7 +49,7 @@ describe("/ws/applications/running route (record F, autobyteus-732)", () => {
 
     expect(path).toBe("/ws/applications/running");
     expect(socket.send).toHaveBeenCalledWith(JSON.stringify(MESSAGE));
-    push!({ ...MESSAGE, payload: { applications: [], stoppedApplicationIds: ["app"] } });
+    push!({ ...MESSAGE, payload: { applications: [], stoppedApplicationIds: ["app"], nodeInstanceId: "node-1" } });
     expect(JSON.parse(socket.send.mock.calls[1]![0] as string).payload.stoppedApplicationIds).toEqual(["app"]);
 
     socket.emit("close");

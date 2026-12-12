@@ -38,7 +38,7 @@ import serverSettingDescriptionMessages from './serverSettingDescriptions';
 import projectMessages from './projects';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
-import zhCnApplicationsSettingsMessages from './applicationsSettings';
+import zhCnApplicationsPageMessages from './applicationsPage';
 import generatedShellMessages from './shell.generated';
 import shellMessages from './shell';
 import generatedSkillsMessages from './skills.generated';
@@ -95,7 +95,7 @@ const zhCnMessages: TranslationCatalog = {
   ...projectMessages,
   ...voiceInputMessages,
   ...extensionsMessages,
-  ...zhCnApplicationsSettingsMessages,
+  ...zhCnApplicationsPageMessages,
   ...generatedShellMessages,
   ...shellMessages,
   ...generatedSkillsMessages,

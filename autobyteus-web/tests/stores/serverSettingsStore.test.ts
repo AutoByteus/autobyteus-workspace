@@ -6,12 +6,6 @@ import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { getApolloClient } from '~/utils/apolloClient'
 
-const { applicationsCapabilityStoreMock } = vi.hoisted(() => ({
-  applicationsCapabilityStoreMock: {
-    refresh: vi.fn().mockResolvedValue(null),
-  },
-}))
-
 const deferred = <T>() => {
   let resolve!: (value: T) => void
   let reject!: (reason?: unknown) => void
@@ -26,15 +20,10 @@ vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: vi.fn(),
 }))
 
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => applicationsCapabilityStoreMock,
-}))
-
 describe('serverSettings store', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.mocked(getApolloClient).mockReset()
-    applicationsCapabilityStoreMock.refresh.mockResolvedValue(null)
     const windowNodeContextStore = useWindowNodeContextStore()
     windowNodeContextStore.lastReadyError = null
     vi.spyOn(windowNodeContextStore, 'waitForBoundBackendReady').mockResolvedValue(true)
@@ -375,41 +364,6 @@ describe('serverSettings store', () => {
     expect(store.settings.some((setting) => setting.key === 'DEFAULT_SEARCH_PROVIDER')).toBe(true)
   })
 
-  it('refreshes the typed applications capability after updating ENABLE_APPLICATIONS', async () => {
-    const mutateMock = vi.fn().mockResolvedValue({
-      data: {
-        updateServerSetting: "Server setting 'ENABLE_APPLICATIONS' has been updated successfully.",
-      },
-      errors: undefined,
-    })
-    const queryMock = vi.fn().mockResolvedValue({
-      data: {
-        getEffectiveStreamingContentFlushIntervalMs: 500,
-        getServerSettings: [
-          {
-            key: 'ENABLE_APPLICATIONS',
-            value: 'true',
-            description: 'desc',
-            isEditable: true,
-            isDeletable: false,
-          },
-        ],
-      },
-    })
-
-    vi.mocked(getApolloClient).mockReturnValue({
-      mutate: mutateMock,
-      query: queryMock,
-    } as any)
-
-    const store = useServerSettingsStore()
-    const success = await store.updateServerSetting('ENABLE_APPLICATIONS', 'true')
-
-    expect(success).toBe(true)
-    expect(queryMock).toHaveBeenCalledTimes(1)
-    expect(applicationsCapabilityStoreMock.refresh).toHaveBeenCalledOnce()
-  })
-
   const mockSettingUpdate = (key: string, value: string) => {
     const mutateMock = vi.fn().mockResolvedValue({
       data: {
@@ -429,16 +383,16 @@ describe('serverSettings store', () => {
     vi.mocked(getApolloClient).mockReturnValue({ mutate: mutateMock, query: queryMock } as any)
   }
 
-  // projects-always-on (AC-002): the retired Projects flag is an ordinary custom setting with no capability behind it.
-  it('treats a stored retired ENABLE_PROJECTS key as an ordinary setting that refreshes no capability', async () => {
-    applicationsCapabilityStoreMock.refresh.mockClear()
-    mockSettingUpdate('ENABLE_PROJECTS', 'false')
+  // projects-always-on (AC-002) and autobyteus-774 (REQ-002): the retired Projects and Applications flags are ordinary
+  // custom settings with nothing behind them.
+  it.each(['ENABLE_PROJECTS', 'ENABLE_APPLICATIONS'])('treats a stored retired %s key as an ordinary setting', async (key) => {
+    mockSettingUpdate(key, 'false')
 
     const store = useServerSettingsStore()
-    const success = await store.updateServerSetting('ENABLE_PROJECTS', 'false')
+    const success = await store.updateServerSetting(key, 'false')
 
     expect(success).toBe(true)
-    expect(applicationsCapabilityStoreMock.refresh).not.toHaveBeenCalled()
+    expect(store.settings.find((setting) => setting.key === key)?.value).toBe('false')
   })
 
   it('updates one compaction setting and reloads its authoritative server value', async () => {

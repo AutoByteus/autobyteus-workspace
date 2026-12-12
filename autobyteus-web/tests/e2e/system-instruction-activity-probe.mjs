@@ -144,12 +144,6 @@ try {
       contentType: 'application/json',
       body: JSON.stringify(requestUrl.pathname.includes('/rest/health') ? { status: 'ok' } : {
         data: {
-          applicationsCapability: {
-            enabled: false,
-            scope: 'BOUND_NODE',
-            settingKey: 'ENABLE_APPLICATIONS',
-            source: 'SERVER_SETTING',
-          },
           workspaces: [],
           agentDefinitions: [],
           agentTeamDefinitions: [],

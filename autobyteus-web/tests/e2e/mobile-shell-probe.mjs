@@ -242,6 +242,10 @@
 //                  stops and the run's status when it is back, for an agent run, a Team member and an Org member, never at a
 //                  blip or a re-synchronisation (AC-008…010, QR-001): `mobile-run-reachability-738-cases.mjs` (its own node,
 //                  after 591's cases; about 3 minutes).
+//   MSP-781-1…8 autobyteus-781  Applications on the phone: the list, a page opened full screen under the phone's page pass (its
+//                  query, WebSocket and notifications), start on tap, Reload page, setup from the phone and from the computer,
+//                  a stop on the computer, node restarts, outside links, the iPad split, and the phone's removal:
+//                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
 //   MSP-93 autobyteus-591 AC-006  A run alpha runs for beta leaves the phone's and the desktop's run lists within one list
 //                  re-read of beta closing its Task, stays away after a reopen alone, and returns when the assigner's message
 //                  continues it (SR-010): `mobile-closed-delegation-cases.mjs` (on alpha and beta, after 526's cases; about
@@ -308,6 +312,8 @@ import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 // MSP-738-1..3 (autobyteus-738 D-1, D-2): the run screen's 16 px text fields and its header's "Not reachable" (its own node).
 import { runRunReachability738Cases } from './mobile-run-reachability-738-cases.mjs';
+// MSP-781-1..8 (autobyteus-781): Applications on the phone (its own node apps781).
+import { runMobileApplications781Cases } from './mobile-applications-781-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from './history-entries.mjs';
 
@@ -352,7 +358,8 @@ const PEER = 'beta-node';
 /** The name the desktop gives alpha in its pairing codes (one-step-phone-pairing DEC-016); the node's status has none. */
 const ALPHA_NAME = 'Alpha Test Node';
 const PHONE_HOST = '192.168.77.10';
-const redact = text => redactCredentials(text).replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…').replace(/pairing=[^&\s"']+/g, 'pairing=…');
+const redact = text => redactCredentials(text).replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…').replace(/pairing=[^&\s"']+/g, 'pairing=…')
+  .replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
 const evidence = { startedAt: new Date().toISOString(), result: 'Fail', node: process.version, servers: {}, runs: {}, cases: {}, browserErrors: [], failedRequests: [], openFailures: [], network: {}, cleanup: {}, error: null };
 const assert = (condition, message, details) => { if (!condition) throw Object.assign(new Error(message), { details }); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -2812,6 +2819,7 @@ const runCases = async () => {
   await runTurnFailureCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {
     // autobyteus-435 REQ-010 (c): MSP-13 revoked the open phone (label `phone`), whose Check took it to pairing; the page

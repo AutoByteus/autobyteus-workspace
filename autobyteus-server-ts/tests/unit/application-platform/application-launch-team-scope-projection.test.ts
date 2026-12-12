@@ -11,29 +11,21 @@ import {
 
 const slot: ApplicationExecutionResourceSlotDeclaration = {
   slotKey: "team",
-  name: "Team",
-  allowedExecutionResourceKinds: ["AGENT_TEAM"],
-  allowedExecutionResourceSources: ["bundle"],
-  required: true,
-  supportedLaunchConfig: {
-    AGENT_TEAM: {
-      runtimeKind: true,
-      llmModelIdentifier: true,
-      llmConfig: true,
-      workspaceRootPath: true,
-      memberOverrides: {
-        runtimeKind: true,
-        llmModelIdentifier: true,
-        llmConfig: true,
-      },
-    },
-  },
   defaultExecutionResourceRef: {
     source: "bundle",
     kind: "AGENT_TEAM",
     localId: "root-team",
   },
 };
+
+const resource = {
+  source: "bundle",
+  kind: "AGENT_TEAM",
+  localId: "root-team",
+  definitionId: "root-team",
+  name: "Root Team",
+  applicationId: "app-1",
+} as const;
 
 const buildHarness = () => {
   const teams = new Map<string, unknown>([
@@ -68,16 +60,6 @@ const buildHarness = () => {
     }],
   ]);
   return new ApplicationLaunchResourceBaselineBuilder({
-    executionResourceResolver: {
-      resolveExecutionResource: vi.fn(async () => ({
-        source: "bundle",
-        kind: "AGENT_TEAM",
-        localId: "root-team",
-        definitionId: "root-team",
-        name: "Root Team",
-        applicationId: "app-1",
-      })),
-    } as never,
     agentDefinitionService: {
       getAgentDefinitionById: vi.fn(async (id: string) => agents.get(id) ?? null),
     } as never,
@@ -89,12 +71,7 @@ const buildHarness = () => {
 
 describe("application Team launch scope projection", () => {
   it("projects complete rooted Team scopes and leaves with application definition precedence", async () => {
-    const baseline = await buildHarness().build({
-      applicationId: "app-1",
-      slot,
-      executionResourceRef: slot.defaultExecutionResourceRef!,
-      provenance: "PACKAGE",
-    });
+    const baseline = await buildHarness().build({ slot, resource });
 
     expect(baseline.resourceKind).toBe("AGENT_TEAM");
     if (baseline.resourceKind !== "AGENT_TEAM") throw new Error("Expected Team baseline.");
@@ -125,12 +102,7 @@ describe("application Team launch scope projection", () => {
   });
 
   it("applies a slot overlay to every Team/Agent subject and an exact member overlay only to that leaf", async () => {
-    const baseline = await buildHarness().build({
-      applicationId: "app-1",
-      slot,
-      executionResourceRef: slot.defaultExecutionResourceRef!,
-      provenance: "PACKAGE",
-    });
+    const baseline = await buildHarness().build({ slot, resource });
     const effective = applyApplicationLaunchOverride({
       baseline,
       workspaceRootPath: "/runtime/app",

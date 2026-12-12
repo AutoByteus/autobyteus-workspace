@@ -1,430 +1,291 @@
-import { computed, defineComponent } from 'vue'
+import { defineComponent } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type {
+  ApplicationResolvedLaunchBaselineLeaf,
+  ApplicationResolvedTeamLaunchBaselineScope,
+  ApplicationTeamLaunchOverride,
+} from '@autobyteus/application-sdk-contracts'
 import ApplicationTeamLaunchProfileEditor from '../ApplicationTeamLaunchProfileEditor.vue'
 import ApplicationExecutionResourceSlotEditor from '../ApplicationExecutionResourceSlotEditor.vue'
 import { slotViewFixture } from '~/test-support/applicationSetupFixtures'
-import { buildResourceRefKey } from '~/utils/application/applicationLaunchProfile'
-import type {
-  ApplicationExecutionResourceSlotDeclaration,
-  ApplicationResolvedLaunchBaselineLeaf,
-} from '@autobyteus/application-sdk-contracts'
+import {
+  buildDraftFromView,
+  buildLaunchProfile,
+  type ApplicationTeamLaunchProfileDraft,
+} from '~/utils/application/applicationLaunchProfile'
+import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
+
+/**
+ * autobyteus-774 (UC-014, REQ-010, design W1–W6 and Design Walk (a)–(c)): the application's team on the run settings
+ * card, with its members as run settings member rows. The card and the members list are stubbed; these cases check the
+ * parents the editor gives them and what it makes of their edits, through to the saved `launchOverride`.
+ */
 
 const { loadRuntimeProviderGroupsForSelectionMock, loadRuntimeCurrentModelDescriptorsMock } = vi.hoisted(() => ({
   loadRuntimeProviderGroupsForSelectionMock: vi.fn(async (runtimeKind: string) => ([
-    {
-      provider: { name: runtimeKind },
-      models: [{
-        modelIdentifier: runtimeKind === 'claude_agent_sdk'
-          ? 'claude-sonnet'
-          : 'gpt-5.6-luna',
-      }],
-    },
+    { provider: { name: runtimeKind }, models: runtimeKind === 'claude_agent_sdk'
+      ? [{ modelIdentifier: 'claude-sonnet' }]
+      : [{ modelIdentifier: 'gpt-5.6-luna' }, { modelIdentifier: 'gpt-5.6-sol' }, { modelIdentifier: 'gpt-5.6-terra' }] },
   ])),
   loadRuntimeCurrentModelDescriptorsMock: vi.fn(async () => ({})),
 }))
-vi.mock('~/composables/useRuntimeCurrentModelDescriptor', () => ({
-  loadRuntimeCurrentModelDescriptors: loadRuntimeCurrentModelDescriptorsMock,
-  formatRuntimeCurrentModelDisplay: (_runtime: string, model: { name: string }) => model.name,
-}))
+vi.mock('~/composables/useRuntimeCurrentModelDescriptor', () => ({ loadRuntimeCurrentModelDescriptors: loadRuntimeCurrentModelDescriptorsMock }))
+vi.mock('~/composables/useRuntimeScopedModelSelection', () => ({ loadRuntimeProviderGroupsForSelection: loadRuntimeProviderGroupsForSelectionMock }))
+vi.mock('~/composables/useLocalization', () => ({ useLocalization: () => ({ t: (key: string) => key }) }))
+vi.mock('~/components/run-settings/useRunSettingsPresentation', () => ({ useRunSettingsPresentation: () => ({ schemaOf: () => null }) }))
 
-vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'applications.components.applications.ApplicationLaunchSetupPanel.runtimeLabel': 'Default runtime',
-        'applications.components.applications.ApplicationLaunchSetupPanel.useApplicationDefaultRuntime': 'Use application default runtime',
-        'applications.components.applications.ApplicationLaunchSetupPanel.mixedInheritedRuntime': 'Mixed inherited runtimes',
-        'applications.components.applications.ApplicationLaunchSetupPanel.runtimeHelp': 'Runtime help',
-        'applications.components.applications.ApplicationLaunchSetupPanel.modelLabel': 'Default model',
-        'applications.components.applications.ApplicationLaunchSetupPanel.modelPlaceholder': 'Select model',
-        'applications.components.applications.ApplicationLaunchSetupPanel.modelHelp': 'Model help',
-        'applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathLabel': 'Workspace root',
-        'applications.components.applications.ApplicationLaunchSetupPanel.workspaceRootPathHelp': 'Workspace help',
-        'applications.components.applications.ApplicationTeamLaunchProfileEditor.loadingMembers': 'Loading current team members for this resource…',
-        'applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHeading': 'Team member overrides',
-        'applications.components.applications.ApplicationTeamLaunchProfileEditor.memberOverridesHelp': 'Override help',
-        'applications.components.applications.ApplicationTeamLaunchProfileEditor.staleOverrideLocked': 'Saved topology is stale.',
-        'applications.components.applications.ApplicationTeamLaunchProfileEditor.replaceStaleTopology': 'Replace with current topology',
-      }
-      return translations[key] ?? key
-    },
-  }),
-}))
+const RunSettingsCardStub = defineComponent({
+  name: 'RunSettingsCard',
+  props: ['values', 'fields', 'member', 'locked', 'testSuffix'],
+  emits: ['change', 'reset'],
+  template: '<div />',
+})
+const RunMembersSectionStub = defineComponent({
+  name: 'RunMembersSection',
+  props: { nodes: Array, title: String, readOnly: Boolean, narrowFullWidth: Boolean },
+  emits: ['change', 'reset', 'reset-all'],
+  template: '<div />',
+})
+const FolderRowStub = defineComponent({
+  name: 'ApplicationFolderRow',
+  props: ['modelValue', 'defaultPath', 'disabled'],
+  emits: ['update:modelValue'],
+  template: '<div />',
+})
+const stubs = { RunSettingsCard: RunSettingsCardStub, RunMembersSection: RunMembersSectionStub, ApplicationFolderRow: FolderRowStub }
 
-vi.mock('~/components/agentTeams/SearchableGroupedSelect.vue', () => ({
-  default: defineComponent({
-    name: 'SearchableGroupedSelect',
-    props: ['modelValue', 'options', 'selectedDisplay', 'disabled', 'placeholder', 'searchPlaceholder'],
-    emits: ['update:modelValue'],
-    template: '<div data-testid="model-select-stub"></div>',
-  }),
-}))
+const RUNTIME = 'codex_app_server'
+const LUNA = 'gpt-5.6-luna'
+const SOL = 'gpt-5.6-sol'
+const TERRA = 'gpt-5.6-terra'
+const HIGH = { reasoning_effort: 'high' }
 
-vi.mock('~/components/applications/setup/ApplicationWorkspaceRootSelector.vue', () => ({
-  default: defineComponent({
-    name: 'ApplicationWorkspaceRootSelector',
-    props: ['modelValue', 'disabled'],
-    emits: ['update:modelValue'],
-    template: '<div class="workspace-root-selector-stub"></div>',
-  }),
-}))
+const leaf = (memberAddress: string, model = LUNA, runtimeKind = RUNTIME): ApplicationResolvedLaunchBaselineLeaf => ({
+  memberAddress,
+  displayName: memberAddress.slice(1),
+  agentDefinitionId: `bundle-agent__${memberAddress.slice(1)}`,
+  runtimeKind,
+  llmModelIdentifier: model,
+  llmConfig: null,
+  provenance: { runtimeKind: null, llmModelIdentifier: null, llmConfig: null },
+})
+const teamScope = (model = LUNA, runtimeKind = RUNTIME): ApplicationResolvedTeamLaunchBaselineScope => ({
+  teamAddress: '/', displayName: 'Brief Studio team', teamDefinitionId: 'brief-studio-team',
+  runtimeKind, llmModelIdentifier: model, llmConfig: null,
+  provenance: { runtimeKind: null, llmModelIdentifier: null, llmConfig: null },
+})
 
-vi.mock('~/components/applications/setup/ApplicationTeamMemberOverrideItem.vue', () => ({
-  default: defineComponent({
-    name: 'ApplicationTeamMemberOverrideItem',
-    props: [
-      'member',
-      'globalRuntimeKind',
-      'globalLlmModelIdentifier',
-      'inheritedRuntimeKind',
-      'inheritedLlmModelIdentifier',
-      'allowRuntimeOverride',
-      'allowModelOverride',
-      'disabled',
-    ],
-    emits: ['update:member'],
-    template: '<div class="team-member-override-item-stub"></div>',
-  }),
-}))
-
-vi.mock('~/composables/useRuntimeScopedModelSelection', () => ({
-  loadRuntimeProviderGroupsForSelection: loadRuntimeProviderGroupsForSelectionMock,
-  useRuntimeScopedModelSelection: ({
-    runtimeKind,
-    inheritedRuntimeKind,
-  }: {
-    runtimeKind: { value: string | null | undefined }
-    inheritedRuntimeKind: { value: string | null | undefined }
-  }) => ({
-    availableProviderGroups: computed(() => (
-      runtimeKind.value || inheritedRuntimeKind.value
-        ? [{ provider: { name: 'provider' }, models: [{ modelIdentifier: 'model' }] }]
-        : []
-    )),
-    groupedModelOptions: computed(() => []),
-    normalizedStoredRuntimeKind: computed(() => runtimeKind.value || ''),
-    runtimeOptions: computed(() => ([
-      { value: 'autobyteus', label: 'AutoByteus', enabled: true },
-      { value: 'codex_app_server', label: 'Codex app server', enabled: true },
-      { value: 'claude_agent_sdk', label: 'Claude Agent SDK', enabled: true },
-    ])),
-  }),
-}))
-
-const slot: ApplicationExecutionResourceSlotDeclaration = {
-  slotKey: 'draftingTeam',
-  name: 'Drafting Team',
-  allowedExecutionResourceKinds: ['AGENT_TEAM'],
-  supportedLaunchConfig: {
-    AGENT_TEAM: {
-      runtimeKind: true,
-      llmModelIdentifier: true,
-      llmConfig: true,
-      workspaceRootPath: true,
-      memberOverrides: {
-        runtimeKind: true,
-        llmModelIdentifier: true,
-        llmConfig: true,
-      },
-    },
-  },
+/** The draft as the panel builds it: from the saved row (or none) and the team's members as they are now. */
+const draftFor = (leaves: ApplicationResolvedLaunchBaselineLeaf[], saved: ApplicationTeamLaunchOverride | null = null): ApplicationTeamLaunchProfileDraft => {
+  const view = slotViewFixture('team', 'Brief Studio team', { kind: 'AGENT_TEAM' })
+  return buildDraftFromView({
+    ...view,
+    packageBaseline: { ...view.packageBaseline!, leaves },
+    savedOverride: saved ? { slotKey: 'team', launchOverride: saved } : null,
+  }) as ApplicationTeamLaunchProfileDraft
 }
 
-const inheritedProfiles: ApplicationResolvedLaunchBaselineLeaf[] = [
-  {
-    memberAddress: '/researcher',
-    displayName: 'researcher',
-    agentDefinitionId: 'bundle-agent__researcher',
-    runtimeKind: 'codex_app_server',
-    llmModelIdentifier: 'gpt-5.6-luna',
-    llmConfig: null,
-    provenance: {
-      runtimeKind: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: 'bundle-agent__researcher' },
-      llmModelIdentifier: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: 'bundle-agent__researcher' },
-      llmConfig: null,
+const mountEditor = (input: { leaves: ApplicationResolvedLaunchBaselineLeaf[]; team?: ApplicationResolvedTeamLaunchBaselineScope; draft?: ApplicationTeamLaunchProfileDraft; savedDraft?: ApplicationTeamLaunchProfileDraft | null; disabled?: boolean }) =>
+  mount(ApplicationTeamLaunchProfileEditor, {
+    props: {
+      slotKey: 'team',
+      name: 'Brief Studio team',
+      draft: input.draft ?? draftFor(input.leaves),
+      teamBaseline: input.team ?? teamScope(),
+      leaves: input.leaves,
+      savedDraft: input.savedDraft ?? null,
+      defaultFolder: '/data/applications/brief-studio/workspace',
+      disabled: input.disabled ?? false,
     },
-  },
-  {
-    memberAddress: '/writer',
-    displayName: 'writer',
-    agentDefinitionId: 'bundle-agent__writer-new',
-    runtimeKind: 'claude_agent_sdk',
-    llmModelIdentifier: 'claude-sonnet',
-    llmConfig: null,
-    provenance: {
-      runtimeKind: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: 'bundle-agent__writer-new' },
-      llmModelIdentifier: { kind: 'SELECTED_RESOURCE_AGENT_DEFAULT', agentDefinitionId: 'bundle-agent__writer-new' },
-      llmConfig: null,
-    },
-  },
-]
+    global: { stubs },
+  })
+type Editor = ReturnType<typeof mountEditor>
+
+/** Feeds each emitted draft back, as the panel does. */
+const followDrafts = (wrapper: Editor) => {
+  const sync = async () => {
+    const next = wrapper.emitted('update:draft')?.at(-1)?.[0] as ApplicationTeamLaunchProfileDraft | undefined
+    if (next) await wrapper.setProps({ draft: next })
+  }
+  return {
+    team: () => wrapper.getComponent(RunSettingsCardStub),
+    members: () => wrapper.getComponent(RunMembersSectionStub),
+    node: (key: string) => (wrapper.getComponent(RunMembersSectionStub).props('nodes') as RunMemberNode[]).find((node) => node.key === key)!,
+    draft: () => wrapper.props('draft') as ApplicationTeamLaunchProfileDraft,
+    teamChange: async (change: unknown) => { wrapper.getComponent(RunSettingsCardStub).vm.$emit('change', change); await sync() },
+    teamReset: async (reset: unknown) => { wrapper.getComponent(RunSettingsCardStub).vm.$emit('reset', reset); await sync() },
+    memberChange: async (key: string, change: unknown) => { wrapper.getComponent(RunMembersSectionStub).vm.$emit('change', key, change); await sync() },
+    memberReset: async (key: string, reset: unknown) => { wrapper.getComponent(RunMembersSectionStub).vm.$emit('reset', key, reset); await sync() },
+    resetAll: async () => { wrapper.getComponent(RunMembersSectionStub).vm.$emit('reset-all'); await sync() },
+  }
+}
+
+const lastReadiness = (wrapper: Editor) => wrapper.emitted('readiness-change')?.at(-1)?.[0]
 
 describe('ApplicationTeamLaunchProfileEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('keeps a blank team-wide runtime as per-member inheritance for a mixed-runtime team', async () => {
-    const wrapper = mount(ApplicationTeamLaunchProfileEditor, {
-      props: {
-        slot,
-        inheritedProfiles,
-        draft: {
-          kind: 'AGENT_TEAM',
-          defaults: {
-            runtimeKind: '',
-            llmModelIdentifier: '',
-            workspaceRootPath: '',
-          },
-          memberProfiles: inheritedProfiles.map((profile) => ({
-            memberAddress: profile.memberAddress ?? '/',
-            displayName: profile.displayName,
-            agentDefinitionId: profile.agentDefinitionId,
-            runtimeKind: '',
-            llmModelIdentifier: '',
-          })),
-        },
-      },
-    })
+  it('shows the team on the card and each member following the application, under "Members"', async () => {
+    const wrapper = mountEditor({ leaves: [leaf('/researcher'), leaf('/writer')] })
     await flushPromises()
+    const ui = followDrafts(wrapper)
+    expect(ui.team().props()).toMatchObject({ fields: ['model', 'thinking'], testSuffix: 'team' })
+    expect(ui.team().props('values')).toMatchObject({ runtimeKind: RUNTIME, llmModelIdentifier: LUNA })
+    // The template's `$t` (tests/setup/localization.ts) turns `runSettings.members.title` into a word.
+    expect(ui.members().props('title')).toBe('Title')
+    expect((ui.members().props('nodes') as RunMemberNode[]).map((node) => [node.key, node.name, node.values.llmModelIdentifier, node.customized.model]))
+      .toEqual([['/researcher', 'researcher', LUNA, false], ['/writer', 'writer', LUNA, false]])
+    expect(wrapper.getComponent(FolderRowStub).props('defaultPath')).toBe('/data/applications/brief-studio/workspace')
+    expect(lastReadiness(wrapper)).toEqual({ isReady: true, blockingReason: null })
+    expect(buildLaunchProfile(ui.draft())).toBeNull()
+  })
 
-    const runtimeSelect = wrapper.get('select')
-    expect(runtimeSelect.element.value).toBe('')
-    expect(runtimeSelect.text()).toContain('Mixed inherited runtime')
-    expect(wrapper.getComponent({ name: 'SearchableGroupedSelect' }).props()).toMatchObject({
-      disabled: true,
-      placeholder: 'Mixed inherited runtime',
-    })
-    const memberEditors = wrapper.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })
-    expect(memberEditors.map((editor) => ({
-      inheritedRuntimeKind: editor.props('inheritedRuntimeKind'),
-      inheritedLlmModelIdentifier: editor.props('inheritedLlmModelIdentifier'),
-    }))).toEqual([
-      {
-        inheritedRuntimeKind: 'codex_app_server',
-        inheritedLlmModelIdentifier: 'gpt-5.6-luna',
-      },
-      {
-        inheritedRuntimeKind: 'claude_agent_sdk',
-        inheritedLlmModelIdentifier: 'claude-sonnet',
-      },
-    ])
-    expect(loadRuntimeProviderGroupsForSelectionMock).toHaveBeenCalledWith('codex_app_server')
-    expect(loadRuntimeProviderGroupsForSelectionMock).toHaveBeenCalledWith('claude_agent_sdk')
-    expect(wrapper.emitted('readiness-change')?.at(-1)?.[0]).toEqual({
-      isReady: true,
-      blockingReason: null,
-      hasEffectiveResource: true,
+  it('walk (a): Thinking on a member, then a new team model: the member follows and only the team is saved (W2, W5, W6)', async () => {
+    const ui = followDrafts(mountEditor({ leaves: [leaf('/researcher'), leaf('/writer')] }))
+    await ui.memberChange('/writer', { field: 'thinking', llmConfig: HIGH })
+    expect(ui.draft().memberProfiles.find((member) => member.memberAddress === '/writer')).toMatchObject({ runtimeKind: RUNTIME, llmModelIdentifier: LUNA, llmConfig: HIGH })
+    expect(ui.node('/writer').customized).toMatchObject({ model: false, thinking: true })
+
+    await ui.teamChange({ field: 'model', choice: { runtimeKind: RUNTIME, llmModelIdentifier: SOL } })
+    expect(ui.node('/writer').values).toMatchObject({ llmModelIdentifier: SOL, llmConfig: null })
+    expect(buildLaunchProfile(ui.draft())).toEqual({
+      kind: 'AGENT_TEAM', defaults: { llmModelIdentifier: SOL, runtimeKind: RUNTIME }, memberProfiles: [],
     })
   })
 
-  it('keeps exact inherited Claude default ready without re-offering it in the picker', async () => {
-    const current = { modelIdentifier: 'default', name: 'Opus current', canonicalName: 'claude-opus',
-      providerName: 'Anthropic', providerType: 'CLAUDE_AGENT_SDK', description: null, configSchema: null }
-    loadRuntimeCurrentModelDescriptorsMock.mockResolvedValue({ default: current })
-    const profiles = [{ ...inheritedProfiles[1], llmModelIdentifier: 'default' }]
-    const wrapper = mount(ApplicationTeamLaunchProfileEditor, {
-      props: { slot, inheritedProfiles: profiles, draft: { kind: 'AGENT_TEAM',
-        defaults: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'default', workspaceRootPath: '' },
-        memberProfiles: [{ memberAddress: '/writer', displayName: 'writer',
-          agentDefinitionId: 'bundle-agent__writer-new', runtimeKind: '', llmModelIdentifier: '' }],
-      } },
-    })
-    await flushPromises()
-
-    expect(loadRuntimeCurrentModelDescriptorsMock).toHaveBeenCalledWith('claude_agent_sdk', ['default'])
-    expect(wrapper.getComponent({ name: 'SearchableGroupedSelect' }).props('selectedDisplay')).toBe('Opus current')
-    expect(wrapper.getComponent({ name: 'SearchableGroupedSelect' }).props('options')).toEqual([])
-    expect(wrapper.emitted('readiness-change')?.at(-1)?.[0]).toEqual({
-      isReady: true, blockingReason: null, hasEffectiveResource: true,
+  it('walk (b): the same after reopening a saved member Thinking: shown as following the model, then it follows the new team model', async () => {
+    const leaves = [leaf('/researcher'), leaf('/writer')]
+    const saved: ApplicationTeamLaunchOverride = {
+      kind: 'AGENT_TEAM', defaults: null,
+      memberProfiles: [{ memberAddress: '/writer', displayName: 'writer', agentDefinitionId: 'bundle-agent__writer', runtimeKind: RUNTIME, llmModelIdentifier: LUNA, llmConfig: HIGH }],
+    }
+    const ui = followDrafts(mountEditor({ leaves, draft: draftFor(leaves, saved), savedDraft: draftFor(leaves, saved) }))
+    expect(ui.node('/writer').customized).toMatchObject({ model: false, thinking: true })
+    await ui.teamChange({ field: 'model', choice: { runtimeKind: RUNTIME, llmModelIdentifier: SOL } })
+    expect(buildLaunchProfile(ui.draft())).toEqual({
+      kind: 'AGENT_TEAM', defaults: { llmModelIdentifier: SOL, runtimeKind: RUNTIME }, memberProfiles: [],
     })
   })
 
-  it('resolves a saved team default even when its inherited baseline is a different model', async () => {
-    loadRuntimeCurrentModelDescriptorsMock.mockResolvedValue({ default: { modelIdentifier: 'default',
-      name: 'Saved Opus', canonicalName: 'claude-opus', providerName: 'Anthropic',
-      providerType: 'CLAUDE_AGENT_SDK', description: null, configSchema: null } })
-    const saved = { kind: 'AGENT_TEAM' as const,
-      defaults: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'default', workspaceRootPath: '' },
-      memberProfiles: [{ memberAddress: '/writer', displayName: 'writer',
-        agentDefinitionId: 'bundle-agent__writer-new', runtimeKind: '', llmModelIdentifier: '' }] }
-    const wrapper = mount(ApplicationTeamLaunchProfileEditor, {
-      props: { slot, inheritedProfiles: [inheritedProfiles[1]], draft: saved, serverOriginDraft: saved },
-    })
+  it('walk (c): after an update moves the application to another model, a saved member model shows as its own, and Reset follows the new one', async () => {
+    const leaves = [leaf('/researcher', TERRA), leaf('/writer', TERRA)]
+    const saved: ApplicationTeamLaunchOverride = {
+      kind: 'AGENT_TEAM', defaults: null,
+      memberProfiles: [{ memberAddress: '/writer', displayName: 'writer', agentDefinitionId: 'bundle-agent__writer', runtimeKind: RUNTIME, llmModelIdentifier: LUNA, llmConfig: HIGH }],
+    }
+    const wrapper = mountEditor({ leaves, team: teamScope(TERRA), draft: draftFor(leaves, saved), savedDraft: draftFor(leaves, saved) })
     await flushPromises()
-
-    expect(loadRuntimeCurrentModelDescriptorsMock).toHaveBeenCalledWith('claude_agent_sdk', ['default'])
-    expect(wrapper.getComponent({ name: 'SearchableGroupedSelect' }).props('selectedDisplay')).toBe('Saved Opus')
-    expect(wrapper.emitted('readiness-change')?.at(-1)?.[0]).toMatchObject({ isReady: true })
-  })
-
-  it('preserves stale topology until explicit replacement, then carries only exact member identity matches', async () => {
-    const wrapper = mount(ApplicationTeamLaunchProfileEditor, {
-      props: {
-        slot,
-        inheritedProfiles,
-        preserveInvalidSavedOverride: true,
-        draft: {
-          kind: 'AGENT_TEAM',
-          defaults: {
-            runtimeKind: '',
-            llmModelIdentifier: '',
-            workspaceRootPath: '/tmp/workspace',
-          },
-          memberProfiles: [
-            {
-              memberAddress: '/researcher',
-              displayName: 'researcher',
-              agentDefinitionId: 'bundle-agent__researcher',
-              runtimeKind: 'codex_app_server',
-              llmModelIdentifier: 'gpt-5.6-luna',
-            },
-            {
-              memberAddress: '/writer',
-              displayName: 'writer',
-              agentDefinitionId: 'bundle-agent__writer-old',
-              runtimeKind: 'autobyteus',
-              llmModelIdentifier: 'old-writer-model',
-            },
-          ],
-        },
-      },
-    })
-    await flushPromises()
-
-    expect(wrapper.find('[data-testid="application-stale-team-override-lock"]').exists()).toBe(true)
+    const ui = followDrafts(wrapper)
+    expect(ui.node('/writer').values).toMatchObject({ llmModelIdentifier: LUNA, llmConfig: HIGH })
+    expect(ui.node('/writer').customized.model).toBe(true)
+    expect(ui.node('/researcher').values.llmModelIdentifier).toBe(TERRA)
     expect(wrapper.emitted('update:draft')).toBeUndefined()
-    expect(wrapper.emitted('readiness-change')?.at(-1)?.[0]).toEqual({
-      isReady: false,
-      blockingReason: 'Saved topology is stale.',
-      hasEffectiveResource: true,
-    })
+    expect(lastReadiness(wrapper)).toEqual({ isReady: true, blockingReason: null })
 
-    await wrapper.get('[data-testid="application-replace-stale-team-topology"]').trigger('click')
+    await ui.memberReset('/writer', { field: 'model' })
+    expect(ui.node('/writer').values).toMatchObject({ llmModelIdentifier: TERRA, llmConfig: null })
+    expect(buildLaunchProfile(ui.draft())).toBeNull()
+  })
 
-    expect(wrapper.emitted('update:draft')?.at(-1)?.[0]).toEqual({
+  it('keeps a member on a model of its own when the team model changes, and keeps member Thinking on a team Thinking change', async () => {
+    const ui = followDrafts(mountEditor({ leaves: [leaf('/researcher'), leaf('/writer')] }))
+    await ui.memberChange('/researcher', { field: 'model', choice: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'claude-sonnet' } })
+    await ui.memberChange('/writer', { field: 'thinking', llmConfig: HIGH })
+    await ui.teamChange({ field: 'thinking', llmConfig: { reasoning_effort: 'low' } })
+    expect(ui.node('/writer').values.llmConfig).toEqual(HIGH)
+
+    await ui.teamChange({ field: 'model', choice: { runtimeKind: RUNTIME, llmModelIdentifier: SOL } })
+    expect(ui.node('/researcher').values).toMatchObject({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'claude-sonnet' })
+    expect(buildLaunchProfile(ui.draft())).toEqual({
       kind: 'AGENT_TEAM',
-      defaults: {
-        runtimeKind: '',
-        llmModelIdentifier: '',
-        workspaceRootPath: '/tmp/workspace',
-      },
-      memberProfiles: [
-        {
-          memberAddress: '/researcher',
-          displayName: 'researcher',
-          agentDefinitionId: 'bundle-agent__researcher',
-          runtimeKind: 'codex_app_server',
-          llmModelIdentifier: 'gpt-5.6-luna',
-        },
-        {
-          memberAddress: '/writer',
-          displayName: 'writer',
-          agentDefinitionId: 'bundle-agent__writer-new',
-          runtimeKind: '',
-          llmModelIdentifier: '',
-        },
-      ],
+      defaults: { llmModelIdentifier: SOL, runtimeKind: RUNTIME },
+      memberProfiles: [{ memberAddress: '/researcher', displayName: 'researcher', agentDefinitionId: 'bundle-agent__researcher', llmModelIdentifier: 'claude-sonnet', runtimeKind: 'claude_agent_sdk' }],
     })
   })
 
-  describe('a team that cannot be resolved (autobyteus-55 REQ-022, AC-028, code review CR-003)', () => {
-    const LOADING = '[data-testid="application-team-members-loading"]'
-    const MEMBER_MODELS = '[data-testid="application-member-models"]'
-    const emptyTeamDraft = () => ({
-      kind: 'AGENT_TEAM' as const,
-      defaults: { runtimeKind: '', llmModelIdentifier: '', workspaceRootPath: '' },
-      memberProfiles: [],
-    })
-    const draftWithMembers = () => ({
-      ...emptyTeamDraft(),
-      memberProfiles: inheritedProfiles.map((profile) => ({
-        memberAddress: profile.memberAddress ?? '/', displayName: profile.displayName, agentDefinitionId: profile.agentDefinitionId, runtimeKind: '', llmModelIdentifier: '',
-      })),
-    })
-    const goneRef = { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'deleted-team-42' } as const
-    const staleTeamView = () => ({
-      ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }),
-      savedOverride: { executionResourceRef: goneRef, launchOverride: null },
-      savedOverrideState: 'INVALID',
-      selectedResourceBaseline: null,
-      effectiveConfiguration: null,
-      issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_RESOURCE_UNAVAILABLE', slotKey: 'draftingTeam', memberAddress: null, message: "Agent team definition 'deleted-team-42' was not found." }],
-    }) as never
-    const otherTeam = { source: 'shared', kind: 'AGENT_TEAM', definitionId: 'other-team', localId: null, name: 'Other team', description: '' }
-    const mountSlotEditor = (props: Record<string, unknown>) => mount(ApplicationExecutionResourceSlotEditor, {
-      props: { availableResources: [], defaultFolder: null, disabled: false, ...props } as never,
-    })
+  it('Reset all puts every member back on the team, and the team Reset follows the application again', async () => {
+    const ui = followDrafts(mountEditor({ leaves: [leaf('/researcher'), leaf('/writer')] }))
+    await ui.teamChange({ field: 'model', choice: { runtimeKind: RUNTIME, llmModelIdentifier: SOL } })
+    await ui.memberChange('/writer', { field: 'model', choice: { runtimeKind: RUNTIME, llmModelIdentifier: TERRA } })
+    await ui.resetAll()
+    expect(ui.node('/writer').values.llmModelIdentifier).toBe(SOL)
+    await ui.teamReset({ field: 'all' })
+    expect(buildLaunchProfile(ui.draft())).toBeNull()
+  })
 
-    it('waits for members that can still arrive: the loading line shows', async () => {
-      const wrapper = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles: [], draft: emptyTeamDraft() } })
-      await flushPromises()
-      expect(wrapper.find(LOADING).exists()).toBe(true)
+  it('locks the card and the members while saving', () => {
+    const wrapper = mountEditor({ leaves: [leaf('/writer')], disabled: true })
+    expect(wrapper.getComponent(RunSettingsCardStub).props('locked')).toEqual({ model: true, thinking: true })
+    expect(wrapper.getComponent(RunMembersSectionStub).props('readOnly')).toBe(true)
+  })
+
+  it('asks the members list for full-width member rows below 640 px (CR-003; other run settings keep the indent)', () => {
+    const wrapper = mountEditor({ leaves: [leaf('/writer')] })
+    expect(wrapper.getComponent(RunMembersSectionStub).props('narrowFullWidth')).toBe(true)
+  })
+
+  it('says in the window\'s language that the models could not be checked when a runtime\'s model list cannot be read (CR-002)', async () => {
+    loadRuntimeProviderGroupsForSelectionMock.mockRejectedValueOnce(new Error('network down'))
+    const wrapper = mountEditor({ leaves: [leaf('/writer')] })
+    await flushPromises()
+    expect(lastReadiness(wrapper)).toEqual({
+      isReady: false,
+      blockingReason: 'applications.components.applications.ApplicationLaunchSetupPanel.modelsNotVerified',
     })
+  })
 
-    it('says nothing of members when the slot knows the choice cannot be used: no loading line, no member list', async () => {
-      const wrapper = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles: [], draft: emptyTeamDraft(), choiceUnavailable: true } })
-      await flushPromises()
-      expect(wrapper.find(LOADING).exists()).toBe(false)
-      expect(wrapper.find(MEMBER_MODELS).exists()).toBe(false)
-      expect(wrapper.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(0)
-    })
+  it('is ready with members on different runtimes, reading each runtime\'s models', async () => {
+    const wrapper = mountEditor({ leaves: [leaf('/researcher'), leaf('/writer', 'claude-sonnet', 'claude_agent_sdk')] })
+    await flushPromises()
+    expect(loadRuntimeProviderGroupsForSelectionMock).toHaveBeenCalledWith(RUNTIME)
+    expect(loadRuntimeProviderGroupsForSelectionMock).toHaveBeenCalledWith('claude_agent_sdk')
+    expect(lastReadiness(wrapper)).toEqual({ isReady: true, blockingReason: null })
+  })
 
-    it('lists no members of a choice that cannot be used, even when the draft still carries some', async () => {
-      const usable = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles, draft: draftWithMembers() } })
-      await flushPromises()
-      expect(usable.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(2)
+  it('accepts the application\'s exact current model that the runtime does not list, but not a member model it does not offer', async () => {
+    loadRuntimeCurrentModelDescriptorsMock.mockResolvedValue({ default: { modelIdentifier: 'default', name: 'Opus current' } } as never)
+    const leaves = [leaf('/writer', 'default', 'claude_agent_sdk')]
+    const wrapper = mountEditor({ leaves, team: teamScope('default', 'claude_agent_sdk') })
+    await flushPromises()
+    expect(loadRuntimeCurrentModelDescriptorsMock).toHaveBeenCalledWith('claude_agent_sdk', ['default'])
+    expect(lastReadiness(wrapper)).toEqual({ isReady: true, blockingReason: null })
 
-      const unusable = mount(ApplicationTeamLaunchProfileEditor, { props: { slot, inheritedProfiles, draft: draftWithMembers(), choiceUnavailable: true } })
-      await flushPromises()
-      expect(unusable.find(MEMBER_MODELS).exists()).toBe(false)
-      expect(unusable.findAllComponents({ name: 'ApplicationTeamMemberOverrideItem' })).toHaveLength(0)
-      expect(unusable.find(LOADING).exists()).toBe(false)
-    })
+    loadRuntimeCurrentModelDescriptorsMock.mockResolvedValue({})
+    const ui = followDrafts(wrapper)
+    await ui.memberChange('/writer', { field: 'model', choice: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'retired-model' } })
+    await flushPromises()
+    expect(lastReadiness(wrapper)).toMatchObject({ isReady: false })
+  })
+})
 
-    it('through the slot editor: a saved shared team that is gone says so once on the line, with no raw sentence or id, and no loading line', async () => {
-      const wrapper = mountSlotEditor({ view: staleTeamView(), draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() } })
-      await flushPromises()
-      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('choiceSavedGone')
-      expect(wrapper.get('[data-testid="application-slot-resource-tag"]').text()).toContain('notAvailable')
-      expect(wrapper.find('[data-testid="application-selection-preview-error"]').exists()).toBe(false)
-      expect(wrapper.find(LOADING).exists()).toBe(false)
-      expect(wrapper.find('[data-testid="application-launch-slot-issues"]').exists()).toBe(false)
-      expect(wrapper.text()).not.toMatch(/deleted-team-42|was not found|AGENT_TEAM|shared ·/)
-      expect(wrapper.find('[data-testid="application-slot-use-app-resource"]').exists()).toBe(true)
-    })
+describe('ApplicationExecutionResourceSlotEditor', () => {
+  const mountSlot = (view: ReturnType<typeof slotViewFixture>) => mount(ApplicationExecutionResourceSlotEditor, {
+    props: { view, draft: buildDraftFromView(view), defaultFolder: null },
+    global: { stubs },
+  })
 
-    it('through the slot editor: a saved shared team that still exists but cannot be used shows the plain line and no loading line', async () => {
-      const wrapper = mountSlotEditor({
-        view: staleTeamView(), availableResources: [{ ...otherTeam, definitionId: 'deleted-team-42', name: 'Our team' }],
-        draft: { selection: buildResourceRefKey(goneRef), launchProfile: emptyTeamDraft() },
-      })
-      await flushPromises()
-      expect(wrapper.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceUnavailable')
-      expect(wrapper.get('[data-testid="application-slot-resource"]').text()).not.toContain('choiceSavedGone')
-      expect(wrapper.find(LOADING).exists()).toBe(false)
-    })
+  it('names the team once, by its own name with its initials, and sets it up with the root team scope', async () => {
+    const view = slotViewFixture('team', 'Product Review Team', { kind: 'AGENT_TEAM' })
+    const wrapper = mountSlot(view)
+    await flushPromises()
+    const heading = wrapper.get('[data-testid="application-slot-resource"]')
+    expect(heading.text()).toContain('PR')
+    expect(heading.text()).toContain('Product Review Team')
+    expect(heading.get('.sr-only').text()).toContain('teamLabel')
+    const editor = wrapper.getComponent(ApplicationTeamLaunchProfileEditor)
+    expect(editor.props('name')).toBe('Product Review Team')
+    expect(editor.props('teamBaseline')).toMatchObject({ teamAddress: '/' })
+    expect(wrapper.text()).not.toMatch(/chooser|comesWithApp|useAppTeam/)
+  })
 
-    it('through the slot editor: a chosen team whose preview is invalid shows the plain line and no loading line; a pending one still waits', async () => {
-      const view = { ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }), slot: { ...slotViewFixture('draftingTeam', 'Drafting Team', { kind: 'AGENT_TEAM' }).slot, defaultExecutionResourceRef: null } } as never
-      const draft = { selection: buildResourceRefKey({ source: 'shared', kind: 'AGENT_TEAM', definitionId: 'other-team' }), launchProfile: emptyTeamDraft() }
-      const invalid = mountSlotEditor({
-        view, draft, availableResources: [otherTeam],
-        selectionPreviewState: { status: 'INVALID', identity: 'x', preview: null },
-      })
-      await flushPromises()
-      expect(invalid.get('[data-testid="application-selection-preview-error"]').text()).toContain('choiceInvalid')
-      expect(invalid.find(LOADING).exists()).toBe(false)
-      expect(invalid.text()).not.toContain('was not found')
-
-      const pending = mountSlotEditor({
-        view, draft, availableResources: [otherTeam],
-        selectionPreviewState: { status: 'PENDING', identity: 'x', preview: null },
-      })
-      await flushPromises()
-      expect(pending.find('[data-testid="application-selection-preview-pending"]').exists()).toBe(true)
-      expect(pending.find(LOADING).exists()).toBe(true)
-    })
+  it('shows only the name when the node cannot read the agent or team, and is not ready', () => {
+    const view = { ...slotViewFixture('writer', 'writer-agent'), packageBaseline: null }
+    const wrapper = mountSlot(view)
+    expect(wrapper.get('[data-testid="application-slot-resource"]').text()).toContain('writer-agent')
+    expect(wrapper.findComponent({ name: 'ApplicationAgentLaunchProfileEditor' }).exists()).toBe(false)
+    expect(wrapper.emitted('readiness-change')?.at(-1)?.[0]).toEqual({ isReady: false, blockingReason: null })
   })
 })

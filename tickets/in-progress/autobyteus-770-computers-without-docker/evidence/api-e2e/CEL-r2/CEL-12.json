@@ -1,0 +1,24 @@
+{
+  "processesAtUpdate": [
+    "65584 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/vm/c8ce75/c/ha.pid --socket /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/vm/c8ce75/c/ha.sock --guestagent /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-891223/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.2",
+    "ready": true,
+    "message": "Stopped: starts when an agent creates a computer",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-11T22:32:48.988Z update: to 1.0.2 from https://127.0.0.1:57599/computer-engine-1.0.2-7e8d60f7.tar.gz",
+    "2026-12-11T22:32:49.000Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-11T22:32:49.079Z install: Lima 2.3.1 already downloaded",
+    "2026-12-11T22:32:50.218Z install: Ubuntu 26.04 already downloaded",
+    "2026-12-11T22:32:50.309Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-11T22:32:50.317Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-11T22:32:50.319Z install: the virtual machine is kept: its pinned files did not change",
+    "2026-12-11T22:32:50.321Z update: computer-engine 1.0.2 installed"
+  ],
+  "records": [],
+  "hostDockerCalls": []
+}

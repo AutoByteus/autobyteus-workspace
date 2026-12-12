@@ -185,13 +185,6 @@ try {
     const data = {
       agentDefinitions: [],
       agentTeamDefinitions: [],
-      applicationsCapability: {
-        __typename: 'ApplicationsCapability',
-        enabled: false,
-        scope: 'BOUND_NODE',
-        settingKey: 'ENABLE_APPLICATIONS',
-        source: 'INITIALIZED_EMPTY_CATALOG',
-      },
       workspaceRunHistory: {
         __typename: 'WorkspaceRunHistoryGroupObject',
         workspaceRootPath,
@@ -216,8 +209,6 @@ try {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { runTree } }) });
       return;
     }
-    if (query.includes('workspaceRunHistory')) delete data.applicationsCapability;
-    if (query.includes('applicationsCapability')) delete data.workspaceRunHistory;
 
     await route.fulfill({
       status: 200,

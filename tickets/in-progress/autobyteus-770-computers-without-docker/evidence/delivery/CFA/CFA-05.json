@@ -1,0 +1,75 @@
+{
+  "userComputerKind": "plain",
+  "aList": [],
+  "aBackend": [],
+  "bList": [
+    {
+      "computerId": "cmp_57da065cfd",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_e6832398156e486d921954f57c5c287d",
+      "bindingId": "f1cde743-29df-4fc5-824b-11e749861404"
+    }
+  ],
+  "aStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "bStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "aRemove": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_6db762accd."
+    }
+  },
+  "bRemoveUser": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_6db762accd."
+    }
+  },
+  "aRemoveB": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_57da065cfd."
+    }
+  },
+  "studioList": {
+    "computers": [
+      {
+        "computerId": "cmp_6db762accd",
+        "state": "ready"
+      }
+    ]
+  },
+  "userDestroyed": true,
+  "aEventsForUser": [],
+  "bEvents": [
+    {
+      "eventId": "2648ad6d-66c3-4a74-90f5-3f4622c8e93b",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324664373730742532466366612d706b672d622d6864307951482532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "f1cde743-29df-4fc5-824b-11e749861404",
+      "producer": {
+        "agentRunId": "computer_agent_e6832398156e486d921954f57c5c287d",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_57da065cfd",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-11T23:43:57.806Z",
+      "deliveredAt": "2026-12-11T23:43:57.815Z"
+    }
+  ]
+}

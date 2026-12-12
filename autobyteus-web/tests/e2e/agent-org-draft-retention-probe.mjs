@@ -169,9 +169,6 @@ const graphQlData = (operationName, query, variables = {}) => {
   if (operationName === 'GetAgentDefinitions' || query.includes('agentDefinitions')) return { agentDefinitions: [] };
   if (operationName === 'GetAgentTeamDefinitions' || query.includes('agentTeamDefinitions')) return { agentTeamDefinitions: [] };
   if (operationName === 'GetAgentOrgDefinitions' || query.includes('agentOrgDefinitions')) return { agentOrgDefinitions: [] };
-  if (operationName === 'GetApplicationsCapability' || query.includes('applicationsCapability')) {
-    return { applicationsCapability: { enabled: false, scope: 'BOUND_NODE', settingKey: 'ENABLE_APPLICATIONS', source: 'INITIALIZED_EMPTY_CATALOG' } };
-  }
   if (operationName === 'GetAllWorkspaces' || query.includes('workspaces')) return { workspaces: [] };
   if (operationName === 'GetServerSettings' || query.includes('serverSettings')) return { serverSettings: [] };
   return {};

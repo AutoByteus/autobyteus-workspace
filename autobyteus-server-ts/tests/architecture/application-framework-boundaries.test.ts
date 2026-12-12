@@ -1711,8 +1711,10 @@ describe("application framework architecture boundaries", () => {
     // fullMode components, ApplicationAgentActivityList, ApplicationIconTile, ApplicationOwnedRunNotice,
     // ApplicationRunningChip, RunningApplicationRows; − ApplicationImmersiveControlPanel; autobyteus-55: + ApplicationLaunchReadinessNotice
     // and ApplicationRuntimeSignInFix; autobyteus-749: + ApplicationControlsMenu, ApplicationFullScreenEscNote,
-    // ApplicationLinkConfirm, ApplicationLinksSection; − ApplicationFullModeBar, ApplicationFullScreenControl.
-    expect(result.vueFiles).toHaveLength(26);
+    // ApplicationLinkConfirm, ApplicationLinksSection; − ApplicationFullModeBar, ApplicationFullScreenControl;
+    // autobyteus-774: + ApplicationAvailableCard, ApplicationCardMenu, ApplicationInfoDialog, ApplicationInstallDialog,
+    // ApplicationRemoveDialog (moved from Settings), ApplicationFolderRow; − ApplicationTeamMemberOverrideItem.
+    expect(result.vueFiles).toHaveLength(31);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);

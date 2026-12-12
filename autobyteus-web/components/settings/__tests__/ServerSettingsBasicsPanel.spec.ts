@@ -16,7 +16,7 @@ const mountComponent = () => mount(ServerSettingsBasicsPanel, {
   global: {
     stubs: {
       ServerSettingsEndpointCards: endpointStub,
-      ApplicationsFeatureToggleCard: { template: '<div data-testid="applications-feature-toggle-card-stub">Applications</div>' },
+      ApplicationRunsCard: { template: '<div data-testid="application-runs-card-stub">Application runs</div>' },
       MediaDefaultModelsCard: { template: '<div data-testid="media-default-models-card-stub">Media Models</div>' },
       CodexFullAccessCard: { template: '<div data-testid="codex-full-access-card-stub">Codex Full Access</div>' },
       ClaudeRuntimeCard: { template: '<div data-testid="claude-runtime-card-stub">Claude runtime</div>' },
@@ -39,7 +39,9 @@ describe('ServerSettingsBasicsPanel', () => {
     const wrapper = mountComponent()
 
     expect(wrapper.find('[data-testid="server-settings-endpoint-cards-stub"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="applications-feature-toggle-card-stub"]').exists()).toBe(true)
+    // autobyteus-774 (REQ-002, REQ-012): Applications is always on; Basics keeps only the application-runs setting.
+    expect(wrapper.find('[data-testid="application-runs-card-stub"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="applications-feature-toggle-card"]').exists()).toBe(false)
     // projects-always-on (AC-003): Projects is always available; Basics has no Projects switch.
     expect(wrapper.text()).not.toMatch(/Projects/)
     expect(wrapper.find('[data-testid="media-default-models-card-stub"]').exists()).toBe(true)

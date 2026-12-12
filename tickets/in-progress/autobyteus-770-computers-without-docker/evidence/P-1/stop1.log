@@ -1,0 +1,9 @@
+time="2026-12-11T09:44:16+01:00" level=info msg="Sending SIGINT to hostagent process 74821"
+time="2026-12-11T09:44:16+01:00" level=info msg="Waiting for the host agent and the driver processes to shut down"
+time="2026-12-11T09:44:16+01:00" level=info msg="[hostagent] Received SIGINT, shutting down the host agent"
+time="2026-12-11T09:44:16+01:00" level=info msg="[hostagent] Shutting down the host agent"
+time="2026-12-11T09:44:16+01:00" level=info msg="[hostagent] Shutting down VZ"
+time="2026-12-11T09:44:18+01:00" level=info msg="[hostagent] [VZ] - vm state change: stopped"
+time="2026-12-11T09:44:18+01:00" level=info msg="[hostagent] gvproxy API request" component=services-api endpoint=/services/forwarder/unexpose error="proxy not found" local="127.0.0.1:61910" method=POST outcome=error protocol=tcp source=
+time="2026-12-11T09:44:18+01:00" level=info msg="Waiting for the instance to shut down"
+time="2026-12-11T09:44:19+01:00" level=info msg="The instance ab770 has shut down"

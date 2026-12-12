@@ -11,9 +11,6 @@ const mocks = vi.hoisted(() => ({ fetchMock: vi.fn() }))
 vi.mock('~/composables/useLocalization', () => ({
   useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
 }))
-vi.mock('~/stores/applicationsCapabilityStore', () => ({
-  useApplicationsCapabilityStore: () => ({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => undefined) }),
-}))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     bindingRevision: 0,
@@ -41,7 +38,7 @@ const json = (payload: unknown) => ({ ok: true, status: 200, json: async () => p
 const showRunningApp = () => {
   useRunningApplicationsStore().applyMessage({
     type: 'RUNNING_APPLICATIONS',
-    payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [] },
+    payload: { applications: [{ applicationId: APP, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
   })
   const host = useApplicationHostStore()
   host.attach(APP)

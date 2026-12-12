@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.16-beta.4 icons:build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-781-applications-on-phone/autobyteus-web
+> node scripts/build-icon-bundle.mjs
+
+[icons] wrote 179 icons from 5 collections (84 KB).

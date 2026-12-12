@@ -1,0 +1,11 @@
+# IMP-13 rerun after 2b1e2aa870 (agent Configure card: no run wording for an unavailable model)
+# Command: (autobyteus-web) npx vitest run components/applications/setup --maxWorkers=2
+# Commit: 19d767ec23 (code = 2b1e2aa870; 19d767ec23 changes probe sources only)
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (7 tests) 66ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (11 tests) 48ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (7 tests) 38ms
+ ✓ components/applications/setup/__tests__/ApplicationRuntimeSignInFix.spec.ts (13 tests) 38ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (10 tests) 30ms
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+exit=0

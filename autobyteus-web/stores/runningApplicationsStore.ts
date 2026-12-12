@@ -13,6 +13,13 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
   const stoppedApplicationIds = ref<readonly string[]>([])
   /** Whether this window has the node's first list: until then a route alone decides nothing (SR-005). */
   const received = ref(false)
+  /** The node instance of the last list; kept while the feed is released, so a later first list still compares. */
+  const lastNodeInstanceId = ref<string | null>(null)
+  /**
+   * How many times the node restarted since this window knew it (autobyteus-781): a list whose node instance ID differs
+   * from the last list's. The first list is not a restart. The phone closes its kept page on it; the desktop ignores it.
+   */
+  const nodeRestarts = ref(0)
 
   const stateOf = (applicationId: string): RunningApplicationState | null => applications.value[applicationId]?.state ?? null
   /** Running for the marks and Stop: ready or stopping (a starting app has no running row yet). */
@@ -33,6 +40,9 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     applications.value = Object.fromEntries(message.payload.applications.map((item) => [item.applicationId, item]))
     stoppedApplicationIds.value = [...message.payload.stoppedApplicationIds]
     received.value = true
+    const nodeInstanceId = message.payload.nodeInstanceId
+    if (lastNodeInstanceId.value !== null && lastNodeInstanceId.value !== nodeInstanceId) nodeRestarts.value += 1
+    lastNodeInstanceId.value = nodeInstanceId
     // Pages close only for apps the user stopped (SR-004): a failed or crashed backend keeps its page.
     const host = useApplicationHostStore()
     for (const applicationId of stoppedApplicationIds.value) host.closePage(applicationId)
@@ -43,12 +53,14 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     applications.value = {}
     stoppedApplicationIds.value = []
     received.value = false
+    lastNodeInstanceId.value = null
   }
 
   return {
     applications,
     stoppedApplicationIds,
     received,
+    nodeRestarts,
     stateOf,
     isRunning,
     runningIds,

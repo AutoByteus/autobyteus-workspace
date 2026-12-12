@@ -16,7 +16,7 @@ enum ApplicationListingStatusEnum {
 }
 registerEnumType(ApplicationListingStatusEnum, { name: "ApplicationListingStatus" });
 
-/** One card of Settings → Applications (design-spec C-4). */
+/** One listed application of the Applications page (design-spec C-4). */
 @ObjectType()
 export class ApplicationListingItem {
   @Field(() => String) listingId!: string;
@@ -52,7 +52,7 @@ const toListing = (view: ApplicationListingView): ApplicationListing => ({
 });
 
 /**
- * The application listing on Settings → Applications: the signed list with what is installed from it, and Install and
+ * The application listing on the Applications page: the signed list with what is installed from it, and Install and
  * Update of a listed application. Every operation is an owner action (REQ-010): it installs code on the node. Removing
  * a listed application is `removeApplicationPackage`.
  */

@@ -1,0 +1,8 @@
+# DI-001 probe: data-folder .env reaches process.env; generic Settings writes the name
+# command: (cd autobyteus-server-ts) env -i PATH HOME=<scratch> TMPDIR pnpm exec vitest run tests/unit/zz-probe/edit-setting-dotenv-probe.test.ts --no-watch --disableConsoleIntercept
+# commit: f527ea0a18 + IR-001 working tree (probe file kept here as DI-001-probe.test.ts, removed from tests/)
+# env: macOS, v22.23.1, 2026-12-11T05:57:43Z
+PROBE-1 process.env.AUTOBYTEUS_EDIT_TEST_VAULT after AppConfig.initialize = true
+PROBE-2 updateSetting ok=true message=Server setting 'AUTOBYTEUS_EDIT_TEST_VAULT' has been updated successfully.; .env has the line: true
+ ✓ tests/unit/zz-probe/edit-setting-dotenv-probe.test.ts (2 tests) 9ms
+      Tests  2 passed (2)

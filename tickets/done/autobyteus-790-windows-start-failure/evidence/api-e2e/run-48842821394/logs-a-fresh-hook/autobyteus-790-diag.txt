@@ -1,0 +1,18 @@
+[2026-12-11T18:06:14.906Z] hook loaded pid=7024 node=v24.19.0 electron=42.11.16
+[2026-12-11T18:06:17.500Z] send("autobyteus.embedded-server.shutdown.v1:ready") called
+[2026-12-11T18:06:22.855Z] send callback after 5355 ms error=none
+[2026-12-11T18:06:48.072Z] send("autobyteus.embedded-server.shutdown.v1:complete") called
+[2026-12-11T18:06:48.073Z] send callback after 1 ms error=none
+[2026-12-11T18:06:48.073Z] process.exit(0) called from Error: stack
+    at process.exit (file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/diag-hook-790.mjs:30:47)
+    at file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/shutdown/server-process-shutdown.js:102:26
+[2026-12-11T18:06:48.078Z] exit event code=0
+[2026-12-11T18:06:53.009Z] hook loaded pid=5928 node=v24.19.0 electron=42.11.16
+[2026-12-11T18:06:55.464Z] send("autobyteus.embedded-server.shutdown.v1:ready") called
+[2026-12-11T18:06:56.444Z] send callback after 980 ms error=none
+[2026-12-11T18:10:09.461Z] send("autobyteus.embedded-server.shutdown.v1:complete") called
+[2026-12-11T18:10:09.461Z] send callback after 0 ms error=none
+[2026-12-11T18:10:09.462Z] process.exit(0) called from Error: stack
+    at process.exit (file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/diag-hook-790.mjs:30:47)
+    at file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/server/dist/shutdown/server-process-shutdown.js:102:26
+[2026-12-11T18:10:09.462Z] exit event code=0

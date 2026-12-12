@@ -5,7 +5,11 @@ import {
   ApplicationProviderCredentialReadinessAdapter,
   type ApplicationCredentialAuthority,
 } from "../../../src/application-platform/launch-configuration/application-provider-credential-readiness-adapter.js";
-import type { SignInReading } from "../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
+import {
+  AgentRuntimeSignInReader,
+  type SignInReading,
+} from "../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
+import type { AgentRuntimeStrategy } from "../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 
 const model = (runtime: string, providerId = "provider-a") => ({
@@ -16,6 +20,7 @@ const model = (runtime: string, providerId = "provider-a") => ({
 const buildAdapter = (input?: {
   apiKeyConfigured?: boolean;
   codex?: SignInReading;
+  /** The reading of every runtime signed in by its own login (Claude, Antigravity, Grok). */
   claude?: SignInReading;
 }) => {
   const getProviderCredentialSetting = vi.fn(async (providerId: string) => ({
@@ -155,7 +160,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
 
   it("keeps Claude's failure text in its reason and says nothing is missing when the reading is unknown", async () => {
     const { adapter } = buildAdapter({ claude: { state: "unknown", detail: "Command timed out after 10000ms." } });
-    await expect(adapter.getReadiness({ kind: "claude_process" })).resolves.toEqual({
+    await expect(adapter.getReadiness({ kind: "runtime_sign_in", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK })).resolves.toEqual({
       configured: false,
       reason: "Claude Agent SDK authentication is unavailable: Command timed out after 10000ms.",
       missing: null,
@@ -164,7 +169,7 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
 
   it("says a signed-out Claude lacks its sign-in", async () => {
     const { adapter } = buildAdapter({ claude: { state: "signedOut", detail: "" } });
-    await expect(adapter.getReadiness({ kind: "claude_process" })).resolves.toEqual({
+    await expect(adapter.getReadiness({ kind: "runtime_sign_in", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK })).resolves.toEqual({
       configured: false,
       reason: "Claude Agent SDK authentication is unavailable: ",
       missing: { kind: "SIGN_IN" },
@@ -205,8 +210,8 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
       workspaceRootPath: "/runtime/app",
     });
 
-    expect(authority).toEqual({ kind: "claude_process" });
-    expect(adapter.getAuthorityCacheKey(authority)).toBe(JSON.stringify(["claude_process"]));
+    expect(authority).toEqual({ kind: "runtime_sign_in", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK });
+    expect(adapter.getAuthorityCacheKey(authority)).toBe(JSON.stringify(["runtime_sign_in", RuntimeKind.CLAUDE_AGENT_SDK]));
     await expect(adapter.getReadiness(authority)).resolves.toEqual({
       configured: true,
       reason: null,
@@ -214,6 +219,72 @@ describe("ApplicationProviderCredentialReadinessAdapter", () => {
     });
     expect(read).toHaveBeenCalledOnce();
     expect(read.mock.calls[0]?.[0]).toBe(RuntimeKind.CLAUDE_AGENT_SDK);
+  });
+
+  describe("Antigravity and Grok: their own login decides (autobyteus-774 SR-008, CRR-002 CR-005)", () => {
+    const runtimes = [
+      [RuntimeKind.ANTIGRAVITY_CLI, "Antigravity CLI"],
+      [RuntimeKind.GROK_BUILD, "Grok Build"],
+    ] as const;
+    const authorityOf = (adapter: ApplicationProviderCredentialReadinessAdapter, runtimeKind: RuntimeKind) =>
+      adapter.resolveAuthority({ runtimeKind, model: model(LLMRuntime.API), workspaceRootPath: "/runtime/app" });
+
+    it.each(runtimes)("%s signed in is configured, keyed once per runtime, read in the process folder", async (runtimeKind) => {
+      const { adapter, read, getProviderCredentialSetting } = buildAdapter({ claude: { state: "signedIn" } });
+      const authority = authorityOf(adapter, runtimeKind);
+      expect(authority).toEqual({ kind: "runtime_sign_in", runtimeKind });
+      expect(adapter.getAuthorityCacheKey(authority)).toBe(JSON.stringify(["runtime_sign_in", runtimeKind]));
+      await expect(adapter.getReadiness(authority)).resolves.toEqual({ configured: true, reason: null, missing: null });
+      expect(read).toHaveBeenCalledExactlyOnceWith(runtimeKind, { cwd: process.cwd() });
+      expect(getProviderCredentialSetting).not.toHaveBeenCalled();
+    });
+
+    it.each(runtimes)("%s signed out lacks its sign-in, named by the runtime", async (runtimeKind, label) => {
+      const { adapter } = buildAdapter({ claude: { state: "signedOut", detail: "Not signed in on this node." } });
+      await expect(adapter.getReadiness(authorityOf(adapter, runtimeKind))).resolves.toEqual({
+        configured: false,
+        reason: `${label} authentication is unavailable: Not signed in on this node.`,
+        missing: { kind: "SIGN_IN" },
+      });
+    });
+
+    it.each(runtimes)("%s with an unknown reading is not configured and says nothing is missing", async (runtimeKind, label) => {
+      const { adapter } = buildAdapter({ claude: { state: "unknown", detail: "exited with code 1." } });
+      await expect(adapter.getReadiness(authorityOf(adapter, runtimeKind))).resolves.toEqual({
+        configured: false,
+        reason: `${label} authentication is unavailable: exited with code 1.`,
+        missing: null,
+      });
+    });
+
+    it("keeps Antigravity and Grok apart from Claude in the cache keys", () => {
+      const { adapter } = buildAdapter();
+      const keys = [RuntimeKind.CLAUDE_AGENT_SDK, ...runtimes.map(([kind]) => kind)]
+        .map((runtimeKind) => adapter.getAuthorityCacheKey(authorityOf(adapter, runtimeKind)));
+      expect(new Set(keys).size).toBe(3);
+    });
+
+    it("on a relayed node passes on the reader's relayed reading: Antigravity cannot run relayed, Grok asks the relay", async () => {
+      const readSignIn = vi.fn();
+      const strategy = (runtimeKind: RuntimeKind) => ({ runtimeKind, resolveExecutable: () => "x", readSignIn }) as unknown as AgentRuntimeStrategy;
+      const statusOf = vi.fn(() => ({ state: "signedIn" }) as const);
+      const adapter = new ApplicationProviderCredentialReadinessAdapter({
+        llmProviderService: { getProviderCredentialSetting: vi.fn() },
+        signInReader: new AgentRuntimeSignInReader(
+          [strategy(RuntimeKind.ANTIGRAVITY_CLI), strategy(RuntimeKind.GROK_BUILD)],
+          () => ({ isRelayed: () => true, statusOf }),
+        ),
+      });
+      await expect(adapter.getReadiness(authorityOf(adapter, RuntimeKind.ANTIGRAVITY_CLI))).resolves.toEqual({
+        configured: false,
+        reason: "Antigravity CLI authentication is unavailable: This runtime cannot run on a relayed node: it cannot call its provider through a relay.",
+        missing: { kind: "SIGN_IN" },
+      });
+      await expect(adapter.getReadiness(authorityOf(adapter, RuntimeKind.GROK_BUILD)))
+        .resolves.toEqual({ configured: true, reason: null, missing: null });
+      expect(statusOf).toHaveBeenCalledExactlyOnceWith(RuntimeKind.GROK_BUILD);
+      expect(readSignIn).not.toHaveBeenCalled();
+    });
   });
 
   it("fails unknown runtimes closed without caching or reading provider credentials", async () => {

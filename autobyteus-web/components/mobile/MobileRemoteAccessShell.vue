@@ -47,7 +47,6 @@ const unsupportedFeatureMessages: Partial<Record<MobileFeatureId, string>> = {
   desktopSettings: 'Desktop settings are managed from the desktop app. Phone Access exposes only phone connection controls.',
   desktopUpdates: 'Desktop update controls are not available from the phone client.',
   localFolderPicker: 'Local folder picking is not available from the phone client.',
-  applicationIframe: 'Application iframe surfaces are not part of the mobile shell yet.',
   browser: 'The Browser tab is Electron-only today and is not available from the phone client.',
 };
 

@@ -1,0 +1,40 @@
+# AE-12 static review; superrepo 59ea856b4c + this round's test changes; extensions c41988b; Fri Dec 11 18:30:08 CET 2026
+
+## AC-009: package files (what scripts/pack.mjs packs: extension.json, server/index.mjs, ui/**)
+1047 ./extension.json
+22224 ./server/index.mjs
+1630 ./ui/index.html
+
+## AC-009: no binary or Docker Desktop part in the package
+text files:        3
+all files:        3
+./ui/index.html:34:      <li>Docker CLI 29.10.2, Apache License 2.0: github.com/docker/cli</li>
+./extension.json:4:  "description": "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). No administrator password.",
+./extension.json:15:      "description": "在这台电脑上的一个小型 Linux 虚拟机中运行智能体的计算机，无需 Docker Desktop。安装时下载约 1 GB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（1.1 GB，带 AutoByteus 的为 2.2 GB）。无需管理员密码。"
+
+## AC-009: licence notices in ui/index.html
+1, Apache License 2.
+04 cloud image (release 20261129), Canonical; its packages under their own licences: cloud-images.
+2 (Moby), Apache License 2.
+2, Apache License 2.
+
+## AC-009: the package writes only its own folders (ctx.dir, ctx.shortDir; HOME and LIMA_HOME set for every limactl call)
+15://   home/           HOME for limactl
+17:// ctx.shortDir (core's short folder for this role, `<app data>/vm/<6 hex>`; created here) is LIMA_HOME: the machine `c`
+220:    // Only what limactl needs; HOME in ctx.dir and LIMA_HOME in ctx.shortDir, so nothing lands in ~/.lima or
+222:    return run(l.limactl, args, { env: { PATH: TOOL_PATH, HOME: l.home, LIMA_HOME: l.limaHome }, timeoutMs })
+
+## Old Docker Desktop gates left in the server's live suites (expect none in tests/e2e/computers and the CFA suite)
+autobyteus-server-ts/tests/e2e/computers/sandboxes-migration-live.e2e.test.ts:6: * engine's (autobyteus-770, `helpers/test-engine.ts`; these suites never call Docker Desktop). The BUILT server (this
+autobyteus-server-ts/tests/e2e/computers/sandboxes-migration-live.e2e.test.ts:8: * `docker`, as it calls Docker Desktop's on a user's Mac): the first start removes the container with its volume, the records file and the
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:2: * The upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011, REQ-012; design C-4): a test-owned data
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:8: * that runs the test-owned Docker (the migration calls PATH `docker`, as it calls Docker Desktop's on a user's Mac).
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:10: * The test-owned Docker is the test engine's (`helpers/test-engine.ts`); these suites never call Docker Desktop.
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:131:      output: node.output().split("\n").filter((line) => /docker_desktop|Docker Desktop/i.test(line)).map((line) => line.slice(0, 400)) };
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:137:describe.skipIf(!READY)("the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011)", () => {
+autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts:209:    expect(named).toMatch(/Remove these containers in Docker Desktop/);
+autobyteus-server-ts/tests/e2e/computers/helpers/test-engine.ts:3: * reached only through the engine's own Docker CLI and socket. Computers never run in Docker Desktop (DEC-009), and these
+autobyteus-server-ts/tests/e2e/computers/helpers/test-engine.ts:101:/** A folder holding a `docker` that records each call and never answers (a Docker Desktop that hangs). */
+
+## execFile("docker" / spawn("docker" in the computer suites (expect none)
+none

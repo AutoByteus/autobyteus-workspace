@@ -38,7 +38,7 @@ import serverSettingDescriptionMessages from './serverSettingDescriptions';
 import projectMessages from './projects';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
-import applicationsSettingsMessages from './applicationsSettings';
+import applicationsPageMessages from './applicationsPage';
 import generatedShellMessages from './shell.generated';
 import shellMessages from './shell';
 import generatedSkillsMessages from './skills.generated';
@@ -95,7 +95,7 @@ const enMessages: TranslationCatalog = {
   ...projectMessages,
   ...voiceInputMessages,
   ...extensionsMessages,
-  ...applicationsSettingsMessages,
+  ...applicationsPageMessages,
   ...generatedShellMessages,
   ...shellMessages,
   ...generatedSkillsMessages,

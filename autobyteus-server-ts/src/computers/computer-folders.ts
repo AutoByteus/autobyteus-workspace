@@ -1,4 +1,4 @@
-import { realpath, stat } from "node:fs/promises";
+import { mkdir, realpath, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -59,6 +59,40 @@ export const resolveGivenFolder = async (
   }
   return resolved;
 };
+
+/** A folder of this computer that the Computer Engine's virtual machine sees at the same path (autobyteus-770 C-2). */
+export type HostFolder = Readonly<{ path: string; writable: boolean }>;
+
+/**
+ * The folders of this computer the engine's virtual machine shares read-only, per OS (autobyteus-770 C-2): a computer's
+ * shared folder must be inside one. macOS: Docker Desktop's default file sharing. Linux comes with T-2.
+ */
+export const SHARED_FOLDER_ROOTS: Readonly<Partial<Record<NodeJS.Platform, readonly string[]>>> = Object.freeze({
+  darwin: Object.freeze(["/Users", "/Volumes", "/private"]),
+});
+
+export const sharedFolderRoots = (platform: NodeJS.Platform = process.platform): readonly string[] => SHARED_FOLDER_ROOTS[platform] ?? [];
+
+/** Whether a resolved folder is inside one of the shared-folder roots, so the engine's virtual machine sees it. */
+export const withinSharedRoots = (folder: string, platform: NodeJS.Platform = process.platform): boolean =>
+  sharedFolderRoots(platform).some((root) => within(folder, root));
+
+/**
+ * This node's computers folder (`<app data>/computers`), created, as its real path: the engine's virtual machine sees
+ * real paths only (`/var` and `/tmp` are links on macOS, P-3 finding 3), and Lima would create a missing one (finding 2).
+ */
+export const computersFolder = async (appDataDir: string): Promise<string> => {
+  const folder = path.join(appDataDir, "computers");
+  await mkdir(folder, { recursive: true });
+  return realpath(folder);
+};
+
+/** What the engine's virtual machine shares (`start`'s `hostFolders`): the roots read-only, the computers folder writable. */
+export const engineHostFolders = async (appDataDir: string, platform: NodeJS.Platform = process.platform): Promise<readonly HostFolder[]> =>
+  Object.freeze([
+    ...sharedFolderRoots(platform).map((root) => Object.freeze({ path: root, writable: false })),
+    Object.freeze({ path: await computersFolder(appDataDir), writable: true }),
+  ]);
 
 /** A shared folder's name inside the computer: lower-case letters, digits and `-`, 1 to 40 characters. */
 export const isSharedFolderName = (name: unknown): name is string => typeof name === "string" && SHARED_NAME.test(name);

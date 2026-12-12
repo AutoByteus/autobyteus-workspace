@@ -5,7 +5,8 @@
 export type ExtensionCatalogStatus = 'verified' | 'unverified' | 'unreachable'
 /** The node's network slot: the role a network extension (Tailscale, later others) provides. */
 export const PRIVATE_NETWORK_ROLE = 'private-network'
-export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE
+/** autobyteus-770: the engine computers run in (the Computer Engine), a virtual machine on this computer. */
+export type ExtensionRole = typeof PRIVATE_NETWORK_ROLE | 'computer-engine'
 export type ExtensionState = 'notAvailableHere' | 'notInstalled' | 'installing' | 'updating' | 'installed' | 'failed'
 
 export interface ExtensionItem {
@@ -21,7 +22,7 @@ export interface ExtensionItem {
   networkKind: 'routed' | null
   state: ExtensionState
   catalogVersion: string | null
-  /** autobyteus-736: `container`: a node in Docker never sees the computer's VPN (Your VPN only). */
+  /** `container`: a node in Docker cannot use it (autobyteus-736 Your VPN; autobyteus-770 the Computer Engine). */
   notAvailableReason: 'platform' | 'newerAutoByteus' | 'container' | null
   progress: { message: string; percent: number | null } | null
   installedVersion: string | null

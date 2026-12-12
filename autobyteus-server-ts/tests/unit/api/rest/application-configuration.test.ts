@@ -6,9 +6,10 @@ import { ApplicationConfigurationVaultError } from "../../../../src/application-
 import {
   ApplicationConfigurationApplicationNotFoundError,
   ApplicationConfigurationChangeError,
+  ApplicationSecretOwnerOnlyError,
 } from "../../../../src/application-platform/configuration/application-configuration-service.js";
 
-const configuration = { getView: vi.fn(), saveChanges: vi.fn() };
+const configuration = { getView: vi.fn(), saveChanges: vi.fn(), saveNonSecretChanges: vi.fn() };
 
 const buildRestApp = async () => {
   const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
@@ -75,6 +76,16 @@ describe("application configuration REST routes (autobyteus-37)", () => {
       const readOnly = await app.inject({ method: "PUT", url: "/rest/applications/app-1/configuration", payload: { changes: [] } });
       expect(readOnly.statusCode).toBe(409);
       expect(readOnly.json()).toMatchObject({ code: "VAULT_READ_ONLY" });
+    } finally { await app.close(); }
+  });
+
+  it("autobyteus-781 maps a phone's secret change to 403 APPLICATION_SECRET_OWNER_ONLY", async () => {
+    const app = await buildRestApp();
+    try {
+      configuration.saveChanges.mockRejectedValueOnce(new ApplicationSecretOwnerOnlyError());
+      const refused = await app.inject({ method: "PUT", url: "/rest/applications/app-1/configuration", payload: { changes: [] } });
+      expect(refused.statusCode).toBe(403);
+      expect(refused.json()).toEqual({ code: "APPLICATION_SECRET_OWNER_ONLY", message: "Keys change in AutoByteus on the computer." });
     } finally { await app.close(); }
   });
 });

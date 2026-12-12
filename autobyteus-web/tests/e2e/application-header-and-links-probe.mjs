@@ -221,7 +221,6 @@ try {
     const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders() });
     return { status: response.status, body: await response.json().catch(() => null) };
   };
-  await graphql('mutation { setApplicationsEnabled(enabled: true) { __typename } }');
   await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
     { input: { sourceKind: 'LOCAL_PATH', source: pkg.packageRoot } });
   await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',

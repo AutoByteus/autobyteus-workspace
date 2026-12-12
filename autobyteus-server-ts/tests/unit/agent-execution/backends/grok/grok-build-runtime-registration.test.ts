@@ -57,10 +57,10 @@ describe("grok_build runtime registration", () => {
     expect(catalog.findExactCurrent("grok-4.7")).toBe(model);
   });
 
-  it("has no AutoByteus credential authority (provider-owned auth, DEC-002)", () => {
+  it("has no AutoByteus credential authority: its own login decides (provider-owned auth, DEC-002; autobyteus-774 SR-008)", () => {
     const adapter = new ApplicationProviderCredentialReadinessAdapter({ llmProviderService: {} as never, signInReader: {} as never });
     expect(adapter.resolveAuthority({ runtimeKind: RuntimeKind.GROK_BUILD, model: "grok-4.7", workspaceRootPath: "/w" } as never))
-      .toEqual({ kind: "unsupported", runtime: "grok_build" });
+      .toEqual({ kind: "runtime_sign_in", runtimeKind: "grok_build" });
   });
 
   it("materializes configured skills under .grok/skills and releases them (AC-010)", async () => {

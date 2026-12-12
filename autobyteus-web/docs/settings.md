@@ -527,6 +527,15 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
 - **Extensions → Network providers** (`ExtensionCard.vue`): one provider is on per node, so turning a
   second one on opens the switch dialog above. On a node in a container, Your VPN is "Not available on
   this node": the container cannot see the computer's VPN.
+- **Extensions → Computer Engine** (`ExtensionCard.vue`, autobyteus-770; not in a group, like Voice Input): the
+  extension agents' computers run in, a small virtual machine on this computer with Docker inside (server side:
+  [computers.md](../../autobyteus-server-ts/docs/modules/computers.md#the-computer-engine)). Its card states what
+  Install downloads and the disk it may use before Install, shows the download's progress, and then reads "Stopped:
+  starts when an agent creates a computer" while no computer exists. Off, Update and Remove remove the computers it
+  runs. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
+  container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus
+  running directly on a computer." (the container reason takes the extension's name, so it serves Your VPN too).
+  An agent's `create_computer` refused with `COMPUTER_ENGINE_UNAVAILABLE` points the user here.
 - **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
   and Unpair on a row run their plan directly; a fixing button (Pair again, Try again) and Remove
   confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access
@@ -574,50 +583,27 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   Teams side by side from `md` up; a search box when either kind has more than 6) with the
   connection details below it.
 
-## Server Settings: Feature Capability Toggles
+## Server Settings: Feature Capabilities
 
-Settings -> Server Settings -> Basics shows one toggle card per node-bound
-feature capability; today that is **Applications** (`ENABLE_APPLICATIONS`).
-**Update checks** uses the same store factory with its own card (see the
-exception below). Projects has no capability: it is always available on
-desktop (see `projects.md`). A capability card is built from one mechanism:
+No feature of Settings -> Server Settings -> Basics is switched on or off per
+node any more: Applications is always on (autobyteus-774; `ENABLE_APPLICATIONS`
+is retired) and Projects has no capability (see `projects.md`). Basics keeps
+`ApplicationRunsCard.vue`, the "Show application runs" switch alone (see
+`applications.md` › Always On).
 
-- `stores/capabilities/createBoundNodeCapabilityStore.ts` builds each
-  capability Pinia store from a store id, the capability query/mutation
-  documents and their root field names, and a label. It owns resolution after
-  `waitForBoundBackendReady()`, caching per `windowNodeContextStore.bindingRevision`
-  (invalidated on rebinding; stale responses discarded), and `setEnabled`,
-  which applies the server-returned capability and restores the previous
-  state on failure. `applicationsCapabilityStore` is a thin
-  typed call to this factory; its store id and public API
-  (`capability`, `status`, `error`, `isEnabled`, `ensureResolved`, `refresh`,
-  `invalidate`, `setEnabled`) are stable. Feature policy does not belong in the
-  factory.
-- `components/settings/FeatureCapabilityToggleCard.vue` renders the switch,
-  status badge, and error for any such store. Props: `store`, `title`,
-  `description`, `statusLabels`, optional `statusMessage` (the feature-specific
-  explanation of the capability `source`), and `testIdPrefix`, which yields the
-  `${prefix}-feature-toggle-card`, `${prefix}-feature-status`, and
-  `${prefix}-feature-toggle` test ids. After a toggle it best-effort reloads the
-  server-settings list so the Advanced table stays in sync.
-  `ApplicationsFeatureToggleCard` is a wrapper that supplies only labels,
-  test-id prefix, and source message.
-- When `ENABLE_APPLICATIONS` is edited in the Advanced
-  table, `serverSettingsStore.updateServerSetting` refreshes the matching
-  capability store through `CAPABILITY_STORE_BY_SETTING_KEY` (key matched by
-  `trim().toUpperCase()`), so navigation and route gating update without a
-  reload.
-- Route gating (`middleware/feature-flags.global.ts`) is a prefix → capability
-  store table (`/applications`); navigation gating lives in
-  `useShellPrimaryNavigation`.
-
-Add a new per-node feature capability as another factory instance plus a card
-wrapper, never as a copied store or card. See `applications.md` and
-`projects.md` for feature-specific behavior. One exception keeps the factory
-but not the card: **Update checks** (`ENABLE_UPDATE_CHECKS`, on when absent) is
+`stores/capabilities/createBoundNodeCapabilityStore.ts` remains the store
+factory for a node-bound capability: it builds the Pinia store from a store id,
+the capability query/mutation documents and their root field names, and a
+label. It owns resolution after `waitForBoundBackendReady()`, caching per
+`windowNodeContextStore.bindingRevision` (invalidated on rebinding; stale
+responses discarded), and `setEnabled`, which applies the server-returned
+capability and restores the previous state on failure. Feature policy does not
+belong in the factory; a new per-node capability is another factory instance,
+never a copied store. Its one instance today is **Update checks**
+(`ENABLE_UPDATE_CHECKS`, on when absent):
 `stores/capabilities/updateChecksCapabilityStore.ts` with its own
-`UpdateChecksCard.vue`, because its approved design is the Basics inner-row card
-without a status badge (see Notification Center below).
+`UpdateChecksCard.vue`, the Basics inner-row card without a status badge (see
+Notification Center below).
 
 ## Notification Center (Update Notifications)
 
@@ -964,12 +950,11 @@ the opt-in agent tool
 
 Server side: [Agent Runtimes](../../autobyteus-server-ts/docs/modules/agent_runtimes.md#available-agent-runtimes).
 
-## Settings: Applications
+## Settings: No Applications Section
 
-Settings → **Applications** installs, updates and removes the applications of a node from AutoByteus's signed list, and
-installs one from a folder or a file; the owner of the node does it, and nothing else in Settings changes
-(autobyteus-46). It replaced the old *Application Packages* box and its GitHub link import. See
-[Applications](./applications.md#settings--applications).
+Settings has no **Applications** section since autobyteus-774: installing, updating and removing a node's
+applications is on the Applications page, and `/settings?section=applications` (or the old `application-packages`)
+opens Settings' first section. See [Applications](./applications.md#the-applications-page-autobyteus-774).
 
 ## Settings: Agent Packages And Private GitHub Repositories
 

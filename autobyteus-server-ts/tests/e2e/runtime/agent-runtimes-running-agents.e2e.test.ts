@@ -137,7 +137,6 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     const current = await view();
     const leaves = current.slots[0].effectiveConfiguration.leaves as Array<{ memberAddress: string; displayName: string; agentDefinitionId: string }>;
     const put = await rest("PUT", `/applications/${encodedId()}/execution-resource-configurations/draftingTeam`, {
-      executionResourceRef: current.slots[0].slot.defaultExecutionResourceRef,
       launchOverride: {
         kind: "AGENT_TEAM",
         defaults: { runtimeKind: CLAUDE, llmModelIdentifier: "claude-fake-sonnet" },

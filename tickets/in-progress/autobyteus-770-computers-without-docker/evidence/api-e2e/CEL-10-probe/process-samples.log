@@ -1,0 +1,377 @@
+# every 2 s: CEL engine processes (pid, ppid, pgid, etime, args)
+19:43:30
+19:43:32
+65388 65357 65332       00:01 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+19:43:35
+65388 65357 65332       00:03 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+19:43:37
+65388 65357 65332       00:05 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+19:43:39
+65388 65357 65332       00:07 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+19:43:41
+65388 65357 65332       00:09 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+19:43:43
+65388 65357 65332       00:11 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:45
+65388 65357 65332       00:13 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:47
+65388 65357 65332       00:15 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:05 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:49
+65388 65357 65332       00:17 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:07 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:51
+65388 65357 65332       00:19 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:09 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:53
+65388 65357 65332       00:21 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:55
+65388 65357 65332       00:24 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:43:58
+65388 65357 65332       00:26 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:21 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:00
+65388 65357 65332       00:28 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:23 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:02
+65388 65357 65332       00:30 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:25 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:04
+65388 65357 65332       00:32 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:27 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:06
+65388 65357 65332       00:34 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:29 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:08
+65388 65357 65332       00:36 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:10
+65388 65357 65332       00:38 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:12
+65388 65357 65332       00:40 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:30 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:14
+65388 65357 65332       00:42 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:32 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:16
+65388 65357 65332       00:44 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:34 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:19
+65388 65357 65332       00:47 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:42 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:21
+65388 65357 65332       00:49 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:44 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:23
+65388 65357 65332       00:51 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:46 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:41 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:25
+65388 65357 65332       00:53 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:48 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:27
+65388 65357 65332       00:55 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:50 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:29
+65388 65357 65332       00:57 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:52 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:31
+65388 65357 65332       00:59 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:54 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:33
+65388 65357 65332       01:01 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:56 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:51 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:35
+65388 65357 65332       01:03 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       00:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:53 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:37
+65388 65357 65332       01:05 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:55 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:39
+65388 65357 65332       01:07 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:57 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:41
+65388 65357 65332       01:09 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       00:59 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:43
+65388 65357 65332       01:11 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:01 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:45
+65388 65357 65332       01:14 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:09 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:48
+65388 65357 65332       01:16 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:50
+65388 65357 65332       01:18 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:13 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:52
+65388 65357 65332       01:20 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:15 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:54
+65388 65357 65332       01:22 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:17 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:56
+65388 65357 65332       01:24 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:44:58
+65388 65357 65332       01:26 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:21 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:16 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:00
+65388 65357 65332       01:28 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:23 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:18 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:02
+65388 65357 65332       01:30 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:25 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:20 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:04
+65388 65357 65332       01:32 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:27 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:22 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:06
+65388 65357 65332       01:34 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:29 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:24 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:08
+65388 65357 65332       01:36 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:26 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:10
+65388 65357 65332       01:38 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:28 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:12
+65388 65357 65332       01:41 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:36 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:15
+65388 65357 65332       01:43 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:38 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:17
+65388 65357 65332       01:45 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:40 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:19
+65388 65357 65332       01:47 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:42 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:21
+65388 65357 65332       01:49 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:44 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:39 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:23
+65388 65357 65332       01:51 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:46 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:41 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:25
+65388 65357 65332       01:53 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:48 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:43 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:27
+65388 65357 65332       01:55 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:50 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:45 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:29
+65388 65357 65332       01:57 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:52 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:47 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:31
+65388 65357 65332       01:59 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:54 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:49 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:33
+65388 65357 65332       02:01 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:56 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:51 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:35
+65388 65357 65332       02:03 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       01:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:53 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:37
+65388 65357 65332       02:05 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:55 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:39
+65388 65357 65332       02:08 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:03 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       01:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:42
+65388 65357 65332       02:10 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:05 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       02:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:44
+65388 65357 65332       02:12 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:07 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       02:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:46
+65388 65357 65332       02:14 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:09 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       02:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:48
+65388 65357 65332       02:16 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       02:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:45:50
+65388 65357 65332       02:18 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+65821 65388 65332       02:13 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start --name c --tty=false /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp
+66212 65821 66212       02:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+67462 66212 66212       00:00 /usr/bin/ssh -o ControlMaster=no -o ControlPath=none -o ControlPersist=no -F /dev/null -o IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/_config/user"
+19:45:52
+65388 65357 65332       02:20 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+66212     1 66212       02:10 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+67482     1 67482       00:01 ssh: /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/c/ssh.sock [mux]                                   
+67489 65388 65332       00:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl shell c sudo sh -c set -eu\012tar -xzf /tmp/docker-linux.tgz -C /usr/local/bin
+67491 67489 65332       00:00 /usr/bin/ssh -F /dev/null -o IdentityFile="/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/vm/c8ce75/_config/user" -o PreferredAuthentications=publickey -o Compression=no -o B
+19:45:54
+65388 65357 65332       02:22 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+66212     1 66212       02:12 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+67504 65388 65332       00:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl stop c
+19:45:56
+65388 65357 65332       02:24 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+66212     1 66212       02:14 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+67504 65388 65332       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl stop c
+19:45:58
+65388 65357 65332       02:26 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+19:46:00
+65388 65357 65332       02:28 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67703 65388 65332       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+67705 67703 67705       00:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:02
+65388 65357 65332       02:30 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67703 65388 65332       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl start c --tty=false
+67705 67703 67705       00:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:04
+65388 65357 65332       02:32 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:06
+65388 65357 65332       02:34 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:08 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:08
+65388 65357 65332       02:37 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:11 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:11
+65388 65357 65332       02:39 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:13 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:13
+65388 65357 65332       02:41 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:15 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:15
+65388 65357 65332       02:43 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:17 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:17
+65388 65357 65332       02:45 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:19 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:19
+65388 65357 65332       02:47 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:21 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:21
+65388 65357 65332       02:49 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:23 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:23
+65388 65357 65332       02:51 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:25 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:25
+65388 65357 65332       02:53 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:27 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:27
+65388 65357 65332       02:55 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:29 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:29
+65388 65357 65332       02:57 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:31 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:31
+65388 65357 65332       02:59 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:33 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:33
+65388 65357 65332       03:01 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:35 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:35
+65388 65357 65332       03:03 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:37 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:37
+65388 65357 65332       03:06 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:40 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:40
+65388 65357 65332       03:08 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:42 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:42
+65388 65357 65332       03:10 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:44 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:44
+65388 65357 65332       03:12 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:46 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:46
+65388 65357 65332       03:14 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:48 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:48
+65388 65357 65332       03:16 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:50 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:50
+65388 65357 65332       03:18 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:52 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:52
+65388 65357 65332       03:20 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:54 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:54
+65388 65357 65332       03:22 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:56 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:56
+65388 65357 65332       03:24 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       00:58 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:46:58
+65388 65357 65332       03:26 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       01:00 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:47:00
+65388 65357 65332       03:28 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       01:02 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:47:02
+65388 65357 65332       03:30 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       01:04 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46
+19:47:04
+65388 65357 65332       03:32 /Users/normy/.hermes/node/bin/node /private/tmp/ab770w/autobyteus-server-ts/dist/app.js --host 127.0.0.1 --port 54896 --data-dir /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f1
+67705     1 67705       01:06 /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-464f11/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/cel-46

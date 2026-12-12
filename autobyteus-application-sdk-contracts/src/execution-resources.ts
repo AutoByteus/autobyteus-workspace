@@ -3,9 +3,13 @@ import type { ApplicationExecutionResourceSlotDeclaration } from "./manifests.js
 export type ApplicationExecutionResourceKind = "AGENT" | "AGENT_TEAM";
 export type ApplicationExecutionResourceSource = "bundle" | "shared";
 
-export type ApplicationExecutionResourceRef =
+/** The application's own agent or team, named by its id inside the application's bundle. */
+export type ApplicationBundleExecutionResourceRef =
   | { source: "bundle"; kind: "AGENT"; localId: string }
-  | { source: "bundle"; kind: "AGENT_TEAM"; localId: string }
+  | { source: "bundle"; kind: "AGENT_TEAM"; localId: string };
+
+export type ApplicationExecutionResourceRef =
+  | ApplicationBundleExecutionResourceRef
   | { source: "shared"; kind: "AGENT"; definitionId: string }
   | { source: "shared"; kind: "AGENT_TEAM"; definitionId: string };
 
@@ -54,15 +58,12 @@ export type ApplicationLaunchOverride =
 
 export type ApplicationExecutionResourceOverride = {
   slotKey: string;
-  executionResourceRef: ApplicationExecutionResourceRef;
   launchOverride: ApplicationLaunchOverride | null;
 };
 
 export type ApplicationLaunchDefinitionValueSource =
   | { kind: "PACKAGE_TEAM_DEFAULT"; teamDefinitionId: string }
-  | { kind: "PACKAGE_AGENT_DEFAULT"; agentDefinitionId: string }
-  | { kind: "SELECTED_RESOURCE_TEAM_DEFAULT"; teamDefinitionId: string }
-  | { kind: "SELECTED_RESOURCE_AGENT_DEFAULT"; agentDefinitionId: string };
+  | { kind: "PACKAGE_AGENT_DEFAULT"; agentDefinitionId: string };
 
 export type ApplicationLaunchValueSource =
   | ApplicationLaunchDefinitionValueSource
@@ -167,16 +168,11 @@ export type ApplicationLaunchIssueScope =
   | "HOST_CAPABILITY";
 
 export type ApplicationLaunchIssueCode =
-  | "PACKAGE_DEFAULT_MISSING"
   | "PACKAGE_RESOURCE_UNAVAILABLE"
-  | "PACKAGE_RESOURCE_NOT_ALLOWED"
   | "PACKAGE_DEFAULT_INCOMPLETE"
   | "PACKAGE_TEAM_TOPOLOGY_INVALID"
   | "PACKAGE_FORBIDDEN_HOST_FIELD"
-  | "SAVED_RESOURCE_UNAVAILABLE"
-  | "SAVED_RESOURCE_NOT_ALLOWED"
   | "SAVED_OVERRIDE_MALFORMED"
-  | "SAVED_MEMBER_TOPOLOGY_STALE"
   | "RUNTIME_UNAVAILABLE"
   | "MODEL_UNAVAILABLE"
   | "CURRENT_MODEL_SELECTION_REQUIRED"
@@ -202,44 +198,7 @@ export type ApplicationLaunchIssue = {
   message: string;
   memberAddress?: string | null;
   cause?: ApplicationLaunchIssueCause;
-  staleMembers?: Array<{
-    memberAddress: string;
-    displayName: string;
-    agentDefinitionId: string;
-    reason: "MISSING_FROM_TEAM" | "AGENT_CHANGED";
-    currentAgentDefinitionId?: string | null;
-  }> | null;
 };
-
-export type ApplicationLaunchSelectionIssue = {
-  scope: "SELECTION";
-  code:
-    | "SELECTION_UNAVAILABLE"
-    | "SELECTION_NOT_ALLOWED"
-    | "SELECTION_TOPOLOGY_INVALID";
-  applicationId: string;
-  slotKey: string;
-  executionResourceRef: ApplicationExecutionResourceRef;
-  message: string;
-};
-
-export type ApplicationLaunchSelectionPreview =
-  | {
-      status: "RESOLVED";
-      applicationId: string;
-      slotKey: string;
-      executionResourceRef: ApplicationExecutionResourceRef;
-      selectedResourceBaseline: ApplicationResolvedResourceLaunchBaseline;
-      issues: [];
-    }
-  | {
-      status: "INVALID_SELECTION";
-      applicationId: string;
-      slotKey: string;
-      executionResourceRef: ApplicationExecutionResourceRef;
-      selectedResourceBaseline: null;
-      issues: ApplicationLaunchSelectionIssue[];
-    };
 
 export type ApplicationLaunchReadiness =
   | { status: "RUNNABLE"; issues: [] }
@@ -254,8 +213,9 @@ export type ApplicationHostOverrideState =
 
 export type ApplicationLaunchSlotView = {
   slot: ApplicationExecutionResourceSlotDeclaration;
+  /** The agent's or team's own name; the ref's `localId` when the node cannot resolve it. */
+  resourceName: string;
   packageBaseline: ApplicationResolvedResourceLaunchBaseline | null;
-  selectedResourceBaseline: ApplicationResolvedResourceLaunchBaseline | null;
   savedOverride: ApplicationExecutionResourceOverride | null;
   savedOverrideState: ApplicationHostOverrideState;
   effectiveConfiguration: ApplicationEffectiveLaunchConfiguration | null;

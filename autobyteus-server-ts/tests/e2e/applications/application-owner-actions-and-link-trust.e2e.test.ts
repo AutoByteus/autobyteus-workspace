@@ -2,12 +2,18 @@
  * Owner-only application actions and link trust through the BUILT Studio server (autobyteus-749, API/E2E).
  *
  * Purpose:
- * - OA-01 (AC-007, REQ-008, NAS-63): a paired phone's credential, obtained the way a person gets one, is refused with
- *   403 `NODE_ROUTE_NOT_PERMITTED` on every application action (POST ensure-ready, stop, reload; PUT configuration;
- *   PUT and DELETE an execution-resource configuration; GET and PUT link-settings), and nothing changes: the application
- *   does not start, its settings, its resource choice and its link trust stay as they were. The reads (status, page,
- *   configuration, execution resources, available resources) and the selection preview answer the phone as they answer
- *   the owner. A made-up credential gets 401. The owner's credential then does each action.
+ * - OA-01 (749 AC-007, NAS-63; autobyteus-781 NAS-75): a paired phone's credential, obtained the way a person gets one,
+ *   is refused with 403 `NODE_ROUTE_NOT_PERMITTED` on the owner's application actions (POST stop, reload; GET and PUT
+ *   link-settings), and with 403 `APPLICATION_SECRET_OWNER_ONLY` on a configuration save that writes a secret (alone or
+ *   beside a value); nothing changes. The reads (status, page, configuration, execution resources) answer the phone as
+ *   they answer the owner. Since autobyteus-781 the phone saves non-secret configuration, saves and resets an
+ *   execution-resource configuration, and starts the application (ensure-ready). A made-up credential gets 401. The
+ *   owner's credential then does each action.
+ * - OA-02 (autobyteus-781 NAS-72..NAS-74, NAS-76): the phone's page descriptor carries its own page pass; the pass alone
+ *   opens the page's assets (`Referrer-Policy: no-referrer`) and its notifications WebSocket; a tampered pass or the pass
+ *   on another application's path is no credential (401 `NODE_CREDENTIAL_REQUIRED`), the pass beside a header credential
+ *   is two (401 `NODE_CREDENTIAL_INVALID`); the phone's running feed states the node instance; revoking the phone closes
+ *   its page socket and feed with 4403 `REMOTE_ACCESS_DEVICE_REVOKED` and the pass then gets 403.
  * - LT-01 (REQ-007, T, T-API): link settings start at "ask"; `PUT {askBeforeOpening:false}` trusts the application (a row
  *   in `__autobyteus_application_link_trust`); a body that is not exactly `{askBeforeOpening: boolean}` is 400; an
  *   unknown application is 404; the trust survives a node restart; removing the package forgets it (the row is gone,
@@ -32,6 +38,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import WebSocket from "ws";
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_TEAM_SLOT,
@@ -39,6 +46,7 @@ import {
 import { APP_ID, BASE_FIELDS, disposeHarness, Publisher, Studio, tempFolder, type Json } from "./helpers/listing-harness.js";
 
 const OWNER_ONLY = "NODE_ROUTE_NOT_PERMITTED";
+const SECRET_OWNER_ONLY = "APPLICATION_SECRET_OWNER_ONLY";
 const T_TABLE = "__autobyteus_application_link_trust";
 const receipt: Record<string, unknown> = {};
 
@@ -81,7 +89,7 @@ const packageIdOf = async (): Promise<string> => {
   return entry!.packageId as string;
 };
 
-describe("autobyteus-749 owner-only application actions and link trust (built server)", () => {
+describe("autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server)", () => {
   beforeAll(async () => {
     publisher = new Publisher();
     await publisher.start();
@@ -101,7 +109,7 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     await disposeHarness();
   }, 120_000);
 
-  it("OA-01 refuses a paired phone on every application action and changes nothing; reads stay open; the owner can act (AC-007, NAS-63)", async () => {
+  it("OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75)", async () => {
     const phone = await studio.pairPhone("749 Phone");
     const asPhone = { authorization: `Bearer ${phone}` };
     const madeUp = { authorization: `Bearer own_${"x".repeat(43)}` };
@@ -117,42 +125,39 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     const teamSlot = (before.resources.slots as Json[]).find((slot) => slot.slot?.slotKey === CONFIGURATION_PROBE_TEAM_SLOT)
       ?? (before.resources.slots as Json[])[0];
     const slotKey = (teamSlot?.slot?.slotKey as string | undefined) ?? CONFIGURATION_PROBE_TEAM_SLOT;
-    const defaultRef = teamSlot?.slot?.defaultExecutionResourceRef ?? null;
 
-    const ACTIONS: Array<[string, string, unknown?]> = [
-      ["POST", "/backend/ensure-ready"],
-      ["POST", "/backend/stop"],
-      ["POST", "/backend/reload"],
-      ["PUT", "/configuration", { changes: [{ key: "greeting", action: "SET_VALUE", value: "set by a phone" }] }],
-      ["PUT", `/execution-resource-configurations/${slotKey}`, { executionResourceRef: defaultRef }],
-      ["DELETE", `/execution-resource-configurations/${slotKey}`],
-      ["GET", "/link-settings"],
-      ["PUT", "/link-settings", { askBeforeOpening: false }],
+    // The owner's actions (NAS-63) and a configuration save that writes a secret, alone or beside a value (NAS-75):
+    // refused whole, nothing changes. The secret here is a made-up test value, never a real key.
+    const REFUSED: Array<[string, string, unknown, string]> = [
+      ["POST", "/backend/stop", undefined, OWNER_ONLY],
+      ["POST", "/backend/reload", undefined, OWNER_ONLY],
+      ["GET", "/link-settings", undefined, OWNER_ONLY],
+      ["PUT", "/link-settings", { askBeforeOpening: false }, OWNER_ONLY],
+      ["PUT", "/configuration", { changes: [
+        { key: "greeting", action: "SET_VALUE", value: "set beside a key" },
+        { key: "apiKey", action: "SET_SECRET", secret: "made-up-test-value" },
+      ] }, SECRET_OWNER_ONLY],
+      ["PUT", "/configuration", { changes: [{ key: "apiKey", action: "CLEAR" }] }, SECRET_OWNER_ONLY],
     ];
-    const phoneAnswers = [];
-    for (const [method, suffix, body] of ACTIONS) {
+    const phoneRefusals = [];
+    for (const [method, suffix, body] of REFUSED) {
       const answer = await studio.rest(method, route(suffix), body, asPhone);
-      phoneAnswers.push({ method, route: suffix, status: answer.status, code: answer.body?.code });
+      phoneRefusals.push({ method, route: suffix, status: answer.status, code: answer.body?.code });
       const noCredential = await studio.rest(method, route(suffix), body, madeUp);
       expect({ method, suffix, status: noCredential.status }).toEqual({ method, suffix, status: 401 });
     }
-    receipt["OA-01.phone"] = phoneAnswers;
-    expect(phoneAnswers.map((entry) => [entry.method, entry.route, entry.status, entry.code]))
-      .toEqual(ACTIONS.map(([method, suffix]) => [method, suffix, 403, OWNER_ONLY]));
-
-    const after = await snapshot();
-    receipt["OA-01.statusAfterPhone"] = after.status;
-    expect(after).toEqual(before);
+    receipt["OA-01.phoneRefused"] = phoneRefusals;
+    expect(phoneRefusals.map((entry) => [entry.method, entry.route, entry.status, entry.code]))
+      .toEqual(REFUSED.map(([method, suffix, , code]) => [method, suffix, 403, code]));
+    expect(await snapshot()).toEqual(before);
     expect(trustRows()).toEqual([]);
 
-    // The reads and the preview answer the phone as they answer the owner.
+    // The reads answer the phone as they answer the owner.
     const READS: Array<[string, string, unknown?]> = [
       ["GET", "/backend/status"],
       ["GET", "/page"],
       ["GET", "/configuration"],
       ["GET", "/execution-resource-configurations"],
-      ["GET", "/available-execution-resources"],
-      ["POST", `/execution-resource-configurations/${slotKey}/selection-preview`, { executionResourceRef: defaultRef }],
     ];
     const reads = [];
     for (const [method, suffix, body] of READS) {
@@ -166,7 +171,28 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
       expect(read.phone, JSON.stringify(read)).not.toBe(403);
     }
 
-    // The owner's credential does each action: the refusal was the gate.
+    // autobyteus-781 (NAS-75): the phone configures the application (no secret) and starts it.
+    const phoneAct = async (method: string, suffix: string, body?: unknown) => {
+      const answer = await studio.rest(method, route(suffix), body, asPhone);
+      return { method, route: suffix, status: answer.status, body: answer.body };
+    };
+    const phoneAnswers = [
+      await phoneAct("PUT", "/configuration", { changes: [{ key: "greeting", action: "SET_VALUE", value: "set by a phone" }] }),
+      await phoneAct("PUT", `/execution-resource-configurations/${slotKey}`, { launchOverride: null }),
+      await phoneAct("DELETE", `/execution-resource-configurations/${slotKey}`),
+      await phoneAct("POST", "/backend/ensure-ready"),
+    ];
+    receipt["OA-01.phoneActs"] = phoneAnswers.map(({ method, route: suffix, status, body }) => ({ method, route: suffix, status, code: body?.code }));
+    for (const answer of phoneAnswers) expect(answer.status, JSON.stringify(answer).slice(0, 800)).toBe(200);
+    expect(phoneAnswers.at(-1)!.body.state).toBe("ready");
+    const phoneGreeting = (await studio.configuration(applicationId)).body.fields.find((entry: Json) => entry.field.key === "greeting");
+    expect(phoneGreeting.state).toMatchObject({ value: "set by a phone" });
+    const apiKey = (await studio.configuration(applicationId)).body.fields.find((entry: Json) => entry.field.key === "apiKey");
+    const apiKeyBefore = (before.configuration.fields as Json[]).find((entry) => entry.field.key === "apiKey");
+    expect(apiKey.state).toEqual(apiKeyBefore!.state);
+    expect((await studio.rest("GET", route("/link-settings"))).body).toEqual({ askBeforeOpening: true });
+
+    // The owner's credential does each action, including the ones the phone may not do.
     const owner = async (method: string, suffix: string, body?: unknown) => {
       const answer = await studio.rest(method, route(suffix), body);
       return { method, route: suffix, status: answer.status, body: answer.body };
@@ -176,7 +202,7 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
       await owner("POST", "/backend/reload"),
       await owner("POST", "/backend/stop"),
       await owner("PUT", "/configuration", { changes: [{ key: "greeting", action: "SET_VALUE", value: "set by the owner" }] }),
-      await owner("PUT", `/execution-resource-configurations/${slotKey}`, { executionResourceRef: defaultRef }),
+      await owner("PUT", `/execution-resource-configurations/${slotKey}`, { launchOverride: null }),
       await owner("DELETE", `/execution-resource-configurations/${slotKey}`),
       await owner("GET", "/link-settings"),
     ];
@@ -185,6 +211,87 @@ describe("autobyteus-749 owner-only application actions and link trust (built se
     const greeting = (await studio.configuration(applicationId)).body.fields.find((entry: Json) => entry.field.key === "greeting");
     expect(greeting.state).toMatchObject({ value: "set by the owner" });
     expect((await studio.rest("GET", route("/backend/status"))).body.state).toBe("stopped");
+  }, 300_000);
+
+  it("OA-02 a phone's page runs under its own page pass, bound to the application and the device, and ends when the phone is revoked; the running feed states the node instance (NAS-72, NAS-73, NAS-74, NAS-76)", async () => {
+    const phone = await studio.pairPhone("781 Phone");
+    const asPhone = { authorization: `Bearer ${phone}` };
+    const serverUrl = studio.server.serverUrl;
+    const wsUrl = serverUrl.replace(/^http/, "ws");
+    const encodedId = encodeURIComponent(applicationId);
+
+    const ownerPage = (await studio.rest("GET", route("/page"))).body as { pagePath: string; entryAssetPath: string };
+    const phonePage = (await studio.rest("GET", route("/page"), undefined, asPhone)).body as { pagePath: string; entryAssetPath: string };
+    expect(ownerPage.pagePath).not.toContain("/pp.");
+    const pass = phonePage.pagePath.split("/").at(-1)!;
+    expect(phonePage.pagePath).toBe(`/application-pages/${encodedId}/${pass}`);
+    const [, deviceId, mac] = /^pp\.(device_[0-9a-f]+)\.([A-Za-z0-9_-]+)$/.exec(pass) ?? [];
+    expect(deviceId && mac, pass.slice(0, 3)).toBeTruthy();
+    expect(phonePage.entryAssetPath.startsWith(`${phonePage.pagePath}/assets/`)).toBe(true);
+
+    // NAS-72: the pass alone (no header; the test harness attaches no owner credential to a page-pass path) opens the
+    // page's assets, with no-referrer.
+    const asset = await fetch(`${serverUrl}/rest${phonePage.entryAssetPath}`);
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get("referrer-policy")).toBe("no-referrer");
+    await asset.arrayBuffer();
+
+    // NAS-73: a tampered pass, the pass on another application's path, and the pass beside a header credential.
+    const assetTail = phonePage.entryAssetPath.slice(phonePage.pagePath.length);
+    const tampered = `pp.${deviceId}.${mac!.slice(0, -1)}${mac!.endsWith("A") ? "B" : "A"}`;
+    const refusals = [];
+    for (const [label, url, headers] of [
+      ["tampered pass", `/application-pages/${encodedId}/${tampered}${assetTail}`, {}],
+      ["another application's path", `/application-pages/other-application/${pass}${assetTail}`, {}],
+      ["pass beside a header credential", phonePage.entryAssetPath, asPhone],
+    ] as Array<[string, string, Record<string, string>]>) {
+      const answer = await fetch(`${serverUrl}/rest${url}`, { headers });
+      const body = await answer.json() as Json;
+      refusals.push({ label, status: answer.status, code: body.code });
+    }
+    receipt["OA-02.passRefusals"] = refusals;
+    expect(refusals).toEqual([
+      { label: "tampered pass", status: 401, code: "NODE_CREDENTIAL_REQUIRED" },
+      { label: "another application's path", status: 401, code: "NODE_CREDENTIAL_REQUIRED" },
+      { label: "pass beside a header credential", status: 401, code: "NODE_CREDENTIAL_INVALID" },
+    ]);
+
+    // NAS-76: the phone holds the running feed, which states the node's instance.
+    expect((await studio.rest("POST", route("/backend/ensure-ready"), undefined, asPhone)).status).toBe(200);
+    const feed = new WebSocket(`${wsUrl}/ws/applications/running`, { headers: asPhone });
+    const firstFrame = await new Promise<Json>((resolve, reject) => {
+      feed.once("message", (data) => resolve(JSON.parse(String(data)) as Json));
+      feed.once("error", reject);
+      feed.once("unexpected-response", (_request, response) => reject(new Error(`feed refused ${response.statusCode}`)));
+    });
+    expect(firstFrame.type).toBe("RUNNING_APPLICATIONS");
+    expect(typeof firstFrame.payload.nodeInstanceId).toBe("string");
+    expect(firstFrame.payload.nodeInstanceId.length).toBeGreaterThan(0);
+    receipt["OA-02.feedHasNodeInstanceId"] = true;
+
+    // NAS-72: the page's notifications WebSocket opens under the pass alone.
+    const pageSocket = new WebSocket(`${wsUrl}/ws${phonePage.pagePath}/backend/notifications`);
+    const pageClosed = new Promise<{ code: number; reason: string }>((resolve) =>
+      pageSocket.once("close", (code, reason) => resolve({ code, reason: reason.toString() })));
+    await new Promise<void>((resolve, reject) => {
+      pageSocket.once("open", () => resolve());
+      pageSocket.once("error", reject);
+      pageSocket.once("unexpected-response", (_request, response) => reject(new Error(`page socket refused ${response.statusCode}`)));
+    });
+    const feedClosed = new Promise<{ code: number; reason: string }>((resolve) =>
+      feed.once("close", (code, reason) => resolve({ code, reason: reason.toString() })));
+
+    // NAS-74: revoking the phone closes its page socket with its other sockets, and the pass stops working.
+    expect((await studio.rest("DELETE", `/remote-access/devices/${encodeURIComponent(deviceId!)}`)).status).toBe(200);
+    const closes = { page: await pageClosed, feed: await feedClosed };
+    receipt["OA-02.revocationCloses"] = closes;
+    expect(closes.page).toEqual({ code: 4403, reason: "REMOTE_ACCESS_DEVICE_REVOKED" });
+    expect(closes.feed).toEqual({ code: 4403, reason: "REMOTE_ACCESS_DEVICE_REVOKED" });
+    const afterRevoke = await fetch(`${serverUrl}/rest${phonePage.entryAssetPath}`);
+    expect({ status: afterRevoke.status, code: ((await afterRevoke.json()) as Json).code })
+      .toEqual({ status: 403, code: "REMOTE_ACCESS_DEVICE_REVOKED" });
+
+    expect((await studio.rest("POST", route("/backend/stop"))).status).toBe(200);
   }, 300_000);
 
   it("LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)", async () => {

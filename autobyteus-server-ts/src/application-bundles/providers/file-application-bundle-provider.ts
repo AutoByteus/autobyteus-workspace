@@ -153,9 +153,6 @@ const validateManifestExecutionResourceSlotDefaults = (record: ScannedBundleReco
   const bundleTeamIds = new Set(record.bundle.localTeamIds);
   for (const slot of record.bundle.executionResourceSlots) {
     const defaultExecutionResourceRef = slot.defaultExecutionResourceRef;
-    if (!defaultExecutionResourceRef || defaultExecutionResourceRef.source !== "bundle") {
-      continue;
-    }
     if (
       (defaultExecutionResourceRef.kind === "AGENT" && !bundleAgentIds.has(defaultExecutionResourceRef.localId))
       || (defaultExecutionResourceRef.kind === "AGENT_TEAM" && !bundleTeamIds.has(defaultExecutionResourceRef.localId))
@@ -275,7 +272,6 @@ export class FileApplicationBundleProvider {
 
   private async validateApplicationOwnedRecord(
     record: ScannedBundleRecord,
-    applicationIdByTeamId: Map<string, string>,
   ): Promise<void> {
     for (const localAgentId of record.bundle.localAgentIds) {
       const source = buildApplicationSource(record, localAgentId, "agent");
@@ -341,19 +337,11 @@ export class FileApplicationBundleProvider {
   private async finalizeValidRecords(
     scannedRecords: ScannedBundleRecord[],
   ): Promise<{ validRecords: ScannedBundleRecord[]; diagnostics: ApplicationCatalogDiagnostic[] }> {
-    const applicationIdByTeamId = new Map<string, string>();
-    for (const record of scannedRecords) {
-      for (const localTeamId of record.bundle.localTeamIds) {
-        const source = buildApplicationSource(record, localTeamId, "team");
-        applicationIdByTeamId.set(source.definitionId, source.applicationId);
-      }
-    }
-
     const validRecords: ScannedBundleRecord[] = [];
     const diagnostics: ApplicationCatalogDiagnostic[] = [];
     for (const record of scannedRecords) {
       try {
-        await this.validateApplicationOwnedRecord(record, applicationIdByTeamId);
+        await this.validateApplicationOwnedRecord(record);
         validRecords.push(record);
       } catch (error) {
         diagnostics.push(

@@ -1,0 +1,13 @@
+{
+ "saveButtonCandidates": [
+  "Save web search configuration"
+ ],
+ "notes": [
+  "No featured items configured yet.",
+  "0 featured item(s) configured.",
+  "A Serper API key is already configured.",
+  "Search configuration saved successfully"
+ ],
+ "valueVisibleInPage": false
+}
+[{"consumer":"search:serper","status":"CONFIGURED","matchesExpected":true}]

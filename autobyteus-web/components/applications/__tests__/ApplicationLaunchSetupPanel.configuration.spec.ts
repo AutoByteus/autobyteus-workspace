@@ -37,10 +37,10 @@ const configurationView = (name: string | null): ApplicationConfigurationView =>
     : { status: 'INCOMPLETE', issues: [{ fieldKey: 'disclosureName', code: 'REQUIRED_MISSING', message: 'Your name is required.' }] },
 })
 
-/** One optional slot, enough for the panel to list it (its editor is stubbed in the header cases). */
+/** One team, enough for the panel to list it (its editor is stubbed in the header cases). */
 const SLOT_VIEW = {
-  slot: { slotKey: 'team', name: 'Team', required: false, allowedExecutionResourceKinds: ['AGENT_TEAM'], defaultExecutionResourceRef: null },
-  packageBaseline: null, selectedResourceBaseline: null, savedOverride: null, savedOverrideState: 'ABSENT',
+  slot: { slotKey: 'team', defaultExecutionResourceRef: { source: 'bundle', kind: 'AGENT_TEAM', localId: 'team' } },
+  resourceName: 'Team', packageBaseline: null, savedOverride: null, savedOverrideState: 'ABSENT',
   effectiveConfiguration: null, issues: [], canResetToPackageDefaults: false, updatedAt: null,
 }
 
@@ -48,11 +48,9 @@ const respond = (routes: { configuration: () => unknown; slots?: unknown[] }) =>
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const body = url.endsWith('/execution-resource-configurations')
       ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] }, defaultWorkspaceRootPath: '/data/applications/app-1/workspace' }
-      : url.endsWith('/available-execution-resources')
-        ? []
-        : url.endsWith('/configuration') && (init?.method ?? 'GET') in { GET: 1, PUT: 1 }
-          ? routes.configuration()
-          : null
+      : url.endsWith('/configuration') && (init?.method ?? 'GET') in { GET: 1, PUT: 1 }
+        ? routes.configuration()
+        : null
     return { ok: body !== null, status: body !== null ? 200 : 404, json: async () => body }
   })
 }

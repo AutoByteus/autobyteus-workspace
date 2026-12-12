@@ -1,0 +1,36 @@
+{
+  "tookMs": 22546,
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED_WITH_WARNINGS",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 0; skipped 0; failed 1.",
+    "errorMessage": "containers: docker ps did not answer in time. Remove these containers in Docker Desktop: autobyteus-cmp_4998c98f22, autobyteus-cmp_37985c98f6."
+  },
+  "output": [],
+  "records": [
+    {
+      "computerId": "cmp_37985c98f6",
+      "image": "autobyteus/chrome-vnc:released",
+      "workspaceFolder": "/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/rdc-2d0c066f/computers/cmp_37985c98f6/workspace",
+      "screenPort": 47102,
+      "node": {
+        "port": 47202,
+        "nodeId": "srv_qE7OuNuk1_YvSiEHHsNG0AbF6KqjY41x",
+        "runMemoryFolder": "/private/tmp/ab770w/autobyteus-server-ts/tests/.tmp/rdc-2d0c066f/computers/cmp_37985c98f6/run-memory"
+      },
+      "createdAt": "2026-12-05T10:00:00.000Z",
+      "lastUsedAt": "2026-12-05T10:00:00.000Z",
+      "createdByRunId": "run-released",
+      "state": "removing"
+    }
+  ],
+  "peers": [
+    "lan-peer",
+    "cmp_37985c98f6"
+  ],
+  "resultsKept": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.computer.host=srv_CM5bJhXekTD3v7Rop46hBo6UGNB8GBYf --format {{.Label \"autobyteus.computer\"}}"
+  ]
+}

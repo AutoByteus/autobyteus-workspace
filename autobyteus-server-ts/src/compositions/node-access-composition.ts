@@ -17,6 +17,7 @@ import { getNodeNetworkService } from "../remote-access/services/node-network-se
 import { PhoneCredentialVerifier } from "../remote-access/services/phone-credential-verifier.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
+import type { PhonePagePassReader } from "../node-access/domain/credential-verification.js";
 import { getServerAddressCandidateService } from "../server-addressing/server-address-candidate-service.js";
 import { hostPort, listensOn, type ListenAddress } from "../server-addressing/listen-address.js";
 import { runsInContainer } from "../server-addressing/runs-in-container.js";
@@ -96,6 +97,8 @@ export const startNodeAccess = async (input: Readonly<{
   remoteCollaboration: Pick<RemoteCollaborationServices, "peers" | "peerRequestVerifier">;
   /** Where the node's HTTP server listens; an access code's address must be one it listens on (autobyteus-661). */
   listen?: ListenAddress | null;
+  /** The process's application page tokens: they read a phone page pass on application page routes (autobyteus-781). */
+  pageTokens: PhonePagePassReader;
 }>): Promise<NodeAccess> => {
   const config = { getAppDataDir: () => input.appDataDir };
   const ownerCredentials = new OwnerCredentialService(new OwnerCredentialStore(config), launchCredential());
@@ -105,6 +108,7 @@ export const startNodeAccess = async (input: Readonly<{
   const resolver = new NodeCredentialResolver(
     [ownerCredentials, phoneCredentials, memorySyncSourceCredentials],
     input.remoteCollaboration.peerRequestVerifier,
+    { passes: input.pageTokens, devices: phoneCredentials },
   );
   const gate = new NodeAccessGate(admission, resolver, new OpenSocketRegistry(), [
     ownerCredentials,

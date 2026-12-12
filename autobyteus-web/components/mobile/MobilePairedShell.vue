@@ -25,7 +25,10 @@
       :connection="connection"
       :notice="notice"
       :demo="demo"
+      :applications="!demo"
+      :applications-open="split && (navigation.screen.value === 'applications' || navigation.screen.value === 'app')"
       @open-connection="showConnection = true"
+      @open-applications="navigation.openApplications()"
       @new-run="navigation.openNewRun()"
       @retry="checkStatus()"
     />
@@ -54,6 +57,24 @@
       />
     </template>
     <MobileNewRun v-if="navigation.screen.value === 'new'" @close="navigation.back()" @launched="onLaunched" />
+    <!-- autobyteus-781: the node's installed applications, and the open application, mounted for the whole session and
+         only hidden elsewhere so its one kept page stays as it was left (DS-008). Not in the demo (DEC-010). -->
+    <MobileApplicationsScreen
+      v-if="navigation.screen.value === 'applications'"
+      :node-name="nodeName"
+      :connected="connected"
+      :in-pane="split"
+      @back="navigation.back()"
+      @open="navigation.openApplication($event)"
+      @open-connection="showConnection = true"
+    />
+    <MobileApplicationHost
+      v-if="!demo"
+      v-show="navigation.screen.value === 'app'"
+      :node-name="nodeName"
+      :connected="connected"
+      @open-connection="showConnection = true"
+    />
     </div>
 
     <MobileConnectionSheet
@@ -77,6 +98,8 @@ import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MobileConnectionSheet from '~/components/mobile/connection/MobileConnectionSheet.vue';
 import MobileUnpairConfirm from '~/components/mobile/connection/MobileUnpairConfirm.vue';
+import MobileApplicationHost from '~/components/mobile/applications/MobileApplicationHost.vue';
+import MobileApplicationsScreen from '~/components/mobile/applications/MobileApplicationsScreen.vue';
 import MobileNewRun from '~/components/mobile/newRun/MobileNewRun.vue';
 import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';

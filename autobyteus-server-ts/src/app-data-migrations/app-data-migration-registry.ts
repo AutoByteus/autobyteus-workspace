@@ -55,6 +55,7 @@ import { ApplicationShortFoldersMigration } from "./migrations/application-short
 import { ExtensionPrivateNetworkTailscaleIdMigration } from "./migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.js";
 import { PeerPrivateNetworkProviderMigration } from "./migrations/peer-private-network-provider/peer-private-network-provider-migration.js";
 import { SandboxesToComputersMigration } from "./migrations/sandboxes-to-computers/sandboxes-to-computers-migration.js";
+import { RemoveDockerDesktopComputersMigration } from "./migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -218,6 +219,10 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // peers.json in the layout 20261206_peer_private_network_provider leaves (its prerequisite); no other migration
     // writes the sandboxes folder, the computers folder or the image setting. Appended after every released migration.
     new SandboxesToComputersMigration({ appDataDir, dockerCommand: "docker", platform: process.platform }),
+    // autobyteus-770 (C-4, REQ-012): computers run in the Computer Engine; the containers the released app left in Docker
+    // Desktop are removed once. It writes no app data, and no earlier migration writes what it reads after its
+    // prerequisite (classified in its class). Appended after every released migration.
+    new RemoveDockerDesktopComputersMigration({ appDataDir, dockerCommand: "docker" }),
   ];
 };
 

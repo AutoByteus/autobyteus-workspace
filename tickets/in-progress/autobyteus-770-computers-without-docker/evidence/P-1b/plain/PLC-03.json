@@ -1,0 +1,20 @@
+{
+  "idleMinutes": 2,
+  "steps": [
+    {
+      "step": "1.5 min after a command",
+      "kept": true
+    },
+    {
+      "step": "1.5 min after Control input (3 min after the command)",
+      "kept": true
+    },
+    {
+      "step": "2 min 1 s after the last use",
+      "kept": false
+    }
+  ],
+  "removed": true,
+  "records": 0,
+  "folderKept": true
+}
