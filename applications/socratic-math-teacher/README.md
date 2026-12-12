@@ -25,6 +25,15 @@ Authoring roots:
 - `frontend-src/`
 - `agent-teams/socratic-math-team/`
 
+The backend and the page are TypeScript. `tsconfig.json` names two programs:
+`tsconfig.backend.json` (Node) and `tsconfig.frontend.json` (DOM). The page reads
+the backend's record types with `import type`. Commands, run after the devkit is
+built and linked (TESTING.md, "In-repository applications"):
+
+- `pnpm typecheck`: checks both programs (`autobyteus-app typecheck`).
+- `pnpm test`: runs the page tests in `frontend-src/*.test.ts` (the tutor session, the renderer, the page lifecycle and the GraphQL client) (`vitest run`).
+- `pnpm build`: type-checks, then writes `dist/importable-package`.
+
 Generated runnable bundle roots:
 
 - `dist/importable-package/applications/socratic-math-teacher/ui/`

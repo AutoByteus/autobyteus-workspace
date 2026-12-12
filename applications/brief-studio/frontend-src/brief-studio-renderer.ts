@@ -1,4 +1,52 @@
-const escapeHtml = (value) =>
+import type { BriefArtifactRecord } from "../backend-src/domain/artifact-model.js";
+import type { BriefExecutionRecord } from "../backend-src/domain/brief-execution-model.js";
+import type { BriefSummary } from "../backend-src/domain/brief-model.js";
+import type { BriefWithRecords } from "./generated/graphql-client.js";
+
+export type BriefStudioStatusTone = "idle" | "ready" | "error";
+
+export type BriefStudioState = {
+  briefs: BriefSummary[];
+  detail: BriefWithRecords | null;
+  executions: BriefExecutionRecord[];
+  notificationHandle: { close: () => void } | null;
+  selectedBriefId: string | null;
+  statusText: string;
+  statusTone: BriefStudioStatusTone;
+};
+
+/** The detail panel only has its class, text and markup set. */
+export type BriefDetailTarget = Pick<HTMLElement, "className" | "textContent" | "innerHTML">;
+
+export type BriefStudioElements = {
+  workspaceStatus: HTMLElement | null;
+  briefList: HTMLElement | null;
+  briefDetail: BriefDetailTarget | null;
+  refreshButton: HTMLButtonElement | null;
+  createBriefForm: HTMLFormElement | null;
+  briefTitleInput: HTMLInputElement | null;
+};
+
+type BriefAction = () => Promise<void>;
+
+export type BriefListInput = {
+  state: Pick<BriefStudioState, "briefs" | "selectedBriefId">;
+  elements: Pick<BriefStudioElements, "briefList">;
+  onSelectBrief: (briefId: string | null) => Promise<void>;
+  onError: (error: unknown) => void;
+};
+
+export type BriefDetailInput = {
+  state: Pick<BriefStudioState, "detail" | "executions">;
+  elements: Pick<BriefStudioElements, "briefDetail">;
+  onLaunchDraftRun: BriefAction;
+  onApprove: BriefAction;
+  onReject: BriefAction;
+  onAddReviewNote: BriefAction;
+  onError: (error: unknown) => void;
+};
+
+const escapeHtml = (value: unknown): string =>
   String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -6,7 +54,7 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-const formatTime = (value) => {
+const formatTime = (value: string | null | undefined): string => {
   if (!value) {
     return "—";
   }
@@ -17,10 +65,10 @@ const formatTime = (value) => {
   return timestamp.toLocaleString();
 };
 
-const isFinalArtifact = (artifact) => artifact?.publicationKind === "final";
+const isFinalArtifact = (artifact: BriefArtifactRecord): boolean => artifact.publicationKind === "final";
 
-const formatArtifactLabel = (artifact) => {
-  switch (artifact?.publicationKind) {
+const formatArtifactLabel = (artifact: BriefArtifactRecord): string => {
+  switch (artifact.publicationKind) {
     case "research":
       return "research";
     case "research_blocker":
@@ -32,11 +80,12 @@ const formatArtifactLabel = (artifact) => {
     case "writer_blocker":
       return "writer blocker";
     default:
-      return artifact?.publicationKind || artifact?.artifactKind || "artifact";
+      // A kind this page does not know yet: show what the backend sent.
+      return (artifact.publicationKind as string) || artifact.artifactKind || "artifact";
   }
 };
 
-export const renderBriefStudioShell = (rootElement) => {
+export const renderBriefStudioShell = (rootElement: HTMLElement): void => {
   rootElement.innerHTML = `
     <main class="shell">
       <header class="hero card">
@@ -138,7 +187,7 @@ export const renderBriefStudioShell = (rootElement) => {
   `;
 };
 
-export const renderBriefList = ({ state, elements, onSelectBrief, onError }) => {
+export const renderBriefList = ({ state, elements, onSelectBrief, onError }: BriefListInput): void => {
   if (!elements.briefList) {
     return;
   }
@@ -169,14 +218,14 @@ export const renderBriefList = ({ state, elements, onSelectBrief, onError }) => 
     )
     .join("");
 
-  for (const button of elements.briefList.querySelectorAll("button[data-brief-id]")) {
+  for (const button of elements.briefList.querySelectorAll<HTMLButtonElement>("button[data-brief-id]")) {
     button.addEventListener("click", () => {
       onSelectBrief(button.dataset.briefId || null).catch(onError);
     });
   }
 };
 
-const renderExecutionHistory = (executions) => {
+const renderExecutionHistory = (executions: BriefExecutionRecord[]): string => {
   if (!Array.isArray(executions) || executions.length === 0) {
     return `<div class="empty-state">No draft generations yet for this brief.</div>`;
   }
@@ -207,7 +256,7 @@ const renderExecutionHistory = (executions) => {
   `;
 };
 
-const renderRuntimeDiagnostics = (brief, executions) => `
+const renderRuntimeDiagnostics = (brief: BriefWithRecords, executions: BriefExecutionRecord[]): string => `
   <details class="inline-details">
     <summary class="details-summary">Workflow diagnostics</summary>
     <p class="details-copy muted">
@@ -247,7 +296,7 @@ export const renderBriefDetail = ({
   onReject,
   onAddReviewNote,
   onError,
-}) => {
+}: BriefDetailInput): void => {
   if (!elements.briefDetail) {
     return;
   }
@@ -377,7 +426,7 @@ export const renderBriefDetail = ({
   });
 };
 
-export const renderApp = (input) => {
+export const renderApp = (input: BriefListInput & BriefDetailInput): void => {
   renderBriefList(input);
   renderBriefDetail(input);
 };

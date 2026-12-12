@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderBriefDetail } from "../../../../applications/brief-studio/frontend-src/brief-studio-renderer.js";
+import type { BriefArtifactRecord } from "../backend-src/domain/artifact-model.js";
+import { renderBriefDetail } from "./brief-studio-renderer.js";
+import type { BriefWithRecords } from "./generated/graphql-client.js";
 
 type FakeElement = {
   className: string;
@@ -13,7 +15,9 @@ const createBriefDetailElement = (): FakeElement => ({
   innerHTML: "",
 });
 
-const baseBrief = {
+type ArtifactUnderTest = Pick<BriefArtifactRecord, "artifactKind" | "publicationKind" | "path" | "description" | "body">;
+
+const baseBrief: Omit<BriefWithRecords, "artifacts"> = {
   briefId: "brief-1",
   title: "Semantic final artifact brief",
   status: "in_review",
@@ -28,7 +32,7 @@ const baseBrief = {
   reviewNotes: [],
 };
 
-const renderFinalCount = (artifact: Record<string, unknown>): string => {
+const renderFinalCount = (artifact: ArtifactUnderTest): string => {
   vi.stubGlobal("document", {
     getElementById: vi.fn(() => null),
   });
@@ -38,7 +42,13 @@ const renderFinalCount = (artifact: Record<string, unknown>): string => {
     state: {
       detail: {
         ...baseBrief,
-        artifacts: [artifact],
+        artifacts: [{
+          ...artifact,
+          briefId: baseBrief.briefId,
+          revisionId: "revision-1",
+          producerMemberAddress: "/writer",
+          updatedAt: baseBrief.updatedAt,
+        }],
       },
       executions: [],
     },

@@ -1,11 +1,24 @@
+import type { ApplicationBootstrappedContext, ApplicationClient } from "@autobyteus/application-frontend-sdk";
+import type { BriefStudioGraphqlClient } from "./generated/graphql-client.js";
 import {
   renderApp,
   renderBriefDetail,
   renderBriefStudioShell,
+  type BriefStudioElements,
+  type BriefStudioState,
+  type BriefStudioStatusTone,
 } from "./brief-studio-renderer.js";
 
-const logBriefStudio = (message) => {
+const logBriefStudio = (message: string): void => {
   console.info(`[BriefStudio] ${message}`);
+};
+
+export type MountBriefStudioInput = {
+  applicationClient: ApplicationClient;
+  runtimeBootstrap: ApplicationBootstrappedContext["runtimeBootstrap"];
+  browserWindow: Pick<Window, "prompt">;
+  createBriefStudioGraphqlClient: (applicationClient: ApplicationClient) => BriefStudioGraphqlClient;
+  rootElement: HTMLElement;
 };
 
 export const mountBriefStudio = ({
@@ -14,11 +27,11 @@ export const mountBriefStudio = ({
   browserWindow,
   createBriefStudioGraphqlClient,
   rootElement,
-}) => {
+}: MountBriefStudioInput): void => {
   renderBriefStudioShell(rootElement);
 
   const client = createBriefStudioGraphqlClient(applicationClient);
-  const state = {
+  const state: BriefStudioState = {
     briefs: [],
     detail: null,
     executions: [],
@@ -28,16 +41,16 @@ export const mountBriefStudio = ({
     statusTone: "idle",
   };
 
-  const elements = {
-    workspaceStatus: rootElement.querySelector("#workspace-status"),
-    briefList: rootElement.querySelector("#brief-list"),
-    briefDetail: rootElement.querySelector("#brief-detail"),
-    refreshButton: rootElement.querySelector("#refresh-button"),
-    createBriefForm: rootElement.querySelector("#create-brief-form"),
-    briefTitleInput: rootElement.querySelector("#brief-title-input"),
+  const elements: BriefStudioElements = {
+    workspaceStatus: rootElement.querySelector<HTMLElement>("#workspace-status"),
+    briefList: rootElement.querySelector<HTMLElement>("#brief-list"),
+    briefDetail: rootElement.querySelector<HTMLElement>("#brief-detail"),
+    refreshButton: rootElement.querySelector<HTMLButtonElement>("#refresh-button"),
+    createBriefForm: rootElement.querySelector<HTMLFormElement>("#create-brief-form"),
+    briefTitleInput: rootElement.querySelector<HTMLInputElement>("#brief-title-input"),
   };
 
-  const setStatus = (text, tone = "idle") => {
+  const setStatus = (text: string, tone: BriefStudioStatusTone = "idle"): void => {
     state.statusText = text;
     state.statusTone = tone;
     if (elements.workspaceStatus) {
@@ -56,7 +69,7 @@ export const mountBriefStudio = ({
     setStatus("", "idle");
   };
 
-  const handleUiError = (error) => {
+  const handleUiError = (error: unknown): void => {
     setStatus(error instanceof Error ? error.message : String(error), "error");
   };
 
@@ -64,7 +77,7 @@ export const mountBriefStudio = ({
     renderApp({
       state,
       elements,
-      onSelectBrief: async (briefId) => {
+      onSelectBrief: async (briefId: string | null) => {
         state.selectedBriefId = briefId;
         await refreshDetail();
       },
@@ -182,7 +195,7 @@ export const mountBriefStudio = ({
     if (!state.selectedBriefId) {
       return;
     }
-    const textarea = document.getElementById("note-input");
+    const textarea = document.getElementById("note-input") as HTMLTextAreaElement | null;
     const body = textarea?.value?.trim() || "";
     if (!body) {
       setStatus("Write a short note before submitting.", "error");

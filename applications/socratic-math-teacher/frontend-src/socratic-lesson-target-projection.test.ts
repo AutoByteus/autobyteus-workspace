@@ -3,8 +3,8 @@ import type {
   ApplicationAgentBinding,
   ApplicationAgentTeamBinding,
 } from "@autobyteus/application-backend-sdk";
-import { deriveTutorTargetAddress } from "../../../../applications/socratic-math-teacher/backend-src/domain/lesson-model.ts";
-import { createSocraticMathGraphqlClient } from "../../../../applications/socratic-math-teacher/frontend-src/generated/graphql-client.js";
+import { deriveTutorTargetAddress } from "../backend-src/domain/lesson-model.js";
+import { createSocraticMathGraphqlClient } from "./generated/graphql-client.js";
 
 const bindingFields = {
   bindingId: "binding-lesson-1",

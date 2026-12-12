@@ -1,3 +1,20 @@
+import type { ApplicationClient } from "@autobyteus/application-frontend-sdk";
+import type { LessonMessageRecord } from "../../backend-src/domain/lesson-message-model.js";
+import type { LessonDetail, LessonSummary } from "../../backend-src/domain/lesson-model.js";
+
+/** What `LessonsQuery` selects for each lesson. */
+export type SocraticLessonSummary = Omit<LessonSummary, "artifactCatchupCompletedAt">;
+
+/** What `LessonQuery` and the lesson mutations select: the lesson with its tutor address and messages. */
+export type SocraticLesson = Omit<LessonDetail, "artifactCatchupCompletedAt"> & {
+  messages: LessonMessageRecord[];
+};
+
+/** The parts of the application client this GraphQL client reads. */
+export type SocraticGraphqlApplicationClient = Pick<ApplicationClient, "getApplicationInfo" | "notifications"> & {
+  backend: Pick<ApplicationClient["backend"], "graphql">;
+};
+
 const LESSONS_QUERY = `query LessonsQuery {
   lessons {
     lessonId
@@ -131,20 +148,32 @@ const CLOSE_LESSON_MUTATION = `mutation CloseLessonMutation($input: CloseLessonI
   }
 }`;
 
-const readGraphqlField = async (promise, fieldName) => {
-  const result = await promise;
+type GraphqlResult = {
+  data?: Record<string, unknown> | null;
+  errors?: unknown[];
+};
+
+const readGraphqlField = async <T>(promise: Promise<unknown>, fieldName: string): Promise<T> => {
+  const result = (await promise) as GraphqlResult | null | undefined;
   if (Array.isArray(result?.errors) && result.errors.length > 0) {
-    throw new Error(result.errors.map((error) => error.message || String(error)).join("\n"));
+    throw new Error(
+      result.errors.map((error) => (error as { message?: string }).message || String(error)).join("\n"),
+    );
   }
   if (!result?.data || !(fieldName in result.data)) {
     throw new Error(`Missing GraphQL field '${fieldName}'.`);
   }
-  return result.data[fieldName];
+  return result.data[fieldName] as T;
 };
 
-export const createSocraticMathGraphqlClient = (applicationClient) => {
-  const execute = (query, operationName, variables, fieldName) =>
-    readGraphqlField(
+export const createSocraticMathGraphqlClient = (applicationClient: SocraticGraphqlApplicationClient) => {
+  const execute = <T>(
+    query: string,
+    operationName: string,
+    variables: Record<string, unknown> | null,
+    fieldName: string,
+  ): Promise<T> =>
+    readGraphqlField<T>(
       applicationClient.backend.graphql({ query, operationName, variables }),
       fieldName,
     );
@@ -152,11 +181,17 @@ export const createSocraticMathGraphqlClient = (applicationClient) => {
   return {
     getApplicationInfo: applicationClient.getApplicationInfo,
     subscribeNotifications: applicationClient.notifications.subscribe,
-    lessons: () => execute(LESSONS_QUERY, "LessonsQuery", null, "lessons"),
-    lesson: (lessonId) => execute(LESSON_QUERY, "LessonQuery", { lessonId }, "lesson"),
-    startLesson: (input) => execute(START_LESSON_MUTATION, "StartLessonMutation", { input }, "startLesson"),
-    askFollowUp: (input) => execute(ASK_FOLLOW_UP_MUTATION, "AskFollowUpMutation", { input }, "askFollowUp"),
-    requestHint: (input) => execute(REQUEST_HINT_MUTATION, "RequestHintMutation", { input }, "requestHint"),
-    closeLesson: (input) => execute(CLOSE_LESSON_MUTATION, "CloseLessonMutation", { input }, "closeLesson"),
+    lessons: () => execute<SocraticLessonSummary[]>(LESSONS_QUERY, "LessonsQuery", null, "lessons"),
+    lesson: (lessonId: string) => execute<SocraticLesson | null>(LESSON_QUERY, "LessonQuery", { lessonId }, "lesson"),
+    startLesson: (input: { prompt: string }) =>
+      execute<SocraticLesson>(START_LESSON_MUTATION, "StartLessonMutation", { input }, "startLesson"),
+    askFollowUp: (input: { lessonId: string; text: string }) =>
+      execute<SocraticLesson>(ASK_FOLLOW_UP_MUTATION, "AskFollowUpMutation", { input }, "askFollowUp"),
+    requestHint: (input: { lessonId: string; text: string | null }) =>
+      execute<SocraticLesson>(REQUEST_HINT_MUTATION, "RequestHintMutation", { input }, "requestHint"),
+    closeLesson: (input: { lessonId: string }) =>
+      execute<SocraticLesson>(CLOSE_LESSON_MUTATION, "CloseLessonMutation", { input }, "closeLesson"),
   };
 };
+
+export type SocraticMathGraphqlClient = ReturnType<typeof createSocraticMathGraphqlClient>;

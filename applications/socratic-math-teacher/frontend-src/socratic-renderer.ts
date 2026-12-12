@@ -1,4 +1,78 @@
-const escapeHtml = (value) =>
+import type { ApplicationBootstrappedContext, ApplicationNotificationMessage } from "@autobyteus/application-frontend-sdk";
+import type { LessonMessageRecord } from "../backend-src/domain/lesson-message-model.js";
+import type { SocraticLesson, SocraticLessonSummary } from "./generated/graphql-client.js";
+import type { SocraticTutorState, SocraticTutorStatus } from "./socratic-tutor-session.js";
+
+export type SocraticStatusTone = "idle" | "ready" | "error";
+
+export type SocraticState = {
+  runtimeBootstrap: ApplicationBootstrappedContext["runtimeBootstrap"] | null;
+  closingLessonId: string | null;
+  detail: SocraticLesson | null;
+  lessons: SocraticLessonSummary[];
+  notificationHandle: { close: () => void } | null;
+  notifications: ApplicationNotificationMessage[];
+  selectedLessonId: string | null;
+  statusText: string;
+  statusTone: SocraticStatusTone;
+  tutorLive: SocraticTutorState;
+};
+
+export type SocraticElements = {
+  applicationName: HTMLElement | null;
+  applicationIds: HTMLElement | null;
+  contractVersion: HTMLElement | null;
+  canonicalApplicationId: HTMLElement | null;
+  backendBaseUrl: HTMLElement | null;
+  backendNotificationsUrl: HTMLElement | null;
+  workspaceStatus: HTMLElement | null;
+  lessonList: HTMLElement | null;
+  lessonDetail: HTMLElement | null;
+  notificationList: HTMLElement | null;
+  refreshButton: HTMLButtonElement | null;
+  startLessonForm: HTMLFormElement | null;
+  startLessonButton: HTMLButtonElement | null;
+  lessonPromptInput: HTMLInputElement | null;
+};
+
+type LessonAction = () => Promise<void>;
+type ErrorHandler = (error: unknown) => void;
+
+export type NotificationsInput = {
+  state: Pick<SocraticState, "notifications">;
+  elements: Pick<SocraticElements, "notificationList">;
+};
+
+export type LessonListInput = {
+  state: Pick<SocraticState, "lessons" | "selectedLessonId">;
+  elements: Pick<SocraticElements, "lessonList">;
+  onSelectLesson: (lessonId: string | null) => Promise<void>;
+  onError: ErrorHandler;
+};
+
+export type LessonDetailInput = {
+  state: Pick<SocraticState, "detail" | "tutorLive" | "closingLessonId">;
+  elements: Pick<SocraticElements, "lessonDetail">;
+  onAskFollowUp: LessonAction;
+  onRequestHint: LessonAction;
+  onCloseLesson: LessonAction;
+  onError: ErrorHandler;
+};
+
+export type MetadataInput = {
+  state: Pick<SocraticState, "runtimeBootstrap">;
+  elements: Pick<
+    SocraticElements,
+    | "applicationName"
+    | "applicationIds"
+    | "contractVersion"
+    | "canonicalApplicationId"
+    | "backendBaseUrl"
+    | "backendNotificationsUrl"
+  >;
+};
+
+const escapeHtml = (value: unknown): string =>
   String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -6,7 +80,7 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-const formatTime = (value) => {
+const formatTime = (value: string | null | undefined): string => {
   if (!value) {
     return "—";
   }
@@ -17,7 +91,7 @@ const formatTime = (value) => {
   return timestamp.toLocaleString();
 };
 
-export const renderSocraticMathTeacherShell = (rootElement) => {
+export const renderSocraticMathTeacherShell = (rootElement: HTMLElement): void => {
   rootElement.innerHTML = `
     <main class="shell">
       <header class="hero card">
@@ -119,7 +193,7 @@ export const renderSocraticMathTeacherShell = (rootElement) => {
   `;
 };
 
-export const renderNotifications = ({ state, elements }) => {
+export const renderNotifications = ({ state, elements }: NotificationsInput): void => {
   if (!elements.notificationList) {
     return;
   }
@@ -144,7 +218,7 @@ export const renderNotifications = ({ state, elements }) => {
     .join("");
 };
 
-export const renderLessonList = ({ state, elements, onSelectLesson, onError }) => {
+export const renderLessonList = ({ state, elements, onSelectLesson, onError }: LessonListInput): void => {
   if (!elements.lessonList) {
     return;
   }
@@ -175,14 +249,17 @@ export const renderLessonList = ({ state, elements, onSelectLesson, onError }) =
     )
     .join("");
 
-  for (const button of elements.lessonList.querySelectorAll("button[data-lesson-id]")) {
+  for (const button of elements.lessonList.querySelectorAll<HTMLButtonElement>("button[data-lesson-id]")) {
     button.addEventListener("click", () => {
       onSelectLesson(button.dataset.lessonId || null).catch(onError);
     });
   }
 };
 
-const visibleTranscriptMessages = (messages, tutorLive) => {
+const visibleTranscriptMessages = (
+  messages: LessonMessageRecord[],
+  tutorLive: SocraticTutorState | null,
+): LessonMessageRecord[] => {
   if (!Array.isArray(messages) || !tutorLive?.deferDurableTutorMessages) return messages;
   let tutorMessageCount = 0;
   return messages.filter((message) => {
@@ -192,7 +269,7 @@ const visibleTranscriptMessages = (messages, tutorLive) => {
   });
 };
 
-const renderTranscript = (messages) => {
+const renderTranscript = (messages: LessonMessageRecord[]): string => {
   if (!Array.isArray(messages) || messages.length === 0) {
     return `<div class="empty-state">No lesson messages yet.</div>`;
   }
@@ -217,7 +294,7 @@ const renderTranscript = (messages) => {
   `;
 };
 
-const renderRuntimeDiagnostics = (lesson) => `
+const renderRuntimeDiagnostics = (lesson: SocraticLesson): string => `
   <details class="inline-details">
     <summary class="details-summary">Advanced runtime details</summary>
     <p class="details-copy muted">
@@ -242,7 +319,7 @@ const renderRuntimeDiagnostics = (lesson) => `
   </details>
 `;
 
-const LIVE_STATUS_LABELS = {
+const LIVE_STATUS_LABELS: Record<SocraticTutorStatus, string> = {
   idle: "Tutor not connected",
   connecting: "Connecting to the tutor…",
   ready: "Tutor connected",
@@ -253,7 +330,7 @@ const LIVE_STATUS_LABELS = {
   closed: "Tutor connection closed",
 };
 
-const renderLiveTutor = (state, lesson) => {
+const renderLiveTutor = (state: Pick<SocraticState, "tutorLive">, lesson: SocraticLesson): string => {
   const live = state.tutorLive;
   const belongsToLesson = live?.lessonId === lesson.lessonId;
   const status = belongsToLesson ? live.status : "idle";
@@ -292,7 +369,7 @@ export const renderLessonDetail = ({
   onRequestHint,
   onCloseLesson,
   onError,
-}) => {
+}: LessonDetailInput): void => {
   if (!elements.lessonDetail) {
     return;
   }
@@ -395,7 +472,7 @@ export const renderLessonDetail = ({
   });
 };
 
-export const renderMetadata = ({ state, elements }) => {
+export const renderMetadata = ({ state, elements }: MetadataInput): void => {
   const runtimeBootstrap = state.runtimeBootstrap;
   if (!runtimeBootstrap) {
     return;
@@ -426,7 +503,7 @@ export const renderMetadata = ({ state, elements }) => {
   }
 };
 
-export const renderApp = (input) => {
+export const renderApp = (input: NotificationsInput & LessonListInput & LessonDetailInput & MetadataInput): void => {
   renderMetadata(input);
   renderLessonList(input);
   renderLessonDetail(input);

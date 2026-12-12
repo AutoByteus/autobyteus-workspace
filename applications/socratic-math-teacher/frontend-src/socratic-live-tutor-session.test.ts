@@ -1,23 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSocraticTutorSession } from "../../../../applications/socratic-math-teacher/frontend-src/socratic-tutor-session.js";
+import type { ApplicationAgentTargetAddress } from "@autobyteus/application-frontend-sdk";
+import type { LessonMessageRole } from "../backend-src/domain/lesson-message-model.js";
+import { createSocraticTutorSession, type SocraticTutorLesson } from "./socratic-tutor-session.js";
 
-const address = {
+const address: ApplicationAgentTargetAddress = {
   bindingId: "binding-lesson-1",
   memberAddress: "/tutor",
 };
 
-const buildLesson = (overrides: Record<string, unknown> = {}) => ({
+const message = (role: LessonMessageRole, body: string) => ({ role, body });
+
+const buildLesson = (overrides: Partial<SocraticTutorLesson> = {}): SocraticTutorLesson => ({
   lessonId: "lesson-1",
   prompt: "Solve 3x + 5 = 20",
   tutorTargetAddress: address,
-  messages: [{ role: "student", body: "Solve 3x + 5 = 20" }],
+  messages: [message("student", "Solve 3x + 5 = 20")],
   ...overrides,
 });
 
-const withTutorResponse = (overrides: Record<string, unknown> = {}) => buildLesson({
+const withTutorResponse = (overrides: Partial<SocraticTutorLesson> = {}) => buildLesson({
   messages: [
-    { role: "student", body: "Solve 3x + 5 = 20" },
-    { role: "tutor", body: "What should you subtract from both sides?" },
+    message("student", "Solve 3x + 5 = 20"),
+    message("tutor", "What should you subtract from both sides?"),
   ],
   ...overrides,
 });

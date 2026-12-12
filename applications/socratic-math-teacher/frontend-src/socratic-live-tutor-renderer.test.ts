@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   renderLessonDetail,
   renderSocraticMathTeacherShell,
-} from "../../../../applications/socratic-math-teacher/frontend-src/socratic-renderer.js";
+} from "./socratic-renderer.js";
+import type { SocraticLesson } from "./generated/graphql-client.js";
+import type { SocraticTutorState } from "./socratic-tutor-session.js";
 
 const message = (role: string, body: string, index: number) => ({
   messageId: `message-${index}`,
@@ -16,7 +18,7 @@ const message = (role: string, body: string, index: number) => ({
 });
 
 const renderDetail = (
-  tutorLive: Record<string, unknown>,
+  tutorLive: Partial<SocraticTutorState>,
   messages = [message("student", "Solve 3x + 5 = 20", 1)],
   closingLessonId: string | null = null,
 ) => {
@@ -37,12 +39,12 @@ const renderDetail = (
       updatedAt: "2026-07-22T12:00:00.000Z",
       closedAt: null,
       messages,
-    },
-    tutorLive,
+    } as SocraticLesson,
+    tutorLive: tutorLive as SocraticTutorState,
   };
   renderLessonDetail({
     state,
-    elements: { lessonDetail: rootElement.querySelector("#lesson-detail") },
+    elements: { lessonDetail: rootElement.querySelector<HTMLElement>("#lesson-detail") },
     onAskFollowUp: vi.fn(),
     onRequestHint: vi.fn(),
     onCloseLesson: vi.fn(),

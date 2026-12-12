@@ -1,14 +1,41 @@
+import type { ApplicationBootstrappedContext, ApplicationNotificationMessage } from "@autobyteus/application-frontend-sdk";
+import type { SocraticGraphqlApplicationClient, SocraticMathGraphqlClient } from "./generated/graphql-client.js";
 import {
   renderApp,
   renderLessonDetail,
   renderNotifications,
   renderSocraticMathTeacherShell,
+  type SocraticElements,
+  type SocraticState,
+  type SocraticStatusTone,
 } from "./socratic-renderer.js";
 import {
   SOCRATIC_TURN_BUSY_NOTICE,
   createIdleSocraticTutorState,
   createSocraticTutorSession,
+  type SocraticAgentCommunication,
 } from "./socratic-tutor-session.js";
+
+/** The application client parts the page uses: its GraphQL client's and the tutor connection. */
+export type SocraticApplicationClient = SocraticGraphqlApplicationClient & {
+  agentCommunication: SocraticAgentCommunication;
+};
+
+/** The lesson calls the page makes. */
+export type SocraticLessonClient = Pick<
+  SocraticMathGraphqlClient,
+  "lessons" | "lesson" | "startLesson" | "askFollowUp" | "requestHint" | "closeLesson" | "subscribeNotifications"
+>;
+
+export type MountSocraticMathTeacherInput = {
+  applicationClient: SocraticApplicationClient;
+  runtimeBootstrap: ApplicationBootstrappedContext["runtimeBootstrap"];
+  browserWindow: Pick<Window, "prompt" | "addEventListener" | "removeEventListener">;
+  createSocraticMathGraphqlClient: (applicationClient: SocraticApplicationClient) => SocraticLessonClient;
+  rootElement: HTMLElement;
+};
+
+type LessonOperation = { generation: number; lessonId: string | null };
 
 export const mountSocraticMathTeacher = ({
   applicationClient,
@@ -16,11 +43,11 @@ export const mountSocraticMathTeacher = ({
   browserWindow,
   createSocraticMathGraphqlClient,
   rootElement,
-}) => {
+}: MountSocraticMathTeacherInput): (() => void) => {
   renderSocraticMathTeacherShell(rootElement);
 
   const client = createSocraticMathGraphqlClient(applicationClient);
-  const state = {
+  const state: SocraticState = {
     runtimeBootstrap,
     closingLessonId: null,
     detail: null,
@@ -33,34 +60,34 @@ export const mountSocraticMathTeacher = ({
     tutorLive: createIdleSocraticTutorState(),
   };
 
-  const elements = {
-    applicationName: rootElement.querySelector("#application-name"),
-    applicationIds: rootElement.querySelector("#application-ids"),
-    contractVersion: rootElement.querySelector("#runtime-contract-version"),
-    canonicalApplicationId: rootElement.querySelector("#canonical-application-id"),
-    backendBaseUrl: rootElement.querySelector("#backend-base-url"),
-    backendNotificationsUrl: rootElement.querySelector("#backend-notifications-url"),
-    workspaceStatus: rootElement.querySelector("#workspace-status"),
-    lessonList: rootElement.querySelector("#lesson-list"),
-    lessonDetail: rootElement.querySelector("#lesson-detail"),
-    notificationList: rootElement.querySelector("#notification-list"),
-    refreshButton: rootElement.querySelector("#refresh-button"),
-    startLessonForm: rootElement.querySelector("#start-lesson-form"),
-    startLessonButton: rootElement.querySelector("#start-lesson-button"),
-    lessonPromptInput: rootElement.querySelector("#lesson-prompt-input"),
+  const elements: SocraticElements = {
+    applicationName: rootElement.querySelector<HTMLElement>("#application-name"),
+    applicationIds: rootElement.querySelector<HTMLElement>("#application-ids"),
+    contractVersion: rootElement.querySelector<HTMLElement>("#runtime-contract-version"),
+    canonicalApplicationId: rootElement.querySelector<HTMLElement>("#canonical-application-id"),
+    backendBaseUrl: rootElement.querySelector<HTMLElement>("#backend-base-url"),
+    backendNotificationsUrl: rootElement.querySelector<HTMLElement>("#backend-notifications-url"),
+    workspaceStatus: rootElement.querySelector<HTMLElement>("#workspace-status"),
+    lessonList: rootElement.querySelector<HTMLElement>("#lesson-list"),
+    lessonDetail: rootElement.querySelector<HTMLElement>("#lesson-detail"),
+    notificationList: rootElement.querySelector<HTMLElement>("#notification-list"),
+    refreshButton: rootElement.querySelector<HTMLButtonElement>("#refresh-button"),
+    startLessonForm: rootElement.querySelector<HTMLFormElement>("#start-lesson-form"),
+    startLessonButton: rootElement.querySelector<HTMLButtonElement>("#start-lesson-button"),
+    lessonPromptInput: rootElement.querySelector<HTMLInputElement>("#lesson-prompt-input"),
   };
 
   let disposed = false;
   let lifecycleGeneration = 0;
-  let pendingStartOperation = null;
-  let activeCloseClaim = null;
+  let pendingStartOperation: LessonOperation | null = null;
+  let activeCloseClaim: object | null = null;
 
-  const captureOperation = (lessonId = state.selectedLessonId) => ({
+  const captureOperation = (lessonId: string | null = state.selectedLessonId): LessonOperation => ({
     generation: lifecycleGeneration,
     lessonId,
   });
 
-  const isOperationCurrent = (operation) => Boolean(
+  const isOperationCurrent = (operation: LessonOperation): boolean => Boolean(
     !disposed
     && operation.generation === lifecycleGeneration
     && operation.lessonId === state.selectedLessonId
@@ -71,7 +98,7 @@ export const mountSocraticMathTeacher = ({
     && isOperationCurrent(pendingStartOperation)
   );
 
-  const isLessonClosing = (lessonId = state.selectedLessonId) => Boolean(
+  const isLessonClosing = (lessonId: string | null = state.selectedLessonId): boolean => Boolean(
     lessonId
     && state.closingLessonId === lessonId
   );
@@ -81,12 +108,12 @@ export const mountSocraticMathTeacher = ({
     return captureOperation();
   };
 
-  const setStartLessonBusy = (busy) => {
+  const setStartLessonBusy = (busy: boolean): void => {
     if (elements.startLessonButton) elements.startLessonButton.disabled = busy;
     if (elements.lessonPromptInput) elements.lessonPromptInput.disabled = busy;
   };
 
-  const setStatus = (text, tone = "idle") => {
+  const setStatus = (text: string, tone: SocraticStatusTone = "idle"): void => {
     if (disposed) return;
     state.statusText = text;
     state.statusTone = tone;
@@ -105,7 +132,7 @@ export const mountSocraticMathTeacher = ({
     );
   };
 
-  const handleUiError = (error) => {
+  const handleUiError = (error: unknown): void => {
     if (disposed) return;
     setStatus(error instanceof Error ? error.message : String(error), "error");
   };
@@ -128,7 +155,10 @@ export const mountSocraticMathTeacher = ({
     },
   });
 
-  const replaceSelection = (lessonId, { cancelPendingStart = true } = {}) => {
+  const replaceSelection = (
+    lessonId: string | null,
+    { cancelPendingStart = true }: { cancelPendingStart?: boolean } = {},
+  ): LessonOperation => {
     lifecycleGeneration += 1;
     tutorSession.close();
     activeCloseClaim = null;
@@ -153,7 +183,10 @@ export const mountSocraticMathTeacher = ({
     });
   };
 
-  const refreshDetail = async (operation, { allowConnection = true, closeClaim = null } = {}) => {
+  const refreshDetail = async (
+    operation: LessonOperation,
+    { allowConnection = true, closeClaim = null }: { allowConnection?: boolean; closeClaim?: object | null } = {},
+  ): Promise<void> => {
     const isCommitCurrent = () => Boolean(
       isOperationCurrent(operation)
       && (!closeClaim || activeCloseClaim === closeClaim)
@@ -166,7 +199,7 @@ export const mountSocraticMathTeacher = ({
       return;
     }
 
-    let detail;
+    let detail: SocraticState["detail"];
     try {
       detail = await client.lesson(operation.lessonId);
     } catch (error) {
@@ -197,7 +230,7 @@ export const mountSocraticMathTeacher = ({
     }
   };
 
-  const refresh = async (startingOperation = captureOperation()) => {
+  const refresh = async (startingOperation: LessonOperation = captureOperation()): Promise<boolean> => {
     let operation = startingOperation;
     if (!isOperationCurrent(operation)) return false;
     const closeOwnsLifecycle = isLessonClosing(operation.lessonId);
@@ -209,7 +242,7 @@ export const mountSocraticMathTeacher = ({
     if (!isPendingStartCurrent() && !closeOwnsLifecycle) {
       setStatus("Loading lessons through the application GraphQL backend…");
     }
-    let lessons;
+    let lessons: SocraticState["lessons"];
     try {
       lessons = await client.lessons();
     } catch (error) {
@@ -241,7 +274,7 @@ export const mountSocraticMathTeacher = ({
     return true;
   };
 
-  const selectLesson = async (lessonId) => {
+  const selectLesson = async (lessonId: string | null): Promise<void> => {
     if (disposed) return;
     const operation = replaceSelection(lessonId);
     state.detail = null;
@@ -291,7 +324,7 @@ export const mountSocraticMathTeacher = ({
     const operation = captureOperation();
     if (!isOperationCurrent(operation) || !operation.lessonId) return;
     if (isLessonClosing(operation.lessonId)) return;
-    const textarea = elements.lessonDetail?.querySelector("#follow-up-input");
+    const textarea = elements.lessonDetail?.querySelector<HTMLTextAreaElement>("#follow-up-input");
     const text = textarea?.value?.trim() || "";
     if (!text) {
       setStatus("Enter a follow-up message before sending.", "error");
@@ -344,9 +377,10 @@ export const mountSocraticMathTeacher = ({
 
   const closeLesson = async () => {
     const currentOperation = captureOperation();
-    if (!isOperationCurrent(currentOperation) || !currentOperation.lessonId) return;
-    if (isLessonClosing(currentOperation.lessonId)) return;
-    if (state.detail?.lessonId !== currentOperation.lessonId || state.detail.status !== "active") return;
+    const closingLessonId = currentOperation.lessonId;
+    if (!isOperationCurrent(currentOperation) || !closingLessonId) return;
+    if (isLessonClosing(closingLessonId)) return;
+    if (state.detail?.lessonId !== closingLessonId || state.detail.status !== "active") return;
     const operation = advanceOperation();
     const closeClaim = {};
     activeCloseClaim = closeClaim;
@@ -355,7 +389,7 @@ export const mountSocraticMathTeacher = ({
     renderDetail();
     setStatus("Closing lesson…");
     try {
-      await client.closeLesson({ lessonId: operation.lessonId });
+      await client.closeLesson({ lessonId: closingLessonId });
     } catch (error) {
       if (isOperationCurrent(operation) && activeCloseClaim === closeClaim) {
         activeCloseClaim = null;
@@ -374,7 +408,7 @@ export const mountSocraticMathTeacher = ({
     if (refreshed) setReadyStatus();
   };
 
-  const pushNotification = (notification) => {
+  const pushNotification = (notification: ApplicationNotificationMessage): void => {
     if (disposed) return;
     state.notifications = [notification, ...state.notifications].slice(0, 12);
     renderNotifications({ state, elements });
@@ -398,7 +432,7 @@ export const mountSocraticMathTeacher = ({
       if (isOperationCurrent(operation)) handleUiError(error);
     });
   };
-  const onStartLesson = (event) => {
+  const onStartLesson = (event: Event): void => {
     event.preventDefault();
     startLesson().catch(handleUiError);
   };

@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "autobyteus-app dev --autobyteus ../../autobyteus-server-ts",
     "dev:studio": "autobyteus-app dev --host studio",
+    "typecheck": "autobyteus-app typecheck",
     "build": "autobyteus-app pack",
     "validate": "autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts",
-    "start": "autobyteus-app start --autobyteus ../../autobyteus-server-ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "start": "autobyteus-app start --autobyteus ../../autobyteus-server-ts"
   },
   "dependencies": {
     "@autobyteus/application-backend-sdk": "workspace:*",

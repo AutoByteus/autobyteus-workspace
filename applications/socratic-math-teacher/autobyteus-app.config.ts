@@ -1,4 +1,5 @@
-/** @type {import('@autobyteus/application-devkit').ApplicationDevkitConfig} */
+import type { ApplicationDevkitConfig } from "@autobyteus/application-devkit";
+
 export default {
   source: {
     frontendDir: "frontend-src",
@@ -8,7 +9,7 @@ export default {
   },
   output: { packageRoot: "dist/importable-package" },
   standalone: { enabled: true },
-  frontend: { entryPoint: "app.js", entryHtml: "index.html" },
+  frontend: { entryPoint: "app.ts", entryHtml: "index.html" },
   backend: {
     entryPoint: "index.ts",
     targetRuntimeSemver: ">=22 <23",
@@ -24,4 +25,4 @@ export default {
     migrationsDir: "migrations",
     assetsDir: "assets",
   },
-};
+} satisfies ApplicationDevkitConfig;

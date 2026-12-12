@@ -1,10 +1,11 @@
-/** @type {import('@autobyteus/application-devkit').ApplicationDevkitConfig} */
+import type { ApplicationDevkitConfig } from "@autobyteus/application-devkit";
+
 export default {
   source: {
-    frontendDir: "src/frontend",
-    backendDir: "src/backend",
-    agentsDir: "src/agents",
-    agentTeamsDir: "src/agent-teams",
+    frontendDir: "frontend-src",
+    backendDir: "backend-src",
+    agentsDir: "agents",
+    agentTeamsDir: "agent-teams",
   },
   output: { packageRoot: "dist/importable-package" },
   standalone: { enabled: true },
@@ -13,10 +14,10 @@ export default {
     entryPoint: "index.ts",
     targetRuntimeSemver: ">=22 <23",
     supportedExposures: {
-      queries: true,
-      commands: true,
+      queries: false,
+      commands: false,
       routes: false,
-      graphql: false,
+      graphql: true,
       notifications: true,
       eventHandlers: true,
       webSockets: false,
@@ -24,4 +25,4 @@ export default {
     migrationsDir: "migrations",
     assetsDir: "assets",
   },
-};
+} satisfies ApplicationDevkitConfig;

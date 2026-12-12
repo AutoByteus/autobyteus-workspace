@@ -1,9 +1,68 @@
+import type {
+  ApplicationAgentConnection,
+  ApplicationAgentEvent,
+  ApplicationAgentTargetAddress,
+} from "@autobyteus/application-frontend-sdk";
+import type { LessonMessageRecord } from "../backend-src/domain/lesson-message-model.js";
+
+export type SocraticLivePhase = "idle" | "connecting" | "ready" | "streaming" | "completed" | "failed" | "closed";
+export type SocraticTutorStatus = SocraticLivePhase | "saved";
+export type SocraticTurnAdmission = "closed" | "available" | "dispatching" | "awaiting_join" | "uncertain";
+
+export type SocraticTutorState = {
+  lessonId: string | null;
+  status: SocraticTutorStatus;
+  livePhase: SocraticLivePhase;
+  durableObservedForTurn: boolean;
+  turnAdmission: SocraticTurnAdmission;
+  durableTutorMessageBaseline: number;
+  deferDurableTutorMessages: boolean;
+  text: string;
+  responseCompleted: boolean;
+  errorMessage: string | null;
+  liveWarning: string | null;
+  lastSequence: number;
+  inputSent: boolean;
+};
+
+/** What the session reads from a lesson. */
+export type SocraticTutorLesson = {
+  lessonId: string;
+  prompt: string;
+  tutorTargetAddress: ApplicationAgentTargetAddress | null;
+  messages: ReadonlyArray<Pick<LessonMessageRecord, "role">>;
+};
+
+/** The parts of an agent connection the session uses; its error and close listeners read no more than this. */
+export type SocraticTutorConnection = Pick<ApplicationAgentConnection, "ready" | "sendInput" | "onEvent" | "close"> & {
+  onError: (listener: (error: Error) => void) => () => void;
+  onClose: (listener: () => void) => () => void;
+};
+
+export type SocraticAgentCommunication = {
+  connect: (address: ApplicationAgentTargetAddress) => SocraticTutorConnection;
+};
+
+export type SocraticTurnAdmissionHandle = {
+  accepted: true;
+  markDispatchAccepted: () => void;
+  markDispatchFailed: (error: unknown) => void;
+};
+
+type ActiveTutorConnection = {
+  addressKey: string | null;
+  connection: SocraticTutorConnection;
+  generation: number;
+  lessonId: string;
+  releases: Array<() => void>;
+};
+
 export const SOCRATIC_TURN_BUSY_NOTICE =
   "Wait for the current tutor response to be saved before sending another.";
 
-const TERMINAL_LIVE_PHASES = new Set(["completed", "failed", "closed"]);
+const TERMINAL_LIVE_PHASES = new Set<SocraticLivePhase>(["completed", "failed", "closed"]);
 
-export const createIdleSocraticTutorState = (lessonId = null) => ({
+export const createIdleSocraticTutorState = (lessonId: string | null = null): SocraticTutorState => ({
   lessonId,
   status: "idle",
   livePhase: "idle",
@@ -19,35 +78,41 @@ export const createIdleSocraticTutorState = (lessonId = null) => ({
   inputSent: false,
 });
 
-const countDurableTutorMessages = (lesson) => (
-  Array.isArray(lesson?.messages)
+const countDurableTutorMessages = (lesson: SocraticTutorLesson): number => (
+  Array.isArray(lesson.messages)
     ? lesson.messages.filter((message) => message?.role === "tutor").length
     : 0
 );
 
-const safeErrorMessage = (error) => (
+const safeErrorMessage = (error: unknown): string => (
   error instanceof Error && error.message.trim()
     ? error.message
     : "The tutor connection failed."
 );
 
-const addressKey = (address) => address ? JSON.stringify(address) : null;
+const addressKey = (address: ApplicationAgentTargetAddress | null | undefined): string | null =>
+  address ? JSON.stringify(address) : null;
 
-const isTerminalLivePhase = (phase) => TERMINAL_LIVE_PHASES.has(phase);
+const isTerminalLivePhase = (phase: SocraticLivePhase): boolean => TERMINAL_LIVE_PHASES.has(phase);
 
-const deriveStatus = (state) => {
+const deriveStatus = (state: SocraticTutorState): SocraticTutorStatus => {
   if (state.durableObservedForTurn && isTerminalLivePhase(state.livePhase)) return "saved";
   if (state.livePhase === "completed") return "completed";
   return state.livePhase;
 };
 
-export const createSocraticTutorSession = ({ agentCommunication, onStateChange }) => {
-  let snapshot = createIdleSocraticTutorState();
-  let active = null;
-  let generation = 0;
-  let currentAdmissionHandle = null;
+export type CreateSocraticTutorSessionInput = {
+  agentCommunication: SocraticAgentCommunication;
+  onStateChange?: (state: SocraticTutorState) => void;
+};
 
-  const publish = (next) => {
+export const createSocraticTutorSession = ({ agentCommunication, onStateChange }: CreateSocraticTutorSessionInput) => {
+  let snapshot = createIdleSocraticTutorState();
+  let active: ActiveTutorConnection | null = null;
+  let generation = 0;
+  let currentAdmissionHandle: SocraticTurnAdmissionHandle | null = null;
+
+  const publish = (next: Partial<SocraticTutorState>): void => {
     const merged = { ...snapshot, ...next };
     snapshot = { ...merged, status: deriveStatus(merged) };
     onStateChange?.({ ...snapshot });
@@ -57,7 +122,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     currentAdmissionHandle = null;
   };
 
-  const releaseActive = ({ closeConnection }) => {
+  const releaseActive = ({ closeConnection }: { closeConnection: boolean }): void => {
     const current = active;
     active = null;
     if (!current) return;
@@ -65,7 +130,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     if (closeConnection) current.connection.close();
   };
 
-  const isActiveLesson = (lesson) => Boolean(
+  const isActiveLesson = (lesson: SocraticTutorLesson | null | undefined): boolean => Boolean(
     active
     && active.lessonId === lesson?.lessonId
     && active.addressKey === addressKey(lesson?.tutorTargetAddress)
@@ -75,13 +140,13 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     active && active.lessonId === snapshot.lessonId
   );
 
-  const safeLiveWarning = (phase) => {
+  const safeLiveWarning = (phase: SocraticLivePhase): string => {
     if (phase === "failed") return "The live tutor stream failed after the response was saved.";
     if (phase === "closed") return "The live tutor stream closed after the response was saved.";
     return "The live tutor response was interrupted after the response was saved.";
   };
 
-  const completeSavedJoin = ({ warning = null } = {}) => {
+  const completeSavedJoin = ({ warning = null }: { warning?: string | null } = {}): void => {
     invalidateAdmission();
     publish({
       durableObservedForTurn: true,
@@ -93,17 +158,17 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     });
   };
 
-  const beginClaim = (lesson) => {
-    if (!isActiveLesson(lesson) || snapshot.turnAdmission !== "available") return null;
+  const beginClaim = (lesson: SocraticTutorLesson | null | undefined): SocraticTurnAdmissionHandle | null => {
+    if (!lesson || !isActiveLesson(lesson) || snapshot.turnAdmission !== "available") return null;
 
     const baseline = countDurableTutorMessages(lesson);
-    const handle = {
+    const handle: SocraticTurnAdmissionHandle = {
       accepted: true,
       markDispatchAccepted() {
         if (currentAdmissionHandle !== handle) return;
         publish({ turnAdmission: "awaiting_join", inputSent: true });
       },
-      markDispatchFailed(error) {
+      markDispatchFailed(error: unknown) {
         if (currentAdmissionHandle !== handle) return;
         publish({
           livePhase: "failed",
@@ -130,9 +195,11 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     return handle;
   };
 
-  const settleLiveTerminal = ({ phase, errorMessage = null }) => {
+  const settleLiveTerminal = (
+    { phase, errorMessage = null }: { phase: SocraticLivePhase; errorMessage?: string | null },
+  ): void => {
     if (snapshot.status === "saved") return;
-    const next = {
+    const next: Partial<SocraticTutorState> = {
       livePhase: phase,
       responseCompleted: phase === "completed",
       errorMessage,
@@ -150,7 +217,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     });
   };
 
-  const handleEvent = (sessionGeneration, event) => {
+  const handleEvent = (sessionGeneration: number, event: ApplicationAgentEvent): void => {
     if (!active || active.generation !== sessionGeneration || event.sequence <= snapshot.lastSequence) {
       return;
     }
@@ -185,7 +252,9 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     }
   };
 
-  const connectLesson = async ({ lesson, sendInitialProblem = false }) => {
+  const connectLesson = async (
+    { lesson, sendInitialProblem = false }: { lesson: SocraticTutorLesson; sendInitialProblem?: boolean },
+  ): Promise<void> => {
     const targetAddress = lesson?.tutorTargetAddress;
     if (!targetAddress) {
       invalidateAdmission();
@@ -202,7 +271,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     const sessionGeneration = ++generation;
     const initialDurableTutorMessageCount = countDurableTutorMessages(lesson);
 
-    let connection;
+    let connection: SocraticTutorConnection;
     try {
       connection = agentCommunication.connect(targetAddress);
     } catch (error) {
@@ -214,7 +283,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
       throw error;
     }
 
-    const current = {
+    const current: ActiveTutorConnection = {
       addressKey: nextAddressKey,
       connection,
       generation: sessionGeneration,
@@ -272,12 +341,12 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
           requestKind: "lesson_start",
         },
       });
-      initialAdmission.markDispatchAccepted();
+      initialAdmission?.markDispatchAccepted();
     } catch (error) {
       if (active?.generation !== sessionGeneration) return;
       if (currentAdmissionHandle !== initialAdmission) return;
       if (sendInitialProblem) {
-        initialAdmission.markDispatchFailed(error);
+        initialAdmission?.markDispatchFailed(error);
       } else {
         publish({
           livePhase: "failed",
@@ -292,10 +361,10 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
   return {
     connectLesson,
     matchesLesson: isActiveLesson,
-    tryBeginObservedTurn(lesson) {
+    tryBeginObservedTurn(lesson: SocraticTutorLesson | null | undefined): SocraticTurnAdmissionHandle | null {
       return beginClaim(lesson);
     },
-    reconcileDurableLesson(lesson) {
+    reconcileDurableLesson(lesson: SocraticTutorLesson | null | undefined): void {
       if (!lesson || lesson.lessonId !== snapshot.lessonId) return;
       const nextTutorMessageCount = countDurableTutorMessages(lesson);
 
@@ -326,8 +395,10 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
       releaseActive({ closeConnection: true });
       if (hadSession) publish({ livePhase: "closed", turnAdmission: "closed" });
     },
-    getSnapshot() {
+    getSnapshot(): SocraticTutorState {
       return { ...snapshot };
     },
   };
 };
+
+export type SocraticTutorSession = ReturnType<typeof createSocraticTutorSession>;

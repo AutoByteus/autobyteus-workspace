@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mountSocraticMathTeacher } from "../../../../applications/socratic-math-teacher/frontend-src/socratic-runtime.js";
+import type { ApplicationAgentTargetAddress } from "@autobyteus/application-frontend-sdk";
+import type { SocraticLesson } from "./generated/graphql-client.js";
+import {
+  mountSocraticMathTeacher,
+  type MountSocraticMathTeacherInput,
+  type SocraticApplicationClient,
+  type SocraticLessonClient,
+} from "./socratic-runtime.js";
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -13,12 +20,12 @@ const deferred = <T>() => {
   return { promise, reject, resolve };
 };
 
-const addressFor = (lessonId: string) => ({
+const addressFor = (lessonId: string): ApplicationAgentTargetAddress => ({
   bindingId: `binding-${lessonId}`,
   memberAddress: "/tutor",
 });
 
-const buildLesson = (lessonId: string, { target = true } = {}) => ({
+const buildLesson = (lessonId: string, { target = true } = {}): SocraticLesson => ({
   lessonId,
   prompt: `Problem ${lessonId}`,
   status: "active",
@@ -113,10 +120,11 @@ const createHarness = (clientOverrides: Record<string, unknown> = {}) => {
   };
   const rootElement = document.getElementById("app-root")!;
   const dispose = mountSocraticMathTeacher({
-    applicationClient,
-    bootstrap,
+    // The fakes carry only what the page calls.
+    applicationClient: applicationClient as unknown as SocraticApplicationClient,
+    runtimeBootstrap: bootstrap as unknown as MountSocraticMathTeacherInput["runtimeBootstrap"],
     browserWindow: window,
-    createSocraticMathGraphqlClient: () => client,
+    createSocraticMathGraphqlClient: () => client as unknown as SocraticLessonClient,
     rootElement,
   });
   mountedDisposers.push(dispose);
@@ -457,7 +465,7 @@ describe("Socratic mounted runtime lifecycle", () => {
       messages: [
         { role: "student", body: "Problem lesson-a" },
         { role: "tutor", body: "What should you subtract?" },
-      ],
+      ] as SocraticLesson["messages"],
     };
     harness.emitNotification({ topic: "lesson.updated", payload: { lessonId: "lesson-a" } });
     await vi.waitFor(() => {
