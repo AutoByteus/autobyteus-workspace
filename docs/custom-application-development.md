@@ -7,7 +7,7 @@ External AutoByteus application authors use the devkit, canonical source layout,
 You build an application in a project of its own, outside the AutoByteus repository:
 
 - **Node.js 22 or later**, with npm or pnpm.
-- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `pack`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
+- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `typecheck`, `pack`, `release`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
 
 ## Installable packages
 
@@ -40,7 +40,11 @@ Every command that runs the engine prints which AutoByteus it uses (`Using AutoB
 my-autobyteus-app/
   package.json
   application.json
-  autobyteus-app.config.mjs
+  autobyteus-app.config.ts
+  tsconfig.json             # names the two programs below
+  tsconfig.base.json
+  tsconfig.backend.json     # Node: src/backend, the config
+  tsconfig.frontend.json    # DOM: src/frontend
   src/
     frontend/
       index.html
@@ -48,10 +52,12 @@ my-autobyteus-app/
       styles.css
     backend/
       index.ts
+      index.test.ts
       migrations/
       assets/
     agents/
     agent-teams/
+  .autobyteus/types/        # generated application declarations (gitignored)
   dist/
     importable-package/
       applications/
@@ -63,7 +69,7 @@ my-autobyteus-app/
           agent-teams/
 ```
 
-Developers edit `src/**`, `application.json`, and `autobyteus-app.config.mjs`. The runtime `ui/` and `backend/` folders are generated only inside `dist/importable-package/applications/<app-id>/` because the production AutoByteus package contract still expects those names.
+Developers edit `src/**`, `application.json`, the `tsconfig` files and `autobyteus-app.config.ts`. The devkit also reads an `autobyteus-app.config.mjs` (a project from devkit 0.2.0 or earlier keeps working); a project with both is refused. The runtime `ui/` and `backend/` folders are generated only inside `dist/importable-package/applications/<app-id>/` because the production AutoByteus package contract still expects those names.
 
 Do not use generated `ui/` or `backend/` trees as source. Maintained repository samples use checked-in devkit configuration when their authoring roots differ from the starter defaults.
 
@@ -83,13 +89,69 @@ The starter frontend calls `startApplication(...)` once. It does not include a d
 
 Local application ids must start with a letter or number and contain only letters, numbers, underscores, or hyphens. The id becomes the generated package directory name under `applications/<app-id>/`.
 
+## TypeScript
+
+The starter is TypeScript in the page and the backend, and its scripts check it:
+
+```bash
+pnpm typecheck   # autobyteus-app typecheck: both programs, errors with file and line
+pnpm test        # vitest run: the backend handler tests
+pnpm build       # type-checks, then packs; a type error writes nothing
+```
+
+`pnpm dev` checks the types beside the reload ([Develop in either real host](#develop-in-either-real-host)). The type check is your project's own TypeScript (`tsc -b`, the compiler your editor uses); the devkit brings none, and a project without `typescript` installed is told to add it.
+
+**Two programs.** `tsconfig.json` only names `tsconfig.backend.json` (Node types, no DOM: `document` in backend code is an error) and `tsconfig.frontend.json` (DOM). Both extend `tsconfig.base.json`, which sets `noEmit`: the devkit's esbuild builds the code, so `tsc` only checks. Keep `noEmit` in a `tsconfig` of your own, or `tsc -b` writes `.js` files next to your sources. The frontend program also has Node types, because the page imports the backend's types (below) and those files use Node; the cost is that a Node global such as `process` in page code is not flagged.
+
+**Typed backend calls.** A query or command declares its input type, and the page names the backend once:
+
+```ts
+// src/backend/index.ts
+export default defineApplication({
+  definitionContractVersion: '7',
+  queries: {
+    listLeads: async (input: { limit: number }, context) => readLeads(context, input.limit),
+  },
+});
+
+// src/frontend/app.ts
+import type backend from '../backend/index.js';   // import type: the backend is never bundled into the page
+
+startApplication<typeof backend>({
+  rootElement: document.getElementById('app-root'),
+  onBootstrapped: async ({ applicationClient }) => {
+    const leads = await applicationClient.backend.query('listLeads', { limit: 5 });
+  },
+});
+```
+
+A wrong query name, a wrong or missing input field and a wrong use of the result are type errors. The result is typed as it arrives as JSON: a `Date` becomes a `string`, a function or `undefined` field is dropped. Without `<typeof backend>` the client stays untyped (any name, `unknown` results), as before. **A declared input type is not checked when the call arrives:** the host passes on whatever the page or another caller sent, so check what you rely on (a schema library such as zod, or your own checks) in handlers whose input you do not control.
+
+**Shared types.** Put types both sides use in a file both programs read, for example `src/backend/types.ts`, and import them with `import type` in the page. Use `import type` for every SDK type import too (`verbatimModuleSyntax`).
+
+**Application declarations.** Every devkit command that checks types (and `create`, and `dev` when `application.json` changes) writes `.autobyteus/types/application-declarations.d.ts` from `application.json`'s `agentTools` and `configurationFields`. With it, an agent tool handler's input is typed from the tool's `inputSchema`, a handler for a tool `application.json` does not declare is a type error, and `context.configuration` values and secret keys are typed by field. Do not edit or commit the file (the starter gitignores `.autobyteus/`); without it the same code compiles untyped.
+
+**Tests.** `createTestHandlerContext` from `@autobyteus/application-backend-sdk/testing` builds the context a handler receives, from only the parts a test gives; a part it did not give fails with a message that names it:
+
+```ts
+import { createTestHandlerContext } from '@autobyteus/application-backend-sdk/testing';
+import backend from './index.js';
+
+const context = createTestHandlerContext({ storage });
+await expect(backend.queries.listLeads({ limit: 1 }, context)).resolves.toHaveLength(1);
+```
+
+**React or other JSX.** Add `"jsx": "react-jsx"` to `tsconfig.frontend.json`, include `src/frontend/**/*.tsx`, and name the `.tsx` entry in `autobyteus-app.config.ts` (`frontend.entryPoint`). The devkit's esbuild builds `.tsx` as it builds `.ts`.
+
+**Projects from devkit 0.2.0 and earlier** keep working unchanged: without a `tsconfig.json` nothing is type-checked, and an `autobyteus-app.config.mjs` is still read. To adopt the checks, copy the starter's four `tsconfig` files and its `typecheck` and `test` scripts.
+
 ## Pack an importable package
 
 ```bash
 autobyteus-app pack
 ```
 
-`pack` builds and checks the package with the devkit's own checks and needs no AutoByteus installation, so it runs on any machine and in any CI. Default output:
+`pack` builds and checks the package with the devkit's own checks and needs no AutoByteus installation, so it runs on any machine and in any CI. A project with a `tsconfig.json` is type-checked first, as `autobyteus-app typecheck` does ([TypeScript](#typescript)); a type error stops `pack` before it writes anything, and a project without a `tsconfig.json` packs as before. The package carries no source maps; `pack --source-maps` adds inline maps (they expose your source). Default output:
 
 ```text
 dist/importable-package/applications/<app-id>/application.json
@@ -124,22 +186,25 @@ When the application enables standalone (the starter does) or you pass `--target
 A packed application reaches other people in three ways. None needs a GitHub link: AutoByteus no longer imports an
 application from a repository URL.
 
-1. **Release the package file.** From the validated package root, pack one file named after the application and its version:
+1. **Release the package file.** Set `version` in `package.json` (`x.y.z`), then:
 
    ```bash
-   tar -C dist/importable-package -czf <app-id>-<version>.tar.gz .
+   pnpm release        # autobyteus-app release
    ```
 
-   Under `applications/` the file holds exactly one folder, `applications/<app-id>/`; at its root it may also hold plain
-   files such as the `README.md` the devkit writes. It holds only files and folders (no links); at most 100 MiB.
-   Publish it where anyone can download it without signing in, for example as a release asset of your repository.
+   It type-checks, packs without source maps, and writes `dist/<app-id>-<version>.tar.gz` in the layout AutoByteus
+   installs: under `applications/` exactly one folder, `applications/<app-id>/` (at its root also the `README.md` the
+   devkit writes), only files and folders (no links), at most 100 MiB. It prints the file's size, its sha256 and a
+   listing entry for step 3, with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
+   type error or a failed check leaves no file. `release` publishes nothing: upload the file where anyone can download
+   it without signing in, for example as a release asset of your repository, and that address is the `packageUrl`.
 2. **Share the file.** Send the `.tar.gz` to a person. They install it on the **Applications** page with **Install from file or
    folder → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
    (everything except the listing's checksum). A second file of the same application asks to replace the first and keeps the
    application's data and configuration.
 3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards on the Applications page, with
-   one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds an entry
-   (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
+   one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds the entry
+   `release` printed (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
    [Application Listing](../autobyteus-server-ts/docs/modules/application_listing.md)). The repository's checks download
    your file and prove its checksum, its layout and that `requires` equal what your manifest declares; a maintainer then
    signs and releases the list. Release a new package file and add its entry with a higher `version` to offer an update.
@@ -156,6 +221,10 @@ autobyteus-app dev
 ```
 
 The default command builds a disposable package, starts the real selected-application standalone host in your AutoByteus installation's engine, prints the URL, opens the browser, and rebuilds and restarts the host when resolved application inputs change. No backend URL or application ID override is required. A failing rebuild keeps the previous package and reports the error. Ctrl-C (or closing the terminal) stops the host; no host process is left running. If the engine process itself stops unexpectedly, `dev` says so and keeps watching; the next change starts a new host.
+
+With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b --watch`. Its lines start with `[typecheck]`: a type error is shown there and cleared when you fix it, but it never stops or delays a reload, so you can try a half-finished change. Editing `application.json` refreshes the [application declarations](#typescript). `dev` builds with inline source maps.
+
+**Handler errors.** When a backend handler throws, the caller gets the error's message only, as before. Its stack, with secrets redacted, goes to the application's `logs/worker.stderr.log` and, in the standalone host (`dev`, `start`), to that terminal too; with source maps (`dev`, `pack --source-maps`) it names your `.ts` file and line. In Studio the stack is in the worker log only. This needs an AutoByteus that reports stacks (the release after SDK 0.2.0); with an older one the log has the message only.
 
 `dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job) a literal `pnpm dev` starts the host and then exits with code 1; run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) there. It starts the same host, prints the URL and keeps running until Ctrl-C, and you open the URL in your own browser. To use a Chrome or Edge in a non-standard place instead, set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to its executable.
 
