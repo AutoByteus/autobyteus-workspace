@@ -2,7 +2,8 @@
 
 ## Review Meta
 
-- Review Round: 3 (CRR-012). Rounds 2 (CRR-010) and 1 (CRR-008) are kept below.
+- Review Round: 4 (CRR-014). Rounds 3 (CRR-012), 2 (CRR-010) and 1 (CRR-008) are kept below.
+- Trigger (round 4): API/E2E's API-REV-006 Pass (95.0% final, 92.9% post-repository) on SR-027 / IR-008 (`b107081ab4`, extensions `eeb89b5`; CRR-013), evidence commit `bd66285841`.
 - Trigger (round 3): API/E2E's API-REV-005 Pass (95.0% final, 92.1% repository) on the beta.8 merge `38db0eeebc` (IR-007, CRR-011), evidence commit `af80c339ac`.
 - Trigger (round 2): API/E2E's API-REV-004 Pass (95.0% final, 92.9% post-repository) on the merged commit `3d8ddd65d6` (IR-006, CRR-009), evidence commit `5ac5c30a43`.
 - Trigger (round 1): API/E2E's API-REV-003 Pass (95.0% final, 90.3% post-repository), evidence commit `1e0be2bc2d` on `codex/autobyteus-808-api-e2e`; request for a proportional review of the nine durable test paths.
@@ -15,18 +16,28 @@
 - Implementation Revision Record Reviewed As Context: IR-005
 - Original Code Review Report: `code-review-report.md` (CRR-007, Pass, 9.9/10)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-012`
+- Current Code Review Revision ID: `CRR-014`
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md` (Cases, Durable Coverage Changed, API-REV-003)
 - API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001…003)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
-- API/E2E Result: `Pass` (API-REV-005; API-REV-004 in round 2, API-REV-003 in round 1)
+- API/E2E Result: `Pass` (API-REV-006; API-REV-005 in round 3; API-REV-004 in round 2, API-REV-003 in round 1)
 - Final Validation Confidence: 95.0% (as API/E2E reports it; not re-scored here)
 - Prior unresolved test-review findings rechecked: none open (CRR-008 had no findings)
 - Project testing guideline(s) applied: the repository's `TESTING.md`, Rules 2 (never the user's AutoByteus or data), 4 (keys from the test vault only), 5 (stop what you started), 6 (assertions first), 9 (fix every failure; a baseline fix is its own commit) and 12 (assert what the product defines; make a race happen on purpose). No conflict with this skill. No discrepancy found.
 - Supported Product Scenario Basis Confirmed: `Yes`
 
 Reviewed with `git diff 5168fb45c4 1e0be2bc2d -- autobyteus-server-ts/tests autobyteus-web` and `git show 1e0be2bc2d:<path>`. Outside `tickets/`, the range changes only these nine test paths: no production file.
+
+## Round 4 (CRR-014): the SR-027 delta (contract version 4)
+
+- Durable test changes by API/E2E in this round: none. `git diff --name-only e69fa6cbb3 bd66285841 -- ':!tickets'` is empty; the round adds records, evidence and the temporary `round6/SKL-03-r2.sh`.
+- Durable e2e changes since CRR-012 came with IR-008 (`5d159078a5..b107081ab4`), two lines:
+  - `tests/e2e/computers/helpers/test-engine.ts:125`: the stand-in engine description is contract version 4, as the real package now declares.
+  - `tests/e2e/computers/computer-engine-live.e2e.test.ts:153`: the "needs a newer AutoByteus" case now offers version 5, the first version this app does not support.
+  Both keep their case's meaning under the new boundary (DEC-045). They ran through CEL-01 (`round6/CEL-01.json`). The unit tests of IR-008 were reviewed with the source in CRR-013.
+- The other CRR-008 paths are unchanged. The SKL suite builds its engine from the real package (`enginePackage(PACKAGE, …)`), so it took version 4 with no edit; SKL-02 and SKL-03-r2 ran on it.
+- Result: `Pass`, no findings.
 
 ## Round 3 (CRR-012): the delta after the beta.8 merge
 
@@ -94,7 +105,8 @@ None.
 
 ## Latest Authoritative Result
 
-- Result: `Pass` (CRR-012, round 3: no durable test change by API/E2E; the phone fixture equals beta.8's; CRR-008 stands for the other eight paths). Reviewed at `af80c339ac` (on `0dda869e97`, which carries the merge `38db0eeebc` and CRR-011); extensions `7990933`; skills `c30007e`.
+- Result: `Pass` (CRR-014, round 4: no durable test change by API/E2E; IR-008's two e2e fixture lines keep their cases' meaning at version 4 and 5). Reviewed at `bd66285841` (on `e69fa6cbb3`, CRR-013 on `3952beb94d`); extensions `eeb89b5`; skills `c30007e`. Open source Low: CR-11.
+- Result (round 3): `Pass` (CRR-012, round 3: no durable test change by API/E2E; the phone fixture equals beta.8's; CRR-008 stands for the other eight paths). Reviewed at `af80c339ac` (on `0dda869e97`, which carries the merge `38db0eeebc` and CRR-011); extensions `7990933`; skills `c30007e`.
 - Result (round 2): `Pass` (CRR-010, round 2: no durable test change by API/E2E; the phone fixture equals the base's, examined in CRR-009; CRR-008's result stands for the other eight paths)
 - Reviewed at `5ac5c30a43` (on `ce0090cf94`, which carries the merge `3d8ddd65d6` and CRR-009); extensions `7990933`; skills `c30007e`.
 - Unresolved source findings: CR-8, CR-9, CR-10 (`Low`, `code-review-report.md`, CRR-009).

@@ -17,6 +17,7 @@
 | CRR-011 | `code-review-report.md` | Implementation Review, IR-007 (beta.8 merge, DR-002 Local Fix) | Pass (CRR-009; CRR-010 test review) | Pass, 9.9/10, three Lows | none new; CR-8, CR-9, CR-10 (open, Low) |
 | CRR-012 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-005 (after the beta.8 merge) | Pass (CRR-010; CRR-011) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
 | CRR-013 | `code-review-report.md` | Implementation Review, IR-008 (SR-027 / DEC-045, contract version 4; CR-8, CR-9, CR-10) | Pass (CRR-011; CRR-012 test review) | Pass, 10/10 (9.95), one Low | CR-8, CR-9, CR-10 (resolved); CR-11 (new, Low) |
+| CRR-014 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-006 (SR-027 delta) | Pass (CRR-012; CRR-013) | Pass | none (CR-11 open, Low) |
 
 ## Revision Entries
 
@@ -473,3 +474,27 @@ None.
 - Material score or classification changes: categories 1 and 5 back to 10; category 8 is 9.5 (CR-11)
 - Recommended recipient: `/api_e2e_engineer` (the real-VM start on the final pair); then an informational note to `/implementation_engineer` naming CR-11
 - Remaining risks or uncertainty: the strict module-cycles comparison after delivery integrates `7f37c1d1c5`; the Linux build declares 4 at 808's merge.
+
+### CRR-014 — Proportional test-code review of the SR-027 delta
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 4)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 4
+- Review scope: there is no durable test change by API/E2E (`e69fa6cbb3..bd66285841` outside `tickets/` is empty). IR-008 changed two durable e2e lines: `test-engine.ts:125` (the stand-in at 4) and `computer-engine-live.e2e.test.ts:153` (the newer engine at 5).
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-006 Pass, 95.0%)
+- Relevant solution revision IDs: SR-027 / DEC-045
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-006
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: CRR-013 Pass (implementation); CRR-012 Pass (test-code)
+- Current authoritative result: `Pass`, no findings, at `bd66285841`
+- What changed in the review result and why:
+  - The two fixture lines keep their cases' meaning under the version-4 boundary, and they ran in CEL-01.
+  - The SKL suite takes the real package's version with no edit. SKL-02 and SKL-03-r2 ran on it: only the four intended mounts.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none from this review; source CR-11 (Low) open
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - the strict module-cycles comparison after `7f37c1d1c5` is integrated (IMP-80);
+  - the founder's Mac gate (DEC-040);
+  - AC-012 in the Linux build's gate (DEC-041).
