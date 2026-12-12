@@ -31,6 +31,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.1.3 | 5 | 6 | 7 | 1 | 1.5.16-beta.2 |
 | 0.1.4 | 5 | 6 | 7 | 1 | 1.5.16-beta.3 |
 | 0.2.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.4 |
+| 0.3.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.6 |
 
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
@@ -224,7 +225,7 @@ The default command builds a disposable package, starts the real selected-applic
 
 With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b --watch`. Its lines start with `[typecheck]`: a type error is shown there and cleared when you fix it, but it never stops or delays a reload, so you can try a half-finished change. Editing `application.json` refreshes the [application declarations](#typescript). `dev` builds with inline source maps.
 
-**Handler errors.** When a backend handler throws, the caller gets the error's message only, as before. Its stack, with secrets redacted, goes to the application's `logs/worker.stderr.log` and, in the standalone host (`dev`, `start`), to that terminal too; with source maps (`dev`, `pack --source-maps`) it names your `.ts` file and line. In Studio the stack is in the worker log only. This needs an AutoByteus that reports stacks (the release after SDK 0.2.0); with an older one the log has the message only.
+**Handler errors.** When a backend handler throws, the caller gets the error's message only, as before. Its stack, with secrets redacted, goes to the application's `logs/worker.stderr.log` and, in the standalone host (`dev`, `start`), to that terminal too; with source maps (`dev`, `pack --source-maps`) it names your `.ts` file and line. In Studio the stack is in the worker log only. This needs an AutoByteus that reports stacks (1.5.16-beta.6 or later, the minimum of SDK 0.3.0); with an older one the log has the message only.
 
 `dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job) a literal `pnpm dev` starts the host and then exits with code 1; run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) there. It starts the same host, prints the URL and keeps running until Ctrl-C, and you open the URL in your own browser. To use a Chrome or Edge in a non-standard place instead, set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to its executable.
 
