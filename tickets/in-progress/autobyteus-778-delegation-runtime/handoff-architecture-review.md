@@ -1,25 +1,31 @@
-# Handoff — autobyteus-778 to architecture review (SR-004)
+# Handoff — autobyteus-778 to architecture review (SR-005, for ARCH-REV-002)
 
-- **Result:** `Architecture Design Complete`. task_size **Large**, architectural_risk **High**.
-- **Package:** `autobyteus-778-delegation-runtime`. Task autobyteus-778 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, requested by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder.
+- **Result:** `Architecture Design Complete` after revision. task_size **Large**, architectural_risk **High**.
+- **Package:** `autobyteus-778-delegation-runtime`. Task autobyteus-778 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, requested by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder. The Task was re-read before this handoff and is unchanged (7 comments).
 - **Workspace:**
   - worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime`;
   - branch `codex/autobyteus-778-delegation-runtime`;
   - base `origin/personal` at a8d348cd22;
-  - finalization target `personal` (Task: "merged into personal"; no release without the founder's word).
-- **Original request (Task, short):**
-  - `delegate_task` takes an optional runtime configuration (runtime, model, model settings); for a team: whole team, a swap rule, per member.
-  - A wrong value is refused with the reason, with no silent swap.
-  - The delegator can read usage first.
-  - The result and the conversation show who chose what.
-  - Without the parameter, nothing changes. Docs are updated.
-- **Founder direction in the Solution Designer's conversation:**
-  - He will give a delegator (the PM) a skill that decides runtime, model and thinking level; the tool must accept the choice (DEC-007).
-  - The caller is just one agent: the chooser is "the delegating agent" (DEC-008).
+  - finalization target `personal`. No release without the founder's word.
+- **What changed since ARCH-REV-001 (which reviewed SR-004):**
+  1. **The founder changed the requirements in this conversation** (SR-005, DEC-009):
+     - The swap rule is removed: he found it hard to understand.
+     - The input is named `runtime_model`: a whole-team (or agent) runtime/model/settings, plus optional `members[]` by name.
+     - Precedence: a member entry wins, otherwise the whole value, and with no parameter today's behavior. A passed value wins over the configured defaults.
+     - His words are quoted in requirements-doc.md's Document status; the requirements are approved by him at SR-005.
+  2. **Every finding AR-001..009, and the `ownLaunch` suggestion, is resolved in design-spec.md.** See its final section, "Review Findings Resolution (ARCH-REV-001)", for each resolution and the sections it touches. In short:
+     - AR-001: call-time lookup of the runtime service, with a loud refusal where it is absent.
+     - AR-002: the checker owns "offered for new runs".
+     - AR-003: the choice is a required placement input, applied after `placementInFolder`, with one check call per context.
+     - AR-004: the team read uses the same in-run lookup as delegation.
+     - AR-005: glossary entries and `ChosenLaunchRequest`.
+     - AR-006: the statistics, Overview and colors.
+     - AR-007: the frozen-copy reason.
+     - AR-008: one `chooseOnSnapshot` name.
+     - AR-009: the dist files, and the transport check as step 0.
 - **Approval basis:**
-  - Requirements were approved at SR-003 by the Solution Designer within the direction; the founder was informed (2026-12-12).
-  - No behavior-defining supplements.
-  - Founder's standing rule: an architecture-review Pass counts as design approval. The Task says he reads the design with the Solution Designer. There is no open point needing him; he is told the contract in plain words.
+  - Requirements: SR-005, approved by the founder.
+  - Design: the founder's standing rule is that an architecture-review Pass counts as design approval. He shaped the input himself in this conversation.
 - **Constraints:**
   - Keep it simple. DESIGN.md and TESTING.md apply: isolated instances and test data, never the founder's live nodes, the test vault only per AGENTS.md.
   - No secrets printed or sent.
@@ -29,40 +35,43 @@
 
 All are in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/tickets/in-progress/autobyteus-778-delegation-runtime/`:
 
-- `requirements-doc.md`: Approved, SR-003. UC-001..013, REQ-001..010, AC-001..009, DEC-001..008.
-- `investigation-notes.md`: E1–E12, P1/P2, and the architecture evidence A1–A16 (section "SR-004").
-- `design-spec.md`: the design, with the data contract first and validated.
-- `solution-revision-record.md`: SR-001..SR-004.
-- `follow-ups.md`: FU-001 (API spend cap → autobyteus-314) and FU-002 (runtime choice for peers). Both Pending; they are sent when the ticket leaves the team.
-- `evidence/contract-prototype.mjs` and `.log`: the contract check against the real settings validator (A16).
-- `evidence/requirements-probe.mjs` and `.log`: P1 usage parsers, P2 validator.
+- `requirements-doc.md`: Approved, SR-005. In scope: UC-001, 002, 004, 005, 007..011, 013 (UC-006 removed). REQ-001..010, AC-001..009, DEC-001..009 (DEC-005 superseded).
+- `investigation-notes.md`: E1–E12, P1/P2, A1–A16 (SR-004) and A17–A22 (SR-005: your claims verified in code, and the prototype rerun).
+- `design-spec.md`: the SR-005 design. The data contract comes first and is rerun-validated.
+- `solution-revision-record.md`: SR-001..SR-005.
+- `evidence/contract-prototype.mjs` and `.log`: rerun without swaps; 19 cases, all as intended.
+- `design-review-report.md`, `architecture-review-revision-record.md`: your ARCH-REV-001 artifacts (not edited).
+- `follow-ups.md`: FU-001 and FU-002, both Pending. No new follow-ups.
 
-## Design in one paragraph
+## Design in short (SR-005)
 
-`delegate_task` gains one optional `runtime_choice` object: `runtime`/`model`/`settings` for the agent or the whole team, `swaps[]` from a configured runtime, and `members[]` by member name.
+`delegate_task` gains one optional `runtime_model` object: `{runtime?, model?, settings?, members?:[{name, runtime, model, settings?}]}`. Members are only for a team target.
 
-1. It is parsed at the tool edge. With `node` or a run ID it is refused.
-2. It is carried beside the work, not inside `SpawnTaskInput` or `DelegationWork`, to the sender root's placement.
-3. One pure matcher decides coverage: member > swap on the configured runtime > whole.
-4. One `RuntimeChoiceCheck` checks every chosen launch as a batch. It uses `LaunchUsabilityCheck` with the runtime facts always read, refuses unknown setting names, and adds usage-unknown notes.
-5. In the catalog path, `CollaboratorLaunchResolver` treats chosen agents as a top layer; they are never routed and never fall back. In the in-run configured path, the same matcher, checker and record rules rewrite the snapshot.
-6. A failure is a `RuntimeChoiceError`, which `toNewRun` returns as a refusal before anything is created. It is never turned into not-found.
-7. The source gets a new stored variant `{origin:"delegator", fallbacks:[], chooser}`. It is added to the store, the DTO package, the routing decision sources and the web labels, with no migration.
-8. Every successful result gets `launches: [{name, runtime, model, settings?, chosen_by, chooser?, reason?}]`, for local and peer starts, shown on the conversation card.
-9. Two reads: `list_available_agent_runtimes{runtime}` gives one runtime with each model's settings; `list_available_agents{team}` gives members with their configured runtime and model.
-10. `task-delegation.ts` (516 lines) is split: work preparation moves to `new-run-work.ts`.
+1. **Parse** at the tool edge. It is refused with `node` or a run ID.
+2. **Carry** it as a required argument, beside the work, to the sender root's placement.
+3. **Match:** `matchRuntimeChoice(choiceTargetOf…, choice)` decides member > whole.
+4. **Check:** `RuntimeChoiceCheck` checks all chosen launches as one batch.
+   - It owns "offered for new runs", from the facts it always reads through a call-time port.
+   - It compares settings keys strictly.
+   - It calls `LaunchUsabilityCheck` once per distinct context.
+   - It checks exhaustion only while routing is on.
+5. **Apply** as the top layer: in the resolver on the catalog path, and in `CollaboratorAdmission.chooseOnSnapshot` on the in-run path, after `placementInFolder`.
+6. **Refuse:** a `RuntimeChoiceError` returns as a refusal before anything is created, and never becomes not-found.
+7. **Record:** a new `delegator` source with `chooser`; no migration.
+8. **Result:** `launches` in every successful result, shown on the conversation card.
+9. **Reads:** `list_available_agent_runtimes{runtime}` (with model settings) and `list_available_agents{team}` (members as delegation would see them).
 
 ## Open risks for review
 
-- Whether both MCP clients (Codex, Claude) accept a free-form `settings` object nested in arrays. This is an escalation trigger.
-- The team read shows the catalog definition's configured runtimes. For an in-run configured placement, swap matching uses the snapshot's runtimes; the refusal lists them. This is a known limitation.
-- The delegation latency added by reading the chosen runtimes' facts.
+- Whether both MCP clients accept the nested free-form `settings`. This is sequence step 0 and an escalation trigger.
+- The delegation latency added by the per-runtime facts read.
 - The resolver's size target is ≤ 480 lines.
+- On the standalone application host, a `runtime_model` is refused, because there is no runtime report there. This is deliberate and stated.
 
 ## Expected next action
 
-Independent architecture review of `design-spec.md` against the approved requirements. A Pass goes on to implementation per the reviewer's rules. Findings go back to the Solution Designer.
+ARCH-REV-002 of design-spec.md (SR-005) against the approved requirements. A Pass goes on to implementation per your rules; findings come back to the Solution Designer.
 
 ## Route record
 
-`get_handoff_rules` was called on 2026-12-12. Matching rule: Large or High risk → `/architecture_reviewer`. Sent with `send_message_to`.
+`get_handoff_rules` was called on 2026-12-12. The matching rule is "Large or High risk" → `/architecture_reviewer`. The handoff was sent with `send_message_to`.

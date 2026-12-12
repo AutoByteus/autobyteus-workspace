@@ -6,6 +6,7 @@
 | SR-002 | Requirements | Founder clarification on routing skill | Ready for Approval | Ready for Approval | UC-013, REQ-001/008–010, AC-011 | Skill-directed choices included |
 | SR-003 | Requirements | Founder: the caller is one agent | Ready for Approval | Approved | UC-001..013, REQ-001..010, AC-001..009 | Approved within the direction |
 | SR-004 | Design | Approved requirements SR-003 | N/A (no design) | Design Ready; Large / High | UC-001..013, REQ-001..010, AC-001..009 | To architecture review |
+| SR-005 | Requirements + Design | ARCH-REV-001 Fail (AR-001..009) and the founder's change (no swap rule, `runtime_model`) | Approved (SR-003); Design Ready (SR-004), review Fail | Approved by the founder; Design Ready; Large / High | UC-005..008 changed, UC-006 removed; REQ-002..004/006/010; AC-004/005/009; DEC-005 superseded, DEC-009 | To architecture review (ARCH-REV-002) |
 
 ## SR-001 — Explicit local launch requests and transparent receipts (2026-12-12)
 - Initial baseline, new intended behavior proposed. Request from /project_task_manager, founder 10–12 Dec. Task re-read after handover and before approval request. No prior authoritative solution, finding, review or approval.
@@ -41,3 +42,27 @@
 - **Requirements:** unchanged. No new use case was found; the design walk fixed four design points (UC-002, 005, 007, 008).
 - **Classification:** task_size Large, architectural_risk High.
 - **Next:** architecture review. A review Pass counts as the founder's design approval (his standing rule).
+
+## SR-005 — no swap rule, `runtime_model`, review findings resolved (2026-12-12)
+- **Triggers:**
+  - ARCH-REV-001 returned Fail with Design Impact (AR-001..009); see [design-review-report.md](design-review-report.md).
+  - In this conversation the founder found the swap rule hard to understand and removed it. He named the input `runtime_model`. A member entry wins, otherwise the team-level value applies, and with no parameter today's behavior stays. A passed value wins over the configured defaults.
+- **Requirements change** (a user change to intended behavior):
+  - UC-005 no longer mentions swaps; UC-006 is removed; UC-007 and UC-008 adjusted.
+  - REQ-002/003/004/006/010 and AC-004/005/009 revised; DEC-005 superseded; DEC-009 added.
+  - **Approval:** by the founder, in his own words in this conversation (quoted in the requirements' Document status). Approval covers requirements-doc.md at SR-005.
+- **Evidence:** A17–A22 added to the investigation notes; the contract prototype was rerun without swaps (19 cases, all as intended).
+- **Design revised** ([design-spec.md](design-spec.md), "Review Findings Resolution"):
+  - AR-001: the runtime facts are looked up at call time; a choice is refused loudly where no runtime report exists.
+  - AR-002: `RuntimeChoiceCheck` owns "offered for new runs" from the facts.
+  - AR-003: the choice is a required input of the placement; applied after `placementInFolder`; one check call per distinct context.
+  - AR-004: the team read uses the same in-run lookup and target functions as delegation.
+  - AR-005: glossary entries; `ChosenLaunchRequest`; no "copy" in texts.
+  - AR-006: statistics, Overview and colors include `delegator`.
+  - AR-007: the no-migration reason corrected.
+  - AR-008: one name, `chooseOnSnapshot`.
+  - AR-009: the tracked dist files are listed; the transport check is step 0.
+  - The reviewer's suggestion: `ownLaunch` counts `delegator`.
+- **Classification:** task_size Large, architectural_risk High (unchanged).
+- **Review impact:** the ARCH-REV-001 result covered SR-004 only. ARCH-REV-002 reviews SR-005.
+- **Next:** architecture review. A Pass counts as the founder's design approval.

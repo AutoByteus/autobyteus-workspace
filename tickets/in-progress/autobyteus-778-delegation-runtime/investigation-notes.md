@@ -126,3 +126,35 @@ Read gate: design-principles.md, the worktree's DESIGN.md (rules 7, 9, 13 apply)
   - whether both MCP clients accept a free-form `settings` object inside nested arrays (an escalation trigger in the design);
   - the delegation latency added by the per-runtime facts read.
 - **Supplement inventory addition:** `evidence/contract-prototype.mjs` and `.log`, by the Solution Designer. Contract evidence for REQ-002..004; not behavior-defining.
+
+## SR-005 — review findings and the founder's change (2026-12-12)
+
+- **Triggers:**
+  - ARCH-REV-001 (Fail, Design Impact, AR-001..009), in [design-review-report.md](design-review-report.md).
+  - The founder's change in this conversation: no swap rule; the input is named `runtime_model`; member > whole team > today; a passed value wins over the configured defaults (DEC-009).
+- Each reviewer claim below was checked in the code before the design was revised.
+- **A17** (AR-002): `launch-preferences/launch-usability-check.ts:179` validates a candidate with `currentModelIdentifier` = its model. `llm-management/services/run-model-selection-service.ts:116-118` then takes the "unchanged" branch, which uses `findExactCurrent` instead of the offered list. `claude-model-catalog.ts:18-23` keeps a hidden, redundant `default` that is not offered for new runs, yet passes this path. Conclusion: a delegator's model must be checked against the offered list, and the runtime facts' model list (built from `offeredModels`) gives that.
+- **A18** (AR-001):
+  - The admission is built in `createProcessRunSupervisor` (`agent-execution/runtime/process-run-supervisor.ts:130-134`), called at `compositions/build-studio-server.ts:237`.
+  - The runtime service is bound later (`build-studio-server.ts:337`, `composeAgentRuntimeStatus`).
+  - `standalone-application-host/start-standalone-application-host.ts:239` never binds it.
+  - The precedent is the Model Router's call-time `findAvailableAgentRuntimesService()` lookup (`compositions/model-routing-composition.ts:36-39`), which fails with "the runtime report is not composed on this server".
+- **A19** (AR-005): `GLOSSARY.md:1-8` makes the glossary the word authority. "Launch choice" is the Model Router's answer (`LaunchChoice`). Line 17 and lines 948-949 say a delegated run is never called a "copy" in code or UI.
+- **A20** (AR-007): `app-data-migrations/frozen/server/agent-collaboration/domain/launch-configuration-source.ts:34` has its own frozen origin list, so migrations never read the live union.
+- **A21** (AR-006): Three readers have a closed source list:
+  - `model-routing/services/routing-statistics.ts:17,77` (the `sources` record literal);
+  - `autobyteus-web/components/settings/model-routing/modelRoutingPresentation.ts:15-25` (`SOURCE_COLORS`, `SOURCE_KEY`);
+  - `ModelRoutingOverview.vue:116` (a hard-coded list).
+  Statistics reach the web through the JSON-like GraphQL type in `api/graphql/types/model-routing.ts`, so extending the literal is enough.
+- **A22** (dependency note): The reviewer's module graph shows one pre-existing strongly connected set of all 77 top folders. The new `agent-collaboration → available-agent-runtimes` edge (type-only) lies inside it.
+- **In-run lookups** (AR-003/004):
+  - The team root's lookup is inside its closures, in two variants (normal and contained address): `agent-team-execution/services/team-run-message-delivery.ts:234-282`.
+  - The standalone root's lookup: `standalone-agent-run-root/services/standalone-root-recipient-resolver.ts:31-49`.
+  - Extracting one private method per root serves both delegation and the team read.
+- **Resolver** (suggestion): `teamLevel`'s `ownLaunch` (`collaborator-launch-resolver.ts:254`) must count `delegator`.
+- **Contracts package:** `autobyteus-collaboration-stream-contracts` exports its tracked `dist/launch-source-dtos.{js,d.ts,js.map,d.ts.map}`, so they must be rebuilt with the src (AR-009).
+- **Prototype rerun** (A16 updated):
+  - Swaps were removed from the prototype; the schema is a strict object of `runtime`, `model`, `settings`, `members`; messages say `runtime_model`.
+  - Same command as A16. All 19 cases behaved as intended, including "swaps are not part of the contract" (refused as an unrecognized key) and "team whole and members" (the named member gets its choice, the others the whole choice).
+  - The log `evidence/contract-prototype.log` was overwritten with this run.
+- **Unknowns left:** the same two as SR-004 (nested `settings` on both MCP clients, now sequence step 0; the facts-read latency).
