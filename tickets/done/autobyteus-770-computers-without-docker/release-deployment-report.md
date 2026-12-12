@@ -1,6 +1,6 @@
 # Delivery / Release / Deployment Report — autobyteus-770 T-1 (Computers without Docker, macOS Apple silicon)
 
-Paths are relative to the ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker` unless absolute. `S/` = `autobyteus-server-ts/`. Delivery logs are in `tickets/in-progress/autobyteus-770-computers-without-docker/evidence/delivery/`.
+Paths are relative to the ticket worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-770-computers-without-docker` unless absolute. `S/` = `autobyteus-server-ts/`. Delivery logs are in `tickets/done/autobyteus-770-computers-without-docker/evidence/delivery/`.
 
 ## Release / Publication / Deployment Scope
 
@@ -17,11 +17,11 @@ Delivery round `DR-001` of a multi-round ticket: slice T-1 (macOS, Apple silicon
 
 ## Handoff Summary
 
-- Handoff summary artifact: `tickets/in-progress/autobyteus-770-computers-without-docker/handoff-summary.md`
+- Handoff summary artifact: `tickets/done/autobyteus-770-computers-without-docker/handoff-summary.md`
 - Handoff summary status: `Updated`
-- Delivery revision record: `tickets/in-progress/autobyteus-770-computers-without-docker/delivery-revision-record.md`
+- Delivery revision record: `tickets/done/autobyteus-770-computers-without-docker/delivery-revision-record.md`
 - Current delivery revision ID: `DR-001`
-- Notes: round 1 of the ticket's delivery (T-1). The ticket folder stays in `tickets/in-progress/` until T-2 (the Solution Designer's ruling, 2026-12-12).
+- Notes: round 1 of the ticket's delivery (T-1). Round 2 (`DR-002`, 2026-12-12) archived the ticket after the founder's DEC-013 moved the Linux part out of this ticket (see Archive Round below).
 
 ## Initial Delivery Integration Refresh
 
@@ -101,8 +101,8 @@ Delivery round `DR-001` of a multi-round ticket: slice T-1 (macOS, Apple silicon
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No`, on purpose: T-2 (Linux) is planned in this ticket (DEC-002). The Solution Designer confirmed on 2026-12-12 that the folder stays in `tickets/in-progress/` until T-2.
-- Archived ticket path: `tickets/in-progress/autobyteus-770-computers-without-docker/` (not archived; records written there are true as written).
+- Ticket moved to `tickets/done/<ticket-name>`: `Yes`, in round `DR-002` (2026-12-12). Round 1 (`DR-001`) left it in `tickets/in-progress/` on purpose, because T-2 (Linux) was planned in this ticket (DEC-002); the founder's DEC-013 (2026-12-12) moved the Linux part to its own Task on the Linux node and closed this ticket with T-1.
+- Archived ticket path: `tickets/done/autobyteus-770-computers-without-docker/` (a `git mv` of the folder; the records written in round 1 name `tickets/in-progress/…` paths and the evidence scripts name absolute paths from their time of writing: true as written).
 
 ## Version / Tag / Release Commit
 
@@ -158,7 +158,7 @@ Not used.
 
 ## Release Notes Summary
 
-- Release notes artifact created before verification / acceptance: `tickets/in-progress/autobyteus-770-computers-without-docker/release-notes.md`
+- Release notes artifact created before verification / acceptance: `tickets/done/autobyteus-770-computers-without-docker/release-notes.md`
 - Archived release notes artifact used for release/publication: not applicable (no release; the ticket is not archived)
 - Release notes status: `Updated`
 
@@ -192,3 +192,13 @@ See the Initial Delivery Integration Refresh (the plan and its results) and Veri
 - Cleanup: `Completed` as described above, once the record commit is pushed.
 - Blockers: none. Open: FU-770-01, -03, -04, -06 (CI check shows it is local to this Mac's corepack), -07 in `follow-ups.md`; the three rule-file fixes held for the founder (top of this report); T-2.
 - This report, with `handoff-summary.md`, `docs-sync-report.md`, `delivery-revision-record.md` and `release-notes.md`, is the authoritative terminal completion package for round `DR-001`.
+
+## Archive Round (DR-002)
+
+- Trigger: the Solution Designer's request of 2026-12-12 after the founder's DEC-013: the Linux part (UC-011, REQ-011, AC-010) is no longer part of this ticket (FU-770-08, `linux-slice-handoff.md`), and 770 closes with T-1. The ticket branch took the Solution Designer's two docs-only commits (`58ee357f47` DEC-013, `355d209f1d` the follow-ups recorded as the PM's Tasks autobyteus-800, -802, -803, -804), fast-forwarded from `origin/personal` `aa3689f274`.
+- Scope: documents only. No code, no release, no tag, no publication. The founder's open checks (AC-001's clean-account Install, the TESTING.md and RELEASE.md wording) now live in the PM's Task autobyteus-801.
+- Steps and results: see Archive Finalization below.
+
+### Archive Finalization
+
+Written before the merge: the finalization states of the archive (commit, merge, push, the user's checkout, the cleanup) are recorded here by the record commit that follows the merge into `personal`.

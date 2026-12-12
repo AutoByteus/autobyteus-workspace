@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved` for macOS (founder 2026-12-11); REQ-011 (Linux) approved in intent, its feasibility evidence waits for P-2
+- Status: `Approved` for macOS (founder 2026-12-11), delivered as T-1. The Linux part (UC-011, REQ-011, AC-010) moved out of this ticket to its own Task on the Linux node (DEC-013, founder 2026-12-12; FU-770-08, `linux-slice-handoff.md`)
 - Current solution revision ID: SR-005 (design and evidence; requirements: DEC-011 added by the founder, no UC/REQ/AC changed since SR-004)
 - Package identifier: autobyteus-770-computers-without-docker
 - Request / ticket: Project Task autobyteus-770
@@ -43,7 +43,7 @@
 | UC-008 | User | Owner opens Extensions on Windows, an Intel Mac, or a node in a container | the card says it is not available here and why | — | New | — | as steps | Supported Normal Scenario (extension contract `platforms`, `container` reason) |
 | UC-009 | System | An application's agents create computers (752) | same as today on either engine | as today | Passing through | computers.md | Same as current | Supported Normal Scenario |
 | UC-010 | System | A computer with AutoByteus on the engine pairs with this node and uses its relay | reaches this node on the Mac's loopback; pairing, relay, delegation, package import work | as today | Changed (new engine) | Docker Desktop only | Same as current on the new engine | Supported Normal Scenario |
-| UC-011 | User / System | Owner of a Linux node (x86_64 or arm64, not in a container) turns on the extension; an agent creates a computer | Install brings the engine; computers run in its VM and reach this node on the host's loopback, as on the Mac | the host lacks what the extension cannot bring (`/dev/kvm` access, QEMU when not bundled): the card names exactly what is missing and how to add it; computers refuse until then | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` on every Linux host (computer-platform.ts; FU-581-02) | computers work on Linux through the extension's engine | Supported Normal Scenario: founder 2026-12-11 "many people have Linux machine as well" |
+| UC-011 | **Moved (DEC-013): its own Task on the Linux node.** User / System | Owner of a Linux node (x86_64 or arm64, not in a container) turns on the extension; an agent creates a computer | Install brings the engine; computers run in its VM and reach this node on the host's loopback, as on the Mac | the host lacks what the extension cannot bring (`/dev/kvm` access, QEMU when not bundled): the card names exactly what is missing and how to add it; computers refuse until then | New | `COMPUTER_PLATFORM_NOT_SUPPORTED` on every Linux host (computer-platform.ts; FU-581-02) | computers work on Linux through the extension's engine | Supported Normal Scenario: founder 2026-12-11 "many people have Linux machine as well" |
 | UC-012 | Operational | First start of a node after the update, with computers that ran on Docker Desktop (records, peers, containers) | their records and `computer` peers are removed and their containers in Docker Desktop are removed once, when Docker answers then; result folders kept | Docker not answering at that start: records and peers are still removed, the leftover containers are named in the log and left (stopped containers do not restart) | New | the start sweep removes this node's computers through Docker Desktop at every start | one cleanup at the update, then the node never calls Docker Desktop | Supported Normal Scenario: computers are in beta (739, 752) on Docker Desktop |
 
 ### Rejected Or Unclear Scenarios
@@ -62,7 +62,7 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-004 (Removed), UC-005 (Removed), UC-006, UC-007, UC-008, UC-010, UC-012 on macOS hosts with Apple silicon (DEC-008), and UC-011 with the same use cases on Linux hosts (DEC-002).
+UC-001, UC-002, UC-003, UC-004 (Removed), UC-005 (Removed), UC-006, UC-007, UC-008, UC-010, UC-012 on macOS hosts with Apple silicon (DEC-008). UC-011 (Linux hosts, DEC-002) moved to its own Task on the Linux node (DEC-013).
 
 ### Out Of Scope
 
@@ -70,6 +70,7 @@ UC-001, UC-002, UC-003, UC-004 (Removed), UC-005 (Removed), UC-006, UC-007, UC-0
 - Changes to Docker Desktop, its contexts, settings or VM; the founder's nodes.
 - The pre-existing exposure of the Mac's loopback services to every computer (FU-770-01).
 - Phones (FU-739-05), hosted computers (FU-739-03).
+- Linux hosts (UC-011, REQ-011, AC-010): their own Task on the Linux node (DEC-013, FU-770-08).
 - An Install card in the agent's conversation for `COMPUTER_ENGINE_UNAVAILABLE`: the error-card ticket in the 8001 node owns it (DEC-011, FU-770-04).
 
 ### Non-Goals
@@ -103,7 +104,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | REQ-008 | Off removes the extension's computers and stops the VM; Update removes them, replaces the engine and keeps working; Remove also deletes the VM, its images and every file of the extension. Docker Desktop's computers are not touched by any of these. | UC-007 | Must | clean lifecycle | extension Remove deletes `<id>/` | extensions.md |
 | REQ-009 | Windows, an Intel Mac and a node in a container show the card as not available here with the reason; computers there refuse as today. | UC-008 | Must | honest offer | contract `platforms`, `container` reason | extensions.md |
 | REQ-010 | Only redistributable open-source components are shipped (licence notices included); nothing of Docker Desktop. The engine keeps its own folders and never uses or changes the user's Docker Desktop, Docker contexts, or a Lima/Podman the user installed. | UC-001, UC-004 | Must | licence and coexistence | Apache-2.0 (Lima, Moby, Docker CLI), Ubuntu image | investigation-notes |
-| REQ-011 | On Linux hosts (x86_64 and arm64, a node not in a container) the same extension brings the engine and computers work there as on the Mac (REQ-002…REQ-008, REQ-010). What the extension cannot bring itself (access to `/dev/kvm`; QEMU, unless the design bundles it) is checked before Install and named on the card with the exact step; nothing else needs an administrator. Without the extension's engine, computers on Linux refuse with the extension named. | UC-011, UC-003 | Must | founder 2026-12-11 | Lima on Linux uses QEMU + KVM (Lima docs); P-2 on a Linux machine | DEC-002 |
+| REQ-011 | **Moved (DEC-013): its own Task on the Linux node.** On Linux hosts (x86_64 and arm64, a node not in a container) the same extension brings the engine and computers work there as on the Mac (REQ-002…REQ-008, REQ-010). What the extension cannot bring itself (access to `/dev/kvm`; QEMU, unless the design bundles it) is checked before Install and named on the card with the exact step; nothing else needs an administrator. Without the extension's engine, computers on Linux refuse with the extension named. | UC-011, UC-003 | Must | founder 2026-12-11 | Lima on Linux uses QEMU + KVM (Lima docs); P-2 on a Linux machine | DEC-002 |
 | REQ-012 | At the first start after the update, computers that ran on Docker Desktop leave nothing behind: their records and `computer` peers are removed and their containers in Docker Desktop removed once (bounded wait; when Docker does not answer, the containers are named in the log and left); result folders are kept. It runs once; afterwards no Docker Desktop call is made. Docker nodes and every other Docker Desktop container are untouched. | UC-012 | Must | computers are in beta on Docker Desktop | sandboxes→computers migration precedent (`20261207_sandboxes_to_computers`) | DEC-009 |
 
 ## Acceptance Criteria
@@ -119,7 +120,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | AC-007 | REQ-008 | UC-007 | Off / Update / Remove with a live computer | computers removed, VM stopped; Remove leaves no extension file; Docker Desktop's computers untouched | — | probe |
 | AC-008 | REQ-009 | UC-008 | Windows, an Intel Mac, node in a container | card not available, reason shown | — | unit over platform/container |
 | AC-009 | REQ-010 | UC-001 | package content | licence notices present; no Docker Desktop part; own folders only | — | package listing review |
-| AC-010 | REQ-011 | UC-011 | Linux host with KVM | Install; computers of both kinds ready; same checks as AC-002…AC-004, AC-007 | no `/dev/kvm` access or no QEMU → card names the missing step, no computer starts | P-2 on the Linux machine the PM arranges (founder's yes needed for that machine) |
+| AC-010 | **Moved (DEC-013): its own Task on the Linux node.** REQ-011 | UC-011 | Linux host with KVM | Install; computers of both kinds ready; same checks as AC-002…AC-004, AC-007 | no `/dev/kvm` access or no QEMU → card names the missing step, no computer starts | P-2 on the Linux machine the PM arranges (founder's yes needed for that machine) |
 | AC-011 | REQ-012 | UC-012 | upgrade test data: a released computers.json with a plain and a node-kind record, a `computer` peer, labelled containers in a test-owned Docker (never the user's) | records and peers gone, containers removed, folders kept, a Docker node container and an unlabelled container untouched; a second start does nothing; Docker not answering: records/peers gone, containers named in the log | — | migration test on synthesized data (TESTING.md) |
 
 ## UI, Interaction, And Experience Requirements
@@ -177,6 +178,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | DEC-010 | Refusal code when no engine | agents and the skill read it | keep `COMPUTER_DOCKER_UNAVAILABLE` / rename | Docker is no longer what is missing; the founder prefers clean names over keeping a misleading one. **Rename to `COMPUTER_ENGINE_UNAVAILABLE`**, skill table updated in the same ticket. | Solution Designer | Decided |
 | DEC-011 | How the user is asked to install the engine when an agent needs a computer | the user, at the moment of need | A: the refusal's text, relayed by the agent / B: an Install card in the conversation built here / C: B plus a one-time notice after the update | Founder 2026-12-11: the in-conversation card for a specific error comes from the error-card ticket being worked on in the 8001 node; this ticket does not wait for it ("maybe we can develop independently"). **This ticket delivers A** with the fixed code `COMPUTER_ENGINE_UNAVAILABLE` as the card's stable key; the card reads the `computer-engine` extension's current state for Install / Turn on, and offers nothing for `COMPUTER_PLATFORM_NOT_SUPPORTED` (FU-770-04). The refusal carries no extra fields: the state may change after the refusal. | Founder | Decided |
 | DEC-012 | Evidence: a real Computer Engine VM on the founder's Mac for API/E2E | AC-001…AC-005, AC-007, AC-011, R-F, QR-001/002/004/005, REQ-003 (the reworked 739/752 live suites) | A: the full run on a real VM / B: the engine suite only / C: no VM (accepted unverified) | Founder 2026-12-11, asked by the Solution Designer for API/E2E's request: "of course we want to make sure that it's working". **A**, as API/E2E proposed: test-owned built nodes in scratch folders under `/private/tmp/ab770a…` (app data real path ≤ 65 bytes); the real package from a test-signed local catalog; pinned files from `/private/tmp/ab770p3/downloads` through `AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS` (still SHA-checked; no fresh upstream download); images pulled inside the VM; one VM at a time, suites serial, `uptime` first; no command to Docker Desktop (a recording PATH shim proves it; no Docker Desktop listing); AC-011's test-owned Docker is the engine's own; at the end Remove through the product, scratch folders deleted by exact name, no `~/.lima`, `~/Library/Caches/lima`, `limactl` or VM process left. Never the founder's running app, its data, his Docker nodes or Docker Desktop. | Founder | Decided |
+| DEC-013 | Where the Linux part is built | UC-011, REQ-011, AC-010 | keep T-2 in this ticket / its own Task on the Linux node | Founder 2026-12-12: "For Linux then you should ask project task manager to send a message to the project task manager on the Linux machine to continue working there. Because we are on Mac right? If the part on Mac is finished, then this Mac ticket is done right?" The Linux part needs a Linux machine for its probe, build and tests. **Its own Task, worked by the team on the Linux node**; this ticket closes with T-1 (macOS). Context: `linux-slice-handoff.md`, FU-770-08. | Founder | Decided |
 
 ## Traceability
 
@@ -192,7 +194,7 @@ As the template: blocking findings cite a REQ/AC/UC; new behavior is a Requireme
 | REQ-008 | UC-007 | AC-007 |
 | REQ-009 | UC-008 | AC-008 |
 | REQ-010 | UC-001, UC-004 | AC-009 |
-| REQ-011 | UC-011, UC-003 | AC-010 |
+| REQ-011 | **Moved (DEC-013): its own Task on the Linux node.** UC-011, UC-003 | AC-010 |
 | REQ-012 | UC-012 | AC-011 |
 
 ## Architecture Phase Input

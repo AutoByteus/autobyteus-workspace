@@ -1,12 +1,13 @@
 # Delivery Revision Record — autobyteus-770
 
-The ticket is delivered in rounds (T-1 now, T-2 later); this file keeps one entry per delivery round.
+The ticket was delivered in rounds (T-1, then the archive after the Linux part left the ticket); this file keeps one entry per delivery round.
 
 ## Revision Index
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | `/code_reviewer` handoff after the test-code review CRR-006 Pass (source review CRR-004 Pass; API/E2E `API-REV-003` Pass at 95%) | N/A | See the entry: verified from evidence, integrated, docs synced, finalized in three repositories, no release; the ticket stays open for T-2 | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `follow-ups.md` (one evidence note), this record |
+| DR-002 | Solution Designer's request after the founder's DEC-013 (the Linux part leaves this ticket; 770 closes with T-1) | DR-001: T-1 finalized in three repositories, no release; ticket left open for T-2 | See the entry: ticket archived to `tickets/done/`, documents-only, no release | `release-deployment-report.md` (Archive Round), `handoff-summary.md`, this file |
 
 ## Revision Entries
 
@@ -26,3 +27,19 @@ The ticket is delivered in rounds (T-1 now, T-2 later); this file keeps one entr
 - Why this baseline or delivery revision was recorded: first delivery round.
 - Next recipient/action: `solution_designer` (terminal for this round; T-2 continues in the same ticket).
 - Remaining blockers, rollback concerns, or untested scope: `handoff-summary.md` › Accepted Risks And Not Tested; no release was cut; the extension package, its catalog entry and the SDK release that carries `computer_engine_stopped` are the founder's.
+
+### DR-002 — Archive: the ticket closes with T-1 (DEC-013)
+
+- Delivery round and trigger: round 2. The Solution Designer's message of 2026-12-12: the founder decided (DEC-013) that the Linux part leaves this ticket and becomes its own Task on the Linux node, and that 770 closes with T-1; archive the ticket, bring it onto `personal`, release the worktrees and branches kept for T-2.
+- Triggering upstream report, verification, or evidence: the Solution Designer's commits `58ee357f47` (`linux-slice-handoff.md`, DEC-013 in `requirements-doc.md`, the design status, FU-770-08, SR-010 in `solution-revision-record.md`) and `355d209f1d` (`follow-ups.md`: the PM's Tasks autobyteus-800, -802, -803, -804).
+- Prior authoritative result: DR-001 (T-1 finalized in three repositories, no release).
+- Current authoritative result: see `release-deployment-report.md` › Archive Round (DR-002) › Archive Finalization.
+- Docs sync report: not rerun. No code or behavior changed; documents only (`docs-sync-report.md` stands).
+- Handoff summary: `handoff-summary.md` (State and Archive updated).
+- Release/publication/deployment report: `release-deployment-report.md` (Ticket State Transition, Archive Round).
+- Integration and post-integration verification: none needed beyond the documents-only gates (hygiene, licensing, Secret Gate) on the archive commit and the merged state; the ticket branch was a fast-forward of `origin/personal`.
+- Verification (evidence judgement or user check) and finalization state: unchanged from DR-001. The founder's open checks are in the PM's Task autobyteus-801.
+- Terminal return to the Solution Designer: after the archive is on `personal` (the `send_message_to`).
+- Why this baseline or delivery revision was recorded: the ticket's scope changed (DEC-013) and it was closed.
+- Next recipient/action: `solution_designer`; the PM closes 770 once the folder is on `origin/personal` and no 770 worktree is left.
+- Remaining blockers, rollback concerns, or untested scope: none for this round; Linux is the Linux Task's.
