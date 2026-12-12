@@ -2,14 +2,14 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-024` (SR-018 passed ARCH-REV-002; SR-019 a size deviation; SR-020 UIS-006's owner, CRR-001 CR-5; SR-023 AC wording; SR-024 the failed Update's steps, CRR-005 CR-7; SR-025 update-failure recovery: the stamp's `"replacing"` marker and atomic writes, core's publish restore and leftover warning, Install clears `updateFailure` (Linux review AR27-005/006 of the shared contract; persisted-data contract change, so it goes to architecture review))
+- Current solution revision ID: `SR-027` (SR-018 passed ARCH-REV-002; SR-019 a size deviation; SR-020 UIS-006's owner, CRR-001 CR-5; SR-023 AC wording; SR-024 the failed Update's steps, CRR-005 CR-7; SR-025 update-failure recovery: the stamp's `"replacing"` marker and atomic writes, core's publish restore and leftover warning, Install clears `updateFailure` (Linux review AR27-005/006 of the shared contract; persisted-data contract change, so it goes to architecture review); SR-027 the Computer Engine role moves to extension contract version 4, because the host's side of contract 3 shipped in v1.5.16-beta.6 (DR-003, DEC-045))
 - Approved requirements baseline: `SR-016` (requirements-doc.md and shared-folders-flow.md, approved 2026-12-12 by the Solution Designer under the founder's delegation, after validating the final mock), with the clarifications SR-017 adds (DEC-032…DEC-037, UC-023, UC-024; evidence and solution details within the approved direction, listed in the revision record).
 - Behavior-defining supplements: `shared-folders-flow.md` (SR-016); the Product Team's mock, `autobyteus-web-design` branch `design/shared-folders-808` at `0ef290c6` (frozen). The Product Team closed its ticket on 2026-12-12: merged into the design repo's `personal` (`cf2251e8`; `0ef290c6` is its ancestor); nothing in the UI reference changed after `0ef290c6`. Its UI/UX spec and screenshots are at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/`. Mock limits stated by the Product Team: OS windows are drawn stand-ins; the Computers tab's run computers come from fixtures; Books' window is a browser tab; the Nodes row shows "Starting…" without download progress (the progress is on the card); sizes, times and versions are illustrative.
 - User approval of the design: **required by the Task** ("the founder approved requirements, design and mock"). Under the founder's standing rule of 2026-12-08 (global memory `founder-rule-architecture-pass-is-design-approval.md`: "if architecture reviewer approves, then it's approval"), the architecture reviewer's Pass is that approval. **State: Approved**: ARCH-REV-002 passed SR-018 (`507a322ab2`, 10/10) on 2026-12-12; under the founder's rule this is his design approval. The founder is told the data contract and the outcome in plain words.
 - Design status: `Approved` (ARCH-REV-002 Pass of SR-018; ARCH-REV-003 Pass of SR-025, `dd98ab1d03`, 10/10, 2026-12-12, implementation notes 6–7).
 - Canonical investigation notes: `tickets/in-progress/autobyteus-808-share-any-folder/investigation-notes.md` (architecture rows A-01…A-16 added with this spec).
 - Authorities read (2026-12-12): `.claude/skills/solution-designer/references/design-principles.md` (in full); the project's `DESIGN.md` (worktree root, in full); `references/design-examples.md` Example 12 and Case Studies 1–12; `templates/design-spec-template.md`; `autobyteus-server-ts/docs/design/node_access_model.md` §1–3; `autobyteus-server-ts/docs/design/data_migration_guideline.md` §2; `GLOSSARY.md` "Computers"; `autobyteus-server-ts/docs/modules/extensions.md` (lifecycle, Computer Engine) and `computers.md` (outline).
-- Project design-principle conflicts or discrepancies: none found. DESIGN.md rule 9's second exception (the extension contract) covers C-2: it is unreleased (contract version 3 is not yet released, autobyteus-801), so it changes in place.
+- Project design-principle conflicts or discrepancies: none found. DESIGN.md rule 9's second exception (the extension contract) covers C-2. Corrected at SR-027 (DR-003): contract version 3's host side **has shipped** (v1.5.16-beta.6, beta.7 and beta.8 support `[1, 2, 3]` and send `{path, writable}`), although no Computer Engine package was ever published (none in the catalog of `autobyteus-extensions` main, no `computer-engine-*` tag). My SR-017 premise "contract v3 is unreleased" was checked against the engine package only, not against the released apps. So C-2's change is a new `contractVersion` 4, as the exception requires for a change an older AutoByteus cannot handle; it is not changed in place.
 
 ## Current-State Read
 
@@ -22,7 +22,7 @@ Today (`a8d348cd22`), a computer is an agent's temporary container in the Comput
 - **The app.** The Computers tab lists the viewed run's computers through `GET /rest/computers?runId` (`api/rest/computers.ts:9-19`, `ComputersPanel.vue`, `useRunComputers`). Settings → Extensions shows the engine's card (`ExtensionsManager.vue`); a core panel can sit inside a card (`VoiceMicrophonePanel`, `ExtensionsManager.vue:44`). A controlled node is a desktop node entry plus an owner credential kept by Electron (`nodeConnectService.ts`, `nodeCredentialStore.ts`); a node is added under control by its access code (`useAddWithAccessCode.ts`), and opened in its own window (`nodeListStore.openNode`, `openNodeWindow`).
 - **The engine package** (`autobyteus-extensions@ac4ed3d`, `computer-engine/server/index.mjs`): `start {hostFolders}` rewrites the VM's `lima.yaml` from stopped with `location` + `writable` (`:166-193`, `:485-507`). `install` deletes and recreates the VM whenever any pin differs (`isSetUp` compares all four pins, `:262-268`; `setUp` calls `deleteVm`, `:405-437`). Its status text says "starts when an agent creates a computer" (`:69`); its page never reports its height (flow §7).
 
-Constraints the target respects: Lima mounts are fixed while the VM runs (both OS; investigation notes); an option change on a kept mount point applies one start late (Mac P-1b, Linux P-2c); the VM can write the whole computers folder, so nothing the node trusts may live there (A-03); the node's stop is a forced VM stop within 5 s (DEC-023); DESIGN.md rule 7 (bad data contained), rule 9 (C-2 is the extension contract, unreleased: changed in place), rule 13 (contract first).
+Constraints the target respects: Lima mounts are fixed while the VM runs (both OS; investigation notes); an option change on a kept mount point applies one start late (Mac P-1b, Linux P-2c); the VM can write the whole computers folder, so nothing the node trusts may live there (A-03); the node's stop is a forced VM stop within 5 s (DEC-023); DESIGN.md rule 7 (bad data contained), rule 9 (C-2 is the extension contract; its host side shipped with contract 3, so C-2's change is contract version 4, SR-027), rule 13 (contract first).
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -66,7 +66,7 @@ The raw log is the investigation notes, rows A-01…A-16. The decisions they sup
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001…UC-007, UC-010…UC-018, UC-020…UC-022; UC-008, UC-009, UC-023, UC-024 passing through. Areas: `autobyteus-server-ts/src/computers/`, `src/agent-tools/computers/`, `src/api/rest/` (computers, shared folders), `src/api/security/node-route-permissions.ts`, `src/extensions/services/` (the stopping reason; SR-025: `updateFailure`, Install clears it), `src/extensions/packages/extension-package-installer.ts` (SR-025: publish restore, leftover warning), `src/compositions/computer-composition.ts` and the composition root's construction order, `src/application-computers/studio-application-computer-service.ts` (owner union); `autobyteus-web` stores, settings panels, the Computers tab, the extension card's confirms, the Electron picker, texts; `autobyteus-extensions/computer-engine/`; `autobyteus-skills/autobyteus-computers/SKILL.md`; docs.
+- In scope: UC-001…UC-007, UC-010…UC-018, UC-020…UC-022; UC-008, UC-009, UC-023, UC-024 passing through. Areas: `autobyteus-server-ts/src/computers/`, `src/agent-tools/computers/`, `src/api/rest/` (computers, shared folders), `src/api/security/node-route-permissions.ts`, `src/extensions/services/` (the stopping reason; SR-025: `updateFailure`, Install clears it), `src/extensions/packages/extension-package-installer.ts` (SR-025: publish restore, leftover warning), `src/extensions/domain/extension-description.ts` (SR-027: contract version 4), `src/compositions/computer-composition.ts` and the composition root's construction order, `src/application-computers/studio-application-computer-service.ts` (owner union); `autobyteus-web` stores, settings panels, the Computers tab, the extension card's confirms, the Electron picker, texts; `autobyteus-extensions/computer-engine/` and the packer's role check (SR-027); `autobyteus-skills/autobyteus-computers/SKILL.md`; docs.
 - Derived consumers of changed structures (Principle 14):
   - `ComputerRecord` → `ComputerSummary` (`summaryOf`), the application service's `ownerOf`/`list` (reads the owner union; user-owned computers belong to no application), the lifecycle relay (unchanged filter), `desktopTarget` (unchanged: `ready` only), the idle sweep (kept → stop), the start sweep (kept spared), `notePeerActivity` (unchanged lookup by `node.nodeId`).
   - `HostFolder` (+`mountPoint`) → `ComputerEngineRole.start` (unchanged pass-through), the package's `hostFoldersOf`/`vmYaml`, and the Linux build's `mountPointOf` (autobyteus-27, informed directly).
@@ -250,7 +250,7 @@ Examples:
 
 `vmPathOf(path, writable) = (writable ? "/host/w" : "/host/r") + path`, one function in `computer-folders.ts`. AutoByteus-Shared and the computers folder are always shared writable with the VM (`/host/w…`): "Read" inside AutoByteus-Shared is the container's read-only bind (REQ-003). A container's bind source is `vmPathOf(entry) + (the path below the entry)`. An access change gives the folder a new mount point, so it applies at the next start, never one start late (P-1b, P-2c).
 
-C-2 (`start`'s input; the package boundary; unreleased contract v3, changed in place):
+C-2 (`start`'s input; the package boundary; **extension contract version 4**, SR-027, DEC-045):
 
 ```json
 { "hostFolders": [
@@ -266,6 +266,14 @@ C-2 (`start`'s input; the package boundary; unreleased contract v3, changed in p
 | `mountPoint` | its place in the VM (`vmPathOf`) | same | package `mountPointOf` (checks: absolute, under `/host/r/` or `/host/w/`, normalized, no `..`; else the start refuses), `vmYaml` (`mountPoint`) |
 
 The answer (`{dockerCommand, dockerHost, dockerConfig}`) is unchanged.
+
+The version boundary (SR-027, DR-003, DEC-045). Released apps v1.5.16-beta.6…beta.8 support contract versions `[1, 2, 3]`, take `provides: "computer-engine"` from version 3, and send `start` the 770 folders as `{path, writable}`, the broad roots, with no `mountPoint`. With this package at version 3, such an app finds the engine available, installs it, and every start is refused ("start refuses the mount point undefined"; `evidence/delivery/published-host.log`). An app-first release does not help, because installed apps read the same signed catalog. So:
+- **Contract version 4** = version 3 plus, for the `computer-engine` role: `start`'s `hostFolders` are the folders the node lists (AutoByteus-Shared, the Shared folders list, the computers folder; never the broad roots), each with `mountPoint`. A released app (≤ 3) shows the engine as "Needs a newer AutoByteus" (`newerAutoByteus`) before Install; nothing is installed.
+- Core: `SUPPORTED_CONTRACT_VERSIONS = [1, 2, 3, 4]`; `ROLE_CONTRACT_VERSION["computer-engine"] = 4`. A version-3 description that names `computer-engine` provides no role, as a version-2 one does today. None was ever published; this only affects developer and test packages of 770.
+- The package: `extension.json` `contractVersion: 4`. The packer (`scripts/lib/extension-package.mjs`) accepts `provides: "computer-engine"` only from version 4. The catalog entry, when the engine is published (not in this ticket: no release), carries 4.
+- The engine does not guess a `mountPoint` for a folder without one. Deriving it from `path` would accept the released apps' broad roots (`/Users`, `/Volumes`, `/private`…), which AC-004/AC-005 forbid. A start without `mountPoint` stays refused (unchanged).
+- The Linux build (autobyteus-27) declares the same version 4 for the same C-2. It is told at 808's merge, with the final hashes (the founder's timing).
+- Not affected: the stamp and the engine's data. The engine package was never published, so C-D and the persisted-data decisions below keep their "unreleased package" basis. Core's records, as released, keep theirs (`computer-records-store.ts`).
 
 ### C-D. The engine package's stamp (stored, package-internal)
 
@@ -788,6 +796,7 @@ Server (`autobyteus-server-ts/`):
 | `src/api/rest/shared-folders.ts` | Add | route | C-E shared folders | — |
 | `src/api/rest/index.ts` | Modify | wiring | registers both | — |
 | `src/api/security/node-route-permissions.ts` | Modify | gate | owner rows (prefixes) | exact `/rest/computers` row |
+| `src/extensions/domain/extension-description.ts` | Modify (SR-027) | extensions | `SUPPORTED_CONTRACT_VERSIONS = [1, 2, 3, 4]`, `ROLE_CONTRACT_VERSION["computer-engine"] = 4`, the doc comment for version 4 (C-2's boundary) | — |
 | `src/extensions/services/extension-manager.ts` | Modify (SR-024, SR-025) | extensions | `updateFailures` holds `{version, message}`; the item's `updateFailure` (C-J); `message` text unchanged; `onStopping`, `onRemoved` unchanged; SR-025: `install` clears `updateFailures` with `installFailures`; `runUpdate`/`runInstall` log `swapIn`'s `leftover` as a warning line, not a failure (C-J) | — |
 | `src/extensions/packages/extension-package-installer.ts` | Modify (SR-025) | extensions | `swapIn` restores `package.old` when the publish rename fails and throws (naming both errors if the restore fails too); returns `{ leftover: string \| null }` when only removing `package.old` fails (C-J) | — |
 | `src/extensions/domain/extension-item.ts`, `src/api/graphql/types/extensions.ts` | Modify (SR-024) | extensions | `updateFailure` field and its GraphQL type | — |
@@ -824,8 +833,9 @@ Engine package (`autobyteus-extensions/computer-engine/`):
 | --- | --- | --- |
 | `server/index.mjs` | Modify | `hostFoldersOf` (+`mountPoint` check), `mountPointOf`, `vmYaml` (`mountPoint`, the stamp's image), stamp C-D, `install` in-place update, `TEXT.stopped` "Stopped: starts when a computer starts"; SR-025: `writeStamp` atomic (temp file + rename) and the `"replacing"` marker before the in-place update's first replacement (C-D). Size: up to 600 effective lines, by the deviation above (SR-019, raised SR-025). |
 | `ui/index.html` | Modify | `{resize}` postMessage; "How it works" text (flow §7) |
-| `extension.json` | Modify | catalog description (flow §7) |
-| package tests | Modify/Add | update from older pins (scripted limactl/docker), stamp shapes, mountPoint refusals |
+| `extension.json` | Modify | catalog description (flow §7); `contractVersion: 4` (SR-027) |
+| `scripts/lib/extension-package.mjs` (repo root) | Modify (SR-027) | `provides: "computer-engine"` needs `contractVersion >= 4` |
+| package tests | Modify/Add | update from older pins (scripted limactl/docker), stamp shapes, mountPoint refusals; SR-027: the description is version 4 and the packer refuses `computer-engine` at 3 |
 
 Skill (`autobyteus-skills/autobyteus-computers/SKILL.md`): Modify: the list, `{name}`, ask the user (NOT_LISTED / PENDING texts), `list_computers`, `computerName`, never delete a user's computer.
 
@@ -951,6 +961,9 @@ Dead code in touched files: none found beyond the above (checked by reading each
 | REQ-026 only removing `package.old` fails (AR27-006, SR-025) | Pass | the Update succeeded: logged warning, no `updateFailure`, part started; the next swap removes the leftover first |
 | UC-023 application computers | Pass | owner `run`; relay unchanged |
 | UC-024 stopped kept in the tab | Pass | stopped tile; `desktopTarget` null |
+| Released app v1.5.16-beta.6…8 meets this engine in the catalog (DR-003, SR-027) | Fixed (SR-027) | SR-017 assumed contract 3 unreleased; the released apps would install it and fail every start. Now: `contractVersion` 4 is outside their `[1, 2, 3]` → `newerAutoByteus`, "Needs a newer AutoByteus", no Install |
+| This app meets this engine (SR-027) | Pass | 4 supported; `computer-engine` from 4 → the role; `start` gets the listed folders with `mountPoint` (AC-004/005) |
+| This app meets a 770 version-3 engine package (developer/test only) | Pass | available, but provides no role (below 4), so no computer starts on it; none was published |
 | DEC-032 relay offer changed | Pass | `applied.environment` differs → rebuild |
 | Overlap check settled | Pass | three passes |
 | Dependencies used by a spine | Pass | each row cites its spine |
@@ -959,6 +972,10 @@ Dead code in touched files: none found beyond the above (checked by reading each
 
 ## Guidance For Implementation
 
+- Contract version 4 (SR-027, DEC-045). Change the engine's version and the role's minimum together, in core, the package, the packer, and every test fixture that describes the engine as version 3. Fixtures that use a version-3 description to test the role go to 4. The server fixtures are `tests/unit/extensions/extension-availability.test.ts`, `extension-manager.test.ts`, `tests/unit/runtime-handover-notices/runtime-handover-notice-builder.test.ts` and `tests/e2e/computers/helpers/test-engine.ts`; the package's are `tests/computer-engine.test.mjs`. Update the docs: `docs/modules/extensions.md` (the version list and the Computer Engine paragraph) and `docs/modules/computers.md`. Proof:
+  - durable tests: core (a version-4 engine is available and provides the role; a version-3 description naming `computer-engine` provides none; version 5 is `newerAutoByteus`) and the package (description version 4; the packer refuses `computer-engine` at 3);
+  - released apps: the delivery check `evidence/delivery/check-published-host.mjs` run again on v1.5.16-beta.6, beta.7 and beta.8 against the version-4 manifest must give `unavailableReason: "newerAutoByteus"` before Install on each, kept in the ticket's evidence;
+  - this app with this engine: the real-VM start shows only the intended mounts (AC-004/AC-005), on the final pair.
 - Reproduction to start from: none (feature). Start from the contract tests: `computer-folder-refusals` (identity cases on real temporary folders, AC-002), `SharedFolders` (add, limits, nesting, waiting, resolve, unreadable file), records store (unreadable entries), container spec equality, kept state machine transitions, the package's in-place update with scripted `limactl`/`docker`.
 - Keep `ComputerManager`'s serialized-step discipline for every new transition; announce nothing for kept computers beyond today's events.
 - UIS-006 (SR-020, DEC-039): the Agents page owns its empty state. With no agents at all and no search, in any window other than this computer's own, it shows the mock's centered empty state ("Books has no agents yet" / "It is a separate AutoByteus with its own agents. Make its first one here." / New agent), named after that window's node. A kept computer's window (Open its AutoByteus, or the Nodes page's Open) is the case the mock draws (VIS-049, VIS-052). The window does not need to know the node is a computer: the line is true of every other node, so one rule serves all. This computer's own window keeps today's empty state.

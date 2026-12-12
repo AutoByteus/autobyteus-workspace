@@ -16,3 +16,6 @@ The final package-side contracts the Linux build takes are in design-spec.md:
 
 ## Added at SR-025 (send at 808's merge, not before: the founder's word)
 - AR27-005 and AR27-006 are taken into 808 (DEC-043). The stamp rule (design-spec C-D) is part of the shared package: `"replacing"` before the first replacement, atomic stamp writes. Core's `swapIn` restore and leftover warning, and Install clearing `updateFailure`, are in core. The Linux build takes them as merged; no Linux core fork is needed.
+
+## Added at SR-027 (send at 808's merge, not before)
+- The Computer Engine role now needs extension contract version 4 (DEC-045). Released apps v1.5.16-beta.6…8 support `[1, 2, 3]` and send `{path, writable}` with no `mountPoint`. The Linux engine's `extension.json` must declare `contractVersion: 4`; the packer refuses `computer-engine` below 4. C-2 itself is as written.

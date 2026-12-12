@@ -72,3 +72,27 @@ Classification: unchanged, Large / High (a persisted-data contract and the core 
 What to review: whether the marker rule closes AR27-005 for every crash point (host rename, VM start, guest script, stamp write), whether `swapIn`'s restore and leftover outcomes close AR27-006 without new partial states, and whether the texts are true in both outcomes.
 
 State of the rest: implementation and CRR-006 (`4c529d47c2`) are on SR-024. API/E2E defers real-VM and failed-update runs until the SR-025 build passes code review. After the Pass: `/implementation_engineer` builds it (package, core, web), code review, then API/E2E on one committed tree.
+
+## Round 4: SR-027 (extension contract version 4; after delivery DR-003)
+
+Trigger: delivery DR-003 (Blocked, Design Impact). The released apps v1.5.16-beta.6, beta.7 and beta.8 support extension contract `[1, 2, 3]`. They take the `computer-engine` role from 3 and send `start` `{path, writable}` broad roots with no `mountPoint`. A version-3 engine would be available to them, and every start would be refused (`evidence/delivery/published-host.log`, reproduced on all three tags with `evidence/delivery/check-published-host.mjs`). No engine package was ever published. My SR-017 premise ("contract v3 is unreleased, changed in place") had checked only the engine side.
+
+What changed (design-spec.md; DEC-045 in requirements-doc.md; SR-027 in solution-revision-record.md):
+- C-2 is extension contract version 4: version 3 plus, for the role, `hostFolders` = the listed folders with `mountPoint`. A new "version boundary" paragraph under C-2 covers:
+  - core: `SUPPORTED_CONTRACT_VERSIONS = [1,2,3,4]`, `ROLE_CONTRACT_VERSION["computer-engine"] = 4`;
+  - the package: `contractVersion: 4`;
+  - the packer: the role from 4;
+  - the catalog: 4 when the engine is published, which is not in this ticket;
+  - no `mountPoint` fallback, since it would mount the broad roots, against AC-004/005;
+  - Linux: 4, told at merge;
+  - the stamp and data decisions unchanged: the engine is still unreleased.
+- The file mapping (`extension-description.ts`, `extension.json`, the packer, package tests), the Change Scope, three walk rows (released app, this app, a 770 version-3 dev package), and Guidance listing the fixtures, docs and the proof:
+  - durable tests in core and the package;
+  - the released-host check re-run giving `newerAutoByteus` on all three tags;
+  - the real-VM mounts on the final pair.
+
+Requirements: intended behavior is unchanged for this app. Released apps get DESIGN.md rule 9's "Needs a newer AutoByteus". Decided by me; the founder is informed.
+
+Classification: Large / High (an extension contract boundary across released versions) → `/architecture_reviewer`.
+
+What to review: whether version 4 is the right boundary under rule 9's second exception; whether a version-3 `computer-engine` description providing no role is correct for the unpublished 770 packages; and whether the proof set covers released apps, this app and the Linux build.
