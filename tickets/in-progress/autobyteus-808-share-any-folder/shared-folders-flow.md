@@ -68,7 +68,7 @@
 
 1. **The Computers list** is on the Computer Engine's page, beside Shared folders. It shows every computer of this node:
    - **yours (kept):** its name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
-   - **agents' (temporary):** which agent and conversation made it, with **Open**, **Keep** (it becomes yours) and **Close**.
+   - **agents' (temporary):** which agent and conversation made it, with **Open** (look in, or step in, for example to log in for the agent) and **Close** (asked first). No Keep: a computer that stays is made with New computer.
    - With no computer yet: a short line on what a computer is, and **New computer**.
 2. **New computer:**
    - the user gives a name and chooses the kind:
