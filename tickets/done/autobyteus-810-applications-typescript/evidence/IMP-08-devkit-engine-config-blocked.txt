@@ -1,0 +1,47 @@
+# IMP-08 — devkit test:engine-config on the fresh clone: BLOCKED by this machine's runtime sign-in (not a code result)
+# Command: pnpm -C autobyteus-application-devkit test:engine-config (prepare builds the server and devkit); AUTOBYTEUS_* removed
+# Commit: df06fa4152 (fresh clone /tmp/ab810-impl-fresh); macOS (Darwin 25.5.0), Node 22.23.1; 2026-12-12
+# Result: tests 33, pass 7, fail 26.
+#  - 25 failures: the test starts the built standalone host, which exits 1 with
+#    "Application setup is required: configuration-probe/slot:probeTeam: Not signed in on this node. Run `agy` to sign in."
+#    The probe team's runtime needs a sign-in on this machine; this ticket changes no runtime or setup code.
+#  - 1 failure (test 3, `config --dev`): its last assertion expects `greeting = while running`, the value test 2
+#    writes on the start data dir while its host runs; test 2's host could not start (above), so the value is the default.
+# The 7 that pass do not start a host (refusals, the export shape, the lock wait).
+# Result lines, in order:
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+not ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+not ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 5 - the export translates every field kind into the frozen result shape
+ok 6 - an action the engine does not know refuses the whole call before anything is opened or written
+ok 7 - an older data dir whose application folder still has its released name is refused until a host prepares it
+ok 8 - a lock released soon is waited out: the command finishes after the release and saves its value
+ok 9 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+not ok 10 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+not ok 11 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+not ok 12 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+not ok 13 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+not ok 14 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+not ok 15 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+not ok 16 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+not ok 17 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+not ok 18 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+not ok 19 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+not ok 20 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+not ok 21 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+not ok 22 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+not ok 23 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+not ok 24 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+not ok 25 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+not ok 26 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+not ok 27 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+not ok 28 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+not ok 29 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+not ok 30 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+not ok 31 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+not ok 32 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+not ok 33 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+# tests 33
+# pass 7
+# fail 26

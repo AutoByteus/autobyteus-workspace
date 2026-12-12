@@ -1,0 +1,122 @@
+# API-04b gated standalone-host E2E files on ENV-1 (fresh clone b3dd5ccecd), scripts/api-04b-gated-host-e2e.sh; env -i PATH HOME=/private/tmp/ab810-api/home-e2e2 TMPDIR USER LANG + RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_APP_TOOL_SEARCH_E2E=1; local scripted inference, no credentials; 2026-12-12
+# Look for: "Test Files  3 passed (3)", "Tests  7 passed (7)", "== API-04b vitest exit 0"; NAT-4 "the host's console holds no warning"
+
+# API-04b commit b3dd5ccecd; Sat Dec 12 17:00:06 CET 2026; HOME=/private/tmp/ab810-api/home-e2e2; load:  16.03 20.24 31.23
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /private/tmp/ab810-api/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab810-api/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 3ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 0ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-4 the host's console holds no warning about a tool without a definition 0ms
+stdout | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+{"result":"Pass","error":null,"terminate":{"runId":"busy_stop_bq284_96676_1797091213965_55137f38cf864ecab766113ff1de590e","result":{"success":true,"message":"Agent run terminated successfully."},"elapsedMs":808,"foregroundGone":true},"shutdown":{"exit":{"code":0,"signal":null,"at":1797091219737},"elapsedMs":841,"survivors":[],"markedLeft":[]},"history":{"terminatedRun":{"runId":"busy_stop_bq284_96676_1797091213965_55137f38cf864ecab766113ff1de590e","terminatedAt":"2026-12-12T16:00:17.733Z","isActive":false},"shutdownRun":{"runId":"busy_stop_bq284_96676_1797091213965_b5e95b083f404f449cdefcb1067bf9d5","terminatedAt":null,"isActive":false}},"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 8320ms
+stdout | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn
+{"result":"Pass","error":null,"applicationTerminate":{"bindingId":"8fecc5d5-c225-49d7-a01a-747ec4953447","result":{"binding":{"bindingId":"8fecc5d5-c225-49d7-a01a-747ec4953447","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"busy-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:24.886Z","updatedAt":"2026-12-12T16:00:25.746Z","terminatedAt":"2026-12-12T16:00:25.746Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_e90b9b093ee1418e98ba060bdab3d588","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"elapsedMs":211},"roundTripMs":222,"foregroundGone":true},"close":{"exitCode":0,"closed":true,"elapsedMs":617},"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn 4272ms
+stdout | tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+{"case":"native-standalone-host-shutdown","date":"2026-12-12T16:00:26.711Z","own":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA","steps":[{"step":"host IPC","value":{"kind":"ready","url":"http://127.0.0.1:57732","model":"shutdown-fixture:lmstudio@127.0.0.1:57553"},"at":"2026-12-12T16:00:30.888Z"},{"step":"model","value":{"calls":1,"turn":1,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-12T16:00:31.525Z"},{"step":"application start","value":{"result":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:31.254Z","updatedAt":"2026-12-12T16:00:31.254Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-12T16:00:31.780Z"},{"step":"model","value":{"calls":2,"turn":1,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-12T16:00:32.366Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-12T16:00:31.513Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_STARTED"}}]},"at":"2026-12-12T16:00:32.465Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-12T16:00:31.513Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-12T16:00:32.461Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":3,"observedAt":"2026-12-12T16:00:32.462Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-12T16:00:32.550Z"},{"step":"application end","value":{"result":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:31.254Z","updatedAt":"2026-12-12T16:00:33.450Z","terminatedAt":"2026-12-12T16:00:33.450Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-12T16:00:33.488Z"},{"step":"run end stopped its commands","value":{"elapsedMs":896},"at":"2026-12-12T16:00:33.491Z"},{"step":"live work","value":{"turn":1,"binding":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:31.254Z","updatedAt":"2026-12-12T16:00:31.254Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":99779,"port":57775,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-0.json","anchor":99745},{"pid":99813,"port":57776,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-1.json","anchor":99780}]},"at":"2026-12-12T16:00:33.491Z"},{"step":"model","value":{"calls":3,"turn":2,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-12T16:00:33.800Z"},{"step":"application start","value":{"result":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:33.670Z","updatedAt":"2026-12-12T16:00:33.670Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-12T16:00:33.935Z"},{"step":"model","value":{"calls":4,"turn":2,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-12T16:00:34.278Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-12T16:00:31.513Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-12T16:00:32.461Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":3,"observedAt":"2026-12-12T16:00:32.462Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-12T16:00:33.797Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","displayName":null},"event":{"type":"TURN_STARTED"}}]},"at":"2026-12-12T16:00:34.367Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-12T16:00:31.513Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-12T16:00:32.461Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":3,"observedAt":"2026-12-12T16:00:32.462Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"74ea1f2c-3db9-4609-942a-97811c9b6040","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_fba6b0b51ba7436da84b9095f1dfbcf2","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-12T16:00:33.797Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-12T16:00:34.365Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":3,"observedAt":"2026-12-12T16:00:34.366Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-12T16:00:34.448Z"},{"step":"live work","value":{"turn":2,"binding":{"bindingId":"9aabfd46-5c27-4372-b7ee-8876ca6917d5","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-12T16:00:33.670Z","updatedAt":"2026-12-12T16:00:33.670Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_63cab947fd454abbac21b89808d41dcf","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":1031,"port":57800,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-0.json","anchor":990},{"pid":1066,"port":57801,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-1.json","anchor":1033}]},"at":"2026-12-12T16:00:34.466Z"},{"step":"host IPC","value":{"kind":"closed"},"at":"2026-12-12T16:00:35.207Z"},{"step":"post close","value":[{"pid":99779,"port":57775,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-0.json","anchor":99745,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":99813,"port":57776,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-1.json","anchor":99780,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":1031,"port":57800,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-0.json","anchor":990,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1066,"port":57801,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-1.json","anchor":1033,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"at":"2026-12-12T16:00:35.232Z"}],"hostPid":99259,"elapsedMs":764,"observations":[{"pid":99779,"port":57775,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-0.json","anchor":99745,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":99813,"port":57776,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-1-1.json","anchor":99780,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":1031,"port":57800,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-0.json","anchor":990,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1066,"port":57801,"receipt":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/native-standalone-shutdown-zzJBzA/workspace/listener-2-1.json","anchor":1033,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"sentinel":200,"data":"preserve owned data","result":"Pass","childrenAbsent":true,"rootRemoved":true}
+
+ ✓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources 8619ms
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  17:00:07
+   Duration  27.54s (transform 145ms, setup 231ms, import 32ms, tests 26.56s, environment 0ms)
+
+== API-04b vitest exit 0 Sat Dec 12 17:00:35 CET 2026

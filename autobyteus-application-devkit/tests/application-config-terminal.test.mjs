@@ -31,8 +31,10 @@ const skip = hasPty ? false : 'a pseudo-terminal needs python3 with its pty modu
 
 /**
  * Runs `node cli.js <args>` as the child of a pseudo-terminal. `steps` is a list of `{ wait, send }`: wait until the
- * terminal output contains `wait`, then type `send` byte for byte. Returns the exit code and everything the terminal
- * showed (what a person would have seen on screen).
+ * terminal output contains `wait`, then type `send` byte for byte (or `hex`, the bytes as hex). An empty `send` only
+ * waits: nothing is written, so a last step can wait for the command's final output after it has exited. Any other
+ * write after the command has exited still fails the run. Returns the exit code and everything the terminal showed
+ * (what a person would have seen on screen).
  */
 const PTY_DRIVER = `
 import json, os, pty, select, sys, time
@@ -68,7 +70,9 @@ for step in steps:
             pass
         break
     time.sleep(step.get('pause', 0.15))
-    os.write(fd, bytes.fromhex(step['hex']) if 'hex' in step else step['send'].encode())
+    # An empty \`send\` only waits: the command may have exited after its last line, and a pty write then fails (EIO).
+    if 'hex' in step or step['send']:
+        os.write(fd, bytes.fromhex(step['hex']) if 'hex' in step else step['send'].encode())
 pump(None, 0)
 # let the command finish and drain what it prints
 end = time.time() + 120

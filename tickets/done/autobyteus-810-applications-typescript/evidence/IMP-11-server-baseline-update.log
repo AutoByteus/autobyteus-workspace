@@ -1,0 +1,41 @@
+# IMP-11 — server typecheck baseline update after the examples moved their tests (5 rows removed)
+# Command: pnpm -C autobyteus-server-ts typecheck:update-baseline
+# Commit: working tree of 2e976973bd (the commit includes the updated typecheck-baseline.json)
+# Environment: macOS (Darwin 25.5.0), Node 22.23.1; 2026-12-12
+
+> autobyteus-server-ts@0.1.1 typecheck:update-baseline /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/autobyteus-server-ts
+> pnpm prepare:source && node ./scripts/typecheck.mjs --update-baseline
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 165ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 860 errors, exit 2, 34.8s
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/brief-studio-renderer-semantic-artifacts.test.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/socratic-lesson-target-projection.test.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/socratic-live-tutor-session.test.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (0, baseline 4)
+[typecheck] production errors: 0; test-file errors: 860 in 278 files (baseline 869 in 283 files)
+[typecheck] baseline written: 860 errors in 278 files (was 869 in 283)

@@ -1,3 +1,4 @@
+import type { Writable } from "node:stream";
 import type { ApplicationFolderStore } from "../../application-storage/stores/application-folder-store.js";
 import { ApplicationRunOwners } from "../../application-orchestration/services/application-run-owners.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
@@ -105,6 +106,8 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
   /** autobyteus-752: the host's computers for applications (the backend's `context.computers`, Stop's and run deletion's removal steps). */
   computers: ApplicationComputerService;
+  /** autobyteus-810: where each application worker's stderr is also written (the standalone host's stderr), or `null`. */
+  workerStderrEcho: Writable | null;
 }>;
 
 export const createApplicationOrchestrationServices = (
@@ -245,6 +248,7 @@ export const createApplicationOrchestrationServices = (
     computers: input.computers,
     controller: input.engineController,
     stopMarks: input.stopMarks,
+    workerStderrEcho: input.workerStderrEcho,
   });
   const eventDispatchService = new ApplicationExecutionEventDispatchService({
     applicationBundleService: input.bundleService,

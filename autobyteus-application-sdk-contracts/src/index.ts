@@ -21,6 +21,7 @@ import type {
 } from "./application-agent-bindings.js";
 import type { ApplicationWebSocketRouteDefinition } from "./application-websockets.js";
 import type { ApplicationConfiguration } from "./application-configuration.js";
+import type { ApplicationDeclaredAgentToolInputs } from "./application-declared-types.js";
 import type { ApplicationComputers } from "./application-computers.js";
 import type {
   ApplicationAgentToolHandlerContext,
@@ -42,6 +43,8 @@ export * from "./application-agent-tools.js";
 export * from "./application-configuration.js";
 export * from "./application-page.js";
 export * from "./application-computers.js";
+export * from "./application-declared-types.js";
+export * from "./application-backend-calls.js";
 
 export const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION = "1" as const;
 export const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION = "7" as const;
@@ -281,29 +284,45 @@ export type ApplicationPublishedArtifacts = {
   }) => Promise<string | null>;
 };
 
-export type ApplicationHandlerContext = {
+/**
+ * What every handler receives. `M` is the application's declared manifest (autobyteus-810, see
+ * `application-declared-types.ts`): it types `configuration`. The default (`undefined`) is the untyped context the host
+ * builds; the backend SDK passes the app's declarations.
+ */
+export type ApplicationHandlerContext<M = undefined> = {
   requestContext: ApplicationRequestContext | null;
   storage: ApplicationStorageContext;
   publishNotification: (topic: string, payload: unknown) => Promise<void>;
   agentExecution: ApplicationAgentExecution;
   agentResources: ApplicationAgentResources;
   publishedArtifacts: ApplicationPublishedArtifacts;
-  configuration: ApplicationConfiguration;
+  configuration: ApplicationConfiguration<M>;
   /** The application's computers (Studio only; a standalone host answers `COMPUTERS_NEED_STUDIO`). */
   computers: ApplicationComputers;
 };
 
-export type ApplicationAgentToolContext = ApplicationHandlerContext
+export type ApplicationAgentToolContext<M = undefined> = ApplicationHandlerContext<M>
   & ApplicationAgentToolHandlerContext;
 
-export type ApplicationAgentToolHandler = (
-  input: Readonly<Record<string, unknown>>,
-  context: ApplicationAgentToolContext,
-) => Promise<ApplicationAgentToolResult> | ApplicationAgentToolResult;
+/**
+ * The handler of agent tool `N`. Its input is the tool's declared `inputSchema` as a type when `M` declares it, else
+ * an input record. Declared as a method, so a handler may name a narrower input; the host has already checked the
+ * input against the declared schema.
+ */
+export type ApplicationAgentToolHandler<
+  M = undefined,
+  N extends keyof ApplicationDeclaredAgentToolInputs<M> & string = keyof ApplicationDeclaredAgentToolInputs<M> & string,
+> = {
+  bivarianceHack(
+    input: ApplicationDeclaredAgentToolInputs<M>[N],
+    context: ApplicationAgentToolContext<M>,
+  ): Promise<ApplicationAgentToolResult> | ApplicationAgentToolResult;
+}["bivarianceHack"];
 
-export type ApplicationAgentToolHandlerMap = Readonly<
-  Record<string, ApplicationAgentToolHandler>
->;
+/** One handler per declared tool (any names while `M` is untyped). */
+export type ApplicationAgentToolHandlerMap<M = undefined> = {
+  readonly [N in keyof ApplicationDeclaredAgentToolInputs<M> & string]: ApplicationAgentToolHandler<M, N>;
+};
 
 export type ApplicationRouteRequest = {
   method: ApplicationRouteMethod;
@@ -326,34 +345,38 @@ export type ApplicationGraphqlRequest = {
   variables?: Record<string, unknown> | null;
 };
 
-export type ApplicationQueryHandler<TInput = unknown, TResult = unknown> = (
-  input: TInput,
-  context: ApplicationHandlerContext,
-) => Promise<TResult> | TResult;
+/**
+ * A query's handler. The input is what the caller sent, unchecked (`unknown`). Declared as a method, so a handler may
+ * declare the input type its page sends (`async (input: { limit: number }, context) => …`); that type is a promise
+ * about the callers, not a check. The result goes back to the caller as JSON.
+ */
+export type ApplicationQueryHandler<M = undefined> = {
+  bivarianceHack(input: unknown, context: ApplicationHandlerContext<M>): unknown;
+}["bivarianceHack"];
 
-export type ApplicationCommandHandler<TInput = unknown, TResult = unknown> = (
-  input: TInput,
-  context: ApplicationHandlerContext,
-) => Promise<TResult> | TResult;
+/** A command's handler; the same shape as a query's. */
+export type ApplicationCommandHandler<M = undefined> = {
+  bivarianceHack(input: unknown, context: ApplicationHandlerContext<M>): unknown;
+}["bivarianceHack"];
 
-export type ApplicationRouteHandler<TBody = unknown, TResult = unknown> = (
+export type ApplicationRouteHandler<TBody = unknown, TResult = unknown, M = undefined> = (
   request: ApplicationRouteRequest & { body: TBody },
-  context: ApplicationHandlerContext,
+  context: ApplicationHandlerContext<M>,
 ) => Promise<ApplicationRouteResponse | TResult> | ApplicationRouteResponse | TResult;
 
-export type ApplicationGraphqlExecutor = (
+export type ApplicationGraphqlExecutor<M = undefined> = (
   request: ApplicationGraphqlRequest,
-  context: ApplicationHandlerContext,
+  context: ApplicationHandlerContext<M>,
 ) => Promise<unknown> | unknown;
 
-export type ApplicationEventHandler = (
+export type ApplicationEventHandler<M = undefined> = (
   event: ApplicationExecutionEventEnvelope,
-  context: ApplicationHandlerContext,
+  context: ApplicationHandlerContext<M>,
 ) => Promise<void> | void;
 
-export type ApplicationArtifactHandler = (
+export type ApplicationArtifactHandler<M = undefined> = (
   event: ApplicationPublishedArtifactEvent,
-  context: ApplicationHandlerContext,
+  context: ApplicationHandlerContext<M>,
 ) => Promise<void> | void;
 
 export type ApplicationEventHandlerKey =
@@ -364,34 +387,38 @@ export type ApplicationEventHandlerKey =
   | "computerReady"
   | "computerRemoved";
 
-export type ApplicationLifecycleHook = (
-  context: Omit<ApplicationHandlerContext, "requestContext"> & { requestContext: null },
+export type ApplicationLifecycleHook<M = undefined> = (
+  context: Omit<ApplicationHandlerContext<M>, "requestContext"> & { requestContext: null },
 ) => Promise<void> | void;
 
-export type ApplicationRouteDefinition = {
+export type ApplicationRouteDefinition<M = undefined> = {
   method: ApplicationRouteMethod;
   path: string;
-  handler: ApplicationRouteHandler;
+  handler: ApplicationRouteHandler<unknown, unknown, M>;
 };
 
-export type ApplicationBackendDefinition = {
+/**
+ * An application backend. `M` (the declared manifest, autobyteus-810) types every handler's context and the agent tool
+ * handlers; the default is the untyped definition the host runs.
+ */
+export type ApplicationBackendDefinition<M = undefined> = {
   definitionContractVersion: typeof APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION;
   lifecycle?: {
-    onStart?: ApplicationLifecycleHook;
-    onStop?: ApplicationLifecycleHook;
+    onStart?: ApplicationLifecycleHook<M>;
+    onStop?: ApplicationLifecycleHook<M>;
   };
-  queries?: Record<string, ApplicationQueryHandler>;
-  commands?: Record<string, ApplicationCommandHandler>;
-  routes?: ApplicationRouteDefinition[];
-  webSocketRoutes?: ApplicationWebSocketRouteDefinition[];
+  queries?: Record<string, ApplicationQueryHandler<M>>;
+  commands?: Record<string, ApplicationCommandHandler<M>>;
+  routes?: ApplicationRouteDefinition<M>[];
+  webSocketRoutes?: ApplicationWebSocketRouteDefinition<M>[];
   graphql?: {
-    execute: ApplicationGraphqlExecutor;
+    execute: ApplicationGraphqlExecutor<M>;
   };
-  eventHandlers?: Partial<Record<ApplicationEventHandlerKey, ApplicationEventHandler>>;
+  eventHandlers?: Partial<Record<ApplicationEventHandlerKey, ApplicationEventHandler<M>>>;
   artifactHandlers?: {
-    persisted?: ApplicationArtifactHandler;
+    persisted?: ApplicationArtifactHandler<M>;
   };
-  agentToolHandlers?: ApplicationAgentToolHandlerMap;
+  agentToolHandlers?: ApplicationAgentToolHandlerMap<M>;
 };
 
 export type ApplicationBackendExposureSummary = {

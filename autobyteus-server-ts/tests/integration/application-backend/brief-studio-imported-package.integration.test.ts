@@ -125,8 +125,9 @@ const createHostedBriefStudioClient = async (
   baseUrl: string,
   requestContext: { applicationId: string },
 ) => {
+  // The page's own GraphQL client. Its TypeScript is bundled into the package's `ui/app.js`, so it is read from source.
   const { createBriefStudioGraphqlClient } = await import(
-    "../../../../applications/brief-studio/dist/importable-package/applications/brief-studio/ui/generated/graphql-client.js"
+    "../../../../applications/brief-studio/frontend-src/generated/graphql-client.ts"
   );
   const {
     createApplicationBackendMountTransport,
@@ -1613,7 +1614,6 @@ describe("Brief Studio imported package integration", () => {
 
     const launchedRun = await client.launchDraftRun({
       briefId: createdBrief.briefId,
-      llmModelIdentifier: "grok-4.7",
     });
     expect(launchedRun).toMatchObject({
       briefId: createdBrief.briefId,

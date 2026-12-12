@@ -1,0 +1,15 @@
+# IMP-03 — release workflow unit tests and application-sdk:verify
+# Commands: python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py ; pnpm application-sdk:verify
+# Commit: working tree equal to df06fa4152; macOS (Darwin 25.5.0), Python 3, Node 22.23.1; 2026-12-12
+## unittest
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 6.540s
+
+OK
+## application-sdk:verify
+
+> autobyteus-workspace@ application-sdk:verify /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.

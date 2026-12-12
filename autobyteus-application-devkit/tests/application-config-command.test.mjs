@@ -125,7 +125,7 @@ test.before(async () => {
     applicationName: 'Configuration Probe',
   });
   // Each evaluation of the project's config file appends one mark: an action reads the config once (CR-004).
-  const configPath = path.join(projectRoot, 'autobyteus-app.config.mjs');
+  const configPath = path.join(projectRoot, 'autobyteus-app.config.ts');
   await fs.writeFile(configPath, "import { appendFileSync } from 'node:fs';\n"
     + "appendFileSync(new URL('./.config-reads', import.meta.url), 'x');\n"
     + await fs.readFile(configPath, 'utf8'));

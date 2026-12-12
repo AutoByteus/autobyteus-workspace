@@ -23,5 +23,9 @@ pnpm build
 pnpm dev:studio
 ```
 
+`pnpm typecheck` checks the backend (Node) and the page (DOM) as the starter's `tsconfig.json` layout does; `pnpm build`
+type-checks before it packs. The page's `backend.query` and `backend.command` calls are typed from the backend
+(`startApplication<typeof backend>`). `pnpm test` runs the backend handler tests (`src/backend/index.test.ts`).
+
 On a standalone host (`pnpm dev`) the page shows "Computers need AutoByteus Studio." and the agent's `create_computer`
 refuses. See "Computers" in [`docs/custom-application-development.md`](../../docs/custom-application-development.md).

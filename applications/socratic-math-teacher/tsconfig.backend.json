@@ -1,17 +1,9 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "outDir": ".build/backend",
-    "rootDir": "backend-src",
-    "declaration": false,
-    "sourceMap": false,
-    "strict": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "types": ["node"]
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "tsBuildInfoFile": "node_modules/.tmp/tsconfig.backend.tsbuildinfo"
   },
-  "include": ["backend-src/**/*.ts"]
+  "include": ["backend-src/**/*.ts", "autobyteus-app.config.ts", ".autobyteus/types/*.d.ts"]
 }

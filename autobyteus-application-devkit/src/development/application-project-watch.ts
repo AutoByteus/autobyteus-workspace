@@ -2,7 +2,7 @@ import path from 'node:path';
 import { watch, type FSWatcher } from 'chokidar';
 import {
   loadApplicationDevkitConfig,
-  resolveApplicationDevkitConfigPath,
+  resolveApplicationDevkitConfigCandidatePaths,
 } from '../config/load-application-devkit-config.js';
 
 export type ApplicationProjectWatcher = {
@@ -39,7 +39,7 @@ export const resolveApplicationProjectWatchPaths = async (
   const loaded = await loadApplicationDevkitConfig(resolvedProjectRoot);
   return Array.from(new Set([
     path.join(resolvedProjectRoot, 'application.json'),
-    resolveApplicationDevkitConfigPath(resolvedProjectRoot),
+    ...resolveApplicationDevkitConfigCandidatePaths(resolvedProjectRoot),
     path.join(resolvedProjectRoot, loaded.config.source.frontendDir),
     path.join(resolvedProjectRoot, loaded.config.source.backendDir),
     path.join(resolvedProjectRoot, loaded.config.source.agentsDir),

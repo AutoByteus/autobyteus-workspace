@@ -307,6 +307,8 @@ export const startStandaloneApplicationHost = async (
       selectedApplicationIds: new Set([selection.applicationId]),
       // Computers need AutoByteus Studio (autobyteus-752, DS-008).
       computers: { kind: "standalone" },
+      // The host's stderr is the `dev`/`start` terminal: a handler's stack shows there (autobyteus-810, DS-005).
+      workerStderrEcho: process.stderr,
     });
     releaseApplicationHost = applicationHost.bind(applicationRuntime.hostManagement);
     app = await buildStandaloneApplicationServer({

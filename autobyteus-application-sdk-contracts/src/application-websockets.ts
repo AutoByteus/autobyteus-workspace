@@ -28,11 +28,11 @@ export type ApplicationWebSocketSessionHandler = {
   onClose?: (event: ApplicationWebSocketSessionClose) => Promise<void> | void;
 };
 
-export type ApplicationWebSocketRouteDefinition = {
+export type ApplicationWebSocketRouteDefinition<M = undefined> = {
   path: string;
   open: (
     request: ApplicationWebSocketRequest,
     session: ApplicationWebSocketSession,
-    context: ApplicationHandlerContext,
+    context: ApplicationHandlerContext<M>,
   ) => Promise<ApplicationWebSocketSessionHandler | void> | ApplicationWebSocketSessionHandler | void;
 };

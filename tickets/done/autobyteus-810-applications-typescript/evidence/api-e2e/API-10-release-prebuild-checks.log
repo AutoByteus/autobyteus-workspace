@@ -1,0 +1,52 @@
+# API-10 — the release workflows' pre-build checks from a fresh start (delivery DR-001 block); macOS Darwin 25.5.0 arm64, Python 3.9.6; 2026-12-12
+# Fresh depth-1 fetch of each commit (git init; git fetch --depth 1 file://<repository>/.git <sha>; checkout) into /private/tmp/ab810-lic/<sha10>; from the clone's root, under env -i PATH HOME TMPDIR:
+#   python3 scripts/check_licensing.py ; python3 scripts/check_repository_artifact_hygiene.py  (the order of release-desktop.yml 'Resolve Release Metadata': hygiene, then licensing)
+# Look for: on the tip 0f47bbb266 'autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json (license missing; expected Apache-2.0)' and 'check_licensing exit 1'; on base a8d348cd22 'Licensing is consistent.' / exit 0; hygiene exit 0 on both
+
+== 0f47bbb26 docs(autobyteus-810) [delivery]: DR-001 verification, docs sync, release notes; blocked at the licensing check (fresh clone /private/tmp/ab810-lic/0f47bbb266)
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117702
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit 0
+$ python3 scripts/check_licensing.py
+Licensing consistency check failed.
+Tracked files scanned: 9689
+
+package.json files with the wrong license field: 1
+Action: Set "license" to "Apache-2.0" for the Apache-2.0 components and "AGPL-3.0-only" for everything else (see LICENSING.md).
+  autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json (license missing; expected Apache-2.0)
+check_licensing exit 1
+
+== a8d348cd2 docs(autobyteus-770) [delivery]: DR-002 finalization record - archive merged into personal (b9ce77d6bb), worktrees released (fresh clone /private/tmp/ab810-lic/a8d348cd22)
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117490
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9640
+check_licensing exit 0
+
+== the flagged file and where it came from
+d14dccaa02 feat(application-devkit): typecheck, release, .ts config, source maps and the type check beside dev
+{
+  "name": "@autobyteus-custom/legacy-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "autobyteus-app pack",
+    "validate": "autobyteus-app validate --package-root dist/importable-package",
+    "dev": "autobyteus-app dev",
+    "dev:studio": "autobyteus-app dev --host studio",
+    "start": "autobyteus-app start"
+  },
+== scripts/check_licensing.py excludes
+47:MANIFEST_EXCLUDES = ["autobyteus-application-devkit/templates/"]
+== the starter template's package.json (excluded) has no license field either:
+0
+basic

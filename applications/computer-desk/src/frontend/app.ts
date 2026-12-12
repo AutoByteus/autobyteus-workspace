@@ -4,21 +4,15 @@ import {
   type ApplicationClient,
   type ApplicationComputer,
 } from "@autobyteus/application-frontend-sdk";
+// Types only: the page's backend calls are checked against the backend's handlers.
+import type backend from "../backend/index.js";
+import type { DeskEvent } from "../backend/desk-store.js";
 import {
   showComputerScreen,
   type ApplicationComputerScreenMode,
   type ComputerScreen,
   type ComputerScreenEndReason,
 } from "@autobyteus/application-frontend-sdk/computer-screen";
-
-type DeskEvent = {
-  eventId: string;
-  type: "ready" | "removed";
-  computerId: string;
-  kind: string;
-  reason: string | null;
-  publishedAt: string;
-};
 
 const END_MESSAGES: Record<ComputerScreenEndReason, string> = {
   removed: "The computer was removed.",
@@ -62,7 +56,7 @@ const LAYOUT = `
     </section>
   </div>`;
 
-const startDesk = (client: ApplicationClient, root: HTMLElement): (() => void) => {
+const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement): (() => void) => {
   root.innerHTML = LAYOUT;
   const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const computersList = $("[data-computers]");
@@ -160,7 +154,7 @@ const startDesk = (client: ApplicationClient, root: HTMLElement): (() => void) =
     }
     renderComputers();
     try {
-      renderEvents(await client.backend.query("computerEvents") as DeskEvent[]);
+      renderEvents(await client.backend.query("computerEvents"));
     } catch {
       renderEvents([]);
     }
@@ -206,7 +200,7 @@ const startDesk = (client: ApplicationClient, root: HTMLElement): (() => void) =
 };
 
 let stopDesk: (() => void) | null = null;
-const startup = startApplication({
+const startup = startApplication<typeof backend>({
   rootElement: document.getElementById("app-root"),
   onBootstrapped: ({ applicationClient, rootElement }) => {
     stopDesk = startDesk(applicationClient, rootElement);
