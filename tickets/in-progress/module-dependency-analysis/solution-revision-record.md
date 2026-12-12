@@ -19,3 +19,6 @@ User affirmative reply to proposed three-import Round 1, step by step in this ti
 
 ## SR-007 — cumulative architecture, 2026-12-12
 SR-006 approved a62d71da60 unchanged. Needs Revision → Architecture Design Complete. Added DS-9–12 for UC-009–012, contract and preservation walk, exact three-file change scope, removal, separate evidence and checkpoint; extended investigation, clarified analysis and promoted server half of FU-001. No contract or supplement change. SR-005 independent gate review requested; no report visible at design time. Cumulative Medium/High remains; route revised basis for review, reusing still-valid findings, no duplicate implementation. Next production round awaits its own decision.
+
+## SR-008 — AR-001 stage evidence requirements, 2026-12-12
+ARCH-REV-001 Fail on SR-007 (4d780219ef), Design Impact. Recording the operational requirement clarification explicitly because prior DEC-006 did not distinguish ticket evidence. SR-006 Approved → Draft → approved SR-008 by Solution Designer within user direction, conversation “I’ve approved a correction”, Task reread through comment 3. DEC-006/009, UC-006, REQ-006 and AC-006/007, notes and approval updated. UC-004 preserved; no relaxation of integrated UC-007, no new product scope, no normative supplement. Design Needs Revision DS-6/7; repeat architecture review before implementation.

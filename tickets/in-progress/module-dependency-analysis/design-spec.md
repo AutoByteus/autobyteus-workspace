@@ -1,3 +1,4 @@
+**Needs Revision — ARCH-REV-001 AR-001, pre-integration check.**
 # Module dependency analysis / autobyteus-98
 **SR-007 cumulative design: SR-005 gate plus Round 1 below, on approved SR-006 a62d71da60, DEC-007/008 (user yes to Round 1, Solution Designer notice “I’ve approved Round 1’s scope”). No behavior supplements.**
 ## Solution and approval basis
