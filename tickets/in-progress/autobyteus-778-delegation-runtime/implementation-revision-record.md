@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, [design review](design-review-report.md), ARCH-REV-004 | N/A | Initial Baseline | SR-007 / ARCH-REV-004; CRR, API-REV, DR N/A | Ready for independent source review |
 | IR-002 | Code Reviewer, CRR-001 | CR-001..004 | Local Fix | SR-007 / ARCH-REV-004 / CRR-001; API-REV, DR N/A | Ready for targeted source review |
+| IR-003 | Code Reviewer, CRR-003 failure-origin review | API-F01, CR-005 | Local Fix | SR-007 / ARCH-REV-004 / CRR-003 / API-REV-001; DR N/A | Ready for targeted source review |
 
 ## IR-001 — Explicit local launch choices
 
@@ -22,3 +23,9 @@
 - CR-002: updated discovery unit and remote two-server text expectations and optional-parameter assertion. Wider search found the delegation description's SHA and vocabulary rule too. Preserved that rule, clarified model id vs display name, refreshed SHA. No E2E scenario authored or run.
 - CR-003: explainSettingErrors in model-config-schema-validation.ts reuses the value validator against public constraints after rejection. RuntimeChoiceCheck names invalid paths and allowed values; multi-setting regression checks one and two errors. No extra usability calls. CR-004: problems is constructor-local.
 - Evidence f29d520ce5, IMP-17–22. Reproduced failures then focused regression and complete agent-tools folder passed. Narrow type checks within baseline. Machine load prevented the full unit suite at the run decision; package gates and actual two-server E2E still downstream. Large/High remains; return to Code Review.
+
+## IR-003 — Read completed Antigravity tool receipts
+
+- Trigger: [CRR-003](code-review-report.md) ([review history](code-review-revision-record.md), 23f3cd52d6) classified [API-F01](api-e2e-execution-coverage-report.md) from [API-REV-001](api-e2e-revision-record.md) as implementation-owned CR-005. Prior IR-002 passed CRR-002 (CR-001..004 resolved), then API-08W failed. Current Local Fix at 89bbac4d37; targeted independent review required. SR-007, ARCH-REV-004, DR N/A. Large / High confirmed.
+- UC-009/013, REQ-008/009, AC-008, DS-007: the card missed the AGY success wrapper captured in API-08S. In autobyteus-web/utils/toolResultRecord.ts unwrap a completed provider result once, decoding its output before the usual MCP/native handling. No server, schema, delegation parser, or component changes. Added toolCardPresentation and computerToolResult unit cases.
+- Evidence ba51fafad0, IMP-23–26: reproduced zero rows before the fix, 43 tests passed including the original three-row assertion, two narrow rendered layouts checked, web guards and changed-file diagnostics clean. Next: Code Review for CR-005, then API/E2E reruns API-08W and continues under DEC-011. No package or live-client claims.
