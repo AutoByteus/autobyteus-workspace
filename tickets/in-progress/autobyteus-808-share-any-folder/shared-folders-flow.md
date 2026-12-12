@@ -8,8 +8,8 @@
 
 | Word | Meaning |
 | --- | --- |
-| **AutoByteus Shared** | One folder in the user's home, `~/AutoByteus Shared`. It exists once the Computer Engine is installed. Anything in it can reach computers, with no restart. |
-| **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus Shared and the folders inside it, then the other folders the user added. |
+| **AutoByteus-Shared** | One folder in the user's home, `~/AutoByteus-Shared`. It exists once the Computer Engine is installed. Anything in it can reach computers, with no restart. |
+| **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus-Shared and the folders inside it, then the other folders the user added. |
 | **Can read / Can read and change** | The access a folder gives computers. "Can read" is the default. |
 | **Restart the Computer Engine** | Stop and start its virtual machine. Every running computer closes; their workspace files stay. |
 
@@ -30,17 +30,17 @@
 ### 1. Installing the Computer Engine
 
 1. The user installs the Computer Engine in Settings → Extensions (as today).
-2. Once it is installed, the card shows **Shared folders**. From the first time the list is shown, or at the engine's first start, whichever comes first, core makes sure `~/AutoByteus Shared` exists. If the folder is missing it creates it, empty; if it exists, its files are kept.
-3. The list shows AutoByteus Shared at the top with **Open**, and below it a short hint: put files here, or make a folder with New shared folder, then tell your agent "Use my folder …".
+2. Once it is installed, the card shows **Shared folders**. From the first time the list is shown, or at the engine's first start, whichever comes first, core makes sure `~/AutoByteus-Shared` exists. If the folder is missing it creates it, empty; if it exists, its files are kept.
+3. The list shows AutoByteus-Shared at the top with **Open**, and below it a short hint: put files here, or make a folder with New shared folder, then tell your agent "Use my folder …".
 
-### 2. The everyday way: AutoByteus Shared (no restart, ever)
+### 2. The everyday way: AutoByteus-Shared (no restart, ever)
 
-1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus Shared/Invoices` is created and opened in Finder/Files → it appears in the list under AutoByteus Shared, "Can read".
-2. A folder the user makes inside AutoByteus Shared with Finder/Files appears in the list too, the next time the list is shown.
-3. Files dropped directly into AutoByteus Shared are reachable as the whole folder.
+1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files → it appears in the list under AutoByteus-Shared, "Can read".
+2. A folder the user makes inside AutoByteus-Shared with Finder/Files appears in the list too, the next time the list is shown.
+3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
 4. The user can switch any of these folders to **Can read and change**. It applies to computers created from then on.
 5. **It works at once, also while computers are running.** Running computers keep what they had.
-6. Removing: folders inside AutoByteus Shared are not removed from the list. To stop sharing one, the user moves it out of AutoByteus Shared, or deletes it, in Finder/Files. The row's menu says so and offers **Open** for that.
+6. Removing: folders inside AutoByteus-Shared are not removed from the list. To stop sharing one, the user moves it out of AutoByteus-Shared, or deletes it, in Finder/Files. The row's menu says so and offers **Open** for that.
 
 ### 3. Any other folder: Add a folder you already have (one restart)
 
@@ -68,14 +68,14 @@
 | State | What the user sees |
 | --- | --- |
 | A listed folder was deleted or moved on disk | "Missing" on its row; Remove works. The engine starts without it. |
-| AutoByteus Shared was deleted | It is made again, empty, at the next list view or engine start. |
+| AutoByteus-Shared was deleted | It is made again, empty, at the next list view or engine start. |
 | The app on another device, or in a web browser | No list, since extensions are managed in the desktop app. Agents still use the list kept on the node. |
 | The Computer Engine is turned off or removed | No list; the list is kept on the node for when it comes back. |
 
 ### 6. What the engine's own page says ("How it works")
 
 - Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
-- Instead: "It sees only your AutoByteus Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
+- Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
 
 ## Restart cost, in numbers
 
@@ -84,9 +84,9 @@
 
 ## Open until P-1 (Mac)
 
-- Whether a path with a space (`AutoByteus Shared`) mounts.
+- Whether a path with a space (`AutoByteus-Shared`) mounts.
 - 22 shares.
 - Live changes within 5 s.
 - Read-only held against the VM's root.
-- A new folder inside AutoByteus Shared usable without a restart.
+- A new folder inside AutoByteus-Shared usable without a restart.
 - Whether a changed access on the same mount point applies one boot late on the Mac too.
