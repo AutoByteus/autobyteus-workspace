@@ -3,10 +3,11 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md` (this folder)
-- API/E2E revision record: `api-e2e-revision-record.md`, API-REV-003, round 3 (IR-004, CRR-006). Prior failures: API-REV-001 76%, API-REV-002 87%. Progress: `api-e2e-test-progress.md` (CET; use the logs for exact run times).
-- Merge: SR-012, [handoff-base-update-810.md](handoff-base-update-810.md), base c76435dee5 merged in 9615304e19. Recheck F-6 first, then the boundaries shared with 810. Reuse earlier results where unchanged, and IMP-23..30 for SDK type tests, server/web baselines, server application/architecture checks, built-ins and Lead Radar unit checks including the two stop clauses. Historical logs: AB e573930f8a, 992cd115a4. Evidence decisions: DEC-015 real Tavily, DEC-018 background wakeup, DEC-019 age adherence.
+- API/E2E revision record: `api-e2e-revision-record.md`, API-REV-004, round 4 (SR-013, IR-005, CRR-008). Prior pass: API-REV-003 96% (IR-004, CRR-006; tests passed review in CRR-007). Earlier failures: API-REV-001 76%, API-REV-002 87%. Progress: `api-e2e-test-progress.md` (CET; use the logs for exact run times).
+- Delivery found four new reciprocal folder pairs in DR-001. This round retested the two affected paths and the graph after delivery merged `ef4ec629c4` in `22179edc85` and implementation repaired both dependencies in `4718ef655c`. See the [round 4 plan](api-e2e-coverage-investigation.md#round-4--integration-repair-sr-013) and IR-005 cases below. Reuse IMP-31..39 per the implementation handoff (including package builds, type tests, architecture, packed starters, consumer and web checks) and unaffected results from rounds 1–3.
+- Round 3 merge: SR-012, [handoff-base-update-810.md](handoff-base-update-810.md), base c76435dee5 merged in 9615304e19. Recheck F-6 first, then the boundaries shared with 810. Reuse earlier results where unchanged, and IMP-23..30 for SDK type tests, server/web baselines, server application/architecture checks, built-ins and Lead Radar unit checks including the two stop clauses. Historical logs: AB e573930f8a, 992cd115a4. Evidence decisions: DEC-015 real Tavily, DEC-018 background wakeup, DEC-019 age adherence.
 - Deviations: API-09 and API-10u use the same 1.2.0 build repacked with COPYFILE_DISABLE=1 on macOS (FU-005). Device checks focus on Configure (AC-013); the authenticated production phone bundle covers chat and Run settings. The handset probe was interrupted at runtime handover and completed by groups (API-11). The SDK and desktop preflight used separate clean clones.
-- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/evidence/api-e2e/` (`scripts/`, `logs/`, `screenshots/`), committed in AB `4b99c0e345`.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/evidence/api-e2e/` (`scripts/`, `logs/`, `screenshots/`), latest evidence commit AB `5f2a5b0659`; prior API-REV-003 evidence `4b99c0e345`.
 
 ## Routing Classification
 
@@ -28,10 +29,11 @@
 | ENV-6 | ENV-1 + ENV-2 | as ENV-1 | the package default runtime: Codex with the real model | Tavily stand-in (DEC-015: no Tavily test key) |
 | ENV-7 | ENV-1 (927801d105) + ENV-2 | iOS 26.1 iPhone 14 Simulator and Android API 35 Pixel 7 emulator (1170×2532 @480); 390×844, Android content 390×792 | real wrappers, production phone bundle, separate paired nodes, extracted 1.2.0 and Phone Probe | synthetic required key, scripted AGY slot. XCUITest scratch copy, Android debug CDP touch actions |
 | ENV-8 | AutoByteus `205b517820`, Lead Radar `6d7e094` (IR-004) | macOS ARM64, Node 22.23.1, pnpm 10.28.2, npm 10.9.8 | AB built server; disposable LR clone and regenerated lock with four merged local SDK tarballs still numbered 0.3.0, contract 7, **not** the published 0.3.0. SDK 0.4.0 bump/compatibility row at release. | Isolated HOME and temporary folders. Codex default with login link or gpt-5.4-mini via test vault. API-16 1.2.0 dc4f9a5d…; `LR_COPY=/private/tmp/api789/lr-fresh`. Phone bundle unchanged (only web version changed). |
+| ENV-9 | AB `4718ef655c` (IR-005), `c34f1d1e51` reviewed, `ba4cc73c1b` plan, `b62fe26077` observer only. Lead Radar unchanged `01b4d07` | macOS ARM64, Node 22.23.1, pnpm 10.28.2, npm 10.9.8 | rebuilt server, standalone host, Chromium, four local SDK 0.3.0 tarballs and fresh Lead Radar 1.2.0 bundle (SHA-256 `228ae1b39f7a9f8bd20299d163a484c4c0f95560272891c865a1c3b76cfdcc77`) | isolated `env -i` homes, scripted model and search fixtures. API-20 and initial CONV at ba4cc73c1b; selected CONV with b62fe26077 diff before commit; API-19b/16/07/18 at b62fe26077. |
 
 ## Cases
 
-Commands start at the corresponding worktree root; `scripts/`, `logs/` and `screenshots/` in this table are under the evidence folder. Unless stated otherwise, December 12, 2026 on ENV-1. ENV-1..7 belong to the unchanged IR-003 surfaces (see `logs/round2-build.log`); ENV-8 is IR-004. Test-only changes: AB `aeb6f88677`, `d2cf0d95c4`; LR `01b4d07`. Commands in evidence use the same credentials policy and temporary paths; rebuild into fresh scratch folders before replay.
+Commands start at the corresponding worktree root; `scripts/`, `logs/` and `screenshots/` in this table are under the evidence folder. Unless stated otherwise, December 12, 2026 on ENV-1. ENV-1..7 belong to the unchanged IR-003 surfaces (see `logs/round2-build.log`); ENV-8 is IR-004. ENV-9 rows supersede earlier results only for the IR-005 checks named. Round 3 test-only changes: AB `aeb6f88677`, `d2cf0d95c4`; LR `01b4d07`. Commands in evidence use the same credentials policy and temporary paths; rebuild into fresh scratch folders before replay.
 
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,6 +71,25 @@ Commands start at the corresponding worktree root; `scripts/`, `logs/` and `scre
 | API-18 | regression | typechecks and gates | pnpm check:contract-dist; pnpm -C autobyteus-server-ts typecheck; LR npm run typecheck; python3 scripts/check_repository_artifact_hygiene.py and python3 scripts/check_licensing.py | ENV-8 with new tests and staged evidence | Pass | logs/API-18-types-r3.log, API-18-lr-r3.log, API-18-r3-{setup,gates}.log | 3 tracked dist packages, 0 server production errors, tests 860/278 at existing baseline, LR both programs clean, hygiene and licensing passed | Web type gate in API-15 (0 production, 85 test errors in 35 files at baseline). |
 | API-19a | SR-012, AC-014 | packed typed examples & starters | bash scripts/api-19-starters.sh | ENV-8 | Pass | logs/API-19-starters.log, API-19-engine-discovery.log | New starter, guide handler/typed query + chat and two negative type expectations, 3/3 tests. Both starter generations build, package and standalone validate on 7, reject 6 | Automatic engine discovery found beta.6 (rejects 7); pin built server via --autobyteus. Existing projects must update SDK, engine and declaration. |
 | API-19b | SR-012, AC-009/014 | standalone built server | bash scripts/server-e2e-file.sh tests/e2e/applications/standalone-application-configuration.e2e.test.ts --reporter=verbose | ENV-8, scripted AGY | Pass 2/2 | logs/API-19-host-r3.log | API-27 defaults and API-19: started through backend, first hello/reply, attached reopen, held turn working, interrupted and back to idle, not ended | Ended and restarted history covered on Studio by API-05. |
+| API-20 | SR-013, DR-001 | committed graphs | pnpm check:module-cycles --ticket, then pnpm check:module-cycles | ENV-9 clean isolated checkout ba4cc73c1b | Pass in both modes | logs/API-20-r4-setup.log (initial setup), API-20-r4.log | target and base origin/personal ef4ec629c4, candidate ba4cc73c1b; both “new reciprocal folder pairs: 0” | Four warnings as IMP-35; dispositions below. An initial exit 2 on generated starter files was a setup refusal, not a comparison. |
+| API-05 (IR-005) | AC-005/009/010/014 | rebuilt Studio history port | pnpm -C autobyteus-server-ts run build:full; scripts/server-e2e-file.sh tests/e2e/applications/application-agent-conversation.e2e.test.ts --reporter=verbose; then -t "CONV-0[134578]:" | ENV-9 | Pass across both | logs/API-05-build-r4.log, API-05-r4.log, API-05-r4-busy-control.log, API-05-journal-r4.log | 7/8 then affected 6/6. CONV-02 owner/phone + isolation; 06 pages [53,100], no expiries. 03 immediate failures 1,2,3 both runs, then idle and reopen read passed | See observer correction below; 02 and 06 unchanged and not repeated. |
+| API-19b (IR-005) | AC-009/014 | standalone history | scripts/server-e2e-file.sh tests/e2e/applications/standalone-application-configuration.e2e.test.ts -t "API-19:" --reporter=verbose | ENV-9 | Pass 1/1 | logs/API-19-host-r4.log | Package agent hello, read, reopen attached, interrupt and idle | Independent config case not selected. |
+| API-16 (IR-005) | AC-014, SR-013 | public subpath from actual SDK pack and LR page bundle | bash scripts/api-16-r4.sh (calls api-16-r3.sh after-pack) | ENV-9 | Pass | logs/API-16-r4.log, ../implementation/ir005-lead-radar-agent-chat.log | “function flat entries absent”; import and declaration point at dist/agent-chat/index; abc-panel in app.js, valid release digest | Runtime and type import documented; IMP-38 already checked consumer typecheck. |
+| API-07 (IR-005) | AC-003/005/007/009/010/014 | panel in Studio | LR_COPY=/private/tmp/api789/lr-fresh RELEASE_FILE=$LR_COPY/release/lead-radar-1.2.0.tar.gz SHOTS=/private/tmp/api789/ui-r4 bash scripts/lead-radar-suites.sh tests/e2e/lead-radar.ui.e2e.test.ts -t UI-789-01 --reporter=verbose | ENV-9 | Pass 1/1 | logs/API-07-r4.log, screenshots/API-07-r4 | 02 open, 06 rewritten, 08 persisted chat on reload including five error cards | Seven unrelated cases excluded. |
+| API-18 (IR-005) | regression | test types and evidence hygiene | pnpm -C autobyteus-server-ts typecheck; python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py | ENV-9, staged evidence | Pass | logs/API-18-server-r4.log, API-18-gates-r4.log, ../implementation/ir005-cheap-gates.log | production 0, tests 860 in 278 files (baseline), hygiene passed, licensing consistent | IMP-39 web typecheck unchanged. |
+
+### IR-005 gate and observer
+
+**API-20.** The first ticket command refused to compare (exit 2): inherited generated Devkit `.tmp-tests` starter files included 346 checker inputs. No waiver or files removed. Ran both modes from the same commit in a clean detached worktree with the installed web parsers linked. Target `origin/personal` = unique merge base = integrated ancestor `ef4ec629c42ba068b3e7dae62091df1f75a12947`; HEAD `ba4cc73c1bd44791d7eeb9174e07b7273c53cad0`. Both ticket and strict exit 0: **zero new reciprocal pairs** versus four before SR-013 (IMP-31). The later observer diff is outside the module graph. The four review items match IMP-35:
+
+1. Server file group 397 → 400: continuation service and two run-view projections join through existing type chains. Retain the planned projections; FU-010 covers the underlying chains.
+2. Depth 1 (77): planned communication → run-history read via mapper and history port (DS-F3), no reverse edge. Keep it.
+3. Depth 2 (240 → 241): REST and communication services/domain read run-history projections. Platform execution/runtime depend on communication's domain, not the reverse. Keep these directions. The domain joins an existing group via five pre-existing edges; FU-011 with FU-010.
+4. Depth 3 (273 → 274): same five planned import directions as depth 2, same disposition. Record **77/241/274**, not the design table's 77/240/273 (C-R7-1).
+
+Delivery must refresh and run strict mode on its integrated commit. Use a clean checkout or coordinate scratch removal with the generating owner (FU-012).
+
+**API-05.** The original run reached all three immediate failed-turn HTTP assertions in CONV-03. Only the subsequent test journal read failed: `sqlite_master`, SQLite error 5. Control (logs/API-05-r4-busy-control.log): create a temporary `platform.sqlite` and journal table using Python sqlite3, hold `BEGIN EXCLUSIVE` with a pending insert and query the schema from a Node `DatabaseSync` read-only connection. Default busy timeout 0 reproduced error 5. Set `PRAGMA busy_timeout = 5000` on that reader and release the writer while the query waits: the same query returned the journal table. This bounds only test inspection; no service, HTTP timing, retry or assertion changed. The 6-case rerun includes journal consumers 03/05/08 and their ordered prerequisites 01/04/07. 02 and 06 passed in the full run and do not call the observer. This is coverage across two runs, not a second full-file run.
 
 ### API-10n reproduction
 
@@ -98,12 +119,12 @@ env -i PATH="$PATH" HOME="$R/home" TMPDIR="$R/tmp" LANG=en_US.UTF-8 \
 | AC-006 | Yes | API-06 (API-789-04), API-07 (UI-789-01), API-10 | Proven | — |
 | AC-007 | Yes | API-06 (API-789-05), API-07 (UI-789-01), API-10, API-10n question | Proven | Top text shortened on both runtimes, other drafts unchanged. Decisions checked via real node. |
 | AC-008 | Yes | API-06 (API-789-07 and API-17) | Proven | F-1 resolved |
-| AC-009 | Yes | API-06 (API-789-08), API-07 (UI-789-01 Stop), API-05 (CONV-04) | Proven | — |
-| AC-010 | Yes | API-06 (API-789-09), API-05 (CONV-07) | Proven | — |
+| AC-009 | Yes | API-06 (API-789-08), API-07 (UI-789-01 Stop), API-05 (CONV-04), API-19b (IR-005) | Proven | — |
+| AC-010 | Yes | API-06 (API-789-09), API-05 (CONV-07), API-07 (IR-005 reload) | Proven | — |
 | AC-011 | Yes | API-09 native + API-10u real Codex | Proven | F-3 resolved |
 | AC-012 | Yes | API-08 including API-80-02 | Proven | F-1 resolved |
 | AC-013 | Yes | API-11c, API-12 | Proven | Two apps on each device; 390 and 360 label bounds in preview |
-| AC-014 | Yes | API-05/05c, API-07, API-11p, API-14, API-17 and API-19 | Proven | SDK panel used by Lead Radar; app isolation via separate probe, pagination fixed; live errors and guide checked |
+| AC-014 | Yes | API-05/05c, API-07, API-11p, API-14, API-16, API-17, API-19/19b, API-20 | Proven | IR-005 packed panel opened in Lead Radar, history reloaded and module check passed; app isolation via separate probe, pagination fixed; live errors and guide checked |
 | AC-015 | Yes | API-06/07/08, API-11a, API-11 initial 59 (screenshots/API-11) | Proven | MSP-07 New Run, MSP-61 stopped edit/save, MSP-63..65 disabled live then stopped. API-11 full default ID coverage across linked groups |
 
 ## Validation Confidence Scorecard (Mandatory)
@@ -113,19 +134,21 @@ Repository basis: implementation evidence, API-01/03/04/05/06/08, SDK and type c
 | Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
 | Requirement and acceptance-criteria proof | 85% | 95% | All critical in-scope criteria directly exercised; prompt-only correction needed actual live follow-ups, now answered and acted on | results depend on model choices beyond the app contract | extra runtime samples |
-| Changed-boundary execution directness | 93% | 98% | Same conversation through worker, real HTTP routes in two hosts, stream, model and persisted read; paired phone isolation | representative histories, not every ordering | longer real histories |
+| Changed-boundary execution directness | 93% | 98% | Same conversation through worker, real HTTP routes in two hosts, stream, model and persisted read; paired phone isolation; IR-005 public import from installed package through panel reload | representative histories, not every ordering | longer real histories |
 | Cross-boundary integration realism and mock gap | 86% | 96% | Live native and Codex supplement controlled inputs, real node and 1.1.0 upgrade | native inference uses compatible transport; synthetic public posts | another native transport |
 | Environment, configuration, identity, and fixture fidelity | 90% | 96% | Isolated homes, auth loss, fresh SDK consumers including both contract refusals, clean desktop and wrappers | no release credentials or published 0.4.0 locally | release jobs and published consumer |
 | Failure, edge-case, lifecycle, and recovery evidence | 94% | 96% | Fast first turn, failed turns and settle, idle shutdown, stop, delete, restart and same-run resume | settle timing sampled | longer-running sampled failures |
 | User-surface, browser, and desktop-shell confidence | 80% | 95% | Live UI updates and exact changed card in Chromium, production phone bundle, iOS/Android wrappers for Configure, packaged terminal spawned | devices emulated, no physical handsets; live model and rendered cases separate | physical device smoke |
-| Durable regression coverage quality and relevance | 95% | 96% | Stale fixtures corrected, real cursor and route tests, order-dependent rewrite and phone race assertions, all 151 default phone IDs, broad server and Nuxt results reused | split probe sessions, language-model compliance not a deterministic assertion | one uninterrupted phone run when appropriate |
+| Durable regression coverage quality and relevance | 95% | 96% | Stale fixtures corrected, real cursor and route tests, order-dependent rewrite and phone race assertions, all 151 default phone IDs, bounded test journal read, broad server and Nuxt results reused | split probe sessions, language-model compliance not a deterministic assertion | one uninterrupted phone run when appropriate |
 
 - Overall post-repository: 89% (623/7). Broader proof required, including real model behavior after the stop instruction, renderer interaction, phone wrappers, upgrade and fresh packaging. Final: 96% (672/7). Lowest category 95%.
 - DEC-015 leaves the real Tavily observation open for founder access (DEC-009), not a pass, failure or accepted risk. Score excludes that user-only part, the pre-existing unsupported background scenario under DEC-018, and model adherence under DEC-019.
 
 ## Broader Validation Decision (Mandatory)
 
-Required and executed. API-07/09/10/10n/11/11p/11c/12/13/14/15/19 add evidence over scripted component and repository checks. IR-004 reached a real native follow-up instead of the earlier empty completion; Codex still acted. The UI now proves that after changing the order, a shorter draft replaces the same top card and leaves all others unchanged. No desktop shell behavior changed. No additional local broad run is expected to change the result. A real posts search remains mandatory **before Lead Radar release**.
+IR-005: **required and executed**. Type checks alone would miss a wrong package export or an unreadable history after reopening. API-16/07 used the packed SDK in a real Chromium session on a rebuilt node. API-05/19b read through both hosts. No changed model input, schema, desktop packaging or phone layout; the live calls, migration, desktop and device proof stand. Scores below 100 still reflect the same limits; the lock affected only observation and the rerun filled that gap. No scoring change.
+
+Earlier rounds: required and executed. API-07/09/10/10n/11/11p/11c/12/13/14/15/19 add evidence over scripted component and repository checks. IR-004 reached a real native follow-up instead of the earlier empty completion; Codex still acted. The UI now proves that after changing the order, a shorter draft replaces the same top card and leaves all others unchanged. No desktop shell behavior changed. No additional local broad run is expected to change the result. A real posts search remains mandatory **before Lead Radar release**.
 
 ## Persisted-Data Transition Checks (When Applicable)
 
@@ -151,7 +174,7 @@ Required and executed. API-07/09/10/10n/11/11p/11c/12/13/14/15/19 add evidence o
 | AB `autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs` | Updated | API-11 | aeb6f88677 baseline: stage competing Continue submissions at the socket; check both actual results. |
 | AB `autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts` | Updated | API-19b | Add standalone route case on existing fixture with optional agent and simulated CLI. |
 | AB `autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs`, `native-standalone-host-fixture.mjs`, `tests/e2e/runtime/fixtures/deepseek-harness-standalone-host-fixture.mjs` | Updated | API-04 | contract "7" (`7bc072f712`) |
-| AB `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts` | Added | API-05 | CONV-01..08 incl. new ERROR semantics and background idle check |
+| AB `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts` | Added earlier; updated in round 4 | API-05 | CONV-01..08 incl. new ERROR semantics and background idle check; `b62fe26077` sets the observer's SQLite busy timeout only |
 | AB `autobyteus-web/tests/e2e/mobile-applications-781-cases.mjs` | Updated | API-11a | MSP-781-3 to the sheet row |
 | Lead Radar `tests/e2e/lead-radar.e2e.test.ts` | Updated + Added | API-06 | 1.2.0 request, rules; API-789-01..09 |
 | Lead Radar `tests/e2e/lead-radar.ui.e2e.test.ts` | Updated + Added | API-07 | API-33 rewritten, pills scoped, UI-789-01, first-after-reorder identity and unchanged drafts (01b4d07) |
@@ -168,7 +191,7 @@ Required and executed. API-07/09/10/10n/11/11p/11c/12/13/14/15/19 add evidence o
 | AB autobyteus-application-devkit/tests/application-config-command.test.mjs, application-config-terminal.test.mjs | Updated | API-14e | baseline fixes for standalone prerequisites and PTY |
 
 - No durable test was removed. The table is cumulative for proportional review; new round 3 changes are the standalone case, the MSP-83-5 harness and the UI-789-01 top-card assertion.
-- Proportional test-code review required after success.
+- Round 4: proportional review requested for `git show b62fe26077` only. CRR-007 reviewed the previous cumulative paths. No other durable test or product changes by API/E2E.
 
 ## Dependencies Mocked Or Emulated
 
@@ -190,6 +213,8 @@ Required and executed. API-07/09/10/10n/11/11p/11c/12/13/14/15/19 add evidence o
 | API-10n transport, interrupted phone scratch, regenerated LR copy, isolated homes, SDK and desktop clones under /private/tmp/api789, local SDK dist dirs | Yes | ports closed, owned scratch removed including both clones, DMG and transient SDK outputs; scripts and sanitized findings retained | done |
 | API-10s probe | Yes | temporary file removed from LR, test node, browser and home cleaned; retained script under evidence | done |
 | API-12 test nodes, AVD and simulator | Yes | nodes down, devices deleted; no app installed on a personal device | done |
+| Round 4 detached worktree, SDK tarballs, LR clone, server fixtures, browser, temporary DB, isolated homes | Yes | shut down suites; unlink two temporary parser links and remove detached worktree; remove session scratch under `/private/tmp/api789` | done |
+| SDK package dist outputs and Devkit .tmp-tests already present | No | preserved 940 inherited untracked paths, inventory matched before/after; not committed | FU-012 |
 
 ## Prior failures
 
@@ -207,11 +232,7 @@ Round 1 F-1..4 resolved on rerun: see API-06/08, API-05 and API-09/10u. Round 1 
 
 ## Latest Authoritative Result
 
-- **Pass, 96%, API-REV-003.** F-1..4 and F-6 resolved. No remaining in-scope implementation failure. Large/High, proportional durable test-code review required. Not a release decision.
+- **Pass, 96%, API-REV-004.** F-1..4 and F-6 resolved; DR-001 repaired, history and public subpath verified. See API-20 dispositions and C-R7-1 above. No remaining in-scope implementation failure. Large/High, proportional durable test-code review required. Not a release decision.
 - **Open before Lead Radar release:** real Tavily date coverage and search, per DEC-009/015/016. No safe test credential in the vault. Founder access needed; no provider keys taken from the environment. The app supplied the age instructions and received dates. Variation in including a 400-day-old post is a model decision (DEC-019), not an application defect.
 - Known Risk 1: materialized on native app-bound runs, pre-existing; outside Lead Radar’s supported scenarios; accepted by DEC-018; FU-007. The agent has run_bash; no supported flow needs background shell work. A background command can leave that run working until the next message or Stop. Other follow-ups include FU-005 (macOS packing), FU-008 (Configure summary), FU-009 (standalone failure feedback).
 - Carry SR-012 and API-17 to delivery: contract-6 projects must declare 7 with the corresponding engine/SDK. Apply the 0.4.0 bump and compatibility row at release, confirm branch verification and published consumer, and sync documentation including the single ERROR turn end in application_communication_model.md. No tag, release, publication or deployment in validation.
-
-## Round 4 working record
-
-Accepted CRR-008, IR-005, SR-013 for the DR-001 rerun. API-REV-003 remains the prior decision until the focused rerun is scored. No release action.

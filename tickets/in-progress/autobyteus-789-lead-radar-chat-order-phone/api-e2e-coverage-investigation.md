@@ -4,24 +4,24 @@
 
 - Requirements Doc: `requirements-doc.md` (SR-011; DEC-019 (AC-004), DEC-015 at SR-006, DEC-017 at SR-009, DEC-018 at SR-010)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-001..SR-011)
-- Design Spec: `design-spec.md` (SR-009)
+- Solution Revision Record: `solution-revision-record.md` (SR-001..SR-013)
+- Design Spec: `design-spec.md` (SR-013)
 - Supplemental Task Artifacts: Lead Radar UI/UX spec (VIS-L01..L29), AutoByteus phone UI/UX spec (VIS-W01..W10), `mock-consistency-check.md`, `evidence/prototype/`, `follow-ups.md`
-- Design Review Report: `design-review-report.md` (ARCH-REV-004, Pass)
+- Design Review Report: `design-review-report.md` (ARCH-REV-005, Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-003)
+- Implementation Handoff: `implementation-handoff.md` (IR-005)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-004, Pass; CRR-003 was the failure-origin review of round 1)
+- Code Review Report: `code-review-report.md` (CRR-008, Pass; prior durable tests CRR-007)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Delivery Revision Record: N/A
-- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001 round 1; API-REV-002 round 2)
-- Current API/E2E Revision ID: `API-REV-002` (round 2)
-- Current Investigation Round: 2
-- Trigger: code review CRR-004 Pass of IR-003 (`/code_reviewer`, 2026-12-12); round 1 ended Fail (F-1..F-4)
-- Prior Investigation Reviewed: round 1 (this file, updated in place)
-- Latest Authoritative Investigation: this round
+- Delivery Revision Record: `delivery-revision-record.md` (DR-001, Blocked — Design Impact)
+- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001..004)
+- Current API/E2E Revision ID: `API-REV-004`
+- Current Investigation Round: 4
+- Trigger: code review CRR-008 Pass of IR-005 (`/code_reviewer`, 2026-12-12). Delivery found four reciprocal folder pairs after API-REV-003.
+- Prior Investigation Reviewed: rounds 1–3 (this file, updated in place)
+- Latest Authoritative Investigation: Round 4 below (AB `4718ef655c` reviewed at `c34f1d1e51`, Lead Radar `01b4d07`)
 
-Commits under validation (round 2):
+Earlier commits under validation (round 2):
 
 - AutoByteus: code `42c2c678ee` (IR-003), docs to `ec3f8d0e0a`; my worktree's branch was fast-forwarded to `ec3f8d0e0a`. Lead Radar: `ca6e1a3` (IR-003) on `7f027b8`, merged into my Lead Radar branch.
 - Round 1 (kept for the reuse basis):
@@ -319,6 +319,10 @@ See [handoff-base-update-810.md](handoff-base-update-810.md). After the next imp
 - Trigger: delivery DR-001 (delivery-revision-record.md and release-deployment-report.md), SR-013 in solution-revision-record.md and design-spec.md “Delivery Response”, ARCH-REV-005, IR-005 (implementation-handoff.md and revision record), CRR-008 (code-review-report.md round 7 and revision record). Prior API-REV-003 passed with cumulative durable review CRR-007. Requirements, persisted-data decision and public contract 7 are unchanged. Existing decisions on real Tavily, provider access, scoped background risk and model behavior stand.
 - Compared AB 6dfffe01c5 → 22179edc85 (ef4ec629c4) → c34f1d1e51. Only TESTING.md changed among applicable guidelines: clean-commit module analysis, target, base, candidate and warning disposition. Apply TESTING.md “Rerun by impact”, “Cheap gates and whole suites”, load, isolation and browser rules; unchanged package guidance and Lead Radar TESTING.md. IR-005 4718ef655c moves the exported entry and history port, no behavior, schema, version, application code or runtime dependency change. Review of the legacy/persisted-data checks: no alias or migration added. The new port is the service's single reader; no path through the old type.
 - API-20 (new gate, existing repository procedure): on a clean tracked commit, pnpm check:module-cycles --ticket and strict on the already integrated base. Compare the four DR-001 pairs and retained review items with IMP-35 and C-R7-1. Delivery refreshes origin and repeats strict on final integration.
-- API-05, API-19b **Still Valid**: build the actual server on the repaired tree; run the conversation file (ordered history across all eight cases, so no filtering) and the standalone conversation test. Fixtures exercise real worker, page reads, access isolation, history pages and restart. Keep the scripted models. No live provider dependency.
-- API-16 → API-07 **Still Valid**: pack the four SDK packages, install from scratch in a temporary 01b4d07 clone including contracts override. Check the packed JS and declaration exports, public import, and absence of old flat entry. Bundle and validate; use the resulting tarball for UI-789-01 on a real node in Chromium. Opening and reloading the panel proves the bundle consumed the subpath and read actual history.
-- Reuse IMP-31..39 for initial failure and review items, SDK types, devkit, packed starters, server tests, gates, LR typecheck/tests. Carry API-REV-003 on unrelated behavior. Pinned versions and release commands did not change; no repeat desktop build, device or live-model campaigns. No stale expectation, durable test change or new migration is warranted. No checker/tool modification. Pre-existing untracked SDK dist and devkit .tmp-tests belong to the preceding round, not this run.
+- API-05, API-19b **Rerun** (history port moved; cases still valid): build the actual server on the repaired tree; run the conversation file (ordered history across all eight cases, so no filtering) and the standalone conversation test. Fixtures exercise real worker, page reads, access isolation, history pages and restart. Keep the scripted models. No live provider dependency.
+- API-16 → API-07 **Rerun** (entry moved; cases still valid): pack the four SDK packages, install from scratch in a temporary 01b4d07 clone including contracts override. Check the packed JS and declaration exports, public import, and absence of old flat entry. Bundle and validate; use the resulting tarball for UI-789-01 on a real node in Chromium. Opening and reloading the panel proves the bundle consumed the subpath and read actual history.
+- Reuse IMP-31..39 for initial failure and review items, SDK types, devkit, packed starters, server tests, gates, LR typecheck/tests. Carry API-REV-003 on unrelated behavior. Pinned versions and release commands did not change; no repeat desktop build, device or live-model campaigns. Initial plan: no stale expectation, durable test change or new migration anticipated. No checker/tool modification. Pre-existing untracked SDK dist and devkit .tmp-tests belong to the preceding round, not this run.
+
+- API-05 CONV-03 setup correction (TESTING.md rules 9, 12): the fresh app's immediate HTTP history checks succeeded. Reading sqlite_master after idle shutdown failed in the test observer's synchronous read-only connection (SQLITE_BUSY), not the service. **Needs Update** if confirmed: reproduce with a lock held by another process, then use a bounded busy timeout for the observer, like application-run-deletion.e2e.test.ts. Preserve assertions, especially immediate ERROR→TURN_FAILURE, and retry neither assertion nor HTTP. Re-execute the ordered scenario fixture with CONV-01 launch and CONV-07 restart before CONV-03; the journal observer is shared with CONV-05 and CONV-08.
+- Confirmed by the controlled writer (API-05-r4-busy-control.log). Updated the read-only observer only, `b62fe26077`, and reran its callers and setup (6/6). The independent paired phone and paginated cases passed on the first run. Rerun API-18 for test typing and artifact gates. No product defect identified. Reuse prior broad and live runs; no new model input, change to identity, server storage, phone UI or data transition.
+- API-20 setup: the checker correctly refused uncommitted generated starter inputs. Repeated on the identical clean detached commit; both modes passed. FU-012 for fixture cleanup. API-16 rechecks the affected SDK package using the IR-005 build (IMP-32/37/38), new pack and fresh consumer. API-14/15 remain the previous workflow and desktop fresh builds, not new release job runs. Release checks on the final version belong to delivery.

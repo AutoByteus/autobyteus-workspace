@@ -7,6 +7,7 @@
 | API-REV-001 | Code Reviewer / `code-review-report.md` CRR-002 / API/E2E round 1 | CRR-002, SR-005 | N/A | Fail / 76% |
 | API-REV-002 | Code Reviewer / `code-review-report.md` CRR-004 / API/E2E round 2 | IR-003, CRR-003..004, SR-008..011 | Fail / 76% | Fail / 87% |
 | API-REV-003 | Code Reviewer / `code-review-report.md` CRR-006 / API/E2E round 3 | IR-004, CRR-005..006, SR-012 | Fail / 87% | Pass / 96% |
+| API-REV-004 | Code Reviewer / `code-review-report.md` CRR-008 / API/E2E round 4 | CRR-007, DR-001, SR-013, ARCH-REV-005, IR-005, CRR-008 | Pass / 96% | Pass / 96% |
 
 ## Revision Entries
 
@@ -73,3 +74,19 @@ None.
 - Updated canonical artifacts: coverage investigation (IR-004 delta and fixture decisions), execution report (Cases, proof, scoring, cleanup and current result), progress log and follow-ups.
 - Prior: Fail, 87%. Current: Pass, 96%. No open product failure in scope. Next: Code Reviewer for proportional durable test-code review.
 - Residual: real Tavily search and date coverage remain open for founder access before Lead Radar release (DEC-009/015/016). Known Risk 1 accepted outside supported scenarios (DEC-018, FU-007); FU-009 records the separate losing-phone feedback observation. No SDK publication, remote branch verification run, signed packaging or other OS packaging asserted. Delivery carries SR-012 and API-17.
+
+### API-REV-004 — Packed chat entry and history read after DR-001
+
+- Trigger: delivery found four new reciprocal folder pairs after merging `origin/personal` `ef4ec629c4` in `22179edc85`. SR-013 moved the entry and the history port; IR-005 `4718ef655c` reviewed in CRR-008 `c34f1d1e51`. Lead Radar unchanged `01b4d07`. Reviewed, Large/High.
+- Execution delta: API-20 first (both modes on clean `ba4cc73c1b`), API-05 rebuilt server, API-19b standalone, API-16 SDK pack → fresh Lead Radar consumer, API-07 UI-789-01 on that release, API-18 gates. Reuse IMP-31..39 and unchanged prior cases, including real model and device runs. Broader proof required and executed on the installed bundle and real node. Evidence `5f2a5b0659`.
+- Durable delta since CRR-007: `b62fe26077` only, `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts`. Bounded busy wait on the test-only journal reader. No new or removed test, product change, weakened assertion or Lead Radar edit.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| DR-001 module gate | Design Impact | Zero new pairs, four retained warnings dispositioned; strict rerun still required at delivery. Verify public entry in the installed package and loaded bundle, and read the same histories through the new port. | API-20, API-16, API-07, API-05, API-19b |
+| API-05 CONV-03 this round | Test setup: read-only observer collided with writer after correct HTTP reads | Reproduced SQLite error 5 under exclusive writer; bounded the observer only. First 7/8 including 02 and 06, then 6/6 affected and prerequisites. | API-05, API-18 |
+
+- Updated canonical artifacts: coverage investigation (IR-005 delta), execution report (Cases, proof, unchanged score, cleanup), progress log and follow-ups. No open in-scope product failure.
+- Prior API pass 96%; current pass 96%. Next: Code Reviewer for proportional review of `b62fe26077`. Delivery should use clean inputs for strict (FU-012), correct C-R7-1 and carry API-17 and SR-012. Real Tavily search and date coverage remain open for founder access before Lead Radar release (DEC-009/015/016). DEC-018/FU-007 and DEC-019 unchanged.
