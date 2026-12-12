@@ -166,3 +166,7 @@ changed the code.
 - Next recipient or routing: `get_handoff_rules` (Large/High implementation → code review).
 - Remaining limitations or risks: the failure is kept in memory, as before (a server restart forgets it); the cause of
   F-808-2's VM boot stays Unclear (CRR-005 R-7), not this round's; `extension-manager.ts` is at 500 effective lines.
+- Review result (recorded after the round): CRR-006 Pass at `1509763a63` (report `<ticket>/code-review-report.md`,
+  reviewer commits `acbe44fbdc`, `4c529d47c2`); CR-7 resolved. CR-8 (Low): `ExtensionUpdateFailureGql` was placed
+  between `ExtensionItemGql`'s doc comment and its class; the comment moves back with the next change to that file.
+  The `notice` slot was in the design's mapping; this entry's "a file not in the mapping" was wrong.

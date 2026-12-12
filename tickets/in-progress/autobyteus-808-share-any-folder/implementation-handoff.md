@@ -28,7 +28,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 - Related solution revision IDs: SR-001…SR-024 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
   Update's steps)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005
+- Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
+  IR-004 at `1509763a63`; CR-7 resolved; one Low, CR-8, open: see Known Risks)
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: N/A
 - Triggering finding IDs: CR-7 (this round, through SR-024); CR-6 (round 3); CR-1…CR-5 (round 2)
@@ -151,6 +152,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   memory like `updateFailures` before it: a server restart forgets the failure and its steps (as it forgot the
   message). `extension-manager.ts` is now exactly 500 effective lines (497 before): the next addition there needs a
   split.
+- CRR-006 CR-8 (Low, open): in `src/api/graphql/types/extensions.ts` the new `ExtensionUpdateFailureGql` sits between
+  `ExtensionItemGql`'s doc comment and its class (lines 15-24). The comment moves back above `ExtensionItemGql` with
+  the next change to that file, as the reviewer asked.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -188,9 +192,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   lines, at SR-019's bound of 580 (+10 for CR-6). Round 4: `extension-manager.ts` 500 (497 before, at the guardrail),
   `ExtensionCard.vue` 229, `api/graphql/types/extensions.ts` 129, `ExtensionsManager.vue` 124,
   `extension-item.ts` 56, `types/extensions.ts` 47, `EngineUpdateSteps.vue` 19.
-- Deviation from the design's file mapping (round 4): `components/settings/extensions/ExtensionCard.vue` gained the
-  `notice` slot (one line, under its message line). The design places the steps "in `ExtensionCard`'s `notice` slot";
-  the card had no such slot, so the slot is added and nothing else in the card changes. The zh-CN key check is in
+- Round 4: `components/settings/extensions/ExtensionCard.vue` gained the `notice` slot (one line, under its message
+  line), as the design's file mapping names it (`design-spec.md` ExtensionCard row, "the `notice` slot under the message
+  line"); the round's first handoff called this a deviation by mistake (CRR-006). The zh-CN key check is in
   `localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts`: the localization guard forbids a component spec
   to import the message files.
 - Notes: the `dist/` folders of `autobyteus-application-sdk-contracts` and `autobyteus-application-backend-sdk` are
