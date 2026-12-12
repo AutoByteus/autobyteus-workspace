@@ -9,6 +9,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-001 | code-review-report.md | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (9.5; categories 4 and 11 at 8) | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | code-review-report.md | Implementation Review, round 2 / IR-002 Local Fix | Fail | Pass (10.0) | CR-001, CR-002, CR-003, CR-004 (all resolved) |
 | CRR-003 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-001 API-F01 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-005 |
+| CRR-004 | code-review-report.md | Implementation Review, round 4 / IR-003 Local Fix | Fail (CRR-003) | Pass (10.0) | CR-005 (resolved) |
 
 ## Revision Entries
 
@@ -91,3 +92,30 @@ CR-001..CR-004 stay resolved (product unchanged since d954513e5a).
 - Material score or classification changes: category 1 10 → 8; overall 10 → 9.8. Large / High unchanged.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: DEC-011 heavy gates are still pending regardless of this fix.
+
+### CRR-004 — Targeted review of IR-003 (CR-005 fix)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`, 23f3cd52d6 → 89bbac4d37 (`toolResultRecord.ts` + two utils specs); evidence ba51fafad0, handoff bb0aa5322f
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-005 / API-F01
+- Relevant solution revision IDs: SR-007, DEC-011
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` — Local Fix (CRR-003)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the single result-shape owner now unwraps AGY's DONE wrapper, live or stored, and refuses every other wrapper state. Consumer rules and status gates are unchanged. The tests cover all four inner shapes, the negative states and the computer ID (FU-004). Recorded runs IMP-23..26 at this code; nothing rerun.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-005 | Resolved | `toolResultRecord.ts` 89bbac4d37; IMP-23 red → IMP-24 43/43, IMP-25 rendered 3 rows |
+
+- New or remaining finding IDs: none (FU-004 stays a follow-up; this fix should resolve it, for the Solution Designer to close)
+- Material score or classification changes: category 1 8 → 10; overall 9.8 → 10. Large / High unchanged.
+- Recommended recipient: API/E2E; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: API-08W rerun and the DEC-011 heavy gates (build, typechecks, full suites, two-node run, packaged desktop and phone) are still pending.
