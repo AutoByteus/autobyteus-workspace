@@ -50,3 +50,23 @@ N/A (first round).
 - Score change and the resolved or new findings behind it: 9.6 → 10
 - Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
 - Remaining risks or uncertainty: implementation notes 4 (an ended sequence notices the end in its non-Docker waits) and 5 (`engineRemoved` never rejects); Lima and `/host/r|w` mount points (final Mac run); the in-place update's image path (package tests).
+
+### ARCH-REV-003 — Round 3: SR-025, update-failure recovery
+
+- Canonical design review report: `tickets/in-progress/autobyteus-808-share-any-folder/design-review-report.md` (section "Round 3: SR-025 Delta Review")
+- Review round and trigger: round 3; SR-025 @ `dd98ab1d03` (Architecture Design Complete, Large / High), from the Linux team's review of the shared contract (AR27-005, AR27-006), confirmed in 808's code
+- Triggering role, report path, and finding IDs: Solution Designer; `architecture-handoff.md` "Round 3: SR-025"
+- Relevant solution revision IDs: SR-025 (DEC-043)
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed in the review result: the delta was walked against the package (`index.mjs` at `d2bf61e`) and core (`swapIn`, `install`, `runInstall`, the item, the start sweep): every crash point of the in-place update leaves a valid stamp that certifies no replaced program and converges on the next `install`; no path reaches the VM-deleting `setUp`/`clearUnfinished` from a kept machine; each `swapIn` outcome leaves a state the next Update or Install converges from; the texts hold in both outcomes.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 10 → 10
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty: implementation notes 6 (marker before the first `placeProgram` or VM start) and 7 (a double publish failure shows Install without the failure line); the real-VM runs wait for the SR-025 build.

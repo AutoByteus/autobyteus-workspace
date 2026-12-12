@@ -20,6 +20,10 @@ export const ExtensionItemFields = gql`
     starting
     update
     failureMessage
+    updateFailure {
+      version
+      message
+    }
   }
 `
 

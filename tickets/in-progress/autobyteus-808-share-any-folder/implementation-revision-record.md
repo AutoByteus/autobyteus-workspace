@@ -130,3 +130,82 @@ changed the code.
 - Remaining limitations or risks: the restart on other folders and the stop after a failed start are proved with a
   scripted `limactl` and a scripted role; on the real VM they are API/E2E's SKL-R and SKL-08/09. The first Docker
   timeout in SKL-r3 is not attributed (held for evidence by the reviewer); nothing changed for it.
+
+### IR-004 — SR-024 / CR-7: a failed Update of the Computer Engine shows the retry steps
+
+- Triggering role, report path, and round: Solution Designer (`/solution_designer`) SR-024 / DEC-042 (design commits
+  `ec65a9b62c`, `3a6ac7441b`), on Code Reviewer CRR-005 CR-7 (Design Impact), the failure-origin review of API/E2E's
+  F-808-2 (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/code-review-report.md`
+  at `a17ddc74bc`), round 4.
+- Triggering finding IDs: CR-7 (F-808-2: a failed in-place Update showed only the error, no steps).
+- Classification: design revision implemented. Prior result: IR-003, code review Pass (CRR-004), API/E2E F-808-2.
+  Current result: implemented; ready for code review, then API/E2E (the update error and its retry first).
+- Related solution revision IDs: SR-024 (DEC-042). Architecture review: N/A (no architecture change). Code review:
+  CRR-005. API/E2E: F-808-2. Delivery: N/A.
+- Approved behavior or requirement IDs affected: REQ-026, AC-027, UXJ-008 (design C-J).
+- Implementation delta:
+  - Server: `extension-item.ts` `ExtensionUpdateFailure {version, message}` and the item's `updateFailure` (null
+    unless installed with a failed Update). `extension-manager.ts`: `updateFailures` holds `{version, message}`, set
+    in `runUpdate`'s catch and deleted where it was (the Update's start, Remove); the installed item carries it and its
+    `message` is built from it with today's text, "Update to x failed: …". `api/graphql/types/extensions.ts`:
+    `ExtensionUpdateFailureGql` and the nullable `updateFailure` field. Test: `extension-manager.test` C-J (set with the
+    tried version and the error's text, cleared by the next Update and by Remove, `message` unchanged); the role
+    test's fixture item gains `updateFailure: null`. Doc: `docs/modules/extensions.md` (Update).
+  - Web: the fragment selects `updateFailure { version message }`; `generated/graphql.ts` regenerated (IMP-33);
+    `types/extensions.ts` the field. New `components/settings/sharedFolders/EngineUpdateSteps.vue` (the mock's amber
+    box at `0ef290c6`, `role="alert"`, props `version`, `installed`, keys `computerEngine.updateFailed.title|again|
+    restart|keep` with the design's en and zh-CN texts). `ExtensionCard.vue` gains a `notice` slot under its message
+    line (a file not in the mapping: the card had no such slot). `ExtensionsManager.vue` fills it with the steps when
+    `item.provides === 'computer-engine' && item.updateFailure`. Specs: `ExtensionsManager.spec` (shown with both
+    versions and `role=alert`; hidden for null and for another extension with a failure); new
+    `localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts` (zh-CN has the four keys with English's
+    placeholders); fixtures in `ExtensionCard.spec`, `extensionsStore.spec`. Doc: `autobyteus-web/docs/settings.md`.
+- Changed files or areas: the files named above; the handoff and this record.
+- Local validation and result: IMP-33…IMP-39 (the handoff's Checks Run). IMP-37's first run failed the localization
+  boundary guard (the zh-CN check sat in a component spec); moved, rerun, Pass.
+- Next recipient or routing: `get_handoff_rules` (Large/High implementation → code review).
+- Remaining limitations or risks: the failure is kept in memory, as before (a server restart forgets it); the cause of
+  F-808-2's VM boot stays Unclear (CRR-005 R-7), not this round's; `extension-manager.ts` is at 500 effective lines.
+- Review result (recorded after the round): CRR-006 Pass at `1509763a63` (report `<ticket>/code-review-report.md`,
+  reviewer commits `acbe44fbdc`, `4c529d47c2`); CR-7 resolved. CR-8 (Low): `ExtensionUpdateFailureGql` was placed
+  between `ExtensionItemGql`'s doc comment and its class; the comment moves back with the next change to that file.
+  The `notice` slot was in the design's mapping; this entry's "a file not in the mapping" was wrong.
+
+### IR-005 — SR-025: update-failure recovery (the stamp's marker, atomic writes, the publish restore)
+
+- Triggering role, report path, and round: Architecture Reviewer (`/architecture_reviewer`) ARCH-REV-003 Pass of
+  SR-025 / DEC-043 (`dd98ab1d03`; record `9b4e045e34`), from the Linux team's review AR27-005 and AR27-006;
+  `<ticket>/design-review-report.md` Round 3 (implementation notes 6, 7), round 5.
+- Triggering finding IDs: AR27-005 (a mid-update failure could leave a stamp certifying a replaced program; a torn
+  stamp would delete the machine), AR27-006 (a refused publish left no package; a leftover `package.old` failed a
+  successful Update).
+- Classification: design revision implemented. Prior result: IR-004, code review Pass (CRR-006; CR-8 Low open).
+  Current result: implemented; ready for code review, then API/E2E.
+- Related solution revision IDs: SR-025 (DEC-043). Architecture review: ARCH-REV-003 (Pass). Code review: N/A (CR-8
+  stays open: `api/graphql/types/extensions.ts` is not changed this round). API/E2E: N/A. Delivery: N/A.
+- Approved behavior or requirement IDs affected: REQ-026, AC-027; C-D (the stamp's rule), C-J (publishing), DS-015,
+  UXJ-008.
+- Implementation delta:
+  - Package (`autobyteus-extensions` `7990933`): `writeStamp(ctx, stampPins, image)` writes `engine.json.tmp` and
+    renames it over `engine.json`. `updateInPlace` writes the marker once, after the downloads (they are `install`'s,
+    before it) and before the first `placeProgram` or the engine's `instanceYaml` rewrite and VM start: the changed
+    programs `"replacing"` (`REPLACING`), the others and `image` kept; the full stamp last as before. `setUp` and the
+    final write pass `ownPins`. `index.mjs` 589 effective lines (bound 600). Tests: the Docker-step test now expects
+    the marker; new: cut short between a program's two renames, engine-only boot failure (the fake `limactl` copies
+    the stamp it finds at the kept machine's boot), the stamp replaced by rename with a torn `.tmp` ignored. README:
+    the in-place update and the marker (it still described 770's recreate-on-update).
+  - Core: `extension-package-installer.ts` `swapIn` returns `PackageSwap {leftover}`; a refused publish renames
+    `package.old` back and rethrows, or throws "<publish error>; the earlier package could not be put back either:
+    <restore error>"; `withLeftover(line, swap)` formats the warning. `extension-manager.ts`: `prepareAndPublish`
+    (was `stageAndPrepare`) ends with `swapIn`; `runUpdate`/`runInstall` log through `withLeftover`; `install` deletes
+    `updateFailures`. 500 effective lines. Tests: `extension-parts.test` (three outcomes), `extension-manager.test`
+    (refused publish, leftover, double failure then Install). Doc: `docs/modules/extensions.md`.
+  - Web: `EngineUpdateSteps.vue` takes `version` only; `updateFailed.title` revised, `updateFailed.help` replaces
+    `keep` (en, zh-CN, the design's Guidance texts); `ExtensionsManager.vue` passes no `installed`. Specs updated;
+    `docs/settings.md`.
+- Changed files or areas: the files named above; the handoff and this record.
+- Local validation and result: IMP-40…IMP-46, all Pass. Each new or changed test fails on the code before this round
+  (package 4 of 63 on `d2bf61e`; core 7 on `1d60a83c3a`'s installer and manager; the Install clear alone by removing it).
+- Next recipient or routing: `get_handoff_rules` (Large/High implementation → code review).
+- Remaining limitations or risks: the crash points are proved with scripted `limactl`/`docker` and spied `fs` calls;
+  the real VM's are API/E2E's. Design note 7 (no failure line after a double failure) is as accepted.

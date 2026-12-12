@@ -6,16 +6,16 @@ Paths: `S/` = `autobyteus-server-ts/src/` in the worktree `/Users/normy/autobyte
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved SR-016; SR-017 clarifications)
 - Upstream Investigation Notes: `investigation-notes.md` (A-01…A-16)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-018)
-- Reviewed Design Spec: `design-spec.md` (SR-018, branch `codex/autobyteus-808-share-any-folder` @ `507a322ab2`)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-025)
+- Reviewed Design Spec: `design-spec.md` (SR-025, branch `codex/autobyteus-808-share-any-folder` @ `dd98ab1d03`)
 - Supplemental Task Artifacts Reviewed: `shared-folders-flow.md`, `architecture-handoff.md`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/shared-folders-808/`, searched for the rebuild texts)
-- Relevant Solution Revision IDs: SR-018 (answers ARCH-REV-001; DEC-038), SR-017 (design), SR-016 (approved requirements)
+- Relevant Solution Revision IDs: SR-025 (update-failure recovery, DEC-043; from the Linux review's AR27-005/006), SR-018 (answers ARCH-REV-001; DEC-038), SR-017 (design), SR-016 (approved requirements)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-018, the Solution Designer's answer to ARCH-REV-001 (round 1: Architecture Design Complete, SR-017, Large / High)
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, 9.6)
-- Latest Authoritative Round: ARCH-REV-002 (the SR-018 delta re-reviewed; unaffected verdicts carried from ARCH-REV-001)
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-025 (Architecture Design Complete, Large / High): update-failure recovery from the Linux team's review of the shared contract (AR27-005, AR27-006), confirmed in 808's code. Earlier: SR-018 answered ARCH-REV-001.
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 10)
+- Latest Authoritative Round: ARCH-REV-003 (only the SR-025 delta re-reviewed; every other verdict carried from ARCH-REV-002)
 - Current-State Evidence Basis: code at `a8d348cd22`, opened at the cited lines: `computer-manager.ts` (create l.107-170, `engineStopping` l.302-313, `sweepAtStart` l.327-341, `claimRemoval` l.432-440, `removeClaimed` l.449-478, `updateStarting` l.508-516, `serialized` l.523), `computer-engine.ts` (epoch, `startsPending`, `ensureRunning`, `whenRunning`, `release`, `removeLeftovers` l.20-117), `computer-docker.ts` (`run -d`, no restart policy, l.68), `extension-manager.ts` (`remove` with `removedListeners` after a successful Remove). Module reachability with a TypeScript import parser (`ts.preProcessFile` BFS, type-only imports included; `/tmp/ar808/reachdir.cjs`), not a line search; madge was not run because the Mac's load was above the agreed limit.
 
 ## Routing Classification Review
@@ -25,6 +25,40 @@ Paths: `S/` = `autobyteus-server-ts/src/` in the worktree `/Users/normy/autobyte
 - Classification rationale reviewed: three repositories; a security boundary (what the VM and computers read), new and reshaped stores, a growing lifecycle state machine with concurrency, a node-access change, a package contract shared with the Linux build.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none. The design's approval state is `Pending (the architecture review)` under the founder's standing rule, which is this review's role, not a routing inconsistency.
+
+## Round 3: SR-025 Delta Review (ARCH-REV-003)
+
+The change: the stamp (C-D) marks the programs an in-place update is about to replace as `"replacing"` before the first replacement, and every stamp write is atomic; core's `swapIn` restores a refused publish and only logs a leftover `package.old` (C-J); Install clears `updateFailure`; the failed-Update steps no longer promise that the installed version works; SR-019's size bound for `index.mjs` is raised to 600. Code read: package `computer-engine/server/index.mjs` at `d2bf61e` (`readStamp` l.227-235, `writeStamp` l.237, `changedPrograms` l.238, `placeProgram` l.303-312, `clearUnfinished` l.361-368, `setUp` l.428-455, `updateInPlace` l.465-488, `install` l.490-510, `start`/`status` l.556-615); core `extension-package-installer.ts` `swapIn` l.51-60, `extension-manager.ts` `install` l.111-122, `runInstall` l.417-442, the item's `updateFailure` l.328/354-361, `extension-install-sweep.ts`.
+
+AR27-005 — every crash point of an in-place update (the marker set before the first rename or VM start):
+
+| Crash point | Stamp after it | What every version reads | Next `install` | Result |
+| --- | --- | --- | --- | --- |
+| a download or checksum (before the marker) | unchanged | the installed version works | — | Pass |
+| after the marker, before any rename | marked | "Not set up: update it again" (`setUpStamp` null, l.240-243; `start` l.557, `status` l.613) | valid stamp → `updateInPlace` | Pass (conservative) |
+| inside `placeProgram`, between `rename(target, old)` and `rename(staged, target)` | marked | not set up (no `limactl` → Absent, too) | `placeProgram` removes `.old`/`.new`, unpacks again, tolerates ENOENT on the first rename (l.307-310) | Pass |
+| VM start or guest script for a new engine | `engine: "replacing"` | not set up | boots the kept VM, re-runs stop/unpack/start Docker | Pass |
+| the stamp write itself | earlier or new, never torn (temp + rename) | as that stamp says | never `clearUnfinished` on a kept machine (l.495 runs it only when `readStamp` is null) | Pass |
+| after the full stamp, before or at the publish | new pins | the old package: not set up (pins differ); Update offered | the retry's `install` finds nothing changed, publishes | Pass |
+
+No path reaches `setUp`/`clearUnfinished` (which delete the VM) from a kept machine: both need `readStamp` to return null, and `"replacing"` keeps the stamp valid (`typeof … === 'string'`, l.230).
+
+AR27-006 — `swapIn` outcomes:
+
+| Outcome | State after it | Next step | Result |
+| --- | --- | --- | --- |
+| leftover removal or the first rename fails | nothing changed | the Update fails plainly | Pass |
+| the publish rename fails, restore succeeds | old `package/`; marked or newer stamp | Update offered; converges | Pass |
+| publish and restore both fail | no `package/`, state entry kept → `notInstalled`; the start sweep does not delete it (it needs no state entry, `extension-install-sweep.ts:29`) | Install (`install` l.114 allows a not-installed item); Install's `swapIn` removes the leftover `package.old` first; `install(ctx)` keeps the machine; a failed Install deletes nothing (`runInstall` catch only discards the staged package) | Pass |
+| only removing `package.old` after the publish fails | published | logged, not a failure; the next swap removes it first | Pass |
+
+Texts: the title ("Nothing was deleted: your computers and their files are kept.") and steps ("Press Update again", restart, "copy the line above") are true in both outcomes; after a double failure the item is `notInstalled` and carries `updateFailure: null` by construction (`extension-manager.ts:328`), so the steps (which say "Update") are not shown while the card offers Install. After a node restart the in-memory `updateFailures` is gone and the card shows the package's "Not set up: update it again in Settings → Extensions." (`TEXT.notSetUp`, l.73), which agrees.
+
+Persisted data: the stamp's new value is within the unreleased package contract (Discard or Rebuild decision unchanged); `"replacing"` has one meaning, one writer (`updateInPlace`) and its readers (`setUpStamp`, `changedPrograms`). Ownership: unchanged (package owns the stamp; core's installer owns the publish; the manager owns `updateFailure`). Dependencies: none added. The size deviation's reason (one self-contained server module, contract §4) holds as accepted in SR-019.
+
+Implementation notes (not findings):
+6. Write the marker once for every changed program, after the downloads and before the first `placeProgram` call (or, engine only, before the `instanceYaml` rewrite and the VM start), so no replacement can precede it.
+7. After the double failure the card shows Install with no failure line (the item is `notInstalled`); the log keeps the reason. Acceptable for this rare case; no change asked.
 
 ## Round 2: SR-018 Resolution Review (ARCH-REV-002)
 
@@ -283,7 +317,7 @@ Derived consumers listed with a decision each: `Pass` (Change Scope list). Vocab
 
 ## Review Decision
 
-`Pass` (ARCH-REV-002, SR-018). The round-1 sections below are kept as written; where they say `Fail` or `Needs Correction` for AR-001…AR-005, read "resolved in SR-018" (section above).
+`Pass` (ARCH-REV-003, SR-025; ARCH-REV-002 passed SR-018). The round-1 sections below are kept as written; where they say `Fail` or `Needs Correction` for AR-001…AR-005, read "resolved in SR-018" (section above).
 
 ## Findings
 
@@ -326,7 +360,7 @@ Implementation Engineer (primary); Solution Designer (informational)
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-002, SR-018). Under the founder's standing rule this Pass is his design approval.
-- Material-Premise Gate: `Pass` (MP-1…MP-3 reachable; each now carried by a rule and a walk row).
-- Score: overall 10/10; no category below 10.
-- Notes: AR-001…AR-005 resolved. Implementation notes 4–5 (above) apply; notes 1–3 are now in the design.
+- Review Decision: `Pass` (ARCH-REV-003, SR-025). Under the founder's standing rule this Pass is his design approval.
+- Material-Premise Gate: `Pass` (unchanged).
+- Score: overall 10/10; no category below 10 (SR-025 delta scored in its section; other categories carried from ARCH-REV-002).
+- Notes: AR27-005 and AR27-006 closed for every crash point and `swapIn` outcome; texts true in both outcomes. Implementation notes 4–5 (round 2) and 6–7 (round 3) apply.

@@ -2,7 +2,12 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-005, F-808-2). The context of CRR-004 (Implementation Review, Pass) and CRR-003 (F-808-1) is kept below.
+- Review Entry Point: `Implementation Review` (CRR-007, round 7: IR-005, which implements SR-025 / DEC-043, the update-failure recovery from the Linux team's AR27-005/006). The context of CRR-006, CRR-005 (F-808-2), CRR-004 and CRR-003 is kept below.
+- Round 7 (CRR-007):
+  - Reviewed commits: superrepo `aaec5ea6ea` (on `9b4e045e34`, ARCH-REV-003 Pass of SR-025); extensions `7990933` (on `d2bf61e`); skills `c30007e`, unchanged. Read with `git show <commit>:<path>`.
+  - Basis: `requirements-doc.md` DEC-043 (`:288`); `design-spec.md` at `aaec5ea6ea`: C-D's stamp rule (`:276-281`), C-J (`:365-381`), DS-015 (`:481`), the mapping rows (`:791`, `:792`, `:810`, `:825`), the risk rows (`:944-951`), the texts (`:966-969`); ARCH-REV-003's implementation notes 6 (the marker goes before the first `placeProgram` or VM start) and 7 (after a double publish failure the card shows Install with no failure line: accepted).
+  - Review Scope: `Full Re-Audit` of the update path. SR-025 changes a persisted shape (the stamp's `"replacing"` value), a shared interface (`swapIn` now returns `PackageSwap`) and the Install path of every extension, and it layers on the CR-6 and CR-7 fixes in the same files. So every exit of an Update and of an Install was traced again, in the package and in core, and the full scorecard is re-scored. The rest of the change is untouched since CRR-006: `git diff 9b4e045e34 aaec5ea6ea` changes, outside `tickets/`, only `extension-package-installer.ts`, `extension-manager.ts`, their two test files, `EngineUpdateSteps.vue`, one line of `ExtensionsManager.vue`, two keys in each language, their specs and two docs. Extensions `d2bf61e..7990933` changes `index.mjs` (+9 non-blank), its README and its test.
+  - Checks reused (not rerun; the code they exercise has not changed since they ran): IMP-40 package 63/63 (the 4 new or changed tests fail on `d2bf61e`), IMP-41 server typecheck, IMP-42 1,068 server tests, IMP-43 web typecheck, IMP-44 guards, IMP-45 136 web specs, IMP-46 rendered R1–R11z.
 - CRR-005 failure context:
   - Trigger: API/E2E's API-REV-002 Fail (78.6%), F-808-2. F-808-1 / CR-6 is confirmed resolved on the real VM (SKL-R, SKL-08/09).
   - Requirements basis: SR-023 `requirements-doc.md` (`fd8519f495`, docs only): REQ-026 (`:162`) and AC-027 (`:194`, the negative clause "An update step that cannot run automatically → the card shows the steps; nothing is deleted").
@@ -10,22 +15,28 @@
   - Commands: `node "$T/probes/api-e2e/skl-observe.mjs"` runs `computer-engine-shared-kept-live.e2e.test.ts` on real Lima/VZ, Mac arm64, signed test releases (11/12 passed); `bash "$T/probes/api-e2e/skl-11-card.sh" "$X" "$V"` replays the real error through `ExtensionCard`.
   - Evidence: `evidence/api-e2e/round2/SKL/SKL-11.json`, `SKL-11-HA.log`, `SKL-11-VM.log`, `SKL-11-engine.log`, `SKL-11-card.log`, `SKL/SKL-12.json`.
   - Code: API/E2E branch at `26ae8d09d5` (product code = `49e54cf513`, merged as `6f0944bacb`); extensions `d2bf61e`.
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001…UC-024, REQ-001…026, AC-001…027, DEC-001…038)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001…UC-024, REQ-001…026, AC-001…027, DEC-001…043)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (the parts the design cites)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
-- Design Spec Reviewed As Context: `design-spec.md` (SR-019)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-025)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-025, at `aaec5ea6ea`)
 - Supplemental Task Artifacts Reviewed As Context: the UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` (the screen authority, design-spec.md:128); `follow-ups.md`; the project's `DESIGN.md`
-- Relevant Solution Revision IDs: SR-001…SR-020 (SR-020 / DEC-039 at `55f2f2ef1e` decides CR-5)
-- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-002 Pass)
+- Relevant Solution Revision IDs: SR-001…SR-025 (SR-025 / DEC-043 at `dd98ab1d03` decides the update-failure recovery reviewed in CRR-007; SR-020 / DEC-039 at `55f2f2ef1e` decides CR-5; SR-024 / DEC-042 at `ec65a9b62c` and `3a6ac7441b` decides CR-7, design-spec.md C-J)
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-003 Pass, notes 6–7)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
+- Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 (Pass of SR-025, `9b4e045e34`, notes 6–7)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5 (failure-origin)
-- Review Scope: `N/A` (failure-origin round). The round-4 scope below is kept as context.
+- Current Code Review Revision ID: `CRR-007`
+- Current Review Round: 7
+- Review Scope: `Full Re-Audit` of the update path (round 7, evidence above). Round 6 was a `Targeted Delta Review`
+- Review Scope Evidence (round 6):
+  - `git diff 3a6ac7441b 1509763a63` changes, outside `tickets/`, only C-J's files: `extension-item.ts`, `extension-manager.ts`, the GraphQL extension types, the web fragment, `generated/graphql.ts`, `types/extensions.ts`, `ExtensionsManager.vue`, one slot line in `ExtensionCard.vue`, the new `EngineUpdateSteps.vue`, four keys in each language, their tests and docs.
+  - One additive field, `ExtensionItem.updateFailure`, nullable. Its set and clear moments are unchanged.
+  - The extensions and skills repos are unchanged.
+- Reviewed commit (round 6): superrepo `1509763a63` (my CRR-005 commit cherry-picked on top as `acbe44fbdc`).
+- Round 5 (CRR-005, failure-origin) context follows. Its scope: `N/A` (failure-origin round).
 - Review Scope Evidence (round 4):
   - `git diff 92cd7ce4c1 49e54cf513` changes, outside `tickets/`, only `computer-engine.ts` (`ensureRunning` and the shared `stopProvider`), its unit test, and two doc paragraphs (`computers.md`, `extensions.md`).
   - `git diff a0eb4a5 d2bf61e` (extensions) changes only `index.mjs` (`mountsOf` and the `Running` branch of `start`) and one package test.
@@ -47,8 +58,8 @@
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
-- Prior Review Round Reviewed: 4 (CRR-004, Pass); before it, 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 5 (CRR-005, failure-origin)
+- Prior Review Round Reviewed: 6 (CRR-006, Pass; superseded by SR-025 before API/E2E used it); before it, 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
+- Latest Authoritative Round: 7 (CRR-007)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -120,6 +131,8 @@
 | S-4 | DS-005, DS-016b | System | the owner's Remove of the engine | Kept records forgotten | `extensions.onRemoved` | Normal | `ComputerManager.engineRemoved` | records and peers gone | design-spec.md:449 | Supported Normal Scenario | Use (as with S-2, the desktop entries remain; recorded under CR-2) |
 | S-5 | — | Contrived | — | a temporary id sent to `DELETE /rest/computers/:id` | no product surface sends it | — | — | — | — | Technically Possible but Unsupported/Contrived | Reject |
 | S-6 | — | Contrived | — | a folder added during an engine start, racing the resolve | needs contradictory timing across two windows | — | — | — | — | Technically Possible but Unsupported/Contrived | Reject |
+| S-9 (CRR-007) | UC-024, REQ-026, AC-027; DEC-043; C-D, C-J; DS-015 | User + System | the owner; a step of the Update failing | Update the engine with kept computers; it fails at one of: a download; a program's replacement; the VM boot or the guest's Docker step; the publish of the package; the publish and its restore; only the delete of `package.old`. Then Update again, or Install when no package is left | Settings → Extensions → Update; Update again; Install | Explicit Edge (each failure point is a row of design-spec.md:944-951) | `ExtensionManager.update` → `runUpdate` → `prepareAndPublish` (stage, part `install(ctx)`, `swapIn`) → package `install` → `updateInPlace` | before the marker the old version works; after it every version reads "Not set up: update it again" and `start` refuses; a refused publish restores `package.old`; a leftover is a logged warning; Install clears `updateFailure`; the retry converges without deleting the machine | DEC-043; design-spec.md:276-281, :375-381, :944-951; the Linux team's AR27-005/006 | Supported Explicit Edge Scenario | Use |
+| S-10 (CRR-007) | — | Contrived | — | a crash in the microseconds between `swapIn`'s two renames | needs the node to die between two renames in one folder; the start-up sweep then deletes `package.new` with `package.old` beside no `package/` (770 behavior, unchanged here) | — | — | — | — | Technically Possible but Unsupported/Contrived | Reject |
 | S-7 (CRR-003) | UC-006, UC-012, UC-017; DS-002; C-2; AC-004, AC-006 | User + System | the owner; Docker in the VM not answering within 60 s | Start a kept computer; after a refused start ("Try once more"), change Shared folders and start again | ⋯ Start; Shared folders Add or access change; ⋯ Start | Explicit Edge (the Docker timeout is a listed failure and happened on the real VM in SKL-r3); the recovery after it is Normal | `ensureRunning` → `role.start` → package `start` boots the VM and `waitForDocker` fails → the VM is left running → the next `ensureRunning` → package `start` takes the `Running` branch | the next successful start applies the current list (DS-002, C-2) | SKL-R reproduces it with the real code; SKL-r3 shows the real timeout | Supported Explicit Edge Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
@@ -133,6 +146,10 @@
 | CR-5 | UIS-006 (the computer window's empty Agents view) is not built, and the design's file mapping names no file for it | S-3 | the owner opens a new With-AutoByteus computer | the window shows the node's existing Agents page, not the approved empty state | ui-ux-spec.md:114 (UXJ-007), :128 (UIS-006); design-spec.md:128 ("this design adds only texts in existing places"); implementation-handoff.md:133-134 | Promote | This ticket (Design Impact) | The Solution Designer decides whether the existing page satisfies UIS-006 or names the owner and file to build it |
 | CR-6 (CRR-003) | A failed engine start leaves the VM running unknown to core; the next start takes the package's `Running` branch without applying the requested folders, and core records them as applied | S-7 | Docker does not answer within 60 s on a start | the VM stays up with the old mounts → the next start answers success → `applied` is false → a bind of a new or access-changed folder fails, and a removed folder stays mounted in the VM | `computer-engine.ts:62-82` (`:70`, `:75`); `computer-manager.ts:432-433`; `index.mjs:547-569` (`:558`, `:568`); `SKL-R/run.log` lines 98-132 | Promote | This ticket (770 code made wrong by 808's variable folders and its `applied`) | Package: restart a `Running` VM whose mounts differ from the request. Core: stop the provider after a rejected start. Regression tests on both sides |
 | R-6 (CRR-003) | The first Docker timeout in SKL-r3 is a product defect | — | unknown | — | the source shows no cause; SKL-r4 passed the same path | Hold for Evidence | — | Collect `journalctl -u docker` and Lima's host-agent logs if it recurs after the CR-6 fix |
+| CR-9 (CRR-007) | After a failed Update, `runUpdate` always logs "update to x failed: …; the installed version stays". When the publish and its restore both fail, the error itself says "…the earlier package could not be put back either: …", so the one line contradicts itself: there is no installed package, and the item offers Install | S-9 (design-spec.md:950, the double publish failure) | the publish rename and the restore rename are both refused (the explicit edge of row :950) | `swapIn` throws the combined error (`extension-package-installer.ts:70-71`) → `runUpdate`'s catch appends it with "; the installed version stays" (`extension-manager.ts:458`) → the extension's log, the place a helper reads, states the opposite of the node's state | `extension-manager.ts:458`; `extension-package-installer.ts:67-73`; the implementer named it as open point 2 | Promote | This ticket (SR-025 created this state) | Make the line not claim an installed version when none is left: for example drop the clause (the error text already says what happened), or write it only when `package/` exists. Low: a log line in a rare edge; the card and `updateFailure` are right |
+| R-8 (CRR-007) | The marker is written before `placeProgram`'s unpack, so an unpack failure marks a program that was not yet touched, and the old version reads "Not set up" although it would still work | S-9; ARCH-REV-003 note 6 | an archive that cannot be unpacked | the old version reads "Not set up: update it again"; Update again redoes the steps | `index.mjs:476` before `:479`; note 6 places the marker before the first `placeProgram` | Reject | — | the design chose the conservative side: one marker before any program step, never a certified half-replaced program. The cost is one extra Update in a rare case |
+| R-9 (CRR-007) | `prepareAndPublish` now ends with `swapIn` (implementer's point 1) | Principle 10 (one owner, no duplication) | — | `runInstall` and `runUpdate` each called `stageAndPrepare` then `swapIn` with the same arguments; the fold removes that pair and keeps the publish in the one place that stages it | `extension-manager.ts:426`, `:454`, `:468-482` | Reject | — | a good change: the name says what it does, both callers need the same sequence, and the `installingParts` cleanup still runs before the publish |
+| R-10 (CRR-007) | A crash between `swapIn`'s two renames leaves `package.old` and no `package/`; the sweep deletes `package.new` | S-10 | — | — | `extension-install-sweep.ts` (770, unchanged) | Reject | — | contrived timing, and the state is the same one the double failure reaches, which Install recovers (row :950) |
 | R-1 | `DELETE /rest/computers/:id` answers 204 for a temporary id | S-5 | — | — | — | Reject | — | no product path |
 | R-2 | the folder resolve and the engine start can race | S-6 | — | — | — | Reject | — | contrived timing |
 | R-3 | `open-folder` could launch an `.app` bundle through `shell.openPath` | — | only the user's own listed paths reach it | — | `electronApplication.ts` `open-folder` | Reject | — | the user's own folder, opened by the user |
@@ -171,6 +188,39 @@
 | No stale tests | 11 | Pass | `?runId` / `listForRun` / `useRunComputers` are gone from source and tests (grep at `32984bde4e`) | — |
 | API/E2E readiness | 11 | Pass | ready; the live computers e2e suites and the probe were typechecked only (implementation-handoff.md:127-128) and are for API/E2E | — |
 
+### Round 7 (CRR-007): every exit of an Update and an Install, traced at `aaec5ea6ea` / `7990933`
+
+Package lines are `computer-engine/server/index.mjs` at `7990933`. Core lines are `extension-manager.ts` (EM) and `extension-package-installer.ts` (PI) at `aaec5ea6ea`.
+
+| Exit | Path in the code | Result | Design row | Verdict |
+| --- | --- | --- | --- | --- |
+| a download fails | `install` downloads every pin (`:509`) before `updateInPlace` (`:515`); no stamp write before it | the stamp unchanged: the old version works; `updateFailure` set (EM `:457`); the old part restarted | :944 ("a failure before any replacement") | Pass |
+| a program's replacement fails (unpack, or between its two renames) | marker first (`:476`): changed programs `"replacing"`, the others and `image` kept; then `placeProgram` (`:479`) | `readStamp` accepts it (`:229-238`, strings); `setUpStamp` gives null (`:245-250`), so `status` is "Not set up" (`:622`) and `start` refuses (`:566`) in every version, since `"replacing"` equals no pin | :944, :946 | Pass |
+| the VM does not boot, or the guest's Docker step fails | the marker is already written before `instanceYaml` and `limactl start` (`:476` before `:483-485`); the catch stops the VM by force (`:490`) | machine, disk and volumes kept; every version "Not set up" | :945 | Pass |
+| Update again after any of the above | `install` reads a valid stamp (no `clearUnfinished`, `:504`); `changedPrograms` includes every `"replacing"` program (`:245`); the marker is rewritten with the same set, the steps redone, the full stamp last (`:495`) | converges; no `limactl delete` | :947 | Pass |
+| a stamp write cut short | `writeStamp` writes `engine.json.tmp` and renames it over (`:240-244`); `readStamp` reads only `engine.json` | the earlier stamp; a torn `.tmp` is ignored and overwritten by the next write | :948 | Pass |
+| the publish is refused | PI `:67`; the catch renames `package.old` back (`:70`), then rethrows the publish's error (`:73`) | `updateFailure` set; `package.new` discarded (EM `:459`); the old part restarts and reads the new full stamp, so "Not set up"; Update is offered; the retry's `install` finds nothing to change and publishes | :949 | Pass |
+| the publish and its restore both refused | PI `:70-71`: one error names both | no `package/`: the item is `notInstalled` (EM `itemOf`, `installed.kind === "none"`), so no failure line (note 7); Install clears `updateFailure` (EM `:118`) and converges on the valid stamp. **The log line claims "the installed version stays"** (EM `:458`) | :950 | Pass, with CR-9 (Low) |
+| only the delete of `package.old` fails | PI `:76-77` returns `{leftover}` | the Update succeeded: no `updateFailure`; the log line gets the warning through `withLeftover` (PI `:19-20`; EM `:455`, Install `:430`); the next `swapIn` removes the leftover first (PI `:61`), and if that fails nothing has changed yet | :951 | Pass |
+| Install after an earlier Update failed | `install` clears `installFailures` and `updateFailures` (EM `:117-118`) | no stale failure line or steps | C-J `:365` | Pass |
+| the node quits during an Update | the start-up sweep deletes `package.new` beside an installed `package/` (770) | after the marker, the old package reads "Not set up" and offers Update; before it, it works | DS-015 | Pass |
+
+Every `updateFailures` write and clear (EM `:118`, `:133`, `:165`, `:457`) matches C-J's moments (design-spec.md:365): set by a failed Update; cleared by Update, Install and Remove.
+
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness | 1 | Pass, with CR-9 (Low) | the exit table above |
+| Data contract (C-D, C-J) | 2 | Pass | the marker keeps the stamp's shape (three strings, `image` kept), so `readStamp` stays one rule; `PackageSwap` is `{leftover: string \| null}` as C-J says (PI `:16`); no new stored field in core |
+| Persisted-data transition | 2 | Pass | `"replacing"` is a new value in an existing field, written only by an update in progress, and read as "not set up" by every version (an older one compares pins too). No migration, as the design decides |
+| Spine | 3 | Pass | DS-015's order holds: downloads → marker → replacements → full stamp; stage → `install(ctx)` → publish |
+| Ownership | 4 | Pass | the package alone owns the stamp and its marker; `ExtensionPackageInstaller` alone owns the folder swap and its restore; `ExtensionManager` alone owns `updateFailures` and the log lines. `withLeftover` lives with `PackageSwap`, the data it formats. The fold into `prepareAndPublish` removes a repeated pair (R-9) |
+| Dependencies | 5 | Pass | no new module pair: EM already imported `extension-package-installer.ts` (a type before, now also `withLeftover`); the package adds no import; the web removes a prop |
+| Interfaces | 6 | Pass | `swapIn` returns what the caller needs (the leftover) and throws only for a failed swap; `EngineUpdateSteps` takes only `version` |
+| Naming and comments | 8 | Pass; CR-8 still open | `REPLACING`, `PackageSwap`, `withLeftover`, `prepareAndPublish` say what they are; the README, the module docs and the component comment now describe the marker and the swap correctly |
+| No legacy | 9 | Pass | the `installed` prop and the `keep` key are gone, not kept beside the new ones; the catalog spec asserts `keep` is undefined in both languages |
+| Cleanup | 10 | Pass | no dead code; `stageAndPrepare` renamed, not kept |
+| Tests | 11 | Pass | package: four update tests (all three marked after a guest failure, then the retry; a replacement cut between its renames; the stamp at boot already marked; the rename-only stamp write and a torn `.tmp`). Core: three manager tests (refused publish, double failure then Install, leftover) and three installer tests. Each new test fails on the old code (IMP-40; the core ones on `1d60a83c3a`, implementation-handoff.md) |
+
 ## Source File Size And Structure Audit (If Applicable)
 
 How it was counted: effective lines are non-blank lines that are not comment-only (`//`, `/* … */`, `<!-- -->`), counted with a script on `git show <commit>:<path>`. The implementer's numbers count every non-blank line (comments included), so they are higher. Every changed source file was counted; the table lists the ones over 200, the new owners, and the package file.
@@ -202,6 +252,14 @@ Round 2 (`32984bde4e` → `e49777df4c`, counted the same way):
 | `autobyteus-web/components/agents/NodeAgentsEmpty.vue` | new | 25 | Pass | new | Pass |
 | `autobyteus-web/stores/extensionsStore.ts` | 170 | 172 | Pass | +2 | Pass |
 | `autobyteus-web/components/settings/extensions/ExtensionDialogs.vue` | 92 | 93 | Pass | +1 | Pass |
+
+Round 7 (non-blank lines, comments included, the measure the bounds use):
+
+| Source File | Before | Round 7 | Bound | Classification |
+| --- | --- | --- | --- | --- |
+| `autobyteus-extensions/computer-engine/server/index.mjs` | 580 (`d2bf61e`) | 589 (`7990933`) | 600 (SR-019, raised by SR-025) | Pass — deviation recorded, reason holds; FU-808-04 |
+| `autobyteus-server-ts/src/extensions/services/extension-manager.ts` | 500 | 500 | not over 500 | Pass (the fold into `prepareAndPublish` paid for the new lines) |
+| `autobyteus-server-ts/src/extensions/packages/extension-package-installer.ts` | 72 | 88 | — | Pass |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -260,7 +318,60 @@ CRR-004 (round 4, Targeted Delta Review) re-scores the categories the fix touche
 
 Categories 2, 6, 8, 9 and 10 carry from CRR-002 at 10. Overall: 10/10, Pass.
 
+CRR-006 (round 6, Targeted Delta Review) re-scores the categories IR-004 touches:
+
+| # | Category | Score at CRR-006 | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 (CR-7 resolved: the steps follow C-J) | — |
+| 2 | Data Contract And Data-Model Tightness | 10 (`updateFailure` exactly as C-J's table; `message` is built from it, so there is no second copy of the text) | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 (`ExtensionManager` stays the only writer; the web only reads) | — |
+| 7 | Separation Of Concerns And File Placement | 10 (`extension-manager.ts` at 500 non-blank lines, 497 before: not over the limit; `EngineUpdateSteps.vue` where the mapping puts it) | — |
+| 8 | Naming Quality And Local Readability | 9.5 | CR-8 (Low) |
+| 11 | Tests And API/E2E Readiness | 10 | — |
+
+Categories 3, 5, 6, 9 and 10 carry from CRR-004 at 10. Overall: 10/10 rounded (109.5/11 ≈ 9.95). Pass, with one `Low` (CR-8).
+
+CRR-007 (round 7, Full Re-Audit of the update path) re-scores every category:
+
+| # | Category | Score at CRR-007 | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 9.5 (every exit of the Update and the Install matches DEC-043 and rows :944-951; one log line contradicts the double failure) | CR-9 (Low) |
+| 2 | Data Contract And Data-Model Tightness | 10 (the marker keeps C-D's shape; `PackageSwap` as C-J) | — |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 (downloads → marker → replacements → full stamp; stage → install → publish) | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 (one owner each: stamp, swap, failures and log) | — |
+| 5 | Dependency Graph And Direction | 10 (no new module pair) | — |
+| 6 | API / Interface / Query / Command Clarity | 10 (`swapIn` throws only for a failed swap; the leftover is a value) | — |
+| 7 | Separation Of Concerns And File Placement | 10 (`index.mjs` 589 of 600; `extension-manager.ts` 500, not over) | — |
+| 8 | Naming Quality And Local Readability | 9.5 | CR-8 (Low, carried) |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 (`installed` and `keep` removed, not kept) | — |
+| 10 | Cleanup Completeness | 10 | — |
+| 11 | Tests And API/E2E Readiness | 10 (each exit has a test that fails on the old code) | — |
+
+Overall: 109/11 ≈ 9.91, shown as 9.9/10. Pass, with two `Low`s in different categories (CR-8, CR-9).
+
 ## Findings
+
+CRR-007: no `Medium` or `High` is open. One new `Low`, CR-9; CR-8 (`Low`) is still open. Neither blocks a pass.
+
+### CR-9 — Low, category 1 (open, CRR-007): after a double publish failure, the log line says "the installed version stays"
+
+- Protects: S-9, the double publish failure of design-spec.md:950; DEC-043's honesty rule (the texts no longer promise an installed version that may not work).
+- Problem: `runUpdate`'s catch always appends "; the installed version stays" (`extension-manager.ts:458`). When the publish and its restore both fail, `swapIn`'s error already ends "the earlier package could not be put back either: …" (`extension-package-installer.ts:70-71`). The log line then states both, in one line: no `package/` is left, and the item offers Install. The extension's log is what a helper reads. The card itself is right (note 7).
+- Required action: don't claim an installed version when none is left. For example, drop the clause, since the error says what happened, or add it only when `package/` exists. A test on the double-failure case can assert the line. It can go with the next change to this file, like CR-8; it doesn't block API/E2E.
+- Classification: `Local Fix`, implementation (Low). The implementer raised it as open point 2 of IR-005.
+
+CRR-006: CR-7 is resolved. One new `Low`, CR-8, is open; it doesn't block a pass.
+
+| Finding | Status | Verification at `1509763a63` |
+| --- | --- | --- |
+| CR-7 | Resolved (CRR-006) | **Server:** `ExtensionManager.runUpdate`'s catch stores `{version, message}` (`extension-manager.ts:458`); it is cleared when an Update starts (`:132`) and on Remove (`:164`), the moments C-J names. The item carries `updateFailure`, and `message` keeps "Update to x failed: …" for every extension (`:354`, `:360`). GraphQL adds `ExtensionUpdateFailureGql` and the nullable field. **Web:** the fragment selects it; `ExtensionsManager.vue:48-49` renders `EngineUpdateSteps` in the card's `notice` slot (`ExtensionCard.vue:83`, in the mapping at design-spec.md:797) only when `provides === 'computer-engine' && updateFailure`. The component matches the mock's markup (`0ef290c6`), keeps `role="alert"`, and uses the four `computerEngine.updateFailed.*` keys. The en and zh-CN texts equal design-spec.md:948-951 word for word. The package and the extension contract are unchanged. **Tests:** set, clear and the unchanged message (`extension-manager.test.ts`); steps only for the engine with a failure (`ExtensionsManager.spec.ts`); zh-CN parity and placeholders (`engineUpdateStepsCatalog.spec.ts`). IMP-33 to IMP-39 pass, including the rendered R11 and R11z. |
+
+### CR-8 — Low, category 8 (open, CRR-006): a doc comment now documents the wrong GraphQL type
+
+- Protects: comments that say what a declaration is (an engineering contract).
+- Problem: `ExtensionUpdateFailureGql` was inserted between `ExtensionItemGql`'s doc comment and its class. So `api/graphql/types/extensions.ts:15` ("One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field.") now sits above `ExtensionUpdateFailureGql`'s own comment (`:16`) and class (`:18`), and `ExtensionItemGql` (`:24`) has no comment.
+- Required action: move the comment at `:15` back above `ExtensionItemGql`. It can be done with the next change to that file; it doesn't block API/E2E.
+- Classification: `Local Fix`, implementation (Low).
 
 ### CR-7 — Medium, category 1 (open, CRR-005): the design promises a "steps text" for an update that fails, but defines neither the steps nor their owner
 
@@ -403,10 +514,12 @@ The round-1 entries below are kept for the record.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-808-04 (splitting `index.mjs`) already exists, and the SR-019 bound holds.
+- Follow-ups this review added: None. FU-808-04 (splitting `index.mjs`) already exists, and the SR-025 bound (600) holds at 589.
 
 ## Classification
 
+- CRR-007: the review passes. CR-8 and CR-9 are open `Low`s (`Local Fix`, implementation), in two categories, allowed by the bar.
+- CRR-006: the review passes. CR-8 is an open `Low` (`Local Fix`, implementation), allowed by the bar.
 - CRR-005 (failure-origin, F-808-2): CR-7 is a `Design Impact` owned by the Solution Designer: an incomplete design, not an implementation defect. The boot failure is `Unclear`, held for evidence (R-7).
 - CRR-004: none; the review passed.
 - CRR-003 (failure-origin, F-808-1): CR-6 is a `Local Fix` owned by implementation. Its origin is an implementation defect and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear`, held for evidence, and not attributed.
@@ -415,6 +528,8 @@ The round-1 entries below are kept for the record.
 
 ## Recommended Recipient
 
+- CRR-007: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note naming CR-8 and CR-9. API/E2E runs the failed Update and its retry on the real VM first (SR-025: the marker, then Update again).
+- CRR-006: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note naming CR-8. API/E2E runs the update error and its retry first, as SR-024 says.
 - CRR-005: `/solution_designer` (rule: "review identifies a Design Impact, Requirement Gap, or Unclear issue that requires upstream requirements or design revision"). After the decision, the implementation goes through implementation review, then API/E2E (the update error and its retry first).
 - CRR-004: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns SKL-R first, then the live SKL-08/09 path, then its open items.
 - CRR-003: `/implementation_engineer` (rule: "API/E2E failure-origin review confirms that the owning problem is an implementation defect"). After the fix, the change returns through implementation review, then API/E2E (SKL-R first, then the live SKL-08/09 path).
@@ -422,6 +537,15 @@ The round-1 entries below are kept for the record.
 
 ## Residual Risks
 
+- CRR-007:
+  - Proved with a scripted `limactl` and Docker (IMP-40) and core unit tests only. On the real VM, API/E2E still needs: a guest-step or boot failure, then "Not set up: update it again", then Update again converging with the kept computers' volumes intact.
+  - The publish and restore failures are proved only with injected rename errors; they are hard to cause on a real disk, and the design accepts unit evidence for them.
+  - `index.mjs` has 11 lines left under the 600 bound. Any further package change needs FU-808-04 or a new decision first.
+  - The SKL-11 boot cause stays `Unclear` (R-7). The marker now makes that failure honest ("Not set up"), not rarer.
+- CRR-006:
+  - `updateFailure` is in memory only, as `updateFailures` was before: a server restart forgets it, and the steps go with it. The design keeps today's moments, so this is not a finding.
+  - Proved with unit, spec and rendered checks only. The live update error and its retry are API/E2E's.
+  - The SKL-11 boot cause stays `Unclear` (R-7).
 - CRR-005: the cause of the SKL-11 boot failure is unknown (R-7). The package has no line headroom for whatever text CR-7 decides (SR-019, FU-808-04). Still open, per API-REV-002: AE-03/04/05, DSK-APP, and the founder's final Mac run.
 - CRR-004: proved only with a scripted `limactl` and a scripted role. On the real VM, the fix still needs SKL-R and SKL-08/09.
 - CRR-004: a failed start now stops the VM, so a retry boots it again and gets a fresh 60 s Docker deadline. Before, a retry with the same folders found the VM still running, and Docker had already had extra time. If the first SKL-r3 timeout (R-6, cause unknown) came from a slow Docker under machine load, a retry could now time out again where it used to succeed by accident. This is held for evidence, not a finding: the old behavior was the defect, and its extra time came from a VM nobody knew about. If API/E2E sees repeated timeouts on the real VM, collect the guest's `journalctl -u docker` and Lima's host-agent logs before attributing them, and give the Docker deadline to the Solution Designer as a question.
@@ -437,13 +561,16 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (CRR-005, API/E2E failure-origin review of F-808-2)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (S-8, a failed in-place update, is supported)
+- Review Decision: `Pass` (CRR-007, round 7, Full Re-Audit of the update path, IR-005 / SR-025)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass` (S-9: every exit of a failed Update matches DEC-043; S-10 rejected)
 - Material-Premise Gate: `Pass`
-- Score: not re-scored in a failure-origin round. Affected rationale: category 1 has an open `Medium`, CR-7 (Design Impact), so it is 8; the others carry from CRR-004 at 10.
-- Failure Origin: an incomplete design (CR-7): the update-failure steps are promised (`design-spec.md:906`) but never defined or owned. The boot failure itself is `Unclear` (R-7).
-- Recommended Recipient: `/solution_designer`
+- Score: 9.9/10 (109/11 ≈ 9.91). Category 1 is 9.5 (CR-9, Low); category 8 is 9.5 (CR-8, Low); all others are 10.
+- Failure Origin: N/A at CRR-007. The SKL-11 boot cause is still `Unclear` (R-7).
+- Recommended Recipient: `/api_e2e_engineer`
+- Reviewed commits: superrepo `aaec5ea6ea`, extensions `7990933`, skills `c30007e` (unchanged).
+- CRR-006 (for the record, superseded by SR-025 before API/E2E used it): Pass, 10/10 (9.95), with CR-8.
+- CRR-005 (for the record): Fail; Design Impact → `/solution_designer`.
 - CRR-004 (for the record): Pass, 10/10. CRR-003's origin was an implementation defect (CR-6, now resolved) and a gap in the earlier review. The first SKL-r3 Docker timeout is still `Unclear` (R-6).
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes: Reviewed commits: superrepo `49e54cf513`, extensions `d2bf61e`, skills `c30007e` (unchanged). CRR-003 (Fail) reviewed `30493eb648`, whose product code equals `e49777df4c`, with extensions `a0eb4a5`. Before it, CRR-002 passed at 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.

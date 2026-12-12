@@ -17,7 +17,7 @@ const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
   id: "computer-engine", name: "Computer Engine", description: "Runs computers.", translations: null,
   platforms: ["darwin-arm64"], provides: "computer-engine", networkKind: null, state: "notInstalled", catalogVersion: "1.0.0",
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null,
-  starting: false, update: null, failureMessage: null, ...overrides,
+  starting: false, update: null, failureMessage: null, updateFailure: null, ...overrides,
 });
 const listOf = (extensions: ExtensionItem[], catalog: ExtensionList["catalog"] = "verified"): ExtensionList =>
   ({ catalog, platform: "darwin-arm64", extensions });
