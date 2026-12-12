@@ -515,6 +515,20 @@ export const runTurnFailureCases = async (probe) => {
       for (const order of ['continue-first', 'switch-first']) {
         await setCodex('limit');
         const runId = await standalone(`Two Phones ${order}`);
+        // Both people click before either phone receives the result. A fast reply to the first
+        // click can otherwise unmount the other button while Playwright is scrolling to it.
+        // Hold only this run's two outbound commands; the real node answers both as usual.
+        const commands = [];
+        for (const phone of [phoneA, phoneB]) {
+          await phone.page.routeWebSocket(url => url.pathname === `/ws/agent/${runId}`, socket => {
+            const server = socket.connectToServer();
+            socket.onMessage(frame => {
+              if (typeof frame === 'string' && JSON.parse(frame).type === 'CONTINUE_TURN') {
+                commands.push({ phone: phone.label, send: () => server.send(frame) });
+              } else server.send(frame);
+            });
+          });
+        }
         const key = `agent:${runId}`;
         await phoneA.openRun(key, runId);
         await phoneA.send(`CASE:MSP-83-5 ${order}: draft the plan.`);
@@ -531,8 +545,12 @@ export const runTurnFailureCases = async (probe) => {
         await holdScriptedModel(phoneB, pickerB);
         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
-        if (order === 'continue-first') await Promise.all([clickContinue(), clickSwitch()]);
-        else await Promise.all([clickSwitch(), clickContinue()]);
+        await Promise.all([clickContinue(), clickSwitch()]);
+        await waitFor('both phones sent Continue', () => commands.length >= 2, 10_000);
+        const sentBy = commands.map(command => command.phone);
+        assert(commands.length === 2 && sentBy.includes('a') && sentBy.includes('b'), 'one command from each phone', sentBy);
+        const release = order === 'continue-first' ? ['a', 'b'] : ['b', 'a'];
+        for (const label of release) commands.find(command => command.phone === label).send();
         await waitFor('one continue turn answered', async () => (await codexTurns()).length > turnsBefore || model.requests.length > nativeBefore, 120_000);
         await sleep(4_000);
         const continued = (await codexTurns()).slice(turnsBefore).filter(turn => turn.text.includes(CONTINUE_TEXT)).length
@@ -542,7 +560,7 @@ export const runTurnFailureCases = async (probe) => {
         await phoneB.shot(`MSP-83-5-${order}-phone-b`);
         assert(continued === 1, `${order}: exactly one continue turn in all`, { continued });
         assert(a.length === 1 && b.length === 1 && !a[0].continueButton && !b[0].continueButton && !a[0].switchButton && !b[0].switchButton, `${order}: neither card keeps its buttons`, { a, b });
-        outcomes.push({ order, continued, a: a[0].refusal, b: b[0].refusal });
+        outcomes.push({ order, release, continued, a: a[0].refusal, b: b[0].refusal });
       }
       return { outcomes };
     });
