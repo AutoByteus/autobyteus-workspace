@@ -13,13 +13,13 @@
 - Implementation Revision Record: `implementation-revision-record.md`
 - Code Review Report: `code-review-report.md` (CRR-008, Pass; prior durable tests CRR-007)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Delivery Revision Record: `delivery-revision-record.md` (DR-001, Blocked — Design Impact)
-- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001..004)
-- Current API/E2E Revision ID: `API-REV-004`
-- Current Investigation Round: 4
-- Trigger: code review CRR-008 Pass of IR-005 (`/code_reviewer`, 2026-12-12). Delivery found four reciprocal folder pairs after API-REV-003.
-- Prior Investigation Reviewed: rounds 1–3 (this file, updated in place)
-- Latest Authoritative Investigation: Round 4 below (AB `4718ef655c` reviewed at `c34f1d1e51`, Lead Radar `01b4d07`)
+- Delivery Revision Record: `delivery-revision-record.md` (DR-001..003, Lead Radar held before tagging)
+- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001..005)
+- Current API/E2E Revision ID: `API-REV-005`
+- Current Investigation Round: 5
+- Trigger: DR-003 after API-REV-004 and CRR-009: delivery's pre-tag check failed on the published SDK 0.4.0.
+- Prior Investigation Reviewed: rounds 1–4 (this file, updated in place)
+- Latest Authoritative Investigation: Round 5 below (beta.7, Lead Radar `21aa4cc` plus test `2bab84a`)
 
 Earlier commits under validation (round 2):
 
@@ -326,3 +326,11 @@ See [handoff-base-update-810.md](handoff-base-update-810.md). After the next imp
 - API-05 CONV-03 setup correction (TESTING.md rules 9, 12): the fresh app's immediate HTTP history checks succeeded. Reading sqlite_master after idle shutdown failed in the test observer's synchronous read-only connection (SQLITE_BUSY), not the service. **Needs Update** if confirmed: reproduce with a lock held by another process, then use a bounded busy timeout for the observer, like application-run-deletion.e2e.test.ts. Preserve assertions, especially immediate ERROR→TURN_FAILURE, and retry neither assertion nor HTTP. Re-execute the ordered scenario fixture with CONV-01 launch and CONV-07 restart before CONV-03; the journal observer is shared with CONV-05 and CONV-08.
 - Confirmed by the controlled writer (API-05-r4-busy-control.log). Updated the read-only observer only, `b62fe26077`, and reran its callers and setup (6/6). The independent paired phone and paginated cases passed on the first run. Rerun API-18 for test typing and artifact gates. No product defect identified. Reuse prior broad and live runs; no new model input, change to identity, server storage, phone UI or data transition.
 - API-20 setup: the checker correctly refused uncommitted generated starter inputs. Repeated on the identical clean detached commit; both modes passed. FU-012 for fixture cleanup. API-16 rechecks the affected SDK package using the IR-005 build (IMP-32/37/38), new pack and fresh consumer. API-14/15 remain the previous workflow and desktop fresh builds, not new release job runs. Release checks on the final version belong to delivery.
+
+## Round 5 — DR-003 pre-tag desktop failures
+
+- Delivery reprioritized API-07 after API-REV-004 / CRR-009. Read DR-003 in release-deployment-report.md and delivery-revision-record.md, lr-ui.log and isolated lr-chat.log. Archive now under tickets/done. Reuse unchanged TESTING.md in both projects. Release host beta.7, not subsequent main; AB branch at 53cfb85ef1, LR 01b4d07 → 21aa4cc (only README, published SDK dependencies and lock). Reuse published SDK and engine checks, phone recovery, file and real-node results. Founder confirmed Tavily in DR-003; no live run.
+- Rerun API-07 on a clean npm clone, real 1.2.0 pack, full ordered desktop file without screenshots. Determine which history and detail the confirmation actually target, whether the run is active, which error cards persist, and whether a previous failure changes later behavior. Reproduce before changing tests. Update only proven harness defects, keep all behavioral assertions. Product gap → failure-origin review. Retest the full file on the repaired test revision. No release actions.
+- **Needs Update** UI-80-01/02. A pending browser list refresh while the new search was running proved the old test actually chose the previous ID: its Cal.com title and selected position both matched. The loose Stop was a Stopped history button. Confirm the request in the detail, exact Stop in the progress area, running status and selected row, deletion by ID, preservation of the old one. Keep the original confirmation, binding and late-response checks. Signal the model gates even if a test fails.
+- **Still Valid** UI-789-01. The fifth error was not an overly strict expectation. A full diagnostic saw the same missing error on turn three. On its own, delay delivery of the fifth real HTTP success to the browser until after idle shutdown: no work left, five failures stored, only four shown and Working stuck. In DS-F4 the stored history is authoritative even for events missed before connecting. **Missing** deterministic coverage: add UI-789-02, a single failed turn after a completed search with the actual response held until the real history shows the terminal state. No synthetic HTTP response, provider key, extra sleep or test-only retry. Keep the original five-turn case unchanged.
+- Preliminary F-7: Local Fix, frontend SDK. The independent single-turn case and UI-789-01 force different sides of the same timing boundary. Existing real-call, deletion, phone, package installation and SDK verification evidence does not exercise this ordering. Repeat API-07 after the fix on a packed SDK candidate, then verify the actual released dependency before Lead Radar delivery. No new data, compatibility or public API requirement.

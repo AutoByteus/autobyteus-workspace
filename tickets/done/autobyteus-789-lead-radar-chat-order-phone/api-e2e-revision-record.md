@@ -8,6 +8,7 @@
 | API-REV-002 | Code Reviewer / `code-review-report.md` CRR-004 / API/E2E round 2 | IR-003, CRR-003..004, SR-008..011 | Fail / 76% | Fail / 87% |
 | API-REV-003 | Code Reviewer / `code-review-report.md` CRR-006 / API/E2E round 3 | IR-004, CRR-005..006, SR-012 | Fail / 87% | Pass / 96% |
 | API-REV-004 | Code Reviewer / `code-review-report.md` CRR-008 / API/E2E round 4 | CRR-007, DR-001, SR-013, ARCH-REV-005, IR-005, CRR-008 | Pass / 96% | Pass / 96% |
+| API-REV-005 | Delivery Engineer / `release-deployment-report.md` DR-003 / API/E2E round 5 | CRR-009, DR-002, DR-003 | Pass / 96% | Fail / 77% |
 
 ## Revision Entries
 
@@ -90,3 +91,20 @@ None.
 
 - Updated canonical artifacts: coverage investigation (IR-005 delta), execution report (Cases, proof, unchanged score, cleanup), progress log and follow-ups. No open in-scope product failure.
 - Prior API pass 96%; current pass 96%. Next: Code Reviewer for proportional review of `b62fe26077`. Delivery should use clean inputs for strict (FU-012), correct C-R7-1 and carry API-17 and SR-012. Real Tavily search and date coverage remain open for founder access before Lead Radar release (DEC-009/015/016). DEC-018/FU-007 and DEC-019 unchanged.
+
+### API-REV-005 — Pre-tag ordered browser failures (DR-003)
+
+- Trigger: Delivery Engineer after CRR-009, DR-002 and DR-003. AutoByteus v1.5.16-beta.7 and the four 0.4.0 SDK packages already released; Lead Radar 1.2.0 held. Founder confirmation satisfies real-search prerequisite; no call or key needed. Reviewed Large/High unchanged.
+- Delta: fresh clone `21aa4cc` with npm SDKs, then fresh clone at the only durable test change `2bab84a`, Lead Radar `tests/e2e/lead-radar.ui.e2e.test.ts`. Scoped Stop, request and ID verification and cleanup of held models, plus UI-789-02. No expectation removed and no production edit. Both builds had 256 ungated passes and the same app contents as delivery. Script, patches, logs and tar comparison committed in AutoByteus `6ee80edc92`.
+- API-07: reproduction on beta.7, no screenshots. Initial unchanged file 6/8 (UI-80-02 navigation and API-36 HTTP 504 Outdated Optimize Dep); browser-list control reproduced DR-003; isolated UI-789-01 identified a transport race. Full ordered file on the amended test commit 8/9: every original case passed including API-36, five chat failures and reload. The deterministic case failed.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| DR-003 UI-80-01 confirmation | Unclear | Test clicked the older completed Cal.com search. Checked actual request and removed ID. Now requires the right request, running record and exact Stop; preserves the older ID. | API-07 probe and full UI-80-01 |
+| DR-003 UI-80-02 strict Stop | Test | The history button called Stopped is not the progress Stop. Same targeting fix. Status transition, reload and read-only checks passed. | API-07 UI-80-02 |
+| DR-003 UI-789-01 error 5 | Unclear | **F-7 unresolved**. Fifth send accepted, server history five failures, UI four and still Working when the turn ended before live attach. Independently repros with a single message after a new search. | API-07 isolated UI-789-01 and full UI-789-02 |
+
+- Updated canonical artifacts: coverage investigation (round 5), execution report (ENV-10, Cases, F-7 evidence, AC-005/014, scores, cleanup and current result), progress and this record. No change to previous evidence.
+- Prior API pass 96%; now Fail 77%. Preliminary **Local Fix**, frontend SDK, implementation engineer subject to independent failure-origin review. Not a successful-test review. Next round: UI-789-02 red to green and ordered desktop file on the repaired SDK, real consumer verification and review of cumulative test delta before delivery. No change to existing releases in validation.
