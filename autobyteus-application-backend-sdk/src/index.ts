@@ -45,7 +45,19 @@ type NoUndeclaredAgentTools<D> = D extends { agentToolHandlers: infer H }
  */
 export const defineApplication = <D extends ApplicationBackendDefinition>(
   definition: D & NoUndeclaredAgentTools<D>,
-): D => definition;
+): DefinedApplication<D> => definition as DefinedApplication<D>;
+
+/**
+ * The definition as `defineApplication` gives it back: each query and command takes `(input, context)` (so a test
+ * can call `backend.commands.echo(input, createTestHandlerContext())` even when the handler names only its input),
+ * with the input and result the handler declares.
+ */
+export type DefinedApplication<D> = {
+  [K in keyof D]: K extends "queries" | "commands" ? { [N in keyof D[K]]: DefinedHandler<D[K][N]> } : D[K];
+};
+type DefinedHandler<H> = H extends (input: infer I, ...rest: never[]) => infer R
+  ? (input: I, context: ApplicationHandlerContext) => R
+  : H;
 
 export * from "./launch-profile.js";
 export * from "./application-agent-target-address.js";

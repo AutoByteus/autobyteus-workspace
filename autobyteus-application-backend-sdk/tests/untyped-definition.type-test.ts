@@ -26,16 +26,19 @@ const backend = defineApplication({
 });
 
 // `typeof backend` keeps the declared input.
-const getNote: (input: { id: string }) => Promise<{ id: string }> = backend.queries.getNote;
+declare const context: ApplicationHandlerContext;
+const getNote: (input: { id: string }, context: ApplicationHandlerContext) => Promise<{ id: string }> =
+  backend.queries.getNote;
 void getNote;
+// A handler that names only its input is still called with a context (as in a handler test).
+void backend.queries.getNote({ id: "n1" }, context);
 // @ts-expect-error the declared input is kept
-void backend.queries.getNote({ id: 1 });
+void backend.queries.getNote({ id: 1 }, context);
 
 // Configuration values and secret keys are untyped.
 declare const snapshot: ApplicationConfigurationSnapshot;
 const value: string | number | boolean | readonly string[] | null | undefined = snapshot.values.anything;
 void value;
-declare const context: ApplicationHandlerContext;
 void context.configuration.resolveSecret("anyKey");
 
 // A plain untyped handler still fits.
