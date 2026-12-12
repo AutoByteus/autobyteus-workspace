@@ -1,4 +1,4 @@
-# The Shared folders flow, step by step (autobyteus-808)
+# The Shared folders and Computers flow, step by step (autobyteus-808)
 
 - Owner: Solution Designer. Status: Draft. It waits for the Mac measurement (P-1) and then the founder's review, and only after that goes to the Product Team.
 - Basis: requirements SR-003 and the founder's words (DEC-004, DEC-018); the code facts below.
@@ -63,7 +63,30 @@
 3. A listed folder still waiting for a restart gets an answer the agent can pass on: "the user added it; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)".
 4. An agent never adds folders and never changes access.
 
-### 5. Other states
+### 7. Computers you manage (FR-6)
+
+1. **The Computers list** is on the Computer Engine's page, beside Shared folders. It shows every computer of this node:
+   - **yours (kept):** a name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with Open and Start or Stop;
+   - **agents' (temporary):** which agent and conversation made it, with Open, **Keep** (it becomes yours) and **Close**.
+2. **New computer:**
+   - the user gives a name, chooses Plain or With AutoByteus inside, and ticks folders from the Shared folders list (each with its access);
+   - it starts and opens;
+   - at most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
+3. **Kept means kept:**
+   - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits, and comes back Stopped, with its logins, files and setup;
+   - it starts again when the user opens it or an agent uses it;
+   - quitting AutoByteus while kept computers run takes up to 15 s longer, so they stop safely.
+4. **Changing its folders or name:** applied at its next start, keeping its logins and files.
+5. **Delete** (asked first): the computer goes; its workspace folder on the Mac stays.
+6. **Agents:**
+   - "Use my computer Research": the agent lists the computers it may use, starts "Research" if it is stopped, and works in it;
+   - agents in the user's own conversations may use kept computers. Applications' agents may not;
+   - no agent deletes, renames or changes a kept computer.
+7. **With AutoByteus inside:** after AutoByteus updates, the computer's next start runs the new version, with its data kept.
+8. **An engine Update that changes its parts (a new Lima, Ubuntu or Docker), or Remove,** deletes the engine's virtual machine, and with it every kept computer (DEC-022, for the founder). Recommended: the app warns first and names the kept computers that would be lost; their workspace folders stay. Carrying them over comes later.
+9. **The restart for a new folder** now closes only the agents' temporary computers. Kept computers stop and come back Stopped.
+
+### 8. Other states
 
 | State | What the user sees |
 | --- | --- |
@@ -72,7 +95,7 @@
 | The app on another device, or in a web browser | No list, since extensions are managed in the desktop app. Agents still use the list kept on the node. |
 | The Computer Engine is turned off or removed | No list; the list is kept on the node for when it comes back. |
 
-### 6. What the engine's own page says ("How it works")
+### 9. What the engine's own page says ("How it works")
 
 - Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
 - Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."

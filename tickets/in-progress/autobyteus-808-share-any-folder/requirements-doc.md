@@ -1,9 +1,9 @@
-# Requirements Document: autobyteus-808, the AutoByteus-Shared folder and the user's list of other folders
+# Requirements Document: autobyteus-808, Shared folders and computers you manage, in the Computer Engine
 
 ## Document Status
 
-- Status: `Ready for Approval` (DEC-018 the AutoByteus-Shared folder, DEC-004's flow, DEC-012's details and DEC-016 need the founder)
-- Current solution revision ID: `SR-004`
+- Status: `Draft` → `Ready for Approval` once the founder has read the flow. Needs the founder: DEC-018, DEC-004's flow, DEC-012's details, DEC-016, DEC-022 (kept computers and an engine Update).
+- Current solution revision ID: `SR-006`
 - Package identifier: `autobyteus-808-share-any-folder`
 - Request / ticket: Project Task autobyteus-808 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the founder's decisions
@@ -24,6 +24,7 @@
   - (FR-2) The easiest path is creating a new folder in the app.
   - (FR-3) For each folder, the user chooses: "Can read" or "Can read and change".
   - (FR-5, 2026-12-12, the founder via the PM, garbled transcript, reading to confirm) "When I install this computer extension … Then use a master input folder": one folder that exists once the Computer Engine is installed, where the user puts files for computers.
+  - (FR-6, 2026-12-12, the founder, scope added to this ticket: "I wouldn't make it its own ticket. I want it to be done in this ticket.") **Computers you manage**: on the Computer Engine's page the user sees every computer, opens and closes them, and creates computers, either plain or with AutoByteus inside, which are kept until the user deletes them. Agents list the user's computers and use them by name, not only create new ones.
   - (FR-4, 2026-12-12) The user's list is mandatory and the only way in: "should always ask a user … in the UI … which folder. … it's like a configuration, you put the folder there … it's like mandatory … instead of like the machine, like a reader, all those top level".
 - Observable definition of success:
   - From the Computer Engine's install, the user has one folder, **AutoByteus-Shared**. Anything put in it (files, new folders) reaches computers without any restart.
@@ -68,6 +69,14 @@
 | UC-011 | User | Sets a listed folder to "Can read" (the default) or "Can read and change" | Inside `~/AutoByteus-Shared`: for computers created from now on. Elsewhere: as UC-012. | "Can read and change" refused where computers may only read (REQ-014) | New | No current supported behavior | As described | FR-3 (DEC-012) |
 | UC-012 | User | Changes the list for a folder **outside** `~/AutoByteus-Shared` (adds, removes, changes access). Inside it, nothing waits. | **No computer running:** the change is ready at once (the engine is stopped; its next start uses the list). **Computers running:** the list shows "Waiting for the Computer Engine to restart", with two choices. "Restart now" names the computers that will close and asks first. "Later" applies by itself when the last computer has closed. | The user cancels "Restart now" → nothing closes; the change keeps waiting | New | No current supported behavior | As described | FR-4; Lima mounts are fixed while the VM runs (DEC-004) |
 | UC-013 | User ← agent | An agent needs a folder that is not in the list | The agent tells the user which folder it needs and asks them to add it in the list. It never shares a folder silently. | — | New | Today an agent shares any path without asking | As described | FR-4 (DEC-016) |
+| UC-015 | User | The Computer Engine's page → Computers | Every computer of this node: the user's kept ones (running or stopped) and the agents' temporary ones, each with its kind, its owner (the user, or the agent and conversation), its folders and its state. Open shows its screen; Start / Stop for kept ones; Close for temporary ones. | — | New | No current supported behavior: computers appear only in the creating conversation's Computers tab (`listForRun`) | As described | FR-6 |
+| UC-016 | User | "New computer": a name, the kind (Plain / With AutoByteus inside), its folders ticked from the Shared folders list (each with its access) | The computer starts and opens. It is **kept**: it stays until the user deletes it. | 4 kept computers already exist → refused. 4 computers already running → it is created stopped, and the user is told why. A name already used → refused. | New | No current supported behavior | As described | FR-6 (DEC-019, DEC-020) |
+| UC-017 | System | A kept computer through an engine stop and start (the last running computer closes, Restart now, AutoByteus quits or restarts) | It comes back **stopped**, with its logins, files and setup, and starts when the user or an agent uses it | Its folder is missing → it starts without it and says so | New | Today every computer is removed at the engine's start and the node's start (`sweepAtStart`, `removeLeftovers`) | As described | FR-6 |
+| UC-018 | User → agent | "Use my computer Research" | The agent lists the computers it may use (`list_computers`) and works in "Research": commands, browser, files. A stopped one is started first. | A computer that does not exist, or one the agent may not use → a refusal naming the computers it may use. Agents never delete, rename or change a kept computer. | New | Today an agent uses only computers its own run created (`requireOwned`) | As described | FR-6 (DEC-021) |
+| UC-019 | User | "Keep" on an agent's temporary computer | It becomes the user's kept computer, with the same contents | — | New | No current supported behavior | As described | FR-6 |
+| UC-020 | User | Change a kept computer's folders, or its name | Applied at its next start, keeping its logins, files and setup | — | New | No current supported behavior | As described | FR-6 |
+| UC-021 | User | Delete a kept computer (asked first) | Its container and its kept state go; its workspace folder on the host stays, as today | — | New | No current supported behavior | As described | FR-6 |
+| UC-022 | System | A kept computer with AutoByteus inside after AutoByteus itself is updated | At its next start it runs the new release, keeping its data | — | New | Computers' nodes run this node's release (DESIGN rule 9); today none outlives a restart | As described | FR-6, DESIGN rule 9 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -82,7 +91,7 @@
 
 ### In Scope
 
-UC-001…UC-007, UC-010…UC-014. UC-008 and UC-009 are re-proved.
+UC-001…UC-007, UC-010…UC-022. UC-008 and UC-009 are re-proved.
 
 ### Out Of Scope
 
@@ -93,6 +102,8 @@ UC-001…UC-007, UC-010…UC-014. UC-008 and UC-009 are re-proved.
 - Agent packages: copied into the computer with `docker cp`, which reads on the host, so they are not shared and are unchanged.
 - Adding folders to a running VM without a restart: follow-up FU-808-01.
 - An in-app prompt where the agent asks and the user clicks Allow: follow-up FU-808-02.
+- Applications' computers (autobyteus-752): unchanged; they stay owned by their application's runs.
+- Other systems inside a computer, or other sizes: the two kinds, plain and with AutoByteus inside, at today's 6 GB / 4 CPUs.
 
 ### Non-Goals
 
@@ -138,6 +149,14 @@ As the template.
 | REQ-015 | A folder outside the list is never shared. `COMPUTER_SHARED_FOLDER_NOT_LISTED` names the folder and tells the agent to ask the user to add it in Settings → Extensions → Computer Engine → Shared folders. A listed folder the running engine does not have yet gives `COMPUTER_SHARED_FOLDER_PENDING`, with what the user can do. | UC-001, UC-013 | Must | FR-4 | N/A | DEC-016 |
 | REQ-017 | `~/AutoByteus-Shared` exists from the Computer Engine's install. Core creates it when it is missing, keeps files already in it, and shares it with the VM at every engine start. The app shows it at the top of the list with Open, and lists the folders inside it by name. An agent shares a folder inside it by its name (`{name: "invoices"}`), or the whole folder (`{name: "autobyteus-shared"}`). It is never refused by REQ-014's "read and change" places: it is in the home. | UC-014, UC-002 | Must (candidate: DEC-018) | FR-5: one folder fixed when the VM is created needs no restart, ever | the same mount as the computers folder (P-2b, 770 P-3) | DEC-018 |
 | REQ-016 | Up to 10 added folders besides `~/AutoByteus-Shared`. The 11th is refused with a plain message. | UC-003 | Must | Each added folder is one device of the VM. People add one or two (the founder: "no human being will just bother … to put 50"). | Mac P-1b: 18 shares start (8.2 s); 22 do not start (vz). 10 added + AutoByteus-Shared + the computers folder = 12, safely under 18. | DEC-017 |
+| REQ-018 | The Computer Engine's page lists every computer of this node with its kind, owner, folders and state, and offers Open, Start/Stop (kept) and Close (temporary). | UC-015 | Must | FR-6; also lets the user close computers instead of waiting for "Later" | `listComputers` exists | DEC-019 |
+| REQ-019 | "New computer" creates a kept computer: name (1–40 characters, unique), kind (Plain / With AutoByteus inside), folders from the Shared folders list. | UC-016 | Must | FR-6 | today's create path (`computer-manager.ts:107`) | DEC-019 |
+| REQ-020 | A kept computer keeps its logins, files and setup when it stops, when the engine stops or restarts, when AutoByteus quits or restarts, when its folders change and when AutoByteus is updated. It goes only when the user deletes it, or as DEC-022 decides for an engine Update that changes the engine's pinned parts, or Remove. | UC-017, UC-020, UC-022 | Must | FR-6 "kept until the user deletes it" | Linux PTM: Docker data is on the VM's persistent disk; containers come back Exited at the next start. A change of binds needs the container recreated (fact a). | DEC-020, DEC-022 |
+| REQ-021 | Limits: at most 4 computers running at a time (as today, 6 GB / 4 CPUs each); at most 4 kept computers. A running kept computer unused for 30 minutes is stopped, not deleted. | UC-016, UC-017 | Must | memory; today's limit and idle time | `COMPUTER_LIMITS` | DEC-020 |
+| REQ-022 | Agents: a new tool lists the computers the agent may use (its own temporary ones and the user's kept ones), and `run_in_computer` and the desktop tools accept a kept computer by name. Agents of the user's own conversations may use kept computers. Applications' agents may not. No agent deletes, renames or changes a kept computer. | UC-018 | Must | FR-6 | today `requireOwned` limits a run to its own computers | DEC-021 |
+| REQ-023 | "Keep" turns a temporary computer into a kept one, without restarting it. | UC-019 | Should | FR-6 | — | DEC-019 |
+| REQ-024 | Quitting or restarting AutoByteus stops running kept computers safely before the engine stops. Quitting may take up to 15 s longer while kept computers run. Today the engine is stopped by force after 3 s (fact b). | UC-017 | Must | kept state must not be damaged | Linux: graceful stop ≈ 15 s; Docker's shutdown wait is 1 s | DEC-023 |
+| REQ-025 | A kept computer with AutoByteus inside runs this node's release; after AutoByteus updates, its next start uses the new release and keeps its data. | UC-022 | Must | DESIGN rule 9 | — | DEC-020 |
 
 ## Acceptance Criteria
 
@@ -161,6 +180,15 @@ As the template.
 | AC-014 | REQ-014 | UC-011 | "Can read and change" for a folder in the home, applied | A computer creates, changes and deletes a file there; back to "Can read" and applied → the next computer cannot write | — | real VM, Mac; server tests |
 | AC-016 | REQ-014 | UC-011 | "Can read and change" for `/opt/<t>`, `~/.local/<t>`, `~/Applications/<t>`, and a folder on a test disk | Refused for the first three, with the reason; allowed on the disk | — | server tests; both OS |
 | AC-017 | REQ-016 | UC-003 | The 11th added folder | Refused: "up to 10 folders" | — | server test; the engine starts with 12 shares on Mac and Linux |
+| AC-019 | REQ-018 | UC-015 | One kept and one temporary computer | Both listed with kind, owner, folders and state; Open shows the screen; Close removes the temporary one; Stop stops the kept one | — | UI and server tests; Mac run |
+| AC-020 | REQ-019, REQ-020 | UC-016, UC-017 | Create "Research" (plain) with one folder; log in to a test site and write a file in its home; restart the engine; quit and start AutoByteus | "Research" is listed stopped, starts, and the login and file are still there | — | real VM, Mac; server tests |
+| AC-021 | REQ-020 | UC-020 | Change "Research"'s folders (add one; switch one to "Can read and change") | At its next start it has the new folders with their access, and the login and file are still there | — | real VM, Mac |
+| AC-022 | REQ-021 | UC-016, UC-017 | 4 computers running; create a fifth kept one. Separately, 4 kept exist and the user creates another. Separately, a kept one is unused for 30 minutes. | The fifth is created stopped, with the reason; the fifth kept one is refused; the unused one is stopped, not deleted | — | server tests (shortened idle time) |
+| AC-023 | REQ-022 | UC-018 | An agent in the user's conversation: "use my computer Research" | It lists, starts and works in "Research" | An application's agent → refused. Delete or rename → refused. | server tests; one real run |
+| AC-024 | REQ-023 | UC-019 | An agent's temporary computer, then "Keep" | It stays after the conversation ends and after 30 minutes unused, and after an engine restart | — | server tests; Mac run |
+| AC-025 | REQ-024 | UC-017 | "Research" running; quit AutoByteus | Its container stopped normally before the VM; at the next start its files and login are intact | — | real VM, Mac |
+| AC-026 | REQ-025 | UC-022 | A kept computer with AutoByteus inside; the node's release changes | At its next start its node reports the new release; its agents and data are there | — | server tests; Mac run with two local images |
+| AC-027 | REQ-020 | UC-017 | An engine Update that changes a pinned part, and Remove | As DEC-022 decides: the user is told first which kept computers are lost (or they are carried over) | — | server and UI tests |
 
 Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the install, on the final package) with the founder's word, before any merge into personal.
 
@@ -230,6 +258,11 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | DEC-016 | An agent names a folder outside the list | FR-4 | Share it silently (today), or refuse and ask the user | Refuse with `NOT_LISTED`. The agent asks the user to add it. Paths inside a listed folder are allowed, with its access. An agent never adds folders or changes access. | Solution Designer (within FR-4) | Needs user (confirm) |
 | DEC-018 | One AutoByteus-Shared folder from install (the founder's "master input folder") | Removes restarts from the main use case | The founder (via the PM, transcript garbled): "When I install this computer extension … Then use a master input folder. This is what I mean". The PM's reading is to be confirmed with him. | `~/AutoByteus-Shared`, created from install and always shared; folders inside it by name; files already there kept. "Can read" by default, "Can read and change" per folder, enforced by the container inside it. Together with the list for any other folder (FR-1, FR-4), which needs a restart. | Founder | Needs user |
 | DEC-017 | Size of the list | Each folder is one VM device | Mac P-1b: 18 shares start, 22 fail; the founder: be practical, people add one or two | Up to 10 added folders: far more than people use, and well under the measured limit | Solution Designer (the founder's direction) | Decided |
+| DEC-019 | Computers you manage, in this ticket | Scope | The founder proposed it; I recommended a separate ticket; the founder: "I wouldn't make it its own ticket. I want it to be done in this ticket." Kinds: "one is without our product inside. Another option is …" (read as plain / with AutoByteus inside) | In 808: UC-015…UC-022 | Founder | Decided |
+| DEC-020 | Lifetime and limits of kept computers | Memory, disk | — | Kept until deleted. They come back stopped after any engine stop. At most 4 running at a time, at most 4 kept, and an unused running kept computer is stopped after 30 minutes. A computer with AutoByteus inside follows the node's release. | Solution Designer | Decided (founder informed) |
+| DEC-021 | Which agents may use a kept computer | Logins are in it | All agents; the user's own conversations; per computer | Agents of the user's own conversations, by name, as for folders. Not applications' agents: an application is a package that should not get the user's logins. No agent deletes, renames or changes a kept computer. | Solution Designer | Decided (founder informed) |
+| DEC-022 | Kept computers and an engine Update that changes its pinned parts (a new Lima, Ubuntu or Docker), or Remove | Founder: "kept until the user deletes it" | Linux PTM (fact c): such an Update deletes and recreates the VM, so every kept computer and image is lost; Off, and an Update with the same pins, keep them. (A) Warn before such an Update or Remove, naming the kept computers that will be lost (workspace files stay). (B) Carry over: each kept computer's state is kept outside the VM, so an Update keeps it. That is more work and needs a measurement (browser profiles on shared folders; ownership on Linux 9p). | **A now, B as a follow-up.** Pin changes come only with engine releases, which are rare and are asked for by the user, and the warning is honest. B is real work with an unmeasured risk. | Founder | Needs user |
+| DEC-023 | AutoByteus quitting with kept computers running | Fact b: today the VM is stopped by force after 3 s | Keep the 5 s bound (kept computers rely on crash recovery), or stop them normally first | Stop them normally first, so quitting takes up to 15 s longer while kept computers run. A damaged kept computer would break "kept". | Solution Designer | Decided (founder informed) |
 
 ## Traceability
 
@@ -252,6 +285,14 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | REQ-015 | UC-001, UC-013 | AC-011 |
 | REQ-016 | UC-002, UC-003 | AC-017 |
 | REQ-017 | UC-014, UC-002 | AC-015, AC-018 |
+| REQ-018 | UC-015 | AC-019 |
+| REQ-019 | UC-016 | AC-020 |
+| REQ-020 | UC-017, UC-020, UC-022 | AC-020, AC-021, AC-027 |
+| REQ-021 | UC-016, UC-017 | AC-022 |
+| REQ-022 | UC-018 | AC-023 |
+| REQ-023 | UC-019 | AC-024 |
+| REQ-024 | UC-017 | AC-025 |
+| REQ-025 | UC-022 | AC-026 |
 
 ## Architecture Phase Input
 
@@ -261,6 +302,12 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
   - The package's `mountPointOf` returns it after checking.
   - Since P-2c shows a changed option on a kept mount point applies one boot late, an access change must give the folder a new mount point (for example, access in the path), so it applies at once.
 - Core must know which list the running engine has, to show "waiting" and to answer `PENDING`.
+- Kept computers (facts from the Linux PTM, package ac4ed3d, P-2b/P-2c; both OS):
+  - (a) bind mounts are fixed when a container is created; a changed folder (new mount point, or removed) leaves an empty directory at the old path, so `docker start` would show an empty folder. A change to a kept computer's folders means recreating its container, with its state kept outside the container's own layer. The computers folder's place in the VM must stay stable.
+  - (b) the node's stop is usually a forced VM stop (3 s graceful, then `limactl stop --force`, within core's 5 s), so kept computers would rely on crash recovery (DEC-023).
+  - (c) the VM's disk is deleted by: Install after an unfinished install, an Update whose pins differ, a failed set-up, and Remove. Off, and an Update with the same pins, keep it (DEC-022).
+  - (d) the VM's memory and CPUs are recomputed at each start; per-container limits stay.
+  - The removals are core's: `sweepAtStart`, `removeLeftovers` and the idle sweep must spare kept computers; containers come back Exited and core starts them; a kept computer's node peer must survive the start sweep.
 - "Restart now" = stop and start through the existing engine queue, with the computers' removal (reason as at any engine stop).
 - Facts to verify: ASM-001, ASM-002, and vz's behavior for a changed mount list.
 
