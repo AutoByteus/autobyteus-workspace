@@ -67,18 +67,18 @@
 ### 5. Computers you manage (FR-6)
 
 1. **The Computers list** is on the Computer Engine's page, beside Shared folders. It shows every computer of this node:
-   - one list, no group headings (the founder: "why there's something like yours, what is that?"). A **kept** computer shows its name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
+   - one list, no group headings (the founder: "why there's something like yours, what is that?"). A **kept** computer shows its name, its kind (Plain, or With AutoByteus), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
    - an **agent's temporary** computer shows its agent's name ("Research Assistant's computer") with a small **Temporary** tag, its conversation, with **Open** (look in, or step in, for example to log in for the agent) and **Close** (asked first). No Keep: a computer that stays is made with New computer.
    - With no computer yet: a short line on what a computer is, and **New computer**.
 2. **New computer:**
    - the user gives a name and chooses the kind:
      - **Plain**: a Linux desktop with a browser, for agents to browse and work in;
-     - **With AutoByteus inside**: a separate AutoByteus with its own agents and data, in its own computer.
+     - **With AutoByteus**: a separate AutoByteus with its own agents and data, in its own computer.
    - The default kind is **Plain** on Mac and Linux, where AutoByteus already runs on the computer itself.
    - The user ticks folders from the Shared folders list (each with its access).
    - It starts and opens. The first computer of a kind downloads once, with progress (times measured on this Mac's connection; they vary):
      - **Plain**: the desktop, about 1.2 GB, about 2 minutes;
-     - **With AutoByteus inside**: about 2.3 GB, about 4 minutes, when nothing is downloaded yet; about 1.1 GB, about 2 minutes, when a Plain computer already downloaded the desktop (the AutoByteus image is built on the same desktop, so they share it);
+     - **With AutoByteus**: about 2.3 GB, about 4 minutes, when nothing is downloaded yet; about 1.1 GB, about 2 minutes, when a Plain computer already downloaded the desktop (the AutoByteus image is built on the same desktop, so they share it);
      - after an AutoByteus update, a computer with AutoByteus inside downloads the new release at its next start (up to about 1.1 GB), with the same progress.
      - Later computers of a kind start in seconds.
    - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
@@ -95,7 +95,7 @@
    - "Use my computer Research": the agent lists the computers it may use, starts "Research" if it is stopped, and works in it;
    - agents in the user's own conversations may use kept computers. Applications' agents may not;
    - no agent deletes, renames or changes a kept computer.
-8. **With AutoByteus inside:** after AutoByteus updates, the computer's next start runs the new version, with its data, agents and logins kept (the way AutoByteus's Docker nodes are upgraded today).
+8. **With AutoByteus:** after AutoByteus updates, the computer's next start runs the new version, with its data, agents and logins kept (the way AutoByteus's Docker nodes are upgraded today).
 9. **Updates of the Computer Engine:**
    - the card shows "Update available" with the new version and what it changes, as extensions already do;
    - the user decides when, with **Update**; it asks first: "Running computers stop; agents' temporary computers close. Your kept computers stay." It takes under a minute (measured: about 12 s to stop, under 1 s to replace the programs, 8 s to start, 3 s to update Docker inside);
@@ -104,7 +104,7 @@
    - **Remove** asks first and names the kept computers that go with it.
 10. **The restart for a new folder** closes only the agents' temporary computers. Kept computers stop and come back Stopped.
 11. **Windows (Task autobyteus-792 DEC-004, the founder's decision; designed now, built after this ticket):**
-    - AutoByteus cannot run on Windows itself. At the app's first start, the app installs and configures the Computer Engine by itself (on Windows it is not optional), and the engine creates the user's computer With AutoByteus inside; the app connects to it ("Setting up your AutoByteus…", with progress).
+    - AutoByteus cannot run on Windows itself. At the app's first start, the app installs and configures the Computer Engine by itself (on Windows it is not optional), and the engine creates the user's computer With AutoByteus; the app connects to it ("Setting up your AutoByteus…", with progress).
     - If Windows needs a permission or one restart to turn on its built-in Linux, the first-start screen says so plainly and continues after it.
     - In Settings → Extensions → Computer Engine, that computer is in the Computers list as **Your AutoByteus**: Open shows its screen; no Delete, and no Stop while the app uses it (it holds the user's agents and data); it updates with the app.
     - More computers, of either kind, come from the same New computer.
