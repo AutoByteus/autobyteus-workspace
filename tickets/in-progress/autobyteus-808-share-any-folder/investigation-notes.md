@@ -44,6 +44,8 @@
 | 2026-12-12 | Evidence | `evidence/linux-p2b/p2b-walk-run1-system-path.log` | Lima refuses `mounts[].mountPoint` `/home` and `/tmp` ("must not be a system path"), validate.go:186. |
 | 2026-12-12 | Archive | 770 `api-e2e-execution-coverage-report.md:62, 88, 97` | CEL-03 (Mac): VM mounts exactly the 3 roots ro + computers rw. The container has only its folders. A folder on a `/Volumes` disk image is shared read-only, so vz virtiofs crosses into a mounted volume under a shared folder. AC-003 proven. |
 | 2026-12-12 | Archive | 770 `investigation-notes.md:114` (P-3) | The Mac nested rw computers folder inside ro `/private`/`/Users` works on vz. Not measured on the Mac: the VM's root writing a ro share; host changes reaching a running computer. |
+| 2026-12-12 | Evidence | `evidence/linux-p2b/p2c-summary.md` (Linux P-2c, via the PM) | 9p `fscache` (Lima's read-only default): new and deleted files show at once, but changed contents never show within 30 s (in place, same size, rename-save). `mmap`: every change at the first poll (≈0.08 s); 100 MB in 0.17 s. `none`: live; 100 MB in 1.1 s. The Linux build sets `9p.cache: mmap` on every mount (its DEC-009). |
+| 2026-12-12 | Evidence | `evidence/linux-p2b/autobyteus-27-design-spec-SR-005.md` (via the PM) | The Linux design places a single function `mountPointOf(folder)` in the package, "written by 808"; its `vmYaml` calls it. A changed 9p option on a kept VM applies one boot late, while a new mount point applies at once (P-2c finding 2). |
 
 ## Security Facts For DEC-004
 
@@ -66,8 +68,9 @@
 ## Unknowns
 
 - ASM-001: freshness of host changes.
-  - vz virtiofs: unmeasured.
-  - Lima 9p: Lima's documented default for read-only mounts is `9p.cache: fscache`, which may keep stale listings; to verify and measure.
+  - vz virtiofs: unmeasured; to measure in the Mac probe.
+  - Lima 9p: settled by P-2c (`mmap`).
+- The "one boot late" effect for changed mount options (P-2c finding 2), and whether it also holds on vz for a changed mount list: to check in the Mac probe.
 - ASM-002: vz with mount points under `/host` and a rw share nested in a ro one at those paths.
 - The Mac never-list on another Mac:
   - `/net` is absent on this one;

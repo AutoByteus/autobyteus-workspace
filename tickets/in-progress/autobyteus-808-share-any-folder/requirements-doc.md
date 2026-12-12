@@ -127,7 +127,7 @@ As the template: blocking findings cite a REQ/AC/UC ID; new policy is a Requirem
 | REQ-007 | The app has a Shared folders list, kept by the node across restarts. "New shared folder" asks one name, creates `~/AutoByteus Shared/<name>`, adds it and opens it in Finder/Files. | UC-002 | Must | FR-2 | N/A | DEC-002, DEC-006, DEC-007 |
 | REQ-008 | Each listed folder offers Open, Copy path and Remove from list. Remove keeps the folder and its files. A folder missing on disk is shown as missing. | UC-004 | Must | FR-2 proposal | N/A | DEC-010 |
 | REQ-009 | "Add a folder you already have" adds a picked folder to the list, checked like REQ-002. | UC-003 | Should | FR-1 by clicks | Electron folder dialog exists (`electronApplication.ts:366`) | DEC-005 (Needs user) |
-| REQ-010 | Files added or changed in a shared folder on the host appear in a running computer within 5 seconds. | UC-008 | Must | FR-2: "live" | Unmeasured on both OS. To measure before design approval: Mac (virtiofs on vz) in the design's probe; Linux (9p, Lima's default read-only cache `fscache`) asked of the Linux team | ASM-001 |
+| REQ-010 | Files added or changed in a shared folder on the host appear in a running computer within 5 seconds. | UC-008 | Must | FR-2: "live" | Linux P-2c: Lima's default read-only 9p cache `fscache` FAILS (changed contents stale > 30 s); `cache=mmap` shows every change at the first poll (≈0.08 s), 100 MB in 0.17 s; the Linux build sets `mmap` (its DEC-009). Mac (virtiofs on vz): unmeasured, measured in the Mac probe | ASM-001 |
 | REQ-011 | An agent shares a listed folder by its name alone. An unknown name is refused with the listed names. `create_computer`'s description and the `autobyteus-computers` skill say both forms. Each use re-checks the folder (REQ-002). | UC-005 | Must | FR-2 | N/A | DEC-002 |
 | REQ-012 | One behavior and one engine contract on Mac and Linux. The list and its rules name no Mac- or Linux-only place except the never-list and the "AutoByteus Shared" location in the home. | UC-010 | Must | The Linux PTM takes the mechanism; Windows (792) reuses the list | P-2b | PM split |
 | REQ-013 | The user docs and the agent docs explain what can be shared, what is refused and what the VM can read. | UC-001…UC-007 | Must | PM condition 1 | N/A | — |
@@ -205,7 +205,7 @@ Release gate (PM condition 5, the Task): before any merge into personal, the Mac
 
 | ID | Assumption | Why | Validation | Status |
 | --- | --- | --- | --- | --- |
-| ASM-001 | Host changes reach a running computer within 5 s on vz virtiofs and Lima 9p | REQ-010 "live" | Mac probe; Linux team's measurement | Open |
+| ASM-001 | Host changes reach a running computer within 5 s on vz virtiofs (Mac) | REQ-010 "live" | Mac probe | Open on the Mac; Linux settled by P-2c with `9p.cache: mmap` |
 | ASM-002 | vz virtiofs accepts mount points under `/host` with a writable share nested in a read-only one | the layout on the Mac | Mac probe (770 nested at the same paths worked) | Open |
 
 ## Decisions
