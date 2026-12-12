@@ -16,6 +16,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-008 | code-review-report.md | Implementation Review, round 8 / IR-005 Local Fix | Fail (CRR-007) | Pass (10.0) | CR-007 (resolved) |
 | CRR-009 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-004 API-F04 | Pass | Pre-existing unrelated → FU-005; review stays Pass (10.0) | none |
 | CRR-010 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review / API-REV-004 Pass | N/A (first test review) | Pass | none |
+| CRR-011 | code-review-report.md | Implementation Review, round 10 / IR-006 (DR-001 base merge) | Pass (CRR-008) | Pass (10.0) | none |
 
 ## Revision Entries
 
@@ -279,3 +280,28 @@ None (first test review). CR-001..CR-007 remain resolved.
 - Material score or classification changes: none; Large / High unchanged.
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: per the execution report, no paid inference, physical handset, signing or other OS; FU-005 open.
+
+### CRR-011 — Targeted review of the DR-001 base merge (IR-006)
+
+- Canonical review report updated: `code-review-report.md` (round 10 section)
+- Review entry point and round: Implementation Review, round 10
+- Review scope: `Targeted Delta Review` — merge bfaeb3a7cc (2bfccf8753 + origin/personal 441b6f8666), ddab42d541, evidence 0c96ccafd5 (IMP-35..45), handoff 5ca330336c
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` IR-006; DR-001 (two conflicts)
+- Relevant solution revision IDs: SR-007 design, SR-008 (requirements: beta release after merge)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-004 (premerge)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-008; CRR-009 failure-origin; CRR-010 test review)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: I confirmed both conflict resolutions combine the two sides (bundle regenerated and verified by parsed comparison; MSP-83-5 keeps upstream's gate plus this branch's run scope and action checks). This branch's root hunks survive unchanged and both roots stay at 500. The matcher's local input type removes the reverse type edge, so the strict gate shows no new pairs, and its four review items match the planned graph. The rerun plan covers the four meeting places. Nothing rerun.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+CR-001..CR-007 stay resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; Large / High unchanged.
+- Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: the MSP-83-5 gate is proven only in a VM until the phone rerun; integrated phone and desktop journeys are downstream.

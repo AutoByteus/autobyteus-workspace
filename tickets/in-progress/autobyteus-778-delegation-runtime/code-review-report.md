@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 9, CRR-009, API-F04); round 8 was `Implementation Review` (CRR-008, targeted on CR-007); round 7 was `API/E2E Failure-Origin Review` (CRR-007, API-F03); round 6 was `Implementation Review` (CRR-006, targeted on CR-006); round 5 was `API/E2E Failure-Origin Review` (CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 10, CRR-011, targeted on the DR-001 base merge, IR-006); round 9 was `API/E2E Failure-Origin Review` (CRR-009, API-F04); round 8 was `Implementation Review` (CRR-008, targeted on CR-007); round 7 was `API/E2E Failure-Origin Review` (CRR-007, API-F03); round 6 was `Implementation Review` (CRR-006, targeted on CR-006); round 5 was `API/E2E Failure-Origin Review` (CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-007, with the 8678c1a861 clarification (REQ-008 existing-run wording)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design: A1–A24, E*, P1/P2)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) through the 8678c1a861 clarifications
@@ -16,8 +16,9 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-009`
-- Current Review Round: 9 (failure-origin)
+- Current Code Review Revision ID: `CRR-011`
+- Current Review Round: 10
+- Round 10 scope: `Targeted Delta Review` of the integration. Merge bfaeb3a7cc (parents 2bfccf8753 and origin/personal 441b6f8666; 7 overlapping paths, 2 hand-resolved), the matcher type narrowing ddab42d541, evidence 0c96ccafd5 (IMP-35..45) and handoff 5ca330336c (IR-006). SR-008 (58d83880f2) changes ticket documents only.
 - Round 9 failure context: API-REV-004, API-F04. The whole phone gate `pnpm -C autobyteus-web test:e2e:mobile-shell` (API-08-r4): 148 of 150 journeys green. MSP-83-5 was a harness ordering issue, fixed by API/E2E in cbddc6aef7 (left for the test-code review). MSP-28 (separate node: send PNG/PDF/notes, expect the sent thumbnail and viewer) timed out after a draft `GET` 500 ENOENT. Timing reproduction API-08T2-r4: finalize renames the draft between the lookup and the read; finalize POST 200; no final image fetch. API-08T-r4 hit the same through an early viewer tap; API-08R-r4 passed both orders. Product 0c4216d01b; evidence c0bddd9118, ee4428fb58.
 - Round 8 scope: `Targeted Delta Review` — f2549f7b7b → 0c4216d01b, only `autobyteus-web/assets/icons/phone-icon-bundle.json` (IR-005; evidence 6ec63dfd5c IMP-31..34, handoff 0cc1b0a5ff).
 - Round 7 failure context: API-REV-003 Fail, API-F03. The whole web suite (`pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2`, API-05NR-r3: 7034 passed, 2 assertions failed at `scripts/__tests__/buildIconBundle.spec.ts:19,34`) and `pnpm -C autobyteus-web icons:check` (API-05IC-r3: exit 1) both fail. Probe API-05IX-r3: removing the one missing entry makes the generated bundle byte-equal to the committed one. Product 528da999bf; tests through f6831b5a41; evidence 7e176f8956.
@@ -29,7 +30,7 @@
 - Scope evidence: every changed file belongs to CR-001..CR-004 (three source-rule call sites + the domain helper; checker + validator owner; error class; four test files) plus the delegate-text vocabulary/SHA correction found by CR-002's grep. No spine, shared interface or data shape changed; the one new export (`explainSettingErrors`) sits in the existing settings-validation owner over an existing module edge.
 - Trigger: implementation handoff IR-002 (Large / High, unchanged)
 - Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 9
+- Latest Authoritative Round: 10
 
 ## Routing Classification Review
 
@@ -186,7 +187,7 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 | 10 | Cleanup Completeness | 10 | — (CR-004 resolved) |
 | 11 | Tests And API/E2E Readiness | 10 | — (CR-002, CR-006 resolved) |
 
-Round 9 (failure-origin): no change; 10 / 10. API-F04 is pre-existing and unrelated (follow-up FU-005), not a finding of this ticket. Round 8: 10 / 10, every category 10, no open finding. Round 7 (failure-origin): 9.8 with category 1 at 8 (CR-007). Round 6: 10 / 10. Round 5 (failure-origin): 9.8 with category 11 at 8 (CR-006). Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
+Round 10: 10 / 10, no finding. Round 9 (failure-origin): no change; 10 / 10. API-F04 is pre-existing and unrelated (follow-up FU-005), not a finding of this ticket. Round 8: 10 / 10, every category 10, no open finding. Round 7 (failure-origin): 9.8 with category 1 at 8 (CR-007). Round 6: 10 / 10. Round 5 (failure-origin): 9.8 with category 11 at 8 (CR-006). Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
 
 ## Findings
 
@@ -263,6 +264,19 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 - Mechanism: the trace shows a race between finalization's rename and the pending message's draft read. The race lies wholly in the unchanged code and depends on timing; high host load (75–88 during the runs) makes it more likely. API/E2E did not claim a base run. I didn't run one either: the code-path evidence settles the origin, and it does not depend on reproducing on base.
 - Classification: pre-existing problem unrelated to this change → follow-up FU-005, already recorded as urgent in `follow-ups.md` and sent (723904be94). It does not fail this review, lower the score or reopen implementation. API/E2E records MSP-28 as out of scope.
 
+## Round 10 — base merge (DR-001 / IR-006)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Conflict: `phone-icon-bundle.json` | Pass | Regenerated, not hand-merged. My parsed comparison: the merged bundle holds every icon of both parents with unchanged bodies; vs origin/personal it adds only `heroicons:chevron-up` (181 = 180 + 1). `icons:check` exit 0 (IMP-38). |
+| Conflict: `mobile-turn-failure-cases.mjs` (MSP-83-5) | Pass | `--remerge-diff`: upstream had fixed the same race independently with a per-phone `holdContinue` handle. The resolution keeps upstream's gate and adds this branch's guarantees: the frame filter is scoped to this run's socket and failure turn, and before releasing either phone, the test waits until both phones hold exactly one command and A's is Continue, B's is Switch. Original frames are released unchanged in the case's order and the gate is restored in `finally`. IMP-39 exercises the gate in a VM for both orders; the phone run is downstream. |
+| Auto-merged roots | Pass | `root-team-run.ts` and `process-run-supervisor.ts`: this branch's hunks appear unchanged on top of origin/personal (`git diff a8d348cd22 2bfccf8753` = `git diff 441b6f8666 HEAD` for both files). Both stay at 500 non-empty lines (not over). |
+| Other overlaps | Pass | GLOSSARY entries coexist; the typecheck baseline keeps both sides' reductions (server tests 848 in 275, IMP-41 PASS exact); probe registration sits beside the incoming Configure cases. |
+| Matcher type boundary (ddab42d541) | Pass | `choiceTargetOfPlan` takes a local read-only `ChoicePlan` (kind, name, coordinator, team default, members' address and default) instead of importing `CollaboratorDefinitionPlan`. No JS change; the plan object still serves as the key. This removes the reverse `runtime-choice → collaborators` edge I noted as C-5 in round 1. |
+| Dependency gate (IMP-37) | Pass | Integrated strict `check:module-cycles`: 0 new reciprocal pairs. The four review items match my round-1 import-graph result. File SCC 400→403 (the extracted `new-run-work` and `delegated-launch-list` and the checker, by planned edges). Depth 1 has 77 members unchanged, with exactly the two approved `available-agent-runtimes` edges. At depths 2 and 3 (241→242, 274→275), `runtime-choice` joins through planned consumer edges and its planned dependencies, and nothing points back to collaborators or routing. Dispositions accepted. |
+| Integrated gates | Pass | Recorded at ddab42d541/58d83880f2 with loads: build, server and web typechecks (0 production errors), 586 server tests across own, reached and incoming seams, 68 web tests, contract dist, licensing and hygiene (IMP-35..45). |
+| Rerun plan (four meeting places) | Pass | Covers integrated gates, both conflicts, this branch's paths reached by incoming changes, and incoming paths that exercise this work. Phone MSP-778-1, MSP-83-5 (both orders), MSP-781-6, MSP-789-1/2; the six own server E2E files and the reached incoming startup, application and listing cases. Premerge results are not blanket-repeated, and FU-005 stays separate. |
+
 ## Follow-ups
 
 - Follow-ups this review added: FU-004 (round 3) — before this ticket, the AGY wrapper also hid `computerId` from `create_computer` cards on AGY runs (autobyteus-739); the CR-005 fix in `toolResultRecord` is expected to resolve it.
@@ -271,10 +285,11 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 
 ## Classification
 
-Round 9 (API-F04): pre-existing unrelated problem → follow-up FU-005; no finding for this ticket, implementation review stays `Pass`. Round 8: `Pass` — CR-007 resolved, no open finding. Round 7 (API-F03): `Local Fix` — implementation, for CR-007. Failure origin: implementation defect (icon bundle not regenerated), with a minor review gap. Round 6: `Pass` — CR-006 resolved, no open finding. Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
+Round 10: `Pass` — the integration adds no finding. Round 9 (API-F04): pre-existing unrelated problem → follow-up FU-005; no finding for this ticket, implementation review stays `Pass`. Round 8: `Pass` — CR-007 resolved, no open finding. Round 7 (API-F03): `Local Fix` — implementation, for CR-007. Failure origin: implementation defect (icon bundle not regenerated), with a minor review gap. Round 6: `Pass` — CR-006 resolved, no open finding. Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
 
 ## Recommended Recipient
 
+- Round 10: API/E2E (primary pass rule: the IR-006 integrated rerun plan), informational note to `/implementation_engineer`.
 - Round 9: API/E2E: record MSP-28 as out of scope under FU-005 and finish API-REV-004. The successful-test review of the API/E2E test changes, including cbddc6aef7, follows.
 - Round 8: API/E2E (primary pass rule: icon verification, then the DEC-011 fresh unsigned package and packaged desktop and phone live/reopen), informational note to `/implementation_engineer`.
 - Round 7: `/implementation_engineer`. After the fix: targeted review of CR-007 (asset diff + icons:check + spec), then API/E2E for icon verification, the fresh unsigned package and packaged desktop and whole phone live/reopen (DEC-011).
@@ -293,11 +308,11 @@ Round 9 (API-F04): pre-existing unrelated problem → follow-up FU-005; no findi
 
 ## Latest Authoritative Result
 
-- Review Decision: round 9 (CRR-009) failure-origin: API-F04 is pre-existing and unrelated (FU-005). The implementation review result stays `Pass` (CRR-008)
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass` (round 10, CRR-011, integrated merge). Round 9 (CRR-009): API-F04 pre-existing (FU-005)
+- Review Entry Point: `Implementation Review` (targeted, post-merge)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 10/10, every category 10 (unchanged in round 9). Round 7: 9.8; round 6: 10; round 5: 9.8; round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
+- Score: 10/10, every category 10 (unchanged in rounds 9–10). Round 7: 9.8; round 6: 10; round 5: 9.8; round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
 - Failure Origin (round 9, API-F04): pre-existing problem unrelated to this change (draft-rename race in the unchanged attachment paths), follow-up FU-005. Round 7 (API-F03): implementation defect: new icon name not in the local bundle (CR-007), with a minor review gap. Round 5 (API-F02): implementation gate/packaging defect: baseline not shrunk after lower counts (CR-006), with a minor review gap. Round 3 (API-F01): CR-005, fixed in round 4
-- Recommended Recipient: `/api_e2e_engineer` (record as out of scope)
+- Recommended Recipient: `/api_e2e_engineer` (integrated rerun plan); informational to `/implementation_engineer`
 - Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card match the design and requirements; the result list, the card and Settings now share one source rule; settings refusals name the failing field.
