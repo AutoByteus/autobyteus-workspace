@@ -2,13 +2,13 @@
 
 ## Round
 
-- API-REV-001, first validation requested by CRR-002 after IR-002; no prior result or base merge. See api-e2e-coverage-investigation.md (plan and upstream references), api-e2e-test-progress.md and api-e2e-revision-record.md.
+- API-REV-002, round 2 after failure-origin review CRR-003 (646978f38d). Prior API-REV-001 Fail at 5d6048ca90 reviewed. No merge; only two ticket review documents changed. Cases below preserve original execution statuses; reuse all unchanged evidence per TESTING.md. API-08 and IMP-08 are now classified out of scope, not re-executed or re-labelled green. See api-e2e-coverage-investigation.md (plan and upstream references), api-e2e-test-progress.md and api-e2e-revision-record.md.
 - Evidence: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/tickets/in-progress/module-dependency-analysis/evidence
 - Deviations: resumed from progress after API-03, reconstructed first three rows from saved logs. Run E2E before additional CLI probes, no heavy concurrency. Repetition in API-02d focused on ticket mode; strict replay also measured in API-04g.
 
 ## Routing Classification
 
-Medium / High, Reviewed → Code Review. Proportional test-code review not applicable unless new durable test code is needed.
+Medium / High, Reviewed → Code Review. Proportional review requested for the cumulative package on the High route. No new durable test delta after CRR-002; the implementation tests were already reviewed.
 
 ## Tested Builds And Environments
 
@@ -28,7 +28,7 @@ Medium / High, Reviewed → Code Review. Proportional test-code review not appli
 | API-05 | 009 | isolated product diff | git show 10898b3806 --stat -p; git diff --name-only 10898b3806^ 10898b3806; git grep declared dependency and imports; compare server and SDK vs W | W | Pass | API-05-consumers.log | 3 files changed, 3 insertions(+), 3 deletions(-) | type only; no further product change |
 | API-10 | 009–012 | compiler | node tickets/in-progress/module-dependency-analysis/evidence/emit-parity.mjs 10898b3806^ 10898b3806 | W | Pass | API-10-parity.log | 3 of 3 emits identical | TS 5.9.3 NodeNext ES2022; matches IMP-05 |
 | IMP-05,06a/b,07,09,10 | 004,009–012 | parity, both typechecks, guards, integration, SDK | Reused: implementation-handoff.md Checks Run, corresponding IDs | — | Pass | — | — | No change to product, tsconfigs, test or build inputs after recorded checks except isolated checker files outside these paths. Production zero errors; test baselines not zero. Integration 599 pass, 73 skipped. |
-| IMP-08 | 004,010–012 | unit + architecture | Reused: implementation-handoff.md IMP-08, no product delta | — | Pass (affected tests); Fail (full suite) | — | — | 44 handle, 14 session, 18 publication, 2 relay and architecture passed. 11 unrelated failures in 6 files, not a green whole suite. See IMP-08-server-unit.log: 7 reproduced also without product change; 3 ETag timestamp collisions; default hook timeout failed with explicit override, passed without override. No causal route through identical JS or uninvoked CLI. |
+| IMP-08 | 004,010–012 | unit + architecture | Reused: implementation-handoff.md IMP-08, no product delta | — | Pass (affected tests); Fail (full suite) | — | — | 44 handle, 14 session, 18 publication, 2 relay and architecture passed. Out of scope per CRR-003 / FU-009: 11 unrelated failures in 6 files, not a green whole suite. See IMP-08-server-unit.log: 7 reproduced also without product change; 3 ETag timestamp collisions; default hook timeout failed with explicit override, passed without override. No causal route through identical JS or uninvoked CLI. |
 | API-03b | 001–005 | analysis audit | python3 /tmp/api98/audit.py (below log): intersect edges.tsv with reverse, dedupe, compare pairs/summary T,L,C,M,P; git show pin each size path; trace example + consent | W | Pass | API-03b-analysis.log | 595/595; distinct size rows matched: 14/14; History liveness | 40 vs 25 imports; see analysis.md ranks 1–10, structure-register.md ownership crosswalk and FU-004. Human hypotheses, not execution claims. |
 | API-04a | 006 | full-tree scratch CLI | python3 /tmp/api98/scenarios.py a; exact mutations, commands and SHAs in log | S | Pass | API-04a-scratch.log | depth 1: agent-definition <-> config | real server edge, both witnesses. All warnings induced; reject synthetic changes, discard clone. |
 | API-04b | 006 | full-tree scratch CLI | python3 /tmp/api98/scenarios.py b; exact mutations, commands and SHAs in log | S | Pass | API-04b-scratch.log | new reciprocal folder pairs: 3 | D3-only T, 17-member group, equal exchange, removal/return and rename. All warnings induced; reject synthetic changes, discard clone. |
@@ -42,7 +42,7 @@ Medium / High, Reviewed → Code Review. Proportional test-code review not appli
 | API-11 | 004,006 | prepare-release | python3 scripts/check_repository_artifact_hygiene.py and python3 scripts/check_licensing.py (F); git grep -n module-cycles HEAD -- .github/workflows and scripts/check_secrets.sh origin/personal..HEAD in ticket checkout | F + W at 866d1a5c07 | Pass | API-11-hygiene.log | 117545 and 9653 files; grep exit=1; secret gate: PASS | no workflow reference; no release action |
 | API-06 | 006,009 | clean clone | git clone --no-local --single-branch from W; checkout 866d1a5c07; set target explicitly a8d348cd22; API-11; pnpm install --frozen-lockfile; pnpm check:module-cycles --ticket, strict, --base HEAD | F | Pass | API-06-fresh.log | still no SDK or server dist; 3 × review: no finding | no development setup; local target copied, not proof of currency at delivery |
 | API-09 | 006 | integration walk | in F git merge --no-ff origin/personal; git merge-base --is-ancestor origin/personal HEAD; compare SHAs to API-06/12 | F | Pass | API-09-integrated.log | Already up to date. | Reuse strict proof for identical target a8d348cd22, HEAD 866d1a5c07, digest 44a3c7001612a0df (DS-6b); target from earlier fetch, no new remote action under DEC-010. Repeat on actual integrated commit with current target at delivery. |
-| API-08 | 004,010–012 | whole server E2E | env -i PATH="$PATH" HOME=<temp> TMPDIR=/tmp USER=root pnpm test:e2e at repo root | W | Fail | API-08-server.log, API-08-environment.log | 4 failed, 698 passed, 980 skipped; 353 files | W when launched; only doc edits during suite. FU-009 / autobyteus-16; controls below. No providers enabled. |
+| API-08 | 004,010–012 | whole server E2E | env -i PATH="$PATH" HOME=<temp> TMPDIR=/tmp USER=root pnpm test:e2e at repo root | W | Fail | API-08-server.log, API-08-environment.log | 4 failed, 698 passed, 980 skipped; 353 files | W when launched; only doc edits during suite. All four failures out of scope per CRR-003 / FU-009 (autobyteus-16); controls below. No providers enabled. |
 | API-08b | 004,010 | failure isolation | from autobyteus-server-ts under API-08 isolation: pnpm exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch, repeat in disposable sibling with only runsInContainer false; setpriv --bounding-set=-dac_override,-dac_read_search pnpm exec vitest run tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts -t 'E-002&#124;E-004' --no-watch | W + docs 963152f65d | Pass (controls) | API-08b-controls.log | 2 failed then 23 passed; 2 passed with process permissions reduced | FU-009: NA-4 instead of NA-3, not credential leakage; E-002/004 root ignores chmod 0555 so removal succeeds instead of retry. No change to source, host or original outcome. |
 | API-10b | 010–012 | configured activation, MCP and publication | autobyteus-server-ts; env -i temp HOME python3 /tmp/api98/contexts.py (source in evidence); pnpm exec vitest run <3 temporary siblings> --no-watch --reporter=verbose | W + docs 963152f65d | Pass | API-10b-contexts.log | 5 passed (5) | producer and binding reach run preparation; absent defaults to null; deep snapshot after input mutation; unbound has no app routes; live event over fallback; absent context does not relay. IMP-08/09 add actual route, relay and rejection cases. |
 | API-07 | 004,006,009,010 | Linux ARM64 desktop job | actual release-desktop.yml run blocks via python3 /tmp/api98/package.py all after API-11 and API-06; see driver, environment and exact commands in evidence | F | Pass (local steps) | API-07-linux.log | # pass 84; [typecheck] PASS; Verified signed desktop release 1.5.16-beta.5 arm64; Packaged server startup validation passed | Go units, personal build, build-only signature, layout, architecture, metadata, Prisma, startup, all three post-build gate modes passed. No prebuild. |
@@ -66,7 +66,7 @@ Post-repository scores, before API-07: requirements 95% (all material in-scope c
 | 007 | Yes | API-01,04e,f | Proven | Empty stdout and exit 2 including CR-001; clean recovery unchanged refs/status/files; suite adds ambiguous histories, bad manifests/objects and unmerged paths. Shallow check used only a tiny subtree because refusal precedes scan. |
 | 008 | Yes | API-01,04a,b,d | Proven | Real fixture: 18 findings including package loop, file changes and equal-size swap, zero blocking keys; moving lines alone adds none. Blockers retain warnings. |
 | 009 | Yes | API-02c,05,06,10, IMP-10 | Proven | Only three import-type specifiers, declared SDK export, no dependency change. Server D1 79→77, D2 114, D3 134. |
-| 010 | Yes | API-05,08,08b,10,10b, IMP-06–10 | Proven for in-scope behavior | Identical JavaScript. Named units in IMP-08, integration in IMP-09 plus direct activation/snapshot/absence and publication in API-10b. Whole unit and E2E failures recorded separately for failure-origin review; not a claim that the suites passed. |
+| 010 | Yes | API-05,08,08b,10,10b, IMP-06–10 | Proven for in-scope behavior | Identical JavaScript. Named units in IMP-08, integration in IMP-09 plus direct activation/snapshot/absence and publication in API-10b. CRR-003 confirms whole unit and E2E failures outside scope (FU-009); not a claim that the suites passed. |
 
 ## Compatibility / Legacy Scope Check
 
@@ -74,7 +74,7 @@ No compatibility policy, fallback code, dead fork or retained obsolete test adde
 
 ## Durable Coverage Changed In The Codebase
 
-None in this round. Existing 89 tool tests reviewed in CRR-002; no new durable test review requested. TESTING.md alone changed at 866d1a5c07 (API-12); temporary fixture sources in logs are evidence, not suites. No removals.
+None in this round. Existing 89 tool tests reviewed in CRR-002; cumulative review only, no API/E2E test-code additions, updates or removals. TESTING.md alone changed at 866d1a5c07 (API-12); temporary fixture sources in logs are evidence, not suites. No removals.
 
 ## Dependencies Mocked Or Emulated
 
@@ -94,7 +94,7 @@ None in this round. Existing 89 tool tests reviewed in CRR-002; no new durable t
 | User surface | 95% | 95% | API-02,04,12 actual contributor output and exit semantics. No renderer impact. Hosted platform differences outside local scope. |
 | Durable regression coverage | 95% | 95% | 89 tests with fixture Git plus existing product cases. Full-scale and context-field probes temporary per design. Future new syntax and package layouts need reviewed tests. |
 
-Unweighted means 95.0% → 95.7% (670/7). No category below 90%; default score threshold met. Scores concern in-scope proof, not suite greenness. Failing execution goes to failure-origin review regardless of score. Nothing user-only or accepted as unverified risk. Broader validation required and run locally; Docker-only clean Ubuntu step and hosted jobs not tested here (DEC-010), not waived.
+Unweighted means 95.0% → 95.7% (670/7). No category below 90%; default score threshold met. Scores concern in-scope proof, not suite greenness. CRR-003 resolved failure origin without changing in-scope evidence or scores. Nothing user-only or accepted as unverified risk. Broader validation required and run locally; Docker-only clean Ubuntu step and hosted jobs not tested here (DEC-010), not waived.
 
 ## Temporary Methods And Cleanup
 
@@ -102,12 +102,12 @@ Unweighted means 95.0% → 95.7% (670/7). No category below 90%; default score t
 - Evidence excerpts include commands and checked outputs. Local full logs in /tmp/api98 (private, outside git); portable evidence in this ticket. No new durable probes. The supplemental independent script idea before resumption was not run and is not evidence; API-03b uses the committed directed edges.
 - W was unchanged except documents throughout. Two full status reads during heavy I/O transiently reported existing symlinks modified (web Docker Compose and archived build-log pointers); scoped status clean, link text hashes exactly HEAD for all three. No symlink touched. API-12b passed. API-04g measurements are samples; later current ticket run 75.6 s under slower filesystem conditions.
 
-## Preliminary Classification
+## Failure-Origin Disposition
 
-**Local Fix — pre-existing runner/fixture conditions outside this ticket; request Code Reviewer confirmation, not rework of the checker.** API-08 (UC-004, AC-010 safety net) expected zero failures; actual 4. API-08b isolated both causes. IMP-08 unit baseline details in Cases. FU-009 sent by Solution Designer for autobyteus-16; leave those fixes outside 98. If confirmed unrelated, return to API/E2E for disposition without repeating unaffected suites. No failing graph, product assertion or design mismatch.
+CRR-003 at 646978f38d confirmed pre-existing environment issues, out of scope under FU-009 (autobyteus-16). No fix belongs in this ticket. The Docker and file-permission controls in API-08b distinguish all four failures from the changed behavior. IMP-08's seven baseline reproductions, three same-timestamp ETag failures and one overridden timeout assertion are likewise unrelated. No changed server JavaScript (API-10), no changed product tests, test config or lockfile, and the CLI is not run by the suites. CRR-002 stands. No remaining in-scope failure.
 
 ## Latest Authoritative Result
 
-- **Fail — API-08 whole suite**, round 1, API-REV-001, 95.7% in-scope confidence. No unproven changed behavior; not declaring whole-suite success. Next: /code_reviewer for focused failure-origin review, not successful-test review.
+- **Pass — API-REV-002**, 95.7% in-scope confidence. All critical AC directly proven; no user-only evidence or accepted unverified risk. Broader validation required and performed. Full-suite failures remain visible as out-of-scope observations. Next: /code_reviewer for proportional review on the reviewed High route.
 - DEC-010 evidence request 2026-12-12, decision received: local proof complete; API-13 Not Tested here — required at Delivery. No deployment, branch push, shared CI dispatch or merge. Require user authorization, Secret Gate and the successful five-target build-only workflow on the verified integrated ticket SHA **before merge**, plus strict gate against current fetched origin/personal. Hold if missing.
 - User saw TESTING.md wording at 866d1a5c07; **wording approval requested, not received** at report time. Carry as a pre-merge constraint; DEC-005 approves adoption, not verbatim wording. No other refactor authorized.

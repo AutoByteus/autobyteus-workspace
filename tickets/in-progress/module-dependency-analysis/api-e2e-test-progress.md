@@ -76,3 +76,5 @@ Your own progress log while tests run. Only rows are added; earlier rows are nev
 | 16:09:59Z | API-07 | Completed | Pass | ARM64 workflow steps incl packaged server startup and post-build three modes passed. Docker-only step Not Tested. |
 | 16:10:11Z | API-12 | Checkpoint | — | Additional ticket-mode gate on 963152f65d after follow-ups.md only, API-12b-current.log |
 | 16:12:08Z | API-12 | Checkpoint | Pass | API-12b-current.log passed at 963152f65d, origin/personal a8d348cd22, no review findings |
+| 16:21:51Z | API-08 | Checkpoint | — | API-REV-002 re-entry: reviewed CRR-003 and FU-009 against API-08, API-08b and IMP-08. Only two ticket review documents changed since 5d6048ca90. |
+| 16:21:51Z | API-08 | Checkpoint | — | All 4 E2E and 11 unit failures out of scope (FU-009, autobyteus-16). Original execution statuses retained. No suite rerun. |

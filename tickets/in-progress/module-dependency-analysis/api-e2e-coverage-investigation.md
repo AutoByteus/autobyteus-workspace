@@ -13,15 +13,15 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
 - Implementation Handoff: `implementation-handoff.md` (IR-002; checks IMP-01..IMP-12)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-002 Pass 10/10, CR-001 resolved)
+- Code Review Report: `code-review-report.md` (CRR-002 Pass 10/10, CR-001 resolved; CRR-003 failure-origin review, FU-009 unrelated)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `N/A — not applicable` (no delivery re-entry)
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: `/code_reviewer` "Code review Pass" for CRR-002 (reviewed Medium/High route), then `/solution_designer` evidence decision DEC-010 (Option 3).
-- Prior Investigation Reviewed: `N/A — first round for this ticket`
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: CRR-003 at 646978f38d returns the baseline failures for out-of-scope disposition. Initial trigger: `/code_reviewer` "Code review Pass" for CRR-002 (reviewed Medium/High route), then `/solution_designer` evidence decision DEC-010 (Option 3).
+- Prior Investigation Reviewed: API-REV-001 at 5d6048ca90, including Cases, AC proof, API-08b controls and IMP-08 baseline.
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -230,3 +230,7 @@ Fresh-start candidate is 866d1a5c07 (exact verified W plus the separate TESTING.
 The whole-server run reached the known NAS-07/11 and NAS-29 Docker mismatch. Add **API-08b**: repeat just the failing server files unmodified under isolated env and, where needed, do a matched control with only the documented host fact varied. For NAS use a temporary sibling test with Vitest returning noncontainer from the host detector; never alter the host marker or running node. Use an unprivileged user for permission controls. Compare with NA-3/NA-4, earlier autobyteus-55 FU-012, 90 FU-006 and 83 FU-017. This is diagnostic, not replacement of observed whole-suite failures; FU-009 linked by Solution Designer to autobyteus-16.
 
 API-08 also showed E-002/E-004 in remove-built-in-project-task-manager-startup (autobyteus-83 FU-017). API-08b permission control: keep uid, paths and fixtures identical; remove only the process's discretionary-access override capability with setpriv so the test's chmod actually takes effect. No privileged change to the host. For other causes narrow further after the suite.
+
+### API-REV-002 — disposition following CRR-003
+
+Rechecked the four API-08 failures against API-08b, the eleven IMP-08 failures against the original baseline evidence and CRR-003, and FU-009 (autobyteus-16). Out of scope; neither a prerequisite nor an unverified risk in this ticket. No new or removed scenarios. Only code-review-report.md and code-review-revision-record.md differ from 5d6048ca90; only ticket documents differ from the frozen-install candidate 866d1a5c07. All recorded checks, including Linux ARM64, stand on the same product, tool, fixture, configuration and package inputs. No suite or build rerun, no changes to test code. Keep the ticket-stage gate on the disposition commit and the separate strict and hosted pre-merge requirements.
