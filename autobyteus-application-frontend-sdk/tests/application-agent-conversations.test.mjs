@@ -110,6 +110,16 @@ test('a live turn streams, shows steps, and the settle replaces it with the stor
     ['history:user', 'history:activity', 'history:agent', 'history:user', 'history:activity', 'local:note', 'history:agent']);
 });
 
+test('a note that arrives while the reply streams does not cut the reply in two', () => {
+  const model = new AgentChatModel(presenters);
+  model.apply({ type: 'TURN_STARTED' });
+  model.apply({ type: 'TEXT_DELTA', delta: 'I added ' });
+  model.addLocal({ kind: 'note', text: '2 new leads added', action: null });
+  model.apply({ type: 'TEXT_DELTA', delta: 'two posts.' });
+  assert.deepEqual(model.items.map((item) => `${item.from}:${item.kind}`), ['live:agent', 'local:note']);
+  assert.equal(model.items[0].text, 'I added two posts.');
+});
+
 test('a message sent while the agent works waits, and a stop ends running steps with the Stopped line', () => {
   const model = new AgentChatModel(presenters);
   model.apply({ type: 'TURN_STARTED' });

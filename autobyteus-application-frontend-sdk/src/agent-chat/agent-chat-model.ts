@@ -150,7 +150,8 @@ export class AgentChatModel {
         for (const item of this.items) if (item.kind === "user") item.queued = false;
         return null;
       case "TEXT_DELTA": {
-        const last = this.items[this.items.length - 1];
+        // The app's notes that arrived while the reply streams stay after it (as after the settle): the reply goes on.
+        const last = [...this.items].reverse().find((item) => !(item.kind === "note" && item.from === "local"));
         if (last?.kind === "agent" && last.streaming) last.text += event.delta;
         else this.items.push({ ...live, kind: "agent", text: event.delta, streaming: true });
         return null;
