@@ -17,6 +17,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-009 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-004 API-F04 | Pass | Pre-existing unrelated → FU-005; review stays Pass (10.0) | none |
 | CRR-010 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review / API-REV-004 Pass | N/A (first test review) | Pass | none |
 | CRR-011 | code-review-report.md | Implementation Review, round 10 / IR-006 (DR-001 base merge) | Pass (CRR-008) | Pass (10.0) | none |
+| CRR-012 | api-e2e-test-review-report.md | Successful API/E2E Test-Code Review, round 2 / API-REV-005 Pass | Pass (CRR-010) | Pass | none |
 
 ## Revision Entries
 
@@ -305,3 +306,28 @@ CR-001..CR-007 stay resolved.
 - Material score or classification changes: none; Large / High unchanged.
 - Recommended recipient: `/api_e2e_engineer`; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: the MSP-83-5 gate is proven only in a VM until the phone rerun; integrated phone and desktop journeys are downstream.
+
+### CRR-012 — Proportional test-code review of the integrated delta (API-REV-005)
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 2 section, latest result)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: no new API/E2E test edits; two phone files changed only by the merge (probe registration; MSP-83-5 resolution already reviewed in CRR-011)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (e550747ced); API-REV-005 Pass
+- Relevant solution revision IDs: SR-007 design, SR-008
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-005
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass` (CRR-010)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the integrated test files carry only this ticket's registration and the reviewed MSP-83-5 resolution. API-08-r5 proves the resolved gate on real phones in both orders. Nothing rerun.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; Large / High unchanged.
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: origin/personal advanced to a8269cb0ed after the tested merge; delivery's latest integration, reached checks, strict cycles and the SR-008 beta remain. FU-005 open.

@@ -2,8 +2,8 @@
 
 ## Review Meta
 
-- Review Round: 1 (cumulative, all API/E2E rounds API-REV-001..004)
-- Trigger: API-REV-004 Pass from `/api_e2e_engineer` after CRR-009
+- Review Round: 2 (integrated delta, API-REV-005). Round 1 covered API-REV-001..004 cumulatively.
+- Trigger: API-REV-005 Pass from `/api_e2e_engineer` after CRR-011 (merge bfaeb3a7cc, product ddab42d541, reports e550747ced)
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-007, DEC-011 amended)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -13,12 +13,12 @@
 - Implementation Revision Record Reviewed As Context: IR-001..IR-005
 - Original Code Review Report: [code-review-report.md](code-review-report.md)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-010`
+- Current Code Review Revision ID: `CRR-012`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md) (ad10751c49)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-004)
 - Delivery Revision Record Reviewed As Context: N/A
-- API/E2E Result: `Pass` (product 0c4216d01b; all nine ACs proven; MSP-28 out of scope as FU-005 per CRR-009)
+- API/E2E Result: `Pass` — round 2: API-REV-005 on the merged product ddab42d541. Round 1: API-REV-004 on 0c4216d01b. AC-001..009 proven; MSP-28 out of scope as FU-005 per CRR-009.
 - Final Validation Confidence: as the execution report records (95 % scoped); not re-scored here
 - Prior unresolved test-review findings rechecked: none (first test review)
 - Project testing guideline(s) applied: repository `TESTING.md` (clean `env -i` HOME for E2E, scripted CLIs, no real provider keys, typecheck baseline gate, machine-load rule). No conflicts found.
@@ -46,6 +46,15 @@ Commits reviewed: f5b0a8853d, ac3cf237fb, 4e1ee6f7fc, 98580c7e2e, 1a29d1d81e, f6
 | web `tests/e2e/mobile-turn-failure-cases.mjs` | Updated | Suite gate (baseline fix, MSP-83-5) | Holds only this run's `CONTINUE_TURN` frames in each phone until both clicks have sent, asserts one plain and one switching command for the same turn, then releases them unchanged in the case's order | `finally` restores `WebSocket.prototype.send` |
 
 - No durable test file changed: `No`
+
+## Round 2 — integrated delta (API-REV-005)
+
+- No API/E2E test edits this round: `git diff --stat 37dc681805 HEAD -- . ':!tickets'` is empty.
+- Of the 14 paths, only `autobyteus-web/tests/e2e/mobile-shell-probe.mjs` and `mobile-turn-failure-cases.mjs` differ since 2bfccf8753, and only through the merge:
+  - **Probe:** versus origin/personal, the merged probe differs only by this ticket's 3-line MSP-778-1 registration, placed beside the incoming Configure cases.
+  - **MSP-83-5:** the conflict resolution was reviewed in CRR-011 (upstream's per-phone gate plus run/turn scope and a Continue/Switch check before either release).
+- Execution confirms the resolved gate on real phones (API-08-r5): MSP-83-5 passes in both orders, with one `accepted` and one `already_continued` each time and exactly one continuation. MSP-778-1, MSP-781-6 and MSP-789-1/2 pass as well.
+- Result: `Pass`, with no new finding.
 
 ## Proportional Test-Code Checks
 
@@ -75,8 +84,8 @@ Observations, not findings:
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: the 14 paths above (8 commits)
+- Result: `Pass` (round 2, CRR-012; round 1 CRR-010)
+- Changed durable test paths reviewed: the 14 paths above (8 commits); round 2 rechecked the two merged phone files
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
-- Notes: I reran nothing. The execution evidence covers every changed assertion at the validated product commit 0c4216d01b. Large / High unchanged.
+- Notes: I reran nothing. Round 1 evidence is at 0c4216d01b; round 2 at the merged ddab42d541 (API-REV-005). Large / High unchanged. origin/personal has since advanced to a8269cb0ed (an SDK release touching seven paths, none overlapping), which this tested merge doesn't include. Delivery owns the latest integration, its reached checks, the strict cycle gate and the SR-008 beta.
