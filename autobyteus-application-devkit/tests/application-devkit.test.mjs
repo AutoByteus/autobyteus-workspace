@@ -88,11 +88,11 @@ test('pack emits a valid importable package under dist/importable-package', asyn
   const applicationManifest = JSON.parse(await fs.readFile(path.join(appRoot, 'application.json'), 'utf8'));
   const backendManifest = JSON.parse(await fs.readFile(path.join(appRoot, 'backend/bundle.json'), 'utf8'));
   assert.equal(applicationManifest.manifestVersion, '5');
-  assert.equal(applicationManifest.ui.frontendSdkContractVersion, '6');
+  assert.equal(applicationManifest.ui.frontendSdkContractVersion, '7');
   assert.deepEqual(Object.keys(applicationManifest.backend), ['bundleManifest']);
   assert.deepEqual(backendManifest.sdkCompatibility, {
     backendDefinitionContractVersion: '7',
-    frontendSdkContractVersion: '6',
+    frontendSdkContractVersion: '7',
   });
   assert.deepEqual(Object.keys(backendManifest.supportedExposures).sort(), [
     'commands', 'eventHandlers', 'graphql', 'notifications', 'queries', 'routes', 'webSockets',
