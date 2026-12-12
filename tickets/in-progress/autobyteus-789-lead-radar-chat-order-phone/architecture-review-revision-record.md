@@ -108,3 +108,20 @@ Canonical report: `design-review-report.md` (this folder).
   - (1) The settle re-read has no persistence barrier: suggest awaiting the recorder's `whenPersisted` on the newest-page read, or have API/E2E check the native failed-turn panel after the settle.
   - (2) Key the trailing-end drop by member and turn ID on team subscriptions.
   - (3) Earlier residuals carried.
+
+## ARCH-REV-005
+
+- Date: 2026-12-12
+- Round: 5
+- Trigger: Solution Designer round-5 handoff (SR-013, commit `2722b4718c`), answering delivery DR-001: strict `pnpm check:module-cycles` exited 1 with four new reciprocal folder pairs.
+- Prior decision: `Pass` (ARCH-REV-004)
+- Base: worktree `autobyteus-789-api-e2e` at `1fca4e1566` (integrated `22179edc85` + design commits), 0 behind `origin/personal`. Load about 55–65; reads only.
+- Decision: **`Pass`**. Overall 10 / 10.
+- Verified:
+  - Repair 1: the SDK entry moves into `src/agent-chat/index.ts`. The root's only `agent-chat/` importer is the old entry; exports and the type test follow; the public subpath is unchanged.
+  - Repair 2: Case 45, the port moves to `application-agent-communication/domain`. `application-agent-conversation-service.ts:9` is communication's only platform import; AFB-004 is unchanged.
+  - The `run-history/projection` edges are kept (no reverse).
+  - The file group 397→400 goes to FU-010. Closing path (b) was checked through files this ticket does not change.
+- New findings: none.
+- Note: rounds 1–2 graphed only the server at the top-folder level and treated an edge between two members of one strongly connected set as harmless. They did not check the direct reciprocal pair (the server) or the SDK package. The strict check found both.
+- Prior-finding resolution: AR-001..AR-009 remain resolved.
