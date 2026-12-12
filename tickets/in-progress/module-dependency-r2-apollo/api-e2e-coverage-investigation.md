@@ -1,8 +1,8 @@
 # API/E2E coverage investigation · autobyteus-98 · Round 2 Apollo ownership
 
-## Basis — first and current validation, 2026-12-12
+## Basis — current validation, 2026-12-12
 
-Implementation Complete (IR-001). Worktree /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo, branch codex/module-dependency-r2-apollo. Root for commands. Ticket records here, web paths relative to autobyteus-web/. No prior validation for this increment. API-REV-001 in api-e2e-revision-record.md.
+Implementation Complete (IR-001). Worktree /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo, branch codex/module-dependency-r2-apollo. Root for commands. Ticket records here, web paths relative to autobyteus-web/. API-REV-002 after API-REV-001; see api-e2e-revision-record.md.
 
 - requirements-doc.md SR-001 (e29838d7cf), investigation-notes.md UC-001–004 and A1–5, design-spec.md SR-002 (e07b6b9da5), solution-revision-record.md and solution-handoff.md through SR-004. DEC-001/002: one owner for the definition, no behavior redesign. No normative supplement.
 - architecture-review-request.md SR-003, design-review-report.md and architecture-review-revision-record.md ARCH-REV-001 Pass (5345dfaae6). implementation-handoff.md and implementation-revision-record.md IR-001 at 5b6140ea87; product/test commit f625bc712c. Small / Low direct; user-requested code-review-report.md and code-review-revision-record.md CRR-001 Pass at 5f9e412de4 during API-04, no findings or code delta. No delivery record. follow-ups.md: FU-001 local SDK build prerequisite, FU-002 unisolated tests; already reported. Do not rely on IMP-12 or interrupted IMP-13 for acceptance.
@@ -57,3 +57,7 @@ API-05 exec ended 143 at MSP-102 without a verdict. API-05b must therefore run t
 ### After API-05b: isolated MSP-781-7 control
 
 Rule 9. The 781 app module samples the latest socket by path even across frame removal, and suppresses a timeout waiting for the current page's echo. The only recorded echo belonged to MSP-781-2, before two restarts in MSP-781-5. The reported failure therefore does not prove a live socket survived. API-05c: rerun the documented MSP-781-7 alone, private setup without the CDN fixture, no earlier frame. Check that the **current case** produces the echo socket, and inspect its completion plus app, session and normal cleanup. No attempts against external or shared services. Preserve the whole-suite failure for review.
+
+### API-REV-002 · resolution after CRR-002
+
+Rechecked the red results first against code-review-report.md and code-review-revision-record.md CRR-002 at 56e95861e6. MSP-08/16 are out of scope (FU-003). MSP-781-7 is out of scope (FU-004); do not infer a live socket from the stale observation. The changed boundary remains covered. Reuse API-01–06 including the original failed rows and controls: only the two review records changed since API-REV-001. No base merge, source or test correction or rerun indicated. Same Small / Low classification, no API-owned durable edits.
