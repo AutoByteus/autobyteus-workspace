@@ -503,6 +503,10 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 - **Live tool steps:** the agent stream carries `TOOL_STARTED { invocationId, toolName, arguments }` and
   `TOOL_FINISHED { invocationId, toolName, outcome, error }` (`SUCCEEDED`, `FAILED`, `DENIED`, `INTERRUPTED`). Arguments
   larger than 256 KiB arrive as `null`.
+- **Turn ends:** every turn that starts (`TURN_STARTED`) ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED`
+  (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
+  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
+  your backend as `RUN_FAILED` (the binding is `FAILED`).
 - **Write to a stopped run:** `client.agentCommunication.reopen(address)` from the page, or
   `context.agentExecution.reopen(bindingId)` in your backend, restores the binding's run with its memory and attaches it
   again; then subscribe to its events again (the old stream closed with `BINDING_ENDED`) and send as usual. A binding
@@ -513,8 +517,9 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   binding without a `memberAddress`, every member that is working stops.
 - **Free a quiet run:** `context.agentExecution.shutDownIfIdle(bindingId)` stops the run only when it has nothing to do
   (no turn, no queued input, no pending command, no running background task) and resolves `{ shutDown: true, binding }`.
-  Your backend receives `RUN_TERMINATED` with `payload.reason` `"idle_shutdown"`. A run that is still busy, or a binding
-  that is not running, is left as it is (`shutDown: false`): ask again after the run's next turn ends. Reopen brings the
+  Your backend receives `RUN_TERMINATED` with `payload.reason` `"idle_shutdown"`. It works on an `ATTACHED` or a
+  `FAILED` binding (after `RUN_FAILED`, it ends the failed run). A run that is still busy, or a binding that is already
+  ended, is left as it is (`shutDown: false`): ask again after the run's next turn ends. Reopen brings the
   conversation back when the user writes.
 - **Errors:** `ApplicationAgentTargetError` (from either SDK) has a `code`: `APPLICATION_NOT_AVAILABLE`,
   `TARGET_NOT_AVAILABLE`, `INVALID_TARGET` or `RUN_NOT_RESTORED`.

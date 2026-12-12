@@ -2,7 +2,7 @@ import type { ApplicationAgentStreamEvent, ApplicationAgentToolOutcome } from "@
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { APPLICATION_AGENT_EVENT_TEXT_LIMIT } from "../domain/application-agent-streaming-models.js";
 import type { TeamAgentEvent } from "../../agent-team-execution/domain/team-agent-event.js";
-import { resolveAgentRunErrorEvidence } from "../../agent-execution/domain/agent-run-error-evidence.js";
+import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 import { toApplicationToolArguments, toApplicationToolError } from "../domain/application-agent-tool-call-fields.js";
 
 const AGENT_TOOL_OUTCOMES: Partial<Record<AgentRunEventType, ApplicationAgentToolOutcome>> = {
@@ -40,10 +40,10 @@ export class ApplicationAgentStreamEventProjector {
       case AgentRunEventType.TOOL_EXECUTION_INTERRUPTED:
       case AgentRunEventType.TOOL_DENIED:
         return this.projectToolFinished(this.agentToolFields(event.payload), AGENT_TOOL_OUTCOMES[event.eventType]!);
-      case AgentRunEventType.ERROR: {
-        if (this.isDiagnostic(resolveAgentRunErrorEvidence(event)?.kind)) return null;
-        const message = this.requiredErrorMessage(event.payload.message);
-        return { type: "ERROR", message };
+      case AgentRunEventType.TURN_FAILED: {
+        const failed = readTurnFailedPayload(event);
+        if (!failed) throw new ApplicationAgentStreamProjectionError("Invalid turn failure.");
+        return this.projectTurnFailed(failed.message, failed.code);
       }
       default:
         return null;
@@ -64,10 +64,7 @@ export class ApplicationAgentStreamEventProjector {
       case "TOOL_EXECUTION_INTERRUPTED":
       case "TOOL_DENIED":
         return this.projectToolFinished(event.details, TEAM_TOOL_OUTCOMES[event.eventType]!);
-      case "ERROR": {
-        if (event.details.errorEffect === "diagnostic") return null;
-        return { type: "ERROR", message: this.requiredErrorMessage(event.details.message) };
-      }
+      case "TURN_FAILED": return this.projectTurnFailed(event.details.message, event.details.code);
       default: return null;
     }
   }
@@ -101,12 +98,14 @@ export class ApplicationAgentStreamEventProjector {
       error: toApplicationToolError(error) };
   }
 
-  private isDiagnostic(kind: string | undefined): boolean {
-    return kind === "TURN_DIAGNOSTIC";
-  }
-
-  private requiredErrorMessage(value: unknown): string {
-    if (typeof value === "string" && value.trim()) return value;
-    throw new ApplicationAgentStreamProjectionError("Invalid error message.");
+  /**
+   * A failed turn (autobyteus-789 contract A, "Turn ends"): the app's `ERROR` is the run's one `TURN_FAILED` of that turn,
+   * whatever raw errors the runtime sent (none on native, a turn-terminal one on Codex); it is the turn's end for the app.
+   * Raw runtime `ERROR` events are not projected: a failure outside a turn reaches the app as RUN_FAILED.
+   */
+  private projectTurnFailed(message: unknown, code: unknown): ApplicationAgentStreamEvent {
+    if (typeof message === "string" && message.trim()) return { type: "ERROR", message };
+    if (typeof code === "string" && code.trim()) return { type: "ERROR", message: code };
+    throw new ApplicationAgentStreamProjectionError("Invalid turn failure.");
   }
 }

@@ -173,11 +173,12 @@ export class AgentChatModel {
         return null;
       }
       case "ERROR": {
+        // The failed turn's end (contract A, "Turn ends"): the history's TURN_FAILURE entry replaces this line at the settle.
         this.endTurn();
         const retry = [...this.items].reverse().find((item) => item.kind === "user");
         this.items.push({ ...live, kind: "error", ...this.presenters.describeError({ message: event.message, during: "turn" }),
           retry: retry?.kind === "user" ? retry.text : null });
-        return null;
+        return "turn_ended";
       }
       case "TURN_COMPLETED":
         this.endTurn();

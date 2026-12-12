@@ -69,3 +69,75 @@ The current code and `implementation-handoff.md` are the authority. This record 
   - The DESIGN.md sentence was added after this run (text only).
 - Next recipient or routing: Code Review (Large/High), a targeted delta review.
 - Remaining limitations or risks: unchanged from IR-001 (Known Risks). Live runs of re-rank and rewrite remain API/E2E's (AC-003, AC-007).
+
+### IR-003 — One app turn end per turn; native restore takes the current prompt; launch order; conversation cursor
+
+- Triggering role, report path, and round: Architecture Reviewer, `tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/design-review-report.md`, round 4 (ARCH-REV-004, Pass 10/10, design SR-009), after Code Reviewer `code-review-report.md` round 3 (CRR-003, failure-origin review of API/E2E round 1) and ARCH-REV-003 (AR-009).
+- Triggering finding IDs: CR-003, CR-004 (Local Fix, implementation); CR-005, CR-006 (Design Impact, designed in SR-008/SR-009; DEC-017); AR-009.
+- Classification: `Local Fix` (CR-003, CR-004) and the implementation of the revised design (CR-005, CR-006, AR-009).
+- Prior authoritative result: IR-002.
+  - Earlier conversation pages always expired: the cursor named the page's first turn by its replay group ID, and the history window looks for a turn ID (CR-003).
+  - Lead Radar sent the launch message with `startAgent`, before it watched the run, so a first turn that ended at once was missed (CR-004).
+  - A native restore kept the stored system prompt (CR-005).
+  - The app saw no end for a failed turn on Codex and for runtime-global failures, nothing at all for a native failure, and three `ERROR`s for one Codex failure (CR-006, AR-009).
+- Current authoritative result: the IR-003 commits in both repositories (see `implementation-handoff.md`, Current Implementation Summary).
+- Related solution revision IDs: SR-008, SR-009 (requirements SR-007, DEC-015..DEC-017).
+- Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004.
+- Related code-review revision IDs: CRR-003.
+- Related API/E2E revision IDs: API/E2E round 1 (its failures).
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the design revision and the two Local Fixes, implemented in one round as ARCH-REV-004 asked.
+- Approved behavior or requirement IDs affected: UC-001 (launch), UC-005 and UC-016 (failed turns), UC-010 (earlier pages), UC-011 / AC-011 (restored instructions); contract A "Turn ends".
+- Implementation delta:
+  - AutoByteus server:
+    - `application-agent-stream-event-projector.ts`: `TURN_FAILED` (agent, via `readTurnFailedPayload`; team member, `details`) → `ERROR {message}` (its message, else its code). The raw `ERROR` cases, `isDiagnostic` and `requiredErrorMessage` are removed.
+    - `team-agent-event.ts`: the `TURN_FAILED` variant.
+    - `application-agent-stream-event-mapper.ts`: the mapped event carries the source turn ID (internal, not sent).
+    - `application-agent-turn-end-filter.ts` (new) and `application-agent-stream-subscription.ts`: one end per turn per producer. After an `ERROR` of turn T, the next `TURN_COMPLETED` / `TURN_INTERRUPTED` of T or without a turn ID is dropped, until the next `TURN_STARTED`. A repeated failure of a reported turn is dropped; the last 32 failed turns are remembered.
+    - `application-agent-conversation-mapper.ts`: `toCursor` unwraps the turn ID with `turnIdOfReplayTurnGroup`; an ungrouped first row gives no cursor.
+  - autobyteus-ts:
+    - `MemoryManagerWorkingContextController.replaceSystemMessage` (replace the leading system message's content, provenance kept, or put one first);
+    - `MemoryManager.replaceWorkingContextSystemMessage` (an empty prompt keeps the stored one);
+    - `WorkingContextSnapshotBootstrapper.bootstrap` calls it after installing the snapshot and before the repair and the persist;
+    - `docs/agent_memory_design.md`.
+  - Frontend SDK: `agent-chat-model.ts`, where `ERROR` returns `turn_ended` (the panel settles).
+  - Docs: `docs/custom-application-development.md` ("Turn ends"; `shutDownIfIdle` on a FAILED binding).
+  - Lead Radar:
+    - `search-launch-service.ts`: in the per-search queue, `startAgent` (no input) → `watchSearchRun` → `sendInput`; a refused send → `failLaunch` with the node's text → `terminate` → unwatch.
+    - `search-run-monitor.ts`: each of the three ends is one `turnEnded`; no pairing state. `watchSearchRun` resolves whether it follows and queues `followFailed` instead of awaiting it (a subscribe failure inside the per-search queue waited for itself; found by IMP-18). `search-chat-service.ts` does not send when the watch fails (rejects with `FOLLOW_FAILED`).
+    - `search-lifecycle-service.ts`:
+      - RUN_FAILED → writes → `shutDownIfIdle` → unwatch only when it shut down;
+      - `recoverOnStart` terminates ATTACHED and FAILED bindings;
+      - `terminateBinding` covers FAILED.
+- Tests:
+  - server:
+    - projector: `TURN_FAILED` agent and team; raw `ERROR` not projected;
+    - the filter (new file);
+    - the subscription (native failed turn: one `ERROR`, trailing end and repeat dropped, sequence contiguous);
+    - the runtime-source mapper expectation;
+    - the conversation mapper with real `buildReplayTurnGroupId` values, an ungrouped first row, and newest → earlier → first page through the real `readHistoryByTurns`;
+    - the app WS integration test (raw `ERROR` + `TURN_FAILED` + trailing `TURN_COMPLETED`, agent and team).
+  - autobyteus-ts bootstrapper: the current prompt replaces the stored one and is persisted; put first when none; an empty prompt keeps the stored one.
+  - Frontend SDK: the panel model (`ERROR` → `turn_ended`, busy off, running steps failed).
+  - Lead Radar:
+    - launch order and the stored launch text;
+    - a first turn that ends at once (gives up / fails);
+    - a refused first message;
+    - `ERROR` alone → `run_failed`;
+    - no pairing;
+    - RUN_FAILED quiet and busy;
+    - worker start ends FAILED bindings.
+  - The chat and settings tests follow the launch's `sendInput`; a new chat test covers a watch that fails after a reopen.
+  - Test expectations moved to the new rules: server `migrate-native-working-context-snapshots-v5` (restore takes the current prompt) and `team-agent-segment-admission` (a raw team `ERROR` is not projected to apps).
+- Changed files or areas: as listed above.
+- Local validation and result: `implementation-handoff.md` "Checks Run" IMP-15..IMP-21. All pass after the fixes those runs found:
+  - server unit suite, 1244 files (2 test expectations moved, 1 file staged);
+  - whole integration suite under `env -i` (1 test expectation moved);
+  - both typechecks at baseline;
+  - `autobyteus-ts` restore tests, 424;
+  - frontend SDK, 43;
+  - Lead Radar, 254 tests, plus build and validate (1 deadlock fixed).
+- Next recipient or routing: Code Review (Large/High), the recipient `get_handoff_rules` returns.
+- Remaining limitations or risks: `implementation-handoff.md` "Known Risks" 5–7.
+  - The reviewer's suggestion 1 (await `whenPersisted` before the newest-page read) is not done. It is recorded as risk 6, with the API/E2E check asked for.
+  - Suggestion 2 (key the trailing-end drop by member) is done.

@@ -65,7 +65,6 @@ describe("ApplicationAgentStreamEventProjector", () => {
     [AgentRunEventType.TURN_STARTED, { type: "TURN_STARTED" }],
     [AgentRunEventType.TURN_COMPLETED, { type: "TURN_COMPLETED" }],
     [AgentRunEventType.TURN_INTERRUPTED, { type: "TURN_INTERRUPTED" }],
-    [AgentRunEventType.ERROR, { type: "ERROR", message: "provider balance is unavailable" }],
   ])("projects %s to its exact closed event", (eventType, expected) => {
     const actual = projector.project(event(eventType, {
       turnId: "provider-turn-secret",
@@ -82,49 +81,56 @@ describe("ApplicationAgentStreamEventProjector", () => {
     expect(JSON.stringify(actual)).not.toContain("secret");
   });
 
-  it("keeps application errors provider-neutral while preserving the safe canonical message", () => {
-    const actual = projector.project(event(AgentRunEventType.ERROR, {
-      error_scope: "turn",
-      error_effect: "terminal",
-      turn_id: "turn-1",
-      code: "RATE_LIMITED",
-      message: "Provider request limit reached.",
-      provider_status: 429,
-      provider_code: "rate_limit",
-      provider_request_id: "request-123",
-      details: "retry after 10 seconds",
-      error: { message: "raw-provider-error", stack: "stack-secret", cause: "cause-secret" },
-    }));
-
-    expect(actual).toEqual({ type: "ERROR", message: "Provider request limit reached." });
-    expect(actual).not.toHaveProperty("code");
-    expect(actual).not.toHaveProperty("providerStatus");
-    expect(actual).not.toHaveProperty("providerCode");
-    expect(actual).not.toHaveProperty("providerRequestId");
-    expect(actual).not.toHaveProperty("details");
-    expect(JSON.stringify(actual)).not.toContain("raw-provider-error");
+  const turnFailed = (payload: Record<string, unknown> = {}): AgentRunEvent => event(AgentRunEventType.TURN_FAILED, {
+    turn_id: "turn-1",
+    code: "RATE_LIMITED",
+    message: "Provider request limit reached.",
+    error_kind: null,
+    runtime_kind: "autobyteus",
+    llm_model_identifier: "model-secret",
+    ...payload,
   });
 
-  it("projects team terminal errors as the same message-only application variant", () => {
-    const actual = projector.projectTeam({
+  it("projects a failed turn to the message-only ERROR, the turn's end (contract A, \"Turn ends\")", () => {
+    const actual = projector.project(turnFailed());
+
+    expect(actual).toEqual({ type: "ERROR", message: "Provider request limit reached." });
+    expect(JSON.stringify(actual)).not.toContain("secret");
+    expect(projector.project(turnFailed({ message: " " }))).toEqual({ type: "ERROR", message: "RATE_LIMITED" });
+    expect(() => projector.project(turnFailed({ turn_id: "" }))).toThrow(ApplicationAgentStreamProjectionError);
+  });
+
+  it("does not project raw runtime errors: a failed turn reaches the app once, by its TURN_FAILED", () => {
+    for (const payload of [
+      { error_scope: "turn", error_effect: "terminal", turn_id: "turn-1", code: "RATE_LIMITED", message: "limit" },
+      { error_scope: "turn", error_effect: "diagnostic", turn_id: "turn-1", code: "TOOL", message: "note" },
+      { code: "RUNTIME", message: "runtime-global" },
+    ]) {
+      expect(projector.project(event(AgentRunEventType.ERROR, payload))).toBeNull();
+    }
+    expect(projector.projectTeam({
       eventType: "ERROR",
       statusHint: "ERROR", occurredAt: 1795452909697,
+      details: { code: "AUTH_FAILED", message: "rejected", errorScope: "turn", errorEffect: "terminal", turnId: "turn-2" },
+    })).toBeNull();
+  });
+
+  it("projects a team member's failed turn as the same message-only application variant", () => {
+    const actual = projector.projectTeam({
+      eventType: "TURN_FAILED",
+      statusHint: null, occurredAt: 1795452909697,
       details: {
+        turnId: "turn-2",
         code: "AUTH_FAILED",
         message: "The provider rejected the request.",
-        providerStatus: 401,
-        providerCode: "invalid_api_key",
-        providerRequestId: "request-456",
-        details: "safe diagnostic detail",
-        errorScope: "turn",
-        errorEffect: "terminal",
-        turnId: "turn-2",
+        errorKind: null,
+        runtimeKind: "codex_app_server",
+        llmModelIdentifier: "model-secret",
       },
     });
 
     expect(actual).toEqual({ type: "ERROR", message: "The provider rejected the request." });
-    expect(actual).not.toHaveProperty("providerStatus");
-    expect(actual).not.toHaveProperty("providerRequestId");
+    expect(JSON.stringify(actual)).not.toContain("secret");
   });
 
   it("drops every non-v1 canonical agent event", () => {
@@ -133,7 +139,7 @@ describe("ApplicationAgentStreamEventProjector", () => {
       AgentRunEventType.SEGMENT_CONTENT,
       AgentRunEventType.TURN_COMPLETED,
       AgentRunEventType.TURN_INTERRUPTED,
-      AgentRunEventType.ERROR,
+      AgentRunEventType.TURN_FAILED,
       AgentRunEventType.TOOL_EXECUTION_STARTED,
       AgentRunEventType.TOOL_EXECUTION_SUCCEEDED,
       AgentRunEventType.TOOL_EXECUTION_FAILED,

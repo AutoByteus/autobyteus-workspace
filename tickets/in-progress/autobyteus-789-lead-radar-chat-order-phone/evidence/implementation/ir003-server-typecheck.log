@@ -1,0 +1,5 @@
+# IMP-19 server typecheck, IR-003 final working tree (after the WS test cast), load at start: { 48.55 46.61 49.60 }
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 40.8s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS

@@ -18,6 +18,7 @@ import {
 } from "../domain/application-agent-streaming-models.js";
 import { ApplicationAgentEventMapper } from "./application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamProjectionError } from "./application-agent-stream-event-projector.js";
+import { ApplicationAgentTurnEndFilter } from "./application-agent-turn-end-filter.js";
 import type { ApplicationExecutionStreaming } from "../../application-platform/execution/application-execution-scope-contracts.js";
 
 type State =
@@ -40,6 +41,7 @@ export class ApplicationAgentStreamSubscription {
   private finalized = false;
   private pendingFailure: ApplicationAgentStreamingEstablishmentError | null = null;
   private readyCommitStarted = false;
+  private readonly turnEnds = new ApplicationAgentTurnEndFilter();
 
   constructor(private readonly input: {
     applicationId: string;
@@ -137,7 +139,7 @@ export class ApplicationAgentStreamSubscription {
     if ((this.state !== "ACTIVE_PAUSED" && this.state !== "ACTIVE_DRAINING") || !this.descriptor) return;
     try {
       const mapped = this.input.mapper.map(source);
-      if (!mapped) return;
+      if (!mapped || !this.turnEnds.admit(mapped.producer.agentRunId, mapped.event, mapped.turnId)) return;
       if (this.queue.length >= APPLICATION_AGENT_EVENT_QUEUE_LIMIT) {
         this.failConsumer("BACKPRESSURE_LIMIT", "The application agent event stream exceeded its backpressure limit.");
         return;

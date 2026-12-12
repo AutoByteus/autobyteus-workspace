@@ -23,7 +23,7 @@ export class WorkingContextSnapshotBootstrapper {
 
   bootstrap(
     memoryManager: MemoryManager,
-    _systemPrompt: string,
+    systemPrompt: string,
     _options: WorkingContextSnapshotBootstrapOptions,
   ): void {
     const snapshotStore = this.snapshotStore ?? memoryManager.workingContextSnapshotStore;
@@ -45,6 +45,9 @@ export class WorkingContextSnapshotBootstrapper {
     }
     assertAtMostOneCompactedMemoryRegion(workingContext.buildMessages());
     memoryManager.installWorkingContextWithoutSnapshot(workingContext);
+    // The run's current instructions, as Codex and Claude rebuild theirs on restore (autobyteus-789 DEC-017): an agent
+    // updated since the run was stored works by its new prompt. The repaired context is persisted below.
+    memoryManager.replaceWorkingContextSystemMessage(systemPrompt);
     memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm({
       recoverySourceEvent: 'WorkingContextSnapshotBootstrapper',
       rawTraceScope: 'active',

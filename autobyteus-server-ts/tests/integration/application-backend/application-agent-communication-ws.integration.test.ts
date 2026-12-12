@@ -336,23 +336,35 @@ describe("Application agent communication WebSocket integration", () => {
       event: { type: "TURN_STARTED" },
     });
 
-    for (const listener of agentListeners) listener({
-      eventType: AgentRunEventType.ERROR,
-      runId: "agent-run",
-      statusHint: null,
-      payload: {
-        turn_id: "turn-agent-error",
-        error_scope: "turn",
-        error_effect: "terminal",
-        code: "LLM_PROVIDER_ERROR",
-        message: "The provider rejected the agent request.",
-        provider_status: 402,
-        provider_code: "balance_required",
-        provider_request_id: "agent-provider-request",
-        details: "safe native detail",
-        error: { message: "raw-provider-secret", stack: "private-stack" },
-      },
+    // A failed turn reaches the app once, as its end (autobyteus-789 contract A, "Turn ends"): the raw runtime ERROR is
+    // not projected, TURN_FAILED is the app's ERROR, and the native runtime's trailing TURN_COMPLETED of that turn is dropped.
+    const agentEvent = (eventType: AgentRunEventType, payload: Record<string, unknown>) => {
+      for (const listener of agentListeners) listener({ eventType, runId: "agent-run", statusHint: null, payload });
+    };
+    agentEvent(AgentRunEventType.ERROR, {
+      turn_id: "turn-agent-error", error_scope: "turn", error_effect: "diagnostic", code: "LLM_PROVIDER_ERROR",
+      message: "raw diagnostic", error: { message: "raw-provider-secret", stack: "private-stack" },
     });
+    agentEvent(AgentRunEventType.TURN_FAILED, {
+      turn_id: "turn-agent-error",
+      code: "LLM_PROVIDER_ERROR",
+      message: "The provider rejected the agent request.",
+      error_kind: null,
+      runtime_kind: "autobyteus",
+      llm_model_identifier: "agent-provider-request-model",
+    });
+    agentEvent(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-agent-error" });
+    emitTeam({
+      eventSourceType: TeamRunEventSourceType.AGENT,
+      execution: { rootTeamRunId: "team-run", memberAddress: "/researcher", agentRunId: "researcher-run" },
+      payload: {
+        eventType: "ERROR",
+        statusHint: null,
+        occurredAt: 1795452909697,
+        details: { code: "LLM_PROVIDER_ERROR", message: "raw team error", providerRequestId: "team-provider-request",
+          errorScope: "turn", errorEffect: "terminal", turnId: "turn-team-error" },
+      },
+    } as never);
     emitTeam({
       eventSourceType: TeamRunEventSourceType.AGENT,
       execution: {
@@ -361,19 +373,16 @@ describe("Application agent communication WebSocket integration", () => {
         agentRunId: "researcher-run",
       },
       payload: {
-        eventType: "ERROR",
+        eventType: "TURN_FAILED",
         statusHint: null,
         occurredAt: 1795452909697,
         details: {
+          turnId: "turn-team-error",
           code: "LLM_PROVIDER_ERROR",
           message: "The provider rejected the team request.",
-          providerStatus: 402,
-          providerCode: "balance_required",
-          providerRequestId: "team-provider-request",
-          details: "safe team detail",
-          errorScope: "turn",
-          errorEffect: "terminal",
-          turnId: "turn-team-error",
+          errorKind: null,
+          runtimeKind: "codex_app_server",
+          llmModelIdentifier: "team-provider-request-model",
         },
       },
     });
@@ -403,6 +412,7 @@ describe("Application agent communication WebSocket integration", () => {
     });
     await expect(closePromise).resolves.toEqual({ reason: "BINDING_ENDED" });
     expect(agentConnection.state).toBe("closed");
+    expect(agentEvents.map((event) => event.event.type)).toEqual(["TEXT_DELTA", "ERROR"]);
 
     const invalidConnection = client.agentCommunication.connect({
       bindingId: teamBinding.bindingId,

@@ -4,7 +4,18 @@ import { ApplicationAgentConversationMapper } from "../../../src/application-age
 import { ApplicationAgentConversationService } from "../../../src/application-agent-communication/services/application-agent-conversation-service.js";
 import { APPLICATION_AGENT_EVENT_TEXT_LIMIT } from "../../../src/application-communication-limits.js";
 import type { HistoricalReplayEvent } from "../../../src/run-history/projection/historical-replay-event-types.js";
-import { HistoryCursorExpiredError, type HistoryRead } from "../../../src/run-history/projection/history-window.js";
+import {
+  HISTORY_WINDOW_ROWS,
+  HistoryCursorExpiredError,
+  readHistoryByTurns,
+  type HistoryRead,
+} from "../../../src/run-history/projection/history-window.js";
+import { buildReplayTurnGroupId } from "../../../src/run-history/projection/historical-replay-event-identity.js";
+
+/** Real replay turn groups (`buildReplayTurnGroupId`), as the history projection stores them. */
+const T1 = buildReplayTurnGroupId("t1", "e1");
+const T2 = buildReplayTurnGroupId("turn-2", "f1");
+const T3 = buildReplayTurnGroupId("t3", "e7");
 
 const message = (eventId: string, turnGroupId: string, role: string, content: string | null, extra: object = {}) =>
   ({ eventId, turnGroupId, kind: "message", role, content, media: null, ts: 1797066001, ...extra }) as HistoricalReplayEvent;
@@ -16,18 +27,18 @@ const tool = (eventId: string, turnGroupId: string, status: string, extra: objec
 
 const history: HistoricalReplayEvent[] = [
   { eventId: "si", kind: "system_instruction", activityId: "a", content: "You are…", ts: 1 } as HistoricalReplayEvent,
-  message("e1", "t1", "user", "The user's request: cal.com"),
-  message("e1b", "t1", "user", "From the coordinator", { senderId: "agent-2" }),
-  { eventId: "r1", turnGroupId: "t1", kind: "reasoning", content: "thinking", media: null, ts: null } as HistoricalReplayEvent,
-  tool("e2", "t1", "success"),
-  tool("e3", "t1", "error", { toolError: "NOT_RUNNING" }),
-  tool("e4", "t1", "denied", { toolError: "Denied." }),
-  tool("e5", "t1", "executing"),
-  message("e6", "t1", "assistant", "Found 8 leads"),
-  message("e6b", "t1", "assistant", ""),
-  { eventId: "f1", turnGroupId: "t2", kind: "turn_failure", turnId: "turn-2", code: "X", message: "Codex isn't signed in.",
+  message("e1", T1, "user", "The user's request: cal.com"),
+  message("e1b", T1, "user", "From the coordinator", { senderId: "agent-2" }),
+  { eventId: "r1", turnGroupId: T1, kind: "reasoning", content: "thinking", media: null, ts: null } as HistoricalReplayEvent,
+  tool("e2", T1, "success"),
+  tool("e3", T1, "error", { toolError: "NOT_RUNNING" }),
+  tool("e4", T1, "denied", { toolError: "Denied." }),
+  tool("e5", T1, "executing"),
+  message("e6", T1, "assistant", "Found 8 leads"),
+  message("e6b", T1, "assistant", ""),
+  { eventId: "f1", turnGroupId: T2, kind: "turn_failure", turnId: "turn-2", code: "X", message: "Codex isn't signed in.",
     errorKind: null, runtimeKind: "codex", llmModelIdentifier: "m", ts: 1797066060 } as HistoricalReplayEvent,
-  tool("e7", "t3", "executing"),
+  tool("e7", T3, "executing"),
 ];
 
 describe("ApplicationAgentConversationMapper (autobyteus-789 contract B)", () => {
@@ -39,14 +50,14 @@ describe("ApplicationAgentConversationMapper (autobyteus-789 contract B)", () =>
       ["USER_MESSAGE", "e1"], ["TOOL_CALL", "e2"], ["TOOL_CALL", "e3"], ["TOOL_CALL", "e4"], ["TOOL_CALL", "e5"],
       ["AGENT_TEXT", "e6"], ["TURN_FAILURE", "f1"], ["TOOL_CALL", "e7"],
     ]);
-    expect(entries[0]).toEqual({ kind: "USER_MESSAGE", entryId: "e1", turnId: "t1", at: "2026-12-12T09:00:01.000Z",
+    expect(entries[0]).toEqual({ kind: "USER_MESSAGE", entryId: "e1", turnId: T1, at: "2026-12-12T09:00:01.000Z",
       text: "The user's request: cal.com" });
-    expect(entries[1]).toEqual({ kind: "TOOL_CALL", entryId: "e2", turnId: "t1", at: null, invocationId: "call-e2",
+    expect(entries[1]).toEqual({ kind: "TOOL_CALL", entryId: "e2", turnId: T1, at: null, invocationId: "call-e2",
       toolName: "search_tavily", arguments: { query: "agency scheduling" }, outcome: "SUCCEEDED", error: null });
     expect(entries.slice(2, 5).map((entry) => entry.kind === "TOOL_CALL" && [entry.outcome, entry.error])).toEqual([
       ["FAILED", "NOT_RUNNING"], ["DENIED", "Denied."], ["INTERRUPTED", null],
     ]);
-    expect(entries[6]).toMatchObject({ kind: "TURN_FAILURE", message: "Codex isn't signed in.", turnId: "t2" });
+    expect(entries[6]).toMatchObject({ kind: "TURN_FAILURE", message: "Codex isn't signed in.", turnId: T2 });
     expect(entries[7]).toMatchObject({ kind: "TOOL_CALL", outcome: "RUNNING" });
   });
 
@@ -58,7 +69,7 @@ describe("ApplicationAgentConversationMapper (autobyteus-789 contract B)", () =>
   });
 
   it("uses the event size rule for arguments", () => {
-    const large = tool("big", "t1", "success", { toolArgs: { text: "x".repeat(APPLICATION_AGENT_EVENT_TEXT_LIMIT) } });
+    const large = tool("big", T1, "success", { toolArgs: { text: "x".repeat(APPLICATION_AGENT_EVENT_TEXT_LIMIT) } });
     expect(mapper.toEntries({ replay: [large], earlier: null }, { working: false, newest: true })[0])
       .toMatchObject({ arguments: null });
   });
@@ -69,6 +80,30 @@ describe("ApplicationAgentConversationMapper (autobyteus-789 contract B)", () =>
     expect(cursor).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(mapper.fromCursor(cursor)).toEqual({ before: "history-cursor", beforeTurnId: "t1" });
     expect(() => mapper.fromCursor("not-a-cursor")).toThrow(HistoryCursorExpiredError);
+  });
+
+  it("gives no earlier page when the page's first rows have no turn", () => {
+    const ungrouped = message("u1", buildReplayTurnGroupId(null, "u1"), "user", "hello");
+    expect(mapper.toCursor({ replay: [ungrouped, ...history.slice(1)], earlier: "history-cursor" })).toBeNull();
+  });
+
+  it("reads the newest page and then the page before it through the history window (CRR-003 CR-003)", () => {
+    const turns = Array.from({ length: 3 }, (_, turn) => Array.from({ length: HISTORY_WINDOW_ROWS }, (_unused, row) =>
+      message(`m${turn}-${row}`, buildReplayTurnGroupId(`turn-${turn}`, `m${turn}-${row}`), "user", `turn ${turn} row ${row}`)));
+    const replay = turns.flat();
+    const subject = { agentRunId: "run-1", root: null };
+    const generation = { device: "1", inode: "2", manifestGeneration: "3" };
+
+    const newest = readHistoryByTurns({ replay, subject, generation });
+    expect(newest.replay[0]?.eventId).toBe("m2-0");
+    const cursor = mapper.toCursor(newest)!;
+    expect(mapper.fromCursor(cursor).beforeTurnId).toBe("turn-2");
+
+    const earlier = readHistoryByTurns({ replay, subject, generation, page: mapper.fromCursor(cursor) });
+    expect(earlier.replay.map((event) => event.eventId)).toEqual(turns[1]!.map((event) => event.eventId));
+    const first = readHistoryByTurns({ replay, subject, generation, page: mapper.fromCursor(mapper.toCursor(earlier)!) });
+    expect(first.replay[0]?.eventId).toBe("m0-0");
+    expect(mapper.toCursor(first)).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@ import type {
 import { toApplicationToolArguments, toApplicationToolError } from "../../application-agent-streaming/domain/application-agent-tool-call-fields.js";
 import type { HistoricalReplayEvent, HistoricalReplayToolEvent } from "../../run-history/projection/historical-replay-event-types.js";
 import { HistoryCursorExpiredError, type HistoryPageAt, type HistoryRead } from "../../run-history/projection/history-window.js";
+import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
 
 const FINISHED_TOOL_OUTCOMES: Readonly<Partial<Record<HistoricalReplayToolEvent["status"], ApplicationAgentToolOutcome>>> = {
   success: "SUCCEEDED",
@@ -32,9 +33,13 @@ export class ApplicationAgentConversationMapper {
     return read.replay.flatMap((event) => this.toEntry(event, runningTurnId) ?? []);
   }
 
-  /** The page's `earlier`: `null` at the start of the history. */
+  /**
+   * The page's `earlier`: `null` at the start of the history. It names the page's first turn by its turn ID (the history
+   * window's `beforeTurnId`), not by its replay group; a page whose first rows have no turn has no earlier page.
+   */
   toCursor(read: HistoryRead): string | null {
-    const firstTurnId = read.replay.find((event) => "turnGroupId" in event)?.turnGroupId ?? null;
+    const firstGroup = read.replay.find((event) => "turnGroupId" in event)?.turnGroupId ?? null;
+    const firstTurnId = firstGroup === null ? null : turnIdOfReplayTurnGroup(firstGroup);
     if (!read.earlier || !firstTurnId) return null;
     const page: HistoryPageAt = { before: read.earlier, beforeTurnId: firstTurnId };
     return Buffer.from(JSON.stringify(page), "utf8").toString("base64url");

@@ -4,11 +4,11 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: Large/High, so independent architecture review was selected. ARCH-REV-002 round 2 passed; under the founder's standing rule that Pass is his design approval.
-- Requirements doc: `<ticket>/requirements-doc.md` (SR-005).
+- Upstream review applicability and handoff-rule result: Large/High, so independent architecture review was selected. ARCH-REV-004 round 4 passed (10/10) on design SR-009; under the founder's standing rule that Pass is his design approval. (Rounds before: ARCH-REV-002 for IR-001/IR-002.)
+- Requirements doc: `<ticket>/requirements-doc.md` (SR-007 plus DEC-015..DEC-017).
 - Investigation notes: `<ticket>/investigation-notes.md`.
 - Solution revision record: `<ticket>/solution-revision-record.md`.
-- Design spec: `<ticket>/design-spec.md` (SR-005).
+- Design spec: `<ticket>/design-spec.md` (SR-009).
 - Supplemental task artifacts:
   - Lead Radar UI/UX spec `/Users/normy/autobyteus_org/lead-radar-design/tickets/done/lead-radar-chat-phone-789/ui-ux-spec.md` (VIS-L01..L29);
   - AutoByteus phone UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/lead-radar-chat-phone-789/ui-ux-spec.md` (VIS-W01..W10);
@@ -16,7 +16,9 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-
   - `<ticket>/evidence/prototype/`.
 - Design review report: `<ticket>/design-review-report.md`.
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md`.
-- Triggering rework report: `<ticket>/code-review-report.md` and `<ticket>/code-review-revision-record.md` (CRR-001, Fail, Local Fix CR-001 and CR-002), for IR-002.
+- Triggering rework reports:
+  - IR-003: `<ticket>/code-review-report.md` (CRR-003, failure-origin review of API/E2E round 1: Local Fix CR-003, CR-004; Design Impact CR-005, CR-006, answered by SR-008/SR-009) and `<ticket>/design-review-report.md` (ARCH-REV-004 Pass; AR-009 from ARCH-REV-003 answered in SR-009).
+  - IR-002: CRR-001 (Local Fix CR-001, CR-002).
 
 ## Current Implementation Summary
 
@@ -43,12 +45,18 @@ Two code bases on two branches.
 - `8ab279b82b`: a panel fix found by the render check (a note arriving while the reply streams no longer cuts the reply in two). The type test now covers the tool events.
 - `c7bb93bcc9`: test fixes found by the checks. Two integration tests now give the host its new required `queue` and `continuation`, and `MobileSettingRows.spec.ts` type-checks.
 - The IR-001 documents commit: this handoff, the revision record and the evidence.
+- IR-003 commit (see the revision record), the design revision SR-008/SR-009:
+  - **One app turn end per turn (AR-009 / CR-006).** The app's `ERROR` is projected from the run's `TURN_FAILED` (agent; team member: the same event, now a `TeamAgentEvent` variant) and is the failed turn's end on every runtime; raw runtime `ERROR`s are no longer projected. Each stream subscription keeps one end per turn (`application-agent-turn-end-filter.ts`, per producer run): after an `ERROR` of turn T it drops the next `TURN_COMPLETED` / `TURN_INTERRUPTED` of T or without a turn ID (native's trailing end), until the next `TURN_STARTED`, and it drops a repeated failure of a turn it reported (the last 32 failed turns per producer). The panel settles on `ERROR`.
+  - **Native restore takes the current system prompt (CR-005 / DEC-017).** `WorkingContextSnapshotBootstrapper` calls `MemoryManager.replaceWorkingContextSystemMessage(prompt)` after installing the snapshot and before the tool-protocol repair and the persist: the leading system message's content is replaced (provenance kept), or one is put first; an empty prompt keeps the stored one.
+  - **Conversation cursor (CR-003).** `toCursor` names the page's first turn by its turn ID (`turnIdOfReplayTurnGroup`), as the history window expects; a page whose first rows have no turn has no earlier page.
+  - Docs: `docs/custom-application-development.md` ("Turn ends"; `shutDownIfIdle` on FAILED), `autobyteus-ts/docs/agent_memory_design.md` (restore).
 
 **Lead Radar** (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app`)
 - Branch `codex/autobyteus-789-chat-order-phone`, base `bbf2ced`, version 1.2.0. Commits:
   - `d091a1f`: the feature;
   - `8ae4532`: the migration test extended to the design's 1.1.0 free-text dates;
-  - `7f027b8` (IR-002): the agent selects `rank_leads` and `rewrite_drafts` (CR-001), with a test that the agent's `toolNames` equal the declared tools, and `TAVILY_TIME_RANGES` removed (CR-002).
+  - `7f027b8` (IR-002): the agent selects `rank_leads` and `rewrite_drafts` (CR-001), with a test that the agent's `toolNames` equal the declared tools, and `TAVILY_TIME_RANGES` removed (CR-002);
+  - IR-003 commit (see the revision record): launch order `startAgent` (no input) → watch → `sendInput` in the per-search queue, a refused first message fails the launch and ends the run (CR-004); the monitor maps each of the three turn ends to one `turnEnded` with no pairing state, and `watchSearchRun` resolves whether it follows the run (a subscribe failure queues `followFailed` instead of awaiting it, so launch and chat, which run in the per-search queue, no longer deadlock; neither sends when it fails); RUN_FAILED runs `shutDownIfIdle` after its writes and unwatches only when it shut down; worker start terminates ATTACHED and FAILED bindings (AR-009).
 - Migration 002 (`target`→`request`, `chat_work_since`).
 - The `canWork` gate; add semantics for `submit_leads` and `submit_drafts`; new `rank_leads` and `rewrite_drafts`; `ORDER BY position`.
 - Monitor `turnEnded`, the run-end rule table and the per-search queue; the chat service (chat work → reopen → watch → send).
@@ -58,14 +66,14 @@ Two code bases on two branches.
 - It builds from locally packed SDK tarballs (`.local-sdk/`, gitignored) until publication.
 
 **Revision IDs**
-- Implementation cycle: `Rework` (IR-002 after CRR-001; IR-001 was the initial round).
+- Implementation cycle: `Rework` (IR-003 after CRR-003 and the design revision SR-008/SR-009; IR-002 after CRR-001; IR-001 was the initial round).
 - Implementation revision record: `<ticket>/implementation-revision-record.md`.
-- Current implementation revision ID: `IR-002`.
-- Related solution revision IDs: SR-005.
-- Related architecture-review revision IDs: ARCH-REV-002.
-- Related code-review revision IDs: CRR-001.
-- Related API/E2E and delivery revision IDs: N/A.
-- Triggering finding IDs: CR-001, CR-002.
+- Current implementation revision ID: `IR-003`.
+- Related solution revision IDs: SR-008, SR-009 (requirements SR-007, DEC-015..DEC-017).
+- Related architecture-review revision IDs: ARCH-REV-003 (AR-009), ARCH-REV-004 (Pass).
+- Related code-review revision IDs: CRR-003.
+- Related API/E2E revision IDs: API/E2E round 1 (the failures CRR-003 classified). Delivery: N/A.
+- Triggering finding IDs: CR-003, CR-004 (Local Fix), CR-005, CR-006 (Design Impact, now designed), AR-009.
 
 ## Routing Classification (Mandatory)
 
@@ -81,7 +89,8 @@ Two code bases on two branches.
   - None of the design's escalation triggers fired in implementation:
     - The team root's quiescent preparation split cleanly. `shutDownIfQuiet` is rewritten on it and the delegated team idle tests stay green.
     - Tool names are projected as the app declared them, Codex's MCP-qualified name included (unit test).
-  - The two runtime triggers, AC-011 (a restored 1.1.0 run) and a long-ended Codex or Claude restore, can only be judged on a real node. They are API/E2E's.
+  - The two runtime triggers, AC-011 (a restored 1.1.0 run) and a long-ended Codex or Claude restore, can only be judged on a real node. They are API/E2E's. AC-011's native case fired in API/E2E round 1 (CR-005) and is now designed (DEC-017) and implemented in IR-003; its Codex case (`baseInstructions` on `thread/resume`) stays API/E2E's.
+  - IR-003 adds no new escalation trigger: the turn-end rule, the restore replacement and the launch order are the design's, in the files the design names, plus one helper the subscription owns (`application-agent-turn-end-filter.ts`).
 - Selected route: `Code Review`.
 - Lightweight self-review for the direct route: `Not Applicable` (Large/High).
 - New design impact or escalation trigger: `None`. Known Risks below carries the reviewer's residual risks.
@@ -90,22 +99,22 @@ Two code bases on two branches.
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-001 | Free sentence, ≤ 1,000 characters; target website from the sentence or else the profile; launch message "The user's request: …" | Lead Radar `search-launch-service.ts` (`MAX_REQUEST_LENGTH`, `websiteIn`), `domain/launch-message.ts`, `index.html` / `app.ts` (`#request`, `fitRequestBox`, Enter submits), `lead-radar-renderer.ts` ("You asked") | Done. Refusal text "That is N characters. Keep it to 1,000." (UI spec) |
+| UC-001 | Free sentence, ≤ 1,000 characters; target website from the sentence or else the profile; launch message "The user's request: …" | Lead Radar `search-launch-service.ts` (`MAX_REQUEST_LENGTH`, `websiteIn`; IR-003: in `runInSearchQueue`, `startAgent` without input → `watchSearchRun` → `sendInput(buildLaunchMessage)`; a refused send → `failLaunch` with the node's text, `terminate`, unwatch), `domain/launch-message.ts`, `index.html` / `app.ts` (`#request`, `fitRequestBox`, Enter submits), `lead-radar-renderer.ts` ("You asked") | Done. Refusal text "That is N characters. Keep it to 1,000." (UI spec). A first turn that ends at once is seen and handled after the launch (unit, CR-004) |
 | UC-002 | List in the agent's order; age from an ISO date or "Date unknown" | `lead-repository.ts` (`ORDER BY position`, `appendForSearch`, `setOrder`), `search-read-service.ts`, `results-renderer.ts`, `post-age.ts` | Done. Older than 182 days shows amber |
 | UC-003 | Tavily `include_published_date`, `publishedDate` per result, optional `timeRange`; 12- and 6-month rules in the instructions | `tavily-client.ts`, `tavily-search-service.ts`, `agent-tools/search-tavily.ts`, `agents/lead-radar/agent.md` | Done. Whether the model follows the rules is AC-004 (live) |
 | UC-004 | Page mounts the framework panel for the selected search's binding | `app.ts` (`mountAgentChat` once, `showSearchInChat` → `setConversation` keyed by binding), `search-chat.ts` (`searchConversation`) | Done (render check) |
-| UC-005 | Message → `sendChatMessage` → reopen if needed → watch → send; refusals shown | Lead Radar `search-chat-service.ts` (inside `runInSearchQueue`); framework `ApplicationRunBindingContinuationService.reopen` (`restoreAgentRun` / `restoreForInput` first, then `attachBinding({awaitInitialAttached})`; refusal `RUN_NOT_RESTORED` with the node's text); panel `presentUserMessage` drops the launch prefix | Done. Unit tests on refusal and order. Real restore is AC-005/AC-010 (real node) |
+| UC-005 | Message → `sendChatMessage` → reopen if needed → watch → send; refusals shown; a failed turn shows once and ends the turn | Lead Radar `search-chat-service.ts` (inside `runInSearchQueue`); framework `ApplicationRunBindingContinuationService.reopen` (`restoreAgentRun` / `restoreForInput` first, then `attachBinding({awaitInitialAttached})`; refusal `RUN_NOT_RESTORED` with the node's text); panel `presentUserMessage` drops the launch prefix. IR-003: `TURN_FAILED` → projector `ERROR` → subscription's `ApplicationAgentTurnEndFilter` (one end per turn) → panel model `apply` returns `turn_ended` on `ERROR` → settle | Done. Unit tests on refusal, order, the projector, the filter, the subscription and the panel model; the app WS integration test runs raw ERROR + TURN_FAILED + trailing TURN_COMPLETED through the real stream. Real restore and live failed turns are API/E2E's |
 | UC-006 | `submit_leads` and `submit_drafts` add; each accepted call notifies; page redraws and adds a note with Show | `search-result-service.ts`, `tool-call.ts` (`countOf`), `change-notes.ts`, `app.ts` (`showInPage`) | Done. Unit and render check |
 | UC-007 | `rewrite_drafts` replaces the text and resets the decision to pending | `agent-tools/rewrite-drafts.ts`, `draft-repository.ts`, `search-result-service.ts`; the agent selects the tool in `agents/lead-radar/agent-config.json` (IR-002) | Done. Unit; `manifest.test.ts` pins the selection |
 | UC-008 | A message while the agent works is queued by the run; idle shutdown does nothing while input waits | Lead Radar turn end → `shutDownIfIdle` → write only when `shutDown`; framework `prepareIdleShutdownAsOwner` over `tryPrepareAgentRunTerminationIfQuiescent`, serialized with send by `ApplicationBindingOperationQueue` | Done. Unit (framework and Lead Radar). See Known Risks 1 |
 | UC-009 | Stop: the first search fails "stopped" and terminates; in chat work, the chat work is cleared and the run terminated; the chat stays usable | `search-lifecycle-service.ts` (`stop`), `search-chat.ts` (stop → `stopSearch`), `lead-radar-renderer.ts` (Stopped pill, no failure alert) | Done |
-| UC-010 | Panel reads history; a new message reopens and continues | Framework `ApplicationAgentConversationService` and mapper (`application-agent-communication/services/`), routes `GET …/agent-conversations/:bindingId`, `POST …/reopen`, `POST …/interrupt` (Studio and standalone); SDK `application-agent-conversation-client.ts`, panel model settle | Done. Real restart is AC-010 |
-| UC-011 | A 1.1.0 binding reopens with its memory | Same as UC-010; `requestOfLaunchMessage` also reads the 1.1.0 prefix "Find leads for this target: " so the old first message shows as the request | Code path done; AC-011 (real 1.1.0 data on a real node) is an escalation trigger for API/E2E |
+| UC-010 | Panel reads history; a new message reopens and continues; earlier pages on scroll | Framework `ApplicationAgentConversationService` and mapper (`application-agent-communication/services/`; IR-003: `toCursor` unwraps the replay group with `turnIdOfReplayTurnGroup`), routes `GET …/agent-conversations/:bindingId`, `POST …/reopen`, `POST …/interrupt` (Studio and standalone); SDK `application-agent-conversation-client.ts`, panel model settle | Done. Read → earlier page → first page through the real `readHistoryByTurns` (unit, CR-003). Real restart is AC-010 |
+| UC-011 | A 1.1.0 binding reopens with its memory and works by the current instructions | Same as UC-010; `requestOfLaunchMessage` also reads the 1.1.0 prefix "Find leads for this target: " so the old first message shows as the request. IR-003 (DEC-017): native restore `WorkingContextSnapshotBootstrapper.bootstrap` → `MemoryManager.replaceWorkingContextSystemMessage(processed prompt)` → `MemoryManagerWorkingContextController.replaceSystemMessage` → tool-protocol repair → persist | Code path done; unit tests (replace, put first, empty keeps). AC-011 on native and Codex live is API/E2E's |
 | UC-012 | `rank_leads` | `agent-tools/rank-leads.ts`, `search-result-service.ts` (exact URL match), `lead-repository.setOrder`; the agent selects the tool in `agent-config.json` (IR-002) | Done. Unit; `manifest.test.ts` pins the selection |
 | UC-013 | Delete removes the one binding and its rows | Unchanged path; `search-deletion` tests updated | Done |
 | UC-014 | Phone Configure: rows open sheets, help under the rows, Save bar after a change, refusal at the setting | `MobileSettingRowShell.vue`, `MobileTextSheet.vue`, `MobileMultiChoiceSheet.vue`, `MobileChoiceSheet.vue`, `MobileApplicationSettingRow.vue`, `MobileApplicationConfigure.vue` | Done. Component tests and render check IMP-12 |
 | UC-015 | `mountAgentChat` + `readConversation` + `reopen` + `interrupt` + activity events; backend `reopen` and `shutDownIfIdle` | SDK `agent-chat/` (model, view, styles, `agent-chat.ts`), `application-client.ts`; backend SDK types; worker protocol (`application-handler-context-factory.ts`, `application-worker-host-bridge-client.ts`, `application-engine-context-capability-handler.ts`); docs `docs/custom-application-development.md`, SDK READMEs | Done. Used by Lead Radar |
-| UC-016 | Existing Lead Radar flows unchanged except the approved changes; the failure kinds per cause stay those of today | Lead Radar run-end rule table (`search-lifecycle-service.ts` `onTurnEnded` / `onClosed` / `onFollowFailed` / `onRunEnded`, `on-run-ended.ts`) | Done. `search-lifecycle.test.ts` walks the table |
+| UC-016 | Existing Lead Radar flows unchanged except the approved changes; the failure kinds per cause stay those of today | Lead Radar run-end rule table (`search-lifecycle-service.ts` `onTurnEnded` / `onClosed` / `onFollowFailed` / `onRunEnded`, `on-run-ended.ts`). IR-003: monitor `turnEnded` from each of the three ends (no pairing); RUN_FAILED → writes → `shutDownIfIdle` → unwatch only when `shutDown: true`; `recoverOnStart` terminates ATTACHED and FAILED bindings; `terminateBinding` (Stop, closed, followFailed, worker start) ends a FAILED binding's run too | Done. `search-lifecycle-service.test.ts` walks the table, including a failed turn (`ERROR` alone → `run_failed`), RUN_FAILED quiet and busy |
 | UC-017 | New run and Run settings use the same rows over the same rules; a live run's rows are disabled | `MobileRuntimeModelRows.vue` → `MobileModelSettingRows.vue`; `useModelConfigEditing.ts`; desktop `ModelConfigSection.vue` now uses the composable | Done. Desktop config tests green |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`.
@@ -118,8 +127,12 @@ Two code bases on two branches.
 - `application-run-observer-service.ts`: `awaitInitialAttached`.
 - `src/agent-execution/domain/run-idle-shutdown-preparation.ts`, `services/agent-run-service.ts` and `src/agent-team-execution/services/team-run-service.ts`: `prepareIdleShutdownAsOwner`.
 - `src/agent-team-execution/domain/root-team-run.ts`: `tryPrepareShutdownIfQuiet`; `shutDownIfQuiet` is rewritten on it.
-- `src/application-agent-streaming/`: the projector and `application-agent-tool-call-fields.ts` (one size function for arguments in events and history).
-- `src/application-agent-communication/services/`: the conversation service and mapper.
+- `src/application-agent-streaming/`: the projector and `application-agent-tool-call-fields.ts` (one size function for arguments in events and history). IR-003: the projector maps `TURN_FAILED` (agent and team) to `ERROR` and no longer maps raw `ERROR`; the mapper carries the source turn ID (internal); `services/application-agent-turn-end-filter.ts` (new, owned by the subscription) and `application-agent-stream-subscription.ts` keep one end per turn.
+- `src/agent-team-execution/domain/team-agent-event.ts`: the `TURN_FAILED` variant (the presentation adapter already published it).
+- `src/application-agent-communication/services/`: the conversation service and mapper (IR-003: the cursor's turn ID).
+
+**autobyteus-ts (IR-003)**
+- `src/memory/restore/working-context-snapshot-bootstrapper.ts`, `src/memory/memory-manager.ts` (`replaceWorkingContextSystemMessage`), `src/memory/memory-manager-working-context-controller.ts` (`replaceSystemMessage`), `docs/agent_memory_design.md` (`agent_memory_design_nodejs.md` only points to it and needed no change).
 - `src/api/rest/application-page-agent-conversations.ts` and `src/standalone-application-host/api/register-standalone-application-rest.ts`.
 - `src/application-platform/` (scope, run access, runtime contracts, compositions) and `src/application-engine/` (protocol, worker bridge, capability handler).
 
@@ -157,7 +170,9 @@ Two code bases on two branches.
 2. **Team restore refusal text** (`unrestorableRoot`) is general ("saved state cannot be read") whatever the cause. FU-004 records it; Lead Radar's binding is a single agent.
 3. **The team root split** touches the delegated team idle path. `delegated-team-idle-shutdown-rules` and `root-team-run-termination` tests are green. The idle shutdown cancels its preparation (restoring the run's lifecycle) when a step before `finish` fails.
 4. **Contract 7 is a clean cut.** Lead Radar 1.1.0 (contract 6) stops loading on a node with this change until 1.2.0 is installed, as accepted in Key Tradeoffs. The release order is the release owner's.
-5. **AC-011:** whether a 1.1.0 run restores with its 1.1.0 instructions and tools is unknown until a real node tries it (the design's escalation trigger).
+5. **AC-011:** on native, a restored run now takes the current prompt (IR-003, unit-tested); on Codex it depends on `baseInstructions` being honoured on `thread/resume`, which only a live Codex run shows (API/E2E).
+6. **A failed turn's panel line right after the settle** (reviewer's suggestion 1, not done in this round). The panel settles at the live `ERROR` and reads the newest page at once; on native the run's memory recorder writes the turn's `turn_failure` record asynchronously. If the read wins that race, the page lacks the `TURN_FAILURE` entry and the live error line is replaced by nothing until the next settle (a reload or the next turn). Awaiting `whenPersisted` before the newest-page read would close it, but the recorder is not reachable from the application execution scope: it would mean passing it through `ApplicationRunAccess`, the scope and the compositions (constructed owners outside the design's file mapping). Recorded instead: API/E2E checks a native failed turn's panel after the settle; if the line can vanish there, it goes back to the Solution Designer.
+7. **The `not_quiet` background-task case** (CRR C-09; Known Risks 1) and **the team `unrestorableRoot` text** (risk 2) are carried unchanged.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -176,6 +191,7 @@ Two code bases on two branches.
 - Backward-compatibility mechanisms introduced: `None`.
   - `requestOfLaunchMessage` reads the 1.1.0 first message ("Find leads for this target: …") so that a 1.1.0 conversation's first message shows as the request (UC-011). This is a reader of stored history, not a dual write. The design's walk for UC-011 ("first message shown as the request") needs it.
 - Legacy old-behavior retained in scope: `No`.
+  - Removed in IR-003: the projector's raw `ERROR` case with `isDiagnostic` / `requiredErrorMessage` (agent and team); the monitor's per-turn `lastError` pairing (`endTurn`); the launch's `initialInput`; the bootstrapper's ignored `_systemPrompt`.
   - Removed: `replaceForSearch`; score ordering; the "Find leads for this target" launch; `MAX_TARGET_LENGTH`; `failureForSignal` / `onStreamSignal`'s fail-then-end rule (`onStreamSignal` is now only the queue entry for the new rule table); the monitor's `turnCompleted` / `turnInterrupted` / `error` signals; the `NOT_RUNNING` gate; the phone's inline inputs and native selects; contract "6".
 - Dead code in the touched files and modules removed: `Yes`.
 - Dead code found elsewhere, added to `follow-ups.md`: None.
@@ -188,6 +204,7 @@ Two code bases on two branches.
 - Changed source files within size guardrails: `Yes`.
   - No changed file goes over 500 effective lines.
   - `root-team-run.ts` stays at 500 (it was 500); `process-run-supervisor.ts` stays at 498 (it was 498).
+  - IR-003: `memory-manager.ts` 488 → 494 effective lines (a six-line delegate; the logic is in the 100-line controller); every other IR-003 change is small.
   - Over 220 changed lines:
     - new files: `agent-chat-view.ts` (370), `agent-chat.ts` (278), `agent-chat-model.ts` (194; the mock's panel ported and split into model, view and styles);
     - `application-orchestration-host-service.ts` (451 lines, 206 changed; the continuation logic went to its own service and queue);
@@ -230,6 +247,10 @@ Two code bases on two branches.
   9. Stopped pill: the list's `SearchListItem` gains `stopped` (derived from `failure_kind = 'stopped'`); a stopped search shows no failure alert.
   10. In chat, a Tavily key refusal reaches the agent as "The search has stopped: …" and the agent says it in the chat (AC-006 error column).
   11. `rank_leads` matches leads by exact URL.
+  12. (IR-003) The turn-end rule lives in a small class owned by the subscription (`application-agent-turn-end-filter.ts`), one per subscription and keyed by the producer run (team members kept apart, the reviewer's suggestion 2), not in the shared mapper (one instance for every stream).
+  13. (IR-003) Lead Radar's `terminateBinding` ends FAILED bindings as well as ATTACHED ones (worker start per the design; Stop, `closed` and `followFailed` share the helper, and a FAILED binding's run may still be live). The framework's `terminate` accepts FAILED.
+  14. (IR-003) The monitor keeps the stream's own error (`onError`) for a `closed` signal's message (renamed `streamError`); turn failures no longer go through it.
+  15. (IR-003, found by IMP-18) `watchSearchRun` returns `Promise<boolean>` and no longer awaits `followFailed`: its callers run in the per-search queue and the signal is queued behind them. A chat send whose watch fails rejects with "Lead Radar could not follow the run." (`FOLLOW_FAILED`) and ends chat work; the queued signal then ends the run. The design's rule for `followFailed` is unchanged.
 - **No length limit on chat messages** in the framework or Lead Radar; the design names none. The request box's 1,000-character limit applies only to the search's sentence.
 
 ## Checks Run
@@ -251,8 +272,16 @@ Loads were read in their own command before each heavy run. Load at each run is 
 | IMP-11 | Lead Radar page render check: the real page bundle with only `startApplication` faked, desktop width and 390 px | panel and page as in `8ab279b82b` / `d091a1f` | load about 21 (esbuild and a static server) | `app.ts`, renderers, styles, the `agent-chat` panel | UC-001, UC-002, UC-004..UC-007, UC-009; VIS-L* | Pass after one fix | `<ticket>/evidence/implementation/lead-radar-render/result.md` + PNGs | the table in `result.md`; the defect "a note cuts a streaming reply" fixed in `8ab279b82b` |
 | IMP-12 | Phone rows and sheets render check in Nuxt dev (temporary page, not committed), 390 px frames and DOM reads | `8ab279b82b` | load 18 | `MobileSettingRowShell`, `MobileTextSheet`, `MobileMultiChoiceSheet`, `MobileApplicationSettingRow`, `MobileModelSettingRows` | UC-014, UC-017; VIS-W02, W03, W05, W06, W08, W09, W10 | Pass | `<ticket>/evidence/implementation/phone-rows-render/result.md`, `phone-rows-390-refused-and-saved-key.png` | the table in `result.md`; no defects |
 | IMP-13 | Lead Radar `npm run build` (devkit `pack`), then `npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts` under `env -i` | Lead Radar `8ae4532`, engine AutoByteus `c7bb93bcc9` (server built by IMP-04's prepare) | load 20 | the packed 1.2.0 package (contract "7", the two new tools, migration 002) against this branch's engine | UC-015; the Lead Radar manifest | Pass | `<ticket>/evidence/implementation/lead-radar-validate.log` | `Package is valid: …/dist/importable-package`. Run against the installed AutoByteus 1.5.16-beta.5 it refuses "Unsupported ui.frontendSdkContractVersion '7'", as expected before the release |
+| IMP-15 | `pnpm -C autobyteus-server-ts test:unit --maxWorkers=4` (the whole unit suite) | IR-003 working tree on `4e64142ecb` (the IR-003 commit's content before the two test fixes below) | load 73 at the start (other sessions; the founder's standing word: run and record) | all server code; the projector, filter, subscription, mapper, conversation cursor, team event type; the app-data migrations that restore snapshots | UC-005, UC-010, UC-011, UC-016; CR-003, CR-005, CR-006, AR-009 | Pass after two test fixes | `<ticket>/evidence/implementation/ir003-server-unit.log` | `Test Files  2 failed \| 1237 passed \| 5 skipped (1244)`, `Tests  2 failed \| 10641 passed`. (1) `tracked-imports`: the new filter file was not yet tracked; staged, rerun 2/2. (2) `migrate-native-working-context-snapshots-v5`: it asserted the old restore ("Ignored current system prompt"); updated to DEC-017 (current prompt first), rerun 22/22. Both follow-ups are at the end of the log |
+| IMP-16 | `test:integration:prepare`, then the whole `test:integration --maxWorkers=2`, under `env -i PATH HOME=<temp> TMPDIR` | IR-003 working tree | load 63 at the start | in-process integration: app WS stream (raw `ERROR` + `TURN_FAILED` + trailing `TURN_COMPLETED`, agent and team), team admission, the rest | CR-006, AR-009 | Pass after one test fix | `<ticket>/evidence/implementation/ir003-server-integration.log` | `Test Files  1 failed \| 101 passed \| 21 skipped (123)`, `Tests  1 failed \| 599 passed`. `team-agent-segment-admission` asserted a raw team `ERROR` projects to the app's `ERROR` (the old rule); now `null` (contract A). That file rerun under `env -i`: 11/11. The WS test rerun after its type cast: 1/1 |
+| IMP-17 | `pnpm -C autobyteus-web typecheck` | IR-003 working tree (all server `src` changes in; only server test files and Lead Radar changed after) | load about 38 | web app, Electron main, cross-package tests over server `src` | all TS | Pass | this row | `test-file errors: 85 in 35 files (baseline 85 in 35 files)` / `PASS` |
+| IMP-18 | Lead Radar: `npm run typecheck`; `npx vitest run --no-watch --maxWorkers=2`; `scripts/check_secrets.sh`; `npm run build`; `npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts` under `env -i`; the frontend SDK tarball repacked from this tree into `.local-sdk` and reinstalled (lock unchanged) | Lead Radar IR-003 working tree on `7f027b8`; engine built by IMP-16's prepare | load 40 | launch order, monitor, rule table, chat, the panel model from the SDK | UC-001, UC-005, UC-016; CR-004, AR-009 | Pass after one fix | `<ticket>/evidence/implementation/lead-radar-checks-ir003.log` | `Tests  254 passed \| 28 skipped`; tsc exit 0; `No secret-like value in 111 files.`; `Package is valid`. The first run failed one test by timeout: a subscribe failure inside the per-search queue waited for its own queued `followFailed` (a deadlock; the chat send had the same pattern since IR-001). Fixed: `watchSearchRun` returns whether it follows and queues the signal; launch and chat do not send when it fails (new chat test) |
+| IMP-19 | `pnpm -C autobyteus-server-ts typecheck` | IR-003 final working tree | load 48 | server `src` and tests | all TS | Pass | `<ticket>/evidence/implementation/ir003-server-typecheck.log` | `test-file errors: 869 in 283 files (baseline 869 in 283 files)` / `PASS`. The run before it found one new test-file error (the WS test's added raw team event); cast, then PASS |
+| IMP-20 | `autobyteus-ts`: `vitest run --maxWorkers=2` over `tests/unit/memory`, `tests/unit/agent/bootstrap-steps`, `agent-factory`, `anthropic-conversation-prefix-flow`, and the restore integration tests (`incomplete-tool-call-resume-recovery`, `working-context-snapshot-restore-flow`, `agent-runtime`); server `immediate-tool-list-apply` | IR-003 final working tree | load 52 | the native restore and every test that bootstraps a snapshot | UC-011, CR-005 / DEC-017 | Pass | `<ticket>/evidence/implementation/ir003-autobyteus-ts-restore.log` | `Tests  424 passed (424)`; `Tests  7 passed (7)` |
+| IMP-21 | `pnpm -C autobyteus-application-frontend-sdk test` (build, `node --test`, type tests) | IR-003 final working tree | load 50 | the panel model (`ERROR` ends the turn) | UC-005, AR-009 | Pass | `<ticket>/evidence/implementation/ir003-frontend-sdk-test.log` | `# pass 43`, `# fail 0` |
 | IMP-14 | IR-002 rerun in Lead Radar: `npm run typecheck`; `npx vitest run --no-watch --maxWorkers=2`; `scripts/check_secrets.sh`; `npm run build`; `npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts`; the packed `agent-config.json` read back | Lead Radar `7f027b8` (run on its working tree; the DESIGN.md sentence was added after, text only); engine AutoByteus `c7bb93bcc9` build | load 14 | the agent's tool selection, the manifest test, the whole Lead Radar suite, the packed package | CR-001, CR-002; UC-007, UC-011, UC-012 | Pass | `<ticket>/evidence/implementation/lead-radar-checks-ir002.log` | `Tests  249 passed \| 28 skipped`; `Package is valid`; packed `toolNames` lists `rank_leads` and `rewrite_drafts`. The new manifest case failed without the fix (`×`) and passes with it. IMP-09 and IMP-10 are superseded for Lead Radar; the AutoByteus rows stand (no AutoByteus code changed) |
 
+- IR-003 reuse: IMP-01..IMP-13 are superseded where IR-003 reached (server unit and integration, both typechecks, the frontend SDK, Lead Radar). Not rerun because IR-003 did not touch them: the web tests and icon bundle (IMP-07, IMP-08), the contracts and backend SDK tests (IMP-06: their source is unchanged), and the two render checks (IMP-11, IMP-12; the panel's look did not change, only when it settles).
 - Base merged this round: `No`.
 - Earlier rounds, superseded by the rows above. Focused server runs during implementation, at `7d93860e72`, had no log files and are not counted:
   - application orchestration, REST, architecture, application backend and delegated team idle: 65 files, 439 tests;

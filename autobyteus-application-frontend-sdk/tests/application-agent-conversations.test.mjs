@@ -133,13 +133,14 @@ test('a message sent while the agent works waits, and a stop ends running steps 
   assert.deepEqual(model.items.map((item) => `${item.from}:${item.kind}`), ['pending:user', 'local:stopped']);
 });
 
-test('a live error shows in the turn until the stored TURN_FAILURE replaces it', () => {
+test('a live error is the turn\'s end and shows in the turn until the stored TURN_FAILURE replaces it', () => {
   const model = new AgentChatModel(presenters);
   model.addPendingMessage('go on');
   model.apply({ type: 'TURN_STARTED' });
-  model.apply({ type: 'ERROR', message: 'Tavily refused the key.' });
-  assert.deepEqual([model.items.at(-1).kind, model.items.at(-1).retry], ['error', 'go on']);
-  model.apply({ type: 'TURN_COMPLETED' });
+  model.apply({ type: 'TOOL_STARTED', invocationId: 'i1', toolName: 'search_web', arguments: null });
+  assert.equal(model.apply({ type: 'ERROR', message: 'Tavily refused the key.' }), 'turn_ended');
+  assert.deepEqual([model.items.at(-1).kind, model.items.at(-1).retry, model.working], ['error', 'go on', false]);
+  assert.equal(model.items.find((item) => item.kind === 'activity').steps[0].state, 'failed');
   model.settle([
     { kind: 'USER_MESSAGE', entryId: 'u', turnId: 't', at: null, text: 'go on' },
     { kind: 'TURN_FAILURE', entryId: 'f', turnId: 't', at: null, message: 'Tavily refused the key.' },
