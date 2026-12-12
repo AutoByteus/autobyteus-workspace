@@ -793,7 +793,7 @@ Web (`autobyteus-web/`):
 | `stores/managedComputersStore.ts` | Add | the computers list, polling, actions, DS-012 | `useRunComputers` |
 | `composables/useRunComputers.ts` | Remove | — | `managedComputersStore` |
 | `components/settings/sharedFolders/*` | Add | panels from the mock (Shared folders, Computers, New/Edit, confirms) | — |
-| `components/settings/ExtensionsManager.vue` | Modify | (also SR-024) in the engine card's `notice` slot: `EngineUpdateSteps` when `item.provides === 'computer-engine' && item.updateFailure` | the panels in the engine's card (`#after-page`), embedded window only (DEC-034) | — |
+| `components/settings/ExtensionsManager.vue` | Modify | the panels in the engine's card (`#after-page`), embedded window only (DEC-034); in the engine card's `notice` slot, `EngineUpdateSteps` when `item.provides === 'computer-engine' && item.updateFailure` (SR-024) | — |
 | `components/settings/extensions/ExtensionCard.vue` | Modify | Update / Remove confirms for the engine (mock texts); the `notice` slot under the message line (mock) | — |
 | `components/settings/sharedFolders/EngineUpdateSteps.vue` | Add | C-J (SR-024): the failed Update's steps for the Computer Engine, ported from the mock's `EngineUpdateSteps.vue` at `0ef290c6` with core's localized texts in place of its illustrative English; props `version`, `installed` | — |
 | `components/workspace/tools/ComputersPanel.vue` | Modify | one list (kept + this run's), stopped tile | — |
