@@ -2,7 +2,7 @@
 
 ## State
 
-**T-1 is delivered as round `DR-001`; the ticket stays open for T-2 (Linux).** The ticket folder stays in `tickets/in-progress/` until T-2 is delivered (the Solution Designer's ruling, as with autobyteus-685's rounds). No release was cut: the founder's requirements say "no release in this ticket" and RELEASE.md's default is no release. **Finalized:** `personal` merged at `fb93de87c9`, the extensions repository's `main` at `ac4ed3d` and the skills repository's `main` at `9473526` (pull request #16); the user's three checkouts are fast-forwarded. The finalization states and the cleanup are in `release-deployment-report.md` › Repository Finalization and › Final Status.
+**T-1 is delivered (round `DR-001`) and the ticket is closed and archived (round `DR-002`, 2026-12-12).** The founder's DEC-013 moved the Linux part (UC-011, REQ-011, AC-010) to its own Task on the Linux node (`linux-slice-handoff.md`, FU-770-08), so this ticket closes with T-1 and its folder is in `tickets/done/`. No release was cut: the founder's requirements say "no release in this ticket" and RELEASE.md's default is no release. **Finalized:** `personal` merged at `fb93de87c9`, the extensions repository's `main` at `ac4ed3d` and the skills repository's `main` at `9473526` (pull request #16); the user's three checkouts are fast-forwarded. The finalization states and the cleanup are in `release-deployment-report.md` › Repository Finalization and › Final Status.
 
 - `task_size` Large, `architectural_risk` High, route `Code Review`: architecture review ARCH-REV-001 Fail, -002 Pass (SR-006), -003 Pass (SR-007), -004 Fail (narrow, on SR-008), -005 Pass (SR-009), source review CRR-001…004 (Pass, 10 in every category), API/E2E `API-REV-001` Fail, `API-REV-002` Pass, `API-REV-003` Pass at 95%, test-code review CRR-005 Fail (two comment findings), CRR-006 Pass.
 - Three repositories (T-1 is built in all three):
@@ -29,7 +29,7 @@ After merging the base I ran the rerun plan (`release-deployment-report.md` › 
 
 - No `DEC-*` row accepts an unverified criterion.
 - **AC-001 on a clean macOS account** (quarantine, the virtualization entitlement on a first run): only the user can check it (a new account needs an administrator). It is an open user check for the founder before the package is released; it is not a gate for this merge, which ships nothing. See `release-deployment-report.md` › Verification.
-- **AC-010 (Linux):** T-2, not in this round.
+- **AC-010 (Linux):** not in this ticket (DEC-013): the Linux Task on the Linux node, from `linux-slice-handoff.md`.
 - **C-15's millisecond window** (a host agent launched but without its pid file yet): real use cannot aim at it; Remove at `limactl start` and Update with the host agent up both left nothing within 50 ms.
 - **FU-770-07 (R-B):** the first computer on a fresh engine takes about two minutes on a quiet machine (the pull of the 4.7 GB desktop image), longer under load: an agent whose tool call gives up at 60 s gets no answer, and delivery's first CFA run on a new engine hit the same wait (CFA-01's 180 s, load 50).
 - The 739/752 suites reach the engine through a stand-in provider (the real provider's lifecycle is CEL's); Docker Desktop's own CLI output is not listed (DEC-012: never touched).
@@ -39,3 +39,7 @@ After merging the base I ran the rerun plan (`release-deployment-report.md` › 
 - `follow-ups.md`: FU-770-01, -03, -04, -06, -07 are open (the Solution Designer sends them when the ticket leaves the team; -06 was sent urgently in round 1: the runner passes the step on the base, run 48891613383, see the row's delivery check); FU-770-02 and FU-770-05 are already sent.
 - Held for the founder's yes (rule files): TESTING.md § Computers and § Fresh-Start Build; one RELEASE.md addition. Wording in `release-deployment-report.md` › Proposed guide fixes.
 - Release readiness, all on the founder's word: the app with this change, then the package `computer-engine-v1.0.0`, then its catalog entry (the extensions README's order); the SDK release that carries the new removal reason (`computer_engine_stopped`); the skill's pull request is merged with the delivery.
+
+## Archive (DR-002)
+
+- The ticket folder was moved to `tickets/done/autobyteus-770-computers-without-docker/` and brought onto `personal` as a documents-only change; the finalization states are in `release-deployment-report.md` › Archive Round (DR-002). The follow-ups are the PM's Tasks (autobyteus-800 Linux, -802, -803, -804), and the founder's open checks (AC-001's clean-account Install, the TESTING.md and RELEASE.md wording) are in Task autobyteus-801.
