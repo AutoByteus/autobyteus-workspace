@@ -1,0 +1,92 @@
+# The Shared folders flow, step by step (autobyteus-808)
+
+- Owner: Solution Designer. Status: Draft. It waits for the Mac measurement (P-1) and then the founder's review, and only after that goes to the Product Team.
+- Basis: requirements SR-003 and the founder's words (DEC-004, DEC-018); the code facts below.
+- Purpose: one settled logical flow, so the UI is designed once, on facts.
+
+## Words used everywhere
+
+| Word | Meaning |
+| --- | --- |
+| **AutoByteus Shared** | One folder in the user's home, `~/AutoByteus Shared`. It exists once the Computer Engine is installed. Anything in it can reach computers, with no restart. |
+| **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus Shared and the folders inside it, then the other folders the user added. |
+| **Can read / Can read and change** | The access a folder gives computers. "Can read" is the default. |
+| **Restart the Computer Engine** | Stop and start its virtual machine. Every running computer closes; their workspace files stay. |
+
+## How the system behaves (facts the flow rests on)
+
+| Fact | Source |
+| --- | --- |
+| The engine's virtual machine starts with the first computer and stops by itself when the last computer is removed | `computer-manager.ts` (the remove step: `if (left.length === 0) void this.deps.engine.stop()`) |
+| A computer is removed when its agent destroys it, after 30 minutes without use, or when the node restarts. **The user cannot close a computer in the app today.** | `COMPUTER_LIMITS.idleMinutes = 30`; `computer-manager.ts` header; `ComputersPanel.vue` has no close action |
+| The VM's folders are fixed while it runs, on both OS | Lima code (vz `attachFolderMounts` before start); QEMU 9p has no hot-add; Linux P-2b/P-2c |
+| A computer's folders are fixed when it starts | Docker bind mounts |
+| A core panel inside an extension's card already exists (Voice Input's microphone) | `ExtensionsManager.vue:44` |
+| Extensions are managed in the desktop app only | Product Team's baseline |
+| The desktop app can open a folder and show a folder picker | `electronApplication.ts:331-339, 366` |
+
+## The flow
+
+### 1. Installing the Computer Engine
+
+1. The user installs the Computer Engine in Settings → Extensions (as today).
+2. Once it is installed, the card shows **Shared folders**. From the first time the list is shown, or at the engine's first start, whichever comes first, core makes sure `~/AutoByteus Shared` exists. If the folder is missing it creates it, empty; if it exists, its files are kept.
+3. The list shows AutoByteus Shared at the top with **Open**, and below it a short hint: put files here, or make a folder with New shared folder, then tell your agent "Use my folder …".
+
+### 2. The everyday way: AutoByteus Shared (no restart, ever)
+
+1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus Shared/Invoices` is created and opened in Finder/Files → it appears in the list under AutoByteus Shared, "Can read".
+2. A folder the user makes inside AutoByteus Shared with Finder/Files appears in the list too, the next time the list is shown.
+3. Files dropped directly into AutoByteus Shared are reachable as the whole folder.
+4. The user can switch any of these folders to **Can read and change**. It applies to computers created from then on.
+5. **It works at once, also while computers are running.** Running computers keep what they had.
+6. Removing: folders inside AutoByteus Shared are not removed from the list. To stop sharing one, the user moves it out of AutoByteus Shared, or deletes it, in Finder/Files. The row's menu says so and offers **Open** for that.
+
+### 3. Any other folder: Add a folder you already have (one restart)
+
+1. **Add a folder you already have** → the system folder picker → the folder is checked:
+   - a refused place (the home folder itself, `~/.ssh` and other credential folders, `~/Library`, the AutoByteus data, system places) → a message with the reason, and nothing is added;
+   - more than 20 added folders → refused.
+2. The folder is listed with its own name (or a name the user gives when that one is used or invalid), "Can read".
+3. **When it becomes usable:**
+   - **No computer running** (the usual case when setting things up): usable at once. The engine is stopped, and its next start takes the folder.
+   - **Computers running:** the row shows **"Waiting for the Computer Engine to restart"**, with two buttons:
+     - **Restart now** asks first: "This closes 2 computers: (the agent and conversation of each). Pages open in them and their logins are lost; the files in their workspaces stay." **Restart** / **Cancel**.
+     - **Later**: the folder becomes usable by itself after the last computer closes, which happens when the agents finish with them or after 30 minutes unused.
+4. Changing its access ("Can read and change") or removing it from the list waits for a restart in the same way. A removal takes effect for agents at once: no new computer can get the folder. The engine forgets it at its next start.
+5. "Can read and change" is allowed only in the home or on another disk. It is never allowed in a hidden folder, `~/Applications`, or a program or system folder, which are refused with the reason.
+
+### 4. The agent
+
+1. The user says "Use my folder Invoices". The agent creates a computer with `{name: "invoices"}`, and the computer has it at `/home/autobyteus/shared/invoices` with the folder's access.
+2. A folder not in the list (by name or path) is refused, never shared silently. The agent is told to ask the user to add it, and asks in the conversation, for example: "I need the folder ~/Documents/Taxes. Please add it in Settings → Extensions → Computer Engine → Shared folders."
+3. A listed folder still waiting for a restart gets an answer the agent can pass on: "the user added it; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)".
+4. An agent never adds folders and never changes access.
+
+### 5. Other states
+
+| State | What the user sees |
+| --- | --- |
+| A listed folder was deleted or moved on disk | "Missing" on its row; Remove works. The engine starts without it. |
+| AutoByteus Shared was deleted | It is made again, empty, at the next list view or engine start. |
+| The app on another device, or in a web browser | No list, since extensions are managed in the desktop app. Agents still use the list kept on the node. |
+| The Computer Engine is turned off or removed | No list; the list is kept on the node for when it comes back. |
+
+### 6. What the engine's own page says ("How it works")
+
+- Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
+- Instead: "It sees only your AutoByteus Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
+
+## Restart cost, in numbers
+
+- Restart = the engine's stop + start. The Mac numbers come from P-1 (pending); 770 measured a stop of 12 s with a running computer and a start of 7.2 s.
+- Linux (HDD): stop 14.6 s, start 20–22 s.
+
+## Open until P-1 (Mac)
+
+- Whether a path with a space (`AutoByteus Shared`) mounts.
+- 22 shares.
+- Live changes within 5 s.
+- Read-only held against the VM's root.
+- A new folder inside AutoByteus Shared usable without a restart.
+- Whether a changed access on the same mount point applies one boot late on the Mac too.
