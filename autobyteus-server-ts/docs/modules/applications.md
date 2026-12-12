@@ -76,6 +76,14 @@ The generated package still uses this module's production bundle contract:
 `application.json`, runtime `ui/` assets, and runtime `backend/` bundle files
 inside each `applications/<application-id>/` package root.
 
+### Handler errors and their stacks (autobyteus-810)
+
+A backend error reaches the caller as its message only. Its stack goes to the application's
+`logs/worker.stderr.log`, with secrets redacted, and, when the app runs in the standalone host (`autobyteus-app dev`
+or `start`), to that terminal too. `dev` builds with inline source maps, so the stack names the `.ts` file and line;
+a package built by `pack` or `release` has no maps unless packed with `--source-maps`. In Studio (`dev --host studio`
+and installed applications) the stack is in the worker log only. Details: [Application Engine](./application_engine.md#operational-artifacts).
+
 ### The devkit runs this server as its engine
 
 The published devkit contains no server code. For `validate` (standalone check),
@@ -455,7 +463,8 @@ Every importer belongs to one closed profile: `server`, `studio-web`,
 `devkit-template:<name>`. Server and backend profiles use their checked-in
 TypeScript configuration. Studio uses deterministic Nuxt source aliases without
 loading generated `.nuxt` state. Frontend and template profiles use their
-checked-in application config and explicit JavaScript/NodeNext resolution.
+checked-in application config (`autobyteus-app.config.ts` or `.mjs`, as the
+devkit accepts) and explicit JavaScript/NodeNext resolution.
 
 AFB-005 checks `dependencies`, `devDependencies`, `peerDependencies`, and
 `optionalDependencies` only in the importing application's or template's own

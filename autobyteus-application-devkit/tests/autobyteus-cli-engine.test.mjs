@@ -22,6 +22,7 @@ import {
   terminalWindowSkipReason,
 } from './helpers/terminal-window.mjs';
 import { SLOW_WATCHER_NOTICE, SLOW_WATCHER_UP_NOTICE } from './helpers/slow-watcher-hooks.mjs';
+import { linkStarterToolchain } from './helpers/starter-toolchain.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(packageRoot, 'dist', 'cli.js');
@@ -66,6 +67,8 @@ const createStarter = async (name) => {
     applicationId: 'sample-app',
     applicationName: 'Sample App',
   });
+  // `pack` and `dev` type-check the starter: its config's type import needs the devkit in its node_modules.
+  await linkStarterToolchain(target);
   await packApplicationProject({ projectRoot: target });
   return target;
 };
@@ -345,4 +348,50 @@ test('start exits 1 when the engine stops by itself', async () => {
 
   assert.equal(exit.code, 1, output());
   assert.match(output(), /The AutoByteus engine stopped unexpectedly \(exit code 5\)\./);
+});
+
+// The project's `tsc --watch` that `dev` started: a child of the CLI process running TypeScript's `tsc`.
+const typeCheckWatchPids = (cliPid) => spawnSync('ps', ['-A', '-o', 'pid=,ppid=,command='], { encoding: 'utf8' }).stdout
+  .split('\n')
+  .map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/))
+  .filter((match) => match && Number(match[2]) === cliPid && /typescript\/bin\/tsc .*--watch/.test(match[3]))
+  .map((match) => Number(match[1]));
+
+test('AC-003: dev type-checks beside the reload: a saved type error is printed and the app still reloads, the fix clears it, and an application.json edit refreshes the declarations', async () => {
+  const project = await createStarter('dev-typecheck');
+  const fake = await createFakeInstallation(path.join(tempRoot, 'dev-typecheck-install'));
+  const { child, exited, output } = spawnCli(['dev', '--no-open', '--autobyteus', fake.location, '--port', '4609'], project);
+  const hostStarts = async () => (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('start')).length;
+  const cleanChecks = () => output().match(/^\[typecheck\] .*Found 0 errors\. Watching for file changes\./gm)?.length ?? 0;
+  await waitUntil(() => output().includes('Standalone application ready: http://127.0.0.1:4609'), `dev ready (${output()})`);
+  await waitUntil(() => cleanChecks() === 1, `the first clean type check (${output()})`, 60_000);
+  assert.equal(typeCheckWatchPids(child.pid).length, 1, 'one type-check watch runs beside dev');
+  await watcherIsUp(output, 'dev');
+
+  const appSource = path.join(project, 'src/frontend/app.ts');
+  const original = await fs.readFile(appSource, 'utf8');
+  await fs.writeFile(appSource, `${original}\nconst broken: number = 'text';\nexport { broken };\n`);
+  await waitUntil(async () => await hostStarts() === 2, `the reload despite the type error (${output()})`);
+  await waitUntil(
+    () => /^\[typecheck\] src\/frontend\/app\.ts\(\d+,\d+\): error TS2322: Type 'string' is not assignable to type 'number'\.$/m.test(output()),
+    `the type error in the terminal (${output()})`,
+    60_000,
+  );
+
+  await fs.writeFile(appSource, original);
+  await waitUntil(async () => await hostStarts() === 3, `the reload after the fix (${output()})`);
+  await waitUntil(() => cleanChecks() === 2, `the cleared type check (${output()})`, 60_000);
+
+  const manifestPath = path.join(project, 'application.json');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  manifest.agentTools = [{ name: 'save_note', description: 'Saves a note.', inputSchema: { type: 'object', properties: {} } }];
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+  await waitUntil(async () => (await fs.readFile(path.join(project, '.autobyteus/types/application-declarations.d.ts'), 'utf8')).includes('"save_note"'), `the refreshed declarations (${output()})`);
+  await waitUntil(async () => await hostStarts() === 4, `the reload after the manifest edit (${output()})`);
+  const [watchPid] = typeCheckWatchPids(child.pid);
+
+  process.kill(-child.pid, 'SIGINT');
+
+  assert.deepEqual(await exited, { code: 0, signal: null }, output());
+  await waitUntil(() => !isProcessAlive(watchPid), 'the type-check watch to end');
 });

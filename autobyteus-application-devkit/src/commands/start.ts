@@ -4,6 +4,7 @@ import {
   ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
   startEngineHost,
 } from '../engine/autobyteus-engine-controller.js';
+import { applicationDevkitConfigFileName } from '../config/load-application-devkit-config.js';
 import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
 import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { validateApplicationPackage } from '../validation/package-validator.js';
@@ -27,7 +28,7 @@ export const runStartCommand = async (
   const state = await resolveApplicationDevelopmentProjectState(projectRoot);
   if (!state.config.config.standalone.enabled) {
     throw new Error(
-      'Standalone start is disabled. Set standalone.enabled to true in autobyteus-app.config.mjs.',
+      `Standalone start is disabled. Set standalone.enabled to true in ${applicationDevkitConfigFileName(state.config)}.`,
     );
   }
   const target = resolveStandaloneApplicationTarget({

@@ -376,6 +376,10 @@ const PLATFORM_BUILD_FIELDS = [
 
 const normalizePath = (path: string): string => path.split(sep).join("/");
 
+/** A project's devkit config file: `autobyteus-app.config.ts` or `.mjs`, as the devkit's resolver accepts (autobyteus-810). */
+const devkitConfigPathOf = (projectRoot: string): string | null =>
+  ["autobyteus-app.config.ts", "autobyteus-app.config.mjs"].map((name) => join(projectRoot, name)).find((candidate) => existsSync(candidate)) ?? null;
+
 const pathIsInside = (candidate: string, parent: string): boolean => {
   const relativePath = relative(parent, candidate);
   return relativePath === "" || (!relativePath.startsWith("..") && !isAbsolute(relativePath));
@@ -698,7 +702,8 @@ class ApplicationFrameworkBoundaryChecker {
   }
 
   private frontendRootFor(applicationRoot: string): string {
-    const configPath = join(applicationRoot, "autobyteus-app.config.mjs");
+    const configPath = devkitConfigPathOf(applicationRoot);
+    if (!configPath) throw new Error(`No autobyteus-app.config.ts or .mjs in ${applicationRoot}`);
     const config = readFileSync(configPath, "utf8");
     const match = config.match(/frontendDir\s*:\s*["']([^"']+)["']/);
     if (!match?.[1]) throw new Error(`Missing source.frontendDir in ${configPath}`);
@@ -710,7 +715,7 @@ class ApplicationFrameworkBoundaryChecker {
     return readdirSync(this.templatesRoot, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .filter((entry) =>
-        existsSync(join(this.templatesRoot, entry.name, "autobyteus-app.config.mjs"))
+        devkitConfigPathOf(join(this.templatesRoot, entry.name)) !== null
         && existsSync(join(this.templatesRoot, entry.name, "package.json")))
       .map((entry) => `devkit-template:${entry.name}` as const)
       .sort();
@@ -774,7 +779,7 @@ class ApplicationFrameworkBoundaryChecker {
           ? this.socraticRoot
           : join(this.templatesRoot, name.slice("devkit-template:".length));
       if (name.startsWith("devkit-template:")) {
-        readFileSync(join(projectRoot, "autobyteus-app.config.mjs"), "utf8");
+        if (!devkitConfigPathOf(projectRoot)) throw new Error(`No autobyteus-app.config.ts or .mjs in ${projectRoot}`);
       } else {
         this.frontendRootFor(projectRoot);
       }
@@ -1529,7 +1534,12 @@ const createFixtureRepository = (): string => {
         ...(application === "brief-studio" ? { "declared-lib": "*" } : {}),
       },
     }));
-    writeFixture(root, `${appRoot}/autobyteus-app.config.mjs`, "export default { source: { frontendDir: 'frontend-src', backendDir: 'backend-src' } };\n");
+    // One fixture app per config form the devkit accepts (autobyteus-810).
+    writeFixture(
+      root,
+      `${appRoot}/autobyteus-app.config.${application === "brief-studio" ? "ts" : "mjs"}`,
+      "export default { source: { frontendDir: 'frontend-src', backendDir: 'backend-src' } };\n",
+    );
     writeFixture(root, `${appRoot}/tsconfig.backend.json`, JSON.stringify({ compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext" } }));
     mkdirSync(join(root, appRoot, "frontend-src"), { recursive: true });
     mkdirSync(join(root, appRoot, "backend-src"), { recursive: true });
@@ -1539,7 +1549,7 @@ const createFixtureRepository = (): string => {
     type: "module",
     dependencies: { "template-lib": "*" },
   }));
-  writeFixture(root, "autobyteus-application-devkit/templates/basic/autobyteus-app.config.mjs", "export default { source: { frontendDir: 'src/frontend', backendDir: 'src/backend' } };\n");
+  writeFixture(root, "autobyteus-application-devkit/templates/basic/autobyteus-app.config.ts", "export default { source: { frontendDir: 'src/frontend', backendDir: 'src/backend' } };\n");
   mkdirSync(join(root, "autobyteus-application-devkit/templates/basic/src"), { recursive: true });
   return root;
 };

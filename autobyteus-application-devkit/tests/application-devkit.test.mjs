@@ -1,16 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  loadApplicationDevkitConfig,
   materializeApplicationTemplate,
   packApplicationProject,
   validateApplicationPackage,
 } from '../dist/index.js';
+import { linkStarterToolchain } from './helpers/starter-toolchain.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tempRoot = path.join(packageRoot, '.tmp-tests');
+const cliPath = path.join(packageRoot, 'dist', 'cli.js');
+const runCli = (args, cwd) => spawnSync(process.execPath, [cliPath, ...args], { cwd, encoding: 'utf8', timeout: 120_000 });
 
 const createTempDirectory = async (name) => {
   const directory = path.join(tempRoot, `${Date.now()}-${process.pid}-${name}`);
@@ -28,7 +33,11 @@ test('create materializes the canonical source/dist project layout', async () =>
   });
 
   assert.equal(await fileExists(path.join(target, 'application.json')), true);
-  assert.equal(await fileExists(path.join(target, 'autobyteus-app.config.mjs')), true);
+  assert.equal(await fileExists(path.join(target, 'autobyteus-app.config.ts')), true);
+  assert.equal(await fileExists(path.join(target, 'autobyteus-app.config.mjs')), false);
+  for (const tsconfig of ['tsconfig.json', 'tsconfig.base.json', 'tsconfig.backend.json', 'tsconfig.frontend.json']) {
+    assert.equal(await fileExists(path.join(target, tsconfig)), true, tsconfig);
+  }
   assert.equal(await fileExists(path.join(target, 'src/frontend/app.ts')), true);
   assert.equal(await fileExists(path.join(target, 'src/backend/index.ts')), true);
   assert.equal(await fileExists(path.join(target, 'ui')), false);
@@ -631,9 +640,10 @@ const rewriteApplicationManifest = async (projectRoot, overrides) => {
   await fs.writeFile(manifestPath, `${JSON.stringify({ ...manifest, ...overrides }, null, 2)}\n`, 'utf8');
 };
 
+// The starter's own config file (`autobyteus-app.config.ts`), rewritten.
 const writeDevkitConfig = async (projectRoot, config) => {
   await fs.writeFile(
-    path.join(projectRoot, 'autobyteus-app.config.mjs'),
+    path.join(projectRoot, 'autobyteus-app.config.ts'),
     `export default ${JSON.stringify(config, null, 2)};\n`,
     'utf8',
   );
@@ -660,3 +670,81 @@ const waitForCondition = async (condition, label, timeoutMs = 5000) => {
 };
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('AC-007: the devkit config loads from autobyteus-app.config.ts (runtime imports included) or .mjs, and both is refused', async () => {
+  const target = path.join(await createTempDirectory('config-forms'), 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
+  const typescriptConfig = path.join(target, 'autobyteus-app.config.ts');
+  // A runtime package import resolves from the project (the bundled config is imported from the project root).
+  await fs.writeFile(typescriptConfig, [
+    "import type { ApplicationDevkitConfig } from '@autobyteus/application-devkit';",
+    "import { APPLICATION_MANIFEST_VERSION } from '@autobyteus/application-sdk-contracts';",
+    'const port: number = 41000 + Number(APPLICATION_MANIFEST_VERSION);',
+    'export default { dev: { port } } satisfies ApplicationDevkitConfig;',
+    '',
+  ].join('\n'));
+
+  const fromTypeScript = await loadApplicationDevkitConfig(target);
+  assert.equal(fromTypeScript.configPath, typescriptConfig);
+  assert.equal(fromTypeScript.config.dev.port, 41005);
+  assert.deepEqual((await fs.readdir(target)).filter((name) => name.startsWith('.autobyteus-app.config.')), [], 'the temporary file is removed');
+
+  const moduleConfig = path.join(target, 'autobyteus-app.config.mjs');
+  await fs.writeFile(moduleConfig, 'export default { dev: { port: 41999 } };\n');
+  await assert.rejects(
+    loadApplicationDevkitConfig(target),
+    { message: `Both autobyteus-app.config.ts and autobyteus-app.config.mjs are in ${target}. Keep one of them.` },
+  );
+
+  await fs.rm(typescriptConfig);
+  const fromModule = await loadApplicationDevkitConfig(target);
+  assert.equal(fromModule.configPath, moduleConfig);
+  assert.equal(fromModule.config.dev.port, 41999);
+});
+
+test('AC-004: pack builds without source maps by default; --source-maps and the dev pack inline them', async () => {
+  const { packApplicationProjectAtomically } = await import('../dist/development/atomic-application-pack.js');
+  const target = path.join(await createTempDirectory('source-maps'), 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
+  await linkStarterToolchain(target);
+  const bundles = (root) => ['ui/app.js', 'backend/dist/entry.mjs'].map((bundle) => path.join(root, 'applications/sample-app', bundle));
+  const inlineMap = /\/\/# sourceMappingURL=data:application\/json;base64,/;
+  const assertMaps = async (root, expected, label) => {
+    for (const bundle of bundles(root)) {
+      const content = await fs.readFile(bundle, 'utf8');
+      assert.equal(inlineMap.test(content), expected, `${label}: ${bundle}`);
+    }
+    const files = await fs.readdir(root, { recursive: true });
+    assert.deepEqual(files.filter((name) => name.endsWith('.map')), [], `${label}: no .map files`);
+  };
+
+  await assertMaps((await packApplicationProject({ projectRoot: target })).packageRoot, false, 'packApplicationProject');
+
+  const packed = runCli(['pack'], target);
+  assert.equal(packed.status, 0, packed.stdout + packed.stderr);
+  await assertMaps(path.join(target, 'dist/importable-package'), false, 'pack');
+
+  const withMaps = runCli(['pack', '--source-maps'], target);
+  assert.equal(withMaps.status, 0, withMaps.stdout + withMaps.stderr);
+  await assertMaps(path.join(target, 'dist/importable-package'), true, 'pack --source-maps');
+
+  const devRoot = path.join(target, 'dist/dev-package');
+  await packApplicationProjectAtomically({ projectRoot: target, packageRoot: devRoot });
+  await assertMaps(devRoot, true, 'dev pack');
+  const backendMap = (await fs.readFile(bundles(devRoot)[1], 'utf8')).match(/base64,([A-Za-z0-9+/=]+)\s*$/)[1];
+  assert.ok(JSON.parse(Buffer.from(backendMap, 'base64').toString('utf8')).sources.some((source) => source.endsWith('src/backend/index.ts')));
+});
+
+test('AC-008: the 0.2.0 starter source, unchanged, builds and validates with this devkit (no tsconfig, .mjs config)', async () => {
+  const target = path.join(await createTempDirectory('starter-0.2.0'), 'legacy-app');
+  await fs.cp(path.join(packageRoot, 'tests/fixtures/starter-0.2.0'), target, { recursive: true });
+  // A type error the 0.2.0 project never checked: it still builds (UC-007).
+  await fs.appendFile(path.join(target, 'src/frontend/app.ts'), '\nconst unchecked: number = "x";\nexport { unchecked };\n');
+
+  const packed = runCli(['pack'], target);
+  assert.equal(packed.status, 0, packed.stdout + packed.stderr);
+  const validated = runCli(['validate', '--package-root', 'dist/importable-package', '--target', 'package'], target);
+  assert.equal(validated.status, 0, validated.stdout + validated.stderr);
+  assert.equal((await loadApplicationDevkitConfig(target)).configPath, path.join(target, 'autobyteus-app.config.mjs'));
+  assert.equal(await fileExists(path.join(target, '.autobyteus')), false, 'no declarations are written for a project without a tsconfig.json');
+});
