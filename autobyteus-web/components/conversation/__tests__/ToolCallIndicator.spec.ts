@@ -254,6 +254,27 @@ describe('delegated run starts', () => {
     expect(card.get('[data-test="delegated-launches"]').text()).toContain('reviewer · Codex App Server · review · Chosen by manager');
     expect(card.find('[aria-expanded]').exists()).toBe(false);
   });
+  // AGY's scoped MCP step has the same result live and after reopening (delegation-runtime-choice.e2e).
+  it('shows the AGY delegation receipt in the conversation, but invents no launches for an old call', () => {
+    const model = { runtime: 'antigravity_cli', model: 'gemini-3.8-flash-low' };
+    const launches = [
+      { name: 'lead', ...model, chosen_by: 'inherited' },
+      { name: 'writer', ...model, chosen_by: 'delegator', chooser: 'copy_planner' },
+      { name: 'review', ...model, chosen_by: 'inherited' },
+    ];
+    const output = { delegated: true, target_kind: 'team', target_team_run_id: 'editors' };
+    const render = (result: unknown) => mountIndicator({
+      toolName: 'delegate_task', args: { recipient_address: '/editors' }, result,
+    });
+    const list = '[data-test="delegated-launches"]';
+    expect(render({ provider_state: 'DONE', output }).find(list).exists()).toBe(false);
+    const receipt = { ...output, launches };
+    expect(render(receipt).findAll(`${list} li`)).toHaveLength(3);
+    const card = render({ provider_state: 'DONE', output: receipt });
+    expect(card.findAll(`${list} li`)).toHaveLength(3);
+    expect(card.get(list).text()).toContain('writer · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner');
+    expect(card.get(list).text()).toContain('Inherited from the run');
+  });
   it('folds a large team, shows every member and reason, and keeps disclosure separate from navigation', async () => {
     const launches = [row, { ...row, name: 'lead', chosen_by: 'model_router', reason: 'Writes prose.' },
       { ...row, name: 'tester' }, { ...row, name: 'designer' }];

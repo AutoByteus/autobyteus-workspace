@@ -284,6 +284,34 @@ if (arg === "--version") {
         step_type: "tool", tool_name: "call_mcp_tool", tool_info: { name: "call_mcp_tool", parameters } } });
       return;
     }
+    // autobyteus-778: the user requests work; the linked test skill supplies the launch policy.
+    if (content.includes("Please assign the copy edit. [proof-778]")) {
+      const skill = readCapsuleSkills().find(entry => entry.name === "choose-editor");
+      const policy = JSON.parse(/Editor policy: (\{.*\})/.exec(skill?.skillMd ?? "")?.[1] ?? "null");
+      if (!policy) throw new Error("Missing editor policy in linked skill");
+      const step = async (ToolName, Arguments, index) => {
+        const parameters = { ToolName, Arguments, ServerName: "autobyteus_agent_tools" };
+        const frame = { conversation_id, step_index: turns * 10 + index, step_type: "tool", tool_name: "call_mcp_tool" };
+        const tool = { name: frame.tool_name, parameters };
+        emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
+        const result = await callAgentTool(ToolName, Arguments);
+        const output = result.content[0].text;
+        emit({ event: "step_update", step_update: { ...frame, state: "DONE", tool_info: { ...tool, output } } });
+        if (result.isError) throw new Error(`${ToolName} refused`);
+        return result.structuredContent;
+      };
+      const report = await step("list_available_agent_runtimes", { runtime: policy.runtime }, 1);
+      const roster = await step("list_available_agents", { team: policy.team }, 2);
+      const model = report.agentRuntimes[0].models.find(row => row.id === policy.model && !row.blocked);
+      const member = roster.team.members.find(row => row.name === policy.member);
+      const result = await step("delegate_task", { recipient_address: roster.team.address, description: "Edit the copy.",
+        runtime_model: { members: [{ name: member.name, runtime: policy.runtime, model: model.id }] } }, 3);
+      if (!result.delegated) throw new Error(result.message);
+      const text = "Copy edit assigned.";
+      reply(turns * 10 + 4, text);
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
+      return;
+    }
     // `AGENT_TOOL_STEPS` streams four tool steps in AGY 1.2.14's shape (ACTIVE and DONE both carry the call, as in
     // `mcp_calls`), each with an argument the shared summary reads: an own-MCP `send_message_to` (`recipient_address`),
     // an own-MCP `get_project_task` (`task_id`), a native `run_command` (`CommandLine`, with a leading `cd`) and a native
