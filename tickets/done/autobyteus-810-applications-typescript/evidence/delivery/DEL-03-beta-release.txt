@@ -1,0 +1,53 @@
+# DEL-03 the beta v1.5.16-beta.6: four runs, assets, Docker tags, TestFlight, tag
+# Look for: four runs completed success, 27 assets, every latest*.yml created after the six autobyteus-server-* files, :beta = :1.5.16-beta.6 digest, :latest = :1.5.15 digest, UPLOAD SUCCEEDED, the annotated tag on 1ae91b85c9
+
+49000174290	Desktop Release	completed	success	attempt 1	2026-12-12T16:52:02Z	2026-12-12T17:27:39Z
+49000174293	Android APK Release	completed	success	attempt 1	2026-12-12T16:52:02Z	2026-12-12T16:58:29Z
+49000174277	iOS App Store Connect Release	completed	success	attempt 1	2026-12-12T16:52:02Z	2026-12-12T17:34:12Z
+49000174292	Server Docker Release	completed	success	attempt 1	2026-12-12T16:52:02Z	2026-12-12T17:01:40Z
+
+v1.5.16-beta.6	prerelease=true	draft=false	2026-12-12T16:58:23Z
+tag object: tag -> commit 1ae91b85c93d0c14051057c4e27c4a2d84b7c651
+
+assets (createdAt, name, size):
+2026-12-12T16:58:26Z	AutoByteus_personal_android-1.5.16-beta.6-release.apk	4669384
+2026-12-12T16:58:26Z	AutoByteus_personal_android-1.5.16-beta.6-release.apk.sha256	120
+2026-12-12T17:01:28Z	autobyteus-server-1.5.16-beta.6-linux-arm64.tar.gz	150116473
+2026-12-12T17:01:28Z	autobyteus-server-1.5.16-beta.6-linux-x64.tar.gz	150927091
+2026-12-12T17:01:33Z	autobyteus-server-1.5.16-beta.6-linux-x64.json	4064
+2026-12-12T17:01:34Z	autobyteus-server-1.5.16-beta.6-linux-arm64.json	4068
+2026-12-12T17:01:34Z	autobyteus-server-1.5.16-beta.6-linux-x64.json.sig	88
+2026-12-12T17:01:35Z	autobyteus-server-1.5.16-beta.6-linux-arm64.json.sig	88
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-arm64-1.5.16-beta.6.AppImage	351904657
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-arm64-1.5.16-beta.6.AppImage.release.json	253
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-arm64-1.5.16-beta.6.AppImage.release.json.sig	88
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-x64-1.5.16-beta.6.AppImage	361215292
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-x64-1.5.16-beta.6.AppImage.release.json	251
+2026-12-12T17:27:06Z	AutoByteus_personal_linux-x64-1.5.16-beta.6.AppImage.release.json.sig	88
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-arm64-1.5.16-beta.6.dmg	402578609
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-arm64-1.5.16-beta.6.dmg.blockmap	420025
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-arm64-1.5.16-beta.6.zip	399462517
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-arm64-1.5.16-beta.6.zip.blockmap	407344
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-x64-1.5.16-beta.6.dmg	427158417
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-x64-1.5.16-beta.6.dmg.blockmap	446008
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-x64-1.5.16-beta.6.zip	423228438
+2026-12-12T17:27:06Z	AutoByteus_personal_macos-x64-1.5.16-beta.6.zip.blockmap	430441
+2026-12-12T17:27:06Z	AutoByteus_personal_windows-1.5.16-beta.6.exe	275968797
+2026-12-12T17:27:35Z	latest-linux-arm64.yml	438
+2026-12-12T17:27:35Z	latest-linux.yml	434
+2026-12-12T17:27:35Z	latest-mac.yml	939
+2026-12-12T17:27:35Z	latest.yml	375
+
+asset count: 27
+
+Docker Hub digests (anonymous registry API):
+1.5.16-beta.6 sha256:a6f636e2e3da948ab3235712b4f3631349d2f810e063dd249bbced1634b14afd
+beta sha256:a6f636e2e3da948ab3235712b4f3631349d2f810e063dd249bbced1634b14afd
+1.5.15 sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9
+latest sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9
+
+TestFlight (iOS run log):
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-12T17:33:54.7091060Z UPLOAD SUCCEEDED with no errors
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-12T17:33:54.7095910Z Delivery UUID: 9abacd47-c219-4904-a3fd-dcdb556c76fb
+
+release body: changelog lines = 1
