@@ -1,0 +1,20 @@
+{
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.1",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts"
+  },
+  "log": [
+    "2026-12-12T14:58:45.094Z stop: not stopped in time (timed out after 3000 ms); stopping it by force",
+    "2026-12-12T14:58:45.121Z update: to 1.0.1 from https://127.0.0.1:54257/computer-engine-1.0.1-7648f821.tar.gz",
+    "2026-12-12T14:58:45.131Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-12T14:58:45.223Z install: Lima 2.3.1 already downloaded",
+    "2026-12-12T14:58:45.234Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-12T14:58:45.375Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-12T14:58:45.376Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-12T14:58:45.379Z update: computer-engine 1.0.1 installed"
+  ],
+  "nextReadyMs": 11100,
+  "hostDockerCalls": []
+}

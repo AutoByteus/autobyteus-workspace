@@ -1,0 +1,10 @@
+# SKL node-images-skl.sh | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+{
+  "version": "1.5.16-skl1"
+}
+{
+  "version": "1.5.16-skl2"
+}
+-rw-------@ 1 normy  wheel  2273098752 Dec 12 15:11 /private/tmp/ab808t/node-images.tar
+saved Sat Dec 12 15:11:05 CET 2026
+exit 0

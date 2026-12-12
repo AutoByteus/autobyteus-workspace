@@ -1,0 +1,62 @@
+{
+  "sweepMs": 60245,
+  "migration": {
+    "migrationId": "20261211_remove_docker_desktop_computers",
+    "status": "SUCCEEDED",
+    "attempts": 1,
+    "summary": "Scanned 1; migrated 1; skipped 0; failed 0.",
+    "errorMessage": null
+  },
+  "output": [],
+  "containersLeft": {
+    "plain": false,
+    "nodeKind": false,
+    "unrecorded": false,
+    "dockerNode": true,
+    "unlabelled": true,
+    "otherHost": true
+  },
+  "volumesLeft": {
+    "plain": false,
+    "nodeKind": false,
+    "unrecorded": false
+  },
+  "records": [
+    {
+      "computerId": "cmp_554452fbba",
+      "image": "autobyteus/chrome-vnc:released",
+      "workspaceFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-b4b5d3f0/computers/cmp_554452fbba/workspace",
+      "screenPort": 47101,
+      "node": null,
+      "createdAt": "2026-12-05T10:00:00.000Z",
+      "lastUsedAt": "2026-12-05T10:00:00.000Z",
+      "createdByRunId": "run-released",
+      "state": "ready"
+    },
+    {
+      "computerId": "cmp_49acb4e5d0",
+      "image": "autobyteus/chrome-vnc:released",
+      "workspaceFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-b4b5d3f0/computers/cmp_49acb4e5d0/workspace",
+      "screenPort": 47102,
+      "node": {
+        "port": 47202,
+        "nodeId": "srv_3yylufBF97GbrKETZW39PjwqUl1vD_JU",
+        "runMemoryFolder": "/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/rdc-b4b5d3f0/computers/cmp_49acb4e5d0/run-memory"
+      },
+      "createdAt": "2026-12-05T10:00:00.000Z",
+      "lastUsedAt": "2026-12-05T10:00:00.000Z",
+      "createdByRunId": "run-released",
+      "state": "ready"
+    }
+  ],
+  "peers": [
+    "lan-peer"
+  ],
+  "resultsKept": true,
+  "dockerCalls": [
+    "ps -a --filter label=autobyteus.computer.host=srv_mm-DxYwLwt5WNgmRkHxZSStMcQ61Ll6_ --format {{.Label \"autobyteus.computer\"}}",
+    "rm -f -v autobyteus-cmp_554452fbba",
+    "rm -f -v autobyteus-cmp_49acb4e5d0",
+    "rm -f -v autobyteus-cmp_bf880bb2b1"
+  ]
+}

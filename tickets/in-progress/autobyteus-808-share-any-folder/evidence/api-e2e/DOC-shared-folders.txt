@@ -1,0 +1,31 @@
+# DOC read S/docs/modules/computers.md:137-166, 92cd7ce4c1 macOS Sat Dec 12 17:22:20 CET 2026
+```json
+{ "sharedRoot": { "writable": false },
+  "added": [{ "name": "Tax 2025", "path": "/Users/u/Documents/Tax 2025", "writable": false }] }
+```
+
+- **Access**: each entry is "Read" (`writable: false`, the default) or "Read, write". "Read, write" is possible only for a
+  folder in the home folder or on another disk (`/Volumes/*`; on Linux `/media/*`, `/mnt/*`), never in a hidden folder
+  or `~/Applications` (`canBeWritable`). A missing or unreadable file is the default list; an unreadable one is kept
+  and not rewritten until the user changes the list.
+- **Adding** checks the folder (absolute, an existing directory, links resolved) and refuses, with its reason: the home
+  folder or a folder containing it (`home`, `containsHome`), `~/.ssh`, `~/.claude`, `~/.codex`, `~/.grok`, `~/.config`,
+  `~/.aws`, `~/.gnupg`, `~/.docker`, `~/.kube`, `~/.netrc` and what is in or around them (`credentials`), `~/Library`
+  (`library`), `~/.autobyteus*`, the node's data folder or the test vault (`appData`), a system folder (`system`), a
+  folder inside AutoByteus-Shared or an added folder, or containing an added folder (`insideShared`, `insideAdded`,
+  `containsAdded`: a folder has one access), not a folder (`notAFolder`), already listed (`listed`). Folders are
+  compared by their device and inode, so a path under `/System/Volumes/Data` is the same folder as its usual one. The
+  entry's name is the folder's own unless given: 1–40 characters, letters of any language, digits, spaces and `-`,
+  unique by its name in a computer (a taken or invalid name refuses with a suggestion).
+- **In the engine's machine** a folder is at `vmPathOf(path, writable)`: `/host/w<path>` or `/host/r<path>`.
+  AutoByteus-Shared and the node's computers folder are always shared writable with the machine; "Read" inside
+  AutoByteus-Shared is the container's read-only bind. An access change gives a folder a new place, so it applies at
+  the engine's next start.
+- **Waiting**: the engine's machine gets the list's folders at its start (`hostFolders`); an added folder that the
+  running machine does not have (`waiting: "add"`) or has with the other access (`"access"`) is usable after the
+  engine restarts (Restart now, or when the running computers have stopped). Agents get
+  `COMPUTER_SHARED_FOLDER_PENDING` for it meanwhile.
+- **Missing**: every use checks the folder again at the same real path; a folder that is gone or now refused is shown
+  missing and left out (the engine's start skips it, a kept computer starts without it and says so).
+- **Removing** an added folder keeps its files. Kept computers forget it in the manager's next step
+  (`SharedFolders.onRemoved` → `ComputerManager.forgetFolder`); running computers keep it until their next start.
