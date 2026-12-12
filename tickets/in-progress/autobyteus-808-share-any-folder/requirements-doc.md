@@ -137,7 +137,7 @@ As the template.
 | REQ-014 | Access per listed folder: "Can read" (the default) or "Can read and change", set only by the user. "Can read and change" only inside the home or on another disk (Mac `/Volumes/*`; Linux `/media/*`, `/mnt/*`); never inside a hidden folder or `~/Applications`. A change applies as REQ-006: at once inside `~/AutoByteus-Shared`, at the engine's next start elsewhere. | UC-011 | Must | FR-3; a computer that can write `~/.local/bin` or `/opt/homebrew` could change what the user's computer runs | Lima `writable` per mount (P-2b) | DEC-012 |
 | REQ-015 | A folder outside the list is never shared. `COMPUTER_SHARED_FOLDER_NOT_LISTED` names the folder and tells the agent to ask the user to add it in Settings → Extensions → Computer Engine → Shared folders. A listed folder the running engine does not have yet gives `COMPUTER_SHARED_FOLDER_PENDING`, with what the user can do. | UC-001, UC-013 | Must | FR-4 | N/A | DEC-016 |
 | REQ-017 | `~/AutoByteus-Shared` exists from the Computer Engine's install. Core creates it when it is missing, keeps files already in it, and shares it with the VM at every engine start. The app shows it at the top of the list with Open, and lists the folders inside it by name. An agent shares a folder inside it by its name (`{name: "invoices"}`), or the whole folder (`{name: "autobyteus-shared"}`). It is never refused by REQ-014's "read and change" places: it is in the home. | UC-014, UC-002 | Must (candidate: DEC-018) | FR-5: one folder fixed when the VM is created needs no restart, ever | the same mount as the computers folder (P-2b, 770 P-3) | DEC-018 |
-| REQ-016 | The list holds up to 20 folders besides `~/AutoByteus-Shared`. | UC-002, UC-003 | Must | each folder is one device of the VM | to verify in the Mac probe | DEC-017 |
+| REQ-016 | Up to 10 added folders besides `~/AutoByteus-Shared`. The 11th is refused with a plain message. | UC-003 | Must | Each added folder is one device of the VM. People add one or two (the founder: "no human being will just bother … to put 50"). | Mac P-1b: 18 shares start (8.2 s); 22 do not start (vz). 10 added + AutoByteus-Shared + the computers folder = 12, safely under 18. | DEC-017 |
 
 ## Acceptance Criteria
 
@@ -160,7 +160,7 @@ As the template.
 | AC-013 | REQ-013 | — | Docs | They state the list, the access choice, the restart, the refusals and the VM's view | — | review |
 | AC-014 | REQ-014 | UC-011 | "Can read and change" for a folder in the home, applied | A computer creates, changes and deletes a file there; back to "Can read" and applied → the next computer cannot write | — | real VM, Mac; server tests |
 | AC-016 | REQ-014 | UC-011 | "Can read and change" for `/opt/<t>`, `~/.local/<t>`, `~/Applications/<t>`, and a folder on a test disk | Refused for the first three, with the reason; allowed on the disk | — | server tests; both OS |
-| AC-017 | REQ-016 | UC-002, UC-003 | The 21st folder | Refused: "up to 20 folders" | — | server test; the Mac probe starts a VM with 20 |
+| AC-017 | REQ-016 | UC-003 | The 11th added folder | Refused: "up to 10 folders" | — | server test; the engine starts with 12 shares on Mac and Linux |
 
 Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the install, on the final package) with the founder's word, before any merge into personal.
 
@@ -182,7 +182,7 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | QR | Related | Area | Requirement | Verification |
 | --- | --- | --- | --- | --- |
 | QR-001 | REQ-002 | Security | A refusal check takes under 200 ms for a folder 20 levels deep | unit timing |
-| QR-002 | REQ-006, REQ-016 | Performance | The engine starts with 20 folders no more than 5 s slower than with 1 | Mac probe |
+| QR-002 | REQ-006, REQ-016 | Performance | The engine starts with 12 shares no more than 5 s slower than with 2 | Mac P-1b: 8.2 s with 18 vs 7.2 s with 4 |
 | QR-003 | REQ-006 | Operability | "Restart now" finishes (old computers closed, engine ready) within the engine's stop + start time measured in 770 (≈ 12 s + 7 s on the Mac) plus 10 s | Mac rerun |
 
 ## Data Continuity And Acceptable Loss
@@ -206,8 +206,8 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 
 | ID | Assumption | Validation | Status |
 | --- | --- | --- | --- |
-| ASM-001 | vz virtiofs shows host changes within 5 s | Mac probe | Open |
-| ASM-002 | vz accepts 20 shares under `/host`, a writable one beside read-only ones, and starts no more than 5 s slower | Mac probe | Open |
+| ASM-001 | vz virtiofs shows host changes within 5 s | Mac P-1 | Confirmed: ≤ 0.6 s for every kind of change |
+| ASM-002 | vz accepts the shares under `/host`, writable beside read-only | Mac P-1, P-1b | Confirmed up to 18 shares (22 fail); start 7.2 s with 4, 8.2 s with 18 |
 
 ## Decisions
 
@@ -229,7 +229,7 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | DEC-015 | Where the list lives | Visible | The founder: "I think the extension should allow user to just put a certain folder there right" | The Computer Engine's card | Founder | Decided |
 | DEC-016 | An agent names a folder outside the list | FR-4 | Share it silently (today), or refuse and ask the user | Refuse with `NOT_LISTED`. The agent asks the user to add it. Paths inside a listed folder are allowed, with its access. An agent never adds folders or changes access. | Solution Designer (within FR-4) | Needs user (confirm) |
 | DEC-018 | One AutoByteus-Shared folder from install (the founder's "master input folder") | Removes restarts from the main use case | The founder (via the PM, transcript garbled): "When I install this computer extension … Then use a master input folder. This is what I mean". The PM's reading is to be confirmed with him. | `~/AutoByteus-Shared`, created from install and always shared; folders inside it by name; files already there kept. "Can read" by default, "Can read and change" per folder, enforced by the container inside it. Together with the list for any other folder (FR-1, FR-4), which needs a restart. | Founder | Needs user |
-| DEC-017 | Size of the list | Each folder is one VM device | — | Up to 20; enough for a personal list; checked in the Mac probe | Solution Designer | Decided |
+| DEC-017 | Size of the list | Each folder is one VM device | Mac P-1b: 18 shares start, 22 fail; the founder: be practical, people add one or two | Up to 10 added folders: far more than people use, and well under the measured limit | Solution Designer (the founder's direction) | Decided |
 
 ## Traceability
 

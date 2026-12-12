@@ -46,7 +46,7 @@
 
 1. **Add a folder you already have** → the system folder picker → the folder is checked:
    - a refused place (the home folder itself, `~/.ssh` and other credential folders, `~/Library`, the AutoByteus data, system places) → a message with the reason, and nothing is added;
-   - more than 20 added folders → refused.
+   - more than 10 added folders → refused (people add one or two; the Mac engine starts with up to 18 shares, 22 fail).
 2. The folder is listed with its own name (or a name the user gives when that one is used or invalid), "Can read".
 3. **When it becomes usable:**
    - **No computer running** (the usual case when setting things up): usable at once. The engine is stopped, and its next start takes the folder.
@@ -79,14 +79,18 @@
 
 ## Restart cost, in numbers
 
-- Restart = the engine's stop + start. The Mac numbers come from P-1 (pending); 770 measured a stop of 12 s with a running computer and a start of 7.2 s.
+- Mac (P-1, P-1b): stop with 2 computers running 12.1 s; start 7.2–8.3 s. A "Restart now" is therefore about 20 s, plus starting the computers the agents create again.
 - Linux (HDD): stop 14.6 s, start 20–22 s.
 
-## Open until P-1 (Mac)
+## Measured on the Mac (P-1, P-1b, 2026-12-12)
 
-- Whether a path with a space (`AutoByteus-Shared`) mounts.
-- 22 shares.
-- Live changes within 5 s.
-- Read-only held against the VM's root.
-- A new folder inside AutoByteus-Shared usable without a restart.
-- Whether a changed access on the same mount point applies one boot late on the Mac too.
+- Folders at `/host<path>`, including a path with a space, an `/opt` folder and a folder on another disk: all work.
+- Live changes: every kind of change shows in a running computer within 0.6 s.
+- Read-only: the VM's own root cannot write it, also after remounting.
+- "Can read and change": works, and files belong to the user.
+- A new folder inside the always-shared folder: usable by a new computer at once, with no restart, while another computer runs untouched.
+- 100 MB read: 0.1 s.
+- A removed folder: gone at the next start.
+- A new folder: there at the next start.
+- **An access change on the same mount point applies one start late** (as on Linux). So the engine gives a folder a new mount point when its access changes, and it applies at the next start.
+- Up to 18 shares start; 22 do not (hence 10 added folders).

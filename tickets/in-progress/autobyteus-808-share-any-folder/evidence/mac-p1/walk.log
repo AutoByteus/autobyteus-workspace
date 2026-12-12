@@ -437,3 +437,5 @@ INFO 100 MB read (writable share) {"first":0.091,"second":0.099}
 INFO stop with 2 computers running {"seconds":12.069}
   log: start: starting the virtual machine with 22 shared folder(s)
 FAIL walk aborted {"error":"Error: the virtual machine did not start: time=\"2026-12-12T08:01:37+01:00\" level=info msg=\"[hostagent] Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab808p1/vm/a8081c/c/serial*.log`)\" | time=\"2026-12-12T08:01:37+01:00\" level=info msg=\"[hostagent] using DNS servers [100.100.100.100:53 [fd7a:115c:a1e0::53]:53] from /etc/resolv.conf for SOA/PTR and other unhandled query types\" | time=\"2026-12-12T08:01:37+01:00\" level=fatal\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/probes/p1/engine-part.mjs:506:43\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"}
+PASS after: no process of the probe {"left":""}
+PASS after: nothing of Lima outside the probe folder {"strays":[null,null]}
