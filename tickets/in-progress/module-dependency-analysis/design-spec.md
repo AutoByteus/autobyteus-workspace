@@ -1,4 +1,5 @@
 # Module dependency analysis / autobyteus-98
+**Round 1 delta Needs Revision for SR-006. SR-005 gate design unchanged.**
 ## Solution and approval basis
 SR-005 on approved SR-004 (a9260624f2, user adoption DEC-005, Solution Designer notice “I’ve approved the requirements for the mandatory check”, 2026-12-12). No normative supplement; UC-003 decision recorded. This design adds the check to the existing review process. SR-003 at f654e26357 is the historical analysis, not an installed gate. Authorities read 2026-12-12: solution-designer references/design-principles.md, design-examples.md examples 9, 10, 12 and case 12; root DESIGN.md; docs/design-cases.md:464–472,613–620,676–686. No rule conflict. See investigation-notes.md in this directory.
 
