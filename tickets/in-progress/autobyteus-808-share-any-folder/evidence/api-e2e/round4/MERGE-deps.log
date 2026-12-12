@@ -1,0 +1,33 @@
+# MERGE-deps Sat Dec 12 22:35:27 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 pnpm install --frozen-lockfile --offline
+22:35  up 11 days,  4:59, 9 users, load averages: 64.24 53.68 53.70
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1672
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1672, reused 1668, downloaded 0, added 29
+Progress: resolved 1672, reused 1668, downloaded 0, added 349
+Progress: resolved 1672, reused 1668, downloaded 0, added 616
+Progress: resolved 1672, reused 1668, downloaded 0, added 793
+Progress: resolved 1672, reused 1668, downloaded 0, added 1007
+Progress: resolved 1672, reused 1668, downloaded 0, added 1512
+Progress: resolved 1672, reused 1668, downloaded 0, added 1672, done
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab808w/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /private/tmp/ab808w/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/private/tmp/ab808w/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 8.5s using pnpm v10.28.2
+exit 0
