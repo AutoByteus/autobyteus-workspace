@@ -1,7 +1,8 @@
 # Delivery / Release / Deployment Report — autobyteus-810 Applications in TypeScript
 
-Status of this file: **DR-001, delivery blocked at the pre-tag checks** (section "Escalation / Reroute"). Sections after
-the blocker are what the delivery will do when it resumes; they are marked `Not started`.
+Status of this file: **DR-002, delivery resumed** after the block of DR-001 (section "Escalation / Reroute" keeps the record
+of the block and its resolution). Sections after the finalization are what the delivery will do next; they are marked
+`Not started` until done.
 
 ## Release / Publication / Deployment Scope
 
@@ -28,13 +29,13 @@ the blocker are what the delivery will do when it resumes; they are marked `Not 
 - Handoff summary artifact: `handoff-summary.md` (written when the delivery resumes).
 - Handoff summary status: `Not started` (blocked).
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002` (DR-001 was the blocked baseline)
 - Notes: the ticket folder stays in `tickets/in-progress/` while the fix round runs; it is archived at the final delivery.
 
 ## Initial Delivery Integration Refresh
 
 - Bootstrap base reference: `origin/personal` @ `a8d348cd22`.
-- Latest tracked remote base reference checked: `a8d348cd22` (`git fetch origin` 2026-12-12 17:20 and again before routing).
+- Latest tracked remote base reference checked: `a8d348cd22` (`git fetch origin` 2026-12-12 17:20 and again before routing; at the resume of DR-002, 17:43: still `a8d348cd22`).
 - Base advanced since bootstrap or previous refresh: `No`.
 - New base commits integrated into the ticket branch: `No`.
 - Local checkpoint commit result: `Not needed` (the Solution Designer's and architecture reviewer's finished documents were
@@ -130,10 +131,18 @@ Not started.
 | Desktop signing readiness | `node scripts/desktop-package/check-release-trust.mjs` (HTTPS insteadOf for the SSH alias; `ryan-zheng-teki`, admin) | Pass: signing code to tag `7ad305aeb0`, witness `v1.5.16-beta.5` run `48892893038` attempt 1 |
 | Repository artifact hygiene | `python3 scripts/check_repository_artifact_hygiene.py` | Pass (exit 0, 117698 tracked files) |
 | Secret Gate | `scripts/check_secrets.sh origin/personal..HEAD` | Pass (27 commits) |
-| **Licensing consistency** | `python3 scripts/check_licensing.py` | **FAIL (exit 1)** |
+| Licensing consistency | `python3 scripts/check_licensing.py` | DR-001: **FAIL (exit 1)** on `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json`. DR-002, after the fix `df3d9a19ff`: `Licensing is consistent.` exit 0 (my own run, 17:45, and API-10's fresh-clone run) |
 | Release smoke, Extensions catalog, Applications listing | — | Not run: they run on the merged state that will be tagged, after the licensing defect is fixed |
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
+
+**Resolved (DR-002).** API/E2E reproduced it (API-REV-003 `Fail`, API-10), the code reviewer classified it `Local Fix` (CRR-006, CR-003),
+implementation fixed it (IR-004, `df3d9a19ff`: `MANIFEST_EXCLUDES` also holds
+`autobyteus-application-devkit/tests/fixtures/starter-0.2.0/`, plus two script tests: that fixture is skipped, another devkit fixture
+is still checked), the code reviewer passed it (CRR-007, 10/10), and API/E2E reran the pre-tag checks on a fresh clone of
+`f5827dd1cb` under `env -i` (API-REV-004 `Pass`, 96%, `API-10-round4-fixed-commit.log`: hygiene exit 0, `Licensing is consistent.` exit 0,
+licensing tests 14 OK). API/E2E also added the gate to `TESTING.md` (`32a63439ac`), so the next ticket that adds a tracked
+`package.json` runs it before delivery. The text below is the DR-001 record, kept as written.
 
 - Classification: `Local Fix` (packaging; code owner: implementation). Routed to API/E2E first, because it is a check before tagging
   that failed on this ticket's own change (RELEASE.md § Recovery; the delivery skill's Release Failures).
