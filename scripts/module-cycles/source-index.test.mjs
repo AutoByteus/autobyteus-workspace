@@ -176,7 +176,7 @@ test('resolver: a tracked asset resolves as an asset, never as code, and an unre
   assert.throws(() => resolve('autobyteus-ts/src/a/one.ts', './absent.json'), /unresolved local import/);
 });
 
-test('resolver: the web aliases apply to the web scope only', () => {
+test('resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph', () => {
   const { resolve } = resolverOf();
   const web = 'autobyteus-web/stores/store.ts';
   assert.equal(resolve(web, '~/components/Foo.vue').file, 'autobyteus-web/components/Foo.vue');
@@ -184,8 +184,10 @@ test('resolver: the web aliases apply to the web scope only', () => {
   assert.equal(resolve(web, '~~/utils').file, 'autobyteus-web/utils/index.ts');
   assert.equal(resolve(web, '@@/utils/index').file, 'autobyteus-web/utils/index.ts');
   assert.deepEqual(resolve(web, '~/assets/app.css'), { type: 'asset', path: 'autobyteus-web/assets/app.css' });
-  assert.deepEqual(resolve('autobyteus-ts/src/a/one.ts', '~/utils'), { type: 'external' });
-  assert.deepEqual(resolve('autobyteus-ts/src/a/one.ts', '@/utils'), { type: 'external' });
+  for (const alias of ['~/utils', '~~/utils', '@/utils', '@@/utils']) {
+    assert.throws(() => resolve('autobyteus-ts/src/a/one.ts', alias), new RegExp(`unsupported alias '${alias}' outside autobyteus-web: a new alias convention needs a reviewed update of scripts/module-cycles/source-index\\.mjs`), alias);
+  }
+  assert.deepEqual(resolve('autobyteus-ts/src/a/one.ts', '@scope/pkg'), { type: 'external' }); // a scoped npm name is not an alias
   assert.throws(() => resolve(web, '~/nowhere'), /unresolved local import/);
 });
 

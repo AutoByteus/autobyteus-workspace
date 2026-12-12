@@ -212,7 +212,7 @@ function committedFailure(t, edit) {
   return fx;
 }
 
-test('coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, syntax error', (t) => {
+test('coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error', (t) => {
   const manifest = committedFailure(t, (fx) => fx.write('autobyteus-ts/package.json', '{ not json'));
   const bad = run(manifest, '--base', 'HEAD~1');
   assert.equal(bad.code, 2);
@@ -223,6 +223,11 @@ test('coverage failures are exit 2 and name the side, the commit and the file: b
 
   const unresolved = committedFailure(t, (fx) => fx.write(`${SCOPE}/a/x.ts`, "import './nowhere';\n"));
   assert.match(run(unresolved, '--base', 'HEAD~1').err, /candidate [0-9a-f]{40}: autobyteus-ts\/src\/a\/x\.ts:1: unresolved local import '\.\/nowhere'/);
+
+  const alias = committedFailure(t, (fx) => fx.write(`${SCOPE}/a/x.ts`, "import { y } from '@/b/y';\nexport const x = y;\n"));
+  const refused = run(alias, '--base', 'HEAD~1');
+  assert.equal(refused.code, 2);
+  assert.match(refused.err, /candidate [0-9a-f]{40}: autobyteus-ts\/src\/a\/x\.ts:1: unsupported alias '@\/b\/y' outside autobyteus-web: a new alias convention needs a reviewed update/);
 
   const syntax = committedFailure(t, (fx) => fx.write(`${SCOPE}/a/x.ts`, 'import { from ;\n'));
   assert.match(run(syntax, '--base', 'HEAD~1').err, /candidate [0-9a-f]{40}: autobyteus-ts\/src\/a\/x\.ts: syntax error/);

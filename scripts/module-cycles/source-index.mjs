@@ -142,12 +142,17 @@ export function buildInventory(entries, readTexts) {
 export function createResolver(inventory) {
   const names = [...inventory.packages.keys()].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
   return {
-    /** `{ type: 'file', file, root }`, `{ type: 'package', package }`, `{ type: 'asset', path }` or `{ type: 'external' }`; throws when local code is missing. */
+    /** `{ type: 'file', file, root }`, `{ type: 'package', package }`, `{ type: 'asset', path }` or `{ type: 'external' }`; throws when local code is missing or an alias has no reviewed rule. */
     resolve(importer, specifier) {
       let base;
       if (specifier.startsWith('.')) base = posix.join(posix.dirname(importer), specifier);
-      else if (inventory.fileRoot.get(importer) === WEB_ROOT && WEB_ALIAS.test(specifier)) base = posix.join(WEB_ROOT, specifier.replace(WEB_ALIAS, ''));
-      else {
+      else if (WEB_ALIAS.test(specifier)) {
+        // No npm package name looks like this ('@' needs a scope), so it is a local alias: measure it or stop, never drop it.
+        if (inventory.fileRoot.get(importer) !== WEB_ROOT) {
+          throw new Error(`unsupported alias '${specifier}' outside ${WEB_ROOT}: a new alias convention needs a reviewed update of scripts/module-cycles/source-index.mjs`);
+        }
+        base = posix.join(WEB_ROOT, specifier.replace(WEB_ALIAS, ''));
+      } else {
         const name = names.find((n) => specifier === n || specifier.startsWith(`${n}/`));
         return name ? { type: 'package', package: inventory.packages.get(name) } : { type: 'external' };
       }
