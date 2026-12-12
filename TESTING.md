@@ -173,7 +173,11 @@ test, not its whole suite. A second full run of a suite proves nothing the first
 **Cheap gates** (after every change and every merge): `pnpm -C autobyteus-web typecheck` and
 `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web codegen:check` when
 GraphQL operations or `autobyteus-web/generated/` changed on either side;
-`pnpm check:contract-dist` when a contract package changed on either side.
+`pnpm check:contract-dist` when a contract package changed on either side;
+`python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`
+(seconds each). The desktop, server Docker, Android and iOS release workflows run them before any
+build, and nothing else runs them before a tag: a tracked `package.json` without its `license`
+field, or a path too long or a name Windows cannot check out, otherwise surfaces only at the release.
 
 **Whole suites run once per ticket**, on the ticket's own change before it goes to
 delivery, by what the ticket changed, plus the whole suites a row of
@@ -223,7 +227,10 @@ or because Gradle's cache already holds a dependency the runner must download.
   (`pnpm install --frozen-lockfile`, then both typechecks), not the packaging.
 - **How.** A fresh clone of the commit under test (`git clone --no-local <worktree> <new dir>`,
   checkout the commit), `pnpm install --frozen-lockfile` alone, then the job's build command in
-  the job's order. For desktop on macOS ARM64: `cd autobyteus-web` and
+  the job's order. Read the whole workflow, not only its build job: the checks a workflow runs in
+  an earlier job (the desktop's `Resolve Release Metadata` runs
+  `python3 scripts/check_repository_artifact_hygiene.py` and `python3 scripts/check_licensing.py`)
+  fail the release too, so run them from the clone's root first. For desktop on macOS ARM64: `cd autobyteus-web` and
   `NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64`
   (it runs the guards, `typecheck`, `prepare-server`, `generate:electron` and packaging; the runner
   sets `GITHUB_REPOSITORY`, which the updater configuration reads, and a local clone's origin is a
