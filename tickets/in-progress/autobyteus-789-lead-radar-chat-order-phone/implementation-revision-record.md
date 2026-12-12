@@ -80,7 +80,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
   - Lead Radar sent the launch message with `startAgent`, before it watched the run, so a first turn that ended at once was missed (CR-004).
   - A native restore kept the stored system prompt (CR-005).
   - The app saw no end for a failed turn on Codex and for runtime-global failures, nothing at all for a native failure, and three `ERROR`s for one Codex failure (CR-006, AR-009).
-- Current authoritative result: the IR-003 commits in both repositories (see `implementation-handoff.md`, Current Implementation Summary).
+- Current authoritative result: AutoByteus `42c2c678ee` (after `10ee21e974`, the design and review documents committed as found); Lead Radar `ca6e1a3`.
 - Related solution revision IDs: SR-008, SR-009 (requirements SR-007, DEC-015..DEC-017).
 - Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004.
 - Related code-review revision IDs: CRR-003.
