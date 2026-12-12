@@ -23,7 +23,9 @@
 //                  marker row, the notice row with "Show the full message" (the hand-over, a blank line, the sentence), the
 //                  answer on the new model, the card loses its buttons.
 //   MSP-83-3 AC-002, AC-003, AC-013  An Org's direct unit fails on the limit; the Org is stopped: the unit's row reads Error on
-//                  the phone (REQ-004), also after the node restarted (the Org's own row is its liveness); Continue on the unit's card starts the unit and continues it once.
+//                  the phone (REQ-004), also after the node restarted; DEC-021: the Org's own row reads Error too (live, stopped,
+//                  after the restart, collapsed and unfolded) and leaves Error once the unit is continued; Continue on the unit's
+//                  card starts the unit and continues it once.
 //   MSP-83-4 AC-012, TR-008, VIS-014  A refused switch: the model the picker offered stops being offered before the click; the
 //                  refusal line shows, the form stays open with the button enabled, nothing changed (Continue is still
 //                  offered, no marker row); the model is back, the same form switches and continues.
@@ -412,18 +414,27 @@ export const runTurnFailureCases = async (probe) => {
       await phoneA.openRun(key, org.agentOrgRunId);
       await phoneA.send('CASE:MSP-83-3 Ship it.');
       await assertFailedCard(phoneA, org.agentOrgRunId, key, 'live');
+      // DEC-021 (SR-015): the Org's own row follows the fold of its units, as a Team's does: Error while a unit's failure is open and
+      // no unit is working, live or stopped, collapsed or unfolded. Checked at the end, so the rest of the case is proven either way.
+      const deferred = [];
+      const expectOrgRowError = (at, got) => { if (got !== 'error') deferred.push({ at, orgRow: got }); };
+      const orgRowCollapsedLive = await phoneA.listDot(key);
+      expectOrgRowError('live, the unit failed (collapsed)', orgRowCollapsedLive);
       await foxtrot.gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}', { id: org.agentOrgRunId });
-      // The Org's own row (collapsed) is recorded, not asserted: the web builds it from `entry.isActive` alone (Running or Offline);
-      // the design (SR-013 walk) says "the unit row and the Org row read Error". Reported as an ambiguity for the Solution Designer.
       const orgRowCollapsedStopped = await phoneA.listDot(key);
+      expectOrgRowError('stopped (collapsed)', orgRowCollapsedStopped);
       // REQ-004: the unit's row reads Error while the Org is stopped, and again after the node restarted.
       const stopped = await phoneA.memberDot(key, 'worker');
       assert(stopped.member?.dot === 'error', "a stopped Org's unit row reads Error in the list (REQ-004)", stopped);
       const dotStopped = stopped.member.dot;
+      expectOrgRowError('stopped (unfolded)', stopped.rootDot);
       await restartNode();
+      const orgRowCollapsedRestarted = await phoneA.listDot(key);
+      expectOrgRowError('stopped and the node restarted (collapsed)', orgRowCollapsedRestarted);
       const restarted = await phoneA.memberDot(key, 'worker');
       assert(restarted.member?.dot === 'error', 'and after the node restarted', restarted);
       const dotRestarted = restarted.member.dot;
+      expectOrgRowError('stopped and the node restarted (unfolded)', restarted.rootDot);
       await phoneA.openRun(key, org.agentOrgRunId);
       await assertFailedCard(phoneA, org.agentOrgRunId, key, 'after the stop and the restart');
       await phoneA.shot('MSP-83-3-stopped-org-card');
@@ -443,7 +454,12 @@ export const runTurnFailureCases = async (probe) => {
       const storedTypes = stored.map(frame => `${frame.type}${frame.payload?.turn_id ? `@${String(frame.payload.turn_id).slice(-12)}` : ''}${frame.payload?.content ?? frame.payload?.delta ?? frame.payload?.message ? `:${String(frame.payload.content ?? frame.payload.delta ?? frame.payload.message).slice(0, 40)}` : ''}`);
       const shown = (await phoneA.conversation()).slice(0, 700);
       assert(facts.length === 1 && !facts[0].continueButton && facts[0].open === 'false', 'the card keeps its text and loses its buttons', { facts, shown, storedTypes, cardsStored: storedTypes.filter(type => type.startsWith('TURN_FAILED')).length });
-      return { orgRunId: org.agentOrgRunId, dotStopped, dotRestarted, orgRowCollapsedStopped, orgRowUnfoldedStopped: stopped.rootDot, orgRowUnfoldedRestarted: restarted.rootDot, unitRows: restarted.members, turns: turns.length, shownAfterContinue: shown, storedFrames: storedTypes };
+      // The failure is settled by the Continue: the Org row leaves Error (the unit is continued, so no failure is open).
+      await waitFor('the Org row leaves Error once the unit is continued', async () => (await phoneA.listDot(key, 'idle')) !== 'error', 40_000);
+      const orgRowAfterContinue = await phoneA.dotOf(key);
+      assert(orgRowAfterContinue !== 'error', 'the Org row leaves Error after the Continue', { orgRowAfterContinue, rows: await phoneA.allDots() });
+      assert(deferred.length === 0, "the Org's own row reads Error while a unit's failure is open and no unit is working (DEC-021); everything else in this case held", { deferred, rows: await phoneA.allDots() });
+      return { orgRunId: org.agentOrgRunId, dotStopped, dotRestarted, orgRowCollapsedLive, orgRowCollapsedStopped, orgRowCollapsedRestarted, orgRowUnfoldedStopped: stopped.rootDot, orgRowUnfoldedRestarted: restarted.rootDot, orgRowAfterContinue, unitRows: restarted.members, turns: turns.length, shownAfterContinue: shown, storedFrames: storedTypes };
     });
 
     // ---- MSP-83-4: a refused switch ----------------------------------------------------------------------------------------

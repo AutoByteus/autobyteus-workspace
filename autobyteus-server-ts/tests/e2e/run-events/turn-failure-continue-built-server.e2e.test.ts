@@ -27,6 +27,11 @@
  *   TFC-11  QR-001: a key-looking string in a provider's error is stored and shown redacted.
  *   TFC-13  a Settings switch (`updateStoppedTeamRunSelections`) of a stopped Team's failed member, then a typed message: the hand-over
  *           reaches the new runtime before the text and rides the stored row as its `preface` (AC-016 b).
+ *   TFC-16  Model Routing on: a live Org's direct agent unit reaches its usage limit and the node switches it (autobyteus-646 DEC-003, turned on for Org
+ *           agent units by SR-015: the unit's standing comes from its Org); the unit continues on AutoByteus, the Org's tree holds the new launch.
+ *   TFC-17  an archived Org's direct agent unit: Switch and continue is refused ("the run was archived") and nothing starts.
+ *   TFC-18  DEC-021: a live Org with one unit working and another failed reads `running` in the run-status feed (the Org row's fold), `error` once
+ *           nothing is working.
  *
  *   TFC-14  live, gated separately: a real Claude Agent SDK run (test vault) whose first turn fails because the node is not signed in; the node
  *           is restarted signed in (the vault's Anthropic key, read by the node), and Continue makes the real Claude answer the kept input.
@@ -519,6 +524,9 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
   it("TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)", async () => {
     const { teamRunId, lead, surface, codexTurnsBefore: codexBefore } = await stoppedAndRestarted("TFC-13");
     await node.setCodex("ok");
+    // The Settings form lists the node's models before a person can pick one (`availableAgentRuntimes`); after a server restart the AutoByteus catalog
+    // loads with that read, and a save before it is answered MODEL_UNAVAILABLE ("Refresh the model list and choose again"). Read it as the form does.
+    await until(async () => JSON.stringify((await session.gql(`{availableAgentRuntimes}`)).availableAgentRuntimes).includes(autobyteusModel), "the node lists the scripted AutoByteus model", 60_000);
     // The Settings save of a stopped Team's member (the phone's and the desktop's ⋮ → Settings → Save): runtime and model of `/lead`.
     const saved = (await session.gql(`mutation($input:UpdateStoppedTeamRunSelectionsInput!){updateStoppedTeamRunSelections(input:$input){success outcome message isActive fieldErrors{path message}}}`,
       { input: { teamRunId, selectionPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null }] } })).updateStoppedTeamRunSelections;
@@ -718,6 +726,84 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     const orgAfter = runStatus.frames.filter((frame) => frame.type === "RUN_STATUS_SNAPSHOT").flatMap((frame) => frame.payload.runs as Json[])[0];
     runStatus.close();
     evidence["TFC-04j"] = { first, second, orgAfterTheStaleClick: orgAfter };
+  }, 240_000);
+
+  // --- an Org unit's standing comes from its Org (SR-015, CR-010; DEC-021) ------------------------------------------------------
+
+  /** The Org's own entry in the run-status feed, as every client's Org row follows it (a fresh subscription: its snapshot is the current state). */
+  const orgEntry = async (orgRunId: string): Promise<Json> => {
+    const feed = await openRunStatus({ kind: "agent_org", runId: orgRunId });
+    const run = feed.frames.filter((frame) => frame.type === "RUN_STATUS_SNAPSHOT").flatMap((frame) => frame.payload.runs as Json[])[0]!;
+    feed.close();
+    return run;
+  };
+
+  it("TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded", async () => {
+    const made = await org();
+    const { orgRunId, worker, surface } = made;
+    expect((await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`)).setModelRoutingEnabled, "Model Routing on, no router set: history and the node choose").toMatchObject({ enabled: true });
+    try {
+      await node.setCodex("limit");
+      const view = await open(surface.rootPath);
+      surface.send(view, worker, "CASE:TFC-16 Worker, book the flight.");
+      const request = await until(() => model.requests.find((entry) => entry.lastUser.includes(CONTINUE) && entry.all.includes(worker)),
+        `the continue turn reached AutoByteus: Model Routing switched the Org's direct unit :: switches: ${JSON.stringify(await jsonLines(path.join(node.root, "model-routing", "switches_active.jsonl")))} :: the node's log: ${serverLogAbout("witch")}`, 120_000);
+      expect(request.lastUser, "the hand-over and the continue sentence arrive in one message").toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nContinue the task where it was left off\.$/);
+      const switches = await until(async () => { const all = (await jsonLines(path.join(node.root, "model-routing", "switches_active.jsonl"))).filter((record) => record.agentRunId === worker); return all.length ? all : null; }, "the switch record");
+      expect(switches, "one switch, recorded as made").toMatchObject([{ agentRunId: worker, from: { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL }, to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel }, outcome: "switched" }]);
+      const storedTree = await readOrgRunTree(session.gql, node.memory, orgRunId);
+      const unit = (storedTree.rootOrg.members as Json[]).flatMap((member) => "agentRunId" in member ? [member] : member.members as Json[]).find((agent) => agent.agentRunId === worker)!;
+      expect(unit.launchConfiguration ?? unit, "the Org's tree holds the unit's new launch").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });
+      expect(await node.metadata(worker), "the unit's own record is still the Org's unit").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, containedIn: { orgRunId } });
+      expect((await jsonLines(node.codexLog)).filter((turn) => turn.text.includes("CASE:TFC-16")), "Codex ran the failed turn once and no other").toHaveLength(1);
+      evidence["TFC-16"] = { orgRunId, worker, continueRequest: request.lastUser.slice(0, 160), switches, launch: unit.launchConfiguration ?? unit };
+    } finally {
+      await session.gql(`mutation{setModelRoutingEnabled(enabled:false)}`);
+    }
+  }, 300_000);
+
+  it("TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org)", async () => {
+    const made = await failedOrg("TFC-17", true);
+    const { orgRunId, worker, surface, workerFailed } = made;
+    await node.setCodex("ok");
+    const view = await open(surface.rootPath);
+    const { pick } = await pickerReading(made.workerDefinition);
+    const archived = (await session.gql(`mutation($id:String!){archiveStoredAgentOrgRun(orgRunId:$id){success message}}`, { id: orgRunId })).archiveStoredAgentOrgRun;
+    expect(archived, JSON.stringify(archived)).toMatchObject({ success: true });
+    const answer = await ask(surface, view, worker, workerFailed.turn_id, pick, 120_000);
+    expect(answer, `${JSON.stringify(answer)} :: the node's log: ${serverLogAbout("CONTINUE_TURN")}`).toMatchObject({ outcome: "switch_refused" });
+    expect(String(answer.reason), "the refusal says why").toMatch(/archived/i);
+    await wait(2_000);
+    expect(await node.metadata(worker), "the unit was not switched").toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL });
+    expect(continueTurnsOnAutobyteus(worker), "AutoByteus got no continue turn").toBe(0);
+    expect(await continueTurnsOnCodex(), "Codex got no continue turn").toBe(0);
+    evidence["TFC-17"] = { orgRunId, archived, answer };
+  }, 300_000);
+
+  it("TFC-18 a live Org with one unit working and another failed: the Org's own entry in the feed reads running (busy before error) while the failure is open on the failed unit; when the working unit fails too it reads error (DEC-021, the fold the Org row shows)", async () => {
+    const made = await org();
+    const { orgRunId, worker, reviewer, surface } = made;
+    await node.setCodex("limit");
+    const view = await open(surface.rootPath);
+    const workerOwn = await open(surface.ownPath(worker));
+    const reviewerOwn = await open(surface.ownPath(reviewer));
+    surface.send(view, reviewer, "CASE:TFC-18 Reviewer, keep working. HOLD_LIMIT:12000");
+    await until(async () => (await jsonLines(node.codexLog)).find((turn) => turn.text.includes("CASE:TFC-18 Reviewer")), "the reviewer's turn started on Codex", 60_000);
+    surface.send(view, worker, "CASE:TFC-18 Worker, fail now.");
+    await until(() => failedFrames(workerOwn)[0], "the direct unit's TURN_FAILED", 60_000);
+    const whileWorking = await orgEntry(orgRunId);
+    // The Org's own entry is the fold of its units (busy before error): running while one works. The failure stays open on the failed unit's own entry.
+    expect(whileWorking, "a unit works and another's failure is open: the Org reads running").toMatchObject({ kind: "agent_org", status: "running" });
+    const unitsWhileWorking = new Map((whileWorking.agents as Json[]).map((agent) => [agent.agentRunId as string, agent]));
+    expect(unitsWhileWorking.get(worker), "the failed unit's own entry keeps the failure open").toMatchObject({ lastTurnFailed: true });
+    expect(unitsWhileWorking.get(reviewer), "the working unit reads running").toMatchObject({ status: "running" });
+    await until(() => failedFrames(reviewerOwn)[0], "the working unit's TURN_FAILED after the hold", 60_000);
+    await wait(1_000);
+    const afterBoth = await orgEntry(orgRunId);
+    // A live Org's own status is the fold (error); the Org-level `lastTurnFailed` flag is the stopped Org's, so it is recorded, not asserted.
+    expect(afterBoth, "nothing is working and a failure is open: the Org reads error").toMatchObject({ kind: "agent_org", status: "error" });
+    expect((afterBoth.agents as Json[]).filter((agent) => agent.lastTurnFailed === true).map((agent) => agent.agentRunId).sort(), "both failures are open on their units").toEqual([worker, reviewer].sort());
+    evidence["TFC-18"] = { orgRunId, whileWorking, afterBoth };
   }, 240_000);
 
   // --- a live agent ---------------------------------------------------------------------------------------------------

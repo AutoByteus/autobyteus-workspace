@@ -21,6 +21,8 @@
 //                  "Switch and continue" switches the run in place and continues once: the switch marker row, then the
 //                  continue notice, the answer on the new runtime, the run's launch changed, no Codex turn, the run out of Error.
 //                  REQ-011: the continue row carries the hand-over under "Show the full message" (live, in the stored trace, after a reload).
+//   TF-D-07 DEC-021  An Org's unit fails on the limit through the Org's own stream: the Org's row in the Runs view reads Error (live),
+//                  still Error when the Org is stopped and the page loaded afresh, and leaves Error after the unit is continued.
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `node tests/e2e/turn-failure-desktop-probe.mjs`
 // (`--output-dir=<dir>`, `--browser-executable=<path>`). About 3 minutes.
@@ -410,6 +412,87 @@ try {
       } finally { page = previous; }
     } finally { await dark.context.close(); }
     return { fullMessageStart: liveFull.split('\n')[0], storedPreface: true, triggerBefore: triggerText, picked, runtimesOffered: runtimeRows, modelsOffered: offered.slice(0, 5), headerStatus: await headerStatus(), launch: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier } };
+  });
+
+  // TF-D-07 (DEC-021, SR-015): an Org's own row in the Runs view reads Error while a unit's failure is open and no unit is working: live,
+  // stopped, and it leaves Error when the unit is continued. The Org's unit fails on the limit through the Org's own stream, as the app sends it.
+  await runCase('TF-D-07', async () => {
+    await setCodex('limit');
+    const worker = (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
+      { i: { name: 'Org Worker', role: 'coder', description: 'Fails with the usage limit (turn failure probe, Org unit)', instructions: 'Help.', toolNames: [],
+        defaultLaunchConfig: { runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL, llmConfig: null } } })).createAgentDefinition.id;
+    const orgDefinitionId = (await gql('mutation($i:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$i){id}}',
+      { i: { name: 'Failing Probe Org', description: 'turn failure desktop probe', instructions: 'Deliver.', handoffs: [],
+        members: [{ memberName: 'worker', ref: worker, refType: 'AGENT', refScope: 'SHARED' }] } })).createAgentOrgDefinition.id;
+    const org = (await gql('mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}',
+      { i: { agentOrgDefinitionId: orgDefinitionId, rootConfiguration: { runtimeKind: 'codex_app_server', llmModelIdentifier: MODEL, llmConfig: null, autoExecuteTools: true, workspaceRootPath: workspaceDir },
+        agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+    assert(org.success, org.message);
+    const orgRunId = org.agentOrgRunId;
+    const tree = (await gql('query($k:String!,$r:String!){runTree(kind:$k,runId:$r)}', { k: 'agent_org', r: orgRunId })).runTree;
+    const rows = Array.isArray(tree) ? tree : tree.rows;
+    const unitId = rows.find(row => row.kind === 'org_agent')?.statusIds?.[0];
+    assert(unitId, "the Org's tree has its direct unit", rows);
+    const connect = async socketPath => {
+      const socket = new WebSocket(ownerSocketUrl(`${baseUrl.replace('http', 'ws')}${socketPath}`));
+      const frames = [];
+      socket.onmessage = event => { try { frames.push(JSON.parse(String(event.data))); } catch { /* ignore */ } };
+      await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+      await waitFor(`${socketPath} connected`, async () => frames.some(frame => frame.type === 'CONNECTED' || frame.type === 'AGENT_STREAM_SNAPSHOT' || frame.type === 'ROOT_EXECUTION_VIEW_SNAPSHOT' || frame.type === 'TEAM_EXECUTION_VIEW_SNAPSHOT'), 30_000).catch(() => undefined);
+      return { socket, frames };
+    };
+    const rootStream = await connect(`/ws/agent-org/${orgRunId}`);
+    const unitStream = await connect(`/ws/agent/${unitId}?root_kind=agent_org&root_run_id=${orgRunId}`);
+    const commandId = randomUUID();
+    rootStream.socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { root_subject_kind: 'agent_org', root_run_id: orgRunId, target_agent_run_id: unitId, command_id: commandId,
+      content: 'CASE:TF-D-07 Ship the release.', context_file_paths: [], image_urls: [], message_id: commandId, dedupe_key: `agent_run_input:probe:${commandId}` } }));
+    const failed = await waitFor('the unit TURN_FAILED', async () => unitStream.frames.find(frame => frame.type === 'TURN_FAILED'), 60_000);
+    const turnId = failed.payload.turn_id;
+    await sleep(1_000);
+    // The Runs view of the left panel (the view menu), where the Org row is.
+    await page.goto(`${frontendUrl}/workspace`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+    const toRuns = async () => {
+      if (await page.locator('[data-test="run-list"]').count() > 0) return;
+      await page.locator('[data-test="run-section-view-menu"]').first().click();
+      await page.locator('[data-test="run-section-view-runs"]').click();
+      await page.locator('[data-test="run-list"]').waitFor({ timeout: 60_000 });
+    };
+    const orgRow = () => page.locator(`[data-test="run-list-row"][data-kind="org"][data-run-id="${orgRunId}"]`).first();
+    const orgDot = async want => {
+      await orgRow().waitFor({ timeout: 60_000 });
+      const dot = () => orgRow().locator('span.rounded-full[aria-label]').first();
+      await waitFor(`the Org row's dot reads ${want}`, async () => (await dot().getAttribute('aria-label')) === want, 30_000).catch(() => undefined);
+      return { label: await dot().getAttribute('aria-label'), className: await dot().getAttribute('class') };
+    };
+    await toRuns();
+    const live = await orgDot('Error');
+    await shot('TF-D-07-org-row-live-error');
+    assert(live.label === 'Error', 'the live Org row reads Error while the unit\'s failure is open and nothing is working', live);
+    // The Org stopped and the page loaded afresh: the stopped Org's row reads Error from the run-status feed.
+    await gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success}}', { id: orgRunId });
+    rootStream.socket.close(); unitStream.socket.close();
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await toRuns();
+    const stopped = await orgDot('Error');
+    await shot('TF-D-07-org-row-stopped-error');
+    assert(stopped.label === 'Error', 'the stopped Org row reads Error', stopped);
+    // Continue on the unit (the Org restores, the unit answers): the failure is settled and the row leaves Error.
+    await setCodex('ok');
+    const again = await connect(`/ws/agent-org/${orgRunId}`);
+    const commandAgain = randomUUID();
+    again.socket.send(JSON.stringify({ type: 'CONTINUE_TURN', payload: { root_subject_kind: 'agent_org', root_run_id: orgRunId, target_agent_run_id: unitId, command_id: commandAgain, turn_id: turnId, switch_to: null } }));
+    const result = await waitFor('the Continue answer', async () => again.frames.find(frame => frame.type === 'CONTINUE_TURN_RESULT'), 90_000);
+    assert(result.payload.outcome === 'accepted', 'Continue on the stopped Org\'s unit is accepted', result.payload);
+    await waitFor('the unit answered', async () => (await turnsOf()).some(turn => turn.mode === 'ok' && turn.text.includes(CONTINUE_TEXT)), 90_000);
+    await sleep(2_000);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await toRuns();
+    await waitFor('the Org row leaves Error', async () => (await orgRow().locator('span.rounded-full[aria-label]').first().getAttribute('aria-label')) !== 'Error', 30_000).catch(() => undefined);
+    const after = { label: await orgRow().locator('span.rounded-full[aria-label]').first().getAttribute('aria-label') };
+    await shot('TF-D-07-org-row-after-continue');
+    again.socket.close();
+    assert(after.label !== 'Error', 'the Org row leaves Error after the unit is continued', after);
+    return { orgRunId, unitId, live, stopped, after };
   });
 
   // A refused socket is expected from the moment the server stops until its sockets reconnect (20 s after it is back).

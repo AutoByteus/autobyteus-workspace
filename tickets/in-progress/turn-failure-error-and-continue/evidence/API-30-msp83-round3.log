@@ -1,0 +1,23 @@
+# API-30 round 3 — phone cases MSP-83-1..6 on the production bundle (SR-015, DEC-021)
+# case: API-30 (MSP-83-1), API-30b (MSP-83-2), API-30c (MSP-83-3), API-31 (MSP-83-4), API-32 (MSP-83-5), API-33 (MSP-83-6)
+# command: cd autobyteus-web && pnpm build:mobile-web && env -i PATH=$PATH HOME=<tmp> TMPDIR=/tmp USER=root node tests/e2e/mobile-shell-probe.mjs --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=<dir>
+# commit: head e5e34eff72 (product source 84c86ccc0f); MSP-83-3 edited in this round (asserts the Org row) and not yet committed at run time (committed with this evidence)
+# environment: ENV-3 (Linux aarch64 container, root, built dist/app.js rebuilt at this head, scripted Codex and LM Studio, headless Chromium 390x844, en-US, Europe/Berlin)
+# date: 2026-12-11T21:22:31Z
+# look for: "MSP-83-n Pass" x6 and "mobile-shell probe: Pass"; in the json: MSP-83-2 collapsedLive/collapsedStopped = error; MSP-83-3 orgRowCollapsedLive/Stopped/Restarted, orgRowUnfoldedStopped/Restarted = error, orgRowAfterContinue = running
+2026-12-11T21:18:31Z
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass
+exit=0
+21:21:53

@@ -1,0 +1,18 @@
+# API-54 round 3 — desktop probe TF-D-01..TF-D-07 (TF-D-07 new: the Org row, DEC-021)
+# case: API-54 (rerun of IMP-54 on the round-3 head) and API-54b (TF-D-07)
+# command: cd autobyteus-web && env -i PATH=$PATH HOME=<tmp> TMPDIR=/tmp USER=root node tests/e2e/turn-failure-desktop-probe.mjs --output-dir=<dir>
+# commit: head e5e34eff72 (product source 84c86ccc0f); the probe edit (TF-D-07) is committed with this evidence
+# environment: ENV-3 (nuxt dev, headless Chromium 1440 px, built dist/app.js at this head, scripted Codex)
+# date: 2026-12-11T21:24:06Z
+# look for: TF-D-01..TF-D-07: Pass; "turn-failure desktop probe: Pass"; in the json TF-D-07 live.label = Error, stopped.label = Error, after.label = Running; browserErrors []; cleanup serversLeft 0
+2026-12-11T21:22:34Z
+TF-D-01: Pass
+TF-D-02: Pass
+TF-D-03: Pass
+TF-D-04: Pass
+TF-D-05: Pass
+TF-D-06: Pass
+TF-D-07: Pass
+turn-failure desktop probe: Pass
+exit=0
+21:23:47
