@@ -8,6 +8,13 @@ The choice is made by the node's **Model Router agent**, a built-in internal
 agent, and every choice is recorded so the user can see who chose each launch
 and why.
 
+With [`runtime_model`](agent_tools.md#choosing-the-launch-of-a-delegated-run)
+the delegating agent chooses. For this entire delegation, even members without
+a choice, the node does not read the switch, ask the router, consult exhaustion
+memory, use routing history or node fallback, or record a routing decision.
+The live usage check still applies to explicit choices. This does not change
+the node setting or later runtime-switch behavior.
+
 `AUTOBYTEUS_MODEL_ROUTING_ENABLED` is the one switch (autobyteus-675), off by
 default. Off, the node works as before autobyteus-646: no usage-limit event, no
 exhaustion memory, no switch and no skipped exhausted default; a run that reaches

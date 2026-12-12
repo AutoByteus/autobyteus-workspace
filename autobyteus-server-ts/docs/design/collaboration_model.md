@@ -122,6 +122,13 @@ it has its own identity, conversation and memory.
 **Inside your run you message; outside your run you delegate first, then
 message the delegated run by its run ID.**
 
+For a new local delegated run the delegator may
+[choose the runtime and model](../modules/agent_tools.md#choosing-the-launch-of-a-delegated-run).
+A named member wins over a whole-team choice, then normal configuration
+applies with Model Routing off for the delegation. These choices belong
+to the new run, not the definitions or the original placement. A follow-up
+by run ID cannot select a new launch.
+
 ### 2.3 Rules
 
 | Rule | Statement | Why |
