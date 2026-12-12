@@ -23,3 +23,10 @@ The internal re-export remains in use. See design-spec.md Round 1, API-05 and AP
 No durable documentation identified the old paths as required. No further policy edits.
 Content agrees with the integrated tree. Pass: exact wording approved (SR-011);
 git diff 866d1a5c07 -- TESTING.md is empty on resumption. No additional policy edits.
+
+## Post-refresh confirmation
+The final comparison at f86f065245 against c76435dee5 retains exactly the
+eight approved TESTING.md lines after the incoming licensing/hygiene checks.
+Case 49 and the incoming changes to other cases coexist. RELEASE.md changed
+only for the incoming SDK guidance. No change to this ticket's release decision
+or integration rules. See DEL-05 and DEL-06 in evidence/. Docs sync passed.
