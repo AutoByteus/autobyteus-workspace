@@ -2,8 +2,9 @@
 
 ## Review Meta
 
-- Review Round: 1 (CRR-008)
-- Trigger: API/E2E's API-REV-003 Pass (95.0% final, 90.3% post-repository), evidence commit `1e0be2bc2d` on `codex/autobyteus-808-api-e2e`; request for a proportional review of the nine durable test paths.
+- Review Round: 2 (CRR-010). Round 1 (CRR-008) is kept below.
+- Trigger (round 2): API/E2E's API-REV-004 Pass (95.0% final, 92.9% post-repository) on the merged commit `3d8ddd65d6` (IR-006, CRR-009), evidence commit `5ac5c30a43`.
+- Trigger (round 1): API/E2E's API-REV-003 Pass (95.0% final, 90.3% post-repository), evidence commit `1e0be2bc2d` on `codex/autobyteus-808-api-e2e`; request for a proportional review of the nine durable test paths.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (AC-001…AC-027, DEC-040…043)
 - Investigation Notes Reviewed As Context: not needed for a test-code review
 - Solution Revision Record Reviewed As Context: to SR-025
@@ -13,20 +14,28 @@
 - Implementation Revision Record Reviewed As Context: IR-005
 - Original Code Review Report: `code-review-report.md` (CRR-007, Pass, 9.9/10)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-008`
+- Current Code Review Revision ID: `CRR-010`
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md` (Cases, Durable Coverage Changed, API-REV-003)
 - API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001…003)
 - Delivery Revision Record Reviewed As Context (delivery re-entry only): N/A
-- API/E2E Result: `Pass` (API-REV-003)
+- API/E2E Result: `Pass` (API-REV-004; API-REV-003 in round 1)
 - Final Validation Confidence: 95.0% (as API/E2E reports it; not re-scored here)
-- Prior unresolved test-review findings rechecked: none (first test-code review of this ticket)
+- Prior unresolved test-review findings rechecked: none open (CRR-008 had no findings)
 - Project testing guideline(s) applied: the repository's `TESTING.md`, Rules 2 (never the user's AutoByteus or data), 4 (keys from the test vault only), 5 (stop what you started), 6 (assertions first), 9 (fix every failure; a baseline fix is its own commit) and 12 (assert what the product defines; make a race happen on purpose). No conflict with this skill. No discrepancy found.
 - Supported Product Scenario Basis Confirmed: `Yes`
 
 Reviewed with `git diff 5168fb45c4 1e0be2bc2d -- autobyteus-server-ts/tests autobyteus-web` and `git show 1e0be2bc2d:<path>`. Outside `tickets/`, the range changes only these nine test paths: no production file.
 
-## Changed Durable Test Scope
+## Round 2 (CRR-010): the integrated delta after the base merge
+
+- Durable test changes by API/E2E in this round: none. `git diff --name-only ce0090cf94 5ac5c30a43 -- ':!tickets'` is empty; the round adds only ticket docs, evidence and three temporary probes (`cfa-merged.mjs`, `cfa-exclusion.sh`, `skl-09-merged.sh`).
+- The eight paths CRR-008 reviewed, apart from the phone fixture, are unchanged since `1e0be2bc2d`'s parent `43e9ecb7e7`: `git diff --name-only 43e9ecb7e7 5ac5c30a43` over them is empty. CRR-008's result for them stands.
+- `autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs` changed in the merge, not by API/E2E. It is blob-equal to `origin/personal` `441b6f8666` (autobyteus-789's baseline fix `aeb6f88677`). CRR-009 examined that resolution: one mechanism holds each phone's outgoing `CONTINUE_TURN` and checks one `accepted` and one `already_continued`. The ticket's own fixture (`5e9b989630`, reviewed in CRR-008) is gone. API/E2E's run agrees: MSP-83-1…6 pass, and -5 passes in both orders (`evidence/api-e2e/round4/AE-05-summary.json`).
+- The merge's required intersections ran on `3d8ddd65d6`: MERGE-int (5 files, 17 tests, the formerly blocked ones), MERGE-app (16), CFA-01…11, the extra CFA-DS013 and SKL-09. They ran through the durable suites or temporary probes, which are evidence, not durable test code.
+- Result: `Pass`, no findings.
+
+## Changed Durable Test Scope (round 1, CRR-008)
 
 Temporary probes under `probes/api-e2e/` (for example `skl-11-recovery.sh`, `skl-recovery.sh`, `qr-002.mjs`), logs and screenshots are evidence, not durable test code. They are not reviewed here.
 
@@ -76,7 +85,11 @@ None.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
+- Result: `Pass` (CRR-010, round 2: no durable test change by API/E2E; the phone fixture equals the base's, examined in CRR-009; CRR-008's result stands for the other eight paths)
+- Reviewed at `5ac5c30a43` (on `ce0090cf94`, which carries the merge `3d8ddd65d6` and CRR-009); extensions `7990933`; skills `c30007e`.
+- Unresolved source findings: CR-8, CR-9, CR-10 (`Low`, `code-review-report.md`, CRR-009).
+- Round 1 (CRR-008) result follows.
+- Result (round 1): `Pass`
 - Changed durable test paths reviewed: the nine paths above (two server files and one web spec added; five server files and one web e2e fixture updated; none removed)
 - Unresolved finding IDs: none from this review. The source review's open `Low`s, CR-8 and CR-9 (`code-review-report.md`, CRR-007), are unchanged.
 - Recommended Recipient: `/delivery_engineer`

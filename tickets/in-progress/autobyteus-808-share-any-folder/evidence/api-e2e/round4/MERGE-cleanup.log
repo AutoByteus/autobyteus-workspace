@@ -1,0 +1,13 @@
+# MERGE-cleanup Sat Dec 12 23:00:27 CET 2026 3d8ddd65d6 7990933 macOS arm64; ps and removal by exact name
+Owned process candidates: []
+SKL/SKL-cleanup.json machineProcesses []
+SKL/SKL-09-cleanup.json machineFolder False
+CFA/cleanup.json hostDockerCalls []
+CFA-DS013/cleanup.json hostDockerCalls []
+SKL/SKL-09-cleanup.json hostDockerCalls []
+Verified W 3d8ddd65d6 tracked tree unchanged, temporary probes and helper guest folders gone.
+OK
+Sat Dec 12 23:00:27 CET 2026 removed /private/tmp/ab808w by exact name to macOS Trash, absent from active path
+Sat Dec 12 23:00:27 CET 2026 removed /private/tmp/ab808t by exact name to macOS Trash, absent from active path
+Sat Dec 12 23:00:27 CET 2026 removed /private/tmp/ab808d by exact name to macOS Trash, absent from active path
+Sat Dec 12 23:00:27 CET 2026 removed /private/tmp/ab808e by exact name to macOS Trash, absent from active path

@@ -13,6 +13,7 @@
 | CRR-007 | `code-review-report.md` | Implementation Review, IR-005 (SR-025 / DEC-043, the update-failure recovery) | Pass (CRR-006, superseded by SR-025) | Pass, 9.9/10, two Lows | CR-8 (open, Low), CR-9 (new, Low) |
 | CRR-008 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-003 | Pass (CRR-007) | Pass | none (CR-8, CR-9 unchanged) |
 | CRR-009 | `code-review-report.md` | Implementation Review, IR-006 (base merge of `origin/personal`, DR-001 Local Fix) | Pass (CRR-007; CRR-008 test review) | Pass, 9.9/10, three Lows | CR-10 (new, Low); CR-8, CR-9 (open, Low) |
+| CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-004 (after the base merge) | Pass (CRR-008; CRR-009) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
 
 ## Revision Entries
 
@@ -349,3 +350,28 @@ None.
   - The 5 Blocked integrations need `pnpm install`, which takes the owner's word.
   - The merge was checked under load above DEC-040's bound.
   - API/E2E still has to run MSP-83, CFA-01…11, AC-023 and SKL-09, and the configuration E2Es on the merged commit.
+
+### CRR-010 — Proportional test-code review after the base merge
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 2)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 2
+- Review scope: the durable test delta of API-REV-004. It has none: `git diff --name-only ce0090cf94 5ac5c30a43 -- ':!tickets'` is empty.
+  - The eight CRR-008 paths other than the phone fixture are unchanged since `43e9ecb7e7`.
+  - The phone fixture equals `441b6f8666` through the merge, as examined in CRR-009.
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-004 Pass, 95.0%)
+- Relevant solution revision IDs: SR-026 / DEC-044 (the offline install for the integration setup)
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: CRR-009 Pass (implementation); CRR-008 Pass (test-code)
+- Current authoritative result: `Pass`, no findings, at `5ac5c30a43`
+- What changed in the review result and why: nothing new to review. The run on the merged commit agrees with the reviewed code:
+  - MSP-83-1…6, with -5 in both orders;
+  - CFA-01…11 and CFA-DS013;
+  - SKL-09;
+  - the 5 formerly blocked integrations and the configuration E2Es.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none from this review; the source Lows CR-8, CR-9, CR-10 are open
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the founder's Mac gate before the personal merge (DEC-040); AC-012 belongs to the Linux build (DEC-041); FU-808-06.

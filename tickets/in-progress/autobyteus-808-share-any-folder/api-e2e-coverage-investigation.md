@@ -8,22 +8,22 @@ Paths: `S/` = `autobyteus-server-ts/`, `T/` = this ticket folder, `EV/` = `T/evi
 
 - Requirements Doc: `T/requirements-doc.md`
 - Investigation Notes: `T/investigation-notes.md`
-- Solution Revision Record: `T/solution-revision-record.md` (through SR-025, DEC-043; evidence decisions DEC-040, DEC-041)
+- Solution Revision Record: `T/solution-revision-record.md` (through SR-026, DEC-044 on implementation branch at 786ec28d95; DEC-040 and DEC-041 still apply)
 - Design Spec (required on every route): `T/design-spec.md`
 - Supplemental Task Artifacts: `T/shared-folders-flow.md`, `T/product-design-brief.md`, `T/evidence-decision-dec-040.md`, `T/linux-handoff-note.md`, `T/probes/p2/` (fetch.sh, walk.mjs)
 - Design Review Report: `T/design-review-report.md`
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
 - Implementation Handoff: `T/implementation-handoff.md`
 - Implementation Revision Record: `T/implementation-revision-record.md`
-- Code Review Report: `T/code-review-report.md` (CRR-007, Pass; CR-8, CR-9 open Low)
+- Code Review Report: `T/code-review-report.md` (CRR-009, Pass; CR-8, CR-9, CR-10 open Low; also api-e2e-test-review-report.md CRR-008)
 - Code Review Revision Record: `T/code-review-revision-record.md`
-- Delivery Revision Record (delivery re-entry only): N/A
-- Relevant Delivery Revision IDs: N/A
+- Delivery Revision Record (delivery re-entry only): delivery-revision-record.md and release-deployment-report.md on codex/autobyteus-808-share-any-folder (untracked, read in place)
+- Relevant Delivery Revision IDs: DR-001 (base conflicts, Local Fix)
 - API/E2E Revision Record (created after the first completed result): `T/api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-003`
-- Current Investigation Round: 3 (IR-005, ARCH-REV-003, CRR-007; see both deltas at end)
+- Current API/E2E Revision ID: `API-REV-004`
+- Current Investigation Round: 4 (IR-006, ARCH-REV-003, CRR-009 after CRR-008 and DR-001; see deltas at end)
 - Initial trigger: `/code_reviewer` CRR-002 Pass, ready for API/E2E; Solution Designer's evidence decision DEC-040 (option A with A′-1: real-VM runs on this Mac, test-owned only); the user, directly: "Don't have to wait for the load" (overrides DEC-040's load ≤ 20 wait; every other DEC-040 condition holds).
-- Prior Investigation Reviewed: API-REV-001 and API-REV-002, including F-808-1 and F-808-2. Current trigger: /code_reviewer after the full update-path re-audit. The subsequent receipt in 3146d2047d only updates implementation records, not the validation tree.
+- Prior Investigation Reviewed: API-REV-001 through API-REV-003, including F-808-1 and F-808-2, both resolved. Round 3: /code_reviewer after the full update-path re-audit. The subsequent receipt in 3146d2047d only updates implementation records, not the validation tree.
 - Latest Authoritative Investigation: this file
 
 Initial tested commits: superrepo `92cd7ce4c1` (implementation `e49777df4c` + review `a5c1271019` + SR-021/DEC-040 docs), extensions `a0eb4a5`, skills `c30007e`.
@@ -262,3 +262,12 @@ None.
 - DSK-APP-install: the Install succeeded, but the probe did not click Show settings (ExtensionCard.vue:154-155 gates the slot). Add the user step before looking for panels, resume in-place, not a second Install.
 - DSK-APP-open-Lab: the existing window path opened the correct remote entry but went to Chat with Daily Assistant. Before the stop, Lab showed 1 Agent. DEC-039 is conditional on **no agents at all**, not just no user-created ones. Check the real Agents page in that same window without altering its data; retain the initial state for UXJ-007 comparison and check whether it has the built-in agent (built-in-agent-registry.ts). For negative Nodes snapshots use the actual node-list-empty and paired-list-empty signals (NodeList.vue:15,52), not an unrelated remote node: the embedded node is not a remote row.
 - DSK-APP offline receipt check: correlate live rows, entry IDs, window context, both destructive confirmations and list results across separate CDP sessions; do not read credentials or collect uncontrolled screenshots. Treat DEC-039 empty as conditional, not as the landing page for a populated node.
+
+## API-REV-004 — DR-001 base conflict resolution (CRR-009 / IR-006)
+
+- Trigger: /code_reviewer. Reviewed IR-006 base merge 3d8ddd65d6 (fc62797871 plus 441b6f8666), X 7990933, skills c30007e. Local API branch fast-forward from CRR-008 43e9ecb7e7 to ce0090cf94, no further non-ticket delta. Untracked delivery-revision-record.md and release-deployment-report.md read in the implementation worktree; preserve there. Authority unchanged SR-025, DEC-040/041/043, ARCH-REV-003. R3 and CRR-008 existing proofs stand outside recorded intersections.
+- Follow implementation-handoff.md “Base merge (round 6, DR-001)” and shared/reusing-test-results.md. Updated TESTING.md rules apply. Reuse cheap gates and affected units/specs IMP-47…53/56…59, 14 unaffected files IMP-55; recheck IMP-54 and its blocked five, built configuration E2Es, merged MSP-83 cases after rebuilding, CFA and SKL-09 on a DEC-040 isolated real engine. No new durable test planned. Check setup authority before dependency work.
+- DEC-044, SR-026 f6e346bf98 clarified in 786ec28d95: owner direction on load unchanged, one heavy job at a time. Frozen pnpm workspace in W only, offline first then locked missing dependencies only; test:integration:prepare itself rebuilds server, SDK and contract 7 package. Isolated integration and E2E processes; no host tooling install. Decisions and review receipts only on implementation branch after ce0090cf94.
+- Scope from the four-group merge plan, no new product requirements. (1) IMP-47…53/56…59 current cheap checks, migration and impacted test results stand. No new import/build job from 808's resolutions; actual mobile merge identical to 441b6f8666; no repeat of the full release matrix or whole suites. (2) MSP-83 resolves the phone conflict; use the six cases from the merged file, including its response-frame assertions. Studio and standalone composition intersections: MERGE-prepare (also the server build), MERGE-int and MERGE-app. (3) CFA, all eleven grouped cases on the new contract 7, application startup and ownership. SKL-09 focused temporary setup reusing the actual test body, first add alpha and inputs and seed a live kept Research; new tooling only in W. (4) IMP-53 includes the computer-kept application exclusion and updated owner permissions, IMP-55 the binding queue/worker stack; MERGE-app runs the two built configuration E2E files at their real entry points. No provider, click, new release or signing gate.
+- DEC-044: default-store offline install succeeded. Test homes, settings and server fixtures in W/D, direct test host only with narrow D/cfa-tmp and S/tests/.tmp shares. Use only current four pin lines of the P-2 fetch script, no old-pin Update recheck. One VM at a time; stop/delete via product and helper.
+- AC-023 extra negative (CFA-DS013): IMP-53 includes the negative unit but a fake run lookup cannot establish the new merged Studio wiring. In the same disposable guest after CFA, launch a separate built Studio with the unchanged CFA harness and two contract-7 packages, create a kept Research via the user API, stop it, have an actual application agent request it by name. Require COMPUTER_NOT_YOURS, still stopped, absent from app list and no host Docker calls. Complement the unchanged positive SKL-09 body against a separately installed engine. No new permanent CI timing or coupling.

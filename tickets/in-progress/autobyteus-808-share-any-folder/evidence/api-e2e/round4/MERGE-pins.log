@@ -1,0 +1,7 @@
+# MERGE-pins Sat Dec 12 22:40:52 CET 2026 3d8ddd65d6 7990933 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round4/MERGE-pins.sh /private/tmp/ab808d
+22:40  up 11 days,  5:05, 9 users, load averages: 46.95 46.27 50.51
+OK lima-2.3.1-Darwin-arm64.tar.gz
+OK ubuntu-26.04-server-cloudimg-arm64-20261129.img
+OK docker-29.10.2-linux-aarch64.tgz
+OK docker-29.10.2-darwin-aarch64.tgz
+exit 0

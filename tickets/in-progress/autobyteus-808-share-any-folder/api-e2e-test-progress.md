@@ -233,3 +233,34 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-12 22:05 | DSK-APP-receipts (3) | Completed | exit 0 | round3/DSK-APP-receipts.log |
 | 2026-12-12 22:06 | DSK-APP-cleanup | Started | | Check owned paths, VM and CLI; trash by exact name |
 | 2026-12-12 22:06 | DSK-APP-cleanup | Completed | clean; removed from working paths | round3/DSK-APP/cleanup.log |
+| 2026-12-12 22:33 | MERGE-env (4) | Checkpoint | incoming IR-006; no assigned dependency tree | IMP-54/55 |
+| 2026-12-12 22:33 | MERGE-clone (4) | Started | | git clone -q --no-local --depth=3 --no-checkout --single-branch --no-tags -b codex/autobyteus-808-api-e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e /private/tmp/ab808w |
+| 2026-12-12 22:34 | MERGE-clone (4) | Completed | exit 0 | round4/MERGE-clone.log |
+| 2026-12-12 22:34 | MERGE-checkout (4) | Started | | git checkout --quiet --detach 3d8ddd65d6 |
+| 2026-12-12 22:35 | MERGE-checkout (4) | Completed | exit 0 | round4/MERGE-checkout.log |
+| 2026-12-12 22:35 | MERGE-env (4) | Completed | DEC-044 grants frozen install only in W | SR-026, 786ec28d95 |
+| 2026-12-12 22:35 | MERGE-deps (4) | Started | | pnpm install --frozen-lockfile --offline |
+| 2026-12-12 22:35 | MERGE-deps (4) | Completed | exit 0 | round4/MERGE-deps.log |
+| 2026-12-12 22:35 | MERGE-prepare (4) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/prepare TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-server-ts test:integration:prepare |
+| 2026-12-12 22:36 | MERGE-prepare (4) | Completed | exit 0 | round4/MERGE-prepare.log |
+| 2026-12-12 22:36 | MERGE-int (4) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/int TMPDIR=/private/tmp/ab808t pnpm exec vitest run --maxWorkers=1 --no-watch --reporter=verbose tests/integration/application-backend/brief-package-team-prompt.integration.test.ts tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/integration/application-backend/standalone-application-server.integration.test.ts tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts |
+| 2026-12-12 22:36 | MERGE-int (4) | Completed | exit 0 | round4/MERGE-int.log |
+| 2026-12-12 22:36 | MERGE-app (4) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/app TMPDIR=/private/tmp/ab808t pnpm exec vitest run --maxWorkers=1 --no-watch --reporter=verbose tests/e2e/applications/application-configuration.e2e.test.ts tests/e2e/applications/standalone-application-configuration.e2e.test.ts |
+| 2026-12-12 22:37 | MERGE-app (4) | Completed | exit 0 | round4/MERGE-app.log |
+| 2026-12-12 22:37 | AE-05-build (4) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/msp-home TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-web build:mobile-web |
+| 2026-12-12 22:37 | AE-05-build (4) | Completed | exit 0 | round4/AE-05-build.log |
+| 2026-12-12 22:37 | AE-05 (4) | Started | | env -i PATH=<PATH> HOME=/private/tmp/ab808t/msp-home TMPDIR=/private/tmp/ab808t pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/private/tmp/ab808t/AE-05 |
+| 2026-12-12 22:40 | AE-05 (4) | Checkpoint | MSP-83-1 and -2 passed, -3 started | round4/AE-05.log |
+| 2026-12-12 22:40 | AE-05 (4) | Completed | exit 0 | round4/AE-05.log |
+| 2026-12-12 22:40 | MERGE-pins (4) | Started | | env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round4/MERGE-pins.sh /private/tmp/ab808d |
+| 2026-12-12 22:42 | MERGE-pins (4) | Completed | exit 0 | round4/MERGE-pins.log |
+| 2026-12-12 22:42 | CFA (4) | Started | | env -i HOME=/private/tmp/ab808t/cfa-home PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t/cfa-tmp AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=/private/tmp/ab808d node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/cfa-merged.mjs /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions |
+| 2026-12-12 22:46 | CFA (4) | Checkpoint | guest booted, dedicated Docker socket, two test shares, pulling desktop | round4/CFA.log |
+| 2026-12-12 22:49 | CFA (4) | Checkpoint | 01…05 and 10 observed; live application ownership | round4/CFA.log |
+| 2026-12-12 22:52 | CFA (4) | Checkpoint | 06 and 11 passed, idle sweep in progress | round4/CFA.log |
+| 2026-12-12 22:54 | CFA (4) | Completed | exit 0 | round4/CFA.log |
+| 2026-12-12 22:54 | SKL-09 (4) | Started | | env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-09-merged.sh |
+| 2026-12-12 22:58 | SKL-09 (4) | Checkpoint | current engine installed; live kept Research | round4/SKL-09.log |
+| 2026-12-12 23:00 | SKL-09 (4) | Completed | exit 0 | round4/SKL-09.log |
+| 2026-12-12 23:00 | MERGE-cleanup (4) | Started | | inspect owned test processes, paths, evidence |
+| 2026-12-12 23:00 | MERGE-cleanup (4) | Completed | case processes and active paths gone | round4/MERGE-cleanup.log |

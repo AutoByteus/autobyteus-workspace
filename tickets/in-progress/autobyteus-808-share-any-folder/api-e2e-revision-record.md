@@ -5,6 +5,7 @@
 | API-REV-001 | CRR-002 Pass, round 1, code reviewer | SR-021 DEC-040 / ARCH-REV-002 / IR-002 | N/A | Fail, 77.9% |
 | API-REV-002 | CRR-004 Pass, round 2, code reviewer | SR-022/023 DEC-041 / ARCH-REV-002 / IR-003 | Fail F-808-1, 77.9% | Fail F-808-2, 78.6% |
 | API-REV-003 | CRR-007 Pass, round 3, code reviewer | SR-024/025 DEC-042/043 / ARCH-REV-003 / IR-004/005 | Fail F-808-2, 78.6% | Pass, 95% |
+| API-REV-004 | CRR-009 Pass, round 4, code reviewer after DR-001 | SR-026 DEC-044 / ARCH-REV-003 / IR-006 | Pass, 95% before base refresh | Pass, 95% on merge |
 
 ## API-REV-001 — Mac real engine and interrupted-start recovery
 
@@ -32,3 +33,15 @@ Trigger: code reviewer CRR-007 Pass at 5168fb45c4 on IR-005 aaec5ea6ea, X 799093
 - Rechecked the update path first, including deliberate guest boot refusal, then renderer and broad gates. Reused unaffected earlier cases. Fresh Mac build repeated from a clean clone after fixing test store selection. Isolated package proved Open, controlled window, Delete and engine Remove. A populated Lab opened Chat, then Agents showed Daily Assistant, not the conditional zero-agent illustration (DEC-039).
 - Sole durable delta this round: separate baseline fix 5e9b989630, autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs. Of the 149 phone cases, 148 passed on the whole run; MSP-83-5 reproduced as a button disappearing before the other click, then passed both command orders alone with the fixture correction. FU-808-06 separate, not blocking.
 - Updated investigation, test progress, execution report (R3 Cases, current Acceptance-Criteria Proof, scorecard, cleanup) and evidence/api-e2e/round3. Pass 95%, no open in-scope failure. Next owner Code Reviewer for proportional test review of all nine paths. CR-8/9 Low, first timeout causes uncertain. User's Mac final gate under DEC-040 and Linux build gate DEC-041 remain separate.
+
+## API-REV-004 — integrated validation after DR-001
+
+Trigger: /code_reviewer CRR-009 Pass (IR-006, DR-001 Local Fix). Prior API-REV-003 Pass 95%, CRR-008. No change in intended behavior. Integrated commit 3d8ddd65d6 = fc62797871 plus 441b6f8666. X 7990933 and skills c30007e unchanged. SR-026 DEC-044, clarified at 786ec28d95, arranged the isolated frozen install. No host install or waiver.
+
+| Prior issue | Previous | Resolution now | Proof |
+|---|---|---|---|
+| DR-001 conflicts | no integrated result | both Studio/standalone inputs and one mobile race mechanism on the merge | MERGE-app, AE-05 including both MSP-83-5 orders, CFA and SKL-09 |
+| IMP-54/55 | missing tar; 5 files blocked by contract 6 | offline frozen lock, rebuilt server, devkit and Brief Studio contract 7, all 17 tests in the five files passed | MERGE-deps, MERGE-prepare, MERGE-int |
+| F-808-1/2 | resolved in R2/R3 | unchanged, prior evidence retained | R2 QR-002 + SKL-R, R3 SKL-11 and card |
+
+No new permanent tests. Eight CRR-008 paths unchanged, phone file replaced with the reviewed base version in IR-006. Three focused probes in the ticket exercised real application exclusion and a user agent with a kept computer. Reuse by impact per IR-006. Updated investigation, test progress, execution report R4 Cases, Acceptance-Criteria Proof and confidence, evidence/api-e2e/round4. Current Pass 95.0% after required live validation. No open API/E2E failure. Return to Code Reviewer for proportional review of integrated results including reuse of CRR-008. Open Low CR-8/9/10; FU-808-06 separate. DEC-040 final user Mac gate and DEC-041 Linux gate remain outside this round.
