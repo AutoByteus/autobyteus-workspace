@@ -133,7 +133,11 @@ const startService = async () => {
 const startHost = (packageRoot) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, '--data-dir', dataDir, '--port', '0', '--autobyteus', serverRoot], {
     cwd: projectRoot,
-    env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test' },
+    env: {
+      PATH: process.env.PATH, HOME: home, TMPDIR: root, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', APP_ENV: 'test',
+      // The host checks the fixture team's runtime before starting; a real agy is signed out in this empty HOME.
+      ANTIGRAVITY_CLI_COMMAND: path.join(serverRoot, 'tests/fixtures/agy-failure-cli.mjs'),
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const host = { child, logs: '', url: null };
