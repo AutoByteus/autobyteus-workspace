@@ -36,12 +36,12 @@ export class StandaloneRootRecipientResolver {
       senderAgentRunId: sender.agentRunId,
       address,
       newDelegatedRunFolder,
-      resolveInRun: () => this.resolveInRunDelegationPlacement(address),
+      resolveInRun: () => this.inRunPlacementAt(address),
       catalogSource: (workspaceRootPath) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath }),
     });
   }
 
-  private async resolveInRunDelegationPlacement(address: AgentTeamAddress): Promise<DelegationPlacement> {
+  private async inRunPlacementAt(address: AgentTeamAddress): Promise<DelegationPlacement> {
     const reached = await this.options.collaborators.reachedPlacementAt(address);
     if (reached) return reached;
     throw new CollaborationContractError("COLLABORATION_TARGET_NOT_FOUND", delegationTargetUnavailableMessage(address));
