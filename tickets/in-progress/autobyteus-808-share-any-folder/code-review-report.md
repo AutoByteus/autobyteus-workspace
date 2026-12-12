@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-005, F-808-2). The context of CRR-004 (Implementation Review, Pass) and CRR-003 (F-808-1) is kept below.
+- Review Entry Point: `Implementation Review` (CRR-006, round 6: IR-004, which implements SR-024 / DEC-042 for CR-7). The context of CRR-005 (F-808-2), CRR-004 and CRR-003 is kept below.
 - CRR-005 failure context:
   - Trigger: API/E2E's API-REV-002 Fail (78.6%), F-808-2. F-808-1 / CR-6 is confirmed resolved on the real VM (SKL-R, SKL-08/09).
   - Requirements basis: SR-023 `requirements-doc.md` (`fd8519f495`, docs only): REQ-026 (`:162`) and AC-027 (`:194`, the negative clause "An update step that cannot run automatically → the card shows the steps; nothing is deleted").
@@ -15,17 +15,23 @@
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
 - Design Spec Reviewed As Context: `design-spec.md` (SR-019)
 - Supplemental Task Artifacts Reviewed As Context: the UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` (the screen authority, design-spec.md:128); `follow-ups.md`; the project's `DESIGN.md`
-- Relevant Solution Revision IDs: SR-001…SR-020 (SR-020 / DEC-039 at `55f2f2ef1e` decides CR-5)
+- Relevant Solution Revision IDs: SR-001…SR-024 (SR-020 / DEC-039 at `55f2f2ef1e` decides CR-5; SR-024 / DEC-042 at `ec65a9b62c` and `3a6ac7441b` decides CR-7, design-spec.md C-J)
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-002 Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5 (failure-origin)
-- Review Scope: `N/A` (failure-origin round). The round-4 scope below is kept as context.
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round 6):
+  - `git diff 3a6ac7441b 1509763a63` changes, outside `tickets/`, only C-J's files: `extension-item.ts`, `extension-manager.ts`, the GraphQL extension types, the web fragment, `generated/graphql.ts`, `types/extensions.ts`, `ExtensionsManager.vue`, one slot line in `ExtensionCard.vue`, the new `EngineUpdateSteps.vue`, four keys in each language, their tests and docs.
+  - One additive field, `ExtensionItem.updateFailure`, nullable. Its set and clear moments are unchanged.
+  - The extensions and skills repos are unchanged.
+- Reviewed commit (round 6): superrepo `1509763a63` (my CRR-005 commit cherry-picked on top as `acbe44fbdc`).
+- Round 5 (CRR-005, failure-origin) context follows. Its scope: `N/A` (failure-origin round).
 - Review Scope Evidence (round 4):
   - `git diff 92cd7ce4c1 49e54cf513` changes, outside `tickets/`, only `computer-engine.ts` (`ensureRunning` and the shared `stopProvider`), its unit test, and two doc paragraphs (`computers.md`, `extensions.md`).
   - `git diff a0eb4a5 d2bf61e` (extensions) changes only `index.mjs` (`mountsOf` and the `Running` branch of `start`) and one package test.
@@ -47,8 +53,8 @@
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
-- Prior Review Round Reviewed: 4 (CRR-004, Pass); before it, 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 5 (CRR-005, failure-origin)
+- Prior Review Round Reviewed: 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
+- Latest Authoritative Round: 6 (CRR-006)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -260,7 +266,33 @@ CRR-004 (round 4, Targeted Delta Review) re-scores the categories the fix touche
 
 Categories 2, 6, 8, 9 and 10 carry from CRR-002 at 10. Overall: 10/10, Pass.
 
+CRR-006 (round 6, Targeted Delta Review) re-scores the categories IR-004 touches:
+
+| # | Category | Score at CRR-006 | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 (CR-7 resolved: the steps follow C-J) | — |
+| 2 | Data Contract And Data-Model Tightness | 10 (`updateFailure` exactly as C-J's table; `message` is built from it, so there is no second copy of the text) | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 (`ExtensionManager` stays the only writer; the web only reads) | — |
+| 7 | Separation Of Concerns And File Placement | 10 (`extension-manager.ts` at 500 non-blank lines, 497 before: not over the limit; `EngineUpdateSteps.vue` where the mapping puts it) | — |
+| 8 | Naming Quality And Local Readability | 9.5 | CR-8 (Low) |
+| 11 | Tests And API/E2E Readiness | 10 | — |
+
+Categories 3, 5, 6, 9 and 10 carry from CRR-004 at 10. Overall: 10/10 rounded (109.5/11 ≈ 9.95). Pass, with one `Low` (CR-8).
+
 ## Findings
+
+CRR-006: CR-7 is resolved. One new `Low`, CR-8, is open; it doesn't block a pass.
+
+| Finding | Status | Verification at `1509763a63` |
+| --- | --- | --- |
+| CR-7 | Resolved (CRR-006) | **Server:** `ExtensionManager.runUpdate`'s catch stores `{version, message}` (`extension-manager.ts:458`); it is cleared when an Update starts (`:132`) and on Remove (`:164`), the moments C-J names. The item carries `updateFailure`, and `message` keeps "Update to x failed: …" for every extension (`:354`, `:360`). GraphQL adds `ExtensionUpdateFailureGql` and the nullable field. **Web:** the fragment selects it; `ExtensionsManager.vue:48-49` renders `EngineUpdateSteps` in the card's `notice` slot (`ExtensionCard.vue:83`, in the mapping at design-spec.md:797) only when `provides === 'computer-engine' && updateFailure`. The component matches the mock's markup (`0ef290c6`), keeps `role="alert"`, and uses the four `computerEngine.updateFailed.*` keys. The en and zh-CN texts equal design-spec.md:948-951 word for word. The package and the extension contract are unchanged. **Tests:** set, clear and the unchanged message (`extension-manager.test.ts`); steps only for the engine with a failure (`ExtensionsManager.spec.ts`); zh-CN parity and placeholders (`engineUpdateStepsCatalog.spec.ts`). IMP-33 to IMP-39 pass, including the rendered R11 and R11z. |
+
+### CR-8 — Low, category 8 (open, CRR-006): a doc comment now documents the wrong GraphQL type
+
+- Protects: comments that say what a declaration is (an engineering contract).
+- Problem: `ExtensionUpdateFailureGql` was inserted between `ExtensionItemGql`'s doc comment and its class. So `api/graphql/types/extensions.ts:15` ("One extension of this node: the ExtensionItem of design-spec.md (Data Contract), field for field.") now sits above `ExtensionUpdateFailureGql`'s own comment (`:16`) and class (`:18`), and `ExtensionItemGql` (`:24`) has no comment.
+- Required action: move the comment at `:15` back above `ExtensionItemGql`. It can be done with the next change to that file; it doesn't block API/E2E.
+- Classification: `Local Fix`, implementation (Low).
 
 ### CR-7 — Medium, category 1 (open, CRR-005): the design promises a "steps text" for an update that fails, but defines neither the steps nor their owner
 
@@ -407,6 +439,7 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
+- CRR-006: the review passes. CR-8 is an open `Low` (`Local Fix`, implementation), allowed by the bar.
 - CRR-005 (failure-origin, F-808-2): CR-7 is a `Design Impact` owned by the Solution Designer: an incomplete design, not an implementation defect. The boot failure is `Unclear`, held for evidence (R-7).
 - CRR-004: none; the review passed.
 - CRR-003 (failure-origin, F-808-1): CR-6 is a `Local Fix` owned by implementation. Its origin is an implementation defect and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear`, held for evidence, and not attributed.
@@ -415,6 +448,7 @@ The round-1 entries below are kept for the record.
 
 ## Recommended Recipient
 
+- CRR-006: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note naming CR-8. API/E2E runs the update error and its retry first, as SR-024 says.
 - CRR-005: `/solution_designer` (rule: "review identifies a Design Impact, Requirement Gap, or Unclear issue that requires upstream requirements or design revision"). After the decision, the implementation goes through implementation review, then API/E2E (the update error and its retry first).
 - CRR-004: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns SKL-R first, then the live SKL-08/09 path, then its open items.
 - CRR-003: `/implementation_engineer` (rule: "API/E2E failure-origin review confirms that the owning problem is an implementation defect"). After the fix, the change returns through implementation review, then API/E2E (SKL-R first, then the live SKL-08/09 path).
@@ -422,6 +456,10 @@ The round-1 entries below are kept for the record.
 
 ## Residual Risks
 
+- CRR-006:
+  - `updateFailure` is in memory only, as `updateFailures` was before: a server restart forgets it, and the steps go with it. The design keeps today's moments, so this is not a finding.
+  - Proved with unit, spec and rendered checks only. The live update error and its retry are API/E2E's.
+  - The SKL-11 boot cause stays `Unclear` (R-7).
 - CRR-005: the cause of the SKL-11 boot failure is unknown (R-7). The package has no line headroom for whatever text CR-7 decides (SR-019, FU-808-04). Still open, per API-REV-002: AE-03/04/05, DSK-APP, and the founder's final Mac run.
 - CRR-004: proved only with a scripted `limactl` and a scripted role. On the real VM, the fix still needs SKL-R and SKL-08/09.
 - CRR-004: a failed start now stops the VM, so a retry boots it again and gets a fresh 60 s Docker deadline. Before, a retry with the same folders found the VM still running, and Docker had already had extra time. If the first SKL-r3 timeout (R-6, cause unknown) came from a slow Docker under machine load, a retry could now time out again where it used to succeed by accident. This is held for evidence, not a finding: the old behavior was the defect, and its extra time came from a VM nobody knew about. If API/E2E sees repeated timeouts on the real VM, collect the guest's `journalctl -u docker` and Lima's host-agent logs before attributing them, and give the Docker deadline to the Solution Designer as a question.
@@ -437,13 +475,14 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (CRR-005, API/E2E failure-origin review of F-808-2)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (S-8, a failed in-place update, is supported)
+- Review Decision: `Pass` (CRR-006, round 6, Targeted Delta Review of IR-004)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass` (S-8 is satisfied: a failed Update shows the steps)
 - Material-Premise Gate: `Pass`
-- Score: not re-scored in a failure-origin round. Affected rationale: category 1 has an open `Medium`, CR-7 (Design Impact), so it is 8; the others carry from CRR-004 at 10.
-- Failure Origin: an incomplete design (CR-7): the update-failure steps are promised (`design-spec.md:906`) but never defined or owned. The boot failure itself is `Unclear` (R-7).
-- Recommended Recipient: `/solution_designer`
+- Score: overall 10/10 (about 9.95, rounded). Category 8 is 9.5 (CR-8, Low); all others are 10.
+- Failure Origin: N/A at CRR-006. CRR-005's origin was an incomplete design (CR-7, resolved by SR-024 and IR-004). The SKL-11 boot cause is still `Unclear` (R-7).
+- Recommended Recipient: `/api_e2e_engineer`
+- CRR-005 (for the record): Fail; Design Impact → `/solution_designer`.
 - CRR-004 (for the record): Pass, 10/10. CRR-003's origin was an implementation defect (CR-6, now resolved) and a gap in the earlier review. The first SKL-r3 Docker timeout is still `Unclear` (R-6).
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes: Reviewed commits: superrepo `49e54cf513`, extensions `d2bf61e`, skills `c30007e` (unchanged). CRR-003 (Fail) reviewed `30493eb648`, whose product code equals `e49777df4c`, with extensions `a0eb4a5`. Before it, CRR-002 passed at 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.

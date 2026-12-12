@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 F-808-1 | Pass, 10/10 (CRR-002) | Fail: Local Fix, implementation | CR-6 (new) |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-003 (the fix for CR-6) | Fail (CRR-003) | Pass, 10/10 | CR-6 (resolved) |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-002 F-808-2 | Pass, 10/10 (CRR-004) | Fail: Design Impact, Solution Designer | CR-7 (new) |
+| CRR-006 | `code-review-report.md` | Implementation Review, IR-004 (SR-024 / DEC-042 for CR-7) | Fail (CRR-005) | Pass, 10/10 (9.95), one Low | CR-7 (resolved), CR-8 (new, Low) |
 
 ## Revision Entries
 
@@ -191,3 +192,40 @@ None.
   - the boot-failure cause (R-7);
   - no package headroom for a text (FU-808-04);
   - API/E2E's open items: AE-03/04/05, DSK-APP, and the final Mac run.
+
+### CRR-006 — Delta review of the update-failure steps (C-J)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review`. `3a6ac7441b..1509763a63` touches only C-J's files, their tests and docs: one nullable field, unchanged set and clear moments. The extensions and skills are unchanged.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-004); CR-7
+- Relevant solution revision IDs: SR-024 / DEC-042 (`ec65a9b62c`, `3a6ac7441b`)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002 (the trigger of CR-7)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-005, Fail (CR-7, Design Impact)
+- Current authoritative result: `Pass`, 10/10 (9.95), at superrepo `1509763a63` (CRR-005 cherry-picked on top as `acbe44fbdc`). One open `Low`: CR-8.
+- What changed in the review result and why:
+  - CR-7 is implemented as C-J decides:
+    - set in `runUpdate`'s catch (`extension-manager.ts:458`); cleared when an Update starts (`:132`) and on Remove (`:164`);
+    - `message` unchanged for every extension (`:360`);
+    - the steps render only on the engine card with a failure (`ExtensionsManager.vue:48-49`, slot `ExtensionCard.vue:83`);
+    - the texts equal design-spec.md:948-951 in en and zh-CN.
+  - New CR-8: `ExtensionItemGql`'s doc comment now sits above `ExtensionUpdateFailureGql` (`api/graphql/types/extensions.ts:15-24`).
+- Supported product scenario / material-premise basis changes: none. S-8 is satisfied.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-7 | Open, Medium (Design Impact, CRR-005) | Resolved | SR-024 / DEC-042; IR-004 | the lines above; `extension-manager.test.ts`, `ExtensionsManager.spec.ts`, `engineUpdateStepsCatalog.spec.ts`; IMP-33 to IMP-39 |
+| CR-1…CR-6 | Resolved | Resolved, unchanged | — | not touched by IR-004 |
+
+- New or remaining finding IDs: CR-8 (Low, category 8, open)
+- Material score or classification changes: category 1 is back from 8 to 10; category 8 is 9.5 (CR-8).
+- Recommended recipient: `/api_e2e_engineer`; then an informational note to `/implementation_engineer` naming CR-8
+- Remaining risks or uncertainty:
+  - `updateFailure` is in memory only, so a server restart forgets it (unchanged behavior);
+  - the live update error and its retry are API/E2E's;
+  - the SKL-11 boot cause stays R-7.
