@@ -11,6 +11,7 @@
 | CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 2 (API-REV-002) | Pass (CRR-004) | Not Applicable | — |
 | CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E failure-origin review (API-REV-003, API-10; delivery DR-001) | Pass (CRR-004) | Fail (Local Fix, implementation) | CR-003 |
 | CRR-007 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 (IR-004, CR-003 fix) | Fail (CRR-006) | Pass | CR-003 (resolved) |
+| CRR-008 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 3 (API-REV-004) | Pass (CRR-007) | Not Applicable | — |
 
 ## Revision Entries
 
@@ -237,3 +238,33 @@ None open before this result.
 - Recommended recipient: `/api_e2e_engineer` (primary pass rule); implementation informed.
 - Remaining risks or uncertainty: as carried from CRR-005 (789 rebase reruns, AC-006/AC-012, Electron source maps on
   macOS arm64 only).
+
+### CRR-008 — Proportional test-code review after API-REV-004
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: Test-code review, round 3
+- Review scope: durable test changes by API/E2E in `f5827dd1cb..d1ce898f8d`: none (ticket documents and evidence).
+  The licensing test cases of `df3d9a19ff` are the implementation's, reviewed in CRR-007.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer,
+  [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), API-REV-004 (Pass, 96%; API-10
+  round 4, API-R09)
+- Relevant solution revision IDs: `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `CRR-007` Pass (implementation review)
+- Current authoritative result: `Not Applicable` (no durable API/E2E test changed)
+- What changed in the review result and why: API-10 passes on a fresh clone of the fixed commit (checked in
+  `API-10-round4-fixed-commit.log`); no test code to review.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: API-09 (789 rebase reruns), AC-006 and AC-012 (delivery), Electron source maps on
+  macOS arm64 only.
