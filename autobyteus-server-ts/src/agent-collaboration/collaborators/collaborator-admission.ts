@@ -3,6 +3,11 @@ import {
   type CollaboratorMentionDto,
   type MentionedCollaborator,
 } from "@autobyteus/agent-presentation-contracts";
+import type { LaunchUsabilityContext } from "../../launch-preferences/launch-usability-check.js";
+import type { RuntimeChoice } from "../runtime-choice/runtime-choice.js";
+import type { RuntimeChoiceCheck } from "../runtime-choice/runtime-choice-check.js";
+import { choiceTargetOfPlan, choiceTargetOfSnapshot, matchRuntimeChoice } from "../runtime-choice/runtime-choice-matching.js";
+import { chosenAgent, chosenMember, chosenTeamLevel } from "../runtime-choice/chosen-launch-records.js";
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
 import type { DelegationWork, RoutingDecisionDraft } from "../../model-routing/domain/model-routing-types.js";
 import { routingDecisionDraftOf } from "./routing-decision-draft.js";
@@ -56,6 +61,9 @@ export type CatalogTaskSource = Readonly<{
   routingDecision?: RoutingDecisionDraft;
 }>;
 
+export type SnapshotChoice = Readonly<{ address: string; source: TaskExecutionSource; choice: RuntimeChoice }>;
+export type SnapshotLaunches = Readonly<{ source: TaskExecutionSource; launchNotes: readonly string[] }>;
+
 /**
  * Stateless catalog coordinator. `@` only resolves: `resolveMentions` validates each mentioned
  * definition and answers its address without adding anything. Delegation reads
@@ -67,6 +75,7 @@ export class CollaboratorAdmission {
     policy: CollaboratorCandidatePolicy;
     entries: CollaboratorEntryBuilder;
     launches: CollaboratorLaunchResolver;
+    choiceCheck: RuntimeChoiceCheck;
   }>) {}
 
   get policy(): CollaboratorCandidatePolicy { return this.dependencies.policy; }
@@ -107,6 +116,33 @@ export class CollaboratorAdmission {
     }
   }
 
+  async catalogChoiceTarget(port: CollaboratorRootPort, address: string) {
+    const ref = await this.catalogDefinitionAt(port, address);
+    if (!ref) return null;
+    return choiceTargetOfPlan(await this.buildPlan(await this.admissible(port, ref), { address }));
+  }
+
+  /** Reuse the placement's layout and each agent's actual context; never mutate the original run. */
+  async chooseOnSnapshot({ address, source, choice }: SnapshotChoice): Promise<SnapshotLaunches> {
+    const matches = matchRuntimeChoice(choiceTargetOfSnapshot(address, source), choice);
+    const contexts = new Map<object, LaunchUsabilityContext>();
+    if (source.kind === "agent") contexts.set(source, source.launchConfiguration);
+    else {
+      contexts.set(source, source.defaultLaunchConfiguration);
+      for (const member of source.members) contexts.set(member, member.launchConfiguration);
+    }
+    const { launches, launchNotes } = await this.dependencies.choiceCheck.check({
+      chooser: choice.chooser, requests: matches.map(match => ({ ...match, context: contexts.get(match.key)! })),
+    });
+    const whole = launches.get(source);
+    if (source.kind === "agent") return { source: { ...source, ...chosenAgent(whole!) }, launchNotes };
+    const members = source.members.map(member => {
+      const chosen = launches.get(member);
+      return chosen ? { address: member.address, agentDefinitionId: member.agentDefinitionId, ...chosenMember(chosen) } : member;
+    });
+    return { source: { ...source, ...(whole ? chosenTeamLevel(whole) : {}), members }, launchNotes };
+  }
+
   /** The eligible catalog definition at `address` that is not in the run; null otherwise. */
   async catalogDefinitionAt(port: CollaboratorRootPort, address: string): Promise<CatalogDefinitionRef | null> {
     if (port.isApplicationBound) return null;
@@ -130,13 +166,14 @@ export class CollaboratorAdmission {
     senderRunId: string;
     /** The work the delegated run is started for (the Model Router is told it). */
     work: DelegationWork;
+    choice: RuntimeChoice | null;
     /** The delegated run's own folder (its Task's Project's); `null` takes the launch base's. */
     workspaceRootPath: string | null;
   }>): Promise<CatalogTaskSource | null> {
     const ref = await this.catalogDefinitionAt(port, input.address);
     if (!ref) return null;
     const base = port.launchBase();
-    return this.sourceFromBase(port, { ref, address: input.address, work: input.work },
+    return this.sourceFromBase(port, { ref, address: input.address, work: input.work, choice: input.choice },
       input.workspaceRootPath === null ? base : baseInFolder(base, input.workspaceRootPath));
   }
 
@@ -150,6 +187,7 @@ export class CollaboratorAdmission {
     ref: CatalogDefinitionRef;
     address: string;
     work: DelegationWork;
+    choice: RuntimeChoice | null;
   }>): Promise<CatalogTaskSource> {
     return this.sourceFromBase(port, input, port.launchBase());
   }
@@ -158,14 +196,15 @@ export class CollaboratorAdmission {
     ref: CatalogDefinitionRef;
     address: string;
     work: DelegationWork;
+    choice: RuntimeChoice | null;
   }>, base: CollaboratorLaunchBase): Promise<CatalogTaskSource> {
     const definition = await this.admissible(port, input.ref);
     const plan = await this.buildPlan(definition, { address: input.address });
-    const { plans: [resolved], modelRoutingOn } = await this.dependencies.launches.resolve([plan], base, input.work);
+    const { plans: [resolved], modelRoutingOn, launchNotes } = await this.dependencies.launches.resolve([plan], base, input.work, input.choice);
     return Object.freeze({
       name: resolved!.name,
       source: toTaskExecutionSource(resolved!),
-      launchNotes: Object.freeze(entryPlanLaunchNotes(resolved!)),
+      launchNotes: Object.freeze([...entryPlanLaunchNotes(resolved!), ...launchNotes]),
       ...(modelRoutingOn ? { routingDecision: routingDecisionDraftOf(resolved!) } : {}),
     });
   }

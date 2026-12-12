@@ -138,3 +138,39 @@ describe('toolCardPresentation', () => {
     }).action).toBeNull();
   });
 });
+
+describe('delegation facts on tool cards', () => {
+  const launch = { name: 'reviewer', runtime: 'codex_app_server', model: 'review', chosen_by: 'delegator', chooser: 'manager' };
+  const success = { delegated: true, target_kind: 'agent', launches: [launch] };
+  const card = (result: unknown) => buildToolCardPresentation(toolSegment({ toolName: 'delegate_task', status: 'success', result }));
+  it('uses the same entries for native, MCP and restored text, including the witness', () => {
+    for (const result of [success, JSON.stringify(success), { structuredContent: success },
+      JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(success) }] })]) {
+      const shown = card(result);
+      expect(shown.launches?.entries).toMatchObject([{ name: 'reviewer', model: 'review', chooser: 'manager' }]);
+      expect(getToolCardPresentationWitnessValues(shown)).toContain('manager');
+    }
+  });
+  it('reads AGY success output with the same native, JSON and MCP rules, live or stored', () => {
+    for (const output of [success, JSON.stringify(success), { structuredContent: success },
+      { content: [{ type: 'text', text: JSON.stringify(success) }] }]) {
+      const wrapped = { provider_state: 'DONE', output };
+      expect(card(wrapped).launches).toEqual(card(success).launches);
+      expect(card(JSON.stringify(wrapped)).launches).toEqual(card(success).launches);
+    }
+  });
+  it('does not unwrap failed, incomplete, unmarked or malformed outputs or show another tool’s launches', () => {
+    for (const result of [{ provider_state: 'ERROR', output: success }, { provider_state: 'RUNNING', output: success },
+      { output: success }, { provider_state: 'DONE', output: 'bad json' }, { provider_state: 'DONE', output: { delegated: true } }]) {
+      expect(card(result).launches).toBeNull();
+    }
+    const result = { provider_state: 'DONE', output: success };
+    expect(buildToolCardPresentation(toolSegment({ toolName: 'delegate_task', status: 'error', result })).launches).toBeNull();
+    expect(buildToolCardPresentation(toolSegment({ toolName: 'other', status: 'success', result })).launches).toBeNull();
+  });
+  it('does not infer a launch for older calls, existing runs or refusals', () => {
+    for (const result of [{ delegated: true }, { ...success, delegated: false }, { ...success, launches: [] }, 'broken']) {
+      expect(card(result).launches).toBeNull();
+    }
+  });
+});

@@ -1,0 +1,26 @@
+IMP-31 | 2026-12-12 CET | f2549f7b7b → 0c4216d01b | macOS arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm -C autobyteus-web icons:build; then run the read-only delta check below in autobyteus-web
+DEC-011 (amended), serial. Before command: 20:14  up 11 days,  2:38, 9 users, load averages: 91.75 72.81 55.39
+
+
+> autobyteus@1.5.16-beta.5 icons:build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-web
+> node scripts/build-icon-bundle.mjs
+
+[icons] wrote 180 icons from 5 collections (85 KB).
+exit 0
+
+Only heroicons:chevron-up was added. Both chevrons have SVG bodies. All other JSON exactly equal.
+
+const assert = require('node:assert/strict');
+const file = 'assets/icons/phone-icon-bundle.json';
+const before = JSON.parse(require('node:child_process').execFileSync('git',['show','f2549f7b7b:autobyteus-web/'+file],{encoding:'utf8'}));
+const after = JSON.parse(require('node:fs').readFileSync(file,'utf8'));
+const heroes = bundle => bundle.find(c=>c.prefix==='heroicons').icons;
+const name='chevron-up';
+assert(!Object.hasOwn(heroes(before),name));
+assert(heroes(after)[name]?.body);
+assert(heroes(after)['chevron-down']?.body);
+const copy=structuredClone(after);
+delete heroes(copy)[name];
+assert.deepStrictEqual(copy,before);
+console.log('Only heroicons:chevron-up was added. Both chevrons have SVG bodies. All other JSON exactly equal.');

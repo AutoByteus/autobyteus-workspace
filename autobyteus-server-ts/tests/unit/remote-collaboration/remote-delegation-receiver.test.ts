@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { DelegatedRunStarter } from "../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
 import { describe, expect, it, vi } from "vitest";
 import type { PeerStartedRunDecisions } from "../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
@@ -78,7 +79,7 @@ const setup = (options: { codexEnabled?: boolean; codexSignedOut?: boolean; prep
       return { runtimeKind, enabled: !off, reason: off ? "Codex App Server command 'codex' is not available." : null };
     }),
   };
-  const admission = createCollaboratorAdmission(catalog, validator, availability, options.modelRouter);
+  const admission = createCollaboratorAdmission(catalog, validator, availability, options.modelRouter ?? NO_MODEL_ROUTING, { read: async () => null });
   const prepareAgentRun = vi.fn(async () => {
     if (options.prepareFails) throw new Error(options.prepareFails);
     return { runId: "publisher_7f3a" } as never;

@@ -1,0 +1,26 @@
+API-06 Sat Dec 12 20:20:05 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 2a4122c90c (product 0c4216d01b) / 1-min load 104.33
+bash -ec cd\ \"\$1/autobyteus-web\"\;\ NO_TIMESTAMP=1\ AUTOBYTEUS_BUILD_FLAVOR=personal\ PRISMA_CLI_BINARY_TARGETS=darwin-arm64\,debian-openssl-1.1.x\,debian-openssl-3.0.x\ CSC_IDENTITY_AUTO_DISCOVERY=false\ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace\ pnpm\ build:electron:mac\ --\ --arm64 _ /tmp/api778.WwySga/fresh
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+
+Normalizing packaged terminal native resources...
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip.blockmap
+Build completed: [
+  '/private/tmp/api778.WwySga/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.dmg.blockmap',
+  '/private/tmp/api778.WwySga/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.dmg',
+  '/private/tmp/api778.WwySga/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip.blockmap',
+  '/private/tmp/api778.WwySga/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.5.zip'
+]

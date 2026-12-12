@@ -1,0 +1,10 @@
+API-05W Sat Dec 12 17:48:01 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root b32b5d5bd2 (528da999bf) / 1-min load 39.58
+pnpm -C autobyteus-web typecheck
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 56.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 39.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

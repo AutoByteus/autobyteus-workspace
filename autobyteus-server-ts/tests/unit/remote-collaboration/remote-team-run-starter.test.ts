@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../../src/model-routing/domain/model-routing-types.js";
 import { DelegatedRunStarter } from "../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
@@ -44,11 +45,11 @@ const setup = () => {
   };
   const validator = { validate: vi.fn(), validateMany: vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string; llmConfig: unknown } }[]) =>
     inputs.map(({ selection }) => ({ kind: "valid" as const, selection }))) } as unknown as RunModelSelectionValidator;
-  const admission = createCollaboratorAdmission(catalog, validator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) });
+  const admission = createCollaboratorAdmission(catalog, validator, { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
   const port = new NodeCatalogPort(TEMP);
   const resolve = async (address: string) => {
     const ref = await admission.catalogDefinitionAt(port, address);
-    return (await admission.catalogTaskSourceOf(port, { ref: ref!, address })).source as TaskTeamExecutionSource;
+    return (await admission.catalogTaskSourceOf(port, { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, ref: ref!, address })).source as TaskTeamExecutionSource;
   };
 
   let allocation = 0;

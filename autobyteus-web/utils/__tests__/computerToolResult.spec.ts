@@ -12,6 +12,12 @@ describe('computerToolResult (autobyteus-739)', () => {
       .toBe('cmp_0a1b2c3d4e');
   });
 
+  it('reads an AGY computer id only from a completed output', () => {
+    const output = { computerId: 'cmp_0a1b2c3d4e' };
+    expect(computerIdOfCreateResult({ provider_state: 'DONE', output })).toBe(output.computerId);
+    expect(computerIdOfCreateResult({ provider_state: 'ERROR', output })).toBeNull();
+  });
+
   it('reads none from a refusal, an empty or malformed result', () => {
     for (const result of [null, undefined, '', 'not json', '[1]', 42, { error: { code: 'COMPUTER_LIMIT_REACHED' } },
       { computerId: '' }, { computerId: 7 }, { content: [] }, { content: [{ type: 'text', text: '{' }] }]) {

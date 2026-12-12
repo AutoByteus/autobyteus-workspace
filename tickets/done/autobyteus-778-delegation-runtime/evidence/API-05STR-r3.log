@@ -1,0 +1,8 @@
+API-05STR Sat Dec 12 18:51:10 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 98580c7e2e (product 528da999bf) / 1-min load 16.19
+pnpm -C autobyteus-server-ts typecheck
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 15.1s
+[typecheck] server tests (tsconfig.tests.json): 857 errors, exit 2, 52.5s
+[typecheck] production errors: 0; test-file errors: 857 in 280 files (baseline 857 in 280 files)
+[typecheck] PASS
+exit 0

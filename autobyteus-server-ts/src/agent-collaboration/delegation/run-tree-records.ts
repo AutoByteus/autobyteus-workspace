@@ -1,5 +1,5 @@
 import type { CollaborationLaunchConfigurationSourceDto } from "@autobyteus/collaboration-stream-contracts";
-import type { LaunchConfigurationSource } from "../domain/launch-configuration-source.js";
+import { effectiveMemberLaunchSource, type LaunchConfigurationSource } from "../domain/launch-configuration-source.js";
 import type { RemoteAgentLaunch } from "../../run-history/domain/run-execution-tree-shared-records.js";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
 import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadata-store.js";
@@ -48,6 +48,7 @@ export type ChildRowProjection = Readonly<{ rowOf(row: SubtreeRow): Promise<Chil
 
 /** A recorded launch source on the wire (the rows carry it as the views did). */
 export const launchSourceDtoOf = (value: LaunchConfigurationSource): CollaborationLaunchConfigurationSourceDto => {
+  if (value.origin === "delegator") return { origin: value.origin, chooser: value.chooser, fallbacks: [] };
   const fallbacks = value.fallbacks.map(({ layer, runtimeKind, llmModelIdentifier, reason, detail }) =>
     ({ layer, runtimeKind, llmModelIdentifier, reason, detail }));
   return (value.origin === "model_router"
@@ -97,7 +98,7 @@ export const localChildRecord = async (child: DelegatedChild, memoryDir: string,
     members: Object.freeze(own.members.map((member) => {
       const recorded = nodes.find((node) => node.agentRunId === member.agentRunId);
       return Object.freeze({ ...member,
-        launch: recorded ? launchRecordOf(recorded.launchConfiguration, recorded.launchSource ?? team.defaultLaunchSource, Boolean(recorded.launchSource)) : null });
+        launch: recorded ? launchRecordOf(recorded.launchConfiguration, effectiveMemberLaunchSource(recorded, team), Boolean(recorded.launchSource)) : null });
     })),
   });
 };

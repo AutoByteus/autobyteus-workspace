@@ -1,0 +1,5 @@
+API-08B Sat Dec 12 22:08:57 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 17.99
+pnpm -C autobyteus-web build:mobile-web
+exit 0
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-web/dist-mobile/public

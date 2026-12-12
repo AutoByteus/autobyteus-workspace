@@ -1,0 +1,42 @@
+API-05U Sat Dec 12 17:49:57 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root b32b5d5bd2 (528da999bf) / 1-min load 28.68
+pnpm -C autobyteus-server-ts test:unit --maxWorkers=4
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+TypeError: Cannot read properties of undefined (reading 'map')
+ Test Files  1 failed | 1235 passed | 5 skipped (1241)
+      Tests  1 failed | 10602 passed | 9 skipped (10612)
+   Duration  1118.53s (transform 35.98s, setup 57.18s, import 522.24s, tests 407.57s, environment 1.03s)
+exit 1
+(node:2571) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2620) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3470) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ Object.local src/agent-collaboration/execution/task/delegated-launch-list.ts:23:24
+     21|   local({ address, source }: LocalDelegationPlacement): DelegatedLaunc…
+     22|     return source.kind === "agent" ? [entry(address, source.launchConf…
+     23|       : source.members.map(member => entry(member.address, member.laun…
+       |                        ^
+     24|         effectiveMemberLaunchSource(member, source)));
+     25|   },
+ ❯ TaskDelegation.toNewRun src/agent-collaboration/execution/task/task-delegation.ts:320:75
+ ❯ TaskDelegationToolService.delegateTask src/agent-tools/task-delegation/task-delegation-tool-service.ts:28:33
+ ❯ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts:206:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1235 passed | 5 skipped (1241)
+      Tests  1 failed | 10602 passed | 9 skipped (10612)
+   Start at  17:49:57
+   Duration  1118.53s (transform 35.98s, setup 57.18s, import 522.24s, tests 407.57s, environment 1.03s)
+
+ ELIFECYCLE  Command failed with exit code 1.

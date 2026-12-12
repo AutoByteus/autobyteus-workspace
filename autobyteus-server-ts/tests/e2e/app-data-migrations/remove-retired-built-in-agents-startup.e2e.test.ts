@@ -62,7 +62,13 @@ const exists = (target: string) => fs.lstat(target).then(() => true, () => false
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, {
+    HOME: path.join(root, "home"),
+    // Prisma's detached checkpoint cache writer can outlive Studio and race removal of the test HOME.
+    CHECKPOINT_DISABLE: "1",
+    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+    LMSTUDIO_HOSTS: "http://127.0.0.1:1",
+  });
 };
 
 const setupRoot = async () => {

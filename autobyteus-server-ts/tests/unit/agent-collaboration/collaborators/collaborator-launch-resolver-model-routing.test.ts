@@ -1,3 +1,4 @@
+import { RuntimeChoiceCheck } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { describe, expect, it, vi } from "vitest";
 import { CollaboratorLaunchResolver } from "../../../../src/agent-collaboration/collaborators/collaborator-launch-resolver.js";
 import type { CollaboratorDefinitionPlan } from "../../../../src/agent-collaboration/collaborators/collaborator-entry-builder.js";
@@ -55,7 +56,9 @@ const resolverWith = (port: { openDelegation(): Promise<DelegationRouting | null
   const validateMany = vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string } }[]) =>
     inputs.map(({ selection }) => ({ kind: "valid", selection: { llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig } })));
   const validator = { validate: vi.fn(), validateMany } as unknown as RunModelSelectionValidator;
-  return new CollaboratorLaunchResolver({ usability: new LaunchUsabilityCheck({ availability, validator }), router: port });
+  const usability = new LaunchUsabilityCheck({ availability, validator });
+  const choiceCheck = new RuntimeChoiceCheck({ usability, reader: { read: async () => null } });
+  return new CollaboratorLaunchResolver({ usability, choiceCheck, router: port });
 };
 
 describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () => {
@@ -63,7 +66,7 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
     const { port, requests } = router();
     const { plans: [plan], modelRoutingOn } = await resolverWith(port).resolve([team({
       solution_designer: cfg("claude_agent_sdk", "sonnet"), implementation_engineer: null, code_reviewer: null,
-    })], inherited, WORK);
+    })], inherited, WORK, null);
     expect(modelRoutingOn).toBe(true);
     expect(requests).toHaveLength(1);
     expect(requests[0]).toMatchObject({
@@ -90,7 +93,7 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
     const { port, requests } = router({ facts: nodeFacts({ codexBlocked: true }) });
     const { plans: [plan] } = await resolverWith(port).resolve([team({
       implementation_engineer: cfg("codex_app_server", "gpt-sol"), code_reviewer: cfg("antigravity_cli", "gemini"),
-    })], inherited, WORK);
+    })], inherited, WORK, null);
     expect(requests[0]!.agents.map((asked) => asked.skipped)).toEqual([
       [{ layer: "agent_default", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", detail: "gpt-sol is blocked until 2026-10-30 20:57 UTC (weekly)." }],
       [{ layer: "agent_default", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", detail: "Antigravity CLI isn't signed in on the node the agent would run on (sign in to Antigravity CLI in Settings → Agent Runtimes for that node)." }],
@@ -101,17 +104,17 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
 
   it("AC-002 / DEC-022: with Model Routing off a blocked default is used as today; nothing is routed", async () => {
     const { plans: [plan], modelRoutingOn } = await resolverWith({ openDelegation: async () => null })
-      .resolve([agent(cfg("codex_app_server", "gpt-sol"))], inherited, WORK);
+      .resolve([agent(cfg("codex_app_server", "gpt-sol"))], inherited, WORK, null);
     expect(modelRoutingOn).toBe(false);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "codex_app_server" }, launchSource: { origin: "agent_default", fallbacks: [] } });
   });
 
   it("§ 3.2: a runtime-only default is routed on its runtime while the router is active; otherwise skipped as incomplete", async () => {
     const active = router();
-    await resolverWith(active.port).resolve([agent(cfg("codex_app_server", null))], inherited, WORK);
+    await resolverWith(active.port).resolve([agent(cfg("codex_app_server", null))], inherited, WORK, null);
     expect(active.requests[0]!.agents[0]).toMatchObject({ requiredRuntime: "codex_app_server", skipped: [] });
     const { plans: [plan] } = await resolverWith(router({ notActiveReason: "the router has no runtime/model" }).port)
-      .resolve([agent(cfg("codex_app_server", null))], inherited, WORK);
+      .resolve([agent(cfg("codex_app_server", null))], inherited, WORK, null);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "claude_agent_sdk" }, launchSource: { origin: "inherited" } });
     expect(entryPlanLaunchNotes(plan!)).toEqual([
       "Writer: its agent default Codex App Server / (no model) could not be used (It names no model); it runs on Claude Agent SDK / sonnet (inherited from the run).",
@@ -121,7 +124,7 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
 
   it("E8 / SCN-002: the router fails here: the asked agents run on the delegating run's launch with a router-failed note", async () => {
     const { plans: [plan] } = await resolverWith(router({ outcome: { kind: "failed", reason: "no valid answer within 40 seconds" } }).port)
-      .resolve([agent(null)], inherited, WORK);
+      .resolve([agent(null)], inherited, WORK, null);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
       launchSource: { origin: "inherited", fallbacks: [{ layer: "model_router", reason: "router_failed", detail: "no valid answer within 40 seconds" }] } });
     expect(entryPlanLaunchNotes(plan!)).toEqual([
@@ -130,18 +133,18 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
   });
 
   it("§ 6, SCN-004: on a peer, no default and no active router refuses with the router state; a failed router refuses as MODEL_ROUTER_FAILED", async () => {
-    const off = resolverWith({ openDelegation: async () => null }).resolve([agent(null)], peerBase, WORK);
+    const off = resolverWith({ openDelegation: async () => null }).resolve([agent(null)], peerBase, WORK, null);
     await expect(off).rejects.toBeInstanceOf(CollaboratorNoDefaultLaunchError);
     await expect(off).rejects.toMatchObject({ routerState: { kind: "off" } });
-    await expect(resolverWith(router({ notActiveReason: "Codex is signed out" }).port).resolve([agent(null)], peerBase, WORK))
+    await expect(resolverWith(router({ notActiveReason: "Codex is signed out" }).port).resolve([agent(null)], peerBase, WORK, null))
       .rejects.toMatchObject({ routerState: { kind: "not_active", reason: "Codex is signed out" } });
-    const failed = resolverWith(router({ outcome: { kind: "failed", reason: "the Model Router was busy" } }).port).resolve([agent(null)], peerBase, WORK);
+    const failed = resolverWith(router({ outcome: { kind: "failed", reason: "the Model Router was busy" } }).port).resolve([agent(null)], peerBase, WORK, null);
     await expect(failed).rejects.toBeInstanceOf(CollaboratorRouterFailedError);
     await expect(failed).rejects.toMatchObject({ agentName: "Writer", failure: "the Model Router was busy" });
   });
 
   it("E5: on a peer with an active router, every member is routed from that node's facts; the Team's recorded default is the coordinator's", async () => {
-    const { plans: [plan] } = await resolverWith(router().port).resolve([team({ solution_designer: null, implementation_engineer: null })], peerBase, WORK);
+    const { plans: [plan] } = await resolverWith(router().port).resolve([team({ solution_designer: null, implementation_engineer: null })], peerBase, WORK, null);
     if (plan!.kind !== "agent_team") throw new Error("team expected");
     expect(plan!.members.every((member) => member.launchSource?.origin === "model_router" && member.launchConfiguration.workspaceRootPath === "/temp")).toBe(true);
     expect(plan!.defaultLaunchSource).toMatchObject({ origin: "model_router" });

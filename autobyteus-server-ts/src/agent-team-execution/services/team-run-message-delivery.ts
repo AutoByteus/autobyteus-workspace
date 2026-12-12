@@ -1,3 +1,5 @@
+import { choiceTargetOfSnapshot } from "../../agent-collaboration/runtime-choice/runtime-choice-matching.js";
+import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import { CollaborationContractError } from "../../agent-collaboration/domain/collaboration-contract-error.js";
 import { NOT_AN_AGENT_OF_THIS_RUN, type CrossRunAcceptInput } from "../../agent-collaboration/communication/cross-run-accept-input.js";
 import type { WorkPacket } from "../../agent-collaboration/execution/task/task-delegation.js";
@@ -231,54 +233,57 @@ export class TeamRunMessageDelivery {
   }
 
   /** `delegate_task(address)`: refuses the sender's own Team (CM-1), then a configured Agent (the team's, else one step 2 reaches), then the catalog. */
-  resolveDelegationPlacement(sender: CollaborationMemberExecutionIdentity, recipientAddress: string, work: DelegationWork, newDelegatedRunFolder: string | null): Promise<TeamDelegationPlacement> {
+  resolveDelegationPlacement(sender: CollaborationMemberExecutionIdentity, recipientAddress: string, work: DelegationWork, newDelegatedRunFolder: string | null, choice: RuntimeChoice | null): Promise<TeamDelegationPlacement> {
     const address = this.recipients.requireNonRootAddress(recipientAddress);
     const space = this.addressSpace();
-    if (space) return this.resolveContainedDelegationPlacement(space, sender, address, work, newDelegatedRunFolder);
     return resolveDelegationPlacement({
-      port: this.options.getIndex(),
+      port: space ? { agentAddressOf: () => null, isOwnTeamAddress: () => false } : this.options.getIndex(),
       senderAgentRunId: sender.agentRunId,
       address,
       newDelegatedRunFolder,
-      resolveInRun: async () => {
-        try {
-          return this.recipients.resolveInRunDelegationPlacement(this.options.getIndex(), address);
-        } catch (error) {
-          // Beyond the team's own placements: a configured placement its address step 2 reaches (SR-059).
-          if (!(error instanceof CollaborationContractError) || error.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
-          const reached = await this.options.collaborators.reachedPlacementAt(address);
-          if (reached) return reached;
-          throw error;
-        }
-      },
-      catalogSource: (workspaceRootPath) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath }),
+      resolveInRun: () => this.inRunPlacementAt(sender, address, space),
+      choice,
+      chooseOnSnapshot: input => this.options.collaborators.chooseOnSnapshot(input),
+      catalogSource: (workspaceRootPath, choice) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath, choice }),
     });
   }
 
-  /**
-   * A Team unit's member's `delegate_task(address)` (R-1'', R-1''', MP-05): `P` and every `P/x` are its own Team (its own
-   * address `P/self` is itself), refused with CM-1's texts naming the address it gave; any other address is Org space: a
-   * unit of its Org that step 2 reaches (a delegated run of it, as the Org's configured placement answered before), else the catalog.
-   */
-  private async resolveContainedDelegationPlacement(space: ContainedTeamAddressSpace, sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress,
-    work: DelegationWork, newDelegatedRunFolder: string | null): Promise<TeamDelegationPlacement> {
-    const read = space.input(address);
-    if (read.kind === "member" && read.teamAddress === this.options.getIndex().agentAddressOf(sender.agentRunId)) {
-      throw new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED", selfDelegationRefusedMessage(address));
+  async describeTeam(sender: CollaborationMemberExecutionIdentity, address: string) {
+    const team = (await this.listAvailableAgents(sender)).find(item => item.address === address && item.kind === "agent_team");
+    return team ? this.delegationTargetAt(sender, team.address) : null;
+  }
+
+  private async delegationTargetAt(sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress) {
+    try {
+      const placement = await this.inRunPlacementAt(sender, address);
+      return placement.kind === "agent_team" ? choiceTargetOfSnapshot(address, placement.source) : null;
+    } catch (error) {
+      if (!(error instanceof CollaborationContractError) || error.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
+      return this.options.collaborators.catalogChoiceTarget(address);
     }
-    if (read.kind !== "org") throw new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED", ownTeamDelegationRefusedMessage(address));
-    return resolveDelegationPlacement({
-      port: { agentAddressOf: () => null, isOwnTeamAddress: () => false },
-      senderAgentRunId: sender.agentRunId,
-      address,
-      newDelegatedRunFolder,
-      resolveInRun: async () => {
-        const reached = await this.options.collaborators.reachedPlacementAt(address);
-        if (reached) return reached;
-        throw new CollaborationContractError("COLLABORATION_TARGET_NOT_FOUND", delegationTargetUnavailableMessage(address));
-      },
-      catalogSource: (workspaceRootPath) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath }),
-    });
+  }
+
+  private async inRunPlacementAt(sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress,
+    space = this.addressSpace()): Promise<TeamDelegationPlacement> {
+    if (space) {
+      // A contained team uses Org addresses. P and P/x are its own team; P/self is the sender.
+      const read = space.input(address);
+      if (read.kind === "member" && read.teamAddress === this.options.getIndex().agentAddressOf(sender.agentRunId)) {
+        throw new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED", selfDelegationRefusedMessage(address));
+      }
+      if (read.kind !== "org") throw new CollaborationContractError("COLLABORATION_SELF_TARGET_REJECTED", ownTeamDelegationRefusedMessage(address));
+      const reached = await this.options.collaborators.reachedPlacementAt(address);
+      if (reached) return reached;
+      throw new CollaborationContractError("COLLABORATION_TARGET_NOT_FOUND", delegationTargetUnavailableMessage(address));
+    }
+    try {
+      return this.recipients.resolveInRunDelegationPlacement(this.options.getIndex(), address);
+    } catch (error) {
+      if (!(error instanceof CollaborationContractError) || error.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
+      const reached = await this.options.collaborators.reachedPlacementAt(address);
+      if (reached) return reached;
+      throw error;
+    }
   }
 
   /** `list_available_agents` (DS-001): read-only. */

@@ -1,6 +1,7 @@
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
 import {
+  type MemberTeamReader,
   MemberCollaborationContext,
   MemberExecutionContext,
 } from "../../agent-collaboration/execution/domain/member-execution-context.js";
@@ -39,6 +40,7 @@ export class MemberExecutionContextBuilder {
     agentNode: TeamRunAgentNode;
     deliverInterAgentMessage: InterAgentMessageDeliveryHandler;
     /** The root's `list_available_agents` for this member; absent in application-owned runs. */
+    describeTeam?: ((identity: CollaborationMemberExecutionIdentity, address: string) => ReturnType<MemberTeamReader>) | null;
     listAvailableAgents?: ((identity: CollaborationMemberExecutionIdentity) => Promise<readonly AvailableCollaborator[]>) | null;
     taskCapability: MemberTaskCapability;
     /** The TeamRun hosting the Agent (a delegated Team run); absent for the root TeamRun's own members. */
@@ -84,6 +86,7 @@ export class MemberExecutionContextBuilder {
         messageType: message.messageType,
         referenceFiles: message.referenceFiles ? [...message.referenceFiles] : null,
       }),
+      describeTeam: input.describeTeam ? address => input.describeTeam!(identity, address) : null,
       listAvailableAgents: input.listAvailableAgents ? () => input.listAvailableAgents!(identity) : null,
     });
     const summary = scope.instructionDefinition

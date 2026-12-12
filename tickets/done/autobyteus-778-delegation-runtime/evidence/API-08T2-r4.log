@@ -1,0 +1,49 @@
+API-08T2 Sat Dec 12 21:43:14 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root cbddc6aef7 (product 0c4216d01b) / 1-min load 74.64
+bash -ec cd\ autobyteus-web\;\ SPACE_28=v2\ node\ --import\ \"\$1/observe.mjs\"\ tests/e2e/mobile-shell-probe.mjs\ --cases=MSP-28\ --output-dir=\"\$1/phoneT2\" _ /tmp/api778.WwySga
+Time-only hook at isolated test server epsilon (not alpha/beta); no fixture bytes or responses changed:
+1. Run existing MSP-28 using the test-owned phone stack. Observe phone response method, route category, file suffix, status, ENOENT only. Never log headers, bodies or credentials.
+2. Schedule existing concurrent operations in dist/api/rest/context-files.js GET /drafts/* and dist/context-files/services/context-file-finalization-service.js (Node --import with registerHooks for this diagnostic only). On the GET after getDraftFilePath succeeds for a png, delay 80ms, signal pending move and await it. Just before moveFileSafely for a PNG, wait for that signal up to 600ms, do the original move, release the read and wait 120ms before continuing. All actual response and UI logic intact. 08T same schedule except no initial GET delay: race was on immediate viewer tap instead of thumbnail.
+3. At 2.5s after Send count the actual rendered thumbnail img and attachment chips. Leave existing 60s timeout and assertions intact. Temporary hooks removed; ordinary reproducer: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-28 --output-dir=<fresh> (timing dependent).
+Unmodified code paths checked by git diff --name-only a8d348cd22..cbddc6aef7 -- autobyteus-server-ts/src/{context-files,api/rest} autobyteus-web/{components/conversation/{UserMessage,MessageAttachmentThumbnail}.vue,stores/{agentRunStore,contextFileUploadStore}.ts,composables/useAuthorizedObjectUrl.ts,utils/contextFiles,services/runSubmission,tests/e2e/mobile-file-open-cases.mjs}: 0 paths.
+TRACE28 1797108263130 finalize
+TRACE28 1797108263210 draft exists
+TRACE28 1797108263211 renamed
+TRACE28 1797108263211 resume read
+exit 1
+[mobile-shell] MSP-28 …
+TRACE28 1797108263098 send
+TRACE28 1797108263265 GET draft png 500 ENOENT
+TRACE28 1797108263337 POST file finalize 200
+TRACE28 1797108265600 after-send { sent: true, thumbs: 0, chips: 4 }
+[mobile-shell] MSP-28 Fail: Timed out waiting for the sent thumbnail loaded
+mobile-shell probe: Fail
+{
+  "startedAt": "2026-12-12T20:43:14.919Z",
+  "finishedAt": "2026-12-12T20:45:27.090Z",
+  "result": "Fail",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "summary": {
+    "cases": {
+      "MSP-28": "Fail"
+    },
+    "unknownBrowserErrors": 1
+  },
+  "details": {
+    "MSP-28": {
+      "result": "Fail",
+      "seconds": 63.4,
+      "error": "Timed out waiting for the sent thumbnail loaded",
+      "details": null
+    }
+  },
+  "unknown": [
+    [
+      "MSP-28",
+      "phone-epsilon console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  ]
+}

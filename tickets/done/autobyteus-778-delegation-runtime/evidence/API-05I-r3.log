@@ -1,0 +1,9 @@
+API-05I Sat Dec 12 18:10:58 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 4e1ee6f7fc (product 528da999bf) / 1-min load 27.63
+pnpm -C autobyteus-server-ts test:integration --maxWorkers=4
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+> node ./scripts/integration-test-prerequisites.mjs check && vitest run tests/integration .integration.test.ts --maxWorkers=4
+Integration test prerequisites are present.
+ Test Files  103 passed | 21 skipped (124)
+      Tests  603 passed | 72 skipped (675)
+   Duration  256.66s (transform 13.45s, setup 6.27s, import 126.35s, tests 109.03s, environment 8ms)
+exit 0
