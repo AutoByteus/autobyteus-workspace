@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-010 | Design (note) | 808's revised mechanism (draft, 808 SR-003) | PTM 2026-12-12; P-2d | Design Ready, except the folder layout | Design Ready; folder layout per 808's draft, within the escalation trigger | UC-004 (VM side) | note; PTM and implementation told |
 | SR-009 | Mixed (note) | the founder rejected 808's `/host/<dir>` | PTM 2026-12-12 | Design Ready | Design Ready, except the folder layout (waits for 808) | UC-004 (VM side), AC-002/003/007 live | revision note; PTM and implementation told |
 | SR-008 | Design | Implementation Design Impact: file size | implementation 2026-12-12 | Design Ready | Design Ready (revised) | none (structure only) | exception recorded; reviewer told |
 | SR-007 | Design | ARCH-REV-001 Fail (Design Impact) | AR27-001, AR27-002 | Design Ready | Design Ready (revised) | REQ-002, AC-006, UC-002; AC-002/003/007 verification | design-spec revised; back to review |
@@ -127,3 +128,16 @@
   - The build table, pins, host check, 9p `mmap` and socket limit are unaffected.
 - Facts sent to the PTM for 808: Lima refuses system paths as mount points (a place in the VM is still needed), and mounts are fixed at each boot (a folder added while the VM runs reaches it at the next engine start). The second is read in Lima's model and 770's design and measured for boots in P-2c; adding a folder to a running VM was not measured.
 - Next action: wait for 808's approved mechanism; then revise the folder parts if its C-2 differs, and route as the rules say.
+
+### SR-010 — 808's revised mechanism (draft) and P-2d
+
+- Phase: Design (a note). Classification: within the escalation trigger. Only each folder's mount point comes from C-2, as SR-006 planned and ARCH-REV-002 passed, so no new architecture review.
+- Trigger: the PTM, 2026-12-12, with 808's revised requirements (808 SR-003, a draft until the founder approves).
+  - Option A is dropped.
+  - `~/AutoByteus Shared` is always shared, writable.
+  - Other folders are shared only through the user's list, with access "Can read" or "Can read and change".
+  - C-2 is `hostFolders: [{ path, writable, mountPoint }]`, with `mountPoint` from core's `vmPathOf` under `/host`.
+  - The package's `mountPointOf` returns `mountPoint` after checking it.
+- Evidence: P-2d (`evidence/P-2d/summary.md`, Measured). A mount point with a space works on Linux 9p with the pinned image, because its cloud-init escapes it. Lima's own repair is virtiofs-only, and reading it alone had suggested a silent empty mount.
+- Code: at the rebase `vmYaml` calls `mountPointOf`. No other change.
+- Next action: wait for the founder's approval of 808. If the approved C-2 differs beyond each folder's mount point, the design goes back through review.
