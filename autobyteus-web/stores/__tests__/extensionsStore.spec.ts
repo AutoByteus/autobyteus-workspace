@@ -118,6 +118,16 @@ describe('extensionsStore (Settings → Extensions of this window\'s node)', () 
     expect(store.pending).toEqual({})
   })
 
+  it('answers whether the node removed an extension (autobyteus-808: the Computer Engine\'s Remove forgets on it)', async () => {
+    queryMock.mockResolvedValue(list([installed()]))
+    const store = useExtensionsStore()
+    await store.open()
+    mutateMock.mockRejectedValueOnce(new Error('The extension could not be stopped.'))
+    expect(await store.remove('voice-input')).toBe(false)
+    mutateMock.mockResolvedValueOnce({ data: { removeExtension: item() } })
+    expect(await store.remove('voice-input')).toBe(true)
+  })
+
   it('reads the log and calls a page action on this window\'s node', async () => {
     queryMock.mockResolvedValueOnce({ data: { extensionLog: ['2026-11-26T10:00:00.000Z install: done'] } })
     const store = useExtensionsStore()

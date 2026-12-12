@@ -538,7 +538,8 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   Restart now) and **Computers** (`ComputersManager.vue`, `stores/managedComputersStore.ts`: the kept computers with
   New computer, Open, Start, Stop, Edit and Delete, and the agents' temporary computers with Close; a computer With
   AutoByteus also offers Open its AutoByteus, which adds its node to this app's nodes with an access code and opens
-  its window, `composables/useControlledComputerNodes.ts`). In another window than this node's own, the panels say
+  its window, `composables/useControlledComputerNodes.ts`; Delete, and the engine's Remove once it succeeded, remove
+  that node from Controlled nodes through the list's own removal, with this app's credential). In another window than this node's own, the panels say
   the computers are managed in that node's own app. Off, Update and Remove stop the kept computers and remove the
   temporary ones; Update asks first and names what stops; Remove names the kept computers it forgets. Where no build exists (a Windows PC, an Intel Mac) the card says so with its platforms; on a node in a
   container it is "Not available on this node": "This node runs in Docker; Computer Engine works for AutoByteus

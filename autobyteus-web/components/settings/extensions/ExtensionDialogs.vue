@@ -35,7 +35,7 @@
         <p v-if="removeItem.id === 'computer-engine'" class="mt-2 text-sm leading-6 text-gray-600">{{ t('computerEngine.removeStays') }}</p>
         <div class="mt-6 flex justify-end gap-2">
           <button ref="removeCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="store.removeFor = null">{{ t('extensions.dialog.cancel') }}</button>
-          <button type="button" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" data-testid="extension-remove-confirm" @click="store.remove(removeItem.id)">{{ t('extensions.remove.confirm') }}</button>
+          <button type="button" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" data-testid="extension-remove-confirm" @click="confirmRemove(removeItem.id)">{{ t('extensions.remove.confirm') }}</button>
         </div>
       </div>
     </div>
@@ -86,6 +86,9 @@ const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
   : item.id === 'computer-engine'
     ? t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value })
     : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
+
+/** The Computer Engine's Remove also forgets its kept computers' nodes (DS-016b); another extension is removed alone. */
+const confirmRemove = (id: string) => (id === 'computer-engine' ? computers.confirmRemoveEngine() : store.remove(id));
 
 watch(() => store.logFor, async (value) => { copied.value = false; if (value) { await nextTick(); logClose.value?.focus(); } });
 watch(() => store.removeFor, async (value) => {

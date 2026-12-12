@@ -8,7 +8,9 @@ const client = vi.hoisted(() => ({
 }));
 const ensure = vi.hoisted(() => vi.fn(async () => true));
 const follow = vi.hoisted(() => vi.fn(async () => undefined));
+const forget = vi.hoisted(() => vi.fn(async () => undefined));
 const updateExtension = vi.hoisted(() => vi.fn(async () => undefined));
+const removeExtension = vi.hoisted(() => vi.fn(async () => true));
 const endpoints = vi.hoisted(() => ({ rest: 'http://node-a.example:8001/rest' }));
 
 vi.mock('~/utils/computersClient', async (importOriginal) => ({
@@ -18,8 +20,8 @@ vi.mock('~/utils/computersClient', async (importOriginal) => ({
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ getBoundEndpoints: () => endpoints, isEmbeddedWindow: true }),
 }));
-vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => ({ update: updateExtension }) }));
-vi.mock('~/composables/useControlledComputerNodes', () => ({ useControlledComputerNodes: () => ({ ensure, follow }) }));
+vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => ({ update: updateExtension, remove: removeExtension }) }));
+vi.mock('~/composables/useControlledComputerNodes', () => ({ useControlledComputerNodes: () => ({ ensure, follow, forget }) }));
 
 type Shape = { computerId: string; kind?: 'plain' | 'autobyteus'; state?: string; folders?: string[]; progress?: unknown };
 const kept = (name: string, { computerId, kind = 'plain', state = 'stopped', folders = [], progress = null }: Shape) => ({
@@ -41,7 +43,10 @@ beforeEach(() => {
   client.list.mockImplementation(async () => answer());
   ensure.mockClear();
   follow.mockClear();
+  forget.mockClear();
   updateExtension.mockClear();
+  removeExtension.mockReset();
+  removeExtension.mockResolvedValue(true);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -145,6 +150,33 @@ describe('managedComputersStore', () => {
     expect(client.remove.mock.calls.map((call) => call[1])).toEqual(['c1']);
     expect(client.close.mock.calls.map((call) => call[1])).toEqual(['t1']);
     expect([store.deleteFor, store.closeFor]).toEqual([null, null]);
+  });
+
+  it('a deleted computer With AutoByteus takes its node entry with it; a refused Delete keeps it (DS-011)', async () => {
+    computers = [kept('Books', { computerId: 'c1', kind: 'autobyteus' }), kept('Research', { computerId: 'c2' })];
+    const store = useManagedComputersStore();
+    await store.refresh();
+    client.remove.mockRejectedValueOnce(refusal('COMPUTER_NOT_FOUND'));
+    store.deleteFor = 'c1';
+    await store.confirmDelete();
+    expect(forget).not.toHaveBeenCalled();
+    store.deleteFor = 'c1';
+    await store.confirmDelete();
+    store.deleteFor = 'c2';
+    await store.confirmDelete();
+    expect(forget.mock.calls).toEqual([['srv_c1']]);
+  });
+
+  it("the engine's Remove forgets the kept computers' node entries once it is removed, and none when it is not (DS-016b)", async () => {
+    computers = [kept('Books', { computerId: 'c1', kind: 'autobyteus' }), kept('Research', { computerId: 'c2' }), kept('Notes', { computerId: 'c3', kind: 'autobyteus' })];
+    const store = useManagedComputersStore();
+    await store.refresh();
+    removeExtension.mockResolvedValueOnce(false);
+    await store.confirmRemoveEngine();
+    expect(forget).not.toHaveBeenCalled();
+    await store.confirmRemoveEngine();
+    expect(removeExtension.mock.calls).toEqual([['computer-engine'], ['computer-engine']]);
+    expect(forget.mock.calls).toEqual([['srv_c1'], ['srv_c3']]);
   });
 
   it('counts as running while the engine restarts, and marks the restart when it is done', async () => {

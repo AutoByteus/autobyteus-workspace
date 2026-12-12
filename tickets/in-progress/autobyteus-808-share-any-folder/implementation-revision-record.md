@@ -8,6 +8,7 @@ changed the code.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design spec after ARCH-REV-002 (Pass), round 1 | N/A | `Initial Baseline` | SR-001…SR-019, ARCH-REV-001, ARCH-REV-002 | Implemented in three repositories; handed to code review |
+| IR-002 | Code Reviewer, `code-review-report.md` CRR-001 (Fail), round 2; Solution Designer SR-020 | CR-1, CR-2, CR-3, CR-4; CR-5 (as SR-020) | `Local Fix` (CR-1…CR-4); `Design Revision Applied` (CR-5, SR-020) | SR-020, DEC-039, CRR-001 | Fixed; back to code review for the delta |
 
 ## Revision Entries
 
@@ -49,3 +50,47 @@ changed the code.
 - Next recipient or routing: the recipient `get_handoff_rules` returns for a Large/High implementation (code review).
 - Remaining limitations or risks: the handoff's Known Risks; UIS-006 (the computer window's empty Agents view) not
   built, an open point for the Solution Designer; the live Mac run (the release gate) waits for the founder's word.
+
+### IR-002 — CRR-001 local fixes and SR-020 (UIS-006)
+
+- Triggering role, report path, and round: Code Reviewer (`/code_reviewer`), `code-review-report.md` CRR-001 (Fail,
+  reviewed superrepo `32984bde4e`, extensions `a0eb4a5`, skills `c30007e`), round 2; Solution Designer
+  (`/solution_designer`) SR-020 / DEC-039 at `55f2f2ef1e` for CR-5.
+- Triggering finding IDs: CR-1, CR-2, CR-3, CR-4; CR-5 through SR-020.
+- Classification: `Local Fix` (CR-1…CR-4); the SR-020 design revision implemented (CR-5).
+- Prior authoritative result: IR-001, Fail at code review (CRR-001).
+- Current authoritative result: the five findings addressed; ready for the code reviewer's delta review.
+- Related solution revision IDs: SR-020 (DEC-039). Architecture review: N/A (no architecture change). Code review:
+  CRR-001. API/E2E: N/A. Delivery: N/A.
+- Why this revision is recorded: the code review's local fixes and the design's owner for UIS-006.
+- Approved behavior or requirement IDs affected: UC-016, UC-001 (`COMPUTER_IMAGE_UNKNOWN`, C-E); UC-021 and DS-011,
+  DS-016b (the node's entry leaves the desktop's list); UIS-006 (VIS-049, VIS-052).
+- Implementation delta:
+  - CR-1: `src/computers/computer-docker.ts` `pullImage`: a pull the daemon refuses before streaming (non-200) is
+    read whole and its JSON `message` is the reason (`daemonMessageOf`; the body itself when not JSON, `HTTP <code>`
+    when empty); every rejection carries the daemon's reason alone, so `computer-image-pulls.ts` words it once and its
+    `UNKNOWN_IMAGE` test sees `manifest unknown` again. The container spec's doc comment moved back above its type.
+    New `tests/unit/computers/computer-docker-pull.test.ts`: a scripted Engine API on a unix socket (progress,
+    a 404 body, an in-stream error) and `ComputerImagePulls` on it (`COMPUTER_IMAGE_UNKNOWN`; an offline reason stated
+    once). Four of its five tests fail on `32984bde4e`'s `computer-docker.ts`.
+  - CR-2: `composables/useControlledComputerNodes.ts` `forget(nodeId)` (the entry of that node, removed with
+    `nodeStore.removeRemoteNode`, the list's own removal with the credential; a failure logged);
+    `stores/managedComputersStore.ts` `confirmDelete` forgets the deleted computer's node after the node accepted the
+    Delete, and the new `confirmRemoveEngine` forgets every kept computer's node once the engine's Remove succeeded;
+    `stores/extensionsStore.ts` `remove` answers whether it was removed; `ExtensionDialogs.vue` sends the Computer
+    Engine's Remove through `confirmRemoveEngine`. Specs: the store (Delete, a refused Delete, Remove removed or not),
+    the composable (new), the extensions store's answer, the dialog's routing (new). Docs: `computers.md`,
+    `autobyteus-web/docs/settings.md`.
+  - CR-3: `ComputerStopReason` deleted from `computer-lifecycle.ts`.
+  - CR-4: the `ComputerManager` deps comment says that outside a start the three calls go through
+    `engine.whenRunning`, and that a kept computer's start calls `remove` directly for its rebuild.
+  - CR-5 / SR-020: new `components/agents/NodeAgentsEmpty.vue` (the mock's `ComputerAgentsEmpty.vue` at `0ef290c6`,
+    same markup, keys `computers.using.emptyTitle`, `emptyLine`, `newAgent` in en and zh-CN); `AgentList.vue`'s empty
+    branch shows it with no search text in a window that is not this computer's own, named by
+    `nodeStore.getEntryById(windowNode.entryId)`, `create` → `navigate {view: 'create'}`; otherwise today's empty
+    state. Specs in `AgentList.spec.ts`; `autobyteus-web/docs/agent_management.md`.
+- Changed files or areas: the files named above; the handoff and this record.
+- Local validation and result: the handoff's Checks Run, IMP-21…IMP-28.
+- Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
+- Remaining limitations or risks: as IR-001, without the UIS-006 open point; the pull path against a real daemon
+  stays with API/E2E.

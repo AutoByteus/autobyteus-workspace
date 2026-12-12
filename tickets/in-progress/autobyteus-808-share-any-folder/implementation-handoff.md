@@ -16,19 +16,19 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001, ARCH-REV-002)
-- Triggering rework report: N/A (initial round).
+- Triggering rework report: `<ticket>/code-review-report.md` CRR-001 (Fail; CR-1…CR-4 Local Fix, CR-5 → SR-020).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Local Fix` (round 2, after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: SR-001…SR-019
+- Current implementation revision ID: `IR-002` (IR-001 the baseline)
+- Related solution revision IDs: SR-001…SR-020 (SR-020 / DEC-039: UIS-006's owner)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-1, CR-2, CR-3, CR-4, CR-5
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -100,6 +100,9 @@ code review checks it against 580.** Its labelled sections, in order: 1 pins and
 | UC-022 | New release rebuild; port taken | `KeptComputers.start` → pull with `progress: release` → rebuild; new ports → `peers.changeAddress`; web `follow` updates the node entry | Unit: computer-kept |
 | UC-023 | Application computers unchanged, listed without actions | owner `run` + `application`; `studio-application-computer-service.ownerOf` reads `owner.runId`; kept → none | Unit: application-computers; web row |
 | UC-024 | Screens unchanged; stopped kept tile | `ComputersPanel.vue` + `StoppedComputerTile.vue` | Web ComputersPanel spec |
+| UC-021 (DS-011), DS-016b | Delete, and the engine's Remove once it succeeded, take the computer's node out of the desktop's list (CR-2) | `managedComputersStore.confirmDelete` / `confirmRemoveEngine` → `useControlledComputerNodes.forget` → `nodeStore.removeRemoteNode`; `ExtensionDialogs.vue` routes the engine's Remove | Store, composable, dialog specs; rendered R6e |
+| UC-016, UC-001 (C-E) | An unknown image refuses `COMPUTER_IMAGE_UNKNOWN`; another pull failure states the daemon's reason once (CR-1) | `ComputerDocker.pullImage` (a refused pull's `message`) → `ComputerImagePulls.prepare` | `computer-docker-pull.test.ts` (scripted socket) |
+| UIS-006 → VIS-049, VIS-052 (SR-020, DEC-039) | Another node's window with no agents names the node and offers New agent; this computer's window and a search with no matches unchanged | `AgentList.vue` empty branch → `NodeAgentsEmpty.vue` (`nodeStore.getEntryById(windowNode.entryId)`), `create` → `navigate {view: 'create'}` | `AgentList.spec`; rendered R10 |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
@@ -130,8 +133,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   serialized step's value, so the record queue waited on the engine's start; Restart now or the engine stopping
   during a start waited behind it (the unit test "stopping during the engine's start" timed out). The promise is now
   wrapped (`{ engineReady }`), as `computer-kept.ts` already did. The screen port is now taken before the node port.
-- Open point, UIS-006 (the computer window's empty Agents view): not built; the file mapping names no file for it, and
-  the computer's window shows its AutoByteus's existing Agents page. For the Solution Designer to decide.
+- Round 2 (CRR-001): CR-1 was a regression of the base's `COMPUTER_IMAGE_UNKNOWN` (the pull through the Engine API
+  dropped the daemon's `{"message"}` body); fixed and now covered by a scripted-socket test that fails on the old code.
+  The pull against a real daemon stays with API/E2E. UIS-006 is built (SR-020).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -143,7 +147,7 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   pure parts moved out (`computer-container-spec.ts`, `computer-views.ts`) and its work split by owner kind
   (`computer-temporary.ts`, `computer-kept.ts`) behind the one queue.
 - If challenged, routed as `Design Impact`: `N/A`
-- Evidence / notes: `computer-manager.ts` is 429 effective lines (494 before).
+- Evidence / notes: `computer-manager.ts` is 432 effective lines (494 before; +3 for CR-4's comment).
 
 ## Legacy / Compatibility Removal Check
 
@@ -154,7 +158,7 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   `RunComputer`, the `ComputersPanel.starting` text; the package's all-pins `isSetUp` and VM-recreating update. The old
   names remain only in sealed migrations and their tests, and in the records reader's test that an old-shape record is
   dropped.
-- Dead code in the touched files and modules removed: `Yes`
+- Dead code in the touched files and modules removed: `Yes` (round 2: `ComputerStopReason`, CR-3)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes` (owner union; `ComputerListItem` vs `UsableComputer` vs `ComputerSummary`, one
   per consumer)
@@ -162,8 +166,10 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
 - Deviations from a design principle decided during implementation: SR-019 (decided by the Solution Designer):
   `computer-engine/server/index.mjs` 570 effective lines, bound 580; splitting is FU-808-04.
 - Changed source implementation files stayed within size guardrails: `Yes`, except the SR-019 file. Largest others:
-  `electronApplication.ts` 497 (484 before, +13 for `open-folder`), `computer-manager.ts` 429, `NodeRow.vue` 428,
-  `build-studio-server.ts` 427, `computer-kept.ts` 378.
+  `electronApplication.ts` 497 (484 before, +13 for `open-folder`), `computer-manager.ts` 432, `NodeRow.vue` 428,
+  `build-studio-server.ts` 427, `computer-kept.ts` 378. Round 2: `computer-docker.ts` 270, `AgentList.vue` 269,
+  `managedComputersStore.ts` 253, `extensionsStore.ts` 204, `ExtensionDialogs.vue` 104, `useControlledComputerNodes.ts` 65,
+  `NodeAgentsEmpty.vue` 26.
 - Notes: the `dist/` folders of `autobyteus-application-sdk-contracts` and `autobyteus-application-backend-sdk` are
   untracked build output and are not committed.
 
@@ -189,8 +195,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
 Evidence: `<ticket>/evidence/implementation/`. Each file starts with its command, commit, environment and date. The
 commit tested is the working tree over each repository's base, committed unchanged as these commits:
 
-- `autobyteus-workspace-superrepo`: the commit that carries this handoff, on `ee0cab68fd` (the base `507a322ab2` plus
-  the Solution Designer's SR-019 docs).
+- `autobyteus-workspace-superrepo`: round 1 `32984bde4e` on `ee0cab68fd` (the base `507a322ab2` plus the Solution
+  Designer's SR-019 docs); round 2 (IMP-21…IMP-29) the commit that carries this revision, on `55f2f2ef1e` (CRR-001 and
+  SR-020 docs).
 - `autobyteus-extensions`: `a0eb4a5` on `ac4ed3d`.
 - `autobyteus-skills`: `c30007e` on `9473526`.
 
@@ -212,10 +219,23 @@ commit tested is the working tree over each repository's base, committed unchang
 | IMP-17 | `tsc -p electron/tsconfig.json --noEmit` (the build's config) | Electron main: `electronApplication.ts`, `preload.ts`, `types.d.ts` | Pass | `IMP-17-electron-build-typecheck.log` |
 | IMP-18 | Rendered self-check (first run) | see Frontend below | R1–R8 Pass; R9 Fail on fixture noise only (no URL recorded yet) | `IMP-18-render/` |
 | IMP-19 | Rendered self-check | see Frontend below | **Pass**, R1–R9; script `IMP-19-render/render.mjs`, cases and asked routes in `evidence.json` | `IMP-19-render/` |
+| IMP-21 | Server computers units, `--maxWorkers=4` (round 2) | `tests/unit/computers/` with the new `computer-docker-pull.test.ts` (CR-1) | Pass, 12 files, 136 tests; the new file run alone on `32984bde4e`'s `computer-docker.ts` fails 4 of 5 (shown in the round, not kept as a log) | `IMP-21-server-pull-and-computers-units.log` |
+| IMP-23 | Server `pnpm typecheck` (round 2) | src and tests after CR-1, CR-3, CR-4 | Pass | `IMP-23-server-typecheck.log` |
+| IMP-24 | Server units and architecture guards (round 2) | `tests/unit/computers/`, `application-computers/`, `agent-tools/computers/`, `tests/architecture/` | **Pass**, 32 files, 248 tests | `IMP-24-server-computers-units-and-architecture.log` |
+| IMP-22 | Web specs of round 2 (first run) | AgentList, the composable, the two stores, ExtensionsManager, ExtensionCard | Pass, 55 (before the dialog spec and the `getEntryById` change) | `IMP-22-web-crr001-specs.log` |
+| IMP-25 | Web `pnpm typecheck` (round 2) | as IMP-20 | **Pass**: production 0, test files 85 in 35 = baseline | `IMP-25-web-typecheck.log` |
+| IMP-26 | Web guards (round 2) | as IMP-12, with the new keys | Pass | `IMP-26-web-guards.log` |
+| IMP-27 | Web focused specs (round 2) | IMP-14's 21 files + `AgentList.spec`, `useControlledComputerNodes.spec`, `extensionsStore.spec`, `ExtensionDialogs.spec` | **Pass**, 25 files, 264 tests | `IMP-27-web-focused-specs.log` |
+| IMP-28 | Rendered self-check (round 2, first run) | as IMP-29 | Error: a script bug (the init script did not take the window's entry) | `IMP-28-render/` |
+| IMP-29 | Rendered self-check (round 2) | R1–R9 again, R6e (CR-2), R10 (UIS-006) | **Pass**, R1–R10 and R6e; script `IMP-29-render/render.mjs` | `IMP-29-render/` |
 
 Each log's header gives its load at the start (36 to 88). The founder said not to wait for the load; checks ran one
 heavy run at a time with capped workers. The changes after a check that the later rows cover: the src fixes
-(IMP-04, IMP-05), the web spec and `ComputersPanel.vue` edits (IMP-14, IMP-19, IMP-20).
+(IMP-04, IMP-05), the web spec and `ComputersPanel.vue` edits (IMP-14, IMP-19, IMP-20). Round 2 reran only what its
+changes reach (`reusing-test-results.md`): the server's computers module, its guards and typecheck; the web's
+typecheck, guards, focused specs and the rendered check. IMP-05 and IMP-08 stand for the rest of the server: round 2
+changed `computer-docker.ts`'s pull, a type nobody used and a comment. Electron (IMP-15, IMP-17) and the extensions
+(IMP-01) are unchanged.
 
 - Base merged this round: `No`
 - Not run, and why: the live suites under `autobyteus-server-ts/tests/e2e/computers/` and
@@ -238,6 +258,12 @@ heavy run at a time with capped workers. The changes after a check that the late
   name marked, the first download stated, the row's download with GB and minutes left); Start and Stop in place, Edit
   renames, Delete asks; the engine's Update question and the Remove question naming the kept computers; zh-CN in a
   760 px window. No app errors in the browser (R9); the fixture's own noise is listed apart in `evidence.json`.
+- Round 2 (IMP-29, screenshots in `IMP-29-render/`): R1–R9 again; R6e: Delete of Books (With AutoByteus) sends one
+  removal of its desktop entry to the desktop's list and leaves this computer's entry (CR-2); R10: the Agents page of
+  Books' window with no agents shows "Books has no agents yet", the line and New agent as the mock draws it (VIS-049,
+  VIS-052), and New agent opens the create view. The create view's own data (MCP servers, tools, skills) is not in the
+  fixture, so `R10b` shows Nuxt's error page for `GetMcpServers`: the create view was mounted; its content is not this
+  ticket's and was not rendered here.
 - Corrected during the loop: the Computers tab's order inside a rank now keeps the node's order (no title tiebreak),
   so a new computer comes last and none moves.
 - Not exercised here: the computer's own window (Open → the embedded window and its AutoByteus) and the access code,

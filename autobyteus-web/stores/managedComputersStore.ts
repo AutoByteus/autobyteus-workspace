@@ -208,10 +208,13 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     }
   }
 
+  /** Delete (DS-011): the computer goes, and with it its node's entry in this desktop's list. */
   async function confirmDelete() {
     const id = deleteFor.value;
     deleteFor.value = null;
-    if (id) await act(id, () => computersClient.remove(endpoints(), id));
+    if (!id) return;
+    const nodeId = byId(id)?.nodeId ?? null;
+    if (await act(id, () => computersClient.remove(endpoints(), id)) && nodeId) await controlled.forget(nodeId);
   }
 
   async function confirmClose() {
@@ -241,6 +244,15 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     await settle();
   }
 
+  /** The engine's Remove (DS-016b), after its question: the kept computers go with it, and their nodes' entries here. */
+  async function confirmRemoveEngine() {
+    const nodeIds = kept.value.flatMap((computer) => (computer.nodeId ? [computer.nodeId] : []));
+    if (await useExtensionsStore().remove('computer-engine')) {
+      for (const nodeId of nodeIds) await controlled.forget(nodeId);
+    }
+    await settle();
+  }
+
   /** DEC-031, flow 5.8: Open its AutoByteus starts a stopped computer first; its window opens once it runs. */
   async function readyForWindow(id: string): Promise<boolean> {
     const computer = byId(id);
@@ -259,6 +271,6 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk,
     kept, temporary, running, anyRunning, keptFull, runningFull, byId, nameProblem, downloadOf,
     observe, refresh, startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose,
-    restartEngine, confirmUpdate, readyForWindow,
+    restartEngine, confirmUpdate, confirmRemoveEngine, readyForWindow,
   };
 });

@@ -11,7 +11,8 @@ type KeptComputer = NodeComputer & { owner: { kind: 'user'; name: string } };
  * DS-012 (REQ-025, DEC-031): a kept computer With AutoByteus is a node this app controls. Once it runs and this desktop
  * has no entry for its node, the window of this computer's own AutoByteus (DEC-034) asks the host for its access code and
  * adds it as Add node by code does (the entry and its owner credential); an entry whose address is not the computer's
- * current one follows it (a release change may move its port). Elsewhere it does nothing.
+ * current one follows it (a release change may move its port). Elsewhere it does nothing. A computer that is gone (Delete,
+ * DS-011; the engine's Remove, DS-016b) takes its entry with it, wherever it is removed from.
  */
 export function useControlledComputerNodes(host: Readonly<{ isOwnWindow: () => boolean; endpoints: () => NodeEndpoints }>) {
   /** One attempt per computer and node at a time; a failed one is tried again at the computer's next list. */
@@ -57,5 +58,16 @@ export function useControlledComputerNodes(host: Readonly<{ isOwnWindow: () => b
     }
   }
 
-  return { ensure, follow };
+  /** The computer's node is gone: its entry leaves this desktop's list (the list's own removal, with the credential). */
+  async function forget(nodeId: string): Promise<void> {
+    const entry = entryOf(nodeId);
+    if (!entry) return;
+    try {
+      await useNodeStore().removeRemoteNode(entry.id);
+    } catch (error) {
+      console.warn(`[computers] ${entry.name} could not be removed from the nodes:`, error);
+    }
+  }
+
+  return { ensure, follow, forget };
 }

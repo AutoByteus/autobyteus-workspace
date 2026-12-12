@@ -23,9 +23,6 @@ export type ComputerRemovalReason =
   // autobyteus-808: the user closed a temporary computer of his own run (an application's is never closed by the user).
   | "closed_by_user";
 
-/** Why a kept computer stopped (it is never removed by a stop): logged only, never announced. */
-export type ComputerStopReason = "user" | "idle" | "engine_stopped" | "node_restarted";
-
 /**
  * What `ComputerManager` announces (autobyteus-752, AR-001): `ready` when a computer's record became `ready`, and
  * `removed` only for a computer whose `ready` was announced (its record was `ready` when its removal was claimed).

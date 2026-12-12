@@ -283,12 +283,14 @@ manager's queue.
 - **Edit**: the name at once (a computer with AutoByteus renames its peer); the folders at its next start (`folders`
   differs from `appliedFolders` until then; Restart applies them now).
 - **Delete**: the container, its volumes, its peer and the record; the workspace folder stays. With the engine off the
-  record and peer go at once and the container and volumes at the engine's next start.
+  record and peer go at once and the container and volumes at the engine's next start. In the app, a deleted computer
+  With AutoByteus also leaves the desktop's nodes (its entry and this app's credential, DS-011).
 - **With AutoByteus**: its node is paired as for a temporary computer and named the kept name. While it runs, the app
   asks for an access code (`POST /rest/computers/:id/access-code`, the node at `127.0.0.1:<port>`, one use) to add it
   to the desktop app's nodes and open its own window.
 - **The engine removed**: after a Remove succeeded (`ExtensionManager.onRemoved`), the kept records and their peers are
-  forgotten; the volumes went with the engine's machine.
+  forgotten; the volumes went with the engine's machine. The app removes their nodes from the desktop's nodes once the
+  Remove succeeded (DS-016b).
 
 ## The Computer Engine
 

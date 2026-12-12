@@ -66,7 +66,10 @@ export class ComputerManager {
   private readonly peerNotedAt = new Map<string, number>();
 
   constructor(private readonly deps: Readonly<{
-    /** `remove`, `stop` and `removeVolume` are called only through `engine.whenRunning`. */
+    /**
+     * Outside a start, `remove`, `stop` and `removeVolume` are called only through `engine.whenRunning`; a kept
+     * computer's start calls `remove` directly for its rebuild, after the engine is ready (`computer-kept.ts`).
+     */
     docker: Pick<ComputerDocker, "startContainer" | "exec" | "remove" | "stop" | "start" | "containerExists" | "removeVolume" | "imagePresent" | "pullImage">;
     engine: Pick<ComputerEngine, "availability" | "ensureRunning" | "whenRunning" | "stop" | "release" | "applied" | "isRunning">;
     readiness: Pick<ComputerReadiness, "waitForBrowser">;

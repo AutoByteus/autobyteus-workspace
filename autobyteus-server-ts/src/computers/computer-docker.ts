@@ -23,13 +23,13 @@ export type DockerCommandResult = Readonly<{
   timedOut: boolean;
 }>;
 
-/** What a computer container starts with (data-contract §3.2): never a key, token, credential or peer secret. */
 /** Bytes of an image pull so far, summed over its layers (DS-L3). */
 export type PullProgress = Readonly<{ doneBytes: number; totalBytes: number }>;
 
 /** One labelled volume of this node's computers. */
 export type ComputerVolume = Readonly<{ name: string; computerId: string }>;
 
+/** What a computer container starts with (data-contract §3.2): never a key, token, credential or peer secret. */
 export type ComputerContainerSpec = Readonly<{
   computerId: string;
   hostNodeId: string;
@@ -50,6 +50,16 @@ export type ComputerContainerSpec = Readonly<{
 }>;
 
 const DEFAULT_OUTPUT_CAP = 64 * 1024;
+
+/** The `message` of the Engine API's error body; the body itself when it is not JSON. */
+const daemonMessageOf = (body: string): string | null => {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const message = (parsed as { message?: unknown } | null)?.message;
+    if (typeof message === "string" && message.trim()) return message.trim();
+  } catch { /* not JSON */ }
+  return body.trim().slice(0, 300) || null;
+};
 
 /**
  * The Computer Engine's Docker (the only owner of Docker calls; autobyteus-770 REQ-006). It calls only the endpoint it
@@ -150,7 +160,8 @@ export class ComputerDocker {
   /**
    * Pulls an image through the Engine API (`POST /images/create`) on the engine's socket, reporting the bytes of its
    * layers as they arrive (Docker's JSON message stream, DS-L3). `signal` cancels it: the connection closes and Docker
-   * stops the pull. Rejects with the stream's error (an unknown image: `not found`, `manifest unknown`).
+   * stops the pull. Rejects with the daemon's reason alone: the stream's error, or the `message` of a pull it refused
+   * before streaming (an unknown image: `manifest unknown`, `not found`; no registry: the lookup's error).
    */
   pullImage(image: string, onProgress: (progress: PullProgress) => void, signal?: AbortSignal): Promise<void> {
     const endpoint = this.endpoint;
@@ -183,9 +194,17 @@ export class ComputerDocker {
         path: `/images/create?fromImage=${encodeURIComponent(image)}`,
         signal,
       }, (response) => {
-        let buffered = "";
-        let failure: string | null = response.statusCode === 200 ? null : `HTTP ${response.statusCode}`;
         response.setEncoding("utf8");
+        response.on("error", reject);
+        if (response.statusCode !== 200) {
+          // Refused before streaming: one JSON body, `{"message": …}`.
+          let body = "";
+          response.on("data", (chunk: string) => { body += chunk; });
+          response.on("end", () => reject(new Error(daemonMessageOf(body) ?? `HTTP ${response.statusCode}`)));
+          return;
+        }
+        let buffered = "";
+        let failure: string | null = null;
         response.on("data", (chunk: string) => {
           buffered += chunk;
           const lines = buffered.split("\n");
@@ -194,10 +213,9 @@ export class ComputerDocker {
         });
         response.on("end", () => {
           if (buffered.trim()) failure = message(buffered) ?? failure;
-          if (failure) reject(new Error(`The image ${image} could not be downloaded: ${failure}`));
+          if (failure) reject(new Error(failure));
           else resolve();
         });
-        response.on("error", reject);
       });
       call.on("error", reject);
       call.end();
