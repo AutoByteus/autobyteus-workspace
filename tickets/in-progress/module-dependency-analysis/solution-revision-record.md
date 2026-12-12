@@ -1,0 +1,3 @@
+# Solution revision record — autobyteus-98
+## SR-001 — initial requirements baseline (2026-12-12)
+Prior N/A → Approved, requirements only. Task 98 with first two comments, 83 FU-005/009 and earlier 80/752 findings; new analysis UC-001–003 and unchanged UC-004, REQ-001–004, AC-001–004, QR-001, DEC-001–003. All requirements and discovery sections new. Solution Designer within direction, user informed by "I’ve approved the analysis-only scope" message in this conversation. No behavior supplements, prior design, review, classification or routing. Next: investigate and design measurement, ownership proposals and adoption question. No implementation of a gate, rule change or cycle removal approved.
