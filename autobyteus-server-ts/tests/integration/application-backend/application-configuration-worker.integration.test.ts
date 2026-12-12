@@ -13,6 +13,8 @@
  * - AC-006/AC-007: the secret returned or printed by the app (query result, agent tool result, notification,
  *   WebSocket message, console.log/error, direct writes) arrives only as the redaction marker; `worker.stdout.log`,
  *   `worker.stderr.log` and every file under the application's data folder hold no occurrence of the value;
+ * - autobyteus-810 (QR-002): a handler error whose message holds the value reaches the caller and the worker log's
+ *   stack report only as the marker;
  * - digits-only and one-character secrets leave every frame valid and routable (the query still answers).
  */
 import { EventEmitter } from "node:events";
@@ -288,6 +290,19 @@ describe("application configuration through a real worker", () => {
       expect(bytes.includes(Buffer.from(SECRET)), file).toBe(false);
     }
     expect((await fs.readFile(path.join(vaultDir, "application.db"))).includes(Buffer.from(SECRET))).toBe(false);
+  });
+
+  it("QR-002: a handler error carrying the value is answered and reported with the marker only", async () => {
+    await service.saveChanges(APP, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET }]);
+
+    const refusal = await query("throwWithSecret").catch((error: unknown) => error);
+
+    expect((refusal as Error).message).toContain(`upstream refused key=${MARK}`);
+    expect((refusal as Error).message).not.toContain(SECRET);
+    await runtime!.engineLauncher.stop(APP);
+    const stderrLog = await fs.readFile(storage.layoutOf(APP).workerStderrLogPath, "utf8");
+    expect(stderrLog).toContain(`Application backend request invokeApplicationQuery failed:\nError: upstream refused key=${MARK}`);
+    expect(stderrLog).not.toContain(SECRET);
   });
 
   it.each(["1", "1234"])("a %s secret keeps every frame valid and routable: queries still answer, strings are redacted", async (secret) => {

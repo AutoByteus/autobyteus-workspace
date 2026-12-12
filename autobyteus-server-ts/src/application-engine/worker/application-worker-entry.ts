@@ -32,6 +32,9 @@ type JsonRpcRequest = {
   error?: { message?: string };
 };
 
+// A bundle built with inline source maps (`autobyteus-app dev`) reports its stacks at the `.ts` lines.
+process.setSourceMapsEnabled(true);
+
 // Everything the worker writes to stdout (protocol and log) and stderr goes through the redactor from here on.
 const redactor = new WorkerOutputRedactor({
   stdout: process.stdout,
@@ -152,6 +155,10 @@ rl.on("line", async (line) => {
         break;
     }
   } catch (error) {
+    // The stack goes to stderr (worker log, and the standalone host's terminal) through the redactor's text pass;
+    // the caller still gets the message only.
+    const stack = error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error);
+    process.stderr.write(`Application backend request ${method} failed:\n${stack}\n`);
     await respondError(id, error instanceof Error ? error.message : String(error));
   }
 });

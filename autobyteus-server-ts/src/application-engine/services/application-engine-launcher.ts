@@ -1,3 +1,4 @@
+import type { Writable } from "node:stream";
 import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
@@ -44,6 +45,8 @@ export class ApplicationEngineLauncher {
     controller: ApplicationEngineController;
     /** Record C, read only: the launcher refuses an app the user stopped; only Enter (run control) clears it. */
     stopMarks: Pick<ApplicationStopMarks, "isStopped">;
+    /** autobyteus-810: where each worker's stderr is also written (the standalone host's stderr), or `null`. */
+    workerStderrEcho: Writable | null;
   }) {
     this.contextCapabilityHandler = new ApplicationEngineContextCapabilityHandler({
       orchestrationHostService: dependencies.orchestrationHostService,
@@ -130,6 +133,7 @@ export class ApplicationEngineLauncher {
       cwd: bundle.applicationRootPath,
       stdoutLogPath: layout.workerStdoutLogPath,
       stderrLogPath: layout.workerStderrLogPath,
+      stderrEcho: this.dependencies.workerStderrEcho,
     });
     const client = new ApplicationEngineClient();
     client.attach(childProcess);

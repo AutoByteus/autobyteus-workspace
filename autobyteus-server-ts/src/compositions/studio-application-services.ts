@@ -55,6 +55,8 @@ export const createStudioApplicationServices = (input: {
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
     staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
     computers: { kind: "studio", manager: input.computers },
+    // Studio's stderr is the desktop's server log: handler stacks stay in each worker log (autobyteus-810, DEC-008).
+    workerStderrEcho: null,
   });
   const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
