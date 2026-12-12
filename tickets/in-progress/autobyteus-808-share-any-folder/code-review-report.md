@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (CRR-003, F-808-1). The previous result, `Implementation Review` CRR-002 (Pass), is kept below as context.
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (UC-001…UC-024, REQ-001…026, AC-001…027, DEC-001…038)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (the parts the design cites)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
@@ -16,16 +16,26 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1):
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3 (failure-origin)
+- Review Scope: `N/A` (failure-origin round). The CRR-002 scope below is kept as context.
+- Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md` (Cases SKL-08/09; Preliminary classification F-808-1)
+- API/E2E Revision Record Reviewed (failure-origin entry point): `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API-REV-001
+- Failing Case IDs (with their acceptance-criteria IDs): SKL-R (AC-004, AC-006); SKL-08 (AC-021) and SKL-09 (AC-023) in SKL-r3
+- Exact Failing Commands / Execution Mode:
+  - `bash "$T/probes/api-e2e/skl-recovery.sh" "$X"`, on a built disposable checkout, Mac arm64, Node 22. It uses the real manager, engine, SharedFolders and records, and the extension's server part at `a0eb4a5`, with scripted Lima and Docker.
+  - `bash "$EV/scripts/engine-suite.sh" SKL-r3 tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts`, against real Lima/VZ.
+- Failure Evidence Paths: `evidence/api-e2e/SKL-R/run.log`; `evidence/api-e2e/SKL-r3/run.log`, `SKL-r3/SKL-09.json`; `SKL-r4/SKL-08.json`, `SKL-r4/SKL-09.json`
+- Code reviewed for the failure: API/E2E branch `codex/autobyteus-808-api-e2e` at `30493eb648`. Its product code equals `e49777df4c`: `git diff e49777df4c 30493eb648` outside `tickets/` changes only `tests/e2e/computers/*` and `tests/e2e/applications/application-computers-live.e2e.test.ts`. Extensions at `a0eb4a5`.
+- Review Scope Evidence (CRR-002, round 2):
   - `git diff 32984bde4e e49777df4c` touches only the files of CR-1 to CR-4 (`computer-docker.ts`, `computer-lifecycle.ts`, `computer-manager.ts`, the web Delete/Remove path), plus CR-5's SR-020 owner (`AgentList.vue`, the new `NodeAgentsEmpty.vue`, three message keys in each language), their tests and their docs.
   - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
-- Trigger: the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020)
-- Prior Review Round Reviewed: 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
+- Trigger: API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asks for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
+- Prior Review Round Reviewed: 2 (CRR-002, Pass); before it, 1 (CRR-001, Fail)
+- Latest Authoritative Round: 3 (CRR-003, failure-origin)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -97,6 +107,7 @@
 | S-4 | DS-005, DS-016b | System | the owner's Remove of the engine | Kept records forgotten | `extensions.onRemoved` | Normal | `ComputerManager.engineRemoved` | records and peers gone | design-spec.md:449 | Supported Normal Scenario | Use (as with S-2, the desktop entries remain; recorded under CR-2) |
 | S-5 | — | Contrived | — | a temporary id sent to `DELETE /rest/computers/:id` | no product surface sends it | — | — | — | — | Technically Possible but Unsupported/Contrived | Reject |
 | S-6 | — | Contrived | — | a folder added during an engine start, racing the resolve | needs contradictory timing across two windows | — | — | — | — | Technically Possible but Unsupported/Contrived | Reject |
+| S-7 (CRR-003) | UC-006, UC-012, UC-017; DS-002; C-2; AC-004, AC-006 | User + System | the owner; Docker in the VM not answering within 60 s | Start a kept computer; after a refused start ("Try once more"), change Shared folders and start again | ⋯ Start; Shared folders Add or access change; ⋯ Start | Explicit Edge (the Docker timeout is a listed failure and happened on the real VM in SKL-r3); the recovery after it is Normal | `ensureRunning` → `role.start` → package `start` boots the VM and `waitForDocker` fails → the VM is left running → the next `ensureRunning` → package `start` takes the `Running` branch | the next successful start applies the current list (DS-002, C-2) | SKL-R reproduces it with the real code; SKL-r3 shows the real timeout | Supported Explicit Edge Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
 
@@ -107,6 +118,8 @@
 | CR-3 | `ComputerStopReason` is exported and used nowhere | engineering contract (Principle 17) | — | dead type in a contract file | `computer-lifecycle.ts:27`; grep over `src`, web and tests: only its own line | Promote | This ticket (added by this change) | Delete it |
 | CR-4 | The `ComputerManager` deps comment says `remove`, `stop` and `removeVolume` are called only through `engine.whenRunning`; the kept rebuild calls `docker.remove` directly | engineering contract (comments state the invariant) | — | a reader trusts a false invariant; the direct call is correct (it runs after `engineReady`, inside the start sequence) | `computer-manager.ts:69`; `computer-kept.ts:317` | Promote | This ticket | Correct the comment (e.g. "…outside a start sequence, only through `engine.whenRunning`") |
 | CR-5 | UIS-006 (the computer window's empty Agents view) is not built, and the design's file mapping names no file for it | S-3 | the owner opens a new With-AutoByteus computer | the window shows the node's existing Agents page, not the approved empty state | ui-ux-spec.md:114 (UXJ-007), :128 (UIS-006); design-spec.md:128 ("this design adds only texts in existing places"); implementation-handoff.md:133-134 | Promote | This ticket (Design Impact) | The Solution Designer decides whether the existing page satisfies UIS-006 or names the owner and file to build it |
+| CR-6 (CRR-003) | A failed engine start leaves the VM running unknown to core; the next start takes the package's `Running` branch without applying the requested folders, and core records them as applied | S-7 | Docker does not answer within 60 s on a start | the VM stays up with the old mounts → the next start answers success → `applied` is false → a bind of a new or access-changed folder fails, and a removed folder stays mounted in the VM | `computer-engine.ts:62-82` (`:70`, `:75`); `computer-manager.ts:432-433`; `index.mjs:547-569` (`:558`, `:568`); `SKL-R/run.log` lines 98-132 | Promote | This ticket (770 code made wrong by 808's variable folders and its `applied`) | Package: restart a `Running` VM whose mounts differ from the request. Core: stop the provider after a rejected start. Regression tests on both sides |
+| R-6 (CRR-003) | The first Docker timeout in SKL-r3 is a product defect | — | unknown | — | the source shows no cause; SKL-r4 passed the same path | Hold for Evidence | — | Collect `journalctl -u docker` and Lima's host-agent logs if it recurs after the CR-6 fix |
 | R-1 | `DELETE /rest/computers/:id` answers 204 for a temporary id | S-5 | — | — | — | Reject | — | no product path |
 | R-2 | the folder resolve and the engine start can race | S-6 | — | — | — | Reject | — | contrived timing |
 | R-3 | `open-folder` could launch an `.app` bundle through `shell.openPath` | — | only the user's own listed paths reach it | — | `electronApplication.ts` `open-folder` | Reject | — | the user's own folder, opened by the user |
@@ -217,9 +230,43 @@ None. ARCH-REV-002's premises stand, and the scenarios above carry the review.
 | 10 | Cleanup Completeness | 10 (re-scored; was 8 for CR-3, resolved) | — |
 | 11 | Tests And API/E2E Readiness | 10 (re-scored: the new tests) | — |
 
-Overall: 10/10. Pass: every category is at or above 9.2, with no open finding.
+Overall at CRR-002: 10/10, Pass.
+
+CRR-003 (failure-origin) updates only the affected rationale: category 1 now has an open `High`, CR-6, a gap in the earlier review. So category 1 is `7`, and the change no longer meets the bar. The other categories carry from CRR-002. The full scorecard is re-scored at the next implementation review.
 
 ## Findings
+
+### CR-6 — High, category 1 (open, CRR-003): after a failed engine start, the next start reports folders the VM does not have
+
+- Protects:
+  - UC-006, UC-012 and UC-017; DS-002 (the package start writes the folder list and boots the VM, then core records `applied = hostFolders`);
+  - C-2 ("the folders apply at each start"; the comment at `index.mjs:561`);
+  - REQ-003 and REQ-006; AC-004 and AC-006;
+  - the engine card's text: the VM "stops when none is running" and "sees only … the folders you add".
+- Supported scenario: S-7, below. An owner's kept computer fails to start because Docker in the VM does not answer within 60 s. That is a listed failure (`COMPUTER_START_FAILED`: "Try once more"), and it happened on the real VM in SKL-r3. The owner then changes Shared folders and starts again. That sequence is a normal recovery, not a contrived race.
+- Problem, traced in the code:
+  1. `ComputerEngine.ensureRunning` (`computer-engine.ts:62-82`): when `role.start` rejects (`:70`), the engine stays `running = false`, and nothing stops the provider. The package's `start` (`index.mjs:547-569`) booted the VM, then failed in `waitForDocker` (`:568`), so it leaves the VM running.
+  2. `ComputerManager.engineIdle` (`computer-manager.ts:432-433`) stops the engine only while `engine.isRunning()`. That is now false, so the VM keeps running. The card says Running while core says stopped (SKL-R: `core running: false provider: { ready: true, message: 'Running' }`).
+  3. While core believes it is stopped, `applied()` is `null`, so a folder added now shows `waiting: null` (correct for that belief).
+  4. On the next start, the package finds the VM `Running` (`index.mjs:558`). It skips rewriting `lima.yaml` and booting, waits for Docker, and answers with the endpoint. Core then records `applied = hostFolders` (`computer-engine.ts:75`): three folders, against the VM's two (SKL-R: "core applied: [3] actual configuration: [2]"; there is no `limactl` call after the failed start).
+- Consequences, on a supported path:
+  - A computer given the new folder gets a bind whose source does not exist in the VM. `--mount type=bind` (`computer-docker.ts:94`) then fails, so the start fails although the list and `applied` say the folder is there.
+  - An access change behaves the same way: the new mount point is missing.
+  - A folder the user removed stays mounted in the VM until the engine really stops.
+  - The VM keeps holding its memory while no computer runs.
+  - This persists until the engine stops for another reason.
+- Ticket scope: this ticket. The Running shortcut (`index.mjs:558`) and the unstopped failed start both date from 770 (`ac4ed3d:index.mjs:495`; `507a322ab2:computer-engine.ts:45-59`). They were harmless while the VM's folders were fixed. 808 made the folder list change between starts and added `applied`, which `SharedFolders` (PENDING / `waiting`) and the container specs rely on. This change turns the old shortcut into a wrong `applied`.
+- Required action (implementation), proportionate to two owners:
+  - **Package (the owner of C-2):** `start` must never answer success with mounts other than the ones it was given. When the VM is already `Running` and its instance `lima.yaml` mounts differ from the requested `hostFolders`, stop it, write the new `lima.yaml` and boot it. When they match, keep it as today. This is safe: core calls `start` only while it holds no running computer.
+  - **Core (`ComputerEngine`, the owner of the engine's state):** when `role.start` rejects in the same epoch, stop the provider (`role.stop`, failure logged, as `stop()` does). A failed start then leaves no VM running and no state the core does not know.
+  - **Regression tests:**
+    - a server unit test: a rejected `role.start` → `role.stop` called, `applied()` is `null`, and the next start passes the current folders;
+    - a package test in `tests/computer-engine.test.mjs`: `start` on a `Running` VM with different folders → stop, rewritten `lima.yaml`, boot; with the same folders → no restart;
+    - API/E2E then reruns SKL-R and the live SKL-08/09 path.
+- Classification: `Local Fix`, implementation. No requirement or design change: DS-002 and C-2 already say the folders apply at each start; the code does not keep that.
+- Origin: an implementation defect and a gap in the earlier review. In CRR-001 I traced DS-002 through the package's `start` but did not check its `Running` branch against the new `applied` claim. The source showed it.
+
+**Not attributed: the first Docker timeout in SKL-r3** (SKL-08, after an edit and restart; failed retry 60665 ms, `SKL-r3/SKL-09.json`). Its cause is `Unclear`. The source does not show it, and the same path passed later in SKL-r4 (`SKL-r4/SKL-08.json`, `SKL-09.json`). The repeated failures after it in r3 (SKL-09 to SKL-12) are consistent with CR-6: the VM was left running. If the timeout comes back after the fix, collect the VM's `journalctl -u docker` and Lima's host-agent logs before attributing it. No blind full rerun.
 
 Round 2: no open findings. All five round-1 findings are resolved, as verified in the code at `e49777df4c`:
 
@@ -297,17 +344,19 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
-- Round 2: none; the review passes.
+- CRR-003 (failure-origin, F-808-1): CR-6 is a `Local Fix` owned by implementation. Its origin is an implementation defect and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear`, held for evidence, and not attributed.
+- Round 2: none; the review passed.
 - Round 1 (CRR-001): CR-1 to CR-4 were `Local Fix` (implementation); CR-5 was `Design Impact` (Solution Designer).
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (rule: "implementation review passes and the cumulative package is ready for API, end-to-end, and executable coverage work").
-- Then `/implementation_engineer`, with an informational pass note.
+- CRR-003: `/implementation_engineer` (rule: "API/E2E failure-origin review confirms that the owning problem is an implementation defect"). After the fix, the change returns through implementation review, then API/E2E (SKL-R first, then the live SKL-08/09 path).
+- CRR-002 (for the record): `/api_e2e_engineer`, then `/implementation_engineer` with an informational pass note.
 
 ## Residual Risks
 
-- These were not run: the live engine, the live computers e2e suites and the computers-panel probe (typechecked only). They are API/E2E's. The live paths that need checking:
+- CRR-003: the cause of the first SKL-r3 Docker timeout is unknown (R-6). Per API-REV-001, these remain open: AE-03/04, QR-002, the packaged DSK-APP, a clean full SKL run, and the founder's final Mac run.
+- These were not run at CRR-002: the live engine, the live computers e2e suites and the computers-panel probe (typechecked only). They are API/E2E's. The live paths that need checking:
   - a real pull, both a successful one and an unknown tag (`COMPUTER_IMAGE_UNKNOWN`);
   - the kept rebuild with named volumes;
   - the engine's in-place update (DS-015);
@@ -317,11 +366,11 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-002, round 2, Targeted Delta Review)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail` (CRR-003, API/E2E failure-origin review of F-808-1)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (S-7 is supported)
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; every category is at 10. No `Low` finding is open.
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.
+- Score: not re-scored in a failure-origin round. Affected rationale: category 1 has an open `High`, CR-6 (7); the others carry from CRR-002.
+- Failure Origin: an implementation defect (CR-6), and a gap in the earlier review. The first SKL-r3 Docker timeout is `Unclear` and not attributed (R-6).
+- Recommended Recipient: `/implementation_engineer`
+- Notes: Code at `30493eb648`, whose product code equals `e49777df4c`; extensions `a0eb4a5`. Previous result: CRR-002, Pass, 10/10. Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.

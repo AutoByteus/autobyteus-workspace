@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 (initial baseline) | N/A | Fail, 9.5/10 | CR-1, CR-2, CR-3, CR-4, CR-5 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 (fixes for CRR-001; SR-020) | Fail, 9.5/10 | Pass, 10/10 | CR-1, CR-2, CR-3, CR-4, CR-5 (all resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 F-808-1 | Pass, 10/10 (CRR-002) | Fail: Local Fix, implementation | CR-6 (new) |
 
 ## Revision Entries
 
@@ -79,3 +80,37 @@ None.
   - overall: 9.5 → 10.
 - Recommended recipient: `/api_e2e_engineer`; then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: the live engine paths are left to API/E2E: the pull, the kept rebuild with named volumes, the in-place update, and Delete removing the node entry in the desktop app.
+
+### CRR-003 — Failure origin of F-808-1: stale VM mounts after a failed engine start
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: the API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-001, Fail 77.9%); F-808-1; cases SKL-R, SKL-08 and SKL-09
+- Relevant solution revision IDs: N/A (DEC-040 limits the evidence, unchanged)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-002 (the code under test)
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-002, Pass, 10/10
+- Current authoritative result: `Fail`. CR-6, `Local Fix` → `/implementation_engineer`.
+- What changed in the review result and why:
+  - SKL-R reproduces F-808-1 with the real code (`SKL-R/run.log` 98-132). A failed `role.start` leaves the VM running, unknown to core (`computer-engine.ts:62-82`; `computer-manager.ts:432-433`).
+  - The next start takes the package's `Running` branch (`index.mjs:558`), which writes no `lima.yaml` and does not boot. Core still records `applied = hostFolders` (`computer-engine.ts:75`), so `applied` is false.
+  - Both pieces date from 770. They became a defect when 808 made the folder list change between starts and added `applied`, so this is this ticket's defect.
+  - It is also a gap in the earlier review: CRR-001 traced DS-002 through the package's `start`, but not its `Running` branch.
+  - The first SKL-r3 Docker timeout is `Unclear`, held for evidence (R-6), and not attributed.
+- Supported product scenario / material-premise basis changes: S-7 added (a Supported Explicit Edge Scenario).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-1…CR-5 | Resolved (CRR-002) | Resolved, unchanged | API-REV-001 | not touched by F-808-1. API-REV-001 reports the unknown image and the exchange passing in the same-fixture continuation |
+
+- New or remaining finding IDs: CR-6 (High, category 1, open)
+- Material score or classification changes: category 1's rationale is now 7 (CR-6). The full scorecard is re-scored at the next implementation review.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - the cause of the first Docker timeout (collect the guest `journalctl -u docker` and Lima's host-agent logs if it recurs);
+  - API/E2E's open items: AE-03/04, QR-002, the packaged DSK-APP, a clean full SKL run, and the final Mac run.
