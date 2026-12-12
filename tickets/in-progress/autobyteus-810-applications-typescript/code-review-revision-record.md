@@ -9,6 +9,7 @@
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 1 (API-REV-001) | Pass (CRR-002) | Not Applicable | — |
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 3 (IR-003, D-10 on SR-008, test-only) | Pass (CRR-002) | Pass | — |
 | CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 2 (API-REV-002) | Pass (CRR-004) | Not Applicable | — |
+| CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E failure-origin review (API-REV-003, API-10; delivery DR-001) | Pass (CRR-004) | Fail (Local Fix, implementation) | CR-003 |
 
 ## Revision Entries
 
@@ -167,3 +168,37 @@ None open.
 - Remaining risks or uncertainty: API-09 (789 rebase reruns), AC-006 and AC-012 (delivery), Electron source maps
   proven on macOS arm64 only; SR-007/SR-008 and ARCH-REV-003/004 documents, `follow-ups.md` changes and
   `docs/design-cases.md` still uncommitted.
+
+### CRR-006 — Failure-origin review of API-REV-003 (API-10)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) ("Failure-Origin Review (CRR-006)",
+  CR-003, Latest Authoritative Result)
+- Review entry point and round: API/E2E failure-origin review, 1
+- Review scope: the failing check and the smallest path to its cause: `scripts/check_licensing.py`, the AC-008
+  fixture and its test, the release workflows that run the check; reproduced once in the worktree (exit 1, same file).
+- Triggering role, report path, and finding or case IDs: API/E2E engineer,
+  [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), API-REV-003 (API-10), after delivery
+  DR-001 ([delivery-revision-record.md](delivery-revision-record.md))
+- Relevant solution revision IDs: `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-001` (`d14dccaa02` added the fixture)
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `CRR-004` Pass (implementation review); `CRR-005` Not Applicable (test review)
+- Current authoritative result: `Fail`; `Local Fix`, implementation (CR-003). No scorecard for a failure-origin review.
+- What changed in the review result and why: a tracked `package.json` the change added (the 0.2.0 starter fixture)
+  lacks the Apache-2.0 `license` the repository's licensing gate requires and is outside its "developer-owned
+  manifests" exemption, so every release workflow stops before building (REQ-014). Earlier review gap, minor: round 1
+  passed the fixture without checking new manifests against the repository's licensing gate.
+- Supported product scenario / material-premise basis changes: none (REQ-014 / UC-011 release path).
+
+#### Prior Finding Resolution
+
+None open before this result.
+
+- New or remaining finding IDs: CR-003 (High by consequence, small fix; Local Fix)
+- Material score or classification changes: none to CRR-004's scores; the decision moves from Pass to Fail until CR-003
+  is fixed.
+- Recommended recipient: `/implementation_engineer`; then targeted code review and API/E2E (API-10 fresh clone,
+  devkit test, licensing script tests if changed).
+- Remaining risks or uncertainty: none beyond the open items carried from CRR-005.

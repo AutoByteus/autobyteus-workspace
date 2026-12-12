@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `Implementation Review` (rounds 1–3); `API/E2E Failure-Origin Review` (CRR-006, see its section)
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-006: UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -19,8 +19,8 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: `IR-001` (round 1), `IR-002` (round 2), `IR-003` (round 3)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: `3`
+- Current Code Review Revision ID: `CRR-006` (failure-origin review of API-REV-003; last implementation review `CRR-004`)
+- Current Review Round: `3` (implementation review); failure-origin review 1
 - Review Scope: `Targeted Delta Review` (rounds 2 and 3)
 - Review scope evidence: round 2, the rework commit `1fe7795f0f` changes 7 files (+38/−14), all within CR-001's and
   CR-002's files and behavior: the one type alias and its comment, the README line, the declared type test, the
@@ -30,7 +30,7 @@
   product file. Earlier rounds' evidence for every other check is carried forward.
 - Trigger: implementation handoff IR-002 (rework for CRR-001); round 3, IR-003 (D-10, test-only, after FU-006)
 - Prior Review Round Reviewed: `2` (`CRR-002`, Pass); `CRR-003` (test review, Not Applicable) between them
-- Latest Authoritative Round: `3` (`CRR-004`)
+- Latest Authoritative Round: `CRR-006` (failure-origin review); implementation review `3` (`CRR-004`)
 - Reviewed tree: round 1, code commits `7042a9ea91..df06fa4152` against base `a8d348cd22` (origin/personal); round 2,
   `git show 1fe7795f0f` (rework) on top of them, read at `1fe7795f0f`; round 3, `git show e0dd1a4823`. The worktree's
   uncommitted tracked changes are the Solution Designer's and architecture reviewer's documents only (no source).
@@ -56,6 +56,54 @@
 - Candidates: none promoted. C-10 (a step with neither `hex` nor `send` would raise `KeyError`): Reject, as before the
   change every step has `send` and the driver already read `step['send']`; no behavior change.
 - Findings: none. Scores unchanged (10 in every category).
+
+## Failure-Origin Review (CRR-006): API-10, the release licensing check
+
+- Failure context: API-REV-003 (Fail), triggered by delivery DR-001; case API-10. From fresh clones under `env -i`,
+  `python3 scripts/check_repository_artifact_hygiene.py` then `python3 scripts/check_licensing.py`, as
+  `release-desktop.yml:91,94` runs them in "Resolve Release Metadata" (`release-server-docker.yml:205`,
+  `release-android.yml:190`, `release-ios.yml:84` run the licensing check too). Tip `0f47bbb266`: licensing exit 1,
+  one file, `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json (license missing; expected
+  Apache-2.0)`; base `a8d348cd22`: `Licensing is consistent.`, exit 0. Hygiene exit 0 on both
+  (`evidence/api-e2e/API-10-release-prebuild-checks.log:13-32`).
+- Reproduced by this review: `python3 -I scripts/check_licensing.py` in the worktree (HEAD `346be21c54`, the fixture
+  unchanged since `d14dccaa02`): the same single violation, exit 1. Nothing else run.
+- Scenario basis: REQ-014 / UC-011 (`requirements-doc.md:100`): delivery releases the work through the release
+  workflows; a tag from this tree runs these checks before any build. Supported normal scenario; the failing check is
+  the repository's own release gate, not a synthetic test.
+- Origin: **implementation defect, this ticket.** `d14dccaa02` added a tracked `package.json` (the AC-008 fixture, the
+  0.2.0 starter source) under `autobyteus-application-devkit/`, an Apache-2.0 component (`check_licensing.py:35-45`).
+  `check_manifests` (`:138`) requires every tracked `package.json` there to carry `"license": "Apache-2.0"`, except
+  under `MANIFEST_EXCLUDES` (`:47`, only `autobyteus-application-devkit/templates/`, "developer-owned manifests"). The
+  fixture is the same kind of developer-owned manifest, outside the exemption. Not pre-existing: the base has no such
+  file.
+- Earlier review gap: **yes, a minor one.** Round 1 (CRR-001) passed "Test fixtures/helpers" with the fixture named,
+  and did not check new tracked manifests against the repository's licensing gate. The invariant lives in
+  `scripts/check_licensing.py`, not in DESIGN.md or the design; running the repository's cheap gates on the changed
+  tree would have caught it. No earlier score changes for it now: it is recorded as CR-003 below.
+- Test validity: the failing check represents approved behavior (the release gate); the test is valid. API/E2E's own
+  gap (its fresh-start proof followed only the build job) is corrected in TESTING.md `32a63439ac` ("Cheap gates" and
+  "Fresh-start build"); that is API/E2E's record.
+
+### CR-003 — High (blocks REQ-014's release), small — the AC-008 fixture's `package.json` fails the release licensing check
+
+- Protects: REQ-014 / UC-011 / AC-012 (a tag from this tree passes the release workflows); the repository licensing
+  contract (`scripts/check_licensing.py`, LICENSING.md).
+- Problem: `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json` has no `license` and is not
+  exempt, so `check_licensing.py` exits 1 and every release workflow stops before building.
+- Required action (implementation chooses, both satisfy the gate):
+  - Recommended, (b): add `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/` to `MANIFEST_EXCLUDES`, under
+    the existing "developer-owned manifests" reason, and add a case to `scripts/tests/test_check_licensing.py` (as
+    `test_devkit_template_manifest_is_ignored`, `:131-135`, does for `templates/`). It keeps the fixture what AC-008's test says it is, "the 0.2.0 starter source,
+    unchanged" (`application-devkit.test.mjs:738`), and does not mark a stand-in developer app as Apache-2.0. Keep
+    the entry to that one folder, not all of `tests/fixtures/`.
+  - Acceptable, (a): add `"license": "Apache-2.0"` to the fixture. AC-008's test does not read the field
+    (`application-devkit.test.mjs:738-750`), so it still passes; the fixture is then no longer the starter's manifest
+    as shipped.
+- Done when: `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py` exit 0;
+  the devkit `test` passes including AC-008; for (b), the licensing script's tests (`scripts/tests/test_check_licensing.py`) pass.
+- Classification: `Local Fix` → implementation. Then code review (targeted) and API/E2E (API-10 on a fresh clone,
+  the devkit test, the licensing script test if changed).
 
 ## Routing Classification Review
 
@@ -290,16 +338,17 @@ No open findings. Round 1's findings, kept for their IDs:
 
 ## Follow-ups
 
-- Follow-ups this review added: None (rounds 1 and 2). FU-004 and FU-005 (implementation) read correctly as outside
+- Follow-ups this review added: None (rounds 1–3 and CRR-006). FU-004 and FU-005 (implementation) read correctly as outside
   this ticket.
 
 ## Classification
 
-- Round 2: `Pass` (no classification). Round 1 was `Design Impact` (CR-001) with an implementation `Local Fix` (CR-002).
+- CRR-006 (failure-origin): `Local Fix`, implementation (CR-003). Rounds 2–3: `Pass`. Round 1 was `Design Impact` (CR-001) with an implementation `Local Fix` (CR-002).
 
 ## Recommended Recipient
 
-- API/E2E (primary pass rule); implementation informed.
+- CRR-006: `/implementation_engineer` (CR-003). After the fix: targeted code review, then API/E2E (API-10 on a fresh
+  clone, the devkit test, the licensing script's tests if changed).
 
 ## Residual Risks
 
@@ -321,13 +370,17 @@ No open findings. Round 1's findings, kept for their IDs:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail` (failure-origin review CRR-006: CR-003, `Local Fix`, implementation). The last
+  implementation review, CRR-004, was `Pass`; its scores are not restated for a failure-origin review.
+- Review Entry Point: `API/E2E Failure-Origin Review` (API-REV-003, API-10)
+- Classification: `Local Fix`, owner implementation (CR-003); earlier review gap recorded (round 1)
+- Recommended Recipient: `/implementation_engineer`
+- Previous implementation-review result (CRR-004), kept below for reference:
 - Review Scope: `Targeted Delta Review` (round 3, `CRR-004`: IR-003, D-10, test-only; see "Round 3" above)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall 10/10; every category 10. No open findings; no `Low` findings.
-- Recommended Recipient: API/E2E
+- Recommended Recipient (CRR-004): API/E2E
 - Notes: CR-001 and CR-002 are resolved as round 1 required, within their own files; the rest of round 1's evidence
   (spines, owners, dependency graph with no new cycle and every new edge planned, sizes) is unaffected and carried
   forward. Checks reused: IMP-13, IMP-14, IMP-15 on `1fe7795f0f`; IMP-01/02/04/07/12 on `df06fa4152`, which the rework
