@@ -8,6 +8,7 @@
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 (IR-002, on SR-007) | Fail | Pass | CR-001, CR-002 (both resolved) |
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 1 (API-REV-001) | Pass (CRR-002) | Not Applicable | — |
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 3 (IR-003, D-10 on SR-008, test-only) | Pass (CRR-002) | Pass | — |
+| CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 2 (API-REV-002) | Pass (CRR-004) | Not Applicable | — |
 
 ## Revision Entries
 
@@ -136,3 +137,33 @@ None open.
 - Recommended recipient: `/api_e2e_engineer` (primary pass rule); implementation informed.
 - Remaining risks or uncertainty: AC-013 not run on Linux; the 789 rebase reruns (API-09); SR-008/ARCH-REV-004
   documents still uncommitted (their owners').
+
+### CRR-005 — Proportional test-code review after API-REV-002
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: Test-code review, round 2
+- Review scope: durable test changes by API/E2E in `3a64fcce69..7c80f49322`: none (ticket documents and evidence only).
+  The round's one test change, `e0dd1a4823`, is the implementation's and was reviewed in CRR-004.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer,
+  [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), API-REV-002 (Pass, 96%; API-R08, API-03L)
+- Relevant solution revision IDs: `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `CRR-004` Pass (implementation); `CRR-003` Not Applicable (test review, round 1)
+- Current authoritative result: `Not Applicable` (no durable API/E2E test changed)
+- What changed in the review result and why: AC-013 now proven on Linux arm64 as well (API-03L, 33/33, checked in
+  its log); no test code to review.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: API-09 (789 rebase reruns), AC-006 and AC-012 (delivery), Electron source maps
+  proven on macOS arm64 only; SR-007/SR-008 and ARCH-REV-003/004 documents, `follow-ups.md` changes and
+  `docs/design-cases.md` still uncommitted.
