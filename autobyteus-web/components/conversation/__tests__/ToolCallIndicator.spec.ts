@@ -246,3 +246,26 @@ describe('ToolCallIndicator.vue', () => {
     });
   });
 });
+
+describe('delegated run starts', () => {
+  const row = { name: 'reviewer', runtime: 'codex_app_server', model: 'review', chosen_by: 'delegator', chooser: 'manager' };
+  it('shows the single agent and the delegator directly', () => {
+    const card = mountIndicator({ toolName: 'delegate_task', result: { delegated: true, target_kind: 'agent', launches: [row] } });
+    expect(card.get('[data-test="delegated-launches"]').text()).toContain('reviewer · Codex App Server · review · Chosen by manager');
+    expect(card.find('[aria-expanded]').exists()).toBe(false);
+  });
+  it('folds a large team, shows every member and reason, and keeps disclosure separate from navigation', async () => {
+    const launches = [row, { ...row, name: 'lead', chosen_by: 'model_router', reason: 'Writes prose.' },
+      { ...row, name: 'tester' }, { ...row, name: 'designer' }];
+    const card = mountIndicator({ toolName: 'delegate_task', result: { delegated: true, target_kind: 'team', launches } });
+    const button = card.get('button[aria-expanded]');
+    expect(button.attributes('aria-expanded')).toBe('false');
+    await button.trigger('click');
+    expect(button.attributes('aria-expanded')).toBe('true');
+    expect(card.findAll('li')).toHaveLength(4);
+    expect(card.text()).toContain('Writes prose.');
+    expect(setHighlightedActivity).not.toHaveBeenCalled();
+    await button.trigger('click');
+    expect(button.attributes('aria-expanded')).toBe('false');
+  });
+});

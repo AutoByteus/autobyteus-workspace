@@ -138,3 +138,22 @@ describe('toolCardPresentation', () => {
     }).action).toBeNull();
   });
 });
+
+describe('delegation facts on tool cards', () => {
+  const launch = { name: 'reviewer', runtime: 'codex_app_server', model: 'review', chosen_by: 'delegator', chooser: 'manager' };
+  const success = { delegated: true, target_kind: 'agent', launches: [launch] };
+  const card = (result: unknown) => buildToolCardPresentation(toolSegment({ toolName: 'delegate_task', status: 'success', result }));
+  it('uses the same entries for native, MCP and restored text, including the witness', () => {
+    for (const result of [success, JSON.stringify(success), { structuredContent: success },
+      JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(success) }] })]) {
+      const shown = card(result);
+      expect(shown.launches?.entries).toMatchObject([{ name: 'reviewer', model: 'review', chooser: 'manager' }]);
+      expect(getToolCardPresentationWitnessValues(shown)).toContain('manager');
+    }
+  });
+  it('does not infer a launch for older calls, existing runs or refusals', () => {
+    for (const result of [{ delegated: true }, { ...success, delegated: false }, { ...success, launches: [] }, 'broken']) {
+      expect(card(result).launches).toBeNull();
+    }
+  });
+});
