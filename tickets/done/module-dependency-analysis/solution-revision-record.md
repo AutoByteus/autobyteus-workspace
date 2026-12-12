@@ -28,3 +28,6 @@ SR-008 63326280a3 unchanged. Design Needs Revision → Architecture Design Compl
 
 ## SR-010 — DEC-010 API/E2E evidence allocation, 2026-12-12
 API/E2E round 1 request at 5e9c82c2cd following ARCH-REV-002 and CRR-002 Pass. Approved SR-008 requirements and SR-009 design unchanged, Medium/High. UC-004/006/009–012, AC-006/009/010 and QR-002. Added evidence-only DEC-010 to requirements: Solution Designer selects other evidence for local API/E2E scope; mandatory hosted build remains with Delivery before merge (option 3). No accepted unverified risk or permission for public push/CI. User asked separately. See evidence-decision-010.md. No review reset or implementation change.
+
+## SR-011 — DR-001 authorization, 2026-12-12
+DEC-011 user response to the three-part “Yes, finalize Round 1” prompt approves TESTING.md as in 866d1a5c07, public ticket push and hosted build-only workflow, then merge and push personal after successful gates. No release. Delivery to resume DR-001. No design, implementation, acceptance criteria or approved stage change. SR-008/009, ARCH-REV-002, CRR-002, API-REV-002, CRR-003/004 and DEC-010 evidence obligations stand. Approval record: round-1-finalization-approval.md.
