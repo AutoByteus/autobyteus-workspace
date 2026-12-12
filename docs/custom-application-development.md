@@ -489,6 +489,62 @@ Studio keeps an application running until the user stops it (autobyteus-732):
 
 Nothing here changes the manifest or the page contract.
 
+## Continue a conversation with your agent
+
+A binding your application started stays the user's conversation with that agent after its run stops (autobyteus-789,
+frontend SDK contract 7). Your page shows it and the user can write to it again.
+
+- **Read it:** `client.agentCommunication.readConversation(address, { before })` returns one page of the stored
+  conversation, newest last: `entries` (`USER_MESSAGE`, `AGENT_TEXT`, `TOOL_CALL` with its `arguments` and `outcome`,
+  `TURN_FAILURE` with the node's reason), `earlier` (the cursor for the page before, or `null`), `working` (a turn is
+  running) and `ended` (the run is stopped). Messages that other agents sent your agent are not entries. A team binding
+  needs a `memberAddress`. A cursor the node can no longer use is refused with `ApplicationAgentConversationError` code
+  `HISTORY_PAGE_EXPIRED` (the SDK exports it as `CONVERSATION_PAGE_EXPIRED`): read the newest page again.
+- **Live tool steps:** the agent stream carries `TOOL_STARTED { invocationId, toolName, arguments }` and
+  `TOOL_FINISHED { invocationId, toolName, outcome, error }` (`SUCCEEDED`, `FAILED`, `DENIED`, `INTERRUPTED`). Arguments
+  larger than 256 KiB arrive as `null`.
+- **Write to a stopped run:** `client.agentCommunication.reopen(address)` from the page, or
+  `context.agentExecution.reopen(bindingId)` in your backend, restores the binding's run with its memory and attaches it
+  again; then subscribe to its events again (the old stream closed with `BINDING_ENDED`) and send as usual. A binding
+  that is not ended is returned as it is. If the node cannot restore the run, the call rejects with
+  `ApplicationAgentTargetError` code `RUN_NOT_RESTORED` and the node's reason (for example a runtime that is not signed
+  in): show the reason; the binding stays stopped.
+- **Stop a turn:** `client.agentCommunication.interrupt(address)` stops the current turn; the run stays open. For a team
+  binding without a `memberAddress`, every member that is working stops.
+- **Free a quiet run:** `context.agentExecution.shutDownIfIdle(bindingId)` stops the run only when it has nothing to do
+  (no turn, no queued input, no pending command, no running background task) and resolves `{ shutDown: true, binding }`.
+  Your backend receives `RUN_TERMINATED` with `payload.reason` `"idle_shutdown"`. A run that is still busy, or a binding
+  that is not running, is left as it is (`shutDown: false`): ask again after the run's next turn ends. Reopen brings the
+  conversation back when the user writes.
+- **Errors:** `ApplicationAgentTargetError` (from either SDK) has a `code`: `APPLICATION_NOT_AVAILABLE`,
+  `TARGET_NOT_AVAILABLE`, `INVALID_TARGET` or `RUN_NOT_RESTORED`.
+
+### The chat panel
+
+`@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation: a launcher,
+a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
+text and tool steps, a waiting message while the agent works, Stop, and an error box with Try again.
+
+```ts
+import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
+
+const chat = mountAgentChat({
+  client,
+  agentName: "Lead Radar",
+  conversation: {
+    address: { bindingId, memberAddress: null },
+    describeStep: ({ toolName, arguments: args }) =>
+      toolName === "search_web" ? `Searching “${String(args?.query ?? "")}”` : toolName,
+  },
+});
+chat.open();
+```
+
+By default a message reopens the binding, connects and sends; give `send` (and `stop`) when your backend owns that, for
+example to queue work. After every turn the panel settles from the stored conversation, so what it shows matches what
+was stored. `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
+panel adds one style element; restyle it with the `--agent-chat-*` custom properties.
+
 ## Delete the runs your application started
 
 `context.agentExecution.delete(bindingId)` deletes one of your application's bindings with its runs. Give the user a

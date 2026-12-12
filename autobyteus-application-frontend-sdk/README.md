@@ -10,7 +10,11 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 - provider-neutral startup states for bootstrap acquisition, application handoff, failure, and disposal
 - schema-agnostic `applicationClient.backend` helpers for GraphQL, routes, queries, commands, and optional custom WebSockets
 - sibling `applicationClient.notifications.subscribe(listener)` for backend notifications
-- standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams
+- standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams, and
+  `readConversation(address, { before })`, `reopen(address)` and `interrupt(address)` for a binding's stored conversation
+  (autobyteus-789)
+- the separate entry `@autobyteus/application-frontend-sdk/agent-chat` with `mountAgentChat({ client, agentName, conversation })`,
+  a ready-made chat panel for one agent conversation (autobyteus-789)
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
 - `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
 

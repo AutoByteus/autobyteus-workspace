@@ -7,9 +7,14 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 import { computersUnavailable } from "./application-computers-client.js";
+import { ApplicationAgentConversationError, type ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
 import type { ApplicationBackendWebSocketConnectOptions } from "./application-backend-websocket-connection.js";
 import type { ApplicationAgentConnectionOptions } from "./application-agent-connection.js";
-import type { ApplicationAgentTargetAddress, ApplicationComputer } from "@autobyteus/application-sdk-contracts";
+import type {
+  ApplicationAgentConversationReadOptions,
+  ApplicationAgentTargetAddress,
+  ApplicationComputer,
+} from "@autobyteus/application-sdk-contracts";
 
 export type ApplicationClientOptions = {
   applicationId: string;
@@ -31,6 +36,13 @@ export const createApplicationClient = (options: ApplicationClientOptions) => {
   const getRequestContext = (): ApplicationRequestContext | null =>
     options.requestContext ?? { applicationId: options.applicationId };
 
+  const conversations = (): ApplicationAgentConversationClient => {
+    if (!options.transport.agentConversations) {
+      throw new ApplicationAgentConversationError(null, "The application transport does not support agent conversations.");
+    }
+    return options.transport.agentConversations;
+  };
+
   const client = {
     getApplicationInfo: () => ({
       applicationId: options.applicationId,
@@ -39,6 +51,16 @@ export const createApplicationClient = (options: ApplicationClientOptions) => {
     agentCommunication: {
       connect: (address: ApplicationAgentTargetAddress, connectOptions?: ApplicationAgentConnectionOptions) =>
         options.transport.connectAgentCommunication(address, connectOptions),
+      /**
+       * autobyteus-789: a page of the conversation's stored history (whole turns, oldest first; `before`: a page's
+       * `earlier`), on an open or an ended conversation.
+       */
+      readConversation: (address: ApplicationAgentTargetAddress, readOptions?: ApplicationAgentConversationReadOptions) =>
+        conversations().read(address, readOptions),
+      /** Continues an ended conversation: its run is restored with its memory (`RUN_NOT_RESTORED` with the node's reason). */
+      reopen: (address: ApplicationAgentTargetAddress) => conversations().reopen(address),
+      /** Stops the conversation's current turn; the conversation stays open. */
+      interrupt: (address: ApplicationAgentTargetAddress) => conversations().interrupt(address),
     },
     notifications: {
       subscribe: (listener: (message: ApplicationNotificationMessage) => void): { close: () => void } =>
