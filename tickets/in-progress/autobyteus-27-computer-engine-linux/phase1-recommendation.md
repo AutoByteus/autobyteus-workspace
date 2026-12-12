@@ -59,6 +59,8 @@ The `/dev/kvm` group step (`sudo usermod -aG kvm $USER`, then log out and in) is
 
 ## 3b. Phase 2 plan additions (Mac PTM points 2 and 5)
 
+- **Disk (founder 2026-12-12): the SSD may be failing; all VM and test data go on the HDD under `/home/ryan-ai/hdd_drive/ab27/`, nothing on the SSD.** This replaces `/var/tmp/ab27` in §3 above.
+
 - **9p proven by real tests, not by reading** (CEL-03's terms): (a) a file the container's root writes into its workspace belongs to the node's user (`ownedByNodeUser: true`, uid 1000 here); (b) AC-003: inside the VM `/proc/mounts` shows the five roots as 9p `ro` and the computers folder `rw`, and a write by the VM's root into a root fails; inside the container only `shared/inputs` (read-only) and the workspace (read-write) are visible, and `/home`, `/mnt` etc. of the host are not. Also proven: a file under the HDD mount `/home/ryan-ai/hdd_drive` reads correctly through the `/home` export, and a root itself given as a shared folder is refused.
 - **Secrets:** no secret or key in any file or log. Real provider keys come only through the test vault (`AUTOBYTEUS_TEST_VAULT`), never from `.env` or the environment. The CEL/PLC/RDC/CMP scripted evaluator stays as in 770.
 - **One heavy run at a time** (`uptime` first). The founder's desktop node (29695), docker-8001/8002 and the host's Docker are never touched.

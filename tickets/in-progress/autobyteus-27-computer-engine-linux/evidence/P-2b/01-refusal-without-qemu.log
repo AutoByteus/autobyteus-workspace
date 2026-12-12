@@ -1,0 +1,2 @@
+missingPrerequisites: The Computer Engine needs QEMU on this computer. Run once in a terminal: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils; then Install again.
+refused: The Computer Engine needs QEMU on this computer. Run once in a terminal: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils; then Install again. after 1 ms; ctx.dir exists: false
