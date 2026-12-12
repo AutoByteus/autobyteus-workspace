@@ -4,4 +4,4 @@ Large / High. Architecture ARCH-REV-004; integrated source review CRR-011; API-R
 
 A new local delegation accepts runtime_model. A named member overrides the team choice. Invalid requests fail before launch or assignment. Launch attribution is visible live and after reopening; no migration. No unverified AC risk accepted. The evidence uses controlled provider responses and Chrome mobile emulation, not a physical handset. FU-005 is a separate attachment issue; see follow-ups.md for it and FU-001..004.
 
-SR-008 requires the next beta after merge, including release-notes.md. AC-010 remains open until publication and verification.
+AC-010 passed. Ticket branch 642332c01b merged into personal at 2bcb950ab9. [Beta v1.5.16-beta.8](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.8) published at 5e81330a61 with release-notes.md, all four workflows successful, TestFlight uploaded and 27 GitHub assets verified. See evidence/DEL-checks.log, DEL-smoke.log and DEL-release.log. This is a beta, not a stable release.
