@@ -72,7 +72,7 @@ Each row identifies a first cut, not permission to fix the entire category. Spli
 
 | Rank | Proposed stage and reason | Expected value / risk | Proof before landing |
 |---|---|---|---|
-| 1 | Import ApplicationExecutionContext from the SDK contract in the three active server consumers, not through application-orchestration/domain/models. Leave frozen migrations alone. | Two fewer D1 pairs (79 → 77), no D2/D3 pair reduction; low. | Both typechecks, architecture and affected suites; no wire/export change. |
+| 1 | Import ApplicationExecutionContext from the SDK contract in the three active server consumers outside orchestration, not through application-orchestration/domain/models. Leave frozen migrations alone. | Two fewer D1 pairs (79 → 77), no D2/D3 pair reduction; low. | Both typechecks, architecture and affected suites; no wire/export change. |
 | 2 | Move the Apollo binding key out of the web plugin to a dependency-free binding definition used by writer and reader. | Removes plugins ↔ utils at each depth; low. | Same client per window, loud unbound failure, desktop/phone startup. |
 | 3 | One trace fact at a time: use the existing operation-boundary constant; separately reuse the raw-trace ID generator. | Removes format drift without changing stored names; low. | Old/new trace and journal examples, supplied ID preserved. |
 | 4 | Extract chat menu filtering from components for the two composables. Then consider other T/L leaves, including core endpoint policy, devkit process lifetime and same-folder contract/gateway type cycles. | Two fewer D2 and D3 web pairs in a cut model; D1 still has type imports. Low–medium. | Menu, keyboard and mention parity; package-specific tests separately. |
@@ -83,7 +83,7 @@ Each row identifies a first cut, not permission to fix the entire category. Spli
 | 9 | Isolate one web state/command loop at a time, beginning with application-owner selection. Separately inspect the core LLM extension loop. | Targets 51- and 4-file components; high (reactivity, initialization). | Selection, reopen and reconnect on both form factors; core registration and provider selection, no reliance on loading order. |
 | 10 | Remaining size-only, grouping and multi-hop cases: review on touch. Start with RootTeamRun if stage 7 hasn't addressed it. Do not churn frozen or generated sources. | Prioritize a specific responsibility, not line shaving; risk varies, low benefit from size alone. | Named file's existing API and applicable suites, graph diff, no accidental public changes. |
 
-The impact numbers are edge-removal experiments, not tests of unbuilt changes. New destinations must also be checked. No stage is approved by this report.
+The impact numbers are edge-removal experiments, not tests of unbuilt changes. New destinations must also be checked. This report grants no approval. Subsequent user decision DEC-007 authorizes rank 1 only; see requirements-doc.md.
 
 ## Prevention decision
 

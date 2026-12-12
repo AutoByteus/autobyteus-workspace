@@ -16,3 +16,6 @@ SR-004 approval a9260624f2 unchanged. Needs Revision → Architecture Design Com
 
 ## SR-006 — first ownership round requirements (2026-12-12)
 User affirmative reply to proposed three-import Round 1, step by step in this ticket. Read Task 98 again through comment 3. SR-004 approved → Draft → approved SR-006 within DEC-007 by Solution Designer (message “I’ve approved Round 1’s scope”). Updated use cases, guardrail, REQ/AC-009–010 for changed UC-009 and preserved UC-010–012, decisions DEC-007/008 and investigation. No behavior supplement. Gate requirements unchanged. First product delta Needs Revision before build; SR-005 routed for gate review only, no report at this point. No later refactor approved.
+
+## SR-007 — cumulative architecture, 2026-12-12
+SR-006 approved a62d71da60 unchanged. Needs Revision → Architecture Design Complete. Added DS-9–12 for UC-009–012, contract and preservation walk, exact three-file change scope, removal, separate evidence and checkpoint; extended investigation, clarified analysis and promoted server half of FU-001. No contract or supplement change. SR-005 independent gate review requested; no report visible at design time. Cumulative Medium/High remains; route revised basis for review, reusing still-valid findings, no duplicate implementation. Next production round awaits its own decision.
