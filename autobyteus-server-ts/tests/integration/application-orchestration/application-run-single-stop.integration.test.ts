@@ -10,6 +10,7 @@ import { AgentTeamRunResolver } from "../../../src/api/graphql/types/agent-team-
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationAgentActivityService } from "../../../src/application-orchestration/services/application-agent-activity-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { createApplicationRunOf } from "../../../src/application-orchestration/services/application-owned-run-lookup.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
@@ -114,6 +115,7 @@ describe("single-run stop of an application's run (autobyteus-732, SR-007)", () 
     const host = new ApplicationOrchestrationHostService({
       startupGate, availabilityService, bindingStore, lookupStore, runObserverService: observer,
       agentExecution, teamExecution, terminalTransitionService,
+      queue: new ApplicationBindingOperationQueue(), continuation: {} as never,
     } as never);
     const applicationRunOf = createApplicationRunOf({ lookupStore, bindingStore, host });
     const unused = {} as never;

@@ -13,6 +13,7 @@ import {
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationAgentTargetAuthorizationService } from "../../../src/application-orchestration/services/application-agent-target-authorization-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationAgentStreamRuntimeSource } from "../../../src/application-agent-streaming/services/application-agent-stream-runtime-source.js";
 import { ApplicationAgentStreamingService } from "../../../src/application-agent-streaming/services/application-agent-streaming-service.js";
 import { ApplicationAgentEventMapper } from "../../../src/application-agent-streaming/services/application-agent-stream-event-mapper.js";
@@ -170,6 +171,8 @@ describe("Application agent communication WebSocket integration", () => {
             : { kind: "REJECTED" as const, message: result.message ?? null };
         }),
       } as never,
+      queue: new ApplicationBindingOperationQueue(),
+      continuation: {} as never,
     });
     const runtimeSource = new ApplicationAgentStreamRuntimeSource({
       agentRunManager: {

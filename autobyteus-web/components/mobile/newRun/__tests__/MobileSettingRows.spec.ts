@@ -7,8 +7,8 @@ import MobileApplicationSettingRow from '../../applications/MobileApplicationSet
 
 // autobyteus-789 (DC-P01..P06, UC-014, UC-017): the phone's setting rows and their sheets.
 const mounted: VueWrapper[] = [];
-const mountIt = <T>(component: T, props: Record<string, unknown>) => {
-  const wrapper = mount(component as never, { props, attachTo: document.body });
+const mountIt = (component: unknown, props: Record<string, unknown>): VueWrapper => {
+  const wrapper = mount(component as never, { props: props as never, attachTo: document.body }) as VueWrapper;
   mounted.push(wrapper);
   return wrapper;
 };
@@ -94,7 +94,7 @@ describe('MobileApplicationSettingRow', () => {
     });
     expect(key.get('[data-testid="mobile-application-setting-apiKey-value"]').text()).toBe('Not set');
     expect(key.get('[data-testid="mobile-application-setting-apiKey-value"]').classes()).toContain('text-amber-700');
-    expect(key.get('[aria-label="Changed on your computer"]').exists()).toBe(true);
+    expect(key.find('[aria-label="Changed on your computer"]').exists()).toBe(true);
     expect(key.find('button').exists()).toBe(false);
   });
 });
