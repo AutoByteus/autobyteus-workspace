@@ -142,7 +142,7 @@ A1–A16 are recorded in investigation-notes.md under "SR-004"; A17–A22 under 
     - the store parser: extend;
     - `launchSourceDtoOf`: extend;
     - `launch-configuration-notes` `ORIGIN_LABEL`: extend;
-    - `routing-decision-draft`: keep (a delegation with a choice records no routing decision, DEC-010);
+    - `routing-decision-draft`'s `decisionSourceOf`: a `delegator` source can't reach it, because a delegation with a choice records no routing decision (DEC-010). It throws an invariant error for `delegator` ("a delegation with runtime_model records no routing decision"), beside today's `configured`/`settings` mapping. This keeps `DecisionLaunchSource` unchanged and compiles against the wider union (raised by the implementation engineer, 2026-12-12);
     - the resolver's `teamLevel` `ownLaunch`: count `delegator`, decided below;
     - `runtime-selection-rule.ts`: builds router sources only; keep;
     - frozen migration copies: keep their own frozen list and never read `delegator` (A20); keep.
@@ -667,6 +667,7 @@ Paths are under `autobyteus-server-ts/src/` unless they are prefixed.
 | `agent-collaboration/collaborators/collaborator-definition-catalog.ts` | File | Modify | composition helper | `createCollaboratorAdmission` takes the reader, builds the one `RuntimeChoiceCheck` with `PROCESS_RUNTIME_EXHAUSTION`, and gives the check and the router port to the resolver and the admission | — |
 | `agent-collaboration/collaborators/catalog-delegation.ts` | File | Modify | placement | Required choice; order; applier | Error conversion |
 | `agent-collaboration/collaborators/launch-configuration-notes.ts` | File | Modify | notes | `ORIGIN_LABEL.delegator` | — |
+| `agent-collaboration/collaborators/routing-decision-draft.ts` | File | Modify | draft | `decisionSourceOf` throws an invariant error for `delegator` (DEC-010) | A `delegator` decision source |
 | `agent-collaboration/domain/launch-configuration-source.ts` | File | Modify | vocabulary | Origin + variant | — |
 | `agent-collaboration/domain/agent-team-collaboration-llm-contract.ts` | File | Modify | tool texts | `runtime_model` text ("delegated run", "task agent") | "copy" |
 | `agent-collaboration/delegation/run-tree-records.ts` | File | Modify | DTO map | `chooser` | — |
@@ -837,5 +838,5 @@ This is the SR-006 resolution as passed by ARCH-REV-003. At SR-007, DEC-010 simp
 | --- | --- |
 | DEC-010 | A delegation with `runtime_model` runs as if Model Routing were off. The resolver skips `openDelegation()` when a choice is given; unnamed members follow today's routing-off order; no routing decision is recorded. |
 | AR-010 resolution | Simplified: the checker takes no routing reading and holds no exhaustion port; `chooseOnSnapshot` never opens routing; the admission holds no router port. Both paths give the same verdict by construction. |
-| AR-006 resolution | Withdrawn: `DecisionLaunchSource`, `RoutingCoveredAgent.source`, the decision log, statistics, request text, decision draft and the web routing files are no longer changed. |
+| AR-006 resolution | Withdrawn: `DecisionLaunchSource`, `RoutingCoveredAgent.source`, the decision log, statistics, request text and the web routing files are no longer changed. The decision draft only gains an invariant error for `delegator` so it compiles against the wider union. |
 | Kept from SR-006 | `readOne` facts for chosen runtimes, the call-time reader and its refusals (AR-001), "offered for new runs" (AR-002), the required placement input and context grouping (AR-003), the team read (AR-004), the two new module edges (AR-011). |
