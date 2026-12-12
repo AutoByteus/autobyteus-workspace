@@ -8,25 +8,29 @@
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (to SR-019)
 - Design Spec Reviewed As Context: `design-spec.md` (SR-019)
 - Supplemental Task Artifacts Reviewed As Context: the UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` (the screen authority, design-spec.md:128); `follow-ups.md`; the project's `DESIGN.md`
-- Relevant Solution Revision IDs: SR-001…SR-019
+- Relevant Solution Revision IDs: SR-001…SR-020 (SR-020 / DEC-039 at `55f2f2ef1e` decides CR-5)
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-002 Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: the implementation engineer's IR-001 handoff (initial baseline)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1):
+  - `git diff 32984bde4e e49777df4c` touches only the files of CR-1 to CR-4 (`computer-docker.ts`, `computer-lifecycle.ts`, `computer-manager.ts`, the web Delete/Remove path), plus CR-5's SR-020 owner (`AgentList.vue`, the new `NodeAgentsEmpty.vue`, three message keys in each language), their tests and their docs.
+  - No shared interface or stored shape changed. The one signature change, `extensionsStore.remove` returning `boolean`, is additive: the dialog's other path ignores the result (`ExtensionDialogs.vue:91`).
+  - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
+- Trigger: the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020)
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Reviewed commits:
-  - superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
-  - extensions `a0eb4a5` (base `ac4ed3d`);
-  - skills `c30007e` (base `9473526`).
+  - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
+  - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
+  - extensions `a0eb4a5` (base `ac4ed3d`), unchanged;
+  - skills `c30007e` (base `9473526`), unchanged.
   All read with `git show <commit>:<path>`, not from the working tree.
 
 ## Routing Classification Review
@@ -69,18 +73,18 @@
 - Approved requirements basis understood: yes. The user lists folders and their access; computers see only listed folders. The user makes, starts, stops, edits and deletes kept computers. Agents use kept computers by name but cannot change or delete them. The engine updates in place.
 - Design spec's use cases and production paths verified against the implementation: DS-001…DS-018, DS-L1–L3 and DS-R1–R2 traced in the code. The exceptions are below.
 - Design review report and round confirmed: ARCH-REV-002 Pass.
-- Behavior-basis status: `Confirmed`. The UC-016/UC-001 refusal (CR-1) and UC-021's last step (CR-2) are implementation defects against a confirmed basis.
-- Changed or newly discovered behavior, if any: none.
-- Remaining material ambiguity, if any: UIS-006 (CR-5). The approved UI spec has a surface that the design's file mapping gives to no file.
+- Behavior-basis status: `Confirmed`. Round 1 found two implementation defects against the confirmed basis: the UC-016/UC-001 refusal (CR-1) and UC-021's last step (CR-2). Round 2 resolves both.
+- Changed or newly discovered behavior, if any: none. SR-020 / DEC-039 gives UIS-006 an owner and is an approved clarification; it does not change intended behavior.
+- Remaining material ambiguity, if any: none. Round 1's UIS-006 question (CR-5) is decided by DEC-039.
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence (Only When Applicable) |
 | --- | --- | --- | --- |
 | UC-001…UC-005 (list, add, access, remove, the shared root) | Confirmed | `shared-folders.ts` view/add/setAccess/setSharedRootAccess/remove/onRemoved; refusals by folder identity in `computer-folder-refusals.ts`; `api/rest/shared-folders.ts` owner-only (`node-route-permissions.ts`) | — |
 | UC-006…UC-010 (agent sharing by name or path; NOT_LISTED / PENDING / AMBIGUOUS) | Confirmed | `SharedFolders.resolveForComputer` → `computer-temporary.ts` create; the codes in `computer-refusal.ts`; the skill text matches C-F | — |
-| UC-016, UC-001 (start; image download with progress) | Confirmed basis; defect CR-1 | `computer-image-pulls.ts` → `ComputerDocker.pullImage` | the `COMPUTER_IMAGE_UNKNOWN` refusal and the daemon's reason are lost on HTTP errors (CR-1) |
+| UC-016, UC-001 (start; image download with progress) | Confirmed (CR-1 resolved in round 2) | `computer-image-pulls.ts` → `ComputerDocker.pullImage`. A non-200 answer is read whole and its `message` becomes the reason (`daemonMessageOf`), so `UNKNOWN_IMAGE` matches again; covered by `computer-docker-pull.test.ts` | — |
 | UC-017…UC-020 (kept start/stop/restart/edit) | Confirmed | `computer-kept.ts` start generations, the sequence (`docker start` when it matches the desired container, else a rebuild), stop, edit with the peer renamed | — |
-| UC-021 (Delete) | Confirmed basis; defect CR-2 | server `KeptComputers.delete` follows DS-011 | the app does not remove the node's desktop entry (CR-2) |
-| UC-022 (Open its AutoByteus) | Confirmed; UI surface gap CR-5 | `useControlledComputerNodes.ensure` → access code → `useAddWithAccessCode` → `openNode` | UIS-006 is not built and has no owner in the design (CR-5) |
+| UC-021 (Delete) | Confirmed (CR-2 resolved in round 2) | server `KeptComputers.delete` follows DS-011. Once the node accepted the Delete, `managedComputersStore.confirmDelete` calls `controlled.forget(nodeId)`, which uses `nodeStore.removeRemoteNode`, the list's own removal, credential included. The engine's Remove goes through `confirmRemoveEngine` and forgets every kept computer's node once the Remove succeeded (DS-016b) | — |
+| UC-022 (Open its AutoByteus) | Confirmed (CR-5 resolved by SR-020 and round 2) | `useControlledComputerNodes.ensure` → access code → `useAddWithAccessCode` → `openNode`. With no agents and no search, `AgentList.vue`'s empty branch shows `NodeAgentsEmpty.vue` in any window that is not the embedded one, named by `nodeStore.getEntryById(windowNode.entryId)` (DEC-039) | — |
 | UC-023, UC-024 (engine restart / remove; in-place update) | Confirmed | `ComputerManager.restartEngine`, `engineStopping`, `engineRemoved`; package `updateInPlace` (stamp C-D, programs only, image kept) | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
@@ -113,8 +117,8 @@
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-1 (the unknown-image refusal and the reason are lost); CR-2 (DS-011's last step is missing). The other spines trace: temporary limits count active records; kept name uniqueness is case-insensitive and agrees with `requireUsable`; `applications.ownerOf` excludes kept computers; restartEngine, engineStopping, sweepAtStart and engineRemoved follow DS-005/014/016/016b; the engine package's start validates every `mountPoint` (`index.mjs` `mountPointOf`) and the update keeps the machine and its image | CR-1, CR-2 |
-| Implementation matches approved behavior-defining supplemental artifacts | 1 | Fail | UIS-006 is not built (CR-5); the rest of the UI spec's surfaces are present (IMP-19 R1–R9); DEC-038 and DEC-034 texts are present | CR-5 (Solution Designer) |
+| Runtime correctness | 1 | Pass (round 2) | Round 1 failed on CR-1 and CR-2. Both are resolved at `e49777df4c`:<br>• CR-1: `computer-docker.ts` `daemonMessageOf`, and the non-200 branch of `pullImage`;<br>• CR-2: `managedComputersStore.ts` `confirmDelete` and `confirmRemoveEngine`; `useControlledComputerNodes.ts` `forget`.<br>The other spines trace: temporary limits count active records; kept name uniqueness is case-insensitive and agrees with `requireUsable`; `applications.ownerOf` excludes kept computers; restartEngine, engineStopping, sweepAtStart and engineRemoved follow DS-005/014/016/016b; the engine package's start validates every `mountPoint` (`index.mjs` `mountPointOf`) and the update keeps the machine and its image | — |
+| Implementation matches approved behavior-defining supplemental artifacts | 1 | Pass (round 2) | UIS-006 is built as DEC-039 decides: `NodeAgentsEmpty.vue`, ported from the mock, with `computers.using.*` in en and zh-CN; IMP-29 R10. The rest of the UI spec's surfaces are present (IMP-19 R1–R9); DEC-038 and DEC-034 texts are present | — |
 | Data contract followed | 2 | Pass | C-A list file, C-B records (`owner` union, `applied`), C-D stamp (`readStamp` checks the shape), C-2 `hostFolders` with `mountPoint`; the tool results follow C-F (`access: "read" \| "read, write"`, `computer-calls.ts:24`) | — |
 | Approved persisted-data transition decision followed | 2 | Pass | tolerant readers (rule 7) in `shared-folders-store.ts` and `computer-records-store.ts`; an unreleased 770 stamp reads as not set up, as decided; no migration | — |
 | Reusable owned structures | 2 | Pass | `computer-folders.ts` owns `vmPathOf` / `nameInComputer`; `computer-container-spec.ts` owns the spec for both kinds | — |
@@ -128,18 +132,18 @@
 | No unjustified duplication | 4 | Pass | — | — |
 | Empty indirection | 4 | Pass | — | — |
 | Authoritative Boundary Rule | 4 | Pass | `ComputerManager` is the only caller of the kept/temporary parts; REST and tools call the manager and `SharedFolders` | — |
-| Dependency graph check | 5 | Pass | madge 8.0.0 (`--extensions ts --ts-config tsconfig.json`), base `ee0cab68fd` vs head `32984bde4e`: 79 new edges, all within `computers/*` or planned (design-spec.md:642-661: `node-access/domain/access-code.ts`, `remote-collaboration/settings/peer-directory.ts`, `run-history/services/agent-run-history-catalog-service.ts` read by the composition, `application-run-lookup-store` in the composition). New top-level edges: `computers → node-access` and `compositions → application-storage`, both planned (design-spec.md:429, :53). File SCCs 22 → 22, unchanged; the top-level SCC is unchanged. The forbidden edges are absent (`computers/*` → `agent-execution`/`application-*`/`run-history`; `shared-folders.ts` → `computer-manager.ts`; `computer-engine.ts` → `shared-folders.ts`) | — |
+| Dependency graph check | 5 | Pass | madge 8.0.0 (`--extensions ts --ts-config tsconfig.json`), base `ee0cab68fd` vs head `32984bde4e`: 79 new edges, all within `computers/*` or planned (design-spec.md:642-661: `node-access/domain/access-code.ts`, `remote-collaboration/settings/peer-directory.ts`, `run-history/services/agent-run-history-catalog-service.ts` read by the composition, `application-run-lookup-store` in the composition). New top-level edges: `computers → node-access` and `compositions → application-storage`, both planned (design-spec.md:429, :53). File SCCs 22 → 22, unchanged; the top-level SCC is unchanged. The forbidden edges are absent (`computers/*` → `agent-execution`/`application-*`/`run-history`; `shared-folders.ts` → `computer-manager.ts`; `computer-engine.ts` → `shared-folders.ts`).<br>Round 2 adds no server import. On the web, `AgentList.vue` now imports `windowNodeContextStore` and `nodeStore`, both shared stores; `managedComputersStore` already imported `extensionsStore` in round 1, and neither store imports it back, so there is no cycle | — |
 | Visible dependencies | 5 | Pass | everything is passed in; the `let sharedFolders` closure is set before first use (R-5) | — |
 | Interface / API boundary clarity | 6 | Pass | `run_in_computer` takes exactly one of `computerId` / `computerName`; owner-only routes; one subject per route | — |
 | Separation of concerns / file responsibility | 7 | Pass | — | — |
 | File placement | 7 | Pass | — | — |
 | Flat-vs-over-split | 7 | Pass | — | — |
-| Naming quality | 8 | Fail (Low) | CR-4 (a comment states a false invariant) | CR-4 |
+| Naming quality | 8 | Pass (round 2) | CR-4 resolved: `computer-manager.ts:69-72` now says where the kept rebuild calls `remove` directly | — |
 | Patch-on-patch complexity | 9 | Pass | the `{ engineReady }` wrap is the design's shape, as `computer-kept.ts` already did, not a wrapper around a fix | — |
-| Test scenarios clear | 11 | Pass | the unit suites cover the state machine, the resolver, the refusals and the routes; the missing `pullImage` test is part of CR-1's action | — |
+| Test scenarios clear | 11 | Pass | The unit suites cover the state machine, the resolver, the refusals and the routes. Round 2 adds:<br>• `computer-docker-pull.test.ts`: a scripted Engine API on a real unix socket covering progress, a 404 body and an in-stream error, then `ComputerImagePulls` on top (`COMPUTER_IMAGE_UNKNOWN`, and an offline reason stated once);<br>• specs for Delete and Remove, refused and failed cases included;<br>• the `AgentList` spec. | — |
 | Test fixtures reusable | 11 | Pass | `computer-manager-harness.ts` shared | — |
 | No stale tests | 11 | Pass | `?runId` / `listForRun` / `useRunComputers` are gone from source and tests (grep at `32984bde4e`) | — |
-| API/E2E readiness | 11 | Pass | after CR-1/CR-2, ready; the live computers e2e suites and the probe were typechecked only (implementation-handoff.md:127-128) and are for API/E2E | — |
+| API/E2E readiness | 11 | Pass | ready; the live computers e2e suites and the probe were typechecked only (implementation-handoff.md:127-128) and are for API/E2E | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -160,27 +164,38 @@ How it was counted: effective lines are non-blank lines that are not comment-onl
 | `autobyteus-web/components/workspace/tools/ComputersPanel.vue` | 118 | 150 | Pass | +32 | Pass | Pass | Pass | — |
 | `autobyteus-server-ts/src/computers/computer-folder-refusals.ts` | new | 112 | Pass | new | Pass | Pass | Pass | — |
 
+Round 2 (`32984bde4e` → `e49777df4c`, counted the same way):
+
+| Source File | Round 1 | Round 2 | `>500` | Delta | Classification |
+| --- | --- | --- | --- | --- | --- |
+| `autobyteus-server-ts/src/computers/computer-docker.ts` | 209 | 223 | Pass | +14 | Pass |
+| `autobyteus-server-ts/src/computers/computer-manager.ts` | 367 | 367 | Pass | 0 (comment only) | Pass |
+| `autobyteus-web/components/agents/AgentList.vue` | 251 | 264 | Pass | +13 | Pass |
+| `autobyteus-web/stores/managedComputersStore.ts` | 216 | 225 | Pass | +9 | Pass |
+| `autobyteus-web/composables/useControlledComputerNodes.ts` | 45 | 54 | Pass | +9 | Pass |
+| `autobyteus-web/components/agents/NodeAgentsEmpty.vue` | new | 25 | Pass | new | Pass |
+| `autobyteus-web/stores/extensionsStore.ts` | 170 | 172 | Pass | +2 | Pass |
+| `autobyteus-web/components/settings/extensions/ExtensionDialogs.vue` | 92 | 93 | Pass | +1 | Pass |
+
 ## Legacy / Backward-Compatibility Verdict
 
 | Check | Result | Notes |
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | `?runId` removed outright (clean cut, rule 9); the old stamp is not read as current |
 | No legacy old-behavior retention in changed scope | Pass | `useRunComputers` deleted |
-| Dead code removed in the touched files and modules | Fail | CR-3 |
+| Dead code removed in the touched files and modules | Pass (round 2) | CR-3 resolved: `ComputerStopReason` deleted at `e49777df4c` |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `ComputerStopReason`, `autobyteus-server-ts/src/computers/computer-lifecycle.ts:27` | DeadCode | used nowhere (grep over the server source, the web and the tests at `32984bde4e`) | a contract type no one writes or reads suggests a stop-reason field that does not exist | delete it |
+None open. Round 1 listed `ComputerStopReason` (`computer-lifecycle.ts:27` at `32984bde4e`, DeadCode); round 2 deleted it.
 
-Every other new export is used, in its own file or elsewhere. The localization keys of `sharedFolders.ts` are used, the dynamic ones through template keys. en and zh-CN have the same 131 keys.
+Every other new export is used, in its own file or elsewhere. The localization keys of `sharedFolders.ts` are used, the dynamic ones through template keys. en and zh-CN have the same keys: 131 in round 1, 134 with the three `computers.using.*` keys of round 2, all used by `NodeAgentsEmpty.vue`.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`, already done in this change: `computers.md`, `node_access_model.md` (NAS-77/78), the web docs, the skill, and the package texts.
 - Why: new routes, tools, lists and the engine's update.
-- Files or areas likely affected: after CR-2, `computers.md`'s Delete/Remove lines and `autobyteus-web/docs/settings.md` (Controlled nodes) should say that the entry is removed.
+- Files or areas likely affected: done in round 2: `computers.md`'s Delete and Remove lines, `autobyteus-web/docs/settings.md` (Controlled nodes), and `autobyteus-web/docs/agent_management.md` (`NodeAgentsEmpty.vue`).
 
 ## Additional Material Premise Validation (When Required)
 
@@ -190,23 +205,35 @@ None. ARCH-REV-002's premises stand, and the scenarios above carry the review.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-1 (High), CR-2 (High), CR-5 (Medium) |
-| 2 | Data Contract And Data-Model Tightness | 10 | — |
-| 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
-| 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
-| 5 | Dependency Graph And Direction | 10 | — |
-| 6 | API / Interface / Query / Command Clarity | 10 | — |
-| 7 | Separation Of Concerns And File Placement | 10 | — |
-| 8 | Naming Quality And Local Readability | 9.5 | CR-4 (Low) |
-| 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 8 | CR-3 (Medium) |
-| 11 | Tests And API/E2E Readiness | 10 | — |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 (re-scored; was 7 for CR-1, CR-2, CR-5, all resolved) | — |
+| 2 | Data Contract And Data-Model Tightness | 10 (carried from CRR-001) | — |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 (re-scored: the forget step sits where DS-011/DS-016b attach it) | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 (re-scored: `forget` uses the node list's own removal; no second owner) | — |
+| 5 | Dependency Graph And Direction | 10 (re-scored: no new server edges; the web edges go to shared stores, with no cycle) | — |
+| 6 | API / Interface / Query / Command Clarity | 10 (carried from CRR-001) | — |
+| 7 | Separation Of Concerns And File Placement | 10 (re-scored: round-2 sizes above) | — |
+| 8 | Naming Quality And Local Readability | 10 (re-scored; was 9.5 for CR-4, resolved) | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 (carried from CRR-001) | — |
+| 10 | Cleanup Completeness | 10 (re-scored; was 8 for CR-3, resolved) | — |
+| 11 | Tests And API/E2E Readiness | 10 (re-scored: the new tests) | — |
 
-Overall: 9.5/10 (the average). This does not pass: categories 1 and 10 are below 9.2.
+Overall: 10/10. Pass: every category is at or above 9.2, with no open finding.
 
 ## Findings
 
-### CR-1 — High, category 1: an unknown image no longer refuses `COMPUTER_IMAGE_UNKNOWN`, and the daemon's reason is lost
+Round 2: no open findings. All five round-1 findings are resolved, as verified in the code at `e49777df4c`:
+
+| Finding | Round-2 status | Verification |
+| --- | --- | --- |
+| CR-1 | Resolved | `computer-docker.ts` reads a non-200 body and rejects with its `message` (`daemonMessageOf`); every rejection carries the daemon's reason alone, so `computer-image-pulls.ts:6` matches `manifest unknown` again and the reason is worded once. Proved by `computer-docker-pull.test.ts` (5 tests; 4 fail against `32984bde4e`, per the handoff). |
+| CR-2 | Resolved | `confirmDelete` forgets the node only after the node accepted the Delete. `confirmRemoveEngine` collects the kept computers' node ids before the Remove and forgets them only if `extensionsStore.remove` returns `true`. `forget` uses `nodeStore.removeRemoteNode`, the removal Settings → Nodes uses (`windowNodeCollaborationConnector.ts:30`); its revocation answer is ignored, correctly, since the node is gone. The specs cover refused and failed cases. |
+| CR-3 | Resolved | `ComputerStopReason` is deleted. |
+| CR-4 | Resolved | `computer-manager.ts:69-72` names the direct `remove` in the kept rebuild. |
+| CR-5 | Resolved | SR-020 / DEC-039 own it. `NodeAgentsEmpty.vue` shows only when there is no search and the window is not the embedded one; a browser window keeps `EMBEDDED_ENTRY_ID` and the plain empty state. IMP-29 R10 shows it. |
+
+The round-1 entries below are kept for the record.
+
+### CR-1 — High, category 1 (resolved in round 2): an unknown image no longer refuses `COMPUTER_IMAGE_UNKNOWN`, and the daemon's reason is lost
 
 - Protects: UC-016 and UC-001; C-E (`POST /rest/computers` refuses `COMPUTER_IMAGE_UNKNOWN`, design-spec.md:318); the skill's refusal table (`create_computer`). Gate: S-1, CR-1.
 - Problem:
@@ -224,7 +251,7 @@ Overall: 9.5/10 (the average). This does not pass: categories 1 and 10 are below
   This is proportionate: the change is in one method and the refusal is a listed contract.
 - Classification: `Local Fix`, implementation.
 
-### CR-2 — High, category 1: Delete does not remove the computer's node entry (DS-011's last step)
+### CR-2 — High, category 1 (resolved in round 2): Delete does not remove the computer's node entry (DS-011's last step)
 
 - Protects: UC-021 and DS-011 ("the app removes the desktop entry of its node (DS-012's `forgetNode`)", design-spec.md:443); the store's ownership (design-spec.md:554: "forgetNode for kept computers With AutoByteus"); DS-016b. Gate: S-2, S-4, CR-2.
 - Problem:
@@ -238,21 +265,21 @@ Overall: 9.5/10 (the average). This does not pass: categories 1 and 10 are below
   - add a store spec for both.
 - Classification: `Local Fix`, implementation.
 
-### CR-3 — Medium, category 10: dead type `ComputerStopReason`
+### CR-3 — Medium, category 10 (resolved in round 2): dead type `ComputerStopReason`
 
 - Protects: Principle 17 (no dead code in touched files). Gate: CR-3.
 - Problem: `computer-lifecycle.ts:27` exports `ComputerStopReason` (`"user" | "idle" | "engine_stopped" | "node_restarted"`). This change added it, and nothing uses it.
 - Required action: delete it.
 - Classification: `Local Fix`, implementation.
 
-### CR-4 — Low, category 8: a comment states an invariant the code does not keep
+### CR-4 — Low, category 8 (resolved in round 2): a comment states an invariant the code does not keep
 
 - Protects: comments that state ownership rules (an engineering contract). Gate: CR-4.
 - Problem: `computer-manager.ts:69` says "`remove`, `stop` and `removeVolume` are called only through `engine.whenRunning`". The kept rebuild calls `docker.remove` directly (`computer-kept.ts:317`). The call itself is correct: it runs inside the start sequence, after `engineReady`.
 - Required action: make the comment say where direct calls are allowed.
 - Classification: `Local Fix`, implementation.
 
-### CR-5 — Medium, category 1: UIS-006 has no owner in the design and is not built
+### CR-5 — Medium, category 1 (resolved by SR-020 and round 2): UIS-006 has no owner in the design and is not built
 
 - Protects: UC-022, REQ-025 and DEC-031; the approved UI spec (UXJ-007 at ui-ux-spec.md:114; UIS-006 at :128: "Make its first agent", empty state centered). Gate: S-3, CR-5.
 - Problem:
@@ -270,28 +297,31 @@ Overall: 9.5/10 (the average). This does not pass: categories 1 and 10 are below
 
 ## Classification
 
-- CR-1, CR-2, CR-3, CR-4: `Local Fix`, implementation.
-- CR-5: `Design Impact`, Solution Designer.
+- Round 2: none; the review passes.
+- Round 1 (CRR-001): CR-1 to CR-4 were `Local Fix` (implementation); CR-5 was `Design Impact` (Solution Designer).
 
 ## Recommended Recipient
 
-- `/implementation_engineer`, for CR-1 to CR-4 (rule: "source review identifies an implementation-owned Local Fix").
-- `/solution_designer`, for CR-5 (rule: "review identifies a Design Impact…").
-
-Routing note: after the fixes, the change returns to implementation review (a targeted delta), then API/E2E.
+- `/api_e2e_engineer` (rule: "implementation review passes and the cumulative package is ready for API, end-to-end, and executable coverage work").
+- Then `/implementation_engineer`, with an informational pass note.
 
 ## Residual Risks
 
-- These were not run: the live engine, the live computers e2e suites and the computers-panel probe (typechecked only). They are API/E2E's: the pull path (CR-1) and the kept rebuild with named volumes need a live engine.
+- These were not run: the live engine, the live computers e2e suites and the computers-panel probe (typechecked only). They are API/E2E's. The live paths that need checking:
+  - a real pull, both a successful one and an unknown tag (`COMPUTER_IMAGE_UNKNOWN`);
+  - the kept rebuild with named volumes;
+  - the engine's in-place update (DS-015);
+  - the access-code exchange, then Delete removing the node entry in the desktop app.
+- In round 2 the implementer reran only the focused server and web suites (IMP-23 to IMP-29). The full server unit and integration suites, Electron and extensions were not rerun. They are not reached by this round's change: no server import changed, and the extensions and Electron are untouched.
 - IMP-08 has one Inconclusive integration file (`file-system-watcher`), which passed alone (IMP-09). It is unrelated to this change.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (CRR-002, round 2, Targeted Delta Review)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10. Category 1: 7 (CR-1, CR-2, CR-5). Category 8: 9.5 (CR-4). Category 10: 8 (CR-3).
+- Score: overall 10/10; every category is at 10. No `Low` finding is open.
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer` (CR-1 to CR-4); `/solution_designer` (CR-5)
-- Notes: The structure is sound: the dependency graph matches the plan, with no new cycles, and every file is within its limit. The failures are two behavior defects, one design gap and two cleanup items.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Round 1 (CRR-001, Fail, 9.5) found CR-1 to CR-5; all are resolved and verified at `e49777df4c`. Reviewed commits: superrepo `e49777df4c`, extensions `a0eb4a5`, skills `c30007e`.
