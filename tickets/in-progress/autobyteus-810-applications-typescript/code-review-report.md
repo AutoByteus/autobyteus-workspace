@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (rounds 1–3); `API/E2E Failure-Origin Review` (CRR-006, see its section)
+- Review Entry Point: `Implementation Review` (rounds 1–4); `API/E2E Failure-Origin Review` (CRR-006, see its section)
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-006: UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
@@ -19,8 +19,8 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: `IR-001` (round 1), `IR-002` (round 2), `IR-003` (round 3)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-006` (failure-origin review of API-REV-003; last implementation review `CRR-004`)
-- Current Review Round: `3` (implementation review); failure-origin review 1
+- Current Code Review Revision ID: `CRR-007` (implementation review round 4, IR-004, the CR-003 fix; before it `CRR-006`, failure-origin review of API-REV-003)
+- Current Review Round: `4` (implementation review, `Targeted Delta Review`)
 - Review Scope: `Targeted Delta Review` (rounds 2 and 3)
 - Review scope evidence: round 2, the rework commit `1fe7795f0f` changes 7 files (+38/−14), all within CR-001's and
   CR-002's files and behavior: the one type alias and its comment, the README line, the declared type test, the
@@ -30,7 +30,7 @@
   product file. Earlier rounds' evidence for every other check is carried forward.
 - Trigger: implementation handoff IR-002 (rework for CRR-001); round 3, IR-003 (D-10, test-only, after FU-006)
 - Prior Review Round Reviewed: `2` (`CRR-002`, Pass); `CRR-003` (test review, Not Applicable) between them
-- Latest Authoritative Round: `CRR-006` (failure-origin review); implementation review `3` (`CRR-004`)
+- Latest Authoritative Round: `4` (`CRR-007`)
 - Reviewed tree: round 1, code commits `7042a9ea91..df06fa4152` against base `a8d348cd22` (origin/personal); round 2,
   `git show 1fe7795f0f` (rework) on top of them, read at `1fe7795f0f`; round 3, `git show e0dd1a4823`. The worktree's
   uncommitted tracked changes are the Solution Designer's and architecture reviewer's documents only (no source).
@@ -104,6 +104,15 @@
   the devkit `test` passes including AC-008; for (b), the licensing script's tests (`scripts/tests/test_check_licensing.py`) pass.
 - Classification: `Local Fix` → implementation. Then code review (targeted) and API/E2E (API-10 on a fresh clone,
   the devkit test, the licensing script test if changed).
+- **Resolved in round 4 (CRR-007, IR-004, `df3d9a19ff`)**, option (b): `MANIFEST_EXCLUDES` in
+  `scripts/check_licensing.py:46-51` adds exactly `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/` under
+  the existing "developer-owned manifests" comment (one added line of reason, citing the ticket as the file's other
+  comments do); `tests/fixtures/` as a whole stays checked. `scripts/tests/test_check_licensing.py` adds
+  `test_devkit_starter_0_2_0_fixture_manifest_is_ignored` and `test_other_devkit_fixture_manifest_is_checked` (another
+  fixture's manifest is still flagged, with the exact violation line). The fixture is unchanged. Rerun by this review
+  in the worktree at `a7d68f4bb0`: `check_licensing.py` "Licensing is consistent." exit 0; hygiene exit 0. Reused:
+  IMP-19 (licensing tests 14 OK), IMP-20 (guard: the entry removed, the fixture is flagged and the new case fails;
+  devkit `test` 116/116 with AC-008).
 
 ## Routing Classification Review
 
@@ -343,12 +352,12 @@ No open findings. Round 1's findings, kept for their IDs:
 
 ## Classification
 
-- CRR-006 (failure-origin): `Local Fix`, implementation (CR-003). Rounds 2–3: `Pass`. Round 1 was `Design Impact` (CR-001) with an implementation `Local Fix` (CR-002).
+- Round 4 (CRR-007): `Pass`, CR-003 resolved. CRR-006 (failure-origin): `Local Fix`, implementation (CR-003). Rounds 2–3: `Pass`. Round 1 was `Design Impact` (CR-001) with an implementation `Local Fix` (CR-002).
 
 ## Recommended Recipient
 
-- CRR-006: `/implementation_engineer` (CR-003). After the fix: targeted code review, then API/E2E (API-10 on a fresh
-  clone, the devkit test, the licensing script's tests if changed).
+- CRR-007: API/E2E (API-10 on a fresh clone, the devkit test, the licensing script's tests); implementation informed.
+  CRR-006 went to `/implementation_engineer` (CR-003).
 
 ## Residual Risks
 
@@ -370,12 +379,12 @@ No open findings. Round 1's findings, kept for their IDs:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure-origin review CRR-006: CR-003, `Local Fix`, implementation). The last
-  implementation review, CRR-004, was `Pass`; its scores are not restated for a failure-origin review.
-- Review Entry Point: `API/E2E Failure-Origin Review` (API-REV-003, API-10)
-- Classification: `Local Fix`, owner implementation (CR-003); earlier review gap recorded (round 1)
-- Recommended Recipient: `/implementation_engineer`
-- Previous implementation-review result (CRR-004), kept below for reference:
+- Review Decision: `Pass` (round 4, `CRR-007`: CR-003 resolved). Score 10/10, every category 10; no open findings,
+  no `Low` findings. CRR-006 (failure-origin, `Local Fix`) is superseded by this result.
+- Review Entry Point: `Implementation Review`, round 4, `Targeted Delta Review` (IR-004: `df3d9a19ff`, two files,
+  `scripts/check_licensing.py` and its test, within CR-003)
+- Recommended Recipient: API/E2E (API-10 on a fresh clone of the fixed commit; the devkit test; the licensing tests)
+- Earlier implementation-review result (CRR-004), kept below for reference:
 - Review Scope: `Targeted Delta Review` (round 3, `CRR-004`: IR-003, D-10, test-only; see "Round 3" above)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`

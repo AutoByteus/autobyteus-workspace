@@ -10,6 +10,7 @@
 | CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 3 (IR-003, D-10 on SR-008, test-only) | Pass (CRR-002) | Pass | — |
 | CRR-005 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 2 (API-REV-002) | Pass (CRR-004) | Not Applicable | — |
 | CRR-006 | [code-review-report.md](code-review-report.md) | API/E2E failure-origin review (API-REV-003, API-10; delivery DR-001) | Pass (CRR-004) | Fail (Local Fix, implementation) | CR-003 |
+| CRR-007 | [code-review-report.md](code-review-report.md) | Implementation Review, round 4 (IR-004, CR-003 fix) | Fail (CRR-006) | Pass | CR-003 (resolved) |
 
 ## Revision Entries
 
@@ -202,3 +203,37 @@ None open before this result.
 - Recommended recipient: `/implementation_engineer`; then targeted code review and API/E2E (API-10 fresh clone,
   devkit test, licensing script tests if changed).
 - Remaining risks or uncertainty: none beyond the open items carried from CRR-005.
+
+### CRR-007 — Review of IR-004 (CR-003 fix)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (meta, CR-003 resolution, Latest
+  Authoritative Result)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`. Commit `df3d9a19ff` changes `scripts/check_licensing.py` (+6/−2) and
+  `scripts/tests/test_check_licensing.py` (+16), within CR-003.
+- Triggering role, report path, and finding or case IDs: implementation engineer,
+  [implementation-handoff.md](implementation-handoff.md), IR-004 (CR-003)
+- Relevant solution revision IDs: `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `DR-001`
+- Prior authoritative result: `CRR-006` Fail (failure-origin, Local Fix, CR-003)
+- Current authoritative result: `Pass`; 10/10, every category 10; no open findings, no `Low` findings.
+- What changed in the review result and why: option (b) applied as recommended: exactly the `starter-0.2.0/` fixture
+  folder exempted under the developer-owned-manifests reason; a test proves it is ignored and another proves other
+  devkit fixtures are still checked; the fixture is unchanged. This review reran both cheap gates (exit 0); IMP-19
+  (licensing tests 14 OK) and IMP-20 (guard fails without the entry; devkit 116/116 with AC-008) reused.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| CR-003 | Resolved | `check_licensing.py:46-51`; `test_check_licensing.py` two new cases; `check_licensing.py` exit 0 and hygiene exit 0 (rerun here); IMP-19, IMP-20 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Fail (CRR-006) → Pass
+- Recommended recipient: `/api_e2e_engineer` (primary pass rule); implementation informed.
+- Remaining risks or uncertainty: as carried from CRR-005 (789 rebase reruns, AC-006/AC-012, Electron source maps on
+  macOS arm64 only).
