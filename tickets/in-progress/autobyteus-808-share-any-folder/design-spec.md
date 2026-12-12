@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-018` (revises SR-017 after ARCH-REV-001: AR-001…AR-005)
+- Current solution revision ID: `SR-019` (SR-018 passed ARCH-REV-002; SR-019 records one implementation-raised size deviation, no architecture change)
 - Approved requirements baseline: `SR-016` (requirements-doc.md and shared-folders-flow.md, approved 2026-12-12 by the Solution Designer under the founder's delegation, after validating the final mock), with the clarifications SR-017 adds (DEC-032…DEC-037, UC-023, UC-024; evidence and solution details within the approved direction, listed in the revision record).
 - Behavior-defining supplements: `shared-folders-flow.md` (SR-016); the Product Team's mock, `autobyteus-web-design` branch `design/shared-folders-808` at `0ef290c6` (frozen). The Product Team closed its ticket on 2026-12-12: merged into the design repo's `personal` (`cf2251e8`; `0ef290c6` is its ancestor); nothing in the UI reference changed after `0ef290c6`. Its UI/UX spec and screenshots are at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/`. Mock limits stated by the Product Team: OS windows are drawn stand-ins; the Computers tab's run computers come from fixtures; Books' window is a browser tab; the Nodes row shows "Starting…" without download progress (the progress is on the card); sizes, times and versions are illustrative.
 - User approval of the design: **required by the Task** ("the founder approved requirements, design and mock"). Under the founder's standing rule of 2026-12-08 (global memory `founder-rule-architecture-pass-is-design-approval.md`: "if architecture reviewer approves, then it's approval"), the architecture reviewer's Pass is that approval. **State: Approved**: ARCH-REV-002 passed SR-018 (`507a322ab2`, 10/10) on 2026-12-12; under the founder's rule this is his design approval. The founder is told the data contract and the outcome in plain words.
@@ -145,7 +145,7 @@ UC-019 is withdrawn (DEC-026). UC-023 and UC-024 are added to the requirements a
   - **Ambiguous boundary** (12): `run_in_computer` would take "an ID or a name" in one field; split into `computerId` | `computerName` (exactly one). `{name}` in `sharedFolders` matches several subjects (an added folder, AutoByteus-Shared, a folder directly in AutoByteus-Shared): one explicit resolution order with an explicit ambiguity refusal (DEC-035).
   - **Responsibility overload** (15): `computer-manager.ts` (528 lines) would roughly double. Its pure parts move out (`computer-container-spec.ts`, `computer-views.ts`); the lifecycle stays in one owner because it is one serialized sequence over one store.
   - **Legacy cleanup** (16): `SHARED_FOLDER_ROOTS`, `withinSharedRoots`, `engineHostFolders`, `listForRun`, `useRunComputers`, the `?runId` route form, `resolveSharedFolders` are removed with their replacements.
-- Deliberate deviations: none.
+- Deliberate deviations: one (SR-019, raised by implementation on 2026-12-12). `autobyteus-extensions/computer-engine/server/index.mjs` may exceed the implementation guardrail of 500 effective lines per source file, up to 580. Why: extension contract §4 requires one self-contained server module (`scripts/lib/extension-package.mjs` packs only `server/index.mjs`). Core's `ServerPartHost.load` imports it as `index.mjs?load=N` so each Update gets fresh module state, and a sibling module would come from Node's module cache, so an Update would keep its old code. Splitting would mean changing the extension contract, the packer, the installer and core's loader in two repositories, only to reduce line count. The file holds one owner, the engine part's lifecycle. It is kept in labelled sections (pins and layout, set-up, in-place update, start and stop, status) with no section depending on a later one. Whether multi-file server parts should be allowed before contract v3 is released is FU-808-04. DESIGN.md is not changed: project rule files change only with the founder's yes.
 - Root cause classification: `Boundary Or Ownership Issue` (the VM-writable folder holds the node's records; the user's decision about folders has no owner) and `Missing Invariant` (no computer survives a restart, assumed by three sweeps).
 - Refactor needed now: `Yes`: records move out of the VM's reach; the folder owner is created; the sweeps take an explicit keep list.
 - Evidence: A-01, A-03, A-04.
@@ -782,7 +782,7 @@ Engine package (`autobyteus-extensions/computer-engine/`):
 
 | Path | Change | Responsibility |
 | --- | --- | --- |
-| `server/index.mjs` | Modify | `hostFoldersOf` (+`mountPoint` check), `mountPointOf`, `vmYaml` (`mountPoint`, the stamp's image), stamp C-D, `install` in-place update, `TEXT.stopped` "Stopped: starts when a computer starts" |
+| `server/index.mjs` | Modify | `hostFoldersOf` (+`mountPoint` check), `mountPointOf`, `vmYaml` (`mountPoint`, the stamp's image), stamp C-D, `install` in-place update, `TEXT.stopped` "Stopped: starts when a computer starts" Size: up to 580 effective lines, by the deviation above (SR-019). |
 | `ui/index.html` | Modify | `{resize}` postMessage; "How it works" text (flow §7) |
 | `extension.json` | Modify | catalog description (flow §7) |
 | package tests | Modify/Add | update from older pins (scripted limactl/docker), stamp shapes, mountPoint refusals |
