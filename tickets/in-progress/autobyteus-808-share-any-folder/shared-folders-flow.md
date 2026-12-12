@@ -82,7 +82,7 @@
      - after an AutoByteus update, a computer with AutoByteus inside downloads the new release at its next start (up to about 1.1 GB), with the same progress.
      - Later computers of a kind start in seconds.
    - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
-3. **Open** shows the computer's screen in a window the user can type and click in (the same screen viewer as the Computers tab of a conversation).
+3. **Open** takes the user to the conversation view's right-side **Computers** tab, with that computer selected; no overlay. The Computers tab shows two groups: **This conversation** (its agents' computers, as today) and **Yours** (the kept computers), each with its screen. With no conversation open, the tab shows Yours. (The founder: "in the right side of tabs, we already have computers. Why can't we show it there?"; DEC-027.)
 4. **Kept means kept:**
    - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits (no extra wait when quitting), and comes back **Stopped**, with its logins, browser settings and files;
    - it starts again when the user presses Start or Open, or when an agent uses it (in about a second; the browser is ready in under 2 s).
