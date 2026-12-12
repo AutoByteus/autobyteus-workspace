@@ -1,4 +1,5 @@
 # Module dependency analysis / autobyteus-98
+**Needs Revision — SR-004 user adoption changes scope.** Below: historical analysis basis only.
 ## Solution and approval basis
 SR-003 design on SR-002 requirements (00400f16e8), approved within direction by Solution Designer 2026-12-12 ("I’ve added the architecture follow-ups"). No behavior supplements. Analysis ready for decision; gate adoption pending, not authorized. Authorities read 2026-12-12: solution-designer references/design-principles.md, design-examples.md examples 9, 10, 12 and case 12; root DESIGN.md; docs/design-cases.md:464–472,613–620,676–686. No rule conflict. See investigation-notes.md in this directory.
 ## Current-state read, intended change and design health
