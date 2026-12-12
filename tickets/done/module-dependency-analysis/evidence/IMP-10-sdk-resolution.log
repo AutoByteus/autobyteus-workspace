@@ -1,0 +1,25 @@
+# check IMP-10-sdk-resolution: the type the three files now import resolves through the existing package build, with no new path, alias or package
+# commands: node resolution from autobyteus-server-ts; grep of the built declaration; grep of the declared dependency; the build lines of IMP-06a/IMP-06b
+# commit: 10898b3806 (Round 1); environment: linux (root), node v22.23.5; date 2026-12-12T13:52Z
+# look for: the resolved path under autobyteus-application-sdk-contracts/dist, the exported type, "workspace:*" in the server package.json
+
+$ (cd autobyteus-server-ts && node --input-type=module -e "console.log(import.meta.resolve(\"@autobyteus/application-sdk-contracts\"))")
+file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-application-sdk-contracts/dist/index.js
+
+$ grep -rn "export type ApplicationExecutionContext\|ApplicationExecutionContext =" autobyteus-application-sdk-contracts/dist/*.d.ts autobyteus-application-sdk-contracts/src/*.ts
+autobyteus-application-sdk-contracts/dist/application-agent-bindings.d.ts:58:export type ApplicationExecutionContext = Readonly<{
+autobyteus-application-sdk-contracts/src/application-agent-bindings.ts:74:export type ApplicationExecutionContext = Readonly<{
+
+$ grep -n "application-sdk-contracts\|prepare:shared\"\|prepare:source" autobyteus-server-ts/package.json
+15:    "prepare:shared": "pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build",
+16:    "prepare:source": "pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma",
+38:    "@autobyteus/application-sdk-contracts": "workspace:*",
+
+$ grep -n "prepare:shared-types" autobyteus-web/package.json
+23:    "prepare:shared-types": "pnpm -C ../autobyteus-server-ts prepare:source",
+
+$ grep "application-sdk-contracts build" IMP-06a-typecheck-server.log IMP-06b-typecheck-web.log
+tickets/in-progress/module-dependency-analysis/evidence/IMP-06a-typecheck-server.log:20:autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+tickets/in-progress/module-dependency-analysis/evidence/IMP-06a-typecheck-server.log:21:autobyteus-application-sdk-contracts build: Done
+tickets/in-progress/module-dependency-analysis/evidence/IMP-06b-typecheck-web.log:24:autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+tickets/in-progress/module-dependency-analysis/evidence/IMP-06b-typecheck-web.log:25:autobyteus-application-sdk-contracts build: Done

@@ -1,0 +1,35 @@
+# API-04c 2026-12-12T15:03:33Z Linux arm64 Node 22.23.5; shared sparse scratch clone of 972ad19e5c3a3499c26f4b68395c7f490b6d78ce base ref set to that commit unless changed as reported; full Git trees; diff and output excerpts
+web alias import closes a real edge f251fa453612b6a9442b080f66a8c57d96ba22ae
+diff --git a/autobyteus-web/display/fontSize/appFontSizeDom.ts b/autobyteus-web/display/fontSize/appFontSizeDom.ts
+index c2dbfab708..88acf0d6e8 100644
+--- a/autobyteus-web/display/fontSize/appFontSizeDom.ts
++++ b/autobyteus-web/display/fontSize/appFontSizeDom.ts
+@@ -35,0 +36,2 @@ export function applyPhoneTextSizeToDocument(
++
++import "@/components/agentInput/AgentUserInputForm.vue";
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+base:      972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+candidate: f251fa453612b6a9442b080f66a8c57d96ba22ae (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4676 source files in 17 scopes (base), 4676 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 95 -> 96; depth 2 232; depth 3 266
+  package directions: 23
+new reciprocal folder pairs: 1
+  NEW autobyteus-web depth 1: components <-> display
+    components -> display  T/V/D 0/1/0  autobyteus-web/components/mobile/runList/MobileOnThisPhoneMenu.vue:54 -> autobyteus-web/display/fontSize/phoneTextSizeSteps.ts (V)
+    display -> components  T/V/D 0/1/0  autobyteus-web/display/fontSize/appFontSizeDom.ts:37 -> autobyteus-web/components/agentInput/AgentUserInputForm.vue (V)
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-web: enlarged or merged, 8 members; prior groups [7]; members that were in no cyclic group: display
+    new edge inside the group: display -> components  T/V/D 0/1/0  autobyteus-web/display/fontSize/appFontSizeDom.ts:37 -> autobyteus-web/components/agentInput/AgentUserInputForm.vue (V)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 93 members; prior groups [92]; members that were in no cyclic group: display/fontSize
+    new edge inside the group: display/fontSize -> components/agentInput  T/V/D 0/1/0  autobyteus-web/display/fontSize/appFontSizeDom.ts:37 -> autobyteus-web/components/agentInput/AgentUserInputForm.vue (V)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 95 members; prior groups [94]; members that were in no cyclic group: display/fontSize
+    new edge inside the group: display/fontSize -> components/agentInput  T/V/D 0/1/0  autobyteus-web/display/fontSize/appFontSizeDom.ts:37 -> autobyteus-web/components/agentInput/AgentUserInputForm.vue (V)
+result: 1 new reciprocal folder pair(s) (exit 1)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 1
+All checks matched.

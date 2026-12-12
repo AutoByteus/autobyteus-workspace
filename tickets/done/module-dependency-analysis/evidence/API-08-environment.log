@@ -1,0 +1,18 @@
+# API-08 environment triage, W 972ad19e5c, 2026-12-12T15:15:25Z, Linux ARM64 root, env -i pnpm test:e2e; active output excerpt
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2288ms
+     × NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 16ms
+     × NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 2ms
+# ls -l /.dockerenv; id -u; command -v sqlite3
+-rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+0
+sqlite3 not on original path
+# git diff --stat a8d348cd22 972ad19e5c -- autobyteus-server-ts
+ .../execution/backends/configured-agent-execution-handle.ts             | 2 +-
+ autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts      | 2 +-
+ .../src/services/published-artifacts/published-artifact-publisher.ts    | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+972ad19e5c:autobyteus-server-ts/src/node-access/services/network-admission.ts:111:    return snapshot.runsInContainer;
+972ad19e5c:autobyteus-server-ts/src/remote-access/services/node-network-service.ts:124:        runsInContainer: true,
+972ad19e5c:autobyteus-server-ts/src/remote-access/services/node-network-service.ts:167:      return { runsInContainer: true, tailscaleAddresses: [], localNetwork: null, vpnNetwork: null };
+972ad19e5c:autobyteus-server-ts/src/server-addressing/runs-in-container.ts:6: * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+972ad19e5c:autobyteus-server-ts/src/server-addressing/runs-in-container.ts:10:  cached ??= fs.existsSync("/.dockerenv");

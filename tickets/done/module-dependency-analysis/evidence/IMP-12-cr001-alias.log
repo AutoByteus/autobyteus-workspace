@@ -1,0 +1,24 @@
+# check IMP-12-cr001-alias: the CR-001 fix, targeted tests (an alias outside the web scope stops the check; web aliases still resolve) and a mutation of the new rule
+# command: node --test --test-name-pattern "alias" scripts/module-cycles/*.test.mjs ; then the same run with the rule disabled (`if (false) {` in place of the scope test in source-index.mjs, restored afterwards)
+# commit: 0e0ce86738 (CR-001 fix); environment: linux (root), node v22.23.5; date 2026-12-12T14:38Z
+# look for: both alias tests ok; with the rule disabled 2 tests fail
+
+$ node --test --test-name-pattern "alias" scripts/module-cycles/*.test.mjs
+ok 1 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+ok 2 - scripts/module-cycles/compare.test.mjs
+ok 3 - scripts/module-cycles/dependency-graph.test.mjs
+ok 4 - scripts/module-cycles/git-snapshot.test.mjs
+ok 5 - scripts/module-cycles/imports.test.mjs
+ok 6 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+# tests 6
+# pass 6
+# fail 0
+# skipped 0
+
+$ # mutation: rule disabled
+not ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
+not ok 88 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+# tests 89
+# pass 87
+# fail 2
+# restored: 0 differences from HEAD

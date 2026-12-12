@@ -660,7 +660,7 @@ Principle 17 (no dead code), applied to **the layers between a route and its ser
 - **The fix (SR-006):** the contract and the binding lose both entries. The host-service preview and the now-unused ref helper are removed. AF-09's citation is corrected.
 - **Notice it by:** for each removed route, follow its call down to the service (`grep` the method name) and list every file on the way. A method kept for another caller is cited at that caller's line, not at the first hit.
 
-### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005)
+### Case 49: A Check Widened To More Subjects Without Walking It For Each Newly Reached One (autobyteus-774, CRR-002 CR-005; autobyteus-98, ARCH-REV-001 AR-001)
 
 Cited as Case 48 in autobyteus-774's records (renumbered by its delivery: autobyteus-779's Case 46 was merged first).
 
@@ -671,6 +671,8 @@ Principle 14 (derived consumers) and Principle 19 (walk the design), applied to 
 - **The fix (SR-008):** readiness reads their sign-in through that reader, the way it reads Claude's.
 - **Why it mattered:** the design kept a promise (any runtime) that the check it widened could not keep for two runtimes.
 - **Notice it by:** a design that removes a filter in front of a check, or widens the values a check receives (here, every entry and every runtime). Walk the check's **whole sequence** for each newly reached value, not only the step you plan to change. Here that is the validator's steps for each `RuntimeKind`: registered, availability (including `signedOut`), catalog, credential. The first revision walked only the adapter's `switch`, and a signed-out Antigravity never reached it: availability stopped it first and reported "unavailable" (ARCH-REV-003 AR-006, fixed in SR-009). Look for `unsupported`, `default`, `throw` or early `continue` branches that were unreachable before. Check the answer against existing rules for the same subject elsewhere (here, the normal launch check: "a signed-out runtime is never unavailable").
+
+- **Also autobyteus-98 (AR-001, SR-009):** a cycle check designed for the integrated commit was assigned to every change. Before integration, another worktree’s fetch could move the target beyond the ticket and the ancestry check stopped the scan. Use the unique shared base for ticket-only evidence, and require the current target after integration: two branches can each add one direction of a cycle. Walk each trigger with the revisions available at that stage.
 
 ### Case 50: A Low-Level Reader Placed In The Module Of The Orchestrator That Uses It (autobyteus-83 SR-012, CRR-001 CR-002)
 
