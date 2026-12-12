@@ -1,0 +1,534 @@
+Case API-13-native-bgt-01-standalone | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | standalone native background notice BGT-01 control
+[bgt] Sat Dec 12 16:35:52 CET 2026 commit ec3f8d0e0a
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:43244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW
+Updated config file path to /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/.env
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+[2026-12-12T15:36:06.082Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Loading environment from: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/.env
+◇ injected env (2) from ../../../../../../private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW
+DB DIRECTORY: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/db
+LOGS DIRECTORY: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/logs
+DOWNLOAD DIRECTORY: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/download
+MEMORY DIRECTORY: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+AgentRunManager initialized.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Creating temp workspace at: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/temp_workspace.
+Initialized TempWorkspace at /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'delegate_task'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Discovering LM Studio models from host: http://127.0.0.1:49351
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Agent Definition created successfully with ID: native-bgt-fa93e381
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent Definition created successfully with ID: native-bgt-legacy-038068e5
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Creating new workspace for rootPath: /private/tmp/api789/srv/tmp/native-bgt-e2e-ws-4fDSDA
+Created metadata-only FileSystemWorkspace at /private/tmp/api789/srv/tmp/native-bgt-e2e-ws-4fDSDA.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Created and registered workspace ID: agent_ws_125f18a5995bf62364d75432278aba6cc2744345fee5e6bb78cff93934093a24
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Creating new workspace for rootPath: /private/tmp/api789/srv/tmp/native-bgt-e2e-ws-4fDSDA
+Created metadata-only FileSystemWorkspace at /private/tmp/api789/srv/tmp/native-bgt-e2e-ws-4fDSDA.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Reusing registered workspace ID: agent_ws_125f18a5995bf62364d75432278aba6cc2744345fee5e6bb78cff93934093a24
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+MediaStorageService initialized. Media root: /private/tmp/api789/srv/tmp/native-bgt-e2e-appdata-ATbqZW/media
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentRuntimeState initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' with config: 'native-bgt-legacy-038068e5'.
+AgentWorker initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'.
+Registered AgentContext for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Context registered.
+Agent facade initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' created and stored successfully.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' requesting runtime to start.
+AgentRuntime for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Starting worker.
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Starting...
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' asyncRun(): Starting.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Runtime init completed (event store initialized).
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Runtime init completed (status deriver initialized).
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Runtime init completed (AgentEventInbox initialized).
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' to become idle (timeout: 30s)...
+AgentEventStream (ID: 280a31eb-9cad-4172-bcd6-605baba750d0) initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Subscribed to notifier.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Bootstrapper starting direct lifecycle execution.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Executing McpServerPrewarmingStep.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Executing SystemPromptProcessingStep.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': No configured skills. Skipping skill catalog.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Final processed system prompt configured and captured. Trace ID: rt_1797089766477_4d4fc8dc-23f5-4de1-8904-a9b3395cbb28. Final length: 5158.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' has become idle.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentEventStream (ID: 280a31eb-9cad-4172-bcd6-605baba750d0) for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentEventStream (ID: c04695b0-3a3b-4e2d-9101-012697349d94) initialized for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Subscribed to notifier.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent websocket attached for run native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Created agent session 7a2ad7b2-88e3-4ec4-aa5d-eab45f5a592c for run native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe
+Agent WebSocket connected: session=7a2ad7b2-88e3-4ec4-aa5d-eab45f5a592c, run=native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': UserInputContextBuildingProcessor completed. Final content length: 46
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': UserInputContextBuildingProcessor completed. Final content length: 46
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': UserInputContextBuildingProcessor completed. Final content length: 46
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': UserInputContextBuildingProcessor completed. Final content length: 319
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+LlmStreamingResponseHandler finalized 1 tool invocations.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': UserInputContextBuildingProcessor completed. Final content length: 46
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Agent run 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Removing agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'. Attempting graceful shutdown.
+Agent 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' requesting runtime to stop (timeout: 10s).
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Stop requested.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentExternalEventNotifier (NotifierID: 678d749a-72e7-4b47-8e3f-651c9b8ed7e1, AgentID: native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' asyncRun() loop has finished.
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Running shutdown sequence on worker loop.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Shutdown resource cleanup completed successfully.
+AgentWorker 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Shutdown sequence completed.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+Unregistered AgentContext for agent_id 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe'.
+AgentRuntime for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': Context unregistered.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentRuntime for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe' stop() method completed.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentEventStream (ID: c04695b0-3a3b-4e2d-9101-012697349d94) for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model) > BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)
+AgentEventStream (ID: c04695b0-3a3b-4e2d-9101-012697349d94) for 'native_bgt_legacy_038068e5_d99d73e5f67746d1825dccde1a9aa0fe': close() called. Unsubscribing all listeners and signaling.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Closed agent session 7a2ad7b2-88e3-4ec4-aa5d-eab45f5a592c
+Agent WebSocket disconnected: 7a2ad7b2-88e3-4ec4-aa5d-eab45f5a592c
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Agent Definition with ID native-bgt-fa93e381 deleted successfully.
+
+stdout | tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts > Native background tasks through the real server (scripted model)
+Agent Definition with ID native-bgt-legacy-038068e5 deleted successfully.
+
+ ✓ tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts (9 tests | 8 skipped) 14971ms
+     ✓ BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)  11546ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 8 skipped (9)
+   Start at  16:35:53
+   Duration  27.67s (transform 9.02s, setup 134ms, import 12.06s, tests 14.97s, environment 0ms)

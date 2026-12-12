@@ -34,7 +34,7 @@ try {
   for (const dir of ['ui', 'backend', 'agents/worker']) await fs.mkdir(join(app, dir), { recursive: true });
   await fs.writeFile(join(app, 'ui/index.html'), '<!doctype html><title>Fixture</title>');
   await fs.writeFile(join(app, 'application.json'), JSON.stringify({ manifestVersion: '5', id: 'fixture', name: 'Fixture',
-    ui: { entryHtml: 'ui/index.html', frontendSdkContractVersion: '6' }, backend: { bundleManifest: 'backend/bundle.json' },
+    ui: { entryHtml: 'ui/index.html', frontendSdkContractVersion: '7' }, backend: { bundleManifest: 'backend/bundle.json' },
     executionResourceSlots: [], agentTools: [] }));
   await fs.writeFile(join(app, 'agents/worker/agent.md'), '---\nname: Worker\ndescription: DeepSeek Harness standalone fixture\nrole: Engineer\n---\n\nAnswer briefly.\n');
   await fs.writeFile(join(app, 'agents/worker/agent-config.json'), JSON.stringify({ toolNames: [], skillNames: [], inputProcessorNames: [],
@@ -42,7 +42,7 @@ try {
     defaultLaunchConfig: null }));
   await fs.writeFile(join(app, 'backend/bundle.json'), JSON.stringify({ contractVersion: '1', entryModule: 'backend/entry.mjs', moduleFormat: 'esm',
     distribution: 'self-contained', targetRuntime: { engine: 'node', semver: '>=22 <27' },
-    sdkCompatibility: { backendDefinitionContractVersion: '7', frontendSdkContractVersion: '6' },
+    sdkCompatibility: { backendDefinitionContractVersion: '7', frontendSdkContractVersion: '7' },
     supportedExposures: { queries: true, commands: true, routes: false, graphql: false, notifications: false, eventHandlers: false, webSockets: false } }));
   await fs.writeFile(join(app, 'backend/entry.mjs'), `export default {
     definitionContractVersion:'7', queries:{}, commands:{

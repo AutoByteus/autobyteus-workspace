@@ -144,10 +144,10 @@ export class ContextFileProcessFixture {
     await fs.mkdir(path.join(app, "backend"), { recursive: true });
     await fs.writeFile(path.join(app, "ui", "index.html"), "<!doctype html><html><body>validation host</body></html>");
     await fs.writeFile(path.join(app, "application.json"), JSON.stringify({ manifestVersion: "5", id: "fixture", name: "Fixture",
-      ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "6" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [], agentTools: [] }));
+      ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "7" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [], agentTools: [] }));
     await fs.writeFile(path.join(app, "backend", "bundle.json"), JSON.stringify({ contractVersion: "1", entryModule: "backend/entry.mjs",
       moduleFormat: "esm", distribution: "self-contained", targetRuntime: { engine: "node", semver: ">=22 <23" },
-      sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+      sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
       supportedExposures: { queries: false, commands: false, routes: false, graphql: false, notifications: false, eventHandlers: false, webSockets: false } }));
     await fs.writeFile(path.join(app, "backend", "entry.mjs"), "export default { definitionContractVersion: '7' };\n");
     const entry = path.join(this.root, "standalone-probe.mjs");

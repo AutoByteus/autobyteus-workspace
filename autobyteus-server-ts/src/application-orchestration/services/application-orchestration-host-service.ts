@@ -18,6 +18,8 @@ import type { ApplicationRunBindingLaunchService } from "./application-run-bindi
 import type { ApplicationAvailabilityService } from "./application-availability-service.js";
 import type { ApplicationLaunchConfigurationService } from "../../application-platform/launch-configuration/application-launch-configuration-service.js";
 import type { ApplicationRunObserverService } from "./application-run-observer-service.js";
+import type { ApplicationBindingOperationQueue } from "./application-binding-operation-queue.js";
+import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { RunningApplicationsFeed } from "./running-applications-feed.js";
@@ -73,91 +75,38 @@ export class ApplicationOrchestrationHostService {
       agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
       /** A deleted binding's computers (autobyteus-752 SR-004), removed before its lookup rows. */
       computers: Pick<ApplicationComputerRemoval, "removeBindingComputers">;
+      /** One operation at a time per binding (autobyteus-789): send, reopen, idle shutdown, terminate, end, delete. */
+      queue: ApplicationBindingOperationQueue;
+      continuation: ApplicationRunBindingContinuationService;
     },
   ) {}
 
-  private get startupGate(): ApplicationOrchestrationStartupGate {
-    return this.dependencies.startupGate;
-  }
-
-  private get availabilityService(): ApplicationAvailabilityService {
-    return this.dependencies.availabilityService;
-  }
-
-  private get executionResourceResolver(): ApplicationExecutionResourceResolver {
-    return this.dependencies.executionResourceResolver;
-  }
-
-  private get launchConfigurationService(): ApplicationLaunchConfigurationService {
-    return this.dependencies.launchConfigurationService;
-  }
-
-  private get runBindingLaunchService(): ApplicationRunBindingLaunchService {
-    return this.dependencies.runBindingLaunchService;
-  }
-
-  private get bindingStore(): ApplicationRunBindingStore {
-    return this.dependencies.bindingStore;
-  }
-
-  private get lookupStore(): ApplicationRunLookupStore {
-    return this.dependencies.lookupStore;
-  }
-
-  private get runObserverService(): ApplicationRunObserverService {
-    return this.dependencies.runObserverService;
-  }
-
-  private get agentExecution(): ApplicationAgentExecution {
-    return this.dependencies.agentExecution;
-  }
-
-  private get teamExecution(): ApplicationTeamExecution {
-    return this.dependencies.teamExecution;
-  }
-
-  private get artifacts(): ApplicationPublishedArtifactAccess {
-    return this.dependencies.artifacts;
-  }
-
-  private get memory(): ApplicationExecutionMemoryLookup {
-    return this.dependencies.memory;
-  }
-
-  private get agentTargetAuthorizationService(): ApplicationAgentTargetAuthorizationService {
-    return this.dependencies.agentTargetAuthorizationService;
-  }
-
-  private get terminalTransitionService(): ApplicationRunBindingTerminalTransitionService {
-    return this.dependencies.terminalTransitionService;
-  }
-
   private async requireApplicationActive(applicationId: string): Promise<void> {
-    await this.availabilityService.requireApplicationActive(applicationId);
+    await this.dependencies.availabilityService.requireApplicationActive(applicationId);
   }
 
   async listAvailableExecutionResources(
     applicationId: string,
     filter?: { source?: "bundle" | "shared" | null; kind?: "AGENT" | "AGENT_TEAM" | null } | null,
   ): Promise<ApplicationExecutionResourceSummary[]> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.executionResourceResolver.listAvailableExecutionResources(applicationId, filter);
+    return this.dependencies.executionResourceResolver.listAvailableExecutionResources(applicationId, filter);
   }
 
   async requireRunnableExecutionResource(
     applicationId: string,
     slotKey: string,
   ): Promise<ApplicationEffectiveLaunchConfiguration> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.launchConfigurationService.requireRunnableConfiguration(applicationId, slotKey);
+    return this.dependencies.launchConfigurationService.requireRunnableConfiguration(applicationId, slotKey);
   }
 
   async getApplicationLaunchConfigurationView(applicationId: string) {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.launchConfigurationService.getApplicationLaunchConfigurationView(applicationId);
+    return this.dependencies.launchConfigurationService.getApplicationLaunchConfigurationView(applicationId);
   }
 
   async upsertApplicationLaunchOverride(
@@ -167,9 +116,9 @@ export class ApplicationOrchestrationHostService {
       ApplicationLaunchConfigurationService["upsertOverride"]
     >[2],
   ) {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.launchConfigurationService.upsertOverride(
+    return this.dependencies.launchConfigurationService.upsertOverride(
       applicationId,
       slotKey,
       input,
@@ -180,19 +129,19 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     slotKey: string,
   ) {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.launchConfigurationService.removeOverride(applicationId, slotKey);
+    return this.dependencies.launchConfigurationService.removeOverride(applicationId, slotKey);
   }
 
   async startAgent(
     applicationId: string,
     input: ApplicationStartAgentInput,
   ): Promise<ApplicationAgentBinding> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
     const binding = await this.completeStartedBinding(
-      await this.runBindingLaunchService.startAgentRunBinding(applicationId, input),
+      await this.dependencies.runBindingLaunchService.startAgentRunBinding(applicationId, input),
       input.initialInput,
     );
     const publicBinding = toPublicApplicationAgentBinding(binding);
@@ -206,10 +155,10 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     input: ApplicationStartAgentTeamInput,
   ): Promise<ApplicationAgentTeamBinding> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
     const binding = await this.completeStartedBinding(
-      await this.runBindingLaunchService.startAgentTeamRunBinding(applicationId, input),
+      await this.dependencies.runBindingLaunchService.startAgentTeamRunBinding(applicationId, input),
       input.initialInput,
     );
     const publicBinding = toPublicApplicationAgentBinding(binding);
@@ -223,7 +172,7 @@ export class ApplicationOrchestrationHostService {
     binding: ApplicationAgentBindingRecord,
     initialInput: ApplicationRuntimeInput | null | undefined,
   ): Promise<ApplicationAgentBindingRecord> {
-    const attached = await this.runObserverService.attachBinding(binding, { emitAttachedEvent: true });
+    const attached = await this.dependencies.runObserverService.attachBinding(binding, { emitAttachedEvent: true });
     if (!attached) {
       throw new Error(`Runtime observer could not attach to application run binding '${binding.bindingId}'.`);
     }
@@ -237,9 +186,9 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     bindingId: string,
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
+    const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
     return binding ? toPublicApplicationAgentBinding(binding) : null;
   }
 
@@ -247,9 +196,9 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     launchRequestId: string,
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    const binding = await this.bindingStore.findBindingByLaunchRequestId(applicationId, launchRequestId);
+    const binding = await this.dependencies.bindingStore.findBindingByLaunchRequestId(applicationId, launchRequestId);
     return binding ? toPublicApplicationAgentBinding(binding) : null;
   }
 
@@ -257,23 +206,23 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     filter?: ApplicationAgentBindingListFilter | null,
   ): Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return (await this.bindingStore.listBindings(applicationId, filter)).map(toPublicApplicationAgentBinding);
+    return (await this.dependencies.bindingStore.listBindings(applicationId, filter)).map(toPublicApplicationAgentBinding);
   }
 
   async listRunPublishedArtifacts(
     applicationId: string,
     runId: string,
   ) {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
     const binding = await this.requireBindingForRun(applicationId, runId);
     const memberMemoryDir = await this.resolveBoundMemberMemoryDir(binding, runId);
     if (memberMemoryDir) {
-      return this.artifacts.getPublishedArtifactsFromMemoryDir(memberMemoryDir);
+      return this.dependencies.artifacts.getPublishedArtifactsFromMemoryDir(memberMemoryDir);
     }
-    return this.artifacts.getRunPublishedArtifacts(
+    return this.dependencies.artifacts.getRunPublishedArtifacts(
       binding.runtime.members.some((member) => member.agentRunId === runId)
         ? runId
         : binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId,
@@ -284,17 +233,17 @@ export class ApplicationOrchestrationHostService {
     applicationId: string,
     input: { runId: string; revisionId: string },
   ): Promise<string | null> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
     const binding = await this.requireBindingForRun(applicationId, input.runId);
     const memberMemoryDir = await this.resolveBoundMemberMemoryDir(binding, input.runId);
     if (memberMemoryDir) {
-      return this.artifacts.getPublishedArtifactRevisionTextFromMemoryDir({
+      return this.dependencies.artifacts.getPublishedArtifactRevisionTextFromMemoryDir({
         memoryDir: memberMemoryDir,
         revisionId: input.revisionId,
       });
     }
-    return this.artifacts.getPublishedArtifactRevisionText(input);
+    return this.dependencies.artifacts.getPublishedArtifactRevisionText(input);
   }
 
   async sendRunInput(
@@ -304,21 +253,56 @@ export class ApplicationOrchestrationHostService {
       input: ApplicationAgentInput;
     },
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     rejectUnsupportedApplicationAgentInput(input.input);
     requireApplicationAgentInputWithinLimits(input.input);
-    const descriptor = await this.agentTargetAuthorizationService.authorizeTarget(applicationId, input.address);
-    await this.postAuthorizedRunInputInternal(descriptor.runtime, input.input);
-    return structuredClone(descriptor.binding);
+    return this.dependencies.queue.run(applicationId, String(input.address?.bindingId), async () => {
+      const descriptor = await this.dependencies.agentTargetAuthorizationService.authorizeTarget(applicationId, input.address);
+      await this.postAuthorizedRunInputInternal(descriptor.runtime, input.input);
+      return structuredClone(descriptor.binding);
+    });
+  }
+
+  /** Reopen of an ended binding (autobyteus-789 DS-F2): the continuation service's order, in the binding's queue. */
+  async reopenRunBinding(applicationId: string, bindingId: string): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding> {
+    await this.dependencies.startupGate.awaitReady();
+    await this.requireApplicationActive(applicationId);
+    return toPublicApplicationAgentBinding(await this.dependencies.continuation.reopen(applicationId, bindingId));
+  }
+
+  /** Idle shutdown (autobyteus-789 DS-F2): ends the binding's run only when its owner finds it quiet. */
+  async shutDownRunBindingIfIdle(applicationId: string, bindingId: string): Promise<{
+    shutDown: boolean; binding: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+  }> {
+    await this.dependencies.startupGate.awaitReady();
+    await this.requireApplicationActive(applicationId);
+    const { shutDown, binding } = await this.dependencies.continuation.shutDownIfIdle(applicationId, bindingId);
+    return { shutDown, binding: binding ? toPublicApplicationAgentBinding(binding) : null };
+  }
+
+  /**
+   * Interrupts the addressed run's current turn (autobyteus-789 DS-F3, the page's Stop): an ATTACHED or FAILED binding of
+   * the app; a team address without a member interrupts each of its members. The run stays open.
+   */
+  async interruptRun(applicationId: string, address: ApplicationAgentTargetAddress): Promise<void> {
+    const { runtime } = await this.dependencies.agentTargetAuthorizationService.authorizeTarget(applicationId, address);
+    if (runtime.subject === "AGENT_RUN") return this.dependencies.agentExecution.interruptAgentRun(runtime.agentRunId);
+    await Promise.all(runtime.producers.map((producer) =>
+      this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, producer.agentRunId)));
+  }
+
+  /** Whether the binding's run is working now, as its observer saw it (autobyteus-789 conversation read). */
+  isBindingWorking(bindingId: string): boolean {
+    return this.dependencies.runObserverService.isWorking(bindingId);
   }
 
   async terminateRunBinding(
     applicationId: string,
     bindingId: string,
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    return this.endBinding(applicationId, bindingId, "explicit_terminate");
+    return this.dependencies.queue.run(applicationId, bindingId, () => this.endBinding(applicationId, bindingId, "explicit_terminate"));
   }
 
   /**
@@ -330,9 +314,13 @@ export class ApplicationOrchestrationHostService {
    * another app's) resolves with nothing changed.
    */
   async deleteRunBinding(applicationId: string, bindingId: string): Promise<void> {
-    await this.startupGate.awaitReady();
+    await this.dependencies.startupGate.awaitReady();
     await this.requireApplicationActive(applicationId);
-    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
+    await this.dependencies.queue.run(applicationId, bindingId, () => this.deleteBinding(applicationId, bindingId));
+  }
+
+  private async deleteBinding(applicationId: string, bindingId: string): Promise<void> {
+    const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
     if (!binding) return;
     await this.endBinding(applicationId, bindingId, "explicit_delete");
     const removal = binding.runtime.subject === "AGENT_RUN"
@@ -344,8 +332,8 @@ export class ApplicationOrchestrationHostService {
       throw new Error(`The run's computers could not be removed: ${computerFailures
         .map((failure) => `${failure.computerId ?? "(list)"}: ${String(failure.error)}`).join("; ")}`);
     }
-    this.lookupStore.deleteBindingLookups(applicationId, bindingId);
-    await this.bindingStore.deleteBinding(applicationId, bindingId);
+    this.dependencies.lookupStore.deleteBindingLookups(applicationId, bindingId);
+    await this.dependencies.bindingStore.deleteBinding(applicationId, bindingId);
     this.dependencies.agentActivity.agentActivityChanged(applicationId);
   }
 
@@ -359,8 +347,8 @@ export class ApplicationOrchestrationHostService {
     bindingId: string,
     reason: "application_stopped" | "user_stopped",
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
-    await this.startupGate.awaitReady();
-    return this.endBinding(applicationId, bindingId, reason);
+    await this.dependencies.startupGate.awaitReady();
+    return this.dependencies.queue.run(applicationId, bindingId, () => this.endBinding(applicationId, bindingId, reason));
   }
 
   private async endBinding(
@@ -368,7 +356,7 @@ export class ApplicationOrchestrationHostService {
     bindingId: string,
     reason: string,
   ): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null> {
-    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
+    const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
     if (!binding) {
       return null;
     }
@@ -377,15 +365,15 @@ export class ApplicationOrchestrationHostService {
     }
 
     // Record D is read before the observer goes and before the stop's interrupt makes the run idle (DS-011).
-    const endedWhileWorking = this.runObserverService.isWorking(binding.bindingId);
-    await this.runObserverService.detachBinding(binding.bindingId);
+    const endedWhileWorking = this.dependencies.runObserverService.isWorking(binding.bindingId);
+    await this.dependencies.runObserverService.detachBinding(binding.bindingId);
     if (binding.runtime.subject === "AGENT_RUN") {
-      await this.agentExecution.terminateAgentRun(binding.runtime.agentRunId);
+      await this.dependencies.agentExecution.terminateAgentRun(binding.runtime.agentRunId);
     } else {
-      await this.teamExecution.terminateTeamRun(binding.runtime.teamRunId);
+      await this.dependencies.teamExecution.terminateTeamRun(binding.runtime.teamRunId);
     }
 
-    const transitioned = await this.terminalTransitionService.transition({
+    const transitioned = await this.dependencies.terminalTransitionService.transition({
       applicationId,
       bindingId,
       status: "TERMINATED",
@@ -400,14 +388,14 @@ export class ApplicationOrchestrationHostService {
     address: ApplicationAgentTargetAddress,
     onBindingEnded: () => void,
   ): Promise<ApplicationAgentTargetAuthorizationLease> {
-    return this.agentTargetAuthorizationService.openLease(applicationId, address, onBindingEnded);
+    return this.dependencies.agentTargetAuthorizationService.openLease(applicationId, address, onBindingEnded);
   }
 
   private async requireBindingForRun(
     applicationId: string,
     runId: string,
   ): Promise<ApplicationAgentBindingRecord> {
-    const bindings = await this.bindingStore.listBindings(applicationId, null);
+    const bindings = await this.dependencies.bindingStore.listBindings(applicationId, null);
     const binding = bindings.find((candidate) =>
       (candidate.runtime.subject === "AGENT_RUN" ? candidate.runtime.agentRunId : candidate.runtime.teamRunId) === runId ||
         candidate.runtime.members.some((member) => member.agentRunId === runId),
@@ -426,7 +414,7 @@ export class ApplicationOrchestrationHostService {
       return null;
     }
 
-    const target = await this.memory.resolveTeamMemberLocation({
+    const target = await this.dependencies.memory.resolveTeamMemberLocation({
       teamRunId: binding.runtime.teamRunId,
       agentRunId: runId,
     });
@@ -444,7 +432,7 @@ export class ApplicationOrchestrationHostService {
     rejectUnsupportedApplicationRuntimeTargetName(input);
     const message = buildRuntimeInputMessage(input);
     if (binding.runtime.subject === "AGENT_RUN") {
-      const result = await this.agentExecution.postAgentInput(
+      const result = await this.dependencies.agentExecution.postAgentInput(
         binding.runtime.agentRunId,
         message,
       );
@@ -464,7 +452,7 @@ export class ApplicationOrchestrationHostService {
     if (targetMemberAddress && !targetAgentRunId) {
       throw new Error("Application runtime input target does not belong to the bound team runtime.");
     }
-    const result = await this.teamExecution.postTeamInput(
+    const result = await this.dependencies.teamExecution.postTeamInput(
       binding.runtime.teamRunId,
       message,
       targetAgentRunId,
@@ -484,12 +472,12 @@ export class ApplicationOrchestrationHostService {
     rejectUnsupportedApplicationAgentInput(input);
     const message = buildRuntimeInputMessage(input);
     if (target.subject === "AGENT_RUN") {
-      const result = await this.agentExecution.postAgentInput(target.agentRunId, message);
+      const result = await this.dependencies.agentExecution.postAgentInput(target.agentRunId, message);
       if (result.kind === "NOT_AVAILABLE") throw new Error(`Application runtime '${target.agentRunId}' is not available.`);
       if (result.kind === "REJECTED") throw new Error(result.message ?? "Application runtime rejected the input.");
       return;
     }
-    const result = await this.teamExecution.postTeamInput(
+    const result = await this.dependencies.teamExecution.postTeamInput(
       target.teamRunId,
       message,
       target.targetAgentRunId,

@@ -1,0 +1,27 @@
+Case API-08-search-deletion | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | lead-radar-suites.sh tests/e2e/search-deletion.e2e.test.ts
+RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:32599) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 refusal {"status":500,"body":{"detail":"Run 'lead_radar_496cd840d6f941f39f798950f5b0e604' was removed from history, but filesystem cleanup failed. Run the history repair script if cleanup is needed."}}
+
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes
+API-80-06 between {"binding":{"status":"TERMINATED","terminated_at":"2026-12-12T15:04:26.772Z","agent_run_id":"lead_radar_496cd840d6f941f39f798950f5b0e604"},"folders":["memory/agents/lead_radar_496cd840d6f941f39f798950f5b0e604"],"listed":false,"inActivity":true,"platform":{"__autobyteus_application_run_lookup":1,"__autobyteus_run_bindings":1,"__autobyteus_run_binding_members":0,"__autobyteus_execution_event_journal":2}}
+
+stdout | tests/e2e/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards
+API-80-07 live frames {"liveTypes":["SEGMENT_START","SEGMENT_CONTENT_BATCH","SEGMENT_END","TOOL_EXECUTION_STARTED","TOOL_LOG","TOOL_EXECUTION_SUCCEEDED","ASSISTANT_COMPLETE","TURN_COMPLETED","AGENT_STATUS","AGENT_INPUT_STATE"],"statuses":["running","idle","initializing","idle","offline","offline"],"runStatus":["RUN_STATUS_SNAPSHOT:running","RUN_STATUS_CHANGED:idle","RUN_STATE_CHANGED:idle","RUN_STATUS_CHANGED:initializing","RUN_STATE_CHANGED:initializing","RUN_STATUS_CHANGED:idle","RUN_STATE_CHANGED:idle","RUN_STATUS_CHANGED:offline","RUN_STATE_CHANGED:offline"]}
+
+ ✓ tests/e2e/search-deletion.e2e.test.ts (7 tests) 14892ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again changes nothing  1826ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run  1000ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run  896ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply brings nothing back  1525ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-789-10: a search the user chatted with goes with its whole conversation, also while the agent works from a message; the late reply brings nothing back  1971ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes  1233ms
+   ✓ Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards  1851ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:04:14
+   Duration  15.15s (transform 69ms, setup 0ms, collect 86ms, tests 14.89s, environment 0ms, prepare 48ms)

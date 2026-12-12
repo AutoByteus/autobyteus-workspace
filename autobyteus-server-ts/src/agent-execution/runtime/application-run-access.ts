@@ -4,6 +4,8 @@ import type { TeamRunService } from "../../agent-team-execution/services/team-ru
 import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { PublishedArtifactProjectionService } from "../../run-history/services/published-artifact-projection-service.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
+import { AgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
+import { TeamMemberRunViewProjectionService } from "../../run-history/services/team-member-run-view-projection-service.js";
 import { PublishedArtifactProjectionStore } from "../../services/published-artifacts/published-artifact-projection-store.js";
 import { PublishedArtifactPublicationService } from "../../services/published-artifacts/published-artifact-publication-service.js";
 import { PublishedArtifactSnapshotStore } from "../../services/published-artifacts/published-artifact-snapshot-store.js";
@@ -11,6 +13,7 @@ import type { WorkspaceManager } from "../../workspaces/workspace-manager.js";
 import type { AgentRunService } from "../services/agent-run-service.js";
 import type { AgentRunManager } from "../services/agent-run-manager.js";
 import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
+import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 
 /**
  * The application platform's one input from the process's run machinery (autobyteus-80, SR-005): the process's one run
@@ -20,10 +23,11 @@ import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js"
 export type ApplicationRunAccess = Readonly<{
   /** The scope's agent run port; `terminateAgentRunAsOwner` because the scope is the owner of its app's runs. */
   agentRuns: Pick<AgentRunService,
-    "createAgentRun" | "resolveAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle">;
+    | "createAgentRun" | "resolveAgentRun" | "observeAgentRunLifecycle" | "terminateAgentRunAsOwner" | "recordRunTitle"
+    | "restoreAgentRun" | "prepareIdleShutdownAsOwner">;
   teamRuns: Pick<TeamRunService,
     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
-    | "terminateTeamRunAsOwner" | "recordRunTitle">;
+    | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner">;
   /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
   agentRunReads: Pick<AgentRunManager, "getActiveRun" | "listActiveRuns" | "terminateAgentRun">;
   teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
@@ -32,6 +36,11 @@ export type ApplicationRunAccess = Readonly<{
   projections: PublishedArtifactProjectionService;
   memoryLocations: Pick<AgentMemoryLocationService, "resolveTeamMemberLocation">;
   runRows: ApplicationRunRows;
+  /** The process's stored-history reads, for an application's conversation read (autobyteus-789). */
+  runViews: Readonly<{
+    agentViews: Pick<AgentRunViewProjectionService, "getHistory">;
+    teamMemberViews: Pick<TeamMemberRunViewProjectionService, "getHistory">;
+  }>;
   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */
   attachApplicationProfile(profile: AgentRunExecutionProfile): () => void;
 }>;
@@ -64,4 +73,11 @@ export const createProcessArtifactPublication = (input: Readonly<{
       snapshotStore,
     }),
   });
+};
+
+/** The process's stored-history reads over its one memory directory (autobyteus-789), for `ApplicationRunAccess.runViews`. */
+export const createApplicationRunViews = (memoryDir: string, peerRunOf: PeerRunOf): ApplicationRunAccess["runViews"] => {
+  const agentViews = new AgentRunViewProjectionService(memoryDir);
+  return Object.freeze({ agentViews,
+    teamMemberViews: new TeamMemberRunViewProjectionService({ peerRunOf, memoryDir, agentRunViewProjectionService: agentViews }) });
 };

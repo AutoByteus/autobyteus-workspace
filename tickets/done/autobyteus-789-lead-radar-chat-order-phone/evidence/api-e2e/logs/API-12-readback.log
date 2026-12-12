@@ -1,0 +1,11 @@
+API-12 2026-12-12 927801d105 macOS arm64 api-12-node.mjs --readback on the same test data, Android 61582 and iOS 61584. Nonsecret fields only.
+[789-native] 2026-12-12T17:20:44.971Z node healthy on 61582
+[789-native] 2026-12-12T17:20:44.980Z disclosureName "Ryan"
+[789-native] 2026-12-12T17:20:44.980Z draftTone "professional"
+[789-native] 2026-12-12T17:20:44.980Z platforms ["reddit","hackernews","indiehackers","stackoverflow","x","linkedin","devto"]
+[789-native] 2026-12-12T17:20:44.980Z maxLeads 10
+[789-native] 2026-12-12T17:20:48.154Z node healthy on 61584
+[789-native] 2026-12-12T17:20:48.160Z disclosureName "Ryan"
+[789-native] 2026-12-12T17:20:48.160Z draftTone "professional"
+[789-native] 2026-12-12T17:20:48.160Z platforms ["hackernews","indiehackers","stackoverflow","quora","x","linkedin","devto","medium"]
+[789-native] 2026-12-12T17:20:48.160Z maxLeads 20

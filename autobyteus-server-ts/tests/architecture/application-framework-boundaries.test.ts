@@ -2514,6 +2514,7 @@ describe("application framework architecture boundaries", () => {
       "orchestrationHostService",
       "agentStreamingService",
       "agentCommunicationService",
+      "agentConversationService",
       "engineLauncher",
       "runControlService",
       "reentryService",

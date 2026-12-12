@@ -1,0 +1,35 @@
+Case API-14-packed | 2026-12-12 | macOS arm64, Node 22 | AB 3be7e2db06, LR f8313b9 | SDK checks (see exact commands below and API-14 Cases)
+API-14 Sat Dec 12 17:19:47 CET 2026 3be7e2db06 dedicated pnpm 10.28.2 + current corepack
+[api-14] npm install --prefix /private/tmp/api789/sdk/runner --no-audit --no-fund pnpm@10.28.2 corepack@latest
+
+added 2 packages in 2s
+[api-14] corepack --version
+0.37.0
+[api-14] pnpm --version
+10.28.2
+[api-14] pnpm application-sdk:verify-packed --keep /private/tmp/api789/sdk/verified
+
+> autobyteus-workspace@ application-sdk:verify-packed /private/tmp/api789/sdk-clean
+> node scripts/application-sdk/verify-packed-packages.mjs --keep /private/tmp/api789/sdk/verified
+
+[verify-packed] packing the four packages at 0.2.0
+verify-packed: pnpm --version failed (exit 1) in /private/tmp/api789/sdk/tmp/abx-verify-packed-vrbKMu:
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/private/tmp/api789/sdk/home/.cache/node/corepack/v1/pnpm/12.29.0/bin/pnpm.cjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at executeUserEntryPoint (node:internal/modules/run_main:171:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:88:21) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.23.1
+
+ ELIFECYCLE  Command failed with exit code 1.

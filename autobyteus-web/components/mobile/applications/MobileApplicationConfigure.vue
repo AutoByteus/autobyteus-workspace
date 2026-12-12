@@ -88,7 +88,6 @@
 
       <section v-if="fields.length" class="mt-3" data-testid="mobile-application-settings">
         <h2 class="flex min-h-[2.75rem] items-center pt-2 text-base font-semibold text-slate-900">Settings</h2>
-        <p v-if="settingsRefusal" :class="REFUSAL" class="mb-1" role="alert" data-testid="mobile-application-settings-error">{{ settingsRefusal }}</p>
         <MobileApplicationSettingRow
           v-for="entry in fields"
           :key="entry.field.key"
@@ -96,6 +95,7 @@
           :state="entry.state"
           :draft="setup.configuration.drafts[entry.field.key]!"
           :disabled="saving"
+          :error="refusalOf(entry.field.key)"
           @update:draft="setup.configuration.updateDraft(entry.field.key, $event)"
         />
       </section>
@@ -106,16 +106,23 @@
       </p>
     </div>
 
-    <div class="flex-shrink-0 border-t border-slate-100 bg-white px-4 pb-3 pt-2" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
-      <p v-if="dirty && isRunning" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">{{ t('applications.fullMode.changesApplyNote', { name: appName }) }}</p>
-      <button
-        type="button"
-        class="h-14 w-full rounded-2xl bg-blue-600 px-4 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-        :disabled="!dirty || saving"
-        data-testid="mobile-application-configure-save"
-        @click="save"
-      >{{ saving ? 'Saving…' : 'Save' }}</button>
-    </div>
+    <!-- autobyteus-789 (DC-P05, REQ-016): Save shows only after a change, so it never looks broken. Saving: a spinner and
+         "Saving…", and the rows wait. A refusal keeps the bar; a change back to the saved values takes it away. -->
+    <Transition enter-from-class="translate-y-full" enter-active-class="transition-transform duration-200 ease-out" leave-to-class="translate-y-full" leave-active-class="transition-transform duration-150 ease-in">
+      <div v-if="dirty || saving" class="flex-shrink-0 border-t border-slate-200 bg-white px-4 pt-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))" data-testid="mobile-application-configure-save-bar">
+        <p v-if="isRunning" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">{{ t('applications.fullMode.changesApplyNote', { name: appName }) }}</p>
+        <button
+          type="button"
+          class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 text-base font-bold text-white active:bg-blue-700 disabled:cursor-wait"
+          :disabled="saving"
+          data-testid="mobile-application-configure-save"
+          @click="save"
+        >
+          <Icon v-if="saving" icon="svg-spinners:ring-resize" class="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+          {{ saving ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </Transition>
   </section>
 </template>
 
@@ -128,6 +135,7 @@ import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue'
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
 import { useMobileLaunchWorkspaces } from '~/composables/mobile/useMobileLaunchWorkspaces';
 import { useApplicationLaunchSetup } from '~/composables/useApplicationLaunchSetup';
+import { buildConfigurationChanges } from '~/composables/useApplicationConfiguration';
 import { useLocalization } from '~/composables/useLocalization';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
 import { buildDraftFromView } from '~/utils/application/applicationLaunchProfile';
@@ -150,7 +158,17 @@ const loadError = computed(() => setup.loadError || setup.configuration.loadErro
 const editableViews = computed(() => setup.configurationViews.filter((view) => view.packageBaseline && setup.drafts[view.slot.slotKey]));
 const fields = computed(() => setup.configuration.view?.fields.filter(({ field }) => setup.configuration.drafts[field.key]) ?? []);
 const chooseFixes = computed(() => (setup.notice?.fixes ?? []).flatMap((fix) => (fix.kind === 'CHOOSE' ? [fix.text] : [])));
-const settingsRefusal = computed(() => setup.configuration.saveError || Object.values(setup.configuration.fieldIssues)[0] || null);
+/**
+ * A setting's refusal, at the setting (DC-P04): the rule it breaks, or the node's reason for the settings' save, which the
+ * node gives for the whole save: it shows at the first changed setting.
+ */
+const refusalOf = (key: string): string => {
+  const issue = setup.configuration.fieldIssues[key];
+  if (issue) return issue;
+  const view = setup.configuration.view;
+  if (!setup.configuration.saveError || !view) return '';
+  return buildConfigurationChanges(view, setup.configuration.drafts)[0]?.key === key ? setup.configuration.saveError : '';
+};
 const dirty = computed(() => setup.configurationViews.some((view) => setup.isSlotDirty(view)) || setup.configuration.dirty);
 const initialsOf = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('');
 

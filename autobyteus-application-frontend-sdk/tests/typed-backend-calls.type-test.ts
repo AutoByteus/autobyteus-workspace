@@ -7,6 +7,7 @@ import {
   type JsonSerialized,
 } from '../dist/index.js';
 import { showComputerScreen } from '../dist/computer-screen.js';
+import { mountAgentChat } from '../dist/agent-chat/index.js';
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends
@@ -84,6 +85,13 @@ screen.close();
 // …and anywhere an untyped `ApplicationClient` is taken (an app's own helpers, the agent chat).
 const asUntyped: ApplicationClient = typedClient;
 void asUntyped;
+// The agent chat (autobyteus-789) takes the typed client as it is, and its conversation calls keep their types.
+const chat = mountAgentChat({ client: typedClient, agentName: 'Lead Finder', conversation: null });
+chat.dispose();
+const address = { bindingId: 'binding-1', memberAddress: null };
+void typedClient.agentCommunication.readConversation(address, { before: null }).then((page) => page.entries.length);
+void typedClient.agentCommunication.reopen(address).then((binding) => binding.status);
+void typedClient.agentCommunication.interrupt(address);
 // And `createApplicationClient` gives the same typed view.
 declare const transport: Parameters<typeof createApplicationClient>[0]['transport'];
 const created = createApplicationClient<typeof backend>({ applicationId: 'app', transport });

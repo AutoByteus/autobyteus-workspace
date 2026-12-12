@@ -13,6 +13,7 @@ import type {
   ApplicationAgentTeamBinding,
 } from "@autobyteus/application-sdk-contracts";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
 import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
@@ -107,7 +108,7 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
     targetRuntime: { engine: "node", semver: ">=22 <23" },
     sdkCompatibility: {
       backendDefinitionContractVersion: "7",
-      frontendSdkContractVersion: "6",
+      frontendSdkContractVersion: "7",
     },
     supportedExposures: {
       queries: false,
@@ -602,6 +603,8 @@ describe("Application context capability integration", () => {
       agentActivity,
       // autobyteus-752 SR-004: the deleted binding's run created no computer.
       computers: { removeBindingComputers: async () => [] },
+      queue: new ApplicationBindingOperationQueue(),
+      continuation: {} as never,
     });
 
     engineRuntime = createApplicationEngineTestRuntime({

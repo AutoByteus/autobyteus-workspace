@@ -1,0 +1,17 @@
+# IR-005 cheap gates at 4718ef655c, load: 138.54 80.34 69.19
+## web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+## licensing
+Licensing is consistent.
+Tracked files scanned: 9733
+exit 0
+## artifact hygiene
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0

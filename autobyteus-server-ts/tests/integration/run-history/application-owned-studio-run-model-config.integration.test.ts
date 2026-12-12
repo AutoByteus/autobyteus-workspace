@@ -6,6 +6,7 @@ import type { ApplicationExecutionResourceRef } from "@autobyteus/application-sd
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
@@ -212,6 +213,7 @@ describe("Application-owned Studio run-model configuration integration", () => {
       lifecycleHub,
     });
     const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate,
       availabilityService,
       executionResourceResolver,

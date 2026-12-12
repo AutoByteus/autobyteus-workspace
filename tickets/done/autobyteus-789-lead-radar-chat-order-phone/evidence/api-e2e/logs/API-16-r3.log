@@ -1,0 +1,131 @@
+API-16-r3 | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | bash scripts/api-16-r3.sh after-pack, after building and packing the four packages
+API-16 Sat Dec 12 19:20:41 CET 2026 macOS arm64 AB 205b517820 LR 6d7e094
++ pnpm -C autobyteus-application-sdk-contracts build
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> @autobyteus/application-sdk-contracts@0.3.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
++ pnpm -C autobyteus-application-frontend-sdk build
+
+> @autobyteus/application-frontend-sdk@0.3.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
++ pnpm -C autobyteus-application-backend-sdk build
+
+> @autobyteus/application-backend-sdk@0.3.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
++ pnpm -C autobyteus-application-devkit build
+
+> @autobyteus/application-devkit@0.3.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
++ pnpm install --frozen-lockfile --offline --child-concurrency=1
+Scope: all 14 workspace projects
+ ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY  Aborted removal of modules directory due to no TTY
+
+If you are running pnpm in CI, set the CI environment variable to "true".
+API-16 Sat Dec 12 19:21:06 CET 2026 macOS arm64 AB 205b517820 LR 6d7e094
++ pnpm install --store-dir /Users/normy/Library/pnpm/store --frozen-lockfile --offline --child-concurrency=1
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] ok: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.5s using pnpm v10.28.2
+9b6c3590bd4b0b9ac5a2edb1ef8dce37056c9268aa0b034e6379899c3e6a9a0f  /private/tmp/api789/sdk/packed/autobyteus-application-backend-sdk-0.3.0.tgz
+776bc6eea2d88b1c3190267085d06a3b652cefe112a473d4deea8776c4595065  /private/tmp/api789/sdk/packed/autobyteus-application-devkit-0.3.0.tgz
+c521d3d78e4e67e2110e8ddfde33893f8d53576629366f29697979295fcd9d88  /private/tmp/api789/sdk/packed/autobyteus-application-frontend-sdk-0.3.0.tgz
+a460cf965a939185839ae19c6ecd62c3fae9d431d682b27598c626ea27d44617  /private/tmp/api789/sdk/packed/autobyteus-application-sdk-contracts-0.3.0.tgz
+@autobyteus/application-backend-sdk file:.local-sdk/autobyteus-application-backend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-backend-sdk-0.3.0.tgz
+@autobyteus/application-frontend-sdk file:.local-sdk/autobyteus-application-frontend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-frontend-sdk-0.3.0.tgz
+@autobyteus/application-devkit file:.local-sdk/autobyteus-application-devkit-0.2.0.tgz -> file:.local-sdk/autobyteus-application-devkit-0.3.0.tgz
++ npm install --package-lock-only --include=dev --no-audit --no-fund
+
+up to date in 653ms
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
++ npm ci --include=dev --no-audit --no-fund
+npm warn tarball tarball data for @autobyteus/application-sdk-contracts@file:/private/tmp/api789/lr-fresh/.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz (sha512-jUhX5gBWO7/Ru4bjMwdoBivPtJ46TTc/ZJ4IvB5qtLFy9tWUlpLmOEUR+zeMJEtOU0io0ygzaskkKRvfgyDhwg==) seems to be corrupted. Trying again.
+npm warn tarball tarball data for @autobyteus/application-sdk-contracts@file:/private/tmp/api789/lr-fresh/.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz (sha512-jUhX5gBWO7/Ru4bjMwdoBivPtJ46TTc/ZJ4IvB5qtLFy9tWUlpLmOEUR+zeMJEtOU0io0ygzaskkKRvfgyDhwg==) seems to be corrupted. Trying again.
+npm error code ENOENT
+npm error syscall open
+npm error path /private/tmp/api789/lr-fresh/.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz
+npm error errno -2
+npm error enoent ENOENT: no such file or directory, open '/private/tmp/api789/lr-fresh/.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: /private/tmp/api789/home/.npm/_logs/2026-12-12T18_21_09_688Z-debug-0.log
+API-16 Sat Dec 12 19:21:28 CET 2026 macOS arm64 AB 205b517820 LR 6d7e094
++ pnpm install --store-dir /Users/normy/Library/pnpm/store --frozen-lockfile --offline --child-concurrency=1
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] ok: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.6s using pnpm v10.28.2
+9b6c3590bd4b0b9ac5a2edb1ef8dce37056c9268aa0b034e6379899c3e6a9a0f  /private/tmp/api789/sdk/packed/autobyteus-application-backend-sdk-0.3.0.tgz
+776bc6eea2d88b1c3190267085d06a3b652cefe112a473d4deea8776c4595065  /private/tmp/api789/sdk/packed/autobyteus-application-devkit-0.3.0.tgz
+c521d3d78e4e67e2110e8ddfde33893f8d53576629366f29697979295fcd9d88  /private/tmp/api789/sdk/packed/autobyteus-application-frontend-sdk-0.3.0.tgz
+a460cf965a939185839ae19c6ecd62c3fae9d431d682b27598c626ea27d44617  /private/tmp/api789/sdk/packed/autobyteus-application-sdk-contracts-0.3.0.tgz
+@autobyteus/application-backend-sdk file:.local-sdk/autobyteus-application-backend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-backend-sdk-0.3.0.tgz
+@autobyteus/application-frontend-sdk file:.local-sdk/autobyteus-application-frontend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-frontend-sdk-0.3.0.tgz
+@autobyteus/application-devkit file:.local-sdk/autobyteus-application-devkit-0.2.0.tgz -> file:.local-sdk/autobyteus-application-devkit-0.3.0.tgz
+@autobyteus/application-sdk-contracts file:.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz -> file:.local-sdk/autobyteus-application-sdk-contracts-0.3.0.tgz
++ npm install --package-lock-only --include=dev --no-audit --no-fund
+
+up to date in 6s
++ npm ci --include=dev --no-audit --no-fund
+
+added 69 packages in 2s
+sdk-contracts 0.3.0
+frontend-sdk 0.3.0
+backend-sdk 0.3.0
+devkit 0.3.0
++ npm run build
+
+> @autobyteus/lead-radar@1.2.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/api789/lr-fresh/dist/importable-package
+Generated application root at /private/tmp/api789/lr-fresh/dist/importable-package/applications/lead-radar
++ npm run validate -- --target package
+
+> @autobyteus/lead-radar@1.2.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /private/tmp/api789/lr-fresh/dist/importable-package
++ npm run package:release
+
+> @autobyteus/lead-radar@1.2.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.2.0.tar.gz
+sha256 dc4f9a5d6b2482d11aa9f8fa148a2c255662302def5c5ee47a3f2795fdfb4660
++ bash scripts/check_secrets.sh
+No secret-like value in 116 files.
+lead-radar-1.2.0.tar.gz: OK
+./applications/lead-radar/agents/lead-radar/agent.md
+API-16 OK Sat Dec 12 19:21:43 CET 2026

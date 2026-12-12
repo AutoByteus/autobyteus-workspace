@@ -1,0 +1,37 @@
+# IR-005: Lead Radar 01b4d07 (a temp copy; no lock, no node_modules) built from the SDK packed at AutoByteus 4718ef655c under the .local-sdk names, env -i, load: 109.57 70.24 65.40
+## the packed frontend SDK's agent-chat files and export
+package/dist/agent-chat/agent-chat.js
+package/dist/agent-chat/index.js
+package/dist/agent-chat/agent-chat.d.ts.map
+package/dist/agent-chat/agent-chat.js.map
+package/dist/agent-chat/index.d.ts.map
+package/dist/agent-chat/index.js.map
+package/dist/agent-chat/agent-chat.d.ts
+package/dist/agent-chat/index.d.ts
+exports[./agent-chat] = {"import":"./dist/agent-chat/index.js","types":"./dist/agent-chat/index.d.ts"}
+## install
+
+added 68 packages in 7s
+install exit 0
+application-sdk-contracts 0.3.0
+application-backend-sdk 0.3.0
+application-frontend-sdk 0.3.0
+application-devkit 0.3.0
+## the subpath resolves from the installed tarball
+file:///private<temp>/lead-radar/node_modules/@autobyteus/application-frontend-sdk/dist/agent-chat/index.js
+## typecheck
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+typecheck exit 0
+## vitest, load: 122.56 74.29 66.89
+ Test Files  16 passed | 5 skipped (21)
+      Tests  256 passed | 41 skipped (297)
+vitest exit 0
+## build (devkit pack: bundles the page with the agent-chat entry)
+
+Generated importable package at /private<temp>/lead-radar/dist/importable-package
+Generated application root at /private<temp>/lead-radar/dist/importable-package/applications/lead-radar
+build exit 0
+page bundle contains the panel (mountAgentChat / agent-chat styles): 2 file(s)

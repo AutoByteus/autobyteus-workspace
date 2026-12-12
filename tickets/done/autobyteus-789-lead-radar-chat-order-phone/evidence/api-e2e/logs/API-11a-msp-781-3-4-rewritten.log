@@ -1,0 +1,11 @@
+[phone] Sat Dec 12 14:24:36 CET 2026 commit 7bc072f712 args: --cases=MSP-781-3,MSP-781-4 --output-dir=/private/tmp/api789/phone/out-781
+
+> autobyteus@1.5.16-beta.5 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-781-3,MSP-781-4 --output-dir=/private/tmp/api789/phone/out-781
+
+[mobile-shell] MSP-781-3 …
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 …
+[mobile-shell] MSP-781-4 Pass
+mobile-shell probe: Pass
+[phone] exit 0 Sat Dec 12 14:25:44 CET 2026

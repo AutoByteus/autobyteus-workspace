@@ -7,7 +7,7 @@ import { TEST_ICON } from "../../helpers/application-listing-publisher.js";
 
 const entry = (overrides: Record<string, unknown> = {}) => ({
   id: "autobyteus/lead-radar", name: "Lead Radar", description: "Finds leads.", publisher: "AutoByteus", version: "1.0.0", icon: TEST_ICON,
-  requires: { manifestVersion: "5", frontendSdkContractVersion: "6", backendDefinitionContractVersion: "7" },
+  requires: { manifestVersion: "5", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" },
   packageUrl: "https://github.com/AutoByteus/autobyteus-lead-radar/releases/download/v1.0.0/lead-radar-1.0.0.tar.gz", sha256: "d".repeat(64),
   ...overrides,
 });
@@ -18,7 +18,7 @@ describe("readApplicationListingEntry (design-spec C-1)", () => {
     expect(read).toEqual({
       id: "autobyteus/lead-radar", name: "Lead Radar", description: "Finds leads.", publisher: "AutoByteus", version: "1.0.0", icon: TEST_ICON,
       translations: { "zh-CN": { name: "线索雷达", description: "找线索。" } },
-      requires: { manifestVersion: "5", frontendSdkContractVersion: "6", backendDefinitionContractVersion: "7" },
+      requires: { manifestVersion: "5", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" },
       packageUrl: expect.stringContaining("lead-radar-1.0.0.tar.gz"), sha256: "d".repeat(64),
     });
     expect(readApplicationListingEntry(entry()).translations).toBeNull();
@@ -60,7 +60,7 @@ describe("isRunnableHere (REQ-003, REQ-009)", () => {
   });
 
   it("needs a newer AutoByteus for an unsupported value or for a key it does not know", () => {
-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "6", backendDefinitionContractVersion: "7" } })))).toBe(false);
+    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" } })))).toBe(false);
     expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "5", license: "1" } })))).toBe(false);
     expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { constructor: "x" } })))).toBe(false);
   });

@@ -1,4 +1,6 @@
 import type {
+  ApplicationAgentConversationPage,
+  ApplicationAgentConversationReadOptions,
   ApplicationAgentTargetAddress,
   ApplicationBackendCallArgs,
   ApplicationBackendCallResult,
@@ -14,6 +16,7 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 import { computersUnavailable } from "./application-computers-client.js";
+import { ApplicationAgentConversationError, type ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
 import type {
   ApplicationBackendWebSocketConnection,
   ApplicationBackendWebSocketConnectOptions,
@@ -55,6 +58,18 @@ export type ApplicationClient<D extends ApplicationBackendCalls = ApplicationBac
   agentCommunication: {
     connect: (address: ApplicationAgentTargetAddress, connectOptions?: ApplicationAgentConnectionOptions) =>
       ApplicationAgentConnection;
+    /**
+     * autobyteus-789: a page of the conversation's stored history (whole turns, oldest first; `before`: a page's
+     * `earlier`), on an open or an ended conversation.
+     */
+    readConversation: (
+      address: ApplicationAgentTargetAddress,
+      readOptions?: ApplicationAgentConversationReadOptions,
+    ) => Promise<ApplicationAgentConversationPage>;
+    /** Continues an ended conversation: its run is restored with its memory (`RUN_NOT_RESTORED` with the node's reason). */
+    reopen: ApplicationAgentConversationClient["reopen"];
+    /** Stops the conversation's current turn; the conversation stays open. */
+    interrupt: ApplicationAgentConversationClient["interrupt"];
   };
   notifications: {
     subscribe: (listener: (message: ApplicationNotificationMessage) => void) => { close: () => void };
@@ -82,6 +97,13 @@ export const createApplicationClient = <D extends ApplicationBackendCalls = Appl
   const getRequestContext = (): ApplicationRequestContext | null =>
     options.requestContext ?? { applicationId: options.applicationId };
 
+  const conversations = (): ApplicationAgentConversationClient => {
+    if (!options.transport.agentConversations) {
+      throw new ApplicationAgentConversationError(null, "The application transport does not support agent conversations.");
+    }
+    return options.transport.agentConversations;
+  };
+
   const client: ApplicationClient = {
     getApplicationInfo: () => ({
       applicationId: options.applicationId,
@@ -90,6 +112,9 @@ export const createApplicationClient = <D extends ApplicationBackendCalls = Appl
     agentCommunication: {
       connect: (address, connectOptions) =>
         options.transport.connectAgentCommunication(address, connectOptions),
+      readConversation: (address, readOptions) => conversations().read(address, readOptions),
+      reopen: (address) => conversations().reopen(address),
+      interrupt: (address) => conversations().interrupt(address),
     },
     notifications: {
       subscribe: (listener) =>

@@ -1,0 +1,25 @@
+Case API-09-upgrade-from-1.1.0 | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | lead-radar-suites.sh tests/e2e/upgrade-from-1.1.0.e2e.test.ts (base a8d348cd22, 1.1.0 → 1.2.0)
+RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:58137) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+API-09 applications listed by the new node before the 1.2.0 install: []
+
+stdout | tests/e2e/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+API-09 system prompt of the reopened run (first 300): ## Agent Identity
+
+- Name: Lead Radar
+- Description: Reads the user's request about a product, finds recent public posts from people who need it, ranks them as sales leads, names target companies, drafts replies for a human to approve, and refines the results in a chat with the user.
+
+### Responsibi
+API-09 tools sent: ["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]
+API-09 the reopened run's system prompt is the one 1.1.0 sent: false | holds 1.2.0's "**Another order**": true
+
+ ✓ tests/e2e/upgrade-from-1.1.0.e2e.test.ts (1 test) 6514ms
+   ✓ A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads  6433ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:08:15
+   Duration  6.75s (transform 63ms, setup 0ms, collect 80ms, tests 6.51s, environment 0ms, prepare 37ms)

@@ -1,6 +1,7 @@
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { RootTeamRun } from "../../../src/agent-team-execution/domain/root-team-run.js";
 import { buildInitialTeamRunExecutionTree } from "../../../src/agent-team-execution/services/team-run-execution-tree-builder.js";
 import { TeamRunEventPublisher } from "../../../src/agent-team-execution/services/team-run-event-publisher.js";
@@ -92,6 +93,7 @@ const buildHost = (
   resolveActiveTeamRun = vi.fn(async () => root),
 ) => ({
   host: new ApplicationOrchestrationHostService({
+    queue: new ApplicationBindingOperationQueue(),
     startupGate: {
       awaitReady: vi.fn(async () => undefined),
     } as never,

@@ -176,6 +176,7 @@ export const buildApplicationPlatformRuntime = (
     streaming: executionScope.streaming,
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
+    history: executionScope.history,
     runRows: executionScope.runRows,
     runRemoval: input.applicationRunRemoval,
     runtimeAvailabilityService: input.runtimeAvailabilityService,
@@ -329,6 +330,11 @@ export const buildApplicationPlatformRuntime = (
           setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
         }),
         computers,
+        agentConversations: Object.freeze({
+          read: services.agentConversationService.read.bind(services.agentConversationService),
+          reopen: services.agentConversationService.reopen.bind(services.agentConversationService),
+          interrupt: services.agentConversationService.interrupt.bind(services.agentConversationService),
+        }),
       }),
       realtime: Object.freeze({
         backend: Object.freeze({

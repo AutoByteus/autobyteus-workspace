@@ -365,9 +365,18 @@ not admitted merely because its root version is ignored. Zero or one compacted
 region is validated without opening category or lineage files.
 
 Explicit existing-run restore requires a snapshot. Bootstrap decodes the safe
-current shape and identity, installs it for ordinary active-raw tool-protocol
-repair, then fully validates and saves the repaired current snapshot. It does
-not invoke compaction or regenerate a summary merely to reopen a run.
+current shape and identity, installs it, puts the run's current system prompt
+into it, runs ordinary active-raw tool-protocol repair, then fully validates and
+saves the repaired current snapshot. It does not invoke compaction or regenerate
+a summary merely to reopen a run.
+
+The restored context works by the agent's current instructions, as the Codex
+and Claude runtimes rebuild theirs on resume: the leading system message's
+content becomes the current processed system prompt (its provenance kept), or a
+system message with it goes first when the snapshot has none
+(`MemoryManager.replaceWorkingContextSystemMessage`). An empty current prompt
+keeps the stored message. An agent updated since the run was stored therefore
+answers by its new prompt; its conversation memory is unchanged.
 
 For each unmatched native tool call, `(turn_id, tool_call_id)` is the durable
 identity. A matching committed active-raw result is reused. Otherwise ordinary

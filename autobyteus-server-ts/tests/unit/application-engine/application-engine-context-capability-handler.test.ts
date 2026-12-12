@@ -87,3 +87,24 @@ describe("ApplicationEngineContextCapabilityHandler computers capability (autoby
       .rejects.toBe(needStudio);
   });
 });
+
+describe("ApplicationEngineContextCapabilityHandler agent continuation (autobyteus-789)", () => {
+  it("routes reopen and shutDownIfIdle to the host with the host's own application ID", async () => {
+    const orchestrationHostService = {
+      reopenRunBinding: vi.fn(async () => ({ bindingId: "b1", status: "ATTACHED" })),
+      shutDownRunBindingIfIdle: vi.fn(async () => ({ shutDown: false, binding: null })),
+    };
+    const handler = new ApplicationEngineContextCapabilityHandler({
+      orchestrationHostService: orchestrationHostService as never,
+      agentStreamingService: {} as never,
+      applicationConfiguration: {} as never,
+      computers: {} as never,
+    });
+    await expect(handler.handle("pkg::app-a", { capability: "agentExecution", operation: "reopen", input: { bindingId: "b1" } }, {} as never))
+      .resolves.toEqual({ bindingId: "b1", status: "ATTACHED" });
+    await expect(handler.handle("pkg::app-a", { capability: "agentExecution", operation: "shutDownIfIdle", input: { bindingId: "b1" } }, {} as never))
+      .resolves.toEqual({ shutDown: false, binding: null });
+    expect(orchestrationHostService.reopenRunBinding).toHaveBeenCalledWith("pkg::app-a", "b1");
+    expect(orchestrationHostService.shutDownRunBindingIfIdle).toHaveBeenCalledWith("pkg::app-a", "b1");
+  });
+});

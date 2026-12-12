@@ -1,0 +1,61 @@
+# IMP-29 meeting point: Lead Radar 6d7e094 (a temp copy) against the merged SDK (9615304e19, packed at 0.3.0 under the .local-sdk names) under env -i, load: 50.09 63.97 59.61
+
+added 63 packages in 1s
+install exit 0
+## typecheck
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+typecheck exit 0
+## installed versions
+application-sdk-contracts 0.2.0
+application-backend-sdk 0.2.0
+application-frontend-sdk 0.3.0
+application-devkit 0.2.0
+backend SDK has 810's NoUndeclaredAgentTools: 0 file(s)
+frontend SDK has readConversation in ApplicationClient<D>: 1
+
+## The run above is NOT the check: npm kept the copied lock's 0.2.0 entries for three packages. Rerun with the temp copy's package-lock.json and node_modules removed, load: 51.35 63.38 59.50
+
+added 68 packages in 9s
+install exit 0
+application-sdk-contracts 0.3.0
+application-backend-sdk 0.3.0
+application-frontend-sdk 0.3.0
+application-devkit 0.3.0
+@autobyteus/application-devkit 0.3.0  (node_modules/@autobyteus/application-devkit/package.json)
+@autobyteus/application-backend-sdk 0.3.0  (node_modules/@autobyteus/application-backend-sdk/package.json)
+@autobyteus/application-sdk-contracts 0.3.0  (node_modules/@autobyteus/application-sdk-contracts/package.json)
+@autobyteus/application-frontend-sdk 0.3.0  (node_modules/@autobyteus/application-frontend-sdk/package.json)
+backend SDK has 810's NoUndeclaredAgentTools: 1 file(s)
+## typecheck
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+typecheck exit 0
+## vitest, load: 48.77 61.99 59.09
+ Test Files  16 passed | 5 skipped (21)
+      Tests  256 passed | 41 skipped (297)
+vitest exit 0
+## build (810's devkit pack), load: 47.83 61.57 58.96
+
+> @autobyteus/lead-radar@1.2.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.vH8XUAwjuB/lead-radar/dist/importable-package
+Generated application root at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.vH8XUAwjuB/lead-radar/dist/importable-package/applications/lead-radar
+build exit 0
+## validate against the merged engine (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-server-ts, built by IMP-26's prepare on the merge)
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:94789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.vH8XUAwjuB/lead-radar/dist/importable-package
+validate exit 0

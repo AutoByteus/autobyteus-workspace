@@ -1,0 +1,155 @@
+Case API-16-lr | 2026-12-12 | macOS arm64, Node 22 | AB 3be7e2db06, LR f8313b9 | api-16-apps-fresh-start.sh (see API-16 Cases)
+[api-16] Lead Radar /private/tmp/api789/lr-fresh commit f8313b9; tree before: . .. .git .github .gitignore DESIGN.md LICENSE README.md RELEASE.md TESTING.md application.json autobyteus-app.config.mjs package-lock.json package.json pnpm-workspace.yaml scripts src tests tsconfig.frontend.json tsconfig.json vitest.config.ts
+autobyteus-application-backend-sdk-0.2.0.tgz
+autobyteus-application-devkit-0.2.0.tgz
+autobyteus-application-frontend-sdk-0.2.0.tgz
+autobyteus-application-sdk-contracts-0.2.0.tgz
+[api-16] == npm ci --include=dev
+
+added 63 packages, and audited 64 packages in 2s
+
+17 packages are looking for funding
+  run `npm fund` for details
+
+5 vulnerabilities (2 low, 1 moderate, 2 critical)
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[api-16] == npm run typecheck
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+[api-16] == npm test
+
+> @autobyteus/lead-radar@1.2.0 test
+> vitest run --no-watch
+
+
+ RUN  v3.2.7 /private/tmp/api789/lr-fresh
+
+(node:60872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60870) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60869) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60865) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60864) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/upgrade-from-1.1.0.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/search-deletion.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/lead-radar.e2e.test.ts (24 tests | 24 skipped)
+ ↓ tests/e2e/lead-radar.phone.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts (8 tests | 8 skipped)
+(node:61027) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61023) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61034) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/page-chat.test.ts (14 tests) 18ms
+stderr | tests/search-lifecycle-service.test.ts > Search lifecycle: launch, failure rules and startup recovery > DS-001: start a search > fails the search as run_failed and terminates the run when the stream cannot be followed, without sending
+Lead Radar could not subscribe to the run of search 6dc27bd1-5b75-4734-9487-7dfe1cda8356: Error: transport
+    at /private/tmp/api789/lr-fresh/tests/search-lifecycle-service.test.ts:122:38
+    at file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at runSuite (file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+ ✓ tests/quote-matcher.test.ts (16 tests) 6ms
+ ✓ tests/search-deletion-service.test.ts (5 tests) 323ms
+stderr | tests/search-chat-service.test.ts > SearchChatService: a chat message to a search's agent (autobyteus-789, DS-L2) > when the reopened run cannot be followed, the message is not sent, chat work ends and the run is ended
+Lead Radar could not subscribe to the run of search 8ee9621b-88eb-4d44-b5d9-7e7515dafaab: Error: transport
+    at /private/tmp/api789/lr-fresh/tests/search-chat-service.test.ts:118:36
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at file:///private/tmp/api789/lr-fresh/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ✓ tests/read-and-decision.test.ts (7 tests) 352ms
+ ✓ tests/search-chat-service.test.ts (11 tests) 435ms
+(node:61438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61501) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/search-settings.test.ts (19 tests) 537ms
+(node:61508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/migration.test.ts (1 test) 95ms
+ ✓ tests/manifest.test.ts (7 tests) 4ms
+(node:61706) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/topbar-style.test.ts (3 tests) 2ms
+ ✓ tests/result-rules.test.ts (31 tests) 1246ms
+ ✓ tests/tavily.test.ts (53 tests) 1267ms
+ ✓ tests/search-lifecycle-service.test.ts (46 tests) 1364ms
+(node:62088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/secret-gate.test.ts (7 tests) 621ms
+ ✓ tests/search-result-service.test.ts (32 tests) 1662ms
+ ✓ tests/busy-database.test.ts (2 tests) 927ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  506ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  420ms
+
+ Test Files  15 passed | 5 skipped (20)
+      Tests  254 passed | 41 skipped (295)
+   Start at  17:20:47
+   Duration  2.22s (transform 1.06s, setup 0ms, collect 2.43s, tests 8.86s, environment 2ms, prepare 1.32s)
+
+[api-16] == npm run build
+
+> @autobyteus/lead-radar@1.2.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/api789/lr-fresh/dist/importable-package
+Generated application root at /private/tmp/api789/lr-fresh/dist/importable-package/applications/lead-radar
+[api-16] == npm run validate -- --target package
+
+> @autobyteus/lead-radar@1.2.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /private/tmp/api789/lr-fresh/dist/importable-package
+[api-16] == npm run package:release
+
+> @autobyteus/lead-radar@1.2.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.2.0.tar.gz
+sha256 f15e859486160fb74097d2b4714ea2d8d3fc0fc689b66dd958ef3f0faecf8f3d
+[api-16] == scripts/check_secrets.sh
+No secret-like value in 115 files.
+[api-16] release 128 .
+[api-16] release 800 ..
+[api-16] release 71972 lead-radar-1.2.0.tar.gz
+[api-16] release 90 lead-radar-1.2.0.tar.gz.sha256
+[api-16] == sha256 + actual tar entries (FU-005)
+lead-radar-1.2.0.tar.gz: OK
+['.', './LICENSE', './README.md', './applications', './applications/lead-radar', './applications/lead-radar/ui', './applications/lead-radar/agents', './applications/lead-radar/backend', './applications/lead-radar/application.json', './applications/lead-radar/backend/migrations', './applications/lead-radar/backend/dist', './applications/lead-radar/backend/bundle.json', './applications/lead-radar/backend/dist/entry.mjs', './applications/lead-radar/backend/migrations/002_chat_and_request.sql', './applications/lead-radar/backend/migrations/001_create_lead_radar_tables.sql', './applications/lead-radar/agents/lead-radar', './applications/lead-radar/agents/lead-radar/agent.md', './applications/lead-radar/agents/lead-radar/agent-config.json', './applications/lead-radar/ui/index.html', './applications/lead-radar/ui/styles.css', './applications/lead-radar/ui/icon.svg', './applications/lead-radar/ui/app.js']
+[api-16] exit 0 Sat Dec 12 17:20:52 CET 2026

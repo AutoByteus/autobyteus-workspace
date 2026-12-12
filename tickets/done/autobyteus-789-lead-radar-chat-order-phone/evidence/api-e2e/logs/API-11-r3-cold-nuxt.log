@@ -1,0 +1,28 @@
+API-11-r3-cold-nuxt | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines)
+API-11 IR004 205b517820 reconnect initial MSP-27: actual console errors + Vite frontend optimizer changes
+[
+  {
+    "case": "MSP-27",
+    "line": "desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "known": false
+  },
+  {
+    "case": "MSP-27",
+    "line": "desktop console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "known": false
+  },
+  {
+    "case": "MSP-27",
+    "line": "desktop console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:59442/_nuxt/pages/index.vue",
+    "known": false
+  },
+  {
+    "case": "MSP-27",
+    "line": "desktop console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:59442/_nuxt/pages/index.vue",
+    "known": false
+  }
+]
+ℹ ✨ new dependencies optimized: @novnc/novnc, @monaco-editor/loader, vue-pdf-embed/dist/index.essential.mjs, xlsx, dompurify, markdown-it, katex, @mdit/plugin-katex, mermaid, prismjs, prismjs/components/prism-markup, prismjs/components/prism-css, prismjs/components/prism-clike, prismjs/components/prism-javascript, prismjs/components/prism-markdown, prismjs/components/prism-markup-templating, prismjs/components/prism-typescript, prismjs/components/prism-jsx, prismjs/components/prism-python, prismjs/components/prism-ruby, prismjs/components/prism-php, prismjs/components/prism-json, prismjs/components/prism-yaml, prismjs/components/prism-toml, prismjs/components/prism-bash, prismjs/components/prism-go, prismjs/components/prism-rust, prismjs/components/prism-java, prismjs/components/prism-ini, prismjs/components/prism-docker
+ℹ ✨ optimized dependencies changed. reloading
+ℹ ✨ new dependencies optimized: @xterm/xterm, @xterm/addon-fit
+ℹ ✨ optimized dependencies changed. reloading
