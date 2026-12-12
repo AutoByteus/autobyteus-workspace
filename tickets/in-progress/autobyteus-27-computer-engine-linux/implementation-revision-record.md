@@ -32,8 +32,8 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Changed files or areas:
   - `computer-engine/server/index.mjs`, `computer-engine/extension.json`, `README.md`, `tests/computer-engine.test.mjs`;
   - core `autobyteus-server-ts/tests/e2e/computers/*live*.e2e.test.ts`, `tests/e2e/applications/application-computers-live.e2e.test.ts`, `tests/e2e/computers/helpers/test-engine-host.mjs`, `docs/modules/computers.md`, `docs/modules/extensions.md`.
-- Local validation and result: see `implementation-handoff.md` § Checks Run (IMP-01…IMP-07).
-- Next recipient or routing: `/code_reviewer` (Medium / High).
+- Local validation and result: see `implementation-handoff.md` § Checks Run (IMP-01…IMP-06).
+- Next recipient or routing: `/code_reviewer` (Medium / High). Code review: Pass, CRR-001 (no findings); then to `/api_e2e_engineer`.
 - Remaining limitations or risks:
   - The rebase onto 808 is pending. At the rebase:
     - `vmYaml` takes 808's `mountPointOf` call (the `9p.cache` line already follows each mount);
