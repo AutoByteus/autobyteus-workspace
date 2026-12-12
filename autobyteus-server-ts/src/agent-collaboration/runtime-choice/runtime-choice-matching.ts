@@ -1,5 +1,4 @@
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
-import type { CollaboratorDefinitionPlan } from "../collaborators/collaborator-entry-builder.js";
 import { getAgentTeamAddressBasename } from "../domain/agent-team-address.js";
 import { RuntimeChoiceError, type ChosenLaunchRequest, type RuntimeChoice } from "./runtime-choice.js";
 
@@ -17,13 +16,25 @@ export type ChoiceTarget = Readonly<{
   members: readonly ChoiceMember[];
 }>;
 
-const memberOf = (key: { address: string }, coordinator: string,
-  launch: { runtimeKind: string | null; llmModelIdentifier: string | null } | null): ChoiceMember => ({
+type LaunchIdentity = Readonly<{ runtimeKind: string | null; llmModelIdentifier: string | null }>;
+
+// Read only the catalog facts needed for matching, keeping the original plan and member objects as keys.
+type ChoicePlan =
+  | Readonly<{ kind: "agent"; name: string }>
+  | Readonly<{
+      kind: "agent_team";
+      name: string;
+      coordinatorAddress: string;
+      teamDefault: LaunchIdentity | null;
+      members: readonly Readonly<{ address: string; agentDefault: LaunchIdentity | null }>[];
+    }>;
+
+const memberOf = (key: { address: string }, coordinator: string, launch: LaunchIdentity | null): ChoiceMember => ({
   key, name: getAgentTeamAddressBasename(key.address)!, coordinator: key.address === coordinator,
   configured: launch ? { runtime: launch.runtimeKind, model: launch.llmModelIdentifier } : null,
 });
 
-export const choiceTargetOfPlan = (plan: CollaboratorDefinitionPlan): ChoiceTarget => ({
+export const choiceTargetOfPlan = (plan: ChoicePlan): ChoiceTarget => ({
   key: plan, kind: plan.kind, name: plan.name,
   members: plan.kind === "agent" ? [] : plan.members.map(member =>
     memberOf(member, plan.coordinatorAddress, member.agentDefault ?? plan.teamDefault)),
