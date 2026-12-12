@@ -8,6 +8,7 @@ implementation round.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md) ARCH-REV-002 (Pass), round 1; Solution Designer SR-006 | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented steps 0–8 of the design's Change Sequence; ready for code review |
+| IR-004 | Code reviewer, [code-review-report.md](code-review-report.md) CRR-006 (failure-origin review of API-REV-003 / API-10: Fail) | CR-003 | `Local Fix` | CRR-006, API-REV-003 | Fixed in `df3d9a19ff`; ready for code review |
 | IR-003 | Architecture reviewer, ARCH-REV-004 (Pass on SR-008, design D-10), round 4 | FU-006 | `Design Impact` (test-only addition at the requester's request, SR-008) | SR-008, ARCH-REV-004 | Done in `e0dd1a4823`; ready for code review |
 | IR-002 | Code reviewer, [code-review-report.md](code-review-report.md) CRR-001 (Fail); architecture reviewer ARCH-REV-003 (Pass on SR-007), round 3 | CR-001, CR-002 | `Design Impact` (CR-001, answered by SR-007) / `Local Fix` (CR-002) | SR-007, ARCH-REV-003, CRR-001 | Both fixed in `1fe7795f0f`; ready for code review |
 
@@ -99,4 +100,28 @@ implementation round.
   alone 3 of 3), IMP-18 (the old write fails with `OSError: [Errno 5] Input/output error`).
 - Next recipient or routing: code review.
 - Remaining limitations or risks: Linux not run (none available). The 789 rebase is still owed.
+
+### IR-004 — The licensing check exempts the devkit's starter-0.2.0 fixture (CR-003)
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` CRR-006, the failure-origin review of
+  API/E2E `API-REV-003` (API-10, the release workflows' pre-build checks).
+- Triggering finding IDs: CR-003.
+- Classification: `Local Fix` (an implementation defect of this ticket: d14dccaa02 added the fixture).
+- Prior authoritative result: IR-003, code review Pass (CRR-004); API/E2E API-REV-003 Fail (API-10).
+- Current authoritative result: fixed (commit `df3d9a19ff`); IMP-19 and IMP-20 pass.
+- Related solution revision IDs: SR-008
+- Related architecture-review revision IDs: N/A
+- Related code-review revision IDs: CRR-006
+- Related API/E2E revision IDs: API-REV-003
+- Related delivery revision IDs: DR-001 (blocked at this check)
+- Why this implementation revision is recorded: code review finding.
+- Approved behavior or requirement IDs affected: REQ-014 / UC-011 (the release's pre-build check); AC-008 (fixture unchanged).
+- Implementation delta: `MANIFEST_EXCLUDES` gains exactly `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/`
+  under the developer-owned-manifests comment (option (b) of CR-003); `scripts/tests/test_check_licensing.py` gains
+  `test_devkit_starter_0_2_0_fixture_manifest_is_ignored` and `test_other_devkit_fixture_manifest_is_checked`.
+- Changed files or areas: `scripts/check_licensing.py`, `scripts/tests/test_check_licensing.py`.
+- Local validation and result: Pass. IMP-19 (licensing and hygiene exit 0; licensing tests 14/14), IMP-20 (guard
+  fails without the entry; devkit 116/116 with AC-008).
+- Next recipient or routing: code review (targeted), then API/E2E (API-10 on a fresh clone).
+- Remaining limitations or risks: unchanged (the 789 rebase).
 

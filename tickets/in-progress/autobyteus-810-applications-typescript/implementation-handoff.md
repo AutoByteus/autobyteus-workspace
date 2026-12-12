@@ -2,7 +2,7 @@
 
 Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/tickets/in-progress/autobyteus-810-applications-typescript/`
 Branch: `codex/autobyteus-810-applications-typescript`, base `origin/personal @ a8d348cd22`. Code commits
-`7042a9ea91..df06fa4152` (IR-001, ten), `1fe7795f0f` (IR-002) and `e0dd1a4823` (IR-003, test only); this handoff and the evidence are committed after
+`7042a9ea91..df06fa4152` (IR-001, ten), `1fe7795f0f` (IR-002), `e0dd1a4823` (IR-003, test only) and `df3d9a19ff` (IR-004, licensing check); this handoff and the evidence are committed after
 them (see the last commit on the branch).
 
 ## Upstream Artifact Package
@@ -27,14 +27,21 @@ them (see the last commit on the branch).
 
 - Implementation cycle: `Rework`
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-003` (IR-001 initial, IR-002 the CRR-001 rework)
+- Current implementation revision ID: `IR-004` (IR-001 initial, IR-002 the CRR-001 rework, IR-003 D-10)
 - Related solution revision IDs: `SR-008` (requirements and design; SR-007 for IR-002)
 - Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`, `ARCH-REV-004`
-- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`
-- API/E2E: `API-REV-001` (Pass)
+- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`, `CRR-004` (Pass), `CRR-006` (failure-origin review: CR-003, Local Fix)
+- API/E2E: `API-REV-001` (Pass), `API-REV-003` (Fail, API-10)
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: IR-003: FU-006 (design D-10, SR-008); IR-002: `CR-001`, `CR-002`
+- Triggering finding IDs: IR-004: `CR-003`; IR-003: FU-006 (design D-10, SR-008); IR-002: `CR-001`, `CR-002`
+
+IR-004 (commit `df3d9a19ff`, CR-003): `scripts/check_licensing.py`, which every release workflow runs before it
+builds, flagged the AC-008 fixture `autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json` (no
+`license`, inside an Apache-2.0 component). The fixture is a starter as devkit 0.2.0 created it, so it is exempted
+exactly, by folder, under the existing developer-owned-manifests reason (`MANIFEST_EXCLUDES`); the fixture stays
+unchanged (AC-008). Other devkit test fixtures are still checked. `scripts/tests/test_check_licensing.py` gains two
+cases: the fixture's manifest is ignored; another fixture's manifest is flagged.
 
 IR-003 (commit `e0dd1a4823`, test only, design D-10): the devkit's `tests/application-config-terminal.test.mjs` PTY
 driver writes a step's bytes only when the step has `hex` or a non-empty `send`; an empty `send` only waits, and the
@@ -285,6 +292,13 @@ PATH, HOME, TMPDIR, USER, LANG). IMP-16 replaces IMP-08's blocked result.
 | IMP-17 | `node --test --test-name-pattern="before Enter: the line still ends there" tests/application-config-terminal.test.mjs`, 3 runs in a row | e0dd1a4823 | as IMP-16 | the case's last (wait-only) step | AC-013 | Pass | `IMP-17-ir003-before-enter-x3.txt` | three `ok 1 - a bare Escape key before Enter: the line still ends there …` |
 | IMP-18 | Guard: the old unconditional write put back, the case run once, the file restored (`git checkout`) | e0dd1a4823 | as IMP-16 | `PTY_DRIVER` step write | AC-013 | Pass (fails on the old code) | `IMP-18-ir003-guard.txt` | `OSError: [Errno 5] Input/output error`; `restored: 0 changed lines` |
 
+IR-004 rows (commit `df3d9a19ff`, worktree):
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-19 | `python3 scripts/check_licensing.py`; `python3 scripts/check_repository_artifact_hygiene.py`; `python3 -m unittest scripts/tests/test_check_licensing.py -v` | df3d9a19ff | worktree, Python 3.9.6 | the release workflows' pre-build checks; `MANIFEST_EXCLUDES` | REQ-014 (release not blocked), CR-003 | Pass | `IMP-19-ir004-licensing-checks.txt` | `Licensing is consistent.` / `== rc=0`; `Repository artifact hygiene check passed.` / `== rc=0`; `Ran 14 tests` / `OK` with `test_devkit_starter_0_2_0_fixture_manifest_is_ignored ... ok`, `test_other_devkit_fixture_manifest_is_checked ... ok` |
+| IMP-20 | Guard: the fixture entry removed from `MANIFEST_EXCLUDES`, the script and the new case run, the file restored; then `pnpm -C autobyteus-application-devkit test` | df3d9a19ff | worktree | the exemption; AC-008 with the fixture unchanged | AC-008, CR-003 | Pass (the guard fails as intended) | `IMP-20-ir004-guard-and-devkit-test.txt` | `starter-0.2.0/package.json (license missing; expected Apache-2.0)`, `FAILED (failures=1)`, then `Licensing is consistent.`; devkit `# tests 116`, `# pass 116`, `ok 38 - AC-008: …` |
+
 Earlier, narrower runs that these rows supersede (same or later code): the devkit's nine test files 116/116 on
 d14dccaa02 and on 4ca6d0c8f1, the architecture test 26/26 and `application-computers-dependency-rules` 3/3 on
 4ca6d0c8f1, the server typecheck on 9a0c50d1d4 and 4ca6d0c8f1, `verify-packed --installed-pnpm-only` (npm and pnpm 10).
@@ -296,6 +310,7 @@ d14dccaa02 and on 4ca6d0c8f1, the architecture test 26/26 and `application-compu
 - Not run, and why:
   - `test:engine-config` (IMP-08) was blocked by this machine's runtime sign-in; IR-003 ran it with the scripted `agy`
     (IMP-16, 33/33).
+  - IR-004 changes `scripts/check_licensing.py` and its tests only; API-10 on a fresh clone is API/E2E's rerun.
   - IR-003 changes one test file only: nothing else was rerun for it. Linux (AC-013, "where available"): not available
     here.
   - The whole server `test:unit` and `test:integration`: the application folders, the architecture tests and the
