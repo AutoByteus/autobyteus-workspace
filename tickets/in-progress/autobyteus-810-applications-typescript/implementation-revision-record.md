@@ -8,6 +8,7 @@ implementation round.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md) ARCH-REV-002 (Pass), round 1; Solution Designer SR-006 | N/A | `Initial Baseline` | SR-006, ARCH-REV-002 | Implemented steps 0–8 of the design's Change Sequence; ready for code review |
+| IR-003 | Architecture reviewer, ARCH-REV-004 (Pass on SR-008, design D-10), round 4 | FU-006 | `Design Impact` (test-only addition at the requester's request, SR-008) | SR-008, ARCH-REV-004 | Done in `e0dd1a4823`; ready for code review |
 | IR-002 | Code reviewer, [code-review-report.md](code-review-report.md) CRR-001 (Fail); architecture reviewer ARCH-REV-003 (Pass on SR-007), round 3 | CR-001, CR-002 | `Design Impact` (CR-001, answered by SR-007) / `Local Fix` (CR-002) | SR-007, ARCH-REV-003, CRR-001 | Both fixed in `1fe7795f0f`; ready for code review |
 
 ## Revision Entries
@@ -73,4 +74,29 @@ implementation round.
   IMP-15 (both guards fail on the old code).
 - Next recipient or routing: code review.
 - Remaining limitations or risks: unchanged from IR-001 (the 789 rebase; IMP-08 blocked by the machine's sign-in).
+
+### IR-003 — The engine-config terminal test driver: an empty `send` only waits (D-10)
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md` ARCH-REV-004 (Pass on
+  SR-008), round 4; the Solution Designer's SR-008 (REQ-015, AC-013, DEC-011) at the requester's request.
+- Triggering finding IDs: FU-006 (A-20).
+- Classification: test-only design addition (D-10); on its own Small / Low, the package stays Large / High.
+- Prior authoritative result: IR-002, code review Pass (CRR-002); API/E2E Pass (API-REV-001).
+- Current authoritative result: D-10 implemented (commit `e0dd1a4823`); AC-013 met on macOS arm64.
+- Related solution revision IDs: SR-008
+- Related architecture-review revision IDs: ARCH-REV-004
+- Related code-review revision IDs: CRR-002, CRR-003
+- Related API/E2E revision IDs: API-REV-001
+- Related delivery revision IDs: N/A
+- Why this implementation revision is recorded: the design's D-10.
+- Approved behavior or requirement IDs affected: REQ-015, AC-013 (test-only).
+- Implementation delta: `PTY_DRIVER` writes `bytes.fromhex(hex)` or `send` only when the step has `hex` or a non-empty
+  `send` (a comment gives the reason: a pty write after the child exited raises EIO on macOS); the `runInTerminal`
+  doc comment says an empty `send` only waits and any other write after the exit still fails the run. No case's steps
+  or expectations changed; no blanket `except OSError`.
+- Changed files or areas: `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` only.
+- Local validation and result: Pass. IMP-16 (`test:engine-config` 33/33 with the scripted `agy`), IMP-17 (the case
+  alone 3 of 3), IMP-18 (the old write fails with `OSError: [Errno 5] Input/output error`).
+- Next recipient or routing: code review.
+- Remaining limitations or risks: Linux not run (none available). The 789 rebase is still owed.
 

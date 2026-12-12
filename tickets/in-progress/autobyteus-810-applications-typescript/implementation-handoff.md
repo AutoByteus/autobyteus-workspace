@@ -2,7 +2,7 @@
 
 Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/tickets/in-progress/autobyteus-810-applications-typescript/`
 Branch: `codex/autobyteus-810-applications-typescript`, base `origin/personal @ a8d348cd22`. Code commits
-`7042a9ea91..df06fa4152` (IR-001, ten) and `1fe7795f0f` (IR-002); this handoff and the evidence are committed after
+`7042a9ea91..df06fa4152` (IR-001, ten), `1fe7795f0f` (IR-002) and `e0dd1a4823` (IR-003, test only); this handoff and the evidence are committed after
 them (see the last commit on the branch).
 
 ## Upstream Artifact Package
@@ -10,7 +10,8 @@ them (see the last commit on the branch).
 - Upstream review applicability and handoff-rule result: architecture review selected (Large / High);
   [design-review-report.md](design-review-report.md) ARCH-REV-002 `Pass`. Review record:
   [architecture-review-revision-record.md](architecture-review-revision-record.md).
-- Requirements doc: [requirements-doc.md](requirements-doc.md), SR-006 (UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012).
+- Requirements doc: [requirements-doc.md](requirements-doc.md), SR-008 (UC-001..UC-011, REQ-001..REQ-015, AC-001..AC-013;
+  REQ-015 / AC-013 test-only).
 - Investigation notes: [investigation-notes.md](investigation-notes.md).
 - Solution revision record: [solution-revision-record.md](solution-revision-record.md) (SR-006 current).
 - Design spec: [design-spec.md](design-spec.md), SR-006 (SR-005 reviewed by ARCH-REV-002; SR-006 adds only delivery's
@@ -26,13 +27,20 @@ them (see the last commit on the branch).
 
 - Implementation cycle: `Rework`
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-002` (IR-001 was the initial round)
-- Related solution revision IDs: `SR-007` (design; requirements SR-006)
-- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`
-- Related code-review revision IDs: `CRR-001`
+- Current implementation revision ID: `IR-003` (IR-001 initial, IR-002 the CRR-001 rework)
+- Related solution revision IDs: `SR-008` (requirements and design; SR-007 for IR-002)
+- Related architecture-review revision IDs: `ARCH-REV-002`, `ARCH-REV-003`, `ARCH-REV-004`
+- Related code-review revision IDs: `CRR-001`, `CRR-002` (Pass), `CRR-003`
+- API/E2E: `API-REV-001` (Pass)
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `CR-001`, `CR-002`
+- Triggering finding IDs: IR-003: FU-006 (design D-10, SR-008); IR-002: `CR-001`, `CR-002`
+
+IR-003 (commit `e0dd1a4823`, test only, design D-10): the devkit's `tests/application-config-terminal.test.mjs` PTY
+driver writes a step's bytes only when the step has `hex` or a non-empty `send`; an empty `send` only waits, and the
+`runInTerminal` doc comment says so. No case's steps or expectations changed, and no write is wrapped in a blanket
+`except OSError`: a typed write after the command exited still fails the run. This change on its own is Small / Low;
+the package stays Large / High.
 
 IR-002 (commit `1fe7795f0f`, details in the revision record):
 - CR-001: every declared non-secret settings value is typed `<type> | null`, also with a `default`
@@ -121,6 +129,7 @@ Rerun plan after the rebase (the team's reusing-test-results rule, after a merge
 | UC-008 | Tool input and settings typed from `application.json`; every settings value `\| null` (SR-007) | devkit declarations writer (refreshed on every `dev` change, IR-002); contracts `application-declared-types.ts`; backend SDK resolution | Pass: declared type test and its guards (IMP-04, IMP-13, IMP-15); Brief Studio undeclared-tool probe (IMP-06); AC-003 refresh on a page save (IMP-14) |
 | UC-009 | `test` runs a handler test; context from only the needed parts | backend SDK `src/testing.ts`; starter `src/backend/index.test.ts` | Pass: backend SDK vitest; starter `test` in verify-packed (IMP-02) |
 | UC-010 | `release` writes the package file, after type check and package checks | devkit `release/*`, `commands/release.ts` | Pass: devkit release tests (IMP-01); verify-packed `release` (IMP-02) |
+| — (REQ-015, AC-013) | The engine-config terminal test's "before Enter" case passes on macOS (test-only) | devkit `tests/application-config-terminal.test.mjs` `PTY_DRIVER` | Pass: alone 3 of 3 (IMP-17), whole `test:engine-config` 33/33 (IMP-16), guard (IMP-18) |
 | UC-011 | Release of this work | delivery, step 9 | Not this round. verify-packed, which AC-012 reuses with `--registry`, is ready (IMP-02) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`.
@@ -266,6 +275,16 @@ the code they ran on):
 | IMP-14 | The nine test files of the devkit's `test` script, after building it with its dependencies | 1fe7795f0f | worktree | both `dev` sessions, the extended AC-003 test, all devkit commands | AC-003, UC-008 (CR-002) | Pass | `IMP-14-ir002-devkit-tests.txt` | `# tests 116`, `# pass 116`; `ok … as any watched save does (CR-002)` |
 | IMP-15 | Guards: (a) the old `application.json`-only condition in the built standalone session, AC-003 run; (b) the old `default → never` branch in contracts, the declared type program run; both restored | 1fe7795f0f | worktree | the two fixes | CR-001, CR-002 | Pass (both fail on the old code) | `IMP-15-ir002-guards.txt` | (a) `Timed out waiting for the declarations rewritten on a page save`; (b) two `Unused '@ts-expect-error' directive`, then `restored: declared program rc=0` |
 
+IR-003 rows (commit `e0dd1a4823`, worktree, with the scripted `agy` of FU-007: `/tmp/ab810-impl-agy/fakebin/agy` runs
+`autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs` as `agy`, `agy-account = signedIn`; `env -i` with
+PATH, HOME, TMPDIR, USER, LANG). IMP-16 replaces IMP-08's blocked result.
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-16 | `pnpm -C autobyteus-application-devkit test:engine-config` (its prepare builds the server and the devkit) | e0dd1a4823 | worktree, macOS arm64, scripted `agy` | `config` against the real engine; the PTY driver | AC-013 | Pass | `IMP-16-ir003-engine-config.log` | `# tests 33`, `# pass 33`, `# fail 0` |
+| IMP-17 | `node --test --test-name-pattern="before Enter: the line still ends there" tests/application-config-terminal.test.mjs`, 3 runs in a row | e0dd1a4823 | as IMP-16 | the case's last (wait-only) step | AC-013 | Pass | `IMP-17-ir003-before-enter-x3.txt` | three `ok 1 - a bare Escape key before Enter: the line still ends there …` |
+| IMP-18 | Guard: the old unconditional write put back, the case run once, the file restored (`git checkout`) | e0dd1a4823 | as IMP-16 | `PTY_DRIVER` step write | AC-013 | Pass (fails on the old code) | `IMP-18-ir003-guard.txt` | `OSError: [Errno 5] Input/output error`; `restored: 0 changed lines` |
+
 Earlier, narrower runs that these rows supersede (same or later code): the devkit's nine test files 116/116 on
 d14dccaa02 and on 4ca6d0c8f1, the architecture test 26/26 and `application-computers-dependency-rules` 3/3 on
 4ca6d0c8f1, the server typecheck on 9a0c50d1d4 and 4ca6d0c8f1, `verify-packed --installed-pnpm-only` (npm and pnpm 10).
@@ -275,8 +294,10 @@ d14dccaa02 and on 4ca6d0c8f1, the architecture test 26/26 and `application-compu
   a `dev` condition changed; the starter declares no settings), the server application tests (no server change), the
   web typecheck (the web reads no declared types). The fresh-clone proof (IMP-01) is on df06fa4152.
 - Not run, and why:
-  - `test:engine-config` (IMP-08): blocked by this machine's runtime sign-in; needs a machine where the probe team's
-    runtime is signed in (API/E2E).
+  - `test:engine-config` (IMP-08) was blocked by this machine's runtime sign-in; IR-003 ran it with the scripted `agy`
+    (IMP-16, 33/33).
+  - IR-003 changes one test file only: nothing else was rerun for it. Linux (AC-013, "where available"): not available
+    here.
   - The whole server `test:unit` and `test:integration`: the application folders, the architecture tests and the
     application-backend integration tests ran (IMP-07); the rest of the server is untouched by this ticket.
   - The web unit suite (`test:nuxt`) and guards: the web is unchanged; the web typecheck, which compiles the
