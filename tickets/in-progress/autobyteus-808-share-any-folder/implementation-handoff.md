@@ -17,16 +17,18 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001…ARCH-REV-003)
-- Triggering rework report: SR-025 / DEC-043 (the Linux team's review AR27-005, AR27-006; ARCH-REV-003 Pass, its
+- Triggering rework report: round 6, DR-001 Local Fix from `/delivery_engineer` (base integration: merge
+  `origin/personal` into the ticket; `release-deployment-report.md`, `delivery-revision-record.md`). Round 5: SR-025 / DEC-043 (the Linux team's review AR27-005, AR27-006; ARCH-REV-003 Pass, its
   implementation notes 6 and 7 in `design-review-report.md` Round 3). Round 4: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
   Impact; failure-origin review of API/E2E F-808-2, at `a17ddc74bc` on `codex/autobyteus-808-api-e2e`). Earlier: CRR-003
   CR-6 (round 3), CRR-001 CR-1…CR-5 (round 2).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
+- Implementation cycle: `Local Fix` (round 6, the base merge after DR-001); `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-005` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024)
+- Current implementation revision ID: `IR-006` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024,
+  IR-005 SR-025)
 - Related solution revision IDs: SR-001…SR-025 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
   Update's steps; SR-025 / DEC-043: update-failure recovery)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
@@ -34,8 +36,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
   path; recorded `5168fb45c4`). Two Lows open, CR-8 and CR-9: see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
-- Related delivery revision IDs: N/A
-- Triggering finding IDs: AR27-005, AR27-006 (this round, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
+- Related delivery revision IDs: DR-001 (Blocked, Local Fix: the base integration)
+- Triggering finding IDs: DR-001 (this round); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -308,12 +310,84 @@ its typecheck; the web's typecheck, guards, the same focused specs and the rende
 no codegen. Electron and skills unchanged. The load was 31 to 143 this round (the architecture reviewer's message
 restates "none above load 20"; the founder's earlier word to not wait for the load was followed, one heavy run at a time).
 
-- Base merged this round: `No`
+- Base merged this round: `Yes` (round 6). See "Base merge (round 6, DR-001)" below.
 - Not run, and why: the live suites under `autobyteus-server-ts/tests/e2e/computers/` and
   `tests/e2e/applications/application-computers-live.e2e.test.ts` (they need a real Computer Engine; updated to the
   one list and typechecked in IMP-04); the web probe `autobyteus-web/tests/e2e/computers-panel-probe.mjs` (updated to
   the one list and the stopped tile, `node --check` only); the final Mac run (the founder's word). These belong to
   API/E2E. The skills repo's change is the `SKILL.md` text only; no check exists for it.
+
+## Base merge (round 6, DR-001)
+
+- Merge: `origin/personal` fetched again; still `441b6f8666` (beta.7; nothing new since the delivery engineer's fetch).
+  `git merge --no-ff origin/personal` into the ticket at `fc62797871` (the delivery engineer's local merge of the
+  API/E2E tip `43e9ecb7e7`), committed `3d8ddd65d6`. Incoming set outside `tickets/`: 296 files
+  (`git diff --name-only fc62797871 3d8ddd65d6 -- ':!tickets'`), as the plan predicted. The delivery engineer's two
+  untracked records and the five untracked `dist/` folders were left as they were. Extensions `7990933` and skills
+  `c30007e` already contain their bases; not merged, unchanged.
+- Resolutions (the three conflicts):
+  - `S/src/application-platform/runtime/build-application-platform-runtime.ts`: both fields of
+    `ApplicationPlatformBuildInput`, 808's optional `runLookupStore` and 810's `workerStderrEcho`. The fallback
+    (`input.runLookupStore ?? new ApplicationRunLookupStore(…)`) and the worker wiring are each side's, unchanged.
+  - `S/src/compositions/studio-application-services.ts`: Studio passes both, `runLookupStore: input.runLookupStore`
+    (the lookup its computers use, DS-013) and `workerStderrEcho: null`. The standalone host (automatic) passes
+    `process.stderr` and no lookup, so it builds its own.
+  - `W/tests/e2e/mobile-turn-failure-cases.mjs`: the base's whole file (`aeb6f88677`), checked equal to
+    `origin/personal`. Both sides fixed the same MSP-83-5 race. The base holds each phone's outgoing `CONTINUE_TURN`
+    for that turn (`release()` throws unless exactly one per phone), releases in the case's order (both orders), never
+    holds a server frame, and checks both `CONTINUE_TURN_RESULT` frames (one `accepted`, one `already_continued`) and
+    that neither card keeps its buttons. The ticket's `5e9b989630` held the same frames a second way, with a
+    `routeWebSocket` interceptor outside the conflict markers. It is dropped, so one mechanism remains. Its only extra,
+    the `release` field in the outcomes, is not needed. FU-808-06 (the displayed text) is separate.
+- Automatic merges read: `S/src/api/rest/index.ts` (shared-folder and computer routes kept; the incoming
+  `agentConversations` dependency added); `run-binding-deletion-computers.integration.test.ts` (the incoming
+  `ApplicationBindingOperationQueue` added to the host; the ticket's ownership and deletion cases unchanged);
+  `node-route-permissions.test.ts` (the incoming phone rows are only the application page's agent-conversation routes;
+  the computer and shared-folder rows stay owner-only); `GLOSSARY.md` (789's Conversation, Reopen, Idle shutdown and
+  810's application declarations; no clash with 808's terms). The migration `20261211_remove_docker_desktop_computers`
+  was already on the ticket; the base adds only its entry to `released-migration-order.json`.
+- Checks on `3d8ddd65d6` (evidence IMP-47…IMP-59; load 21 to 89, one heavy run at a time on the founder's earlier word;
+  DEC-040's load bound of 20 was not met):
+
+| ID | Check | Result |
+| --- | --- | --- |
+| IMP-47 | Server `pnpm typecheck` | Pass (production 0; test files 860 in 278 = the incoming baseline) |
+| IMP-48 | Web `pnpm typecheck` | Pass (85 in 35 = baseline) |
+| IMP-49 | `pnpm -C autobyteus-web codegen:check` | Pass: `generated/graphql.ts` is current |
+| IMP-50 | `check_licensing.py`, `check_repository_artifact_hygiene.py` | Pass |
+| IMP-51 | `pnpm check:contract-dist` | Pass (3 packages); the tree unchanged after it |
+| IMP-52 | `pnpm check:module-cycles` (strict) | **Pass**, exit 0. Mode integrated (strict); target and base `origin/personal` `441b6f8666`; HEAD `3d8ddd65d6`; no new reciprocal folder pair, none removed. Four review findings, dispositions below |
+| IMP-53 | Server units by impact, `--maxWorkers=4`: `tests/unit/` computers, application-computers, agent-tools, extensions, api, node-access, application-platform, application-orchestration, application-backend, application-agent-tools, compositions, standalone-application-host, app-data-migrations, the startup gate test; `tests/app-data-migrations/remove-docker-desktop-computers/`; `tests/release/`; `tests/architecture/` | **Pass**, 217 files, 1598 tests; 1 file skipped: `tests/release/record-released-migration-order.test.ts`, which runs only in a release (`RECORD_RELEASED_MIGRATION_ORDER=1`), not a pass. The order test `app-data-migration-registry-order.test.ts` ran and passed |
+| IMP-54 | `pnpm test:integration:prepare` | **Fail at "application devkit"**: the server build and the frontend SDK built. The incoming devkit imports `tar` (`autobyteus-application-devkit/package.json` `"tar": "^7.5.22"`, new in the lockfile) and this worktree's `node_modules` lack it (`TS2307: Cannot find module 'tar'`). Installing it is `pnpm install`, which this round may not do (no installs). So the devkit and Brief Studio's importable package were not rebuilt |
+| IMP-55 | Integrations by impact: `tests/integration/application-computers/`, `application-orchestration/`, `application-backend/` | 14 files pass (45 tests), among them `run-binding-deletion-computers`, `application-run-binding-deletion`, `application-run-single-stop`, `application-worker-stack-report` (810's echo through the merged composition), `application-configuration-worker`, `application-agent-communication-ws`. **5 files (16 tests) Blocked by IMP-54**: each reads the stale packed `applications/brief-studio/dist/importable-package` ("Unsupported ui.frontendSdkContractVersion '6'": the incoming server needs 7) or its absence (`brief-package-team-prompt`, `brief-studio-agent-tool-mcp`, `brief-studio-imported-package`, `standalone-application-server` (1 of 2), `standalone-package-portable-defaults`). Not passes, not product failures |
+| IMP-56 | Web guards | Pass |
+| IMP-57 | Web specs: the ticket's 13 changed spec files, all `localization/messages/__tests__`, the literal audit, settings page, `components/settings/nodes/`, `components/mobile/` (the incoming mobile settings rows and Configure) | **Pass**, 62 files, 522 tests. Two names in the command (`tests/e2e/__tests__/mobileTurnFailureCases.spec.ts`, `mobileProbeCaseIds.spec.ts`) exist nowhere and ran nothing; the case-ID spec is IMP-59 |
+| IMP-58 | Electron `preload.spec` | Pass, 6 tests |
+| IMP-59 | `tests/e2e/__tests__/mobile-shell-case-ids.spec.ts`; `node --check` of the resolved probe | Pass, 4 tests; the probe parses |
+
+- Module-cycles review findings (IMP-52), each a value edge 808 added inside a folder group that was already cyclic
+  (membership unchanged, no new reciprocal pair):
+  - `compositions → application-storage/stores` and `compositions → application-orchestration/stores`
+    (`build-studio-server.ts:37-38`): the composition root builds the one run lookup (and its state store) that Studio
+    passes to both its computers and the application platform (DS-013). The composition root is where such shared
+    objects are built. Accepted.
+  - `computers → node-access` (`computer-kept.ts:5` → `node-access/domain/access-code.ts`): the kept computer's access
+    code reuses node-access's encoding, as the design names it ("keep, reused"). Accepted.
+  - `components/workspace → components/settings` (`ComputersPanel.vue:90` → `settings/sharedFolders/computerTitle.ts`):
+    the Computers tab names a computer as the settings panels do, with one helper. Accepted for this ticket. Moving the
+    helper to a neutral folder would remove the edge; it is a candidate follow-up, not a change made here.
+- Reused, not rerun: the engine package (IMP-40, unchanged), skills (unchanged), the rendered check (IMP-46: no
+  incoming change touches the Extensions page, its panels or the Computers tab; the incoming web changes are the
+  phone's settings rows, Configure and the model config section).
+- Still required (API/E2E, on the integrated commit):
+  - rebuild the server and the mobile bundle and run MSP-83-1…6 (the resolved probe file; both orders of -5) in a
+    fresh output folder;
+  - CFA-01…11 on the isolated test engine: the fixture `tests/fixtures/application-computers/build-package.mjs` moved
+    to frontend contract 7, and ownership meets worker composition there;
+  - AC-023 and SKL-09 (kept-computer access and application exclusion) against the merged lookup;
+  - the five Brief Studio and standalone integrations blocked in IMP-55, once the devkit can be built (its dependencies
+    installed with the founder's or the delivery owner's word), then `test:integration:prepare`;
+  - the built application and standalone configuration E2Es through the changed paths.
 
 ## Frontend Rendered-Result Check
 

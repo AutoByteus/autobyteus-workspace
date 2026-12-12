@@ -213,3 +213,26 @@ changed the code.
   `<ticket>/code-review-report.md`, recorded `5168fb45c4`); folding `swapIn` into `prepareAndPublish` accepted (R-9).
   Open Lows, each for the next change to its file: CR-8 (`api/graphql/types/extensions.ts`, the doc comment's place)
   and CR-9 (`extension-manager.ts:458`, "the installed version stays" after a double publish failure).
+
+### IR-006 — DR-001: origin/personal merged into the ticket
+
+- Triggering role, report path, and round: Delivery Engineer (`/delivery_engineer`) DR-001, Blocked / Local Fix
+  (`<ticket>/release-deployment-report.md`, `<ticket>/delivery-revision-record.md`, both untracked by its choice), round 6.
+- Triggering finding IDs: DR-001 (three conflicts in `git merge-tree fc62797871 441b6f8666`).
+- Classification: `Local Fix` (base integration). Prior result: IR-005, CRR-007 Pass, API-REV-003 Pass, CRR-008 Pass.
+  Current result: merged and checked by impact; ready for code review of the merge, then API/E2E.
+- Related solution revision IDs: N/A. Architecture review: N/A. Code review: CRR-007, CRR-008 (CR-8, CR-9 Low open,
+  untouched). API/E2E: API-REV-003. Delivery: DR-001.
+- Approved behavior or requirement IDs affected: none changed. Preserved: DS-013 (the shared run lookup), 810's
+  worker stderr echo, MSP-83-5 (both orders, one turn, one accepted and one refused).
+- Implementation delta: merge commit `3d8ddd65d6` (`origin/personal` `441b6f8666` into `fc62797871`). The two server
+  files keep both sides' fields. The phone probe takes the base's file, dropping the ticket's second interceptor. No
+  other file was edited.
+- Changed files or areas: the three resolved files; the incoming 296; the handoff and this record.
+- Local validation and result: IMP-47…IMP-59 (the handoff's "Base merge (round 6, DR-001)"). All Pass except IMP-54
+  (the devkit cannot build without `pnpm install` for the incoming `tar` dependency), which blocks 5 integration files in
+  IMP-55. They are recorded as Blocked, not as passes.
+- Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
+- Remaining limitations or risks: the blocked integrations and the API/E2E cases listed in the handoff. The secrets
+  check on the merge used word boundaries: the plain pattern matched `task-…` file names in the incoming test logs
+  (`sk-` inside "task-"); with word boundaries, nothing in the incoming diff or the resolved files.
