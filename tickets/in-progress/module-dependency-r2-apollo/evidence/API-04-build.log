@@ -1,0 +1,51 @@
+# API-04 | 2026-12-12T19:52:03Z | Linux aarch64 | 5f9e412de4d6b2b89ef9541d1240de9153febd56
+# Environment and ISO preflight; web and root pnpm versions
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+tunl0@NONE       DOWN           0.0.0.0 <NOARP>
+gre0@NONE        DOWN           0.0.0.0 <NOARP>
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST>
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP>
+ip6_vti0@NONE    DOWN           :: <NOARP>
+sit0@NONE        DOWN           0.0.0.0 <NOARP>
+ip6tnl0@NONE     DOWN           :: <NOARP>
+ip6gre0@NONE     DOWN           :: <NOARP>
+# Preflight halted before commands. Verify UP interfaces + all addresses and routes, not presence of DOWN kernel devices.
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+v22.23.5
+10.28.2
+10.28.1
+Chromium 156.0.8078.129 built on Ubuntu 24.04.5 LTS
+ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers
+ V....D libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)
+ V....D libx264rgb           libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 RGB (codec h264)
+ A....D aac                  AAC (Advanced Audio Coding)
+# ISO pnpm -C autobyteus-server-ts build
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:8866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+# exit 0; dist/app.js exists
+# ISO pnpm -C autobyteus-web build:mobile-web | 2026-12-12T19:53:15Z
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /home/autobyteus/workspace/.codex/worktrees/module-dependency-r2-apollo/autobyteus-web/dist-mobile/public
+# exit 0; dist/public/index.html exists

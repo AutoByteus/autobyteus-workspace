@@ -1,0 +1,118 @@
+# API-05b | 2026-12-12T20:04:35Z | Linux aarch64 Node v22.23.5 | b4219262a37a5432e4961aac3948e3ae8c03905d
+# ISO env NODE_OPTIONS=--require=/tmp/api98r2/cdn.cjs pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/api98r2/API-05b
+netns net:[4026534578] -> net:[4026535566]
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Verified private loopback only; no external routes
+# Selected socket chronology from mobileApplications781.sockets (app ids → APP, passes redacted by probe). Times in epoch ms.
+MSP-781-2 1797109968885 notifications closedAt None
+MSP-781-2 1797109969149 echo closedAt None
+MSP-781-2 1797109969763 notifications closedAt None
+MSP-781-2 1797109970605 notifications closedAt None
+MSP-781-2 1797109971239 notifications closedAt None
+MSP-781-3 1797109973858 notifications closedAt None
+MSP-781-3 1797109977862 notifications closedAt None
+MSP-781-4 1797109978745 notifications closedAt None
+MSP-781-5 1797109979387 notifications closedAt 1797109979474
+MSP-781-5 1797109987141 notifications closedAt 1797109987843
+MSP-781-5 1797109995908 notifications closedAt 1797110028860
+App cleanup: {'browserClosed': True, 'linkServerClosed': True, 'nodeStopped': True}
+{
+  "MSP-781-5": {
+    "result": "Pass",
+    "seconds": 17.2,
+    "restartsBefore": 0,
+    "restarted": {
+      "state": "restarted",
+      "title": "Apps Test Node restarted",
+      "text": "Phone Probe stopped.",
+      "restarts": 1
+    },
+    "oldPassAnswer": {
+      "status": 401,
+      "code": "NODE_CREDENTIAL_REQUIRED"
+    },
+    "reopened": {
+      "pass": true,
+      "newPass": true,
+      "newLoad": true
+    },
+    "restartsB": 1,
+    "restartsSeen": 2,
+    "afterKept": {
+      "state": "open",
+      "newPass": true,
+      "newLoad": true
+    }
+  },
+  "MSP-781-7": {
+    "result": "Fail",
+    "seconds": 122,
+    "error": "AC-003 every WebSocket of the phone closed (the page's and the feed)",
+    "details": {
+      "revoke": 200,
+      "openBefore": [
+        "/ws/agent-package-definitions",
+        "/ws/applications/running",
+        "/ws/application-pages/APP/pp.…/backend/notifications",
+        "/ws/application-pages/APP/pp.…/backend/routes/echo"
+      ],
+      "stillOpen": [
+        "/ws/application-pages/APP/pp.…/backend/routes/echo"
+      ],
+      "closedWithin": [
+        {
+          "path": "/ws/agent-package-definitions",
+          "ms": 12
+        },
+        {
+          "path": "/ws/applications/running",
+          "ms": 13
+        },
+        {
+          "path": "/ws/application-pages/APP/pp.…/backend/notifications",
+          "ms": 12
+        },
+        {
+          "path": "/ws/application-pages/APP/pp.…/backend/routes/echo",
+          "ms": null
+        }
+      ],
+      "pageSaw": null,
+      "reopenedAfter": [
+        "/ws/agent-package-definitions",
+        "/ws/applications/running",
+        "/ws/agent-package-definitions",
+        "/ws/applications/running",
+        "/ws/agent-package-definitions",
+        "/ws/applications/running",
+        "/ws/agent-package-definitions",
+        "/ws/applications/running"
+      ],
+      "pairingByItself": 0,
+      "pairingShown": 0,
+      "sessionLeft": true,
+      "further": {
+        "applicationsScreen": "Applications Couldn’t load applications. Retry",
+        "afterRetry": {
+          "pairing": 0,
+          "text": "Applications Couldn’t load applications. Retry"
+        },
+        "onRunList": {
+          "pairing": 0,
+          "sessionLeft": true,
+          "text": "Apps Test Node Connected Couldn’t load your runs. Retry"
+        },
+        "afterCheck": {
+          "pairing": 1,
+          "sessionLeft": false
+        }
+      },
+      "oldAnswer": {
+        "status": 403,
+        "code": "REMOTE_ACCESS_DEVICE_REVOKED"
+      }
+    }
+  }
+}
+suite: Fail cleanup: {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}
+# exit 1 2026-12-12T21:15:31Z
