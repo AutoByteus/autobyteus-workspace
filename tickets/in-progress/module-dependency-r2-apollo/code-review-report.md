@@ -1,6 +1,71 @@
 # Code Review Report — autobyteus-98 Round 2 `module-dependency-r2-apollo`
 
-## Review Round Meta
+## CRR-002: Failure-Origin Review of API-REV-001 (latest authoritative result)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`. Review Scope: `N/A` (failure-origin round). No scorecard.
+- Trigger: API-REV-001 `Fail`. Two red cases in the whole mobile-shell run that AC-003 requires:
+  - API-05: MSP-08 and MSP-16, the text previews.
+  - API-05b: MSP-781-7, the sockets that should close after the phone is removed.
+  - Product/test commit `f625bc712c` is unchanged since CRR-001. Evidence commits `48f774d5d9` and `6a518c6813`.
+- Classification: Small / Low (unchanged). This review was user-selected.
+- Reviewed:
+  - `api-e2e-execution-coverage-report.md` (Cases, AC proof, Failure analysis), `api-e2e-coverage-investigation.md`, `api-e2e-revision-record.md`, `follow-ups.md` (FU-003, FU-004)
+  - evidence: `API-05-offline.log` / `-500.png`, `API-05b-whole.log`, `-fixture.log`, `-history.log`, `-781.log` / `-page.png`, `API-05c-781.log`
+
+### Common ground: the change has no causal path to either failure
+
+- `git diff --stat ef4ec629c4 HEAD` changes no file under `autobyteus-web/components`, `autobyteus-web/tests`, `autobyteus-web/package.json` or `pnpm-lock.yaml`. The only product delta is CRR-001's: the key moved to a leaf file, and the HttpLink takes the same resolver directly.
+- Neither failing path goes through the Apollo binding:
+  - The Monaco editor's asset loader is a browser script fetch.
+  - MSP-781-7 tracks application-page and feed WebSockets.
+- The binding itself is proven on both surfaces. MSP-01 (API-05/05b) rendered the same 8 run IDs on the desktop and the paired production phone, with HTTP 200 on `ListWorkspaceRunHistory` and `ListCollaborationRootHistory`.
+
+### F-1: MSP-08 and MSP-16, text previews, offline Monaco loader
+
+- **Cause:** `components/fileExplorer/MonacoEditor.vue:9,123` calls `loader.init()` from `@monaco-editor/loader` with no `loader.config({ paths })`. So the editor loads from the loader's default public CDN (jsDelivr `monaco-editor@0.55.1`).
+  - SR-004 requires a private network with loopback only, so that request fails with `ERR_INTERNET_DISCONNECTED`.
+  - The preview then times out, and MSP-16 shows Error 500 (`API-05-offline.log`, screenshot).
+- **Control:** API-05b served exactly those pinned assets locally and changed no application code or assertion. Both cases rendered their text (`API-05b-history.log`).
+- **Origin:** a pre-existing dependency of the product on a public CDN, exposed by the required private network. It is not caused by this change, and no source review could have caught it.
+
+### F-2: MSP-781-7, an old echo socket counted as live
+
+- **Cause:** a fault in how the probe picks the sockets to check.
+  - `tests/e2e/mobile-applications-781-cases.mjs:252-256` records every socket for the whole module.
+  - At `:668-681`, MSP-781-7 ignores the timeout when its own echo does not answer (`.catch(() => undefined)`).
+  - It then takes the latest entry per path across all earlier cases (`latest()`).
+  - The code's own comment says a socket of a removed frame "never reports its close".
+- **Evidence:** `API-05b-781.log` shows that the only echo socket recorded came from MSP-781-2 (`closedAt None`).
+  - MSP-781-5 later restarted the node twice, which ends every connection to it. So that socket cannot have been live during MSP-781-7.
+  - MSP-781-7 opened no fresh echo, and it still counted the old entry as "still open".
+  - The sockets it did own (feed and notifications) closed within 12–13 ms, old HTTP access got 403, and Check cleared the session.
+- **Control:** API-05c ran the stock probe for this case alone, inside the private network. A fresh echo opened, and all four sockets closed within 1 ms with 4403 and 403. The session was gone after Check.
+- **Not established:** why MSP-781-7's click produced no fresh echo late in the full sequence. That is a probe sequencing problem after the restarts, and FU-004's suggested task covers it ("require the current frame to observe an echo … fix the interaction if it did not occur"). Nothing in the evidence shows that a removed phone kept live access.
+- **Origin:** a pre-existing fault in the test's attribution, in unchanged test code. Not caused by this change.
+
+### Is an in-scope AC blocked? No.
+
+- AC-003 asks for startup to working Runs data on the desktop renderer and the production phone, with query, mutation and failure behavior unchanged. MSP-01 proves this on both surfaces through the real bound client, and the isolated whole Nuxt suite passed (7028).
+- The two red cases test the editor's asset loading and the probe's socket bookkeeping. Neither is Apollo behavior, and their failures have direct causes outside the change.
+- So both are follow-ups (ticket-scope), not this ticket's problem or a prerequisite.
+
+### Review gap: none
+
+CRR-001 stands with no finding or score change.
+
+### Follow-ups
+
+- FU-003 and FU-004 are already recorded and sent to the user. Both are urgent: TESTING's rule for the whole probe needs the run green. I added no new follow-up.
+
+### Classification and route
+
+- Pre-existing problems, unrelated to this change. No source or test fix in this ticket.
+- Returned to `/api_e2e_engineer` with FU-003 and FU-004, to record MSP-08/16 and MSP-781-7 as out of scope.
+- No rerun is needed. SR-004 still applies to any Nuxt run. The strict module-cycles check on the integrated commit is for Delivery.
+
+---
+
+## Review Round Meta (CRR-001)
 
 - Review Entry Point: `Implementation Review`, round 1 (CRR-001)
 - Trigger: the user asked for a code review of the refactoring. Implementation Engineer, IR-001, after IR-001 had already gone to API/E2E.
