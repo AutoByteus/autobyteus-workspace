@@ -14,3 +14,14 @@
 
 - `tickets/done/autobyteus-770-computers-without-docker/` (contract, design, FU-770-05)
 - `tickets/in-progress/autobyteus-790-windows-start-failure/` (Windows start failure, runner method, LIC-001)
+
+## Supplements
+
+| Supplement | Purpose | Owner | Related | Status | Approval applies |
+| --- | --- | --- | --- | --- | --- |
+| `product-design-brief.md` | Product Design request for the Windows first-run experience (founder's request 2026-12-12) | Solution Designer (brief); the design result is Product-owned | DEC-001, DEC-002 | Sent 2026-12-12 to `/product_team` (team run `product_team_c0acd21ce94f4b8b9281762e4a67ce59`, coordinator `product_ui_ux_designer_ba0a768f6ef549e2a44a1c8e4183bcc4`) | Yes, once the founder approves the design |
+
+## Test environment (2026-12-12, sources)
+
+- The founder's Mac (M1 Max) cannot run WSL2 inside a Windows VM: no nested virtualization; a Windows VM also needs a licence (PM, 790 LIC-001).
+- GitHub's standard Windows runners: WSL 1 only by default; current WSL is a Store app that needs a logged-in user while runners run as a service (Ubuntu WSL docs, "Run your own WSL GitHub workflow for Ubuntu on Azure"); nested virtualization not enabled on standard Windows runners (runner-images discussion #7191); GitHub announced nested virtualization for larger runners (2023; current Windows support unconfirmed). So the WSL2 steps need a real Windows PC, a self-hosted Windows runner, or a cloud Windows VM with nested virtualization.
