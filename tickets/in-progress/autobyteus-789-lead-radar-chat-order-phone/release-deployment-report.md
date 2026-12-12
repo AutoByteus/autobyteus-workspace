@@ -1,0 +1,35 @@
+# Delivery / release / deployment — autobyteus-789-lead-radar-chat-order-phone
+
+DR-001 · 2026-12-12 · Large / High · independent architecture, source and durable test-code reviews; API/E2E.
+**Blocked at initial integration: Design Impact → Solution Designer.** Not a release-pipeline failure. No remote write.
+
+## Integration and check plan
+
+Bootstrap (investigation-notes.md): AutoByteus origin/personal a8d348cd22, then c76435dee5 via IR-004 / SR-012. Reviewed 97f64f0328 includes 205b517820. On the clean codex/autobyteus-789-api-e2e branch, `git fetch origin personal` found 34 incoming commits; `git merge --no-edit origin/personal` integrated ef4ec629c4 (autobyteus-98) into 22179edc85 without conflicts. No pre-merge checkpoint needed. Lead Radar: `git fetch origin main` in the same-named branch of the app repo, 01b4d07 includes 6d7e094 and is 9 ahead / 0 behind bbf2ced; no incoming commits, no rerun. No shared checkout edits.
+
+AutoByteus rerun plan (TESTING.md, Rerun by impact; raw results in evidence/delivery/dr-001/):
+- Own: `git diff --name-only c76435dee5 97f64f0328`, 463 paths (151 outside tickets); incoming: `git diff --name-only 97f64f0328 22179edc85`, 104 paths (19 outside tickets). Both: zero. No hand resolutions, shared lists, layer setup, migrations, toolchain or dependency version changes on the incoming side. Only incoming product changes: three server type imports of ApplicationExecutionContext now point to the SDK contracts directly instead of their identical re-export in application-orchestration/domain/models.ts.
+- Group 1: `pnpm check:module-cycles` **exit 1** (check-module-cycles.log, below). `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` and `pnpm check:contract-dist` all exit 0 (check_licensing.py.log, check_repository_artifact_hygiene.py.log and check-contract-dist.log). No GraphQL/generated diff. Stop the round at mandatory design rework; no credit claimed for pending `pnpm -C autobyteus-server-ts typecheck` or `pnpm -C autobyteus-web typecheck` on this rejected tree. Run both and all applicable cheap gates on repaired integration. Load above TESTING.md limit (one-minute 22.61–36.61); no heavy suite started.
+- Group 2: no common paths or conflict tests.
+- Group 3: carry forward the ticket's changed unit specs (server incl. conversation, projection, boundaries and migration; memory restore; mobile settings; devkit including config and frontend SDK including typed examples) to repaired tree. The incoming type-only change has no new runtime behavior. Include SDK packed consumer and server boundary/port tests reached by repair. No broad repeat of unaffected real-node, model, Lead Radar, whole-suite or device results; use IR-004 and API-REV-003 subject to repair impact.
+- Group 4: incoming scripts/module-cycles tests exercise the checker and its fixtures, not the ticket sources; the strict command itself analyzed both trees. No incoming app tests.
+- Verification after integration: **blocked**. Only blocker records written; no long-lived docs sync or release preparations on a failing tree.
+
+## Blocking evidence and dispositions
+
+**Strict integrated** mode on clean committed HEAD 22179edc85066185177ae063f9b466bcfde1df2c; target origin/personal = base ef4ec629c42ba068b3e7dae62091df1f75a12947. See [check output](evidence/delivery/dr-001/check-module-cycles.log). Four new reciprocal pairs, two causes. This is a completed comparison (exit 1), not a checker startup error. The new TESTING.md gate counts type imports too. No base failure or credit for unchanged group size.
+
+1. Frontend SDK depths 1, 2 and 3: src/agent-chat.ts:5 exports from agent-chat/agent-chat.ts. That folder imports the root's application-agent-conversation-client.ts (value at line 4), application-client and application-agent-connection (types). This follows design-spec.md:635,858–860,947, including the dist entry used by typed-backend-calls.type-test.ts. Revisit entry placement and direction, retaining the public /agent-chat import and typed panel.
+2. Server depth 1: application-agent-communication/services/application-agent-conversation-service.ts:9 imports ApplicationExecutionHistory from application-platform/execution/application-execution-scope-contracts.ts:116; application-platform/runtime/create-application-orchestration-services.ts:8 constructs the service. Design-spec.md:610–612,628–633,754,873,881–883 places both ends. Revisit the history port's owner, preserving execution scope, AFB-004 and both hosts. See docs/design-cases.md case 45. The prior review measured file cycles and group membership (code-review-report.md:254,277); neither rules out a new direct reciprocal pair.
+
+Seven additional review items, not independent exit failures:
+- SDK folder groups at depths 1/2/3 (3): reject enlargement by agent-chat; repair with item 1.
+- Server folder groups depths 1/2/3 (3): unchanged membership (77/240/273). Reject communication → platform at each reported level with item 2. Retain the projection edges for history mapping, typed windows and REST cursor error recognition subject to review of the revised port; no reverse pair reported for those edges.
+- Server file group (1): 397 → 400. Carry C-07's rationale for the continuation owner's type dependencies and run-view projections via ApplicationRunAccess; no separate release exception. Recheck these paths and all remaining warnings after repair.
+
+## Verification and release status
+
+- CRR-006, API-REV-003 (96%) and CRR-007 Pass are inputs, not delivery approval. Acceptance evidence audit deferred until repaired integration passes. AC-002's real search remains open (DEC-009/015/016), not waived; use a founder-provisioned, vault-only path, not environment keys (FU-002). DEC-018 accepts the native background-task limitation (FU-007); DEC-019 distinguishes model adherence from instruction and date delivery.
+- Guides: AutoByteus RELEASE.md at ef4ec629c4, Lead Radar RELEASE.md at 01b4d07. No deviations. DEC-016 requires AutoByteus (founder chooses beta/stable at verification), SDK 0.4.0 publication, then Lead Radar 1.2.0 on published packages and listing update. Before release address macOS AppleDouble packaging (FU-005; proposed COPYFILE_DISABLE=1 and independent archive inspection). No rule changes made. Keep the contract-6 to 7 rebuild notice; older apps including Lead Radar 1.1.0 cannot load on 7.
+- No archive, final commit, push, target merge, target checkout update, SDK workflow, version bump, tag, publication, deployment, rollout or cleanup. No migration or rollback executed. Both targets unchanged by delivery. Retain branches and worktrees. Re-fetch before resuming; perform evidence verification, secret checks and pre-merge SDK branch verification before finalization. No release notes issued.
+- [Docs sync](docs-sync-report.md) and [handoff](handoff-summary.md) blocked; [record](delivery-revision-record.md) DR-001. Terminal completion **not eligible**, not sent. Next: Solution Designer revises dependency directions, then reviewed repair and impact-based validation. Do not waive strict mode or substitute a diagnostic base.

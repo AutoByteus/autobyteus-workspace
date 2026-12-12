@@ -174,3 +174,14 @@
   - SDK version `0.4.0` (above 810's `0.3.0`); frontend SDK contract `7` as designed (810 left it at `6`); compatibility row `0.4.0` → contract `7` → minimum AutoByteus = this release
 - Checked: `origin/personal` contracts `index.ts`: frontend contract `6`, backend definition `7`, bundle `1`; packages at `0.3.0`. This branch: frontend `7`, packages at `0.2.0`
 - Publication stays on the founder's word (DEC-016)
+
+### SR-013 — Delivery DR-001: two folder cycles removed
+
+- Phase and classification: Design revision (Design Impact from delivery DR-001); no requirement or behavior change
+- Trigger: `/delivery_engineer` DR-001 (`release-deployment-report.md`, `evidence/delivery/dr-001/check-module-cycles.log`): the new mandatory strict `pnpm check:module-cycles` (TESTING.md, from autobyteus-98) exits 1 on the integrated commit `22179edc85` with four new reciprocal folder pairs and seven review items
+- Changes (`design-spec.md`, section "Delivery Response (DR-001): Folder Cycles"; Ownership Map; Dependency Rules; Folder Boundary Check; File Mapping):
+  - the frontend SDK's `agent-chat` entry moves into its folder (`src/agent-chat/index.ts`), with the public subpath unchanged;
+  - the conversation history port moves to its asker (`application-agent-communication/domain/application-agent-conversation-history.ts`), and the execution scope implements it over `ApplicationRunAccess` (AFB-004 unchanged), following Case 45;
+  - dispositions for the seven review items; the long file-level cycles closed by existing type chains are recorded and go to FU-010
+- Classification: Large / High → architecture review (round 5), then implementation with strict checks
+- My miss: the design placed the port beside its implementer and the entry at the package root, and its placement checks counted only top folders in the strongly connected set (77) and file-level cycles. It did not check the planned folder pairs. Case 45 described exactly this pattern

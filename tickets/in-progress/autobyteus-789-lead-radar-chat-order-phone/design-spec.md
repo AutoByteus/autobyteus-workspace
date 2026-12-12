@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009` (SR-005: ARCH-REV-001 answered; SR-008: CRR-003 CR-005/CR-006 answered, CR-004's launch order in DS-L1; SR-009: ARCH-REV-003 AR-009, the app's turn ends; requirements at SR-007 plus DEC-015..DEC-017)
+- Current solution revision ID: `SR-013` (SR-005: ARCH-REV-001; SR-008: CRR-003; SR-009: ARCH-REV-003 AR-009; SR-012: base update after autobyteus-810; SR-013: delivery DR-001, two folder cycles removed: the conversation history port moves to its asker, the agent-chat entry moves into its folder; requirements at SR-011)
 - Approved requirements: `requirements-doc.md` at SR-003. The founder decided DEC-001..DEC-004 and DEC-013. He approved the mock through his delegated check (`mock-consistency-check.md`). The other decisions were made within his direction, and he was told.
 - Founder decisions given during design (2026-12-12):
   - "New"/"Rewritten" marks dropped (DEC-012 revised, SR-003).
@@ -608,7 +608,7 @@ TeamRunService (…/agent-team-execution/services/team-run-service.ts; existing,
 - Used by: DS-F2 through `ApplicationRunAccess.teamRuns`
 
 ApplicationExecutionScope (…/application-platform/execution/application-execution-scope.ts, `…-contracts.ts`; existing, modified) over ApplicationRunAccess (…/agent-execution/runtime/application-run-access.ts; modified; built in `process-run-supervisor.ts`)
-- Decides: After: + agent `restoreAgentRun`, `prepareIdleShutdown`, `interruptAgentRun`; team `restoreTeamRunForInput` (a refusal becomes an error with its text), `prepareIdleShutdown`, `interruptTeamMember`; + `history` port (`agentRunHistory`, `teamMemberHistory`) over the new `ApplicationRunAccess.runViews` (the process's `AgentRunViewProjectionService` and `TeamMemberRunViewProjectionService`)
+- Decides: After: + agent `restoreAgentRun`, `prepareIdleShutdown`, `interruptAgentRun`; team `restoreTeamRunForInput` (a refusal becomes an error with its text), `prepareIdleShutdown`, `interruptTeamMember`; + `history` (`agentRunHistory`, `teamMemberHistory`) over the new `ApplicationRunAccess.runViews` (the process's `AgentRunViewProjectionService` and `TeamMemberRunViewProjectionService`)
 - Used by: continuation service, host, conversation service (AFB-004: run machinery only from `ApplicationRunAccess`)
 
 ApplicationAgentStreamEventProjector (…/application-agent-stream-event-projector.ts; existing, modified)
@@ -631,8 +631,10 @@ ApplicationAgentConversationService (autobyteus-server-ts/src/application-agent-
 - Used by: DS-F3 (Studio and standalone page routes, through `ApplicationPlatformRestContracts.agentConversations`)
 - Does not own: history storage or windows (projection services, `history-window`), binding ownership (host)
 - Placement: `application-agent-communication/` already owns the page's agent communication and is composed through the runtime contracts, so no new top folder joins the server's strongly connected set (stays 77)
+- Owns the port it asks (SR-013, DR-001; `docs/design-cases.md` Case 45): `ApplicationAgentConversationHistory` (`agentRunHistory(runId, page)`, `teamMemberHistory(teamRunId, memberRunId, page)` → `HistoryRead`), declared in `application-agent-communication/domain/application-agent-conversation-history.ts`. The execution scope's `history` member implements it, still over `ApplicationRunAccess.runViews` (AFB-004 unchanged), and `application-platform` imports the port type. `application-execution-scope-contracts.ts` no longer declares `ApplicationExecutionHistory`. So `application-agent-communication` imports nothing from `application-platform`; the one direction is `application-platform` → `application-agent-communication`, which the runtime composition already had
 
 agent-chat panel (autobyteus-application-frontend-sdk/src/agent-chat/; planned)
+- Entry (SR-013, DR-001): `src/agent-chat/index.ts`, inside the panel's folder. The package export `./agent-chat` points at `dist/agent-chat/index.js` and `.d.ts`, so the public subpath `@autobyteus/application-frontend-sdk/agent-chat` is unchanged. No file at the package root imports `agent-chat/`; the panel imports the root's public client files, one direction only. (A root entry file `src/agent-chat.ts`, as `computer-screen.ts` is, made the root and the folder import each other.)
 - Decides: chat state (entries, busy, waiting, errors, stopped), when to connect, settle after a turn, the turn's error line (live `ERROR`, then `TURN_FAILURE`)
 - Creates: DOM inside the given page; its one style element in the page's document
 - Used by: DS-F4
@@ -761,13 +763,15 @@ MobileModelSettingRows (autobyteus-web/components/mobile/newRun/MobileModelSetti
 | From | To | Used By | Rule |
 | --- | --- | --- | --- |
 | Page routes `api/rest/application-page-agent-conversations.ts`, standalone `register-standalone-application-rest.ts` | `application-platform-runtime-contracts.ts` (`ApplicationPlatformRestContracts.agentConversations`) only | DS-F3, reopen, interrupt | Allowed (AFB-001); importing the service or the host is Forbidden |
-| Conversation service | Host (`getRunBinding`, `isBindingWorking`, `reopenRunBinding`, `interruptRun`), execution scope `history` port | DS-F3 | Allowed |
+| Conversation service | Host (`getRunBinding`, `isBindingWorking`, `reopenRunBinding`, `interruptRun`); its own port `ApplicationAgentConversationHistory` (communication `domain/`), given by the composition from the execution scope's `history` | DS-F3 | Allowed; importing anything from `application-platform/` is Forbidden (folder cycle, SR-013) |
+| Execution scope (`application-platform/execution`) | `ApplicationAgentConversationHistory` type (communication `domain/`) | implements `history` | Allowed (the implementer imports the asker's port, Case 45) |
 | Host | Continuation service, queue, observer, execution scope | DS-F2 | Allowed |
 | Continuation service | Queue, observer, terminal transition service, execution scope, binding store | DS-F2 | Allowed |
 | Execution scope | `ApplicationRunAccess` (`agentRuns.restoreAgentRun/prepareIdleShutdownAsOwner`, `teamRuns.restoreForInput/prepareIdleShutdownAsOwner`, `agentRunReads.getActiveRun`, `teamRunReads.getActiveTeamRun`, `runViews`) | DS-F2, DS-F3 | Allowed (AFB-004) |
 | `process-run-supervisor.ts` | the process's `AgentRunViewProjectionService`, `TeamMemberRunViewProjectionService` | builds `ApplicationRunAccess.runViews` | Allowed (the one builder) |
 | `ModelConfigSection.vue`, `MobileModelSettingRows.vue` | `useModelConfigEditing` | DS-P1 | Allowed; the phone rows calling the thinking adapter or schema utilities directly is Forbidden |
 | Frontend `agent-chat` | `application-client` public API only | DS-F4 | Allowed; importing server or transport internals is Forbidden |
+| Frontend SDK root files (`src/*.ts`) | `src/agent-chat/` | — | Forbidden (folder cycle, SR-013); the subpath entry lives in `src/agent-chat/index.ts` |
 | Lead Radar `search-chat-service.ts` | `search-lifecycle-service.ts`, `search-run-monitor.ts`, repositories | DS-L2 | Allowed |
 | Lead Radar `search-lifecycle-service.ts` | `search-chat-service.ts` | — | Forbidden (cycle) |
 | Lead Radar frontend | backend files | — | Forbidden (as today) |
@@ -857,7 +861,7 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `…/src/application-agent-event-validator.ts` | File | Modify | Frontend SDK | Validate the tool events | — |
 | `…/src/agent-chat/agent-chat.ts` | File | Add | Panel | Panel controller + DOM (from the mock's `agent-chat.ts`) | App words, colours |
 | `…/src/agent-chat/agent-chat-styles.ts` | File | Add | Panel | The stylesheet text (from the mock's `agent-chat.css`) on `--agent-chat-*`, and `ensureAgentChatStyles(document)` (one `<style data-autobyteus-agent-chat>`) | Colours of its own |
-| `…/src/agent-chat.ts` + `package.json` `exports["./agent-chat"]` (`dist/agent-chat.js`, `.d.ts`) and the `test` script's new test file | File | Add/Modify | Panel | Entry | — |
+| `…/src/agent-chat/index.ts` (moved from `src/agent-chat.ts`, SR-013) + `package.json` `exports["./agent-chat"]` (`dist/agent-chat/index.js`, `.d.ts`); `tests/typed-backend-calls.type-test.ts` imports `../dist/agent-chat/index.js` | File | Move/Modify | Panel | Entry | Imports from the package root into `agent-chat/` |
 | `autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts` | File | Modify | Projector | Tool events (agent + team); `ERROR` from `TURN_FAILED` (agent + team); the raw `ERROR` case removed | — |
 | `…/application-agent-streaming/services/application-agent-stream-subscription.ts` | File | Modify | Subscription | Exactly one turn end per turn: one `ERROR` per failed turn (remembered turn IDs), native's trailing `TURN_COMPLETED` of a failed turn dropped | — |
 | `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat-model.ts` | File | Modify | Panel | `ERROR` is a turn end ("turn_ended" → settle) | — |
@@ -870,12 +874,13 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `…/application-orchestration/services/application-run-binding-continuation-service.ts` | File | Add | Continuation service | Reopen and idle-shutdown orders (DS-F2) | Entries, gates |
 | `…/application-orchestration/services/application-binding-operation-queue.ts` | File | Add | Queue | One chain per binding | Rules |
 | `…/application-orchestration/services/application-run-observer-service.ts` | File | Modify | Observer | `attachBinding` option `awaitInitialAttached` | — |
-| `…/application-platform/execution/application-execution-scope-contracts.ts`, `application-execution-scope.ts` | File | Modify | Execution scope | Agent `restoreAgentRun`, `prepareIdleShutdown`, `interruptAgentRun`; team `restoreTeamRunForInput`, `prepareIdleShutdown`, `interruptTeamMember`; `history` port | — |
+| `…/application-platform/execution/application-execution-scope-contracts.ts`, `application-execution-scope.ts` | File | Modify | Execution scope | Agent `restoreAgentRun`, `prepareIdleShutdown`, `interruptAgentRun`; team `restoreTeamRunForInput`, `prepareIdleShutdown`, `interruptTeamMember`; `history`, typed with the communication port `ApplicationAgentConversationHistory` (SR-013; no `ApplicationExecutionHistory` here) | Declaring the history port |
 | `…/agent-execution/runtime/application-run-access.ts` | File | Modify | Run access | `agentRuns` + `restoreAgentRun`, `prepareIdleShutdownAsOwner`; `teamRuns` + `restoreForInput`, `prepareIdleShutdownAsOwner`; new `runViews` | — |
 | `…/agent-execution/runtime/process-run-supervisor.ts` | File | Modify | Run supervisor | Builds `runViews` from the process's projection services | — |
 | `…/agent-execution/services/agent-run-service.ts` | File | Modify | Agent run service | `prepareIdleShutdownAsOwner` over the manager's quiescent preparation, with the catalog write | Its own "quiet" |
 | `…/agent-team-execution/domain/root-team-run.ts` | File | Modify | Team root | `tryPrepareShutdownIfQuiet`; `shutDownIfQuiet` rewritten on it | — |
 | `…/agent-team-execution/services/team-run-service.ts` | File | Modify | Team run service | `prepareIdleShutdownAsOwner`, with the catalog write | — |
+| `…/application-agent-communication/domain/application-agent-conversation-history.ts` | File | Add (SR-013) | Conversation service | The port `ApplicationAgentConversationHistory` (moved from the scope contracts' `ApplicationExecutionHistory`; same two methods) | Implementations |
 | `…/application-agent-communication/services/application-agent-conversation-service.ts` | File | Add | Conversation service | Read, ownership, cursor wrap; forwards reopen and interrupt to the host | Route code |
 | `…/application-agent-communication/services/application-agent-conversation-mapper.ts` | File | Add | Conversation service | Replay → entries (`TURN_FAILURE`, size rule) | — |
 | `…/application-platform/runtime/application-platform-runtime-contracts.ts` | File | Modify | Runtime contracts | `ApplicationPlatformRestContracts.agentConversations: Pick<ApplicationAgentConversationService, "read" \| "reopen" \| "interrupt">` | — |
@@ -944,7 +949,8 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | --- | --- | --- | --- | --- |
 | `autobyteus-server-ts/src/application-agent-communication/services/` (conversation service, mapper) | Main-line read | Yes | Low | The folder that owns the page's agent communication; no new top folder, the strongly connected set stays at 77 |
 | `autobyteus-web/composables/useModelConfigEditing.ts` | Shared rules | Yes | Low | Beside the other model composables |
-| `autobyteus-application-frontend-sdk/src/agent-chat/` | UI entry | Yes | Low | As `computer-screen` |
+| `autobyteus-application-frontend-sdk/src/agent-chat/` | UI entry | Yes | Low | Its entry is `agent-chat/index.ts` in the folder (SR-013): the root never imports the folder |
+| `autobyteus-server-ts/src/application-agent-communication/domain/` (history port) | Port | Yes | Low | The asker owns the port (Case 45); `application-platform` implements it |
 | Lead Radar `services/` | Main-line | Yes | Low | Each file under 500 lines (Lead Radar rule) |
 
 ## Derived Layering (If Useful)
@@ -1119,6 +1125,32 @@ N/A. The existing layers hold.
 | Finding | Answer | Where |
 | --- | --- | --- |
 | AR-009 a failed turn has no app turn end on Codex or for runtime-global failures | Option (b): the app's `ERROR` is the failed turn's end on every runtime; the subscription drops native's trailing `TURN_COMPLETED` of that turn, so every turn has exactly one end (`TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR`). The panel settles on `ERROR`; Lead Radar's monitor maps each end to `turnEnded` without pairing state; the rule table runs the idle shutdown after RUN_FAILED too, and worker start ends FAILED bindings' runs, so no failed run stays live (U-003). Walk: Codex failed turn, runtime-global failure, native failed turn. API/E2E adds a Codex failed-turn case | A ("Turn ends"); DS-F1 off-spine "One end per turn"; DS-F4; "Lead Radar run-end rules"; File Mapping; Design Walk |
+
+## Delivery Response (DR-001): Folder Cycles
+
+Delivery ran the new strict `pnpm check:module-cycles` (TESTING.md) on the integrated commit `22179edc85` (this branch + `origin/personal` `ef4ec629c4`). It exited 1 with four new reciprocal folder pairs, all caused by two placements this design made (`evidence/delivery/dr-001/check-module-cycles.log`):
+
+| # | Pair | Cause in the design | Repair (SR-013) |
+| --- | --- | --- | --- |
+| 1 | Frontend SDK depths 1, 2, 3: `.` ↔ `agent-chat` | The subpath entry `src/agent-chat.ts` at the root re-exports `agent-chat/agent-chat.ts`, which imports the root's client files | The entry moves into the folder, `src/agent-chat/index.ts`. The export `./agent-chat` → `dist/agent-chat/index.js` and `.d.ts`, so the public subpath is unchanged. The typed test imports `../dist/agent-chat/index.js` |
+| 2 | Server depth 1: `application-agent-communication` ↔ `application-platform` | The history port the conversation service asks was declared beside its implementer, in `application-execution-scope-contracts.ts` (`ApplicationExecutionHistory`), while the platform's composition builds the service: the Case 45 pattern | The port moves to its asker, `application-agent-communication/domain/application-agent-conversation-history.ts` (`ApplicationAgentConversationHistory`, same two methods). The scope's `history` implements it over `ApplicationRunAccess` as before (AFB-004 unchanged); `application-platform` imports the type. Communication imports nothing from the platform |
+
+Behavior, the page routes, the SDK's public surface and the contract versions do not change.
+
+**Review items (seven), with their dispositions:**
+
+| Item | Disposition |
+| --- | --- |
+| SDK folder groups at depths 1, 2, 3 (`agent-chat` joins `.`) | Removed by repair 1 |
+| Server folders depth 1, new edge `application-agent-communication → application-platform` | Removed by repair 2 |
+| Server folders depth 1, `application-agent-communication → run-history` (the mapper reads `history-window` types and values); depths 2, 3: `api/rest → run-history/projection`, `application-agent-communication/services → run-history/projection`, `application-platform/execution → run-history/projection` | Kept. They are the planned history read (DS-F3): the windows and cursors are run-history's, and no reverse edge exists, so no pair. The group membership is unchanged (77 / 240 / 273). At depths 2 and 3, the edge `application-agent-communication/services → application-platform/execution` is removed by repair 2; after the repair the platform's edge goes to `application-agent-communication/domain`, which imports nothing from the platform |
+| Server file group 397 → 400 (`application-run-binding-continuation-service.ts`, `run-file-change-projection-service.ts`, `team-member-run-view-projection-service.ts` join) | Kept as code review C-07 recorded it, with the closing paths named. The files join through long cycles that existing type edges close: (a) continuation service → scope contracts → profile builder → `application-agent-tools` capability → gateway → worker invoker → `application-engine` launcher → host → continuation service (8 edges; the new ones are the continuation service's own type imports and the host's); (b) `application-run-access` → team-member run-view projection → run-file-change projection → agent run manager → execution profile → MCP session → `application-agent-tools` → run ownership → scope contracts → `application-run-access` (11 edges; the new one is `application-run-access` → the run-view projections, the planned `runViews`, AFB-004). Breaking them means cutting existing chains (`application-agent-tools` ↔ `application-orchestration`/`application-engine`, `agent-execution` ↔ `application-platform` types), which is not this ticket's change: follow-up FU-010 (Case 45: "longer cycles closed by edges that already existed are recorded with those edges and go to a follow-up") |
+
+**Checks for the repair** (implementation, then code review and API/E2E by impact):
+- `pnpm check:module-cycles --ticket` on the clean implementation commit, and strict `pnpm check:module-cycles` on the integrated commit (target `origin/personal` as fetched): exit 0, no new pair; the remaining review items match the table above, with no other new edges.
+- Frontend SDK `build`, `test`, the type tests, and `verify-packed` (the subpath resolves from the packed tarball); devkit `test`; a page import of `@autobyteus/application-frontend-sdk/agent-chat` builds (Lead Radar from the packed tarballs).
+- Server `typecheck`, `application-framework-boundaries.test.ts`, the conversation service and route tests.
+- No behavior change, so API/E2E reruns only where the files meet: the panel's entry import and the conversation read (CONV cases reading history).
 
 ## Guidance For Implementation
 
