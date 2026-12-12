@@ -17,8 +17,10 @@
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Relevant Solution / Architecture Revision IDs (round 4): `SR-008`, `SR-009`; `ARCH-REV-003`, `ARCH-REV-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-006` (implementation review of IR-004: CR-008 fix and the SR-012 base merge; CRR-005 is the failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
-- Current Review Round: 6
+- Current Code Review Revision ID: `CRR-008` (implementation review of IR-005: the SR-013 folder-cycle repair for delivery DR-001; CRR-007 is the proportional test-code review in `api-e2e-test-review-report.md`; CRR-006 is the implementation review of IR-004: CR-008 fix and the SR-012 base merge; CRR-005 is the failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
+- Current Review Round: 7
+- Round-7 trigger: implementation engineer, IR-005 (AutoByteus `codex/autobyteus-789-api-e2e`: repair `4718ef655c`, docs `8df182beca`, on `1fca4e1566`, which carries delivery's merge `22179edc85` of `origin/personal` `ef4ec629c4`; Lead Radar unchanged at `01b4d07`). Design SR-013, ARCH-REV-005 Pass.
+- Round-7 Review Scope: `Targeted Delta Review` of the 8 files of `4718ef655c` (two type and file moves the design names, no runtime change), with category 5 (dependency graph) re-scored from the module-cycle checker's output. Evidence for everything else is carried from CRR-006.
 - Review Scope: `Full Re-Audit` of the IR-003 delta. It changes the event spine (projection, subscription), a shared type (`TeamAgentEvent`), the native restore in `autobyteus-ts`, and the Lead Radar launch and run-end rules, beyond the files of CR-003..CR-006. All structural checks were rerun on the delta; evidence for unchanged code is carried from CRR-001/CRR-002
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (round 1, Fail, confidence 76%)
@@ -31,13 +33,72 @@
 - Trigger (round 4): implementation engineer, IR-003 (AutoByteus `42c2c678ee` on `10ee21e974`, docs `339712526f`; Lead Radar `ca6e1a3` on `7f027b8`)
 - Round-3 trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
 - Prior Review Round Reviewed: 3 (`CRR-003`, Fail)
-- Latest Authoritative Round: 6 (`CRR-006`)
+- Latest Authoritative Round: 7 (`CRR-008`)
 - Round-6 trigger: implementation engineer, IR-004. Lead Radar `6d7e094` on `9ba0f15`; AutoByteus `4eabec4962` (docs), merge `9615304e19` of `origin/personal` `c76435dee5` (autobyteus-810), `5016c5cb52` (docs and evidence)
 - Round-6 Review Scope: `Targeted Delta Review` of CR-008's files, plus a base-merge review: the conflict resolutions, the meeting-point edits, and the rerun plan against the four places the sides meet
 - Round-5 trigger: API/E2E engineer, API-REV-002 Fail (87%), focused failure-origin review of F-6 only. AutoByteus `992cd115a4` (code = IR-003 `42c2c678ee`); Lead Radar `9ba0f15` (code = `ca6e1a3`; tests only on top)
 - Delivery fields: N/A
 
-## Implementation Review Round 6 (CRR-006, latest authoritative result): IR-004
+## Implementation Review Round 7 (CRR-008, latest authoritative result): IR-005, the DR-001 folder-cycle repair
+
+Result: **Pass**. No new finding. CR-009 (Low, category 8, Lead Radar, unchanged at `01b4d07`) stays open. Category 8 scores 9.5; every other category scores 10. Overall 10.0 (9.95).
+
+### What changed (`4718ef655c`, 8 files, +24/−20)
+
+- **Repair 1 (frontend SDK):** `src/agent-chat.ts` moved to `src/agent-chat/index.ts`.
+  - Its imports now point at the siblings `./agent-chat.js` and `./agent-chat-model.js`.
+  - `exports["./agent-chat"]` points at `dist/agent-chat/index.js` and its `.d.ts`, so the public subpath is unchanged.
+  - The type test imports `../dist/agent-chat/index.js`.
+  - `git grep` at HEAD finds no root `src/*.ts` importing `agent-chat/`, and no reference to `src/agent-chat.ts` or `dist/agent-chat.js` outside the ticket folder.
+- **Repair 2 (server):**
+  - `ApplicationAgentConversationHistory` (the same two methods, returning run-history's `HistoryRead`) is declared in `application-agent-communication/domain/application-agent-conversation-history.ts`, beside the existing `application-agent-communication-models.ts`.
+  - `ApplicationExecutionHistory` and the scope contracts' `history-window` import are removed. No alias is left; `git grep ApplicationExecutionHistory` over the repo finds nothing.
+  - The scope's `history` still delegates to `access.runViews.agentViews/teamMemberViews.getHistory` (AFB-004 unchanged). The service and the composition input take the new type.
+  - `application-agent-communication` imports nothing from `application-platform` (`git grep` at HEAD).
+
+### Checks against the design (SR-013) and the categories
+
+- **Category 1:** type and file moves only. The runtime path of the conversation read and the panel's code are unchanged, which IMP-34 (258/258, including the conversation service and the page routes) and IMP-38 (Lead Radar builds and resolves the subpath from the packed tarball) confirm.
+- **Categories 4 and 7:** the port now lives with its asker, as DESIGN Case 45 and the design's dependency table say. The implementer imports it in the platform → communication direction the composition already had.
+- **Category 9:** the old type is removed with no shim.
+- **Category 5 (dependency graph):** I used the project checker's output for `4718ef655c` (`ir005-module-cycles.log`; `--ticket` and strict, base and target `ef4ec629c4`). I did not rerun it: the machine load was 135, and `8df182beca` changes docs only.
+  - New reciprocal folder pairs: 0. The four DR-001 pairs are gone; IMP-31 reproduced them first.
+  - The frontend SDK keeps its one pre-existing pair (`2/2/1 -> 3/3/1`).
+  - The new folder edges are the planned ones: `application-agent-communication/domain → run-history/projection` (the port's types, DS-F3), and `application-platform/{execution,runtime} → application-agent-communication/domain` (the design's direction).
+  - The edges `application-platform/execution → run-history/projection` and `application-agent-communication/services → application-platform/execution` are gone.
+
+### Candidate C-R7-1: group membership differs from the design's table (Reject as a finding; follow-up FU-011)
+
+- **What differs:** the design's DR-001 table says the folder group membership stays 77 / 240 / 273. It is 77 / 241 / 274, because `application-agent-communication/domain`, which was in no group, joins at depths 2 and 3.
+- **The cycle:** `communication/domain → run-history/projection → agent-execution/domain → agent-execution/backends → application-agent-tools/services → application-orchestration/services → application-platform/execution → communication/domain`.
+  - I checked at `ef4ec629c4` that the five middle edges already exist on the base. Each named import is present: `history-run-events.ts`, `agent-run-context.ts`, `application-agent-tool-composer.ts`, `application-agent-tool-gateway.ts`, `application-agent-target-authorization-service.ts`.
+  - The two edges this ticket adds are both planned ones with the right owner: run-history owns the window types, and the platform implements the port.
+- **Decision:** no reciprocal pair, and the strict check exits 0. The project rule (Case 45: longer cycles closed by edges that already existed go to a follow-up) applies, and moving the port to `services/` would only hide the new member. So this is a follow-up, FU-011, bundled with FU-010, with no score deduction.
+- **Design doc:** the design table's "membership unchanged" sentence is now inaccurate. That is a design-doc correction for the Solution Designer or delivery's doc sync, not code.
+
+### Delivery's merge `22179edc85` (context)
+
+`origin/personal` `ef4ec629c4` (autobyteus-98: the module-cycle checker, TESTING.md, three one-line type imports). It touches none of this ticket's changed files (`git diff --name-only` intersection is empty). It is delivery's integration, and delivery reruns strict mode on the integrated commit.
+
+### Checks reused
+
+- IMP-31..IMP-39 as recorded:
+  - SDK 15/14/43 with the type tests
+  - server typecheck 860 = baseline
+  - server 258/258
+  - devkit 116/116
+  - verify-packed
+  - Lead Radar on the packed tarballs: typecheck, 256 tests, build
+  - web typecheck 85 = baseline, licensing, hygiene
+- Nothing was rerun: the code these checks exercise has not changed since. The handoff records machine loads of 55–138 during the runs ("per the founder's word"). I note it here without making it a finding.
+
+### For API/E2E
+
+Rerun only where the files meet, as the design says:
+- the panel's entry import (the subpath from the packed SDK in Lead Radar's page)
+- the conversation read (CONV cases that read history)
+
+## Implementation Review Round 6 (CRR-006, superseded by CRR-008): IR-004
 
 Result: **Pass** with one `Low` (CR-009, category 8). Category 8 scores 9.5; every other category scores 10.
 
@@ -389,7 +450,9 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ## Latest Authoritative Result
 
-CRR-006 (implementation review of IR-004): **Pass**. One `Low`: CR-009 (category 8, doc comment placement). Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). CR-008 resolved; base merge `9615304e19` verified. Recommended recipient: `/api_e2e_engineer`.
+CRR-008 (implementation review of IR-005, the SR-013 folder-cycle repair): **Pass**. No new finding. CR-009 (Low, category 8, Lead Radar) is still open. Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). The new folder-group member is follow-up FU-011 (with FU-010), with no deduction. Recommended recipient: `/api_e2e_engineer`, to rerun where the files meet (the panel's subpath import, the conversation read).
+
+CRR-006 (implementation review of IR-004, superseded): **Pass**. One `Low`: CR-009 (category 8, doc comment placement). Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). CR-008 resolved; base merge `9615304e19` verified. Recommended recipient: `/api_e2e_engineer`.
 
 CRR-005 (failure-origin review of API-REV-002 F-6, superseded): **Fail**, `Local Fix` (CR-008, implementation, Lead Radar). Origin: an implementation defect (two 1.1.0 stop texts kept, contradicting the new chat instructions); review gap. Code score effect: category 1 = 7 (CR-008). Recommended recipient: `/implementation_engineer`.
 

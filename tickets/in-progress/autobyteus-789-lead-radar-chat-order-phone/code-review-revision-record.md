@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-002, F-6 only) | Pass (CRR-004) | Fail (Local Fix) | CR-008 |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-004: CR-008 fix + SR-012 base merge) | Fail (CRR-005) | Pass (one Low) | CR-008 (resolved), CR-009 (Low) |
 | CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-003 Pass (cumulative, 27 durable paths) | Pass (CRR-006) | Pass | none (CR-009 Low carried from source review) |
+| CRR-008 | `code-review-report.md` | Implementation Review, round 7 (IR-005: SR-013 folder-cycle repair for delivery DR-001, targeted delta) | Pass (CRR-006/007) | Pass (one Low carried) | CR-009 (Low, open); C-R7-1 → FU-011 |
 
 ## Revision Entries
 
@@ -204,3 +205,26 @@ None.
   - Release notes must cover contract 6 → 7.
   - The SDK 0.4.0 bump is made at release.
   - The branch workflow and the published consumer are not yet confirmed.
+
+### CRR-008 — Implementation review of IR-005: the DR-001 folder-cycle repair
+
+- Canonical review report updated: `code-review-report.md` (section "Implementation Review Round 7 (CRR-008)")
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Targeted Delta Review` of `4718ef655c` (8 files, type and file moves only), with category 5 re-scored from the module-cycle checker's output (`ir005-module-cycles.log`, `--ticket` and strict, base and target `ef4ec629c4`)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-005, IMP-31..IMP-39); delivery DR-001
+- Relevant solution revision IDs: `SR-013`
+- Relevant architecture-review revision IDs: `ARCH-REV-005`
+- Relevant implementation revision IDs: `IR-005` (AutoByteus `4718ef655c`, docs `8df182beca`; Lead Radar unchanged `01b4d07`)
+- Relevant API/E2E revision IDs: `API-REV-003` (context)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-006 source; CRR-007 tests)
+- Current authoritative result: Pass, with one Low carried
+- What changed in the review result and why: the two placements behind DR-001's four reciprocal pairs moved as SR-013 designed. The agent-chat entry is now inside its folder, and the conversation history port is declared beside its asker. The checker reports 0 new pairs in both modes, and no stale name or path is left.
+- Supported product scenario / material-premise basis changes: one design premise was off ("group membership unchanged 77/240/273"; actual 77/241/274). C-R7-1 rejects it as a finding: the cycle is closed by five pre-existing edges, verified on the base, so Case 45 makes it a follow-up (FU-011 with FU-010). The design table needs a doc correction.
+- New or remaining finding IDs: CR-009 (Low, category 8, open)
+- Material score or classification changes: none (category 8 = 9.5, others 10)
+- Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
+- Remaining risks or uncertainty:
+  - API/E2E reruns only where the files meet: the subpath import from the packed SDK and the conversation read.
+  - Delivery reruns strict mode on the integrated commit.
+  - The implementation checks ran at high machine load (recorded).
