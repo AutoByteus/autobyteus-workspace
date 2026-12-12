@@ -17,7 +17,7 @@
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Relevant Solution / Architecture Revision IDs (round 4): `SR-008`, `SR-009`; `ARCH-REV-003`, `ARCH-REV-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-010` (failure-origin review of API-REV-005 F-7, delivery DR-003; CRR-009 is the test-code review of the API-REV-004 delta; CRR-008 is the implementation review of IR-005: the SR-013 folder-cycle repair for delivery DR-001; CRR-007 is the proportional test-code review in `api-e2e-test-review-report.md`; CRR-006 is the implementation review of IR-004: CR-008 fix and the SR-012 base merge; CRR-005 is the failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
+- Current Code Review Revision ID: `CRR-011` (implementation review of IR-006: the CR-010 fix; CRR-010 is the failure-origin review of API-REV-005 F-7, delivery DR-003; CRR-009 is the test-code review of the API-REV-004 delta; CRR-008 is the implementation review of IR-005: the SR-013 folder-cycle repair for delivery DR-001; CRR-007 is the proportional test-code review in `api-e2e-test-review-report.md`; CRR-006 is the implementation review of IR-004: CR-008 fix and the SR-012 base merge; CRR-005 is the failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
 - Current Review Round: 7
 - Round-7 trigger: implementation engineer, IR-005 (AutoByteus `codex/autobyteus-789-api-e2e`: repair `4718ef655c`, docs `8df182beca`, on `1fca4e1566`, which carries delivery's merge `22179edc85` of `origin/personal` `ef4ec629c4`; Lead Radar unchanged at `01b4d07`). Design SR-013, ARCH-REV-005 Pass.
 - Round-7 Review Scope: `Targeted Delta Review` of the 8 files of `4718ef655c` (two type and file moves the design names, no runtime change), with category 5 (dependency graph) re-scored from the module-cycle checker's output. Evidence for everything else is carried from CRR-006.
@@ -39,7 +39,46 @@
 - Round-5 trigger: API/E2E engineer, API-REV-002 Fail (87%), focused failure-origin review of F-6 only. AutoByteus `992cd115a4` (code = IR-003 `42c2c678ee`); Lead Radar `9ba0f15` (code = `ca6e1a3`; tests only on top)
 - Delivery fields: N/A
 
-## Failure-Origin Review Round 8 (CRR-010, latest authoritative result): API-REV-005 F-7 (delivery DR-003)
+## Implementation Review Round 9 (CRR-011, latest authoritative result): IR-006, the CR-010 fix
+
+Result: **Pass**. CR-010 is resolved. CR-009 (Low, category 8, Lead Radar, unchanged at `2bab84a`) stays open. Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). Review scope: `Targeted Delta Review` of `5520d355c8`, which is within CR-010's file and behavior (one handler in `agent-chat.ts`, its tests, and the test script).
+
+### CR-010 (resolved)
+
+- **The fix:** `connect`'s `onClose` (`agent-chat.ts:163-176`) now runs `void settle(true)` for every close of the current connection. `BINDING_ENDED` keeps its own steps (ended, `endTurn`, the Stopped line) before that same read.
+  - `connection` is set to `null` first, so `settle`'s `catchUp || !connection` takes the page's `working` and ends the turn when the page is not working. That is DS-F4's catch-up rule.
+  - For `BINDING_ENDED` the effect is unchanged: the old `settle()` also ran with no connection.
+- **Paths traced:**
+  - *Custom send with a refused attach.* `fail()` rejects `ready` and later emits the close (`application-agent-connection.ts:84-91`). The existing SDK test "standard establishment failure settles ready, error, and close once" covers it, and the wire trace `CLOSED ESTABLISHMENT_FAILED` matches. The handler then reads once.
+  - *Load.* The same handler covers it.
+  - *Transport drop after READY.* The same handler covers it.
+  - *The panel's own `disconnect()`.* It releases its listeners before `close()` (`:114-118`), so it never triggers a settle.
+  - *Generation change.* `settle` returns when the generation has changed.
+- **No new machinery:** no reconnect, no resend, no timer.
+- **`defaultSend` keeps its behavior:** a connect failure rejects the send, `sendText` shows the error box and restores the input, and the later catch-up keeps that local item (test 3).
+- **Tests:** `tests/agent-chat-controller.test.mjs` (3 cases) drives `mountAgentChat` with a fake `agentCommunication`, a scripted connection and a minimal fake DOM (`tests/agent-chat-fake-dom.mjs`).
+  - The assertions check what DS-F4 defines: Working off, the stored failure shown, one send, one catch-up read, no reconnect.
+  - IMP-40: tests 1 and 2 fail on the unfixed panel ("expected false, actual true"). IMP-41: 46/46 plus the type tests.
+  - IMP-43: Lead Radar `2bab84a` on the packages packed from the fix gets the fix, and its typecheck, 256 tests and build pass.
+  - I did not rerun these: they cover exactly this commit.
+- **Dependencies:** none changed (one handler line, two test files). IMP-42's `--ticket` check exits 0 when run from a clean detached worktree. Strict mode belongs to delivery after its base refresh (`origin/personal` is now `5e81330a61`).
+
+### Candidates
+
+- **C-R9-1, Known Risk 8** (a dropped connection while the stored turn still works leaves the panel Working until the next read): **Reject as a finding; follow-up FU-014.**
+  - This is not the CR-010 defect. CR-010 is a turn that has *ended* and never shows; that is now fixed.
+  - A reconnect policy is not in DS-F4, so it is a design decision.
+  - The fix makes this case no worse: before it, the panel never re-read at all.
+- **C-R9-2, Known Risk 6** (the catch-up read can win the race with the native `turn_failure` recorder, so Working ends but the failure line shows only at the next read): **carried as already recorded.**
+  - In F-7's path the binding had already ended after the failure was stored (`API-07-r5-delay.log`: 5 `TURN_FAILURE`s before the close).
+  - API/E2E checks the native panel after the settle, as Known Risk 6 says.
+
+### Release note (unchanged from CRR-010)
+
+- The SDK stays at 0.4.0 on the branch.
+- Delivery publishes the fix as a new patch (for example 0.4.1), without overwriting 0.4.0, and moves Lead Radar's dependency onto it before the v1.2.0 tag.
+
+## Failure-Origin Review Round 8 (CRR-010, superseded by CRR-011): API-REV-005 F-7 (delivery DR-003)
 
 Result: **Fail**. `Local Fix`, owned by implementation, in the frontend SDK chat panel (CR-010). This is this ticket's code (AC-005, AC-014; DS-F4), not a prerequisite or a follow-up.
 
@@ -530,7 +569,9 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ## Latest Authoritative Result
 
-CRR-010 (failure-origin review of API-REV-005 F-7, DR-003): **Fail**, `Local Fix` owned by implementation (CR-010, High, category 1). The frontend SDK chat panel ignores a refused connect after an accepted custom send, so it stays Working and never reads the stored failure. Origin: an implementation defect since IR-001, and a review gap. Code score effect: category 1 = 7, category 8 = 9.5 (CR-009), the others 10. A new SDK patch release is needed (0.4.0 is published), and Lead Radar must depend on it before its v1.2.0 tag. Recommended recipient: `/implementation_engineer`.
+CRR-011 (implementation review of IR-006, the CR-010 fix): **Pass**. CR-010 resolved; CR-009 (Low, category 8, Lead Radar) still open. Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). Follow-up added: FU-014 (panel reconnect policy, Known Risk 8). Recommended recipient: `/api_e2e_engineer` (UI-789-02, the UI-789-01 five-error round, `api-07-dr003.sh`).
+
+CRR-010 (failure-origin review of API-REV-005 F-7, DR-003, superseded): **Fail**, `Local Fix` owned by implementation (CR-010, High, category 1). The frontend SDK chat panel ignores a refused connect after an accepted custom send, so it stays Working and never reads the stored failure. Origin: an implementation defect since IR-001, and a review gap. Code score effect: category 1 = 7, category 8 = 9.5 (CR-009), the others 10. A new SDK patch release is needed (0.4.0 is published), and Lead Radar must depend on it before its v1.2.0 tag. Recommended recipient: `/implementation_engineer`.
 
 CRR-008 (implementation review of IR-005, the SR-013 folder-cycle repair, superseded): **Pass**. No new finding. CR-009 (Low, category 8, Lead Radar) is still open. Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). The new folder-group member is follow-up FU-011 (with FU-010), with no deduction. Recommended recipient: `/api_e2e_engineer`, to rerun where the files meet (the panel's subpath import, the conversation read).
 
