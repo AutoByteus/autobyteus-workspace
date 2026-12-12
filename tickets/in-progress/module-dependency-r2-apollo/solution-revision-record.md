@@ -5,3 +5,6 @@ Initial baseline here; prior N/A. User's Round 2 yes, previous FU-001 and remeas
 
 ## SR-002 · Design · 2026-12-12
 SR-001 approved (e29838d7cf) unchanged; design N/A → Architecture Design Complete. No finding or changed product behavior. UC-001–004, REQ-001–003, AC-001–003; appended architecture investigation A1–5 and wrote design-spec.md. Narrow field-definition relocation; type-probe correction before handoff, unused string-only test path replaced with production callback in tests. No Product or supplements. Small / Low per completed design. No previous review of this increment. No design blockers; real application checks downstream. Route and next action: solution-handoff.md.
+
+## SR-003 · Evidence / user-requested independent review · 2026-12-12
+“Send for architecture review please” after implementation f625bc712c. Prior SR-002 Small/Low direct implementation already underway → independent architecture review requested before finalization. Same SR-001 approved UC-001–004, REQ-001–003, AC-001–003 and unchanged SR-002 design. No scope, approval, technical classification, supplement or validation changes. No prior architecture report for this increment. Route: architecture-review-request.md. Await review and address findings; no duplicate implementation.
