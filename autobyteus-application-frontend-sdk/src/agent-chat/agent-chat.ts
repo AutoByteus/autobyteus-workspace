@@ -167,8 +167,11 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
           ended = true;
           if (model.working) model.endTurn();
           if (stopRequested) { stopRequested = false; model.addLocal({ kind: "stopped" }); }
-          void settle();
         }
+        // Any close, the refused attach (ESTABLISHMENT_FAILED) and a dropped transport included: events may have been
+        // missed, so the stored page is the truth (its working fact; a turn that ended shows as stored). Read once; no
+        // reconnect. A default send that failed to connect still shows its own error (`sendText`).
+        void settle(true);
         draw();
       }),
     ];
