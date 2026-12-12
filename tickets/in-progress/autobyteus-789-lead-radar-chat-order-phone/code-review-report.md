@@ -17,8 +17,8 @@
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Relevant Solution / Architecture Revision IDs (round 4): `SR-008`, `SR-009`; `ARCH-REV-003`, `ARCH-REV-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-005` (failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
-- Current Review Round: 5 (failure-origin, F-6 only)
+- Current Code Review Revision ID: `CRR-006` (implementation review of IR-004: CR-008 fix and the SR-012 base merge; CRR-005 is the failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
+- Current Review Round: 6
 - Review Scope: `Full Re-Audit` of the IR-003 delta. It changes the event spine (projection, subscription), a shared type (`TeamAgentEvent`), the native restore in `autobyteus-ts`, and the Lead Radar launch and run-end rules, beyond the files of CR-003..CR-006. All structural checks were rerun on the delta; evidence for unchanged code is carried from CRR-001/CRR-002
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (round 1, Fail, confidence 76%)
@@ -31,11 +31,52 @@
 - Trigger (round 4): implementation engineer, IR-003 (AutoByteus `42c2c678ee` on `10ee21e974`, docs `339712526f`; Lead Radar `ca6e1a3` on `7f027b8`)
 - Round-3 trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
 - Prior Review Round Reviewed: 3 (`CRR-003`, Fail)
-- Latest Authoritative Round: 5 (`CRR-005`)
+- Latest Authoritative Round: 6 (`CRR-006`)
+- Round-6 trigger: implementation engineer, IR-004. Lead Radar `6d7e094` on `9ba0f15`; AutoByteus `4eabec4962` (docs), merge `9615304e19` of `origin/personal` `c76435dee5` (autobyteus-810), `5016c5cb52` (docs and evidence)
+- Round-6 Review Scope: `Targeted Delta Review` of CR-008's files, plus a base-merge review: the conflict resolutions, the meeting-point edits, and the rerun plan against the four places the sides meet
 - Round-5 trigger: API/E2E engineer, API-REV-002 Fail (87%), focused failure-origin review of F-6 only. AutoByteus `992cd115a4` (code = IR-003 `42c2c678ee`); Lead Radar `9ba0f15` (code = `ca6e1a3`; tests only on top)
 - Delivery fields: N/A
 
-## Failure-Origin Review Round 5 (CRR-005, latest authoritative result): F-6
+## Implementation Review Round 6 (CRR-006, latest authoritative result): IR-004
+
+Result: **Pass** with one `Low` (CR-009, category 8). Category 8 scores 9.5; every other category scores 10.
+
+### CR-008 (resolved)
+
+Lead Radar `6d7e094`:
+- `agent.md:55` now reads "This ends the first search: write nothing more in this turn. When the user writes to you in the chat later, that is new work: use the tools as "The chat" below describes."
+- The first `submit_drafts` reply is now `${n} drafts saved. ${FIRST_SEARCH_COMPLETE}` ("The first search is complete: end this turn now and write nothing more in it. When the user writes in the chat later, use the tools as the chat asks.").
+- `tests/agent-instructions.test.ts` checks that neither text contains the old stop phrases and pins the new wording; `search-result-service.test.ts` asserts the exact reply.
+- No other behavior changed: `searches.complete`, "N drafts added." and the refusals are untouched (diff checked).
+- The live proof is API-10n on native, which API/E2E reruns.
+
+### CR-009 — The new constant separates `eligibleResults` from its doc comment (Low, category 8)
+
+`search-result-service.ts:23-35`: `FIRST_SEARCH_COMPLETE` and its comment were inserted between the existing doc comment of `eligibleResults` ("The recorded `posts` results a lead may come from …") and the function. That comment now sits on top of the constant's own comment, so editors and readers attach it to the wrong declaration. Required action: move the constant (with its comment) above that doc comment, or below `eligibleResults`. Local readability only; it does not block the pass.
+
+### Base merge `9615304e19` (autobyteus-810, SR-012)
+
+- Conflict resolutions (`git show --cc`):
+  - `application-client.ts` keeps 810's `ApplicationBackendClient<D>` / `ApplicationClient<D>` and adds `readConversation`, `reopen` and `interrupt` to the `agentCommunication` type and to the object. Their behavior is unchanged: the same `conversations()` guard.
+  - `index.ts` keeps both export lists.
+  - `package.json` takes 810's build filter and keeps this ticket's conversation test file.
+  - The devkit test change is a comment only.
+- Meeting-point edits:
+  - `typed-backend-calls.type-test.ts` mounts the chat with a typed client and types the three conversation calls.
+  - The `starter-0.2.0` fixture and the worker stack-report fixture declare frontend contract "7". I checked this cross-ticket decision. It follows this ticket's approved clean cut (contract 6→7), and SR-012 restates it ("the frontend SDK contract stays 7; 810 left it at 6"). The merged tree has no remaining "6" declaration: the devkit template declares "7", and the validators use `APPLICATION_FRONTEND_SDK_CONTRACT_VERSION`. Consequence for the release notes: a project made with the 0.2.0/0.3.0 starter must declare contract "7" when it moves to this SDK. 810's AC-008 test name still says "unchanged", with an in-test comment naming the one-line difference (not a finding).
+- Rerun plan against the four places the sides meet:
+  1. Whole-tree checks: server typecheck 860 and web 85, both equal to baseline; SDK builds and type tests; verify-packed.
+  2. Hand-resolved files: SDK 43/43 including type tests; devkit 116/116.
+  3. This ticket's tests whose code the base changed (810 changed `build-application-platform-runtime.ts`, `create-application-orchestration-services.ts`, the worker supervisor/entry and launcher, and the SDK types): server application units, app-data migrations and architecture tests 1474/1474 (IMP-30); application-backend integration and boundaries 68/68; Lead Radar on the merged SDK 256 and validate (IMP-29); the three apps.
+  4. Incoming 810 tests on code this ticket changed: the typed-backend type test, devkit (starter 0.2.0), worker stack report, framework boundaries.
+  Covered. The standalone host and 810's typed examples and starter against this SDK are API/E2E's overlap cases (SR-012).
+- Recorded deviation (SDK 0.4.0 and the compatibility row deferred to RELEASE.md Steps 1-2): the reason holds. `pnpm application-sdk:version` sets the versions, the starter ranges and the devkit minimum together, and the row's minimum, "this ticket's release", does not exist yet. A bump by hand would pin the devkit minimum to a node that cannot run contract 7. This is for delivery's release step; not a finding.
+
+### Docs impact (for delivery)
+
+Release notes: existing contract-6 projects must declare frontend contract "7" with SDK 0.4.0. The CRR-004 note on `application_communication_model.md` (the ERROR turn-end rule) still stands.
+
+## Failure-Origin Review Round 5 (CRR-005, superseded by CRR-006): F-6
 
 Scope: F-6 only, as requested. F-5 was withdrawn by the founder's decision (DEC-019/SR-011, model adherence, not an app issue). F-1..F-4 were rechecked as resolved by API/E2E. No other case is reviewed here.
 
@@ -348,7 +389,9 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ## Latest Authoritative Result
 
-CRR-005 (failure-origin review of API-REV-002 F-6): **Fail**, `Local Fix` (CR-008, implementation, Lead Radar). Origin: an implementation defect (two 1.1.0 stop texts kept, contradicting the new chat instructions); review gap. Code score effect: category 1 = 7 (CR-008). Recommended recipient: `/implementation_engineer`.
+CRR-006 (implementation review of IR-004): **Pass**. One `Low`: CR-009 (category 8, doc comment placement). Score: category 8 = 9.5, all others 10; overall 10.0 (9.95). CR-008 resolved; base merge `9615304e19` verified. Recommended recipient: `/api_e2e_engineer`.
+
+CRR-005 (failure-origin review of API-REV-002 F-6, superseded): **Fail**, `Local Fix` (CR-008, implementation, Lead Radar). Origin: an implementation defect (two 1.1.0 stop texts kept, contradicting the new chat instructions); review gap. Code score effect: category 1 = 7 (CR-008). Recommended recipient: `/implementation_engineer`.
 
 CRR-004 (implementation review of IR-003, superseded): **Pass**. Score 10/10 in every category; no open findings (CR-003, CR-004 resolved; CR-005, CR-006 resolved as designed in SR-008/SR-009). Recommended recipient: `/api_e2e_engineer`.
 

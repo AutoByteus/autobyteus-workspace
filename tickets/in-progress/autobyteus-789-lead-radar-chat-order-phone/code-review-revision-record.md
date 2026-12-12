@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API/E2E round 1 Fail, F-1..F-4) | Pass | Fail (Design Impact + Local Fix) | CR-003, CR-004, CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003, full re-audit of the delta) | Fail (CRR-003) | Pass | CR-003..CR-006 (resolved) |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-002, F-6 only) | Pass (CRR-004) | Fail (Local Fix) | CR-008 |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-004: CR-008 fix + SR-012 base merge) | Fail (CRR-005) | Pass (one Low) | CR-008 (resolved), CR-009 (Low) |
 
 ## Revision Entries
 
@@ -149,3 +150,30 @@ None.
 - Material score or classification changes: category 1 10 → 7
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the replay proves the cause, not a fix. The rerun of API-10n on native, plus the Codex chat case, decides. Model adherence beyond the contradiction remains a model matter (as DEC-019 decided for ages).
+
+### CRR-006 — Implementation review of IR-004: CR-008 resolved; the autobyteus-810 base merge verified
+
+- Canonical review report updated: `code-review-report.md` (section "Implementation Review Round 6 (CRR-006)")
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` (CR-008's files) plus the base-merge review (conflict resolutions, meeting-point edits, rerun plan against the four places the sides meet)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-004); CR-008; SR-012
+- Relevant solution revision IDs: `SR-012`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-004` (Lead Radar `6d7e094`; AutoByteus `4eabec4962`, merge `9615304e19`, `5016c5cb52`)
+- Relevant API/E2E revision IDs: `API-REV-002` (context)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-005)
+- Current authoritative result: Pass with one Low
+- What changed in the review result and why: the CR-008 wording now ends only the first search's turn, is pinned by tests, and changes no behavior. The merge keeps 810's typed client and adds this ticket's conversation members. The contract-7 fixture decision follows the approved clean cut (no contract-6 declaration remains). The reruns cover all four meeting places. The SDK version deferral to the release step holds. A new Low: CR-009, a doc comment separated from its function.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-008 | Open (High, Local Fix) | Resolved | IR-004 Lead Radar `6d7e094` | `agent.md:55` and `FIRST_SEARCH_COMPLETE` limit the stop to the first turn; `agent-instructions.test.ts` forbids the old phrases; live proof on native is API-10n (API/E2E) |
+
+- New or remaining finding IDs: CR-009 (Low, category 8, open; passes the bar)
+- Material score or classification changes: category 1 7 → 10; category 8 10 → 9.5
+- Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
+- Remaining risks or uncertainty: model adherence on native is shown only by the API-10n rerun. Release notes must tell contract-6 projects to declare "7". The SDK version bump belongs to the release step.
