@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","id":1,"result":{"exposures":{"supportedExposures":{"queries":true,"commands":true,"routes":true,"graphql":true,"notifications":true,"eventHandlers":false,"webSockets":false},"queries":["price"],"commands":[],"routes":[],"webSocketRoutes":[],"graphql":false,"notifications":true,"eventHandlers":[],"agentTools":[]}}}
+{"jsonrpc":"2.0","id":2,"error":{"message":"unknown sku: zzz"}}
+{"jsonrpc":"2.0","id":3,"result":{"sku":"a","price":1}}
+{"jsonrpc":"2.0","id":4,"result":{"stopped":true}}
