@@ -17,8 +17,8 @@
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`, `IR-003`
 - Relevant Solution / Architecture Revision IDs (round 4): `SR-008`, `SR-009`; `ARCH-REV-003`, `ARCH-REV-004`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004` (implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
-- Current Review Round: 4
+- Current Code Review Revision ID: `CRR-005` (failure-origin review of API-REV-002 F-6; CRR-004 is the implementation review of IR-003; the CRR-003 failure-origin section and the CRR-002 implementation-review sections below are kept as context)
+- Current Review Round: 5 (failure-origin, F-6 only)
 - Review Scope: `Full Re-Audit` of the IR-003 delta. It changes the event spine (projection, subscription), a shared type (`TeamAgentEvent`), the native restore in `autobyteus-ts`, and the Lead Radar launch and run-end rules, beyond the files of CR-003..CR-006. All structural checks were rerun on the delta; evidence for unchanged code is carried from CRR-001/CRR-002
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (round 1, Fail, confidence 76%)
@@ -31,10 +31,39 @@
 - Trigger (round 4): implementation engineer, IR-003 (AutoByteus `42c2c678ee` on `10ee21e974`, docs `339712526f`; Lead Radar `ca6e1a3` on `7f027b8`)
 - Round-3 trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
 - Prior Review Round Reviewed: 3 (`CRR-003`, Fail)
-- Latest Authoritative Round: 4 (`CRR-004`)
+- Latest Authoritative Round: 5 (`CRR-005`)
+- Round-5 trigger: API/E2E engineer, API-REV-002 Fail (87%), focused failure-origin review of F-6 only. AutoByteus `992cd115a4` (code = IR-003 `42c2c678ee`); Lead Radar `9ba0f15` (code = `ca6e1a3`; tests only on top)
 - Delivery fields: N/A
 
-## Implementation Review Round 4 (CRR-004, latest authoritative result)
+## Failure-Origin Review Round 5 (CRR-005, latest authoritative result): F-6
+
+Scope: F-6 only, as requested. F-5 was withdrawn by the founder's decision (DEC-019/SR-011, model adherence, not an app issue). F-1..F-4 were rechecked as resolved by API/E2E. No other case is reviewed here.
+
+- Failing case: API-10n (UC-007, UC-012; AC-003, AC-007). Native runtime, real `gpt-5.4-mini`, controlled Tavily. A finished search with four drafts, then two chat messages: "Reorder my list with the oldest dated post first and undated posts last." and "Rewrite the first reply draft shorter, at most two sentences."
+- Command: `RUN_LIVE_PROVIDER_TESTS=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault node evidence/api-e2e/scripts/api-10n-real-model.mjs --reverse` (also `--question`), from the AutoByteus API/E2E worktree on a built server and the 1.2.0 package.
+- Expected: `rank_leads` with the asked order, and `rewrite_drafts` with a shorter draft. Observed: both messages are accepted and present at inference. The model answers with 0 characters, no function call and `finish: stop`, both times. The leads, order and drafts are unchanged (`API-10n-reverse.log:88-109, 161-165`). A plain question got a 422-character answer (`API-10n-question.log`); requests that needed tools stayed silent.
+
+### CR-008 — The first search's "stop" instructions are still in force in the chat (F-6)
+
+- Severity `High`, category 1. Protects UC-007 / AC-007 (another order) and UC-012 / AC-003 (rewrite drafts) on a supported runtime and model (the native runtime with a real model; the slot's model is user-configurable).
+- Problem: two texts from 1.1.0, written when a search had no chat, tell the agent never to act again after the first search:
+  - Lead Radar `src/backend/services/search-result-service.ts:217` (`submitDrafts`, first call): the tool reply "`… drafts saved. The search is complete; do not call any more tools.`". It stays in the run's context for the whole conversation; it is the tool result shown in every chat request (`API-10n-reverse.log:89, 99`).
+  - `src/agents/lead-radar/agent.md:55` (step 5): "This ends the search; write nothing after it."
+  This ticket added the chat section (`agent.md:57-67`), which asks for `rank_leads`, `rewrite_drafts` and `submit_drafts` after the first search. Both stop texts were kept unchanged (both are at `bbf2ced`: `search-result-service.ts:186`, `agent.md:46`). The agent's instructions now contradict each other, and the native model follows the stop: it ends each chat turn with nothing.
+- Evidence for the cause: the engineer replayed the same captured requests outside the app (`API-10n-reverse.log:170-175`). Unchanged, the model stops silently. With only the two stop clauses limited to the first search's turn, it calls `search_tools` / `call_tool`. This isolates the two texts as the cause; it is diagnostic, not proof of a product fix. Codex passed the same chat with the same text (`API-10-live-codex-chat-r2.log`), so it is a contradiction that one model resolves and another does not, not a stream or framework defect. Nothing in the evidence shows the stream dropping generated events.
+- Origin: implementation defect in this ticket's change. The design's file mapping gives `agent.md` "chat behaviour" to implementation, and the stop texts are agent-facing wording, not app behavior. Review gap: yes. CRR-001 read `agent.md:30-80`, including line 55, for the tool calls (CR-001) and did not see that the kept stop clause contradicts the new chat section.
+- Required action (implementation, Lead Radar):
+  1. Limit both texts to the first search's turn, without changing what the app does. The `submitDrafts` first-call reply should say the first search is complete and the agent should end this turn. `agent.md` step 5 should say this ends the first search, so the agent writes nothing more in this turn. Both must make clear that chat messages that come later may use the tools as "The chat" says.
+  2. Add a check to `tests/agent-instructions.test.ts` that no instruction or tool reply forbids tools after the first search (pin the new wording).
+  3. Leave every other behavior alone: `searches.complete`, the "N drafts added." reply in the chat, and the refusal texts.
+- Scope: this ticket (AC-003, AC-007 in scope). No requirement or design change.
+- Classification: `Local Fix`, implementation-owned. Then source review (targeted delta) and the API-10n rerun on native, plus the Codex chat case to show nothing regressed.
+
+### Score rationale affected
+
+CRR-004's category 1 drops from 10 to 7 (CR-008 open). The other categories are unchanged. There is no new scorecard for a failure-origin round.
+
+## Implementation Review Round 4 (CRR-004, superseded by CRR-005)
 
 Result: **Pass**. Score 10 in every category; no open findings.
 
@@ -319,7 +348,9 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ## Latest Authoritative Result
 
-CRR-004 (implementation review of IR-003): **Pass**. Score 10/10 in every category; no open findings (CR-003, CR-004 resolved; CR-005, CR-006 resolved as designed in SR-008/SR-009). Recommended recipient: `/api_e2e_engineer`.
+CRR-005 (failure-origin review of API-REV-002 F-6): **Fail**, `Local Fix` (CR-008, implementation, Lead Radar). Origin: an implementation defect (two 1.1.0 stop texts kept, contradicting the new chat instructions); review gap. Code score effect: category 1 = 7 (CR-008). Recommended recipient: `/implementation_engineer`.
+
+CRR-004 (implementation review of IR-003, superseded): **Pass**. Score 10/10 in every category; no open findings (CR-003, CR-004 resolved; CR-005, CR-006 resolved as designed in SR-008/SR-009). Recommended recipient: `/api_e2e_engineer`.
 
 CRR-003 (failure-origin, superseded):
 

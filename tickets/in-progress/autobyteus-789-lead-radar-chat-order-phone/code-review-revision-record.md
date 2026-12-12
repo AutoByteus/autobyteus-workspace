@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, targeted delta) | Fail (Local Fix) | Pass | CR-001, CR-002 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API/E2E round 1 Fail, F-1..F-4) | Pass | Fail (Design Impact + Local Fix) | CR-003, CR-004, CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003, full re-audit of the delta) | Fail (CRR-003) | Pass | CR-003..CR-006 (resolved) |
+| CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-002, F-6 only) | Pass (CRR-004) | Fail (Local Fix) | CR-008 |
 
 ## Revision Entries
 
@@ -121,3 +122,30 @@ None.
 - Material score or classification changes: category 1 7 → 10; all categories 10
 - Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
 - Remaining risks or uncertainty: Known Risk 6 (newest-page read before `whenPersisted`); AC-011 on Codex live; the Codex failed-turn case; Claude Known Risk 1. Docs sync: `application_communication_model.md` should describe the new `ERROR` turn-end rule.
+
+### CRR-005 — Failure-origin review of API-REV-002 F-6: the first search's stop texts block the chat
+
+- Canonical review report updated: `code-review-report.md` (section "Failure-Origin Review Round 5 (CRR-005)")
+- Review entry point and round: API/E2E Failure-Origin Review, round 5 (F-6 only)
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-002); F-6, case API-10n (AC-003, AC-007)
+- Relevant solution revision IDs: `SR-009`, `SR-011` (DEC-019, F-5 withdrawn)
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002` (AutoByteus `992cd115a4`; Lead Radar `9ba0f15`)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: Fail, Local Fix (CR-008), implementation-owned
+- What changed in the review result and why: the native real-model chat stops silently because two 1.1.0 texts, kept by this ticket, forbid action after the first search: the `submitDrafts` reply "The search is complete; do not call any more tools." (`search-result-service.ts:217`) and `agent.md:55` "write nothing after it". They contradict the chat section this ticket added. A replay that limits only those two texts to the first turn produces tool calls (`API-10n-reverse.log:170-175`). Review gap in CRR-001.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003..CR-006 | Resolved (CRR-004) | Still resolved | API-REV-002 | F-1..F-4 resolved on recheck by API/E2E, including the Codex upgrade |
+
+- New or remaining finding IDs: CR-008 (High, category 1, Local Fix). (CR-007 not used.)
+- Material score or classification changes: category 1 10 → 7
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the replay proves the cause, not a fix. The rerun of API-10n on native, plus the Codex chat case, decides. Model adherence beyond the contradiction remains a model matter (as DEC-019 decided for ages).
