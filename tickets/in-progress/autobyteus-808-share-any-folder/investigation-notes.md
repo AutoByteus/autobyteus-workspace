@@ -1,0 +1,86 @@
+# Investigation Notes: autobyteus-808
+
+## Investigation Meta
+
+- Package identifier: `autobyteus-808-share-any-folder`
+- Request / ticket: Project Task autobyteus-808
+- Workspace root: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder`
+- Repository mode: Git
+- Task worktree / branch: the above, `codex/autobyteus-808-share-any-folder`
+- Resolved base: `origin/personal` at `a8d348cd22` (fetched 2026-12-12)
+- Finalization target: `origin/personal`
+- Extensions repository (the computer-engine package): `/Users/normy/autobyteus_org/autobyteus-extensions`, `main` at `ac4ed3d`; a ticket branch is created at design time
+- Bootstrap result: OK
+- Bootstrap blocker: none
+- Current solution revision ID: SR-001
+- Authorities read: `references/requirements-engineering.md` (2026-12-12); SKILL.md (2026-12-12)
+- Investigation status: requirements investigation done; architecture investigation not started
+
+## Initial Request And Clarifications
+
+- Original request: Task autobyteus-808 (FR-1 share any folder; FR-2 create a folder and share it; the PM's six conditions; the split with autobyteus-800/27), with the founder's words quoted in requirements DEC-001…DEC-003.
+- Clarifications:
+  - 2026-12-12, the founder in this conversation: keep 808 separate from Windows (792) and work on it now ("please work on the shared folder now … Afterwards, we come back to the Windows one").
+  - 2026-12-12, the PM: 808 before 792 unless they collide; a UI mock first; the Mac is under heavy load, so one heavy run at a time, none above load 20, no wait loops; send the mechanism once decided.
+- Constraints: Task text (no install without the founder's word; his AutoByteus and Docker nodes untouched; no release; public notes never describe autobyteus-782).
+
+## Source Log
+
+| Date | Kind | Source | Finding |
+| --- | --- | --- | --- |
+| 2026-12-12 | Code | `autobyteus-server-ts/src/computers/computer-folders.ts` | `SHARED_FOLDER_ROOTS` darwin `/Users`, `/Volumes`, `/private`. `engineHostFolders` = roots ro + the computers folder rw (`realpath`). `resolveGivenFolder` checks by path only: realpath, home and parents, `PROTECTED_HOME_ENTRIES` by the first segment under the home, appDataDir and test vault (in or containing). |
+| 2026-12-12 | Code | `computer-inputs.ts:27-45` | `resolveSharedFolders`: name rule `^[a-z0-9][a-z0-9-]{0,39}$`, unique, `resolveGivenFolder`, then `withinSharedRoots` (`COMPUTER_SHARED_FOLDER_INVALID`). Agent packages: `resolveGivenFolder` only, no root check. |
+| 2026-12-12 | Code | `computer-manager.ts:349-407` | Container mounts: workspace rw, run memory rw (node), shared → `/home/autobyteus/shared/<name>` ro. Bind sources are host paths (valid in the VM only because the mounts use the same paths). Agent packages go in with `docker cp`, which reads on the host (no VM visibility needed). |
+| 2026-12-12 | Code | `computer-docker.ts:66-81` | `--mount type=bind,src=<hostPath>,dst=…[,readonly]`: the one place a host path reaches the engine's Docker. |
+| 2026-12-12 | Code | `computer-engine.ts:51-53`; `compositions/computer-composition.ts:40` | `hostFolders()` = `engineHostFolders(appDataDir)` at each engine start; `role.start(hostFolders)`. |
+| 2026-12-12 | Code | `computer-records-store.ts:63` | Records in `<appData>/computers/computers.json`, inside the folder the VM can write. The new list must not live there. |
+| 2026-12-12 | Code | extensions `computer-engine/server/index.mjs:166-225, 485-507` | `vmYaml`: `vmType: vz`, `mountType: virtiofs`, mounts `location` + `writable` (mountPoint = location). `hostFoldersOf` validates `{path, writable}`. `lima.yaml` is rewritten at each start from stopped; a running VM is reused as is. |
+| 2026-12-12 | Code | extensions `computer-engine/extension.json` | `version 1.0.0`, `contractVersion 3`; neither is released (autobyteus-801 waits). |
+| 2026-12-12 | Code | `agent-tools/computers/computer-tool-contract.ts` | `create_computer` `sharedFolders: [{path, name}]`, both required. |
+| 2026-12-12 | Code | `autobyteus-web/electron/application/electronApplication.ts:331-339, 366` | Electron IPC already uses `shell.openPath` and `dialog.showOpenDialog({openDirectory})`: Open and a folder picker are available in the desktop app. |
+| 2026-12-12 | Code | `autobyteus-web/components/workspace/tools/ComputersPanel.vue`, `components/settings/ExtensionsManager.vue` | Existing Computers tab and Extensions page; no shared-folder UI anywhere. |
+| 2026-12-12 | Command | `ls -la /`; `mount` (this Mac, read-only) | Top level: `Applications Library System Users Volumes bin cores dev opt private sbin usr`. Symlinks `etc tmp var` → `private/…`, `home` → `/System/Volumes/Data/home` (autofs `auto_home`). Hidden `.vol .nofollow .resolve .file`. Mounts: `/System/Volumes/Data` (the data volume, a second name for `/Users` …), `/Library/Developer/CoreSimulator/Volumes/…` nested in `/Library`, DMGs in `/Volumes`. |
+| 2026-12-12 | Evidence | Linux P-2b (`evidence/linux-p2b/p2b-summary.md`, `p2b-walk.log`) | 26 PASS. Lima 2.3.1, QEMU 10.2.1/KVM, 9p. Every readable top-level folder (`etc home media mnt opt snap srv tmp usr var`) is mounted ro at `/host/<dir>`. The computers folder is mounted rw at `/host<path>`, nested inside ro `/host/home`. Bind sources are `/host<path>`. The VM's root cannot write `/host/home` even after `remount,rw`. The container sees only workspace + `shared/<name>`. Files the container writes belong to uid 1000. Reads from the HDD mount under `/home` and from tmpfs `/tmp` work. Excluded `/proc /sys /dev /run /boot /lost+found /root /cdrom`: `ls /host/proc` → none. |
+| 2026-12-12 | Evidence | `evidence/linux-p2b/p2b-walk-run1-system-path.log` | Lima refuses `mounts[].mountPoint` `/home` and `/tmp` ("must not be a system path"), validate.go:186. |
+| 2026-12-12 | Archive | 770 `api-e2e-execution-coverage-report.md:62, 88, 97` | CEL-03 (Mac): VM mounts exactly the 3 roots ro + computers rw. The container has only its folders. A folder on a `/Volumes` disk image is shared read-only, so vz virtiofs crosses into a mounted volume under a shared folder. AC-003 proven. |
+| 2026-12-12 | Archive | 770 `investigation-notes.md:114` (P-3) | The Mac nested rw computers folder inside ro `/private`/`/Users` works on vz. Not measured on the Mac: the VM's root writing a ro share; host changes reaching a running computer. |
+
+## Security Facts For DEC-004
+
+- `/proc/<pid>/environ` holds the user's process environments, API keys included. It is Linux-only and on the never-list.
+- On the Mac, `/.vol/<device>/<inode>` opens any file by number, bypassing path checks. It is a hidden entry, on the never-list.
+- On the Mac, `/System/Volumes/Data` is a second name for `/Users`, `/private` and the rest: `/System/Volumes/Data/Users/<u>/.ssh` is the same folder as `~/.ssh`, but `realpath` keeps the long name, so today's path check would not see it. Fixes: `/System` goes on the never-list, and REQ-002 compares the folder's identity (device + inode), not only its path. The same identity check covers Linux bind mounts.
+- Unix sockets inside a shared folder (for example an ssh-agent socket in `/tmp`) cannot be connected through 9p or virtiofs: a socket file in the VM connects in the VM's own kernel. So sharing `/tmp` gives no way to reach the user's agents.
+- Copies of credential folders (Time Machine, another disk) are different folders on disk. They are covered by refusing credential-named folders anywhere (REQ-002).
+- What the VM reads beyond the old roots, on the Mac: `/Applications`, `/Library`, `/opt`, `/usr`, `/bin`, `/sbin`, which hold programs and system-wide settings. Root-only files stay unreadable: the share runs as the user.
+
+## Options For "Any Folder" (PM condition 3)
+
+| Option | Live | Restart for a new folder | Read-only by the host | VM's view | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| A. Every top-level folder ro at `/host/<dir>`, minus the never-list | Yes | No | Yes (vz, 9p) | wider (programs, settings) | Recommended; measured on Linux |
+| B. One mount per shared folder | Yes | **Yes: stops every running computer** | Yes | narrowest | Rejected: a restart for each new folder |
+| C. Hot-add mounts | — | No | virtiofs on QEMU: no (virtiofsd#97) | narrow | Not possible with Lima (9p and vz cannot; virtiofs not offered) |
+| D. Copy into the computer | No | No | N/A | narrow | Rejected: not live, doubles disk |
+
+## Unknowns
+
+- ASM-001: freshness of host changes.
+  - vz virtiofs: unmeasured.
+  - Lima 9p: Lima's documented default for read-only mounts is `9p.cache: fscache`, which may keep stale listings; to verify and measure.
+- ASM-002: vz with mount points under `/host` and a rw share nested in a ro one at those paths.
+- The Mac never-list on another Mac:
+  - `/net` is absent on this one;
+  - `/home` is a symlink here, but could be an autofs mount point on others.
+
+## Supplement Inventory
+
+| Artifact | Purpose | Owner | Related | Status | Approval |
+| --- | --- | --- | --- | --- | --- |
+| `evidence/linux-p2b/*` | The Linux measurement of option A; the Linux designer's handoff | Linux Solution Designer (autobyteus-27) | REQ-001, REQ-003, REQ-004 | received | evidence |
+| `product-design-brief.md` → Product Team UI mock | Shared folders experience | Product Team (team run `product_team_a4f1434e1f7349959760eac70bde9fac`, coordinator `product_ui_ux_designer_155e8b453cf34cd9881eb6e8302c538d`) | REQ-007…REQ-011 | requested 2026-12-12 | the founder |
+| Linux freshness measurement (ASM-001) | REQ-010 on 9p | Linux Solution Designer (`solution_designer_3a220ce1701e4564aa6f792827b2ecbc`, ryan-ai-linux) | REQ-010 | requested 2026-12-12 | evidence |
+
+## Product Design Request Context
+
+- Present. The Task's "Done when" requires the founder's approval of a UI mock, and the PM asked for "a UI mock for FR-2 first".
