@@ -1,4 +1,23 @@
-# Handoff — autobyteus-778 to architecture review (SR-005, for ARCH-REV-002)
+# Handoff — autobyteus-778 to architecture review (SR-006, for ARCH-REV-003)
+
+## SR-006 update (after ARCH-REV-002)
+
+ARCH-REV-002 returned Fail at 9.8 with AR-010 and AR-011. Both are resolved in design-spec.md; see its section "Review Findings Resolution (ARCH-REV-002)". The requirements are unchanged (SR-005, approved by the founder).
+
+- **AR-010:**
+  - `ModelRouterPort.openDelegation()` stays the delegation's one routing reading. The resolver opens it on the catalog path, as today. `CollaboratorAdmission.chooseOnSnapshot` opens it on the in-run path after matching, through the same `PROCESS_MODEL_ROUTING` port the admission now holds.
+  - `RuntimeChoiceCheck.check` takes `routing: DelegationRouting | null`, holds `PROCESS_RUNTIME_EXHAUSTION` by constructor, and never reads the switch.
+  - Facts: the reading's when present, else `readOne` (routing off, or on with `facts: null`). A failed `readOne` is a refusal naming the reason.
+  - The full rule is the "Checker routing rule" table under DS-003.
+  - Routing decisions are unchanged: the in-run path records none.
+  - The walk has the MP-003 case, the null-facts case and routing off. Step 4's tests cover every row, plus one test across both paths.
+- **AR-011:** two new module edges are recorded (A24), both inside the pre-existing set.
+- **Evidence:** A23–A24 in investigation-notes.md. The record is SR-006 in solution-revision-record.md.
+- **New residual:** with routing on, an in-run choice now waits for the routing facts read (up to 40 s), as the catalog path already does.
+
+The SR-005 handoff below still describes the package.
+
+---
 
 - **Result:** `Architecture Design Complete` after revision. task_size **Large**, architectural_risk **High**.
 - **Package:** `autobyteus-778-delegation-runtime`. Task autobyteus-778 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, requested by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder. The Task was re-read before this handoff and is unchanged (7 comments).

@@ -158,3 +158,15 @@ Read gate: design-principles.md, the worktree's DESIGN.md (rules 7, 9, 13 apply)
   - Same command as A16. All 19 cases behaved as intended, including "swaps are not part of the contract" (refused as an unrecognized key) and "team whole and members" (the named member gets its choice, the others the whole choice).
   - The log `evidence/contract-prototype.log` was overwritten with this run.
 - **Unknowns left:** the same two as SR-004 (nested `settings` on both MCP clients, now sequence step 0; the facts-read latency).
+
+## SR-006 — ARCH-REV-002 findings (2026-12-12)
+
+- **Trigger:** ARCH-REV-002 returned Fail with Design Impact (AR-010 Medium, AR-011 Low); score 9.8. AR-001..009 were confirmed resolved.
+- **A23** (AR-010), checked in code:
+  - `ModelRouter.openDelegation()` (`model-routing/services/model-router.ts:123-135`) is the delegation's one switch reading: null when Model Routing is off; when on, `{facts, notActiveReason, route}`.
+  - `facts` is null when the read throws or passes the 40 s budget (`readFacts`, :157-170).
+  - The resolver opens it once (`collaborator-launch-resolver.ts:113`) and passes `routing?.facts` and, only when `routing` is not null, the exhaustion port to `LaunchUsabilityCheck` (:325-327).
+  - `createCollaboratorAdmission` (`collaborator-definition-catalog.ts:31-46`) receives the router (`PROCESS_MODEL_ROUTING` from the supervisor, process-run-supervisor.ts:130-134) and gives it, with `PROCESS_RUNTIME_EXHAUSTION` (`launch-preferences/launch-fallback-ports.ts:39-41`), to the resolver only.
+  - Routing decision drafts are made only on the catalog path (`collaborator-admission.ts:164-169`).
+  - Conclusion: as designed in SR-005, the in-run path had no source for the routing reading or the exhaustion port, so a used-up model could pass there and be refused on the catalog path.
+- **A24** (AR-011): `rg "available-agent-runtimes" autobyteus-server-ts/src/agent-execution` finds no file, so the supervisor's lookup is a new module edge. There are two new module edges, both inside the pre-existing strongly connected set.

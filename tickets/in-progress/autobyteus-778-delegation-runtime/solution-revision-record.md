@@ -7,6 +7,7 @@
 | SR-003 | Requirements | Founder: the caller is one agent | Ready for Approval | Approved | UC-001..013, REQ-001..010, AC-001..009 | Approved within the direction |
 | SR-004 | Design | Approved requirements SR-003 | N/A (no design) | Design Ready; Large / High | UC-001..013, REQ-001..010, AC-001..009 | To architecture review |
 | SR-005 | Requirements + Design | ARCH-REV-001 Fail (AR-001..009) and the founder's change (no swap rule, `runtime_model`) | Approved (SR-003); Design Ready (SR-004), review Fail | Approved by the founder; Design Ready; Large / High | UC-005..008 changed, UC-006 removed; REQ-002..004/006/010; AC-004/005/009; DEC-005 superseded, DEC-009 | To architecture review (ARCH-REV-002) |
+| SR-006 | Design | ARCH-REV-002 Fail (AR-010, AR-011) | Design Ready (SR-005), review Fail | Design Ready; Large / High | UC-004/005/007/008 (no requirement change) | To architecture review (ARCH-REV-003) |
 
 ## SR-001 — Explicit local launch requests and transparent receipts (2026-12-12)
 - Initial baseline, new intended behavior proposed. Request from /project_task_manager, founder 10–12 Dec. Task re-read after handover and before approval request. No prior authoritative solution, finding, review or approval.
@@ -65,4 +66,21 @@
   - The reviewer's suggestion: `ownLaunch` counts `delegator`.
 - **Classification:** task_size Large, architectural_risk High (unchanged).
 - **Review impact:** the ARCH-REV-001 result covered SR-004 only. ARCH-REV-002 reviews SR-005.
+- **Next:** architecture review. A Pass counts as the founder's design approval.
+
+## SR-006 — one routing reading for a choice on both paths (2026-12-12)
+- **Trigger:** ARCH-REV-002 returned Fail with Design Impact; see [design-review-report.md](design-review-report.md).
+  - AR-010 (Medium): the in-run path had no source for the routing state or the exhaustion port, and null facts were not specified.
+  - AR-011 (Low): the supervisor's lookup is a new module edge.
+- **Evidence:** A23–A24 in the investigation notes, checked in code.
+- **Design revised** ([design-spec.md](design-spec.md), "Review Findings Resolution (ARCH-REV-002)"):
+  - `ModelRouterPort.openDelegation()` stays the one reading per delegation. The resolver opens it on the catalog path; `chooseOnSnapshot` opens it on the in-run path, after matching.
+  - `RuntimeChoiceCheck` takes the reading, holds `PROCESS_RUNTIME_EXHAUSTION`, and never reads the switch.
+  - Facts: the reading's when present, else `readOne`; a failed read is a refusal.
+  - Routing decisions are unchanged: the in-run path records none, as today.
+  - The dependency record names two new module edges.
+  - The walk and step 4's tests cover both paths, routing on and off, and null facts.
+- **Requirements:** unchanged (SR-005, approved by the founder). No new use case.
+- **Classification:** task_size Large, architectural_risk High (unchanged).
+- **Review impact:** ARCH-REV-002 covered SR-005; ARCH-REV-003 reviews SR-006.
 - **Next:** architecture review. A Pass counts as the founder's design approval.
