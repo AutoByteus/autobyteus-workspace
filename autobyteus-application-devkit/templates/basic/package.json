@@ -21,6 +21,6 @@
     "@autobyteus/application-devkit": "^0.2.0",
     "@types/node": "^22.19.11",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "~4.0.18"
   }
 }
