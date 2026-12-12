@@ -72,6 +72,11 @@ describe("runtime_model is strict and separate from the work source", () => {
       expect(parseDelegateTaskInput({ recipient_address: "/team", description: "work", runtime_model }))
         .toMatchObject({ subject: "refused", message: expect.stringContaining("Nothing was started") });
     });
+  it("names the member and field to fix even before a well-shaped choice reaches matching", () => {
+    expect(parseDelegateTaskInput({ recipient_address: "/team", task_id: "T",
+      runtime_model: { members: [{ name: "dev", runtime: "codex_app_server" }] } }))
+      .toMatchObject({ subject: "refused", message: expect.stringContaining("members[dev].model") });
+  });
   it("refuses on a peer or existing run before delegation", () => {
     expect(parseDelegateTaskInput({ recipient_address: "/agent", node: "peer", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("only on this node") });
     expect(parseDelegateTaskInput({ target_agent_run_id: "agent", task_id: "T", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("new delegated run") });

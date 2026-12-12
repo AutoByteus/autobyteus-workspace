@@ -70,6 +70,18 @@ const RuntimeModelSchema = z.strictObject({
   if (!runtime && !members) ctx.addIssue({ code: "custom", message: "Give runtime and model, members, or both." });
 });
 
+/** Keep a member identifiable even when its model, settings or another field failed to parse. */
+const choiceIssue = (raw: unknown, issue: z.core.$ZodIssue): string => {
+  const [field, index, ...rest] = issue.path;
+  if (field === "members" && typeof index === "number" && raw && typeof raw === "object"
+      && "members" in raw && Array.isArray(raw.members)) {
+    const name = raw.members[index]?.name;
+    const label = typeof name === "string" && name.trim() ? name.trim() : index;
+    return [`runtime_model.members[${label}]`, ...rest].join(".") + ": " + issue.message;
+  }
+  return ["runtime_model", ...issue.path].join(".") + ": " + issue.message;
+};
+
 const refused = (...problems: string[]): DelegateTaskToolInput =>
   ({ subject: "refused", message: new RuntimeChoiceError(problems).message });
 
@@ -83,8 +95,7 @@ export const parseDelegateTaskInput = (
   }
   const { runtime_model, ...work } = rawArguments;
   const parsed = RuntimeModelSchema.safeParse(runtime_model);
-  if (!parsed.success) return refused(...parsed.error.issues.map(issue =>
-    ["runtime_model", ...issue.path].join(".") + ": " + issue.message));
+  if (!parsed.success) return refused(...parsed.error.issues.map(issue => choiceIssue(runtime_model, issue)));
   const result = parseWork(work);
   if (result.subject !== "new_copy") return result;
   const { runtime, model, settings, members } = parsed.data;
