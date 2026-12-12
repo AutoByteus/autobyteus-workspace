@@ -1466,6 +1466,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const r1EntriesBefore = (await taskResourcesWith(alpha, ids.r1)).length;
     const sentBefore = captured.length;
     const runsBefore = await remoteRunDirs();
+    // AC-005: the saved Task has a transferable file. A local launch choice must stop before even a file status.
+    const choiceOnPeer = await calls(solo, "delegate_task", { node: LABEL.beta, recipient_address: "/publisher",
+      task_id: taskWithFileId, runtime_model: { runtime: "antigravity_cli", model: MODEL } });
+    expect(choiceOnPeer).toMatchObject({ delegated: false, message: expect.stringContaining("Omit node") });
     const withOutside = await delegateRemote(solo, "With a file from outside.", { reference_files: [outside] });
     const withLinkOut = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-LINK-OUT", reference_files: [linkOut] });
     const withFolder = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-FOLDER", reference_files: [folder] });
@@ -1486,7 +1490,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const tasks = (await alpha.gql(`query($id:String!){projectTasks(projectId:$id){taskId status root{kind}}}`, { id: projectId })).projectTasks as Rec[];
     for (const id of [taskId, taskWithFileId]) expect(tasks.find((entry) => entry.taskId === id), "the saved Tasks are unchanged (no assignment)").toMatchObject({ status: "TODO", root: null });
     expect((await taskResourcesWith(alpha, ids.r1)).length, "r1 got no new Task entry").toBe(r1EntriesBefore);
-    record("RC-09", { withOutside: textOf(withOutside), withLinkOut: textOf(withLinkOut), withFolder: textOf(withFolder), existingCopy: textOf(existingCopy) });
+    record("RC-09", { choiceOnPeer, withOutside: textOf(withOutside), withLinkOut: textOf(withLinkOut), withFolder: textOf(withFolder), existingCopy: textOf(existingCopy) });
   }, 240_000);
 
   it("RC-10 AC-109, 591 REQ-001: a task agent on a Project Task delegates remotely; the remote run is a run of that Task; after DONE beta stops it and its messages are not delivered", async () => {
@@ -3611,6 +3615,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const delegations: Rec = {};
     for (const entry of offer) {
       const result = await calls(scout, "delegate_task", { node: LABEL.beta, recipient_address: entry.address, description: `Discovered work. Marker FOUND${entry.address}.` });
+      if (entry.address === "/publisher") {
+        expect(result.launches).toMatchObject([{ name: "publisher", runtime: "antigravity_cli", model: MODEL, chosen_by: "agent_default" }]);
+      }
+      if (entry.address === "/studio_team") {
+        expect(result.launches).toHaveLength(2);
+        expect(result.launches).toEqual(expect.arrayContaining([
+          expect.objectContaining({ name: "lead", runtime: "antigravity_cli", model: MODEL, chosen_by: "agent_default" }),
+          expect.objectContaining({ name: "checker", runtime: "antigravity_cli", model: "alt-model", chosen_by: "team_default" }),
+        ]));
+      }
       delegations[entry.address as string] = result.delegated ? { delegated: true, kind: result.target_kind } : { delegated: false, text: textOf(result) };
       if (result.delegated) expect(result.target_kind, String(entry.address)).toBe(entry.kind === "agent_team" ? "team" : "agent");
       else expect(textOf(result), String(entry.address)).toMatch(/^(There is no default runtime configured for the target agent|The Agent (Team )?.+ cannot run there: )/);

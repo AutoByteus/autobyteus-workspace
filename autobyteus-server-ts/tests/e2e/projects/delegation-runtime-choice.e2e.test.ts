@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { callTool, startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
-import { readRunTree } from "../helpers/run-tree-delegated.js";
+import { delegatedRunsOf, readRunTree } from "../helpers/run-tree-delegated.js";
 
 // autobyteus-778: scoped MCP → real delegation, Settings tree and Codex turn/start. Both external CLIs scripted.
 // env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
@@ -88,17 +88,27 @@ describe.runIf(gate)("Local launch choices with a scripted Codex app-server", ()
     }
   }, 180_000);
 
-  it("keeps the whole-team and member choices through stop, restore and delayed first messages", async () => {
+  it.each(["whole only", "named exception"])("keeps the whole-team choice (%s) through restore and delayed first messages", async variant => {
+    const exception = variant === "named exception";
+    const reviewEffort = exception ? "low" : "high";
+    const description = `Plan the book: ${variant}.`;
     await mode("ok");
     const root = await h.startRoot("agent", { manager });
     const result = await root.calls(root.managerRunId, "/", callTool("delegate_task", {
-      recipient_address: "/editors", description: "Plan the book.",
-      runtime_model: { ...high, members: [{ name: "review", ...choice, settings: { reasoning_effort: "low" } }] },
+      recipient_address: "/editors", description,
+      runtime_model: exception ? { ...high, members: [{ name: "review", ...choice, settings: { reasoning_effort: "low" } }] } : high,
     }));
     expect(result.launches, JSON.stringify(result)).toEqual(expect.arrayContaining(["lead", "writer", "review"].map(name =>
       expect.objectContaining({ name, ...choice, chosen_by: "delegator", chooser: "planner",
-        settings: { reasoning_effort: name === "review" ? "low" : "high" } }))));
-    await firstTurn("Plan the book.", "high");
+        settings: { reasoning_effort: name === "review" ? reviewEffort : "high" } }))));
+    await firstTurn(description, "high");
+    const tree = await readRunTree(h.graphql, "agent", root.rootId);
+    const members = delegatedRunsOf(tree).taskExecutions[0]!.members as Rec[];
+    expect(members).toHaveLength(3);
+    for (const { address, launch } of members) {
+      expect(launch).toMatchObject({ runtimeKind: choice.runtime, llmModelIdentifier: choice.model,
+        llmConfig: { reasoning_effort: address.endsWith("/review") ? reviewEffort : "high" } });
+    }
     const copy = await root.waitForTaskAgent(result.target_team_run_id);
     root.close();
     await h.terminate("agent", root.rootId);
@@ -109,9 +119,9 @@ describe.runIf(gate)("Local launch choices with a scripted Codex app-server", ()
     stream.on("message", data => { if (JSON.parse(String(data)).type === "TEAM_EXECUTION_VIEW_SNAPSHOT") ready = true; });
     try {
       await until(() => ready, "delegated team view ready");
-      for (const [member, effort] of [["writer", "high"], ["review", "low"]] as const) {
+      for (const [member, effort] of [["writer", "high"], ["review", reviewEffort]] as const) {
         const id = copy.members.find(item => item.address.endsWith(`/${member}`))!.agentRunId;
-        const label = `Begin ${member} work.`;
+        const label = `Begin ${member} work: ${variant}.`;
         sendE2eSendMessageCommand(stream, { agent_run_id: id, content: label });
         await firstTurn(label, effort);
       }

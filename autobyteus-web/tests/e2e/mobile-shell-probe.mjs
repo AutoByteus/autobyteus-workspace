@@ -308,6 +308,7 @@ import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
 import { runDesktopOrgComposerCases } from './desktop-org-composer-cases.mjs';
 import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.mjs';
 import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
+import { runDelegatedLaunchCases } from './mobile-delegated-launches-cases.mjs';
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 // MSP-738-1..3 (autobyteus-738 D-1, D-2): the run screen's 16 px text fields and its header's "Not reachable" (its own node).
@@ -2738,6 +2739,8 @@ const runCases = async () => {
   await runTeamStreamRecoveryCases({ runCase, page, stack, alpha, sel, toList, openRow, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
   // autobyteus-669: a peer node's run shows the fallback avatar on the phone and the desktop (`mobile-definition-avatar-cases.mjs`), before MSP-13.
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
+  // autobyteus-778: a skill chooses one member's launch; compare the live and reopened cards.
+  await runDelegatedLaunchCases({ runCase, page, stack, alpha, startFromRunList, openRow, composerSend, sel, shot, waitFor, assert });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
   // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.

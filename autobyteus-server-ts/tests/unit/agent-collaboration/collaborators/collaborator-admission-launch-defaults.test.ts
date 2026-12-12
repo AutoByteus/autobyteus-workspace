@@ -158,3 +158,43 @@ describe("explicit runtime_model turns routing off for the whole delegation", ()
     } finally { binding.close(); }
   });
 });
+
+describe("AC-004 four-member choice matrix", () => {
+  it.each([false, true])("bypasses routing (enabled=%s) and overrides even a blocked default", async enabled => {
+    const openDelegation = vi.fn(async () => { throw new Error("routing must not be opened"); });
+    const read: ChosenRuntimesReader["read"] = async () => [{
+      signedOutRuntimes: new Set<string>(),
+      report: { checkedAt: "now", agentRuntimes: [
+        { runtime: "claude_agent_sdk", name: "Claude", limits: "not reported",
+          models: [{ id: "opus", name: "Opus", blocked: { by: "Weekly", until: "2027-01-01T00:00:00Z" } }] },
+        { runtime: "codex_app_server", name: "Codex", limits: "not reported",
+          models: ["selected", "whole"].map(id => ({ id, name: id })) },
+      ] },
+    }];
+    const { state, admission } = setup(true, enabled ? { openDelegation } : NO_MODEL_ROUTING, { read });
+    const claude = { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null };
+    state.agents.push(agent("a", "A", claude), agent("b", "B"), agent("c", "C", sol), agent("d", "D"));
+    state.teams.push(new AgentTeamDefinition({ id: "mix", name: "Mix", description: "Mix", instructions: "Review",
+      defaultLaunchConfig: claude, coordinatorMemberName: "a", nodes: ["a", "b", "c", "d"].map(memberName =>
+        new TeamMember({ memberName, ref: memberName, refScope: "shared" })) }));
+    const runtime = "codex_app_server";
+    const members = ["a", "b"].map(name => ({ name, request: { runtime, model: "selected" } }));
+    const work = { text: "Review", task: { taskId: null, projectId: null, taskKey: null, title: "Review" } };
+    for (const whole of [null, { runtime, model: "whole" }]) {
+      const result = await admission.catalogTaskSource(port(), { address: "/mix", senderRunId: "pm",
+        work, choice: { chooser: "manager", members, whole }, workspaceRootPath: null });
+      expect(result).not.toHaveProperty("routingDecision");
+      const source = result?.source;
+      if (source?.kind !== "agent_team") throw new Error("Missing team");
+      const launches = source.members.map(member => [member.address, member.launchConfiguration.runtimeKind,
+        member.launchConfiguration.llmModelIdentifier, (member.launchSource ?? source.defaultLaunchSource)?.origin]);
+      console.log("matrix:", enabled, whole?.model ?? "named only", JSON.stringify(launches));
+      expect(launches).toEqual([
+        ["/mix/a", runtime, "selected", "delegator"], ["/mix/b", runtime, "selected", "delegator"],
+        ["/mix/c", runtime, whole ? "whole" : "sol-6.1", whole ? "delegator" : "agent_default"],
+        ["/mix/d", whole ? runtime : claude.runtimeKind, whole ? "whole" : "opus", whole ? "delegator" : "team_default"],
+      ]);
+      expect(openDelegation).not.toHaveBeenCalled();
+    }
+  });
+});

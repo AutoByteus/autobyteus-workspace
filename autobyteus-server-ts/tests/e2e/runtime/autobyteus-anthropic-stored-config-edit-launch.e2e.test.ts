@@ -355,8 +355,8 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     ws.close();
     await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId }).catch(() => undefined);
   }, 240_000);
-  it("AC-778 native delegation overrides saved defaults on the first Codex turn and reports the launch", async () => {
-    const helperName = "Native Choice Assistant";
+  it.each(["codex", "api"])("AC-778 native delegation reports the selected launch (%s)", async target => {
+    const helperName = `Native Choice Assistant ${target}`;
     await gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
       { input: { name: helperName, role: "assistant", description: "Test author", instructions: "Reply briefly.",
         toolNames: [], skillNames: [], defaultLaunchConfig: { runtimeKind: "autobyteus", llmModelIdentifier: OPUS } } });
@@ -370,9 +370,10 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
     ws.on("message", raw => frames.push(JSON.parse(String(raw))));
     try {
       await until(() => frames.some(frame => frame.type === "CONNECTED"), "native delegator ready");
-      const runtime_model = { runtime: "codex_app_server", model: "gpt-e2e", settings: { reasoning_effort: "high" } };
+      const runtime_model = target === "api" ? { runtime: "autobyteus", model: SONNET }
+        : { runtime: "codex_app_server", model: "gpt-e2e", settings: { reasoning_effort: "high" } };
       scriptedToolCall = { toolNamePart: "delegate_task", input: {
-        recipient_address: "/native_choice_assistant", description: "Outline the chapter.", runtime_model,
+        recipient_address: `/native_choice_assistant_${target}`, description: "Outline the chapter.", runtime_model,
       } };
       sendE2eSendMessageCommand(ws, { content: "Delegate the outline." });
       await until(() => frames.some(frame => frame.type === "TOOL_EXECUTION_SUCCEEDED"), "native delegation result", 60_000);
@@ -381,6 +382,10 @@ describe("AutoByteus Anthropic saved settings with a key the model no longer dec
       expect(event.tool_name).toBe("delegate_task");
       const receipt = typeof event.result === "string" ? JSON.parse(event.result) : event.result;
       expect(receipt).toMatchObject({ delegated: true, launches: [{ ...runtime_model, chosen_by: "delegator" }] });
+      if (target === "api") {
+        expect(receipt.launch_notes).toContainEqual(expect.stringContaining("usage not reported"));
+        return;
+      }
       const first = async () => (await readFile(path.join(dataDir, "choice-turns"), "utf8").catch(() => "")).split("\n")[0];
       await until(async () => !!(await first()), "first Codex turn", 60_000);
       expect(JSON.parse((await first())!)).toMatchObject({ model: "gpt-e2e", effort: "high", text: expect.stringContaining("Outline the chapter.") });
