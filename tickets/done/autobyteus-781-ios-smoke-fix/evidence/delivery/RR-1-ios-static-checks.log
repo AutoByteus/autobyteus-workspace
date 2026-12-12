@@ -1,0 +1,12 @@
+# DR-002 integrated-state checks on merge 5e4b69376c (fix branch + origin/personal 89fd40aa70), 2026-12-11T23:58:07Z
+## /bin/bash -n autobyteus-ios/scripts/ios-simulator-smoke.sh
+exit=0
+## class derivation (the script's sed, /usr/bin/sed BSD, over AutoByteusMobileUITests/*.swift)
+ApplicationsRealNodeUITests
+NativeMediaRealNodeUITests
+NativeVideoRealNodeUITests
+## ios-release-contract-check.py
+iOS release contract checks passed.
+exit=0
+## no RealNodeUITests class name in the script
+0
