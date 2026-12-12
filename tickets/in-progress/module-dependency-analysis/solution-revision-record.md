@@ -25,3 +25,6 @@ ARCH-REV-001 Fail on SR-007 (4d780219ef), Design Impact. Recording the operation
 
 ## SR-009 — stage-specific gate design, 2026-12-12
 SR-008 63326280a3 unchanged. Design Needs Revision → Architecture Design Complete for repeat review after ARCH-REV-001 AR-001. Updated command contract, DS-6a/b and DS-7, ownership, TESTING.md instruction, walk, fixture and Round 1 evidence sequence. Added historical recurrence to docs/design-cases.md Case 49, no standing rule change. Ticket mode cannot satisfy integration. UC-004/006/007; unchanged UC-008 verdicts and UC-009–012 product design. Medium/High unchanged, independent review required. Reviewer owns AR-001 closure; prior Fail not a pass. No other user decision for this scope.
+
+## SR-010 — DEC-010 API/E2E evidence allocation, 2026-12-12
+API/E2E round 1 request at 5e9c82c2cd following ARCH-REV-002 and CRR-002 Pass. Approved SR-008 requirements and SR-009 design unchanged, Medium/High. UC-004/006/009–012, AC-006/009/010 and QR-002. Added evidence-only DEC-010 to requirements: Solution Designer selects other evidence for local API/E2E scope; mandatory hosted build remains with Delivery before merge (option 3). No accepted unverified risk or permission for public push/CI. User asked separately. See evidence-decision-010.md. No review reset or implementation change.
