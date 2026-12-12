@@ -1,0 +1,47 @@
+API-07 IR-006 5520d355c8, LR 2bab84a. bash scripts/api-07-ir006-pack.sh <scratch>/sdk
+API-07 IR-006 build and pack 5520d355c8ec886ee752f57e673522cd535aff93, Sat Dec 12 23:26:15 CET 2026, Darwin arm64, v22.23.1
+Scope: all 5 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +132
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.29.0.      │
+   │     Changelog: https://pnpm.io/v/12.29.0      │
+   │   To update, run: corepack use pnpm@12.29.0   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 132, reused 0, downloaded 23, added 23
+Progress: resolved 132, reused 0, downloaded 76, added 76
+Progress: resolved 132, reused 0, downloaded 115, added 114
+Progress: resolved 132, reused 0, downloaded 130, added 130
+Progress: resolved 132, reused 0, downloaded 132, added 132, done
+.../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+
+Done in 5.2s using pnpm v10.28.2
+
+> @autobyteus/application-sdk-contracts@0.4.0 build /private/tmp/api789ir6/sdk/tree/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-frontend-sdk@0.4.0 build /private/tmp/api789ir6/sdk/tree/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.4.0 build /private/tmp/api789ir6/sdk/tree/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-devkit@0.4.0 build /private/tmp/api789ir6/sdk/tree/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+d706e0b63a51a7dcd19ffd572f2069d33d60adf1431285c538a6a7672f70af7e  /private/tmp/api789ir6/sdk/packed/autobyteus-application-backend-sdk-0.4.0.tgz
+849639da7137ca97820f54910969dd2004f5abe345cf926cd284066a2379437b  /private/tmp/api789ir6/sdk/packed/autobyteus-application-devkit-0.4.0.tgz
+1591f50ec6e0827e0a1fb2fe9c41ee3e196b3ce6721419823257f392e69dc521  /private/tmp/api789ir6/sdk/packed/autobyteus-application-frontend-sdk-0.4.0.tgz
+8a52ec74e8e1f694cd1a0fe16c03ccd7c728698187367c5c18a01b950ca06159  /private/tmp/api789ir6/sdk/packed/autobyteus-application-sdk-contracts-0.4.0.tgz
+b1699a3be0cfe6bb785bd394454e79f1df8d332e4fd68d81dee47f507dee3d5f  autobyteus-application-frontend-sdk/dist/agent-chat/agent-chat.js
+exit 0 Sat Dec 12 23:26:26 CET 2026
