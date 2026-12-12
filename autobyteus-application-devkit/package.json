@@ -32,7 +32,8 @@
     "@autobyteus/application-frontend-sdk": "workspace:*",
     "@types/node": "^25.0.10",
     "@types/semver": "^7.7.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   },
   "license": "Apache-2.0",
   "repository": {

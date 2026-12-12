@@ -5,7 +5,9 @@ import { withAppDatabase } from "../repositories/app-database.js";
 import { createBriefBindingRepository } from "../repositories/brief-binding-repository.js";
 import { createBriefRepository } from "../repositories/brief-repository.js";
 
-export const getBriefContext: ApplicationAgentToolHandler = async (_input, context) => {
+// Typed by the tool's declaration in application.json (it takes no input). The server's tests also compile this file,
+// without the declarations; it then gets the untyped input, which it does not read.
+export const getBriefContext: ApplicationAgentToolHandler<"get_brief_context"> = async (_input, context) => {
   const current = withAppDatabase(context.storage.appDatabasePath, (db) => {
     const binding = createBriefBindingRepository(db)
       .getByBindingId(context.caller.bindingId);

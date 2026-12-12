@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "autobyteus-app typecheck",
     "build": "autobyteus-app pack",
+    "test": "vitest run",
     "validate": "autobyteus-app validate --package-root dist/importable-package",
     "dev": "autobyteus-app dev",
     "dev:studio": "autobyteus-app dev --host studio",
-    "start": "autobyteus-app start"
+    "start": "autobyteus-app start",
+    "release": "autobyteus-app release"
   },
   "dependencies": {
     "@autobyteus/application-backend-sdk": "^0.2.0",
@@ -16,6 +19,8 @@
   },
   "devDependencies": {
     "@autobyteus/application-devkit": "^0.2.0",
-    "typescript": "^5.9.3"
+    "@types/node": "^22.19.11",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }
