@@ -1,18 +1,18 @@
-# check IMP-04a-round1-base-parent: Round 1 delta: pnpm check:module-cycles --base HEAD^ (server depth 1 79 -> 77, overall 97 -> 95)
-# command: pnpm check:module-cycles --base HEAD^
-# commit: 10898b3806 (product HEAD = Round 1; gate commit 1498f18f65; origin/personal = a8d348cd22)
-# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T13:48Z
+# check IMP-04a-round1-base-parent: Round 1 delta: pnpm check:module-cycles --base 10898b3806^ (the Round 1 commit's parent; server depth 1 79 -> 77, overall 97 -> 95; later commits change no source input)
+# command: pnpm check:module-cycles --base 10898b3806^
+# commit: 0e0ce86738 (CR-001 fix; gate 1498f18f65, Round 1 10898b3806; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T14:37Z
 
 
 > autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
-> node scripts/module-cycles/check.mjs --base 'HEAD^'
+> node scripts/module-cycles/check.mjs --base '10898b3806^'
 
 module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
 scope:     explicit (diagnostic only)
-target:    HEAD^ = 1498f18f655d781ae69ff2b9a6abd94b599a5be3
+target:    10898b3806^ = 1498f18f655d781ae69ff2b9a6abd94b599a5be3
 base:      1498f18f655d781ae69ff2b9a6abd94b599a5be3
-candidate: 10898b3806e46f59444386035b0dc2948b8b6d63 (HEAD)
-tool:      scripts/module-cycles 5318051ab9288d6f; typescript 5.9.3, vue compiler-sfc 3.5.44
+candidate: 0e0ce8673860b6f9049b6152009afd24aa57af93 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4676 source files in 17 scopes (base), 4676 in 17 (candidate); the working tree and the index are not read
 
 counts (modules/edges/pairs per depth; base -> candidate):

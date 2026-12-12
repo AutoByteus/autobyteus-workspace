@@ -1,7 +1,7 @@
-# check IMP-02-pin-reconcile: one-time reconciliation of the tool's measurement with the pinned evidence (pairs/edges/summary/packages/exceptions.tsv, components.json): the pin and the gate commit reconcile exactly; Round 1 HEAD differs by exactly its own delta
+# check IMP-02-pin-reconcile: one-time reconciliation with the pinned evidence: the pin and the gate commit reconcile exactly with the CR-001-fixed tool; Round 1 HEAD differs by exactly its own delta
 # command: reconcile-pin.mjs a8d348cd22 | reconcile-pin.mjs 1498f18f65 | reconcile-pin.mjs HEAD
-# commit: 10898b3806 (product HEAD = Round 1; gate commit 1498f18f65; origin/personal = a8d348cd22)
-# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T13:47Z
+# commit: 0e0ce86738 (CR-001 fix; gate 1498f18f65, Round 1 10898b3806; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T14:36Z
 
 $ node tickets/in-progress/module-dependency-analysis/evidence/reconcile-pin.mjs a8d348cd22
 OK       inputs and scopes: 4676 source files in 17 scopes (pinned 4676 in 17)
@@ -49,5 +49,5 @@ OK       computed sites: 8 here, 8 pinned
 OK       asset references: 4 here, 4 pinned
 MISMATCH same-root occurrences: 17989 (T 6149 / V 11810 / D 30)
 MISMATCH occurrences across packages: 1006
-NOT RECONCILED at 10898b3806e46f59444386035b0dc2948b8b6d63
+NOT RECONCILED at 0e0ce8673860b6f9049b6152009afd24aa57af93
 

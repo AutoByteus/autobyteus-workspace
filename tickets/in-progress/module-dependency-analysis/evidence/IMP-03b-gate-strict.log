@@ -1,7 +1,7 @@
 # check IMP-03b-gate-strict: pnpm check:module-cycles (strict; origin/personal is the pin and is contained in HEAD)
 # command: pnpm check:module-cycles
-# commit: 10898b3806 (product HEAD = Round 1; gate commit 1498f18f65; origin/personal = a8d348cd22)
-# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T13:48Z
+# commit: 0e0ce86738 (CR-001 fix; gate 1498f18f65, Round 1 10898b3806; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T14:36Z
 
 
 > autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
@@ -11,8 +11,8 @@ module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees onl
 scope:     integrated (strict)
 target:    origin/personal = a8d348cd22fc932225b11786ef79da0436d18fee
 base:      a8d348cd22fc932225b11786ef79da0436d18fee
-candidate: 10898b3806e46f59444386035b0dc2948b8b6d63 (HEAD)
-tool:      scripts/module-cycles 5318051ab9288d6f; typescript 5.9.3, vue compiler-sfc 3.5.44
+candidate: 0e0ce8673860b6f9049b6152009afd24aa57af93 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4676 source files in 17 scopes (base), 4676 in 17 (candidate); the working tree and the index are not read
 
 counts (modules/edges/pairs per depth; base -> candidate):
@@ -43,4 +43,4 @@ removed pairs (listed, never credited): 2
 
 result: no new reciprocal folder pair (exit 0)
 review: no finding
-# exit 0; wall 10s
+# exit 0; wall 11s

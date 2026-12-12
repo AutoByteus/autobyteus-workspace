@@ -1,7 +1,7 @@
-# check IMP-01-checker-tests: the checker's own tests (89 tests, real temporary Git repositories, no product checkout)
+# check IMP-01-checker-tests: the checker's own tests (89 tests, real temporary Git repositories, no product checkout); CR-001 adds the alias refusal tests
 # command: node --test scripts/module-cycles/*.test.mjs
-# commit: 10898b3806 (product HEAD = Round 1; gate commit 1498f18f65; origin/personal = a8d348cd22)
-# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T13:47Z
+# commit: 0e0ce86738 (CR-001 fix; gate 1498f18f65, Round 1 10898b3806; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T14:36Z
 
 ok 1 - parseArguments: one mode at most, and nothing unknown
 ok 2 - contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
@@ -14,7 +14,7 @@ ok 8 - it writes nothing and runs no source: refs, index and files are as they w
 ok 9 - uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
 ok 10 - an unmerged path refuses the run with its name
 ok 11 - refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
-ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, syntax error
+ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error
 ok 13 - the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
 ok 14 - the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
 ok 15 - the same revision: no difference and exit 0
@@ -90,7 +90,7 @@ ok 84 - a new package with a reviewed layout becomes a scope without a rule chan
 ok 85 - resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
 ok 86 - resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
 ok 87 - resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
-ok 88 - resolver: the web aliases apply to the web scope only
+ok 88 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
 ok 89 - resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
 # tests 89
 # suites 0
@@ -98,4 +98,4 @@ ok 89 - resolver: a bare package name or subpath is a package direction (the lon
 # fail 0
 # cancelled 0
 # skipped 0
-# duration_ms 2469.296335
+# duration_ms 3062.897835
