@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-003 (the fix for CR-6) | Fail (CRR-003) | Pass, 10/10 | CR-6 (resolved) |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-002 F-808-2 | Pass, 10/10 (CRR-004) | Fail: Design Impact, Solution Designer | CR-7 (new) |
 | CRR-006 | `code-review-report.md` | Implementation Review, IR-004 (SR-024 / DEC-042 for CR-7) | Fail (CRR-005) | Pass, 10/10 (9.95), one Low | CR-7 (resolved), CR-8 (new, Low) |
+| CRR-007 | `code-review-report.md` | Implementation Review, IR-005 (SR-025 / DEC-043, the update-failure recovery) | Pass (CRR-006, superseded by SR-025) | Pass, 9.9/10, two Lows | CR-8 (open, Low), CR-9 (new, Low) |
 
 ## Revision Entries
 
@@ -229,3 +230,46 @@ None.
   - `updateFailure` is in memory only, so a server restart forgets it (unchanged behavior);
   - the live update error and its retry are API/E2E's;
   - the SKL-11 boot cause stays R-7.
+
+### CRR-007 — Full re-audit of the update path (SR-025)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 7
+- Review scope: `Full Re-Audit` of the update path. SR-025 changes a persisted value (the stamp's `"replacing"`), a shared interface (`swapIn` returns `PackageSwap`) and every extension's Install, layered on the CR-6 and CR-7 fixes. Every exit of an Update and an Install was traced again, and all 11 categories re-scored. The rest of the change is untouched since CRR-006.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-005); the Linux team's AR27-005/006
+- Relevant solution revision IDs: SR-025 / DEC-043 (`dd98ab1d03`)
+- Relevant architecture-review revision IDs: ARCH-REV-003 (Pass, `9b4e045e34`, notes 6–7)
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: N/A (API-REV-002 was the trigger of CR-7)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-006, Pass. SR-025 superseded it before API/E2E used it.
+- Current authoritative result: `Pass`, 9.9/10 (109/11), at superrepo `aaec5ea6ea` and extensions `7990933`; skills `c30007e` unchanged. Open `Low`s: CR-8 and CR-9.
+- What changed in the review result and why:
+  - Package (`index.mjs` at `7990933`):
+    - the marker is written after the downloads (`:509`) and before the first `placeProgram` or VM start (`:476`);
+    - every stamp write is a temporary file renamed over (`:240-244`);
+    - the full stamp is written last (`:495`);
+    - `readStamp` accepts the marker (`:229-238`), and `status` and `start` refuse with "Not set up" (`:622`, `:566`);
+    - the retry redoes every marked program (`:245`).
+  - Core:
+    - `swapIn` restores `package.old` on a refused publish, names both errors when the restore fails too, and returns the leftover (`extension-package-installer.ts:67-77`);
+    - Install clears `updateFailures` (`extension-manager.ts:118`).
+  - Web: the texts equal design-spec.md:966-969.
+  - New CR-9 (Low, category 1): after a double publish failure, the log line still says "the installed version stays" (`extension-manager.ts:458`).
+- Supported product scenario / material-premise basis changes: S-9 (each failure point of a failed Update, design-spec.md:944-951) added and used; S-10 (a crash between `swapIn`'s two renames) rejected.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8 | Open, Low (CRR-006) | Open, Low | — | `api/graphql/types/extensions.ts:15-24` at `aaec5ea6ea` unchanged |
+| CR-1…CR-7 | Resolved | Resolved, unchanged | SR-025 revises CR-7's texts | CR-7's steps now carry SR-025's texts (`EngineUpdateSteps.vue`, en and zh-CN) |
+
+- New or remaining finding IDs: CR-9 (Low, category 1, new); CR-8 (Low, category 8, open)
+- Material score or classification changes: category 1 is 9.5 (CR-9); category 8 stays 9.5 (CR-8); all others are 10.
+- Recommended recipient: `/api_e2e_engineer` (the failed Update and its retry on the real VM first); then an informational note to `/implementation_engineer` naming CR-8 and CR-9
+- Remaining risks or uncertainty:
+  - The real-VM failure and retry are still API/E2E's.
+  - The publish and restore failures are proved only by injected errors.
+  - `index.mjs` has 11 lines left under the 600 bound (FU-808-04).
+  - The SKL-11 boot cause stays R-7.
