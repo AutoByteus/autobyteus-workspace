@@ -30,7 +30,7 @@
 //                  refusal line shows, the form stays open with the button enabled, nothing changed (Continue is still
 //                  offered, no marker row); the model is back, the same form switches and continues.
 //   MSP-83-5 AC-008, AC-015  Two phones on one failed run: one clicks "Switch and continue" while the other clicks Continue, in
-//                  both orders (two failures): exactly one continue turn each time; the loser's card refuses and neither card
+//                  both orders (two failures): exactly one continue turn each time; the loser receives a refusal and neither card
 //                  keeps its buttons.
 //   MSP-83-6 AC-014  No other model can run now: "Switch model" says "No other model can run now; continue after the reset.",
 //                  its button is disabled and Continue is still offered.
@@ -511,6 +511,38 @@ export const runTurnFailureCases = async (probe) => {
     currentCase = 'MSP-83-5';
     await runCase('MSP-83-5', async () => {
       const phoneB = driver(await pairedPhone('b'));
+      const results = [];
+      for (const phone of [phoneA, phoneB]) {
+        phone.page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
+          if (typeof payload !== 'string' || !payload.includes('CONTINUE_TURN_RESULT')) return;
+          const frame = JSON.parse(payload);
+          if (frame.type === 'CONTINUE_TURN_RESULT') results.push({ phone: phone.label, ...frame.payload });
+        }));
+      }
+      // Promise.all(clicks) races Playwright's actionability checks: one accepted Continue can remove the
+      // other phone's button before that click lands. Hold the two real outgoing frames until both clicks
+      // land, then send them unchanged over the original sockets. Never hold a server response.
+      const holdContinue = (phone, turnId) => phone.page.evaluateHandle((id) => {
+        const send = WebSocket.prototype.send;
+        const pending = [];
+        WebSocket.prototype.send = function (data) {
+          if (typeof data === 'string' && data.includes('CONTINUE_TURN')) {
+            const frame = JSON.parse(data);
+            if (frame.type === 'CONTINUE_TURN' && frame.payload.turn_id === id) {
+              pending.push(() => send.call(this, data));
+              return;
+            }
+          }
+          return send.call(this, data);
+        };
+        return {
+          release() {
+            if (pending.length !== 1) throw new Error(`Expected one Continue from this phone, got ${pending.length}`);
+            pending[0]();
+          },
+          restore() { WebSocket.prototype.send = send; },
+        };
+      }, turnId);
       const outcomes = [];
       for (const order of ['continue-first', 'switch-first']) {
         await setCodex('limit');
@@ -531,9 +563,21 @@ export const runTurnFailureCases = async (probe) => {
         await holdScriptedModel(phoneB, pickerB);
         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
-        if (order === 'continue-first') await Promise.all([clickContinue(), clickSwitch()]);
-        else await Promise.all([clickSwitch(), clickContinue()]);
+        const [{ turnId }] = await phoneA.cardFacts();
+        const phones = order === 'continue-first' ? [phoneA, phoneB] : [phoneB, phoneA];
+        const gates = await Promise.all(phones.map(phone => holdContinue(phone, turnId)));
+        try {
+          await Promise.all([clickContinue(), clickSwitch()]);
+          for (const gate of gates) await gate.evaluate(control => control.release());
+        } finally {
+          for (const gate of gates) {
+            await gate.evaluate(control => control.restore());
+            await gate.dispose();
+          }
+        }
         await waitFor('one continue turn answered', async () => (await codexTurns()).length > turnsBefore || model.requests.length > nativeBefore, 120_000);
+        const replies = () => results.filter(frame => frame.turn_id === turnId);
+        await waitFor('both Continue results', async () => replies().length >= 2, 60_000);
         await sleep(4_000);
         const continued = (await codexTurns()).slice(turnsBefore).filter(turn => turn.text.includes(CONTINUE_TEXT)).length
           + model.requests.slice(nativeBefore).filter(entry => entry.lastUser.includes(CONTINUE_TEXT)).length;
@@ -541,8 +585,12 @@ export const runTurnFailureCases = async (probe) => {
         await phoneA.shot(`MSP-83-5-${order}-phone-a`);
         await phoneB.shot(`MSP-83-5-${order}-phone-b`);
         assert(continued === 1, `${order}: exactly one continue turn in all`, { continued });
+        const answered = replies().map(({ phone, outcome }) => ({ phone, outcome }));
+        assert(answered.length === 2 && new Set(answered.map(entry => entry.phone)).size === 2
+          && answered.some(entry => entry.outcome === 'accepted') && answered.some(entry => entry.outcome === 'already_continued'),
+        `${order}: one accepted and the other refused`, answered);
         assert(a.length === 1 && b.length === 1 && !a[0].continueButton && !b[0].continueButton && !a[0].switchButton && !b[0].switchButton, `${order}: neither card keeps its buttons`, { a, b });
-        outcomes.push({ order, continued, a: a[0].refusal, b: b[0].refusal });
+        outcomes.push({ order, continued, answered, a: a[0].refusal, b: b[0].refusal });
       }
       return { outcomes };
     });

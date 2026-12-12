@@ -522,6 +522,13 @@ export class MemoryManager {
 
   installWorkingContextWithoutSnapshot(workingContext: WorkingContext): void { this.workingContextController.install(workingContext); }
 
+  /** A restored context takes the run's current system prompt (DEC-017); an empty prompt keeps the stored one. Not persisted. */
+  replaceWorkingContextSystemMessage(content: string): boolean {
+    if (!content.trim()) return false;
+    this.workingContextController.replaceSystemMessage(content);
+    return true;
+  }
+
   captureCompactionBaseline(): MemoryManagerCompactionBaseline { return this.compactionCoordinator.captureBaseline(); }
 
   prepareCompaction(

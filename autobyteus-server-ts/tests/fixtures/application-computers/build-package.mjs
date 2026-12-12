@@ -116,7 +116,7 @@ export const buildComputerProbePackage = (options) => {
     id: applicationId,
     name: options.name ?? "Computer Probe",
     description: "Test fixture (autobyteus-752): its agent and team create computers; its backend lists, removes and records them.",
-    ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "6" },
+    ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "7" },
     backend: { bundleManifest: "backend/bundle.json" },
     executionResourceSlots: [
       {
@@ -141,7 +141,7 @@ export const buildComputerProbePackage = (options) => {
     moduleFormat: "esm",
     distribution: "self-contained",
     targetRuntime: { engine: "node", semver: ">=22 <23" },
-    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
     supportedExposures: { queries: true, commands: false, routes: false, graphql: false, notifications: true, eventHandlers: true, webSockets: false },
   }, null, 2)}\n`);
   fs.writeFileSync(path.join(applicationRoot, "backend", "dist", "entry.mjs"), BACKEND);

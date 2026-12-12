@@ -1,0 +1,12 @@
+Case API-10-codex-failed-turn | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | api-10-live-codex.sh (Tavily stand-in, see API-10 row for options)
+(node:85005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T15:11:31.436Z node up http://127.0.0.1:58583 runtime=codex (package default) tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Fprivate%2Ftmp%2Fapi789%2Flive%2Ftmp%2Flead-radar-livefull-1UIHE4%2Frelease-extracted","applicationCount":1}]}}
+chosen model (Codex) gpt-4o put slot 200 {"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c697665253246746d702532466c6561642d72616461722d6c69766566756c6c2d31554948453425324672656c656173652d657874726163746564__6c6561642d7261646172","slots":[{"slot":{"slotKey":"leadFin
+set key 200
+2026-12-12T15:11:33.986Z startSearch 500 {"detail":"'gpt-4o' is not offered by Codex App Server now (for 'agent bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c697665253246746d702532466c6561642d72616461722d6c69766566756c6c2d31554948453425324672656c656173652d657874726163746564__6c6
+2026-12-12T15:11:33.986Z NO SEARCH STARTED
+tavily calls 0 []
+the key found in node output or responses: false
+cleaned

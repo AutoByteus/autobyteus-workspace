@@ -8,6 +8,9 @@ import type { ApplicationComputerScreenMode } from "./application-client-transpo
 const pageBaseOf = (transportBaseUrl: string): string =>
   transportBaseUrl.trim().replace(/\/+$/, "").replace(/\/[^/]*$/, "");
 
+/** The page's HTTP page base, from the backend base URL: its conversation routes live under it (autobyteus-789). */
+export const applicationPageBaseUrl = (backendBaseUrl: string): string => pageBaseOf(backendBaseUrl);
+
 /** The page's computer list: `<HTTP page base>/computers`, from the backend base URL. */
 export const applicationPageComputersUrl = (backendBaseUrl: string): string => `${pageBaseOf(backendBaseUrl)}/computers`;
 

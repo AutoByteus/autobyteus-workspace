@@ -1,0 +1,26 @@
+API-12 Sat Dec 12 18:18:04 CET 2026 927801d105 + LR f8313b9, iOS 26.1 Simulator, iPhone 14, api-12-node.mjs LAN + api-12-ios.sh. Temporary test methods in scratch project. Extracted logs only: raw URL is a credential.
+The demo answers all 275 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-ios/DemoWeb ( 13M).
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /tmp/api789/ios/AutoByteusMobile.xcodeproj
+** TEST BUILD SUCCEEDED **
+    t =    23.59s Added attachment named 'API-12-ios-paired'
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testPair]' passed (25.642 seconds).
+** TEST EXECUTE SUCCEEDED **
+    t =    12.58s Added attachment named 'API-12-ios-configure'
+    t =    15.81s Added attachment named 'API-12-ios-rows'
+    t =    17.95s Added attachment named 'API-12-ios-help'
+    t =    19.63s Added attachment named 'API-12-ios-choices'
+    t =    22.71s Added attachment named 'API-12-ios-sites'
+    t =    24.26s Added attachment named 'API-12-ios-sites-changed'
+    t =    25.88s Added attachment named 'API-12-ios-save'
+    t =    28.48s Added attachment named 'API-12-ios-name'
+    t =    30.80s Added attachment named 'API-12-ios-saved'
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testLead]' passed (31.894 seconds).
+** TEST EXECUTE SUCCEEDED **
+    t =    15.62s Added attachment named 'API-12-ios-other'
+Test Case '-[AutoByteusMobileUITests.ApplicationsRealNodeUITests testOther]' passed (15.869 seconds).
+** TEST EXECUTE SUCCEEDED **

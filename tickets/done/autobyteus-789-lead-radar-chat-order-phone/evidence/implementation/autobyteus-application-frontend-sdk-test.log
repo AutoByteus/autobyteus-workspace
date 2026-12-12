@@ -1,0 +1,278 @@
+
+> @autobyteus/application-frontend-sdk@0.2.0 test /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-application-frontend-sdk
+> pnpm build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs && tsc -p tsconfig.type-tests.json --noEmit
+
+
+> @autobyteus/application-frontend-sdk@0.2.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+ok 1 - readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+  ---
+  duration_ms: 3.711041
+  type: 'test'
+  ...
+# Subtest: a refusal keeps its code and the node reason; an answer outside the contract is refused
+ok 2 - a refusal keeps its code and the node reason; an answer outside the contract is refused
+  ---
+  duration_ms: 0.519417
+  type: 'test'
+  ...
+# Subtest: history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+ok 3 - history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+  ---
+  duration_ms: 0.352583
+  type: 'test'
+  ...
+# Subtest: a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+ok 4 - a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+  ---
+  duration_ms: 2.651209
+  type: 'test'
+  ...
+# Subtest: a note that arrives while the reply streams does not cut the reply in two
+ok 5 - a note that arrives while the reply streams does not cut the reply in two
+  ---
+  duration_ms: 0.199167
+  type: 'test'
+  ...
+# Subtest: a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+ok 6 - a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+  ---
+  duration_ms: 0.1735
+  type: 'test'
+  ...
+# Subtest: a live error shows in the turn until the stored TURN_FAILURE replaces it
+ok 7 - a live error shows in the turn until the stored TURN_FAILURE replaces it
+  ---
+  duration_ms: 0.213833
+  type: 'test'
+  ...
+# Subtest: the panel brings its own neutral stylesheet with the --agent-chat-* properties
+ok 8 - the panel brings its own neutral stylesheet with the --agent-chat-* properties
+  ---
+  duration_ms: 0.549458
+  type: 'test'
+  ...
+# Subtest: tool events pass the stream validator only in their exact contract shape
+ok 9 - tool events pass the stream validator only in their exact contract shape
+  ---
+  duration_ms: 0.677209
+  type: 'test'
+  ...
+# Subtest: the page base URLs come from the transport bases in Studio and on a standalone host (C3)
+ok 10 - the page base URLs come from the transport bases in Studio and on a standalone host (C3)
+  ---
+  duration_ms: 0.573917
+  type: 'test'
+  ...
+# Subtest: computers.list asks the page route and returns the computers
+ok 11 - computers.list asks the page route and returns the computers
+  ---
+  duration_ms: 0.695208
+  type: 'test'
+  ...
+# Subtest: a standalone host answers COMPUTERS_NEED_STUDIO
+ok 12 - a standalone host answers COMPUTERS_NEED_STUDIO
+  ---
+  duration_ms: 0.374
+  type: 'test'
+  ...
+# Subtest: an older AutoByteus, a network failure, a refusal or a body out of contract is COMPUTERS_UNAVAILABLE
+ok 13 - an older AutoByteus, a network failure, a refusal or a body out of contract is COMPUTERS_UNAVAILABLE
+  ---
+  duration_ms: 2.215458
+  type: 'test'
+  ...
+# Subtest: a transport without computers gives COMPUTERS_UNAVAILABLE and no desktop URL
+ok 14 - a transport without computers gives COMPUTERS_UNAVAILABLE and no desktop URL
+  ---
+  duration_ms: 0.271875
+  type: 'test'
+  ...
+# Subtest: the client gives the computer-screen entry its desktop stream URL
+ok 15 - the client gives the computer-screen entry its desktop stream URL
+  ---
+  duration_ms: 0.155042
+  type: 'test'
+  ...
+# Subtest: application client exposes the exact capability groups and notification sibling
+ok 16 - application client exposes the exact capability groups and notification sibling
+  ---
+  duration_ms: 1.031583
+  type: 'test'
+  ...
+# Subtest: canonical WebSocket URL composition appends ordered business query values
+ok 17 - canonical WebSocket URL composition appends ordered business query values
+  ---
+  duration_ms: 0.309583
+  type: 'test'
+  ...
+# Subtest: standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+ok 18 - standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+  ---
+  duration_ms: 2.406083
+  type: 'test'
+  ...
+# Subtest: standard establishment failure settles ready, error, and close once
+ok 19 - standard establishment failure settles ready, error, and close once
+  ---
+  duration_ms: 3.421125
+  type: 'test'
+  ...
+# Subtest: standard connection accepts exact events and rejects malformed nested payloads
+ok 20 - standard connection accepts exact events and rejects malformed nested payloads
+  ---
+  duration_ms: 3.850375
+  type: 'test'
+  ...
+# Subtest: standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 21 - standard connection rejects removed event shapes, nullable producers, and extra fields
+  ---
+  duration_ms: 12.446833
+  type: 'test'
+  ...
+# Subtest: standard connection rejects unsupported frames and unserializable or oversized input safely
+ok 22 - standard connection rejects unsupported frames and unserializable or oversized input safely
+  ---
+  duration_ms: 4.115541
+  type: 'test'
+  ...
+# Subtest: custom backend WebSocket hides readiness
+ok 23 - custom backend WebSocket hides readiness
+  ---
+  duration_ms: 1.111375
+  type: 'test'
+  ...
+# Subtest: a new-tab link and a plain link to an outside address become one request each, and the page stays
+ok 24 - a new-tab link and a plain link to an outside address become one request each, and the page stays
+  ---
+  duration_ms: 1.38575
+  type: 'test'
+  ...
+# Subtest: links within the app, download links, other schemes and links an app handles itself are left alone
+ok 25 - links within the app, download links, other schemes and links an app handles itself are left alone
+  ---
+  duration_ms: 0.447167
+  type: 'test'
+  ...
+# Subtest: a middle click, a link in a shadow root and an SVG link are routed too
+ok 26 - a middle click, a link in a shadow root and an SVG link are routed too
+  ---
+  duration_ms: 0.190375
+  type: 'test'
+  ...
+# Subtest: openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+ok 27 - openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+  ---
+  duration_ms: 0.766791
+  type: 'test'
+  ...
+# Subtest: dispose stops routing clicks
+ok 28 - dispose stops routing clicks
+  ---
+  duration_ms: 0.110125
+  type: 'test'
+  ...
+# Subtest: a standalone page keeps its own link clicks; openExternalLink opens a new tab without opener
+ok 29 - a standalone page keeps its own link clicks; openExternalLink opens a new tab without opener
+  ---
+  duration_ms: 0.092583
+  type: 'test'
+  ...
+# Subtest: startup coordinator acquires one runtime bootstrap and hands off once
+ok 30 - startup coordinator acquires one runtime bootstrap and hands off once
+  ---
+  duration_ms: 2.737042
+  type: 'test'
+  ...
+# Subtest: startup coordinator hands the provider's openExternalLink to the app and disposes its links with the startup (autobyteus-749)
+ok 31 - startup coordinator hands the provider's openExternalLink to the app and disposes its links with the startup (autobyteus-749)
+  ---
+  duration_ms: 1.211459
+  type: 'test'
+  ...
+# Subtest: startup coordinator contains business mount failures
+ok 32 - startup coordinator contains business mount failures
+  ---
+  duration_ms: 1.905709
+  type: 'test'
+  ...
+# Subtest: startup disposal aborts provider work and is idempotent
+ok 33 - startup disposal aborts provider work and is idempotent
+  ---
+  duration_ms: 0.211
+  type: 'test'
+  ...
+# Subtest: standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+ok 34 - standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+  ---
+  duration_ms: 0.308833
+  type: 'test'
+  ...
+# Subtest: the screen opens one stream in its mode, scaled to the element
+ok 35 - the screen opens one stream in its mode, scaled to the element
+  ---
+  duration_ms: 1.028708
+  type: 'test'
+  ...
+# Subtest: the stream close codes give the end reasons
+ok 36 - the stream close codes give the end reasons
+  ---
+  duration_ms: 3.319125
+  type: 'test'
+  ...
+# Subtest: the screen ends once, and an unsubscribed listener is not called
+ok 37 - the screen ends once, and an unsubscribed listener is not called
+  ---
+  duration_ms: 0.317958
+  type: 'test'
+  ...
+# Subtest: no stream URL ends the screen with connection-failed after it is returned
+ok 38 - no stream URL ends the screen with connection-failed after it is returned
+  ---
+  duration_ms: 2.491208
+  type: 'test'
+  ...
+# Subtest: the page's own close does not call onEnded
+ok 39 - the page's own close does not call onEnded
+  ---
+  duration_ms: 0.145208
+  type: 'test'
+  ...
+# Subtest: a mode switch reopens once the old stream closed, without ending the screen
+ok 40 - a mode switch reopens once the old stream closed, without ending the screen
+  ---
+  duration_ms: 0.137792
+  type: 'test'
+  ...
+# Subtest: a mode switch reopens after its wait when the old stream does not close
+ok 41 - a mode switch reopens after its wait when the old stream does not close
+  ---
+  duration_ms: 0.44225
+  type: 'test'
+  ...
+# Subtest: closing during a mode switch opens nothing
+# (node:57000) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+ok 42 - closing during a mode switch opens nothing
+  ---
+  duration_ms: 0.101375
+  type: 'test'
+  ...
+# Subtest: a second switch during the wait opens only the last mode
+ok 43 - a second switch during the wait opens only the last mode
+  ---
+  duration_ms: 0.875583
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.657541

@@ -18,7 +18,7 @@ import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instanc
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
 import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
-import { createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
+import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
 import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
@@ -355,7 +355,7 @@ export class ProcessRunSupervisor {
       this.applicationRunAccess = Object.freeze<ApplicationRunAccess>({
         agentRuns: agentRunService, teamRuns: teamRunService, agentRunReads: agentRunManager, teamRunReads: agentTeamRunManager,
         publisher: publication.publisher, projections: publication.projectionsOver(metadataService),
-        memoryLocations: memoryLocationService,
+        memoryLocations: memoryLocationService, runViews: createApplicationRunViews(memoryDir, peerRunOf),
         runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
           agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
         attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),

@@ -62,7 +62,11 @@ type DefinedHandler<H> = H extends (input: infer I, ...rest: never[]) => infer R
 export * from "./launch-profile.js";
 export * from "./application-agent-target-address.js";
 
-export { ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+export {
+  ApplicationAgentTargetError,
+  ApplicationComputersError,
+  ApplicationConfigurationError,
+} from "@autobyteus/application-sdk-contracts";
 
 export type {
   ApplicationAgentRunLaunch,
@@ -72,6 +76,8 @@ export type {
   ApplicationAgentEventStreamSubscribeErrorCode,
   ApplicationAgentMemberAddress,
   ApplicationAgentTargetAddress,
+  ApplicationAgentTargetErrorCode,
+  ApplicationAgentToolOutcome,
   ApplicationAgentEvent,
   ApplicationAgentEventStreamError,
   ApplicationAgentEventStreamClose,

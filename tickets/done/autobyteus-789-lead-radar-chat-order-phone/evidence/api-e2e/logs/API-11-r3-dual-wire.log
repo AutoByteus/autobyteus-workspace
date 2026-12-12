@@ -1,0 +1,10 @@
+API-11-r3-dual-wire | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines) | MSP-83-5 working tree = aeb6f88677
+[phone] Sat Dec 12 20:24:57 CET 2026 commit 205b517820 args: --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/dual-wire
+
+> autobyteus@1.5.16-beta.6 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/dual-wire
+
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+mobile-shell probe: Pass
+[phone] exit 0 Sat Dec 12 20:26:18 CET 2026

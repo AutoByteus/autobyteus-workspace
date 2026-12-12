@@ -1,0 +1,72 @@
+<template>
+  <!-- TEMPORARY render check for autobyteus-789 (implementation, not committed): the real phone rows and sheets with
+       Lead Radar's real settings (application.json) and a Claude model schema, inside the Configure screen's own frame. -->
+  <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white text-slate-900">
+    <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
+      <span class="pl-3 text-base font-medium text-slate-700">Lead Radar</span>
+    </header>
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+      <section>
+        <h2 class="flex min-h-[2.75rem] items-center pt-2 text-base font-semibold text-slate-900">Lead Radar agent</h2>
+        <MobileModelSettingRows
+          :schema="claudeSchema"
+          :model-config="modelConfig"
+          :disabled="disabled"
+          :apply-defaults="newRun"
+          @update:config="modelConfig = $event"
+        />
+      </section>
+      <section class="mt-3">
+        <h2 class="flex min-h-[2.75rem] items-center pt-2 text-base font-semibold text-slate-900">Settings</h2>
+        <MobileApplicationSettingRow
+          v-for="field in fields"
+          :key="field.key"
+          :field="field"
+          :state="field.kind === 'secret' ? { kind: 'SECRET', secretState: secretState } : null"
+          :draft="drafts[field.key]"
+          :disabled="disabled"
+          :error="field.key === refusedKey ? refusal : ''"
+          @update:draft="drafts[field.key] = $event"
+        />
+      </section>
+      <pre class="mt-4 whitespace-pre-wrap text-[11px] text-slate-400" data-testid="zz-state">{{ JSON.stringify({ drafts, modelConfig }) }}</pre>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import MobileApplicationSettingRow from '~/components/mobile/applications/MobileApplicationSettingRow.vue';
+import MobileModelSettingRows from '~/components/mobile/newRun/MobileModelSettingRows.vue';
+
+definePageMeta({ layout: false });
+const query = useRoute().query;
+const disabled = query.disabled === '1';
+const newRun = query.newRun === '1';
+const refusedKey = typeof query.refused === 'string' ? query.refused : '';
+const refusal = 'Maximum leads per search must be from 1 to 20.';
+const secretState = query.secret === 'set' ? 'SET' : 'NOT_SET';
+
+const sites = ['reddit', 'hackernews', 'indiehackers', 'stackoverflow', 'quora', 'x', 'linkedin', 'devto', 'medium'];
+const siteLabels = ['Reddit', 'Hacker News', 'Indie Hackers', 'Stack Overflow', 'Quora', 'X', 'LinkedIn', 'dev.to', 'Medium'];
+const fields = [
+  { key: 'disclosureName', kind: 'text', label: 'Your name in the disclosure line', description: 'Used in each draft\'s disclosure, for example "disclosure: I\'m Ryan and I work on Cal.com". Leave empty to write "disclosure: I work on <product>".', required: false, maxLength: 120 },
+  { key: 'draftTone', kind: 'choice', label: 'Draft tone', required: true, default: 'friendly', options: [{ value: 'friendly', label: 'Friendly' }, { value: 'professional', label: 'Professional' }, { value: 'short', label: 'Short' }] },
+  { key: 'platforms', kind: 'multiChoice', label: 'Sites to search', required: true, default: sites, options: sites.map((value, index) => ({ value, label: siteLabels[index]! })) },
+  { key: 'maxLeads', kind: 'number', label: 'Maximum leads per search', required: true, default: 20, min: 1, max: 20, integer: true },
+  { key: 'tavilyApiKey', kind: 'secret', label: 'Tavily API key', description: 'Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus\'s vault.', required: true },
+] as never[] as Array<{ key: string; kind: string } & Record<string, unknown>>;
+const drafts = reactive<Record<string, never>>({
+  disclosureName: { kind: 'text', value: '' },
+  draftTone: { kind: 'choice', value: 'friendly' },
+  platforms: { kind: 'multiChoice', value: [...sites] },
+  maxLeads: { kind: 'number', value: '20' },
+  tavilyApiKey: { kind: 'secret', mode: 'keep', value: '' },
+} as never);
+const claudeSchema = {
+  thinking_enabled: { type: 'boolean', default: false },
+  reasoning_effort: { type: 'string', title: 'Reasoning Effort', enum: ['low', 'medium', 'high'], default: 'medium', description: 'How much the model thinks before it answers.' },
+};
+const modelConfig = ref<Record<string, unknown> | null>(newRun ? null : { thinking_enabled: false });
+</script>

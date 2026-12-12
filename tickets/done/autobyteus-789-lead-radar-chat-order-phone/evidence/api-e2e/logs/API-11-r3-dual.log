@@ -1,0 +1,10 @@
+API-11-r3-dual | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines) | intermediate barrier, before wire assertions
+[phone] Sat Dec 12 20:22:46 CET 2026 commit 205b517820 args: --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/dual
+
+> autobyteus@1.5.16-beta.6 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-83-5 --output-dir=/private/tmp/api789/phone/dual
+
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+mobile-shell probe: Pass
+[phone] exit 0 Sat Dec 12 20:24:22 CET 2026

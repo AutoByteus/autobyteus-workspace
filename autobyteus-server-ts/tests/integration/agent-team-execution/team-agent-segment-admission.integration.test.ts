@@ -132,7 +132,7 @@ const diagnosticEvents = (events: readonly AgentRunEvent[]): AgentRunEvent[] =>
   );
 
 describe("AgentRun-owned Team segment lifecycle", () => {
-  it("transports a canonical provider error through standalone, Team admission, and application projections (the Team view leaves it to the member)", async () => {
+  it("transports a canonical provider error through standalone and Team admission (the Team view leaves it to the member; apps get the turn's TURN_FAILED)", async () => {
     const { backend, observed } = createRunHarness();
     await backend.emit([sourceEvent(AgentRunEventType.ERROR, {
       turn_id: "turn-error",
@@ -171,10 +171,8 @@ describe("AgentRun-owned Team segment lifecycle", () => {
     // The member's error is its own stream's; the Team's view does not carry it (autobyteus-688 C-6).
     expect(() => projectTeamAgentEventMessage(execution, adapted.event, 1)).toThrow("not a Team view frame");
 
-    expect(new ApplicationAgentStreamEventProjector().projectTeam(adapted.event)).toEqual({
-      type: "ERROR",
-      message: "The provider rejected the request.",
-    });
+    // Apps are told of a failed turn once, by its TURN_FAILED (autobyteus-789 contract A, "Turn ends"), not by raw errors.
+    expect(new ApplicationAgentStreamEventProjector().projectTeam(adapted.event)).toBeNull();
     expect(JSON.stringify(adapted.event)).not.toContain("raw-provider-secret");
   });
 

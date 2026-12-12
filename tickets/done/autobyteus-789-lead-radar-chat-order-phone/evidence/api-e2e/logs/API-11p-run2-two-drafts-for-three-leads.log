@@ -1,0 +1,32 @@
+Case API-11p-run2-two-drafts-for-three-leads | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | lead-radar-suites.sh tests/e2e/lead-radar.phone.e2e.test.ts
+RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:81719) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts (1 test | 1 failed) 8125ms
+   × Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 988ms
+     → {"searchId":"39216873-b00c-4efb-ae3f-6f455a0484fa","request":"cal.com: small agencies that lose calls to double booking","status":"failed","stage":"writing_drafts","createdAt":"2026-12-12T15:42:39.281Z","finishedAt":"2026-12-12T15:42:39.857Z","failureKind":"incomplete","failureMessage":"The agent finished without delivering results.","settings":{"draftTone":"friendly","disclosureName":null,"platforms":["reddit","hackernews","indiehackers","stackoverflow","quora","x","linkedin","devto","medium"],"maxLeads":20},"profile":{"productName":"Cal.com","summary":"Open source scheduling software that lets people book time without the back and forth.","problems":["Double booking","Email ping pong to agree a time"],"idealCustomer":"Small agencies and founders who book many calls by hand.","painPhrases: expected 'failed' to be 'done' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close
+AssertionError: {"searchId":"39216873-b00c-4efb-ae3f-6f455a0484fa","request":"cal.com: small agencies that lose calls to double booking","status":"failed","stage":"writing_drafts","createdAt":"2026-12-12T15:42:39.281Z","finishedAt":"2026-12-12T15:42:39.857Z","failureKind":"incomplete","failureMessage":"The agent finished without delivering results.","settings":{"draftTone":"friendly","disclosureName":null,"platforms":["reddit","hackernews","indiehackers","stackoverflow","quora","x","linkedin","devto","medium"],"maxLeads":20},"profile":{"productName":"Cal.com","summary":"Open source scheduling software that lets people book time without the back and forth.","problems":["Double booking","Email ping pong to agree a time"],"idealCustomer":"Small agencies and founders who book many calls by hand.","painPhrases: expected 'failed' to be 'done' // Object.is equality
+
+Expected: "done"
+Received: "failed"
+
+ ❯ tests/e2e/lead-radar.phone.e2e.test.ts:158:100
+    156|         throw error;
+    157|       });
+    158|     expect(search.status, JSON.stringify(await environment.detail(sear…
+       |                                                                                                    ^
+    159|     await waitWorkEnded(environment, search.searchId);
+    160|     await waitFor("the leads", async () => (await app().locator("artic…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  16:42:31
+   Duration  8.37s (transform 57ms, setup 0ms, collect 75ms, tests 8.12s, environment 0ms, prepare 42ms)

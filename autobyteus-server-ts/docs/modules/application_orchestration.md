@@ -59,7 +59,7 @@ Owns application-authored runtime orchestration after an application backend is 
 
 `ApplicationHandlerContext` exposes three orchestration capabilities, plus the application's computers:
 
-- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
+- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `reopen(...)` and `shutDownIfIdle(...)` (autobyteus-789), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
 - `agentResources.listAvailable(...)` and `getConfigured(...)`
 - `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })`
 - `computers.list()` and `computers.remove(computerId)` (autobyteus-752; the engine's `computers` capability, served by `ApplicationComputerService`; see [computers.md](./computers.md#computers-for-applications))
@@ -87,6 +87,35 @@ Team-member selection and runtime dispatch keep public logical identity and priv
 Application Team binding members and execution producers omit the redundant application-role `runtimeKind`; their enclosing `AGENT_RUN` / `TEAM_RUN` subject supplies that role. The persisted physical Team-member row retains its private non-null storage constant. Provider and launch runtime kinds remain unchanged.
 
 `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })` provide application-owned read access to the shared published-artifact store after validating that the requested run still belongs to the calling application. These reads are for application/runtime consumers such as Brief Studio and Socratic reconciliation; the current web Artifacts tab is not a consumer of this API.
+
+### Continuing a binding: reopen and idle shutdown (autobyteus-789)
+
+`ApplicationRunBindingContinuationService` owns both orders; the host's `reopenRunBinding` and `shutDownRunBindingIfIdle`
+are thin entries (startup gate, `requireApplicationActive`). Neither writes a status itself: the observer writes
+ATTACHED, the terminal transition service writes TERMINATED.
+
+- **Reopen** (`agentExecution.reopen(bindingId)`): a TERMINATED binding's run is restored through its owner's restore that
+  reports its reason (agent `restoreAgentRun`, which rethrows; team `restoreForInput`, whose refusal becomes an error with
+  its text), then observed again with `attachBinding(binding, { awaitInitialAttached: true })`, which waits until ATTACHED
+  is persisted and appends no `RUN_STARTED` (the app asked). ATTACHED, TERMINATING and FAILED bindings are answered as
+  they are. A failed restore rejects `ApplicationAgentTargetError` code `RUN_NOT_RESTORED` with the node's text; an
+  unknown or ORPHANED binding, or a run that ended again before it was observed, rejects `TARGET_NOT_AVAILABLE`. The
+  binding then stays TERMINATED.
+- **Idle shutdown** (`agentExecution.shutDownIfIdle(bindingId)`): an ATTACHED or FAILED binding's run ends only when its
+  owner prepares its termination because it is quiet (agent: `AgentRunService.prepareIdleShutdownAsOwner` over
+  `AgentRunManager.tryPrepareAgentRunTerminationIfQuiescent`; team: `TeamRunService.prepareIdleShutdownAsOwner` over
+  `RootTeamRun.tryPrepareShutdownIfQuiet`, the first half of the delegated Team's `shutDownIfQuiet`). Order: prepare →
+  detach the observer → finish (an accepted finish is recorded in the history catalog as the owner's Stop records it) →
+  terminal transition TERMINATED with reason `idle_shutdown` (`endedWhileWorking: false`). Before `finish`, a failure
+  cancels the preparation, observes the run again and rethrows; after it, a finish that is not accepted is followed by
+  the owner's Stop, and the transition is written either way. Not quiet or not active: nothing changes,
+  `{ shutDown: false }`.
+- **One operation at a time per binding:** `ApplicationBindingOperationQueue` (one instance, built in
+  `create-application-orchestration-services.ts`) runs a binding's `sendRunInput`, reopen, idle shutdown, terminate, end
+  and delete one after another, so an idle shutdown never runs between an admitted input and its turn.
+- **Interrupt** (`interruptRun`, the page's Stop): the authorized ATTACHED or FAILED binding's run is interrupted through
+  the run's own `interrupt` (team: the root's member command `kind: "interrupt"`, each member for a team address without
+  a member). The run stays open.
 
 ## Resource Configuration And Availability
 

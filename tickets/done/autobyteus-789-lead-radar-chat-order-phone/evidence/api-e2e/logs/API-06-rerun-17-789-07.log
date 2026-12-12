@@ -1,0 +1,56 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:23893) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node
+E2E working folder kept: /private/tmp/api789/lr/tmp/lead-radar-e2e-0kgYlZ
+
+ ❯ tests/e2e/lead-radar.e2e.test.ts (24 tests | 1 failed | 22 skipped) 65393ms
+   ↓ Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required
+   ↓ Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order
+   ↓ Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings
+   ↓ Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer
+   ↓ Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it
+   ↓ Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called
+   × Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 60437ms
+     → Timed out after 60000 ms waiting for: the run of search bb886ced-6f42-4a7e-b20a-a551d7f0b000 to be terminated
+   ↓ Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing
+   ↓ Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs
+   ↓ Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest
+   ↓ Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned
+   ↓ Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing
+   ↓ Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done
+   ↓ Lead Radar in a real AutoByteus node > API-789-01: the search box takes a sentence: it goes to the agent as the user's request, is kept with the search, and a web address in it is the product's site
+   ↓ Lead Radar in a real AutoByteus node > API-789-02: each posts result reaches the agent with the date its source reports; the lead keeps the date the agent gives, or none
+   ↓ Lead Radar in a real AutoByteus node > API-789-03: a finished search's run ends idle; its conversation reads back; a question in the chat reopens the same run with its memory, is answered, and changes nothing else
+   ↓ Lead Radar in a real AutoByteus node > API-789-04: "find 2 more" adds new posts after the others (a duplicate is refused), re-ranks, drafts the new ones, and keeps the user's edits and decisions; a Tavily refusal in the chat changes nothing
+   ↓ Lead Radar in a real AutoByteus node > API-789-05: a draft rewritten at the user's request replaces its text and waits for a decision again; others stay; the rewrite keeps the disclosure rule
+   ↓ Lead Radar in a real AutoByteus node > API-789-06: asking for another order re-ranks every lead exactly once (a missing or unknown lead is refused); the list follows the agent's order
+   ✓ Lead Radar in a real AutoByteus node > API-789-07: a message sent while the first search works is taken by the same run, the search still ends done, and the agent answers it  562ms
+   ↓ Lead Radar in a real AutoByteus node > API-789-08: Stop during chat work ends that work at once and keeps every result; a late tool call changes nothing; the next message reopens and works
+   ↓ Lead Radar in a real AutoByteus node > API-789-09: after AutoByteus restarts, the conversation reads back and a new message continues it with its context
+   ↓ Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it
+   ↓ Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason
+Error: Timed out after 60000 ms waiting for: the run of search bb886ced-6f42-4a7e-b20a-a551d7f0b000 to be terminated
+ ❯ waitFor tests/e2e/support/harness.ts:32:38
+     30|     const value = await probe();
+     31|     if (value) return value;
+     32|     if (Date.now() > deadline) throw new Error(`Timed out after ${time…
+       |                                      ^
+     33|     await sleep(everyMs);
+     34|   }
+ ❯ tests/e2e/lead-radar.e2e.test.ts:531:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 22 skipped (24)
+   Start at  13:43:56
+   Duration  65.65s (transform 91ms, setup 0ms, collect 105ms, tests 65.39s, environment 0ms, prepare 39ms)
+

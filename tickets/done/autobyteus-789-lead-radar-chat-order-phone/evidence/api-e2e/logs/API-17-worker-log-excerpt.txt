@@ -1,0 +1,21 @@
+{"jsonrpc":"2.0","id":"host:1","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"list","input":{"status":"ATTACHED"}}}
+{"jsonrpc":"2.0","id":1,"result":{"exposures":{"supportedExposures":{"queries":true,"commands":true,"routes":false,"graphql":false,"notifications":true,"eventHandlers":true,"webSockets":false},"queries":["getSearch","getSettings","listSearches"],"commands":["d
+{"jsonrpc":"2.0","id":"host:2","method":"invokeContextCapability","params":{"capability":"configuration","operation":"read","input":null}}
+{"jsonrpc":"2.0","id":"host:3","method":"invokeContextCapability","params":{"capability":"agentResources","operation":"requireRunnable","input":{"slotKey":"leadFinder"}}}
+{"jsonrpc":"2.0","id":"host:4","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"startAgent","input":{"launchRequestId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000","executionResourceRef":{"source":"bundle","kind":"AGENT","local
+{"jsonrpc":"2.0","id":3,"result":{"status":"missing_handler"}}
+{"jsonrpc":"2.0","id":"host:5","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"get","input":{"bindingId":"31543330-7b0f-4b78-b4fa-957f02b15911"}}}
+{"jsonrpc":"2.0","method":"application.notification","params":{"topic":"search-changed","payload":{"searchId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000"},"publishedAt":"2026-12-12T12:44:00.969Z"}}
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"The failure was reported. Stop now."}]}}
+{"jsonrpc":"2.0","id":"host:6","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"subscribeEventStream","input":{"subscriptionId":"9f7684b9-7821-41ed-8c2d-cf402b3eb443","address":{"bindingId":"31543330-7b0f-4b78-b4fa-957f02
+{"jsonrpc":"2.0","method":"application.notification","params":{"topic":"search-changed","payload":{"searchId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000"},"publishedAt":"2026-12-12T12:44:01.007Z"}}
+{"jsonrpc":"2.0","id":2,"result":{"searchId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000"}}
+{"jsonrpc":"2.0","id":"host:7","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"findByLaunchRequestId","input":{"launchRequestId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000"}}}
+{"jsonrpc":"2.0","id":5,"result":{"searchId":"bb886ced-6f42-4a7e-b20a-a551d7f0b000","request":"gives up at once","status":"failed","stage":"reading_product","createdAt":"2026-12-12T12:44:00.782Z","finishedAt":"2026-12-12T12:44:00.961Z","failureKind":"agent_rep
+bindings:
+bb886ced-6f42-4a7e-b20a-a551d7f0b000|ATTACHED|
+8027e324-f08c-449b-ad8d-8e79e4c93554|TERMINATED|2026-12-12T12:45:01.574Z
+journal:
+bb886ced-6f42-4a7e-b20a-a551d7f0b000|RUN_STARTED|{}
+8027e324-f08c-449b-ad8d-8e79e4c93554|RUN_STARTED|{}
+8027e324-f08c-449b-ad8d-8e79e4c93554|RUN_TERMINATED|{"reason":"idle_shutdown"}

@@ -103,6 +103,7 @@ describe("phone page passes: a phone's page reaches its own application's page r
         gateway: gateway as never,
         lifecycle,
         computers,
+        agentConversations: {} as never,
       });
     }, { prefix: "/rest" });
     await registerApplicationPageWebsocketRoutes(app, { pageTokens: tokens, application: realtime as never, lifecycle, viewers: new DesktopViewers() });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+import { ApplicationAgentTargetError, ApplicationComputersError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationWorkerHostBridgeClient } from "../../../src/application-engine/worker/application-worker-host-bridge-client.js";
 
 afterEach(() => {
@@ -106,6 +106,17 @@ describe("ApplicationWorkerHostBridgeClient", () => {
 
     await expect(request).rejects.toMatchObject({ name: "ApplicationComputersError", code: "COMPUTER_NOT_FOUND", message: "This application has no computer cmp_x." });
     await expect(request).rejects.toBeInstanceOf(ApplicationComputersError);
+  });
+
+  it("maps a reopen refusal's code to ApplicationAgentTargetError with the node's text (autobyteus-789)", async () => {
+    const frames: Record<string, unknown>[] = [];
+    const bridge = new ApplicationWorkerHostBridgeClient(async (frame) => { frames.push(frame); });
+
+    const request = bridge.invokeContextCapability({ capability: "agentExecution", operation: "reopen", input: { bindingId: "b1" } });
+    bridge.handleResponse({ id: frames[0]?.id, error: { message: "Codex isn't signed in.", code: "RUN_NOT_RESTORED" } });
+
+    await expect(request).rejects.toMatchObject({ name: "ApplicationAgentTargetError", code: "RUN_NOT_RESTORED", message: "Codex isn't signed in." });
+    await expect(request).rejects.toBeInstanceOf(ApplicationAgentTargetError);
   });
 
   it("names the app-data members of each request frame for redaction", async () => {

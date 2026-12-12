@@ -7,6 +7,7 @@ import type {
   ApplicationAgentTargetAddress,
   ApplicationComputer,
 } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
 import type {
   ApplicationAgentConnection,
   ApplicationAgentConnectionOptions,
@@ -60,4 +61,6 @@ export type ApplicationClientTransport = {
   listComputers?: () => Promise<ApplicationComputer[]>;
   /** autobyteus-752: one computer's desktop stream URL; `null` when the host gives the page no WebSocket base. */
   computerDesktopUrl?: (computerId: string, mode: ApplicationComputerScreenMode) => string | null;
+  /** autobyteus-789: the page's agent conversations: a history page, reopen, interrupt. */
+  agentConversations?: ApplicationAgentConversationClient;
 };

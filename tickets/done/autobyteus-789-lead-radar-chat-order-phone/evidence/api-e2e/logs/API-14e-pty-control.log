@@ -1,0 +1,3 @@
+API-14e Sat Dec 12 17:24:30 CET 2026 8449f8823e python3 -I PTY control (same stdout sentinel, child exit, empty write)
+empty write to closed PTY: [Errno 5] Input/output error
+(97759, 0)

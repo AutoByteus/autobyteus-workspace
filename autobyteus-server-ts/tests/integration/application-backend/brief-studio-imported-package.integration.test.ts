@@ -31,6 +31,7 @@ import { ApplicationExecutionEventDispatchQueue } from "../../../src/application
 import { ApplicationExecutionEventIngressService } from "../../../src/application-orchestration/services/application-execution-event-ingress-service.js";
 import { ApplicationAvailabilityService } from "../../../src/application-orchestration/services/application-availability-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLaunchService } from "../../../src/application-orchestration/services/application-run-binding-launch-service.js";
 import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
@@ -825,6 +826,8 @@ describe("Brief Studio imported package integration", () => {
       runRemoval: NO_APPLICATION_RUN_REMOVAL,
       agentActivity: { agentActivityChanged: () => undefined },
       computers: { removeBindingComputers: async () => [] },
+      queue: new ApplicationBindingOperationQueue(),
+      continuation: {} as never,
     });
 
     const engineController = new ApplicationEngineController();
@@ -869,6 +872,7 @@ describe("Brief Studio imported package integration", () => {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
         computers: {} as never,
+        agentConversations: {} as never,
       });
     }, { prefix: "/rest" });
     await registerApplicationPageWebsocketRoutes(app, {

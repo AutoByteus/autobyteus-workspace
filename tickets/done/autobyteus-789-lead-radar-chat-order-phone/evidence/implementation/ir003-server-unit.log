@@ -1,0 +1,16 @@
+# IMP-15 server test:unit, IR-003 working tree on 4e64142ecb, load at start: { 73.43 57.23 57.52 }
+     × finds no tracked code importing an untracked file in this repository 2945ms
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+     × runs the default prerequisite class order through the ordinary runner and preserves a raw-1-backed direct upgrade 47ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
+ FAIL  tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts > MigrateNativeWorkingContextSnapshotsV5Migration > runs the default prerequisite class order through the ordinary runner and preserves a raw-1-backed direct upgrade
+AssertionError: expected [ …(2) ] to match object [ { role: 'user', …(1) } ]
+ Test Files  2 failed | 1237 passed | 5 skipped (1244)
+      Tests  2 failed | 10641 passed | 9 skipped (10652)
+   Duration  916.43s (transform 25.70s, setup 45.20s, import 395.76s, tests 358.02s, environment 1.31s)
+
+# Follow-up after the run above:
+# - tracked-imports: the new application-agent-turn-end-filter.ts (+ test) was untracked; staged, rerun: Tests 2 passed (2).
+# - migrate-native-working-context-snapshots-v5 test encoded the old restore (current prompt ignored); updated to DEC-017 (current prompt first), rerun: Tests 22 passed (22).

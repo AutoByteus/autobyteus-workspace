@@ -1,0 +1,79 @@
+{
+  "step": "API-11 macOS arm64 phone-probe.sh IR-003 42c2c678ee plus test updates 927801d105. Commands and dates in corresponding logs.",
+  "wholeInterrupted": {
+    "start": "2026-12-12T15:45:21.235Z",
+    "passed": 59,
+    "unknown": 0
+  },
+  "send": {
+    "start": "2026-12-12T17:21:14.312Z",
+    "end": "2026-12-12T17:26:25.756Z",
+    "verdict": "Pass",
+    "cases": {
+      "MSP-84": "Pass",
+      "MSP-85": "Pass",
+      "MSP-86": "Pass",
+      "MSP-87": "Pass",
+      "MSP-88": "Pass"
+    },
+    "unknownBrowserErrors": 0,
+    "cleanup": {
+      "frontendExited": true,
+      "serversLeft": 0,
+      "rootRemoved": true
+    }
+  },
+  "apps": {
+    "start": "2026-12-12T17:28:00.391Z",
+    "end": "2026-12-12T17:31:10.434Z",
+    "verdict": "Pass",
+    "cases": {
+      "MSP-781-1": "Pass",
+      "MSP-781-2": "Pass",
+      "MSP-781-3": "Pass",
+      "MSP-781-4": "Pass",
+      "MSP-781-5": "Pass",
+      "MSP-781-6": "Pass",
+      "MSP-789-1": "Pass",
+      "MSP-789-2": "Pass",
+      "MSP-781-8": "Pass",
+      "MSP-781-7": "Pass"
+    },
+    "unknownBrowserErrors": 0,
+    "cleanup": {
+      "frontendExited": true,
+      "serversLeft": 0,
+      "rootRemoved": true
+    }
+  },
+  "stream": {
+    "start": "2026-12-12T17:31:30.533Z",
+    "end": "2026-12-12T17:38:07.946Z",
+    "verdict": "Pass",
+    "cases": {
+      "MSP-684-1": "Pass",
+      "MSP-119": "Pass",
+      "MSP-120": "Pass",
+      "MSP-654-1": "Pass",
+      "MSP-121": "Pass",
+      "MSP-123": "Pass",
+      "MSP-124": "Pass",
+      "MSP-685-2": "Pass",
+      "MSP-685-3": "Pass",
+      "MSP-13": "Pass",
+      "MSP-32": "Pass"
+    },
+    "unknownBrowserErrors": 0,
+    "cleanup": {
+      "frontendExited": true,
+      "serversLeft": 0,
+      "rootRemoved": true
+    }
+  },
+  "passed": 85,
+  "skippedLive": [
+    "MSP-98",
+    "MSP-106",
+    "MSP-107"
+  ]
+}

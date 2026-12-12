@@ -11,7 +11,8 @@ export {
 export {
   ApplicationBackendWebSocketConnectionError,
 } from "./application-backend-websocket-connection.js";
-export { ApplicationAgentConnectionError, ApplicationComputersError } from "@autobyteus/application-sdk-contracts";
+export { ApplicationAgentConnectionError, ApplicationAgentTargetError, ApplicationComputersError } from "@autobyteus/application-sdk-contracts";
+export { ApplicationAgentConversationError, CONVERSATION_PAGE_EXPIRED } from "./application-agent-conversation-client.js";
 export type {
   ApplicationAgentConnection,
   ApplicationAgentConnectionOptions,
@@ -58,6 +59,11 @@ export type {
   ApplicationAgentTargetAddress,
   ApplicationComputer,
   ApplicationComputersErrorCode,
+  ApplicationAgentConversationEntry,
+  ApplicationAgentConversationPage,
+  ApplicationAgentConversationReadOptions,
+  ApplicationAgentTargetErrorCode,
+  ApplicationAgentToolOutcome,
   ApplicationBackendCalls,
   JsonSerialized,
 } from "@autobyteus/application-sdk-contracts";

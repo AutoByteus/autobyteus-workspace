@@ -9,7 +9,11 @@ import { ApplicationAgentStreamEventProjector } from "./application-agent-stream
 export type MappedApplicationAgentStreamSourceEvent = {
   event: ApplicationAgentStreamEvent;
   producer: ApplicationExecutionProducer;
+  /** The source event's turn, for the subscription's one-end-per-turn rule only; not sent to the app. */
+  turnId: string | null;
 };
+
+const textOf = (value: unknown): string | null => (typeof value === "string" && value.length > 0 ? value : null);
 
 export class ApplicationAgentEventMapper {
   constructor(
@@ -19,10 +23,12 @@ export class ApplicationAgentEventMapper {
   map(source: ApplicationAgentStreamSourceEvent): MappedApplicationAgentStreamSourceEvent | null {
     if (source.source === "AGENT") {
       const event = this.projector.project(source.event);
-      return event ? { event, producer: source.producer } : null;
+      const { payload } = source.event;
+      return event ? { event, producer: source.producer, turnId: textOf(payload.turn_id) ?? textOf(payload.turnId) } : null;
     }
     if (source.event.eventSourceType !== TeamRunEventSourceType.AGENT || !source.producer) return null;
     const event = this.projector.projectTeam(source.event.payload);
-    return event ? { event, producer: source.producer } : null;
+    const details = source.event.payload.details as { turnId?: unknown };
+    return event ? { event, producer: source.producer, turnId: textOf(details.turnId) } : null;
   }
 }

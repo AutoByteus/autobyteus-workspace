@@ -5,6 +5,8 @@
  * application whose manifest declares every configuration field kind; its backend reads the declared defaults, every
  * secret reads `NOT_SET` (typed, value-free) without any vault entry, the backend still answers, the host serves no
  * Studio configuration route, and no `app-config` entry or platform configuration table is created.
+ * The same package's agent exercises the standalone page's read, reopen and interrupt routes (autobyteus-789).
+ * A scripted AGY answers the first turn and holds the second; no account or live provider needed.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
  * Run (clean environment): env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -42,7 +44,7 @@ describe("standalone host with an application that declares configuration fields
     const home = path.join(root, "home");
     fs.mkdirSync(dataRoot); fs.mkdirSync(home);
     fs.writeFileSync(path.join(dataRoot, ".env"), "APP_ENV=test\n");
-    const { packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, "package") });
+    const { packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, "package"), agent: true });
     const entry = path.join(root, "host.mjs");
     fs.writeFileSync(entry, `import { startStandaloneApplicationHost } from ${JSON.stringify(pathToFileURL(path.join(serverRoot, "dist", "index.js")).href)};
 let host;
@@ -60,6 +62,7 @@ try {
       env: {
         PATH: process.env.PATH, HOME: home, TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
         ANTIGRAVITY_CLI_COMMAND: AGY_CLI,
+        AGY_FAKE_CASE: "interrupt_resend",
       },
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     });
@@ -110,4 +113,32 @@ try {
       expect(fs.readFileSync(database).includes(Buffer.from("__autobyteus_application_configuration_values")), database).toBe(false);
     }
   }, 60_000);
+
+  it("API-19: the standalone page reads, reopens and stops its package's agent", async () => {
+    const first = await query("launchProbeAgentRun", { launchRequestId: "standalone-chat", text: "hello" });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    const { bindingId } = first.body.result;
+    const route = `${url}/_autobyteus/agent-conversations/${encodeURIComponent(bindingId)}`;
+    const page = async (action?: "reopen" | "interrupt") => {
+      const response = action ? await fetch(`${route}/${action}`, { method: "POST" }) : await fetch(route);
+      const result = await response.json();
+      expect(response.status, JSON.stringify(result)).toBe(200);
+      return result;
+    };
+    const poll = { timeout: 60_000, interval: 250 };
+    await expect.poll(() => page(), poll).toMatchObject({
+      address: { bindingId, memberAddress: null },
+      working: false, ended: false,
+      entries: [{ kind: "USER_MESSAGE", text: "hello" }, { kind: "AGENT_TEXT", text: "REPLY:hello" }],
+    });
+    expect(await page("reopen")).toEqual({ status: "ATTACHED" });
+
+    const next = await query("sendProbeInput", { bindingId, text: "HOLD" });
+    expect(next.body).toMatchObject({ result: { sent: true } });
+    await expect.poll(() => page(), poll).toMatchObject({
+      working: true, entries: expect.arrayContaining([expect.objectContaining({ kind: "USER_MESSAGE", text: "HOLD" })]),
+    });
+    expect(await page("interrupt")).toEqual({});
+    await expect.poll(() => page(), poll).toMatchObject({ working: false, ended: false });
+  }, 240_000);
 });

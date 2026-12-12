@@ -459,6 +459,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   SDK's `agentExecution.delete(bindingId)` (**Delete a binding**): its binding with its runs, their history, folders and
   memory, and the computers its runs created. The user's Delete in the run list refuses an installed application's run and says to delete it in that
   application (or to remove the application). The user sees an application's runs live in the studio, read-only.
+- **Conversation** (autobyteus-789): one application binding with its run and stored history, seen as a chat; for a team
+  binding, one member's. A page reads it page by page (`agentCommunication.readConversation`, `ApplicationAgentConversationPage`)
+  and shows it with the frontend SDK's `agent-chat` panel.
+- **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
+  and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
+  `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's
+  recovery of bindings at start (`resumeBindings`).
+- **Idle shutdown:** end a run only when it is quiet, as the run itself decides (no input waiting or being dispatched,
+  no turn, no pending command or interrupt, no running background task); the next message restores it with its
+  conversation. A delegated run or Team does it by a timer; an application does it for its binding when it asks
+  (`agentExecution.shutDownIfIdle`, autobyteus-789): the binding ends TERMINATED with reason `idle_shutdown` and can be
+  reopened.
 - **Application folder:** `applications/<folder name>/` in the node's data, one per installed application (the app's own
   ID, `-2`, `-3` on a clash). It holds the app's databases, logs, `runtime/` and `workspace/`.
 - **Application workspace folder:** the `workspace/` subfolder of an application folder, the default folder of the runs

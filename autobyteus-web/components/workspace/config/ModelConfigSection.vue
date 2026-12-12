@@ -77,24 +77,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
-import { applyModelConfigSchemaDefaults, sanitizeModelConfigAgainstSchema, type UiModelConfigSchema } from '~/utils/llmConfigSchema';
-import {
-  projectHistoricalModelConfigFields,
-  type HistoricalModelConfigControlField,
-  type HistoricalModelConfigResidualField,
-} from '~/utils/historicalModelConfigFields';
-import {
-  applyThinkingDependentEdit,
-  applyThinkingToggle,
-  getThinkingControlState,
-  getThinkingToggleOwnedParamKeys,
-} from '~/utils/llmThinkingConfigAdapter';
+import type { UiModelConfigSchema } from '~/utils/llmConfigSchema';
+import { useModelConfigEditing } from '~/composables/useModelConfigEditing';
 import ModelConfigBasic from './ModelConfigBasic.vue';
 import ModelConfigAdvanced from './ModelConfigAdvanced.vue';
 import HistoricalModelConfigFallback from './HistoricalModelConfigFallback.vue';
-import { useLocalization } from '~/composables/useLocalization';
-
-const { t } = useLocalization();
 
 const props = defineProps<{
   schema: UiModelConfigSchema | null;
@@ -121,6 +108,24 @@ const emit = defineEmits<{
   (e: 'update:config', value: Record<string, unknown> | null, automatic?: boolean): void;
 }>();
 
+// The edit rules are `useModelConfigEditing` (autobyteus-789, shared with the phone's rows); this is the desktop's drawing.
+const {
+  presentedModelConfig,
+  historicalResiduals,
+  hasSchema,
+  thinkingControlState,
+  thinkingValidationError,
+  thinkingReadOnlyReason,
+  thinkingToggleDisabled,
+  otherSchema: advancedSchema,
+  validationErrors,
+  setThinking,
+  editOther: onAdvancedConfig,
+} = useModelConfigEditing(props, (config, automatic) => {
+  if (props.trackAutomaticChanges) emit('update:config', config, automatic);
+  else emit('update:config', config);
+});
+
 const showAdvancedParams = ref(false);
 
 const controlVariant = computed(() => props.controlVariant ?? 'default');
@@ -135,59 +140,13 @@ const advancedContainerClass = computed(() => [
     : '',
 ]);
 
-const historicalFields = computed(() => props.historical
-  ? projectHistoricalModelConfigFields(props.modelConfig, props.schema)
-  : []);
-const presentedSchema = computed<UiModelConfigSchema | null>(() => {
-  if (!props.historical) return props.schema;
-  const entries = historicalFields.value
-    .filter((field): field is HistoricalModelConfigControlField => field.kind === 'current_control')
-    .map((field) => [field.key, field.schema]);
-  return entries.length ? Object.fromEntries(entries) : null;
-});
-const presentedModelConfig = computed<Record<string, unknown> | null>(() => {
-  if (!props.historical) return props.modelConfig ?? null;
-  const entries = historicalFields.value
-    .filter((field): field is HistoricalModelConfigControlField =>
-      field.kind === 'current_control' && field.hasExplicitStoredValue)
-    .map((field) => [field.key, field.storedValue]);
-  return entries.length ? Object.fromEntries(entries) : null;
-});
-const historicalResiduals = computed<readonly HistoricalModelConfigResidualField[]>(() =>
-  historicalFields.value.filter(
-    (field): field is HistoricalModelConfigResidualField => field.kind === 'historical_residual',
-  ),
-);
 const historicalValueUnavailableMessage = computed(() =>
   props.historicalValueUnavailableMessage ?? 'Saved value is unavailable in current options.',
 );
 const historicalModelConfigTitle = computed(() =>
   props.historicalModelConfigTitle ?? 'Saved model configuration',
 );
-const hasSchema = computed(() => !!presentedSchema.value && Object.keys(presentedSchema.value).length > 0);
 const hasPresentation = computed(() => hasSchema.value || historicalResiduals.value.length > 0);
-
-const thinkingControlState = computed(() =>
-  getThinkingControlState(presentedSchema.value, presentedModelConfig.value),
-);
-const validationErrors = computed(() => props.validationErrors ?? {});
-const thinkingValidationError = computed(() => getThinkingToggleOwnedParamKeys(presentedSchema.value)
-  .map((key) => validationErrors.value[key])
-  .find((message): message is string => Boolean(message)) ?? null);
-const thinkingReadOnlyReason = computed(() => {
-  if (!thinkingControlState.value.enabled || thinkingControlState.value.canDisable) return undefined;
-  return thinkingControlState.value.toggleOwnedKeys.length === 0
-    ? t('workspace.runModelConfig.thinkingAdvancedOnly')
-    : t('workspace.components.workspace.config.ModelConfigSection.thinking_configuration_not_available_for_this_model');
-});
-
-const advancedSchema = computed<UiModelConfigSchema>(() => {
-  const schema = presentedSchema.value ?? {};
-  const toggleOwnedKeys = new Set(getThinkingToggleOwnedParamKeys(presentedSchema.value));
-  return Object.fromEntries(
-    Object.entries(schema).filter(([key]) => !toggleOwnedKeys.has(key)),
-  );
-});
 
 const hasAdvancedSchema = computed(() => Object.keys(advancedSchema.value).length > 0);
 const usesAdvancedDisclosure = computed(() => hasAdvancedSchema.value);
@@ -211,86 +170,17 @@ const showMissingHistoricalConfig = computed(() =>
   props.modelConfig == null,
 );
 
-const emitConfig = (nextConfig: Record<string, unknown> | null, automatic = false) => {
-  if (props.readOnly) return;
-  if (props.trackAutomaticChanges) emit('update:config', nextConfig ?? null, automatic);
-  else emit('update:config', nextConfig ?? null);
-};
-
-// Advanced fields are user edits: choosing a thinking-dependent value while thinking is off turns it on.
-// Automatic default/sanitize writes go straight through `emitConfig` and never auto-enable.
-const onAdvancedConfig = (nextConfig: Record<string, unknown> | null) => {
-  emitConfig(applyThinkingDependentEdit(presentedSchema.value, presentedModelConfig.value, nextConfig));
-};
-
-const configsEqual = (
-  left: Record<string, unknown> | null | undefined,
-  right: Record<string, unknown> | null | undefined,
-) => JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
-
-const thinkingToggleDisabled = computed(() => {
-  if (props.disabled) return true;
-  return thinkingControlState.value.enabled
-    ? !thinkingControlState.value.canDisable
-    : !thinkingControlState.value.canEnable;
-});
-
 const thinkingEnabled = computed({
   get() {
     return thinkingControlState.value.enabled;
   },
   set(value: boolean) {
-    const updatedConfig = applyThinkingToggle(
-      props.schema ?? null,
-      value,
-      props.modelConfig ?? null,
-    );
-    if (configsEqual(updatedConfig ?? null, props.modelConfig ?? null)) {
-      if (value) {
-        showAdvancedParams.value = true;
-      }
-      return;
-    }
-    emitConfig(updatedConfig ?? null);
+    setThinking(value);
     if (value) {
       showAdvancedParams.value = true;
     }
   },
 });
-
-const applyDefaultsIfNeeded = () => {
-  if (props.historical || props.readOnly) return;
-  if (!hasSchema.value) return;
-  if (!props.applyDefaults) return;
-
-  const nextConfig = applyModelConfigSchemaDefaults(props.schema ?? null, props.modelConfig ?? null);
-  if (!configsEqual(nextConfig, props.modelConfig ?? null)) {
-    emitConfig(nextConfig, true);
-  }
-};
-
-const sanitizeConfigIfNeeded = (): boolean => {
-  if (props.historical || props.readOnly) return false;
-  if (props.preserveInvalidDraft) return false;
-  if (!hasSchema.value) return false;
-  const sanitized = sanitizeModelConfigAgainstSchema(props.schema ?? null, props.modelConfig ?? null);
-  if (configsEqual(sanitized, props.modelConfig ?? null)) {
-    return false;
-  }
-  emitConfig(sanitized, true);
-  return true;
-};
-
-watch(
-  () => [props.schema, props.modelConfig, props.applyDefaults],
-  () => {
-    if (sanitizeConfigIfNeeded()) {
-      return;
-    }
-    applyDefaultsIfNeeded();
-  },
-  { immediate: true },
-);
 
 watch(
   () => [
