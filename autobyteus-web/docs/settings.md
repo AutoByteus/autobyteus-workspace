@@ -869,6 +869,9 @@ shows what its Model Router chose (server side:
   or on but not usable, with the reason (no launch set, runtime missing or
   signed out, model unknown or blocked) and a link to Configuration. **Talk to the
   router** (`openModelRouterAgent`) opens the router's run in the chat.
+  A [runtime choice](../../autobyteus-server-ts/docs/modules/agent_tools.md#choosing-the-launch-of-a-delegated-run)
+  in `delegate_task` bypasses the router for that entire launch, even when only
+  one member was named. It adds no routing decision and does not change the switch.
 - **Tabs** (`?tab=`): **Configuration** (`setup`), **Decisions** (`decisions`),
   **Overview** (`overview`) and **Runtimes** (`runtimes`, the "Agent runtimes
   now" section).
@@ -1065,7 +1068,8 @@ The saved-run view uses the start surfaces' visual language:
   - A standalone run: its own card. With open copies, one line says "Select a copy
     on the left to change its settings."
   - A delegated copy: its own card, with its Delegated copy badge, its source and
-    notes. Its header's stop icon stops that copy. A copy another node runs is
+    notes. For an explicit launch choice, “Chosen by” names the delegating agent.
+    Its header's stop icon stops that copy. A copy another node runs is
     read-only, with that node's chip.
   - A member of a Team copy: its own card, a line naming its Team, and a **Team
     settings** switch: the copy's Team card, then its Members.

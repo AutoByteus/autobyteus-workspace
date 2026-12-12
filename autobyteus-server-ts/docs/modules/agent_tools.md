@@ -250,7 +250,7 @@ automatically. `RuntimeAgentToolExposure.listAvailableAgentsEnabled`,
 `listPeerNodesEnabled` and `listRunningAgentsEnabled` record the selection. All have the same availability:
 a sender whose member context can list (a run that can delegate).
 
-- `list_available_agents` takes an optional `node` and returns
+- `list_available_agents` without `team` takes an optional `node` and returns
   `{ agents: [{ name, kind: "agent" | "agent_team", address, description? }] }`, the
   same JSON on every runtime. Every entry is made by the one entry builder
   (`agent-collaboration/collaborators/available-collaborator-entry.ts`): `description`
@@ -310,8 +310,8 @@ reaches only addresses already in its run.
 `list_available_agent_runtimes` (`src/agent-tools/agent-runtimes/`, registered by
 `register-agent-runtimes-tools.ts`, category System) is an **opt-in** tool: it is in the
 tool picker, and an agent gets it only when its definition's `toolNames` list it. It takes
-no arguments and needs no member context, so standalone agents can use it too. It returns
-this node's `AvailableAgentRuntimesReport` as JSON by the one tool result rule (a null
+an optional `runtime` ID and needs no member context, so standalone agents can use it too. It returns
+this node's `AvailableAgentRuntimesReport` (when filtered, only that runtime, including each model’s available settings with allowed values and defaults) as JSON by the one tool result rule (a null
 `remainingPercent`, `resetsAt` or `until` is left out): every available agent runtime with its
 models (`blocked: {until, by}` when a model cannot run now) and its usage limits, read live
 with 0 tokens (see [Agent Runtimes](agent_runtimes.md#available-agent-runtimes)). AutoByteus
@@ -431,7 +431,7 @@ description is followed by the Task's comments as a "Comments:" block (see
 work are delegated through additional `delegate_task` calls.
 
 `delegate_task` has three strict input modes: `{recipient_address, task_id}` and
-`{recipient_address, description, reference_files?}` spawn a new copy;
+`{recipient_address, description, reference_files?}` start a delegated run (optional `runtime_model` locally or `node` for a peer);
 `{target_team_run_id | target_agent_run_id, task_id, node?}` gives a saved Task to an
 existing copy (see [Follow-up Task to an existing copy](projects.md#follow-up-task-to-an-existing-copy)); `node` is
 required for a copy on another node and refused for one on this node (autobyteus-587 SR-011, RF-14).
@@ -449,7 +449,7 @@ workspace, a saved Task's own context files with it (DEC-009). A saved Task give
 takes its context files too: after the node rule and the Task-side checks, before the assignment. The success result is the local copy's
 shape plus `node` (and `files_sent` when files went): for a Team,
 `{delegated: true, target_kind: "team", target_team_run_id,
-target_team_coordinator_agent_run_id, node}`. Follow-ups use `send_message_to` by the
+target_team_coordinator_agent_run_id, node, launches}`. Follow-ups use `send_message_to` by the
 returned run ID (for a Team, the coordinator's or any member's run ID) with that `node`. An agent
 that has the discovery tools finds the node with `list_peer_nodes` and the address
 with `list_available_agents` and that `node`. See [Remote Collaboration](remote_collaboration.md).
@@ -458,19 +458,68 @@ The result is a strict union, also published as the MCP output schema
 (`anyOf`). It names every ID for what it is:
 
 ```text
-{ delegated: true, target_kind: "agent", target_agent_run_id: "<Agent copy run ID>", task_id?: "…", launch_notes?: ["…"] }
+{ delegated: true, target_kind: "agent", target_agent_run_id: "<Agent copy run ID>", task_id?: "…", launches?: […], launch_notes?: ["…"] }
 { delegated: true, target_kind: "team", target_team_run_id: "<Team copy run ID>",
-  target_team_coordinator_agent_run_id: "<its coordinator AgentRun ID>", task_id?: "…", launch_notes?: ["…"] }
+  target_team_coordinator_agent_run_id: "<its coordinator AgentRun ID>", task_id?: "…", launches?: […], launch_notes?: ["…"] }
 { delegated: false, message: "<why nothing started>" }
 ```
 
-A catalog copy runs each of its agents on its own configured default, then its
-Team's, then the run root's (see
-[Launch configuration of catalog copies](./agent_communication.md#launch-configuration-of-a-delegated-run)).
-`launch_notes` is present, and non-empty, only when this call started a catalog
-copy and a configured default of one of its agents could not be used. Each line
-names the agent, the skipped default, the reason and what it runs on instead.
-The tool description explains the field.
+### Choosing the launch of a delegated run
+
+For a new delegated run **on this node**, add `runtime_model` to either
+address form. Use the same input on AutoByteus and Agent Tools MCP.
+For example, the Project Task Manager's skill says to give reviews high
+reasoning. The user asks for a review, not for a model. The manager reads
+`list_available_agent_runtimes`, then calls it with
+`{"runtime":"codex_app_server"}` to check the exact model IDs, limits and settings.
+It can send (IDs and settings here are illustrative; use this node's report):
+
+```json
+{"recipient_address":"/reviewer","description":"Review the design.","runtime_model":{"runtime":"codex_app_server","model":"gpt-5.5","settings":{"reasoning_effort":"high"}}}
+```
+
+For a team, get names from `list_available_agents({"team":"/design"})`. This read
+accepts only a team address on the caller's local list, never `node`. It returns
+the team's name, address and members, with `coordinator:true` on its coordinator
+and the configured runtime and model of each (omitted means not set). It reads
+the placement in this run first, otherwise the catalog; it does not start or route.
+
+Whole team:
+
+```json
+{"recipient_address":"/design","task_id":"ABC-7","runtime_model":{"runtime":"claude_agent_sdk","model":"opus"}}
+```
+
+Named members (also valid together with a whole-team choice):
+
+```json
+{"recipient_address":"/design","task_id":"ABC-7","runtime_model":{"members":[{"name":"reviewer","runtime":"codex_app_server","model":"gpt-5.5","settings":{"reasoning_effort":"high"}}]}}
+```
+
+A member choice wins over the whole choice, including settings; omitted
+settings use that model's defaults. A whole choice also sets this delegated
+run's team default. Other members keep their placement or use configured
+defaults then inheritance, as with Model Routing off. **Any** choice turns
+Model Routing off for the entire delegation. Omit the field for normal
+selection, including Model Routing when enabled. No definitions are changed.
+
+Give the runtime and model together. Use a member name only once, and only
+for teams. Unknown fields, invalid settings, unavailable runtimes or models,
+and reported blocks refuse the whole call before anything is assigned, sent
+or started. Read the refusal, correct the choice (sign in or wait for the
+reported reset if needed), then try again. Never silently substitute a model.
+A missing runtime report service cannot check choices. Unknown usage alone
+does not block a launch; it adds a note. Usage is not a guarantee of API credit.
+Do not pass a choice to a peer or with a run ID.
+
+Every new start returns `launches`, one entry per task agent: `name`, `runtime`,
+`model`, optional `settings`, `chosen_by`, and `chooser` for the delegator
+or `reason` for the Model Router. Sources also include agent and team defaults,
+history, node fallback, inheritance, configured placements and unrecorded
+sources. `launch_notes` can explain skipped defaults, routing and unchecked usage.
+The conversation shows launches at the call itself (expand large teams) and
+the delegated run's Settings shows the source. An existing run assignment has
+no launch list. Old calls show only what was recorded.
 
 An address that is neither a configured placement nor an
 available catalog agent of the run returns `{ delegated: false,

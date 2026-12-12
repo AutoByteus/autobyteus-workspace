@@ -1,3 +1,4 @@
+import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import os from "node:os";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import type { ModelInfo } from "autobyteus-ts/llm/models.js";
@@ -107,7 +108,8 @@ const failureText = (subject: string, error: unknown): UnknownText => {
 /** "<subject> could not be read: <reason>", for a classified reason (a reader's, or a discovered source's state). */
 const unreadableText = (subject: string, reason: string): UnknownText => `unknown: ${subject} could not be read: ${reason}`;
 
-const toAvailableModel = (model: ModelInfo): AvailableModel => ({
+const toAvailableModel = (model: ModelInfo, withSettings: boolean): AvailableModel => ({
+  ...(withSettings ? { settings: modelSettingsView(model) } : {}),
   id: model.model_identifier,
   name: model.display_name,
   ...(typeof model.max_context_tokens === "number" && model.max_context_tokens > 0 ? { contextTokens: model.max_context_tokens } : {}),
@@ -186,18 +188,34 @@ export class AvailableAgentRuntimesService {
     if (!strategy) return null;
     const releases: Promise<void>[] = [];
     try {
-      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>());
+      return await this.readExternalRuntime(strategy, releases, new Set<AgentRuntimeKind>(), false);
     } finally {
       void Promise.allSettled(releases);
     }
   }
 
-  private async readOnce(releases: Promise<void>[]): Promise<NodeRuntimesReading> {
+  knownRuntimes(): readonly string[] {
+    return [...this.dependencies.strategies.map(strategy => strategy.runtimeKind), RuntimeKind.AUTOBYTEUS];
+  }
+
+  /** A focused read includes model settings. An installed but signed-out runtime leaves its sign-in fact. */
+  async readOne(kind: string): Promise<NodeRuntimesReading | null> {
+    if (!this.knownRuntimes().includes(kind)) return null;
+    const releases: Promise<void>[] = [];
+    try {
+      return await this.readOnce(releases, kind);
+    } finally {
+      void Promise.allSettled(releases);
+    }
+  }
+
+  private async readOnce(releases: Promise<void>[], only?: string): Promise<NodeRuntimesReading> {
     const checkedAt = new Date().toISOString();
     const signedOut = new Set<AgentRuntimeKind>();
     const entries = await Promise.all([
-      ...this.dependencies.strategies.map((strategy) => this.readExternalRuntime(strategy, releases, signedOut)),
-      this.readAutoByteus(),
+      ...this.dependencies.strategies.filter(strategy => !only || strategy.runtimeKind === only)
+        .map(strategy => this.readExternalRuntime(strategy, releases, signedOut, !!only)),
+      !only || only === RuntimeKind.AUTOBYTEUS ? this.readAutoByteus(!!only) : null,
     ]);
     return {
       report: { checkedAt, agentRuntimes: entries.filter((entry): entry is AvailableAgentRuntimeEntry => entry !== null) },
@@ -214,6 +232,7 @@ export class AvailableAgentRuntimesService {
     strategy: AgentRuntimeStrategy,
     releases: Promise<void>[],
     signedOut: Set<AgentRuntimeKind>,
+    withSettings: boolean,
   ): Promise<ExternalAgentRuntimeEntry | null> {
     let executable: string;
     try {
@@ -226,7 +245,7 @@ export class AvailableAgentRuntimesService {
     if (!install.ok || install.value === null) return null;
     const hold = this.holdClient(strategy);
     try {
-      return await this.readInstalledRuntime(strategy, executable, signedOut);
+      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings);
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }
@@ -241,6 +260,7 @@ export class AvailableAgentRuntimesService {
     strategy: AgentRuntimeStrategy,
     executable: string,
     signedOut: Set<AgentRuntimeKind>,
+    withSettings: boolean,
   ): Promise<ExternalAgentRuntimeEntry | null> {
     const kind = strategy.runtimeKind;
     const name = agentRuntimeName(kind);
@@ -264,7 +284,7 @@ export class AvailableAgentRuntimesService {
       limits: !limits.ok ? failureText(`${name} usage limits`, limits.error)
         : limits.value.state === "read" ? toLimitViews(limits.value.limits) : "not reported",
       ...(limitsReading?.state === "read" && limitsReading.note ? { limitsNote: limitsReading.note } : {}),
-      models: this.modelsEntry(name, models, limitsReading),
+      models: this.modelsEntry(name, models, limitsReading, withSettings),
     };
   }
 
@@ -272,10 +292,11 @@ export class AvailableAgentRuntimesService {
     name: string,
     models: StepOutcome<Awaited<ReturnType<ModelCatalogService["runtimeModelSelectionCatalog"]>>>,
     limits: UsageLimitsReading | null,
+    withSettings: boolean,
   ): ExternalAgentRuntimeEntry["models"] {
     // An empty external list arrives as a failed read (`ModelListUnavailableError`, the catalog's rule).
     if (!models.ok) return failureText(`${name} model list`, models.error);
-    const available = models.value.offeredModels.map(toAvailableModel);
+    const available = models.value.offeredModels.map(model => toAvailableModel(model, withSettings));
     return limits?.state === "read" ? blockByLimits(available, limits.limits) : available;
   }
 
@@ -283,7 +304,7 @@ export class AvailableAgentRuntimesService {
    * Providers with a key, and local providers that answer with models, each with its models and usage; null when the
    * providers cannot be listed. Discovered providers (local servers, custom endpoints) are asked afresh (CR-003).
    */
-  private async readAutoByteus(): Promise<AutoByteusEntry | null> {
+  private async readAutoByteus(withSettings: boolean): Promise<AutoByteusEntry | null> {
     const listing = await runStep(this.caps.providerListMs, () => Promise.all([
       this.dependencies.providerCredentials.listProviderCredentialSettings(RuntimeKind.AUTOBYTEUS),
       this.dependencies.modelCatalog.runtimeModelSelectionCatalog(RuntimeKind.AUTOBYTEUS),
@@ -293,7 +314,7 @@ export class AvailableAgentRuntimesService {
       return null;
     }
     const [settings, catalog] = listing.value;
-    const providers = await Promise.all(settings.map((setting) => this.readProvider(setting, catalog.offeredModels)));
+    const providers = await Promise.all(settings.map((setting) => this.readProvider(setting, catalog.offeredModels, withSettings)));
     return {
       runtime: "autobyteus",
       name: "AutoByteus",
@@ -309,6 +330,7 @@ export class AvailableAgentRuntimesService {
   private async readProvider(
     setting: ProviderCredentialSetting,
     staticModels: readonly ModelInfo[],
+    withSettings: boolean,
   ): Promise<AutoByteusProviderEntry | null> {
     const provider = setting.provider;
     const local = LOCAL_PROVIDERS.has(provider.id);
@@ -335,7 +357,7 @@ export class AvailableAgentRuntimesService {
       ...(blocked ? { blocked } : {}),
       ...(usage && !usage.ok ? { limits: failureText(`${provider.name} usage`, usage.error) }
         : reading?.state === "not_reported" ? { limits: "not reported" as const } : {}),
-      models: providerModelsEntry(modelsRead, blocked),
+      models: providerModelsEntry(modelsRead, blocked, withSettings),
     };
   }
 
@@ -357,9 +379,9 @@ export class AvailableAgentRuntimesService {
 }
 
 /** A provider entry's models, blocked with the provider's reason when it cannot run. */
-const providerModelsEntry = (read: ProviderModels, blocked: string | null): AutoByteusProviderEntry["models"] =>
+const providerModelsEntry = (read: ProviderModels, blocked: string | null, withSettings: boolean): AutoByteusProviderEntry["models"] =>
   read.state === "unknown" ? read.text
-    : read.models.map(toAvailableModel).map((model) => blocked ? { ...model, blocked: { until: null, by: blocked } } : model);
+    : read.models.map(model => toAvailableModel(model, withSettings)).map((model) => blocked ? { ...model, blocked: { until: null, by: blocked } } : model);
 
 let configuredService: AvailableAgentRuntimesService | null = null;
 

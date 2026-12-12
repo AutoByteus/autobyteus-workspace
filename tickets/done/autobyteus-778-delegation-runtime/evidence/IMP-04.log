@@ -1,0 +1,10 @@
+IMP-04 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): 442915108e
+Command or step (server cwd unless indicated): pnpm exec vitest run --no-watch tests/unit/available-agent-runtimes tests/unit/agent-tools/agent-runtimes tests/unit/llm-management/services/model-config-schema-validation
+Focused report, settings and tool transports. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+read:
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  16:15:45
+   Duration  11.80s (transform 4.65s, setup 319ms, import 7.89s, tests 2.33s, environment 0ms)

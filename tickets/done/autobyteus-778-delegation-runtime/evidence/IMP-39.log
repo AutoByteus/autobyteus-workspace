@@ -1,0 +1,48 @@
+IMP-39 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | worktree root
+DEC-011 amended: heavy runs serialized, Vitest one worker, load read before start.
+
+ddab42d541 | 22:01  up 11 days,  4:25, 9 users, load averages: 62.54 53.63 65.30
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const source = readFileSync('autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs','utf8');
+const gateCode = source.slice(source.indexOf('const holdContinue ='),source.indexOf('const outcomes',source.indexOf('const holdContinue =')));
+const command = (turn_id, sw) => JSON.stringify({ type: 'CONTINUE_TURN', payload: {turn_id, switch_to:sw?{model:'next'}:undefined} });
+for (const order of [[false,true],[true,false]]) {
+  const sent = [];
+  const phones = order.map(sw => {
+    class Socket {
+      constructor(run) { this.url = 'ws://localhost/ws/agent/'+run; }
+      send(data) { sent.push(data); }
+    }
+    const before = Socket.prototype.send;
+    const hold = runInNewContext(gateCode+'; holdContinue', {URL, WebSocket:Socket});
+    const gate = hold({page:{evaluateHandle:(fn,arg)=>fn(arg)}}, 'run', 'turn');
+    const socket = new Socket('run');
+    socket.send(command('other',sw));
+    new Socket('other').send(command('turn',sw));
+    assert.deepEqual(sent.splice(0),[command('other',sw),command('turn',sw)]);
+    assert(!gate.ready());
+    socket.send(command('turn',sw));
+    assert(gate.ready());
+    gate.check(sw);
+    assert.throws(()=>gate.check(!sw));
+    return {gate, socket, sw, before, Socket};
+  });
+  assert.equal(sent.length,0);
+  for (const {gate} of phones) gate.release();
+  assert.deepEqual(sent,order.map(sw=>command('turn',sw)));
+  for (const {gate,socket,sw,Socket,before} of phones) {
+    socket.send(command('turn',sw));
+    assert.throws(()=>gate.check(sw));
+    gate.restore();
+    assert.equal(Socket.prototype.send,before);
+  }
+  console.log(order[0]?'switch-first':'continue-first', 'PASS: unrelated forwarded, both held, wrong action/duplicate rejected, unchanged ordered sends, restore');
+}
+JS
+
+continue-first PASS: unrelated forwarded, both held, wrong action/duplicate rejected, unchanged ordered sends, restore
+switch-first PASS: unrelated forwarded, both held, wrong action/duplicate rejected, unchanged ordered sends, restore
+exit 0

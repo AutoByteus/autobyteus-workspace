@@ -34,6 +34,10 @@ export const parseLaunchConfigurationSource = (value: unknown, label: string): L
         detail: requiredString(fallback.detail, `${at}.detail`),
       };
     });
+  if (origin === "delegator") {
+    if (fallbacks.length) throw new Error(`${label}: a delegator choice cannot have fallbacks.`);
+    return { origin, chooser: requiredString(source.chooser, `${label}.chooser`), fallbacks: [] };
+  }
   if (origin !== "model_router") return { origin, fallbacks };
   requireKeys(source, ["choiceReason", "taskKind"], label);
   return {

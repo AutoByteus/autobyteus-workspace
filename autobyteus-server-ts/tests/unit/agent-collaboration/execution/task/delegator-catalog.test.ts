@@ -34,7 +34,7 @@ describe("DelegatorCatalog", () => {
   it("its own catalog offers nothing at the address; its delegator's gives the catalog copy, from the delegator's launch base", async () => {
     expect(await admission(true).catalogDefinitionAt(squadPort(), "/code_reviewer")).toBeNull();
     const { catalog, portOf } = catalogOf(run("agent", "manager"), (target) => target.rootSubjectKind === "agent_team" ? squadPort() : managerPort());
-    const placement = await catalog.placementAt({ senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null });
+    const placement = await catalog.placementAt({ choice: null, senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null });
     expect(placement).toMatchObject({ kind: "agent", address: "/code_reviewer", source: { agentDefinitionId: "code-reviewer" } });
     expect(portOf).toHaveBeenCalledWith(run("agent", "manager"), "manager");
   });
@@ -42,7 +42,7 @@ describe("DelegatorCatalog", () => {
   it("asks the delegator of each root kind (an agent run, a team run, an org run) through its port", async () => {
     for (const delegating of [run("agent", "manager"), run("agent_team", "home"), run("agent_org", "company")]) {
       const { catalog, portOf } = catalogOf(delegating, (target) => target === SQUAD || target.rootRunId === "squad" ? squadPort() : managerPort());
-      await expect(catalog.placementAt({ senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null }))
+      await expect(catalog.placementAt({ choice: null, senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null }))
         .resolves.toMatchObject({ kind: "agent", source: { agentDefinitionId: "code-reviewer" } });
       expect(portOf).toHaveBeenCalledWith(delegating, "manager");
     }
@@ -50,12 +50,12 @@ describe("DelegatorCatalog", () => {
 
   it("never offers the run its own definition, and a run no Task names gets nothing", async () => {
     const { catalog } = catalogOf(run("agent", "manager"), (target) => target.rootSubjectKind === "agent_team" ? squadPort() : managerPort());
-    await expect(catalog.placementAt({ senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/product_team", work, folder: null })).resolves.toMatchObject({ kind: "agent_team" });
+    await expect(catalog.placementAt({ choice: null, senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/product_team", work, folder: null })).resolves.toMatchObject({ kind: "agent_team" });
     const own = catalogOf(run("agent", "manager"), (target) => target.rootSubjectKind === "agent_team"
       ? { ...squadPort(), ownDefinition: () => ({ kind: "agent_team" as const, definitionId: "product-team" }) } : managerPort());
-    await expect(own.catalog.placementAt({ senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/product_team", work, folder: null })).resolves.toBeNull();
+    await expect(own.catalog.placementAt({ choice: null, senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/product_team", work, folder: null })).resolves.toBeNull();
     const orphan = catalogOf(null, () => managerPort());
-    await expect(orphan.catalog.placementAt({ senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null })).resolves.toBeNull();
+    await expect(orphan.catalog.placementAt({ choice: null, senderRun: SQUAD, senderAgentRunId: "squad-lead", address: "/code_reviewer", work, folder: null })).resolves.toBeNull();
     expect(orphan.portOf).not.toHaveBeenCalled();
   });
 });

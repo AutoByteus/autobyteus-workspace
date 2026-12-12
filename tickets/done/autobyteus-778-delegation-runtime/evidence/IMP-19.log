@@ -1,0 +1,10 @@
+IMP-19 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot (incl. changes committed as): d954513e5a (tool code)
+Command or step in autobyteus-server-ts: pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-tools
+Complete agent-tools unit folder. Raw working logs: /tmp/impl778.PIoWhW (temporary); excerpts below.
+
+r3:
+ Test Files  41 passed (41)
+      Tests  434 passed (434)
+   Start at  16:56:17
+   Duration  40.40s (transform 5.16s, setup 1.70s, import 27.22s, tests 7.06s, environment 2ms)

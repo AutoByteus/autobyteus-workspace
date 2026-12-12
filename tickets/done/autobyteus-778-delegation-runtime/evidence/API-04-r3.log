@@ -1,0 +1,57 @@
+API-04 Sat Dec 12 19:45:03 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 98580c7e2e (product 528da999bf) / 1-min load 25.78
+agy tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --maxWorkers=4
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API
+AssertionError: expected [ 'account', 'addedAt', …(7) ] to deeply equal [ 'account', 'addedAt', …(6) ]
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-21 247 AC-301: a Team member on alpha delegates beta's shared Studio Team; beta starts a Team run whose members use their own or the Team's default, and only its coordinator starts
+AssertionError: expected [ 'delegated', 'launches', …(5) ] to deeply equal [ 'delegated', 'node', …(4) ]
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-22 247 AC-303: the delegator and any member of the remote Team message each other; a never-started member starts; the team run ID gets the coordinator guidance; another root without node is refused not running
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-51 team-run-follows-definition AC-005: beta's peer-started Studio Team copy follows its Team definition on beta (copiedFrom team_definition): a member and a rule are added, then removed again
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-56 org-teams-follow-definition AC-007 (FU-003, REQ-008): alpha's record of beta's Team copy follows its members: a member added on beta is in alpha's Task entry and rows and reached by run ID; removed, it leav
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-33 278 AC-801/802/803/806: a Team delegator's tree has its remote Agent and its remote Team with members; a member's projection; the owner messages a never-messaged member
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-12 AC-106, 247 AC-304: the remote run and the remote Team on beta are shut down after the idle grace period, and a follow-up restores each with its conversation
+TypeError: Cannot read properties of undefined (reading 'coord')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-13 AC-106/REQ-108: after beta restarts, a follow-up restores the remote run; after alpha restarts, replies restore every root kind and wake the delegators
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-24 247 REQ-307: beta's owner stops the peer-started Team during its idle grace; it shows as inactive in history; the delegator's next message restores it
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ Test Files  1 failed (1)
+      Tests  9 failed | 52 passed (61)
+   Duration  681.28s (transform 406ms, setup 147ms, import 444ms, tests 680.21s, environment 0ms)
+exit 1
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-09 AC-108, 587 AC-004 / SR-011: a saved Task to an existing remote run without node, a file outside the workspace, a link leading out of it and a folder are refused before anything is sent 2251ms
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-26 261 AC-402/AC-404/AC-406/QR-402: an agent that selects the discovery tools lists exactly what beta offers, each entry only name, kind, address and description; listing writes nothing; every listed address is accepted by delegate_task; an agent without the tools does not have them (290: nor one that selects only the former name list_available_nodes) 5774ms
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API
++   "provider",
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:1120:41
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-21 247 AC-301: a Team member on alpha delegates beta's shared Studio Team; beta starts a Team run whose members use their own or the Team's default, and only its coordinator starts
++   "launches",
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2557:101
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-22 247 AC-303: the delegator and any member of the remote Team message each other; a never-started member starts; the team run ID gets the coordinator guidance; another root without node is refused not running; another member of the delegating root reaches the coordinator unlinked (492 DS-006)
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2608:52
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-51 team-run-follows-definition AC-005: beta's peer-started Studio Team copy follows its Team definition on beta (copiedFrom team_definition): a member and a rule are added, then removed again
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2671:52
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-56 org-teams-follow-definition AC-007 (FU-003, REQ-008): alpha's record of beta's Team copy follows its members: a member added on beta is in alpha's Task entry and rows and reached by run ID; removed, it leaves them; a change while alpha is down is reconciled at alpha's next contact
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2715:131
+ ❯ studioLink tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2715:86
+ ❯ linkMembers tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2716:58
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:2719:20
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-33 278 AC-801/802/803/806: a Team delegator's tree has its remote Agent and its remote Team with members; a member's projection; the owner messages a never-messaged member
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:3050:74
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-12 AC-106, 247 AC-304: the remote run and the remote Team on beta are shut down after the idle grace period, and a follow-up restores each with its conversation
+TypeError: Cannot read properties of undefined (reading 'coord')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:3328:73
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-13 AC-106/REQ-108: after beta restarts, a follow-up restores the remote run; after alpha restarts, replies restore every root kind and wake the delegators
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:3411:65
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-24 247 REQ-307: beta's owner stops the peer-started Team during its idle grace; it shows as inactive in history; the delegator's next message restores it
+TypeError: Cannot read properties of undefined (reading 'teamRunId')
+ ❯ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:3520:134

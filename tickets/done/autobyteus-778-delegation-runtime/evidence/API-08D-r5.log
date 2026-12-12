@@ -1,0 +1,22 @@
+API-08D Sat Dec 12 22:17:45 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 34.99
+node /tmp/api778.WwySga/desktop.mjs
+exit 0
+owned outputs: /private/tmp/api778.WwySga/desktop-LSTO2A
+instance: iso-64491-c852 64491 64492
+executable /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus
+packaged renderer 148.0.7778.280
+live [
+  'lead · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run',
+  'writer · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner',
+  'review · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run'
+]
+visible chevron-up
+stored [{"name":"lead","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"},{"name":"writer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"delegator","chooser":"copy_planner"},{"name":"review","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"}]
+visible chevron-down
+reopened [
+  'lead · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run',
+  'writer · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner',
+  'review · Antigravity CLI · gemini-3.8-flash-low · Inherited from the run'
+]
+visible chevron-up
+stopped true true

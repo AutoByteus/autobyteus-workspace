@@ -1,0 +1,11 @@
+IMP-24 | 2026-12-12 CET | macOS arm64, Node 22.23.1 / pnpm 10.28.2 | isolated ticket worktree
+Code snapshot: 89bbac4d37
+pnpm -C autobyteus-web test:nuxt components/conversation/__tests__/ToolCallIndicator.spec.ts utils/__tests__/toolCardPresentation.spec.ts utils/__tests__/computerToolResult.spec.ts --run --maxWorkers=1 --reporter=verbose
+Excerpts (temporary raw logs in /tmp/impl778.PIoWhW):
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > delegated run starts > shows the AGY delegation receipt in the conversation, but invents no launches for an old call 4ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > reads AGY success output with the same native, JSON and MCP rules, live or stored 1ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts > delegation facts on tool cards > does not unwrap failed, incomplete, unmarked or malformed outputs or show another tool’s launches 0ms
+ ✓ utils/__tests__/computerToolResult.spec.ts > computerToolResult (autobyteus-739) > reads an AGY computer id only from a completed output 0ms
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Duration  11.70s (transform 4.43s, setup 10.12s, collect 110ms, tests 62ms, environment 531ms, prepare 402ms)

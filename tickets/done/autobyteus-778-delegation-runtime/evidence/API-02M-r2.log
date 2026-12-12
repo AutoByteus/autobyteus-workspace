@@ -1,0 +1,11 @@
+Sat Dec 12 17:29:14 CET 2026
+macOS arm64 20b453b631 + r2 tests / worktree root / Node v22.23.1
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts -t AC-004
+matrix: false named only [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","sol-6.1","agent_default"],["/mix/d","claude_agent_sdk","opus","team_default"]]
+matrix: false whole [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","whole","delegator"],["/mix/d","codex_app_server","whole","delegator"]]
+matrix: true named only [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","sol-6.1","agent_default"],["/mix/d","claude_agent_sdk","opus","team_default"]]
+matrix: true whole [["/mix/a","codex_app_server","selected","delegator"],["/mix/b","codex_app_server","selected","delegator"],["/mix/c","codex_app_server","whole","delegator"],["/mix/d","codex_app_server","whole","delegator"]]
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts > AC-004 four-member choice matrix > bypasses routing (enabled=false) and overrides even a blocked default 8ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts > AC-004 four-member choice matrix > bypasses routing (enabled=true) and overrides even a blocked default 2ms
+      Tests  2 passed | 4 skipped (6)
+   Duration  819ms (transform 247ms, setup 146ms, import 204ms, tests 11ms, environment 0ms)

@@ -53,7 +53,8 @@ describe("approved collaboration tool descriptions", () => {
       // task-agent-several-tasks (autobyteus-275): mode (3) also while the task agent holds other open Tasks.
       // autobyteus-587 (CM-14, RF-14): reference_files go to another node as copies; follow-ups name the node.
       // autobyteus-587 SR-010/011 (DEC-009): a saved Task goes to another node with its own files; mode (3) takes node there.
-      delegateTool: "e89d25a0d97beed2c41bb9b1f0f62e34d18d6e515b76f5894cfad7d4cfd509ad",
+      // autobyteus-778: local runtime_model for new delegated runs; choices, routing and launches.
+      delegateTool: "df6e50fbffc160b9c917c1c2e13891bb42dd72ecf2bdf172bf40bddc85938ee3",
       delegateRecipient: "501c11b0aa0cf1eeb1c64e9d9c0b852356c5d55f45e8288ecbb16c4e60d18c7b",
       delegateTeamId: "a5c42d384ae1876a854104fcfe807ceb52a35c5777c76a527a2a3c13fededbcf",
       delegateAgentId: "488eb077b10da8ede5e3b91386bd4a2b90f1c1f09c14ee3548085486ea352319",

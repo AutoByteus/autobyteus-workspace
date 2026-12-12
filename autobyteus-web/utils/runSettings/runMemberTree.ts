@@ -50,6 +50,7 @@ export interface RunMemberNode {
   badge?: 'delegated_run'
   /** A delegated copy: where its launch came from (absent once the user chose its model). */
   sourceKey?: RunMemberLaunchSource
+  chooser?: string
   /** autobyteus-32: the Model Router's choice for this copy agent (its reason, task kind and where its decision is). */
   routing?: RunMemberRouting
   /** autobyteus-32: the other node that runs this copy (a remote copy's read-only row). */
@@ -77,7 +78,7 @@ export type RunMemberDelegatedFacts = Readonly<{
 
 /** Where a delegated copy's launch came from (`configured`: a copy of an in-run placement). */
 /** `settings`: the user's own Settings edit (autobyteus-461 V-11), shown with no origin text. */
-export type RunMemberLaunchSource = 'agent_default' | 'team_default' | 'model_router' | 'agent_history' | 'node_fallback' | 'inherited' | 'configured' | 'settings' | 'not_recorded'
+export type RunMemberLaunchSource = 'agent_default' | 'team_default' | 'model_router' | 'agent_history' | 'node_fallback' | 'inherited' | 'configured' | 'settings' | 'delegator' | 'not_recorded'
 
 /**
  * A copy agent the Model Router chose for (autobyteus-32 REQ-009): why, for which kind of Task, and where its decision
@@ -169,6 +170,7 @@ export type RunMemberLaunchFacts = Readonly<{
   badge?: RunMemberNode['badge']
   /** Absent: the user chose this row's model, so no origin is shown (SR-007). */
   sourceKey?: RunMemberLaunchSource
+  chooser?: string
   notes: readonly RunMemberNote[]
   routing?: RunMemberRouting
   remoteNode?: string
@@ -202,6 +204,7 @@ export const memberNode = (input: Readonly<{
   modelRequired: !input.launch && !input.values.llmModelIdentifier.trim(),
   launchNotes: Object.freeze(input.launch?.notes ?? seededNotes(input.marks, input.key)),
   ...(input.launch?.badge ? { badge: input.launch.badge } : {}),
+  ...(input.launch?.chooser ? { chooser: input.launch.chooser } : {}),
   ...(input.launch?.sourceKey ? { sourceKey: input.launch.sourceKey } : {}),
   ...(input.launch?.routing ? { routing: input.launch.routing } : {}),
   ...(input.launch?.remoteNode ? { remoteNode: input.launch.remoteNode } : {}),

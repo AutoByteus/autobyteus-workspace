@@ -180,7 +180,7 @@ const BRIEF_STUDIO_PACKAGE = path.resolve(import.meta.dirname, "../../../../appl
 /** The agent-facing texts of autobyteus-261 (DEC-406), as an agent receives them over Agent Tools MCP. */
 const TEXT_261 = {
   listPeerNodes: "List the peer nodes registered on this node, each with its name and status: available (it takes work from this node now) or unavailable. Use the name as node in list_available_agents and delegate_task; for an unavailable node, list_available_agents with that node says why. This read-only tool takes no arguments.",
-  listAgents: "List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. This tool is read-only.",
+  listAgents: "List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. With team, give a local team address from this list to see member names for runtime_model, the coordinator and configured runtime and model (omitted means not set). Do not combine team and node. This tool is read-only.",
   listAgentsNode: "Optional: the name of a peer node registered on this node. Without it, this node's agents and agent teams are listed.",
   delegateNode: "Optional: the name of a peer node registered on this node. With recipient_address, the new task agent runs on that node, and recipient_address is the address of an agent or agent team on that node. With target_agent_run_id or target_team_run_id, required when that task agent runs on another node: its node, as the delegation result named it.",
   delegateNodeLine: "With node in mode (1) or (2), the task agent starts on that peer node, from the agent or agent team at recipient_address there;",
@@ -1117,8 +1117,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const file = await readJson(path.join(node.dataDir, "remote-collaboration", "peers.json"));
       expect(sortedKeys(file)).toEqual(["peers"]);
       expect(file.peers).toHaveLength(1);
-      expect(sortedKeys(file.peers[0])).toEqual(["account", "addedAt", "address", "machine", "name", "nodeId", "publicKey", "relation"]);
-      expect(file.peers[0]).toMatchObject({ nodeId: peer.nodeId, name: label, address: url, machine: null, account: null, relation: "own", publicKey: peer.publicKeyText() });
+      expect(sortedKeys(file.peers[0])).toEqual(["account", "addedAt", "address", "machine", "name", "nodeId", "provider", "publicKey", "relation"]);
+      expect(file.peers[0]).toMatchObject({ nodeId: peer.nodeId, name: label, address: url, machine: null, account: null, provider: null, relation: "own", publicKey: peer.publicKeyText() });
     }
     // The single gateway entry of each request kind applies its checks in order (REQ-114): toNodeId, then the caller.
     const wrongTo = "srv_someone_else_000000000000000000000";
@@ -1466,6 +1466,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const r1EntriesBefore = (await taskResourcesWith(alpha, ids.r1)).length;
     const sentBefore = captured.length;
     const runsBefore = await remoteRunDirs();
+    // AC-005: the saved Task has a transferable file. A local launch choice must stop before even a file status.
+    const choiceOnPeer = await calls(solo, "delegate_task", { node: LABEL.beta, recipient_address: "/publisher",
+      task_id: taskWithFileId, runtime_model: { runtime: "antigravity_cli", model: MODEL } });
+    expect(choiceOnPeer).toMatchObject({ delegated: false, message: expect.stringContaining("Omit node") });
     const withOutside = await delegateRemote(solo, "With a file from outside.", { reference_files: [outside] });
     const withLinkOut = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-LINK-OUT", reference_files: [linkOut] });
     const withFolder = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-FOLDER", reference_files: [folder] });
@@ -1486,7 +1490,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const tasks = (await alpha.gql(`query($id:String!){projectTasks(projectId:$id){taskId status root{kind}}}`, { id: projectId })).projectTasks as Rec[];
     for (const id of [taskId, taskWithFileId]) expect(tasks.find((entry) => entry.taskId === id), "the saved Tasks are unchanged (no assignment)").toMatchObject({ status: "TODO", root: null });
     expect((await taskResourcesWith(alpha, ids.r1)).length, "r1 got no new Task entry").toBe(r1EntriesBefore);
-    record("RC-09", { withOutside: textOf(withOutside), withLinkOut: textOf(withLinkOut), withFolder: textOf(withFolder), existingCopy: textOf(existingCopy) });
+    record("RC-09", { choiceOnPeer, withOutside: textOf(withOutside), withLinkOut: textOf(withLinkOut), withFolder: textOf(withFolder), existingCopy: textOf(existingCopy) });
   }, 240_000);
 
   it("RC-10 AC-109, 591 REQ-001: a task agent on a Project Task delegates remotely; the remote run is a run of that Task; after DONE beta stops it and its messages are not delivered", async () => {
@@ -2551,7 +2555,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     // REQ-304: the local Team-copy shape plus the node (F-001 of API-REV-001).
     expect(delegated.node, "REQ-304: the remote Team result names the node").toBe(LABEL.beta);
     expect(Object.keys(delegated).filter((key) => key !== "isError" && key !== "elapsedMs").sort()).toEqual(
-      ["delegated", "node", "target_kind", "target_team_coordinator_agent_run_id", "target_team_run_id", "task_id"]);
+      ["delegated", "launches", "node", "target_kind", "target_team_coordinator_agent_run_id", "target_team_run_id", "task_id"]);
     const studioRunId = delegated.target_team_run_id as string;
     const coord = delegated.target_team_coordinator_agent_run_id as string;
     expect(studioRunId && coord, JSON.stringify(delegated)).toBeTruthy();
@@ -3611,6 +3615,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const delegations: Rec = {};
     for (const entry of offer) {
       const result = await calls(scout, "delegate_task", { node: LABEL.beta, recipient_address: entry.address, description: `Discovered work. Marker FOUND${entry.address}.` });
+      if (entry.address === "/publisher") {
+        expect(result.launches).toMatchObject([{ name: "publisher", runtime: "antigravity_cli", model: MODEL, chosen_by: "agent_default" }]);
+      }
+      if (entry.address === "/studio_team") {
+        expect(result.launches).toHaveLength(2);
+        expect(result.launches).toEqual(expect.arrayContaining([
+          expect.objectContaining({ name: "lead", runtime: "antigravity_cli", model: MODEL, chosen_by: "agent_default" }),
+          expect.objectContaining({ name: "checker", runtime: "antigravity_cli", model: "alt-model", chosen_by: "team_default" }),
+        ]));
+      }
       delegations[entry.address as string] = result.delegated ? { delegated: true, kind: result.target_kind } : { delegated: false, text: textOf(result) };
       if (result.delegated) expect(result.target_kind, String(entry.address)).toBe(entry.kind === "agent_team" ? "team" : "agent");
       else expect(textOf(result), String(entry.address)).toMatch(/^(There is no default runtime configured for the target agent|The Agent (Team )?.+ cannot run there: )/);

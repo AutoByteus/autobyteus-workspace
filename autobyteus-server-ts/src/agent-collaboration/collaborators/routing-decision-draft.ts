@@ -8,8 +8,10 @@ import type { LaunchConfigurationSource } from "../domain/launch-configuration-s
 import type { CollaboratorEntryPlan } from "./collaborator-entry-builder.js";
 
 /** A fresh delegated run's origin as Decisions group it; a fresh delegated run is never `configured` or `settings` (a later edit). */
-const decisionSourceOf = (source: LaunchConfigurationSource): DecisionLaunchSource =>
-  source.origin === "configured" || source.origin === "settings" ? "inherited" : source.origin;
+const decisionSourceOf = (source: LaunchConfigurationSource): DecisionLaunchSource => {
+  if (source.origin === "delegator") throw new Error("A delegation with runtime_model records no routing decision.");
+  return source.origin === "configured" || source.origin === "settings" ? "inherited" : source.origin;
+};
 
 const agentOf = (address: string, launch: AgentLaunchConfiguration, source: LaunchConfigurationSource): RoutingDecisionAgent => Object.freeze({
   agentAddress: address,

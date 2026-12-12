@@ -1,0 +1,39 @@
+API-05E Sat Dec 12 18:15:16 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 4e1ee6f7fc (product 528da999bf) / 1-min load 386.25
+clean pnpm test:e2e --maxWorkers=4
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+
+ FAIL  tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped
+Error: ENOTEMPTY: directory not empty, rmdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remove-retired-built-ins-startup-e2e-2Lo83y/home/Library/Caches/checkpoint-nodejs'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 154 passed | 199 skipped (354)
+      Tests  1 failed | 706 passed | 983 skipped (1690)
+   Start at  18:15:24
+   Duration  1979.00s (transform 24.57s, setup 13.34s, import 511.53s, tests 1419.02s, environment 19ms)
+
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-server-ts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  autobyteus-server-ts@0.1.1 test: `vitest --run tests/e2e --maxWorkers=4`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+RRB-2 leftover after server exit + recursive rm (metadata only)
+if((process.env.CHECKPOINT_DISABLE||a.disable)&&!a.force)return{status:"disabled"};let o=await Config.new(a),c=await o.checkCache(a);a.check_if_update_available=c.stale===!0||!c.cache;let u=spawn(a);if(a.unref&&(u.unref(),u.disconnect()),c.stale===!0||!c.cache)r
+n e.unref===!0?{detached:!0,stdio:process.env.CHECKPOINT_DEBUG_STDOUT?"inherit":"ignore",env:process.env}:{detached:!1,stdio:"pipe",env:process.env}}function spawn(e){return child_process.fork(childPath,[JSON.stringify(e)],getForkOpts(e))}function rfc3339(e){fun
+total 0
+drwxr-xr-x@ 3 normy  staff  96 Dec 12 18:41:33 2026 home
+
+/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remove-retired-built-ins-startup-e2e-2Lo83y/home:
+total 0
+drwxr-xr-x@ 3 normy  staff  96 Dec 12 18:41:33 2026 Library
+
+/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remove-retired-built-ins-startup-e2e-2Lo83y/home/Library:
+total 0
+drwxr-xr-x@ 3 normy  staff  96 Dec 12 18:41:33 2026 Caches
+
+/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remove-retired-built-ins-startup-e2e-2Lo83y/home/Library/Caches:
+total 0
+drwxr-xr-x@ 3 normy  staff  96 Dec 12 18:41:34 2026 checkpoint-nodejs
+
+/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remove-retired-built-ins-startup-e2e-2Lo83y/home/Library/Caches/checkpoint-nodejs:
+total 8
+-rw-r--r--@ 1 normy  staff  1019 Dec 12 18:41:34 2026 prisma-16dc06b6

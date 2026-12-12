@@ -1,0 +1,175 @@
+API-08 Sat Dec 12 22:09:26 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 24.71
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-778-1\,MSP-83-5\,MSP-781-6\,MSP-789-1\,MSP-789-2 --output-dir=/tmp/api778.WwySga/merged
+exit 0
+[mobile-shell] MSP-778-1 …
+[mobile-shell] MSP-778-1 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-781-6 …
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 …
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 …
+[mobile-shell] MSP-789-2 Pass
+{
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "cases": {
+    "MSP-778-1": {
+      "result": "Pass",
+      "seconds": 3.9,
+      "runId": "copy_planner_09cadfb0cdc64de28055f9d4eefabfda",
+      "tools": [
+        "list_available_agent_runtimes",
+        "list_available_agents",
+        "delegate_task"
+      ],
+      "launches": [
+        {
+          "name": "reviewer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "agent_default"
+        },
+        {
+          "name": "editor",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "delegator",
+          "chooser": "copy_planner"
+        }
+      ],
+      "live": [
+        "reviewer · Antigravity CLI · gemini-3.8-flash-low · Agent default",
+        "editor · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner"
+      ],
+      "reopened": [
+        "reviewer · Antigravity CLI · gemini-3.8-flash-low · Agent default",
+        "editor · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner"
+      ]
+    },
+    "MSP-83-5": {
+      "result": "Pass",
+      "seconds": 23.1,
+      "outcomes": [
+        {
+          "order": "continue-first",
+          "continued": 1,
+          "answered": [
+            {
+              "phone": "a",
+              "outcome": "accepted"
+            },
+            {
+              "phone": "b",
+              "outcome": "already_continued"
+            }
+          ],
+          "a": null,
+          "b": "Already continued."
+        },
+        {
+          "order": "switch-first",
+          "continued": 1,
+          "answered": [
+            {
+              "phone": "a",
+              "outcome": "already_continued"
+            },
+            {
+              "phone": "b",
+              "outcome": "accepted"
+            }
+          ],
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    "MSP-781-6": {
+      "result": "Pass",
+      "seconds": 6.5,
+      "sheet": {
+        "title": "Open links.example.test:63290 in your browser?",
+        "focused": "mobile-application-link-cancel"
+      },
+      "afterCancel": {
+        "sheet": 0,
+        "popups": 0,
+        "hits": 0
+      },
+      "quiet": 0,
+      "opened": {
+        "popups": [],
+        "hits": [
+          "/781-link/lead?q=phone"
+        ],
+        "sheet": 0
+      },
+      "linkSettings": 0
+    },
+    "MSP-789-1": {
+      "result": "Pass",
+      "layout390": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "layout360": {
+        "scrollWidth": 360,
+        "clientWidth": 360
+      },
+      "toneAfter": "Professional",
+      "sitesAfter": "7 of 9",
+      "nameAfter": "Ryan",
+      "refusal": {
+        "error": "Maximum leads per search must be at most 20.",
+        "saveBar": 1,
+        "configureOpen": 1
+      },
+      "afterSave": {
+        "saveBar": 0,
+        "configureOpen": 0,
+        "error": null
+      }
+    },
+    "MSP-789-2": {
+      "result": "Pass",
+      "seconds": 3.1,
+      "all": [
+        {
+          "id": "mobile-application-setting-greeting",
+          "label": "Greeting",
+          "lines": 1,
+          "labelCut": false,
+          "value": "hello",
+          "help": null,
+          "toggle": true,
+          "switch": false,
+          "lock": false,
+          "input": false
+        },
+        {
+          "id": "mobile-application-setting-apiKey",
+          "label": "API key",
+          "lines": 1,
+          "labelCut": false,
+          "value": "Not set",
+          "help": null,
+          "toggle": false,
+          "switch": false,
+          "lock": true,
+          "input": false
+        }
+      ],
+      "saveBefore": 0,
+      "sheet": {
+        "input": 1,
+        "done": 1
+      }
+    }
+  }
+}

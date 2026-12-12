@@ -1,0 +1,9 @@
+API-05NR Sat Dec 12 20:18:18 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 2a4122c90c (product 0c4216d01b) / 1-min load 53.15
+pnpm -C autobyteus-web test:nuxt scripts/__tests__/buildIconBundle.spec.ts --run --maxWorkers=2 --reporter=verbose
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  551ms (transform 50ms, setup 116ms, collect 28ms, tests 200ms, environment 0ms, prepare 56ms)
+exit 0
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > has every icon name the source holds 60ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > holds every name the two file-type mapping tables can compute 55ms
+ ✓ scripts/__tests__/buildIconBundle.spec.ts > the local icon bundle > is exactly what the source needs, with no name its collection lacks 85ms
