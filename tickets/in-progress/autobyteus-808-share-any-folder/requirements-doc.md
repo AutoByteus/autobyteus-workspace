@@ -9,7 +9,7 @@
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the founder's decisions
 - Requirements owner: Solution Designer (`solution_designer_203abb71c38646eba7fc166f1d02fb3c`)
 - Date: 2026-12-12
-- Approved by and reference: not yet
+- Approved by and reference: not yet. **Approval delegated** by the founder (2026-12-12): "you validate the UI design again, validate the consistency, the logical flow … it's automatically approved when you think that it follows correct logic and correct flow and consistent as well." The Solution Designer's pass of the final mock approves the mock and these requirements together; the founder is informed.
 - Exact approved requirements baseline / solution revision: not yet
 - Behavior-defining supplements and their approved versions: the Product Team's UI mock (design ticket `shared-folders-808`; in progress)
 
