@@ -36,7 +36,7 @@
 
 ### 2. The everyday way: AutoByteus-Shared (no restart, ever)
 
-1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files . It is not listed (the founder: no subfolders in the list); it has AutoByteus-Shared's access.
+1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files. It is not listed (the founder: no subfolders in the list); it has AutoByteus-Shared's access.
 2. A folder the user makes inside AutoByteus-Shared with Finder/Files, at any depth, is usable at once: the agent names it ("Use my folder Invoices"; core looks on the disk when asked) or gives its path. Nothing inside AutoByteus-Shared is listed; **Open** shows it in Finder/Files.
 3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
 4. AutoByteus-Shared has one access, "Can read" by default, switchable to **Can read and change**. Everything inside it has that access. A change applies to computers created from then on.
