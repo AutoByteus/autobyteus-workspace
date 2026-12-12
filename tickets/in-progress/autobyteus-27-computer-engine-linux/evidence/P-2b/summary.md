@@ -5,7 +5,7 @@ Lima 2.3.1 + QEMU 10.2.1/KVM (Ubuntu packages, installed by the founder), Ubuntu
 (`/home/ryan-ai/hdd_drive/ab27/p2b`; the founder: the SSD may be failing). Probe: `probes/p2b/engine-part-linux.mjs`, `walk-linux.mjs`.
 Log: `walk.log`; data: `walk.json`. Run 1 (`walk-run1-system-path.log`): same-path roots `/home`, `/tmp` refused by Lima (validate.go:186).
 
-Result: **26 PASS, 0 FAIL** (7 INFO).
+Result: **26 PASS, 0 FAIL** (8 INFO).
 - Install 190.7 s (pins checked, VM created, Docker provisioned offline, VM stopped); 2.2 GiB after install.
 - Cold start 20.2 s; start while running 0.03 s; warm start 22.5 s; stop 14.6 s (graceful); node-stop budget 3.07 s.
 - Layout: host top-level folders `etc home media mnt opt snap srv tmp usr var` at `/host/<dir>`, 9p **ro**; the computers folder 9p **rw** at
