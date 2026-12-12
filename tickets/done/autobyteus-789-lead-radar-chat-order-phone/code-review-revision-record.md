@@ -15,6 +15,7 @@
 | CRR-009 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-004 Pass (one delta: `b62fe26077`) | Pass (CRR-008) | Pass | none (CR-009 Low carried from source review) |
 | CRR-010 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-005 F-7, delivery DR-003) | Pass (CRR-008/009) | Fail (Local Fix, implementation) | CR-010 (High, category 1); CR-009 (Low, open) |
 | CRR-011 | `code-review-report.md` | Implementation Review, round 9 (IR-006: CR-010 fix, targeted delta) | Fail (CRR-010) | Pass (one Low carried) | CR-010 (resolved); CR-009 (Low, open); FU-014 |
+| CRR-012 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-006 Pass (Lead Radar `2bab84a`) | Pass (CRR-011) | Pass | none (CR-009 Low carried from source review) |
 
 ## Revision Entries
 
@@ -303,3 +304,26 @@ None.
   - Known Risk 6: the race with the native failure recorder. API/E2E checks it.
   - SDK patch release (0.4.1) and Lead Radar's dependency bump before its v1.2.0 tag.
   - Strict module-cycles on the refreshed base (`origin/personal` `5e81330a61`) is delivery's.
+
+### CRR-012 — Proportional test-code review after API-REV-006 Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (section "Round 3 (CRR-012)")
+- Review entry point and round: Successful API/E2E test-code review, round 3
+- Review scope: Lead Radar `2bab84a`, `tests/e2e/lead-radar.ui.e2e.test.ts` (+81/−14). This adds UI-789-02 and the scoped Stop and running-search targeting for UI-80-01/02 and the run view. AutoByteus `8fb0e34690..bb71c77b68` holds evidence and reports only. No rerun.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-006, Pass 96%); F-7 resolved
+- Relevant solution revision IDs: `SR-013` (context; DS-F4)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-006`
+- Relevant API/E2E revision IDs: `API-REV-005`, `API-REV-006`
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: Pass (CRR-011)
+- Current authoritative result: Pass
+- What changed in the review result and why: UI-789-02 drives the real send and holds the real reply in transit until the failed turn is stored and the binding has ended, so the refused-attach case happens every time. It was red before the fix and is green after (9/9 in the ordered file). The Stop and delete targeting now binds to the active detail and the intended running ID, and no assertion was loosened.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none from this review. CR-009 (Low) is carried from the source review.
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - SDK patch release (0.4.0 stays) and Lead Radar's dependency on it before the v1.2.0 tag.
+  - Strict module-cycles after delivery's base refresh.
+  - Known Risk 6 was not observed in two five-turn runs. Known Risk 8 is FU-014. FU-007 and DEC-018 are unchanged.
