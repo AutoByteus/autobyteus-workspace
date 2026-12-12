@@ -8,16 +8,20 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 - Upstream review applicability and handoff-rule result: Large / High → independent architecture review selected;
   ARCH-REV-002 Pass (`/architecture_reviewer`). SR-019 (option A) from `/solution_designer` during implementation.
   SR-025 passed ARCH-REV-003 (`dd98ab1d03`, recorded `9b4e045e34`), the founder's design approval under his rule.
+  SR-027 (DR-003, DEC-045) passed ARCH-REV-004 (`efa4fc5d82`, recorded `5d159078a5`), likewise the design approval.
 - Requirements doc: `<ticket>/requirements-doc.md`
 - Investigation notes: `<ticket>/investigation-notes.md`
-- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-025)
+- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-027)
 - Design spec: `<ticket>/design-spec.md`
 - Supplemental task artifacts: `<ticket>/shared-folders-flow.md` (SR-016); the Product Team's UI/UX spec and mock
   (`autobyteus-web-design`, `tickets/done/shared-folders-808/ui-ux-spec.md`, branch `design/shared-folders-808` at
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
-- Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001…ARCH-REV-003)
-- Triggering rework report: round 7, DR-002 Local Fix from `/delivery_engineer` (the beta.8 base refresh;
+- Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001…ARCH-REV-004)
+- Triggering rework report: round 8, SR-027 / DEC-045 from DR-003 (the released apps v1.5.16-beta.6…8 would install a
+  contract-3 engine and fail every start; `release-deployment-report.md` DR-003, `evidence/delivery/published-host.log`),
+  ARCH-REV-004 Pass with implementation note 8 (`design-review-report.md`); with it CR-8, CR-9 and CR-10, which the code
+  reviewer let go with the next change. Round 7, DR-002 Local Fix from `/delivery_engineer` (the beta.8 base refresh;
   `release-deployment-report.md` DR-002). Round 6: DR-001 Local Fix from `/delivery_engineer` (base integration: merge
   `origin/personal` into the ticket; `release-deployment-report.md`, `delivery-revision-record.md`). Round 5: SR-025 / DEC-043 (the Linux team's review AR27-005, AR27-006; ARCH-REV-003 Pass, its
   implementation notes 6 and 7 in `design-review-report.md` Round 3). Round 4: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
@@ -26,21 +30,23 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 7, the beta.8 merge after DR-002; round 6, the base merge after DR-001); `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
+- Implementation cycle: `Design revision` (round 8, after SR-027, with CR-8/9/10); `Local Fix` (round 7, the beta.8 merge after DR-002; round 6, the base merge after DR-001); `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-007` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024,
-  IR-005 SR-025, IR-006 the 441b6f8666 merge)
-- Related solution revision IDs: SR-001…SR-025 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
+- Current implementation revision ID: `IR-008` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024,
+  IR-005 SR-025, IR-006 the 441b6f8666 merge, IR-007 the beta.8 merge)
+- Related solution revision IDs: SR-001…SR-027 (SR-027 / DEC-045: the Computer Engine role at contract version 4; SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
   Update's steps; SR-025 / DEC-043: update-failure recovery)
-- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
+- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003, ARCH-REV-004
 - Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
   IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
   path; recorded `5168fb45c4`), CRR-009 (Pass on IR-006, the base merge at `3d8ddd65d6`/`fe1f4774cd`; recorded
   `ce0090cf94`), CRR-011 (Pass on IR-007, the beta.8 merge at `38db0eeebc`/`536b2d48e1`, no new finding; recorded
-  `0dda869e97`). Three Lows open, CR-8, CR-9 and CR-10: see Known Risks
-- Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
-- Related delivery revision IDs: DR-001 (closed by IR-006), DR-002 (Blocked, Local Fix: the beta.8 base refresh)
-- Triggering finding IDs: DR-002 (this round); DR-001 (round 6); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
+  `0dda869e97`), CRR-012 (Pass, test code after the beta.8 merge). CR-8, CR-9 and CR-10 resolved in round 8: see
+  Known Risks
+- Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps); API-REV-003…005 (Pass)
+- Related delivery revision IDs: DR-001 (closed by IR-006), DR-002 (closed by IR-007), DR-003 (the released apps and
+  contract 3; routed to the Solution Designer, SR-027)
+- Triggering finding IDs: DR-003 through SR-027, CR-8, CR-9, CR-10 (this round); DR-002 (round 7); DR-001 (round 6); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -72,7 +78,8 @@ desktop app, the stopped tile with Start), `NodeRow.vue` (a controlled computer'
 
 Extensions: `computer-engine/server/index.mjs` reads C-2 `mountPoint` (`mountPointOf`), writes the C-D stamp,
 updates Lima, the CLI and Docker Engine in place (the machine, its disk, the volumes and its image kept), and keeps
-the image file for the stamp. **`index.mjs` is 570 effective lines, over the 500 guardrail under SR-019 (bound 580);
+the image file for the stamp. Round 8 (SR-027): the package declares extension contract version 4; core reads
+`provides: "computer-engine"` only from version 4, and the packer refuses the role below 4. **`index.mjs` is 570 effective lines, over the 500 guardrail under SR-019 (bound 580);
 code review checks it against 580.** Its labelled sections, in order: 1 pins and layout, 2 set-up, 3 in-place update,
 4 start and stop, 5 status.
 
@@ -169,16 +176,21 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   (`withLeftover`), the publish's owner. The extensions README still described 770's rule (an Update deletes and
   recreates the machine); corrected in this round with the marker.
 - After a double publish failure the in-memory `updateFailures` entry stays until the Install clears it; the item
-  shows none meanwhile (`notInstalled`, design note 7). CRR-007 CR-9 (Low, open): the failed Update's log line still
-  ends "the installed version stays" there (`extension-manager.ts:458`), which is not true without `package/`; it is
-  corrected with the next change to that file.
-- CRR-009 CR-10 (Low, open): `components/settings/sharedFolders/computerTitle.ts` is imported by the Computers tab
-  (`components/workspace/tools/ComputersPanel.vue`), an edge `components/workspace → components/settings` this ticket
-  added in round 1 (IMP-52). It moves to a neutral place (for example `utils/` beside `computersClient.ts`) with its
-  five imports, together with CR-8 and CR-9 in the next change.
-- CRR-006 CR-8 (Low, open): in `src/api/graphql/types/extensions.ts` the new `ExtensionUpdateFailureGql` sits between
-  `ExtensionItemGql`'s doc comment and its class (lines 15-24). The comment moves back above `ExtensionItemGql` with
-  the next change to that file, as the reviewer asked.
+  shows none meanwhile (`notInstalled`, design note 7). CRR-007 CR-9, resolved in round 8: the failed Update's log
+  line is now "update to x failed: <error>" without "; the installed version stays" (`extension-manager.ts:458`); the
+  error already says what happened (after a double failure: "…the earlier package could not be put back either: …").
+  The double-failure test asserts the clause is gone.
+- CRR-009 CR-10, resolved in round 8: `computerTitle.ts` moved to `autobyteus-web/utils/computerTitle.ts` (beside
+  `computersClient.ts`, whose `NodeComputer` it reads), its five imports updated. The ticket-mode module-cycles check
+  (IMP-81) no longer reports the `components/workspace → components/settings` edge.
+- CRR-006 CR-8, resolved in round 8: `ExtensionItemGql`'s doc comment is back above its class in
+  `src/api/graphql/types/extensions.ts`, `ExtensionUpdateFailureGql` with its own comment above it.
+- Round 8 (SR-027): a developer's or test's contract-3 engine package now provides no role and the Computers page
+  says the engine is not set up; none was ever published (design C-2). The live E2E suites were moved to version 4
+  (`test-engine.ts`) and their "needs a newer AutoByteus" case to 5, for the typecheck only; not run.
+- `origin/personal` moved to `7f37c1d1c5` (autobyteus-778 docs, after beta.8) since the round-7 merge, so the strict
+  module-cycles check refuses to compare (IMP-80, exit 2: base not contained). The ticket-mode check (IMP-81) is this
+  round's evidence; integrating the new base is the delivery engineer's step.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -217,7 +229,8 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   `ExtensionCard.vue` 229, `api/graphql/types/extensions.ts` 129, `ExtensionsManager.vue` 124,
   `extension-item.ts` 56, `types/extensions.ts` 47, `EngineUpdateSteps.vue` 19. Round 5: the package's `index.mjs` 589
   (bound 600, SR-025); `extension-manager.ts` 500; `extension-package-installer.ts` 88; `ExtensionsManager.vue` 123;
-  `EngineUpdateSteps.vue` 21.
+  `EngineUpdateSteps.vue` 21. Round 8: `extension-manager.ts` 500 (unchanged);
+  `extension-description.ts` 120; the package's `index.mjs` 589 (a comment line only); `utils/computerTitle.ts` 12 (moved).
 - Round 4: `components/settings/extensions/ExtensionCard.vue` gained the `notice` slot (one line, under its message
   line), as the design's file mapping names it (`design-spec.md` ExtensionCard row, "the `notice` slot under the message
   line"); the round's first handoff called this a deviation by mistake (CRR-006). The zh-CN key check is in
@@ -257,6 +270,9 @@ commit tested is the working tree over each repository's base, committed unchang
   extensions and skills repositories are unchanged this round.
 - Round 5 (IMP-40…IMP-46): `autobyteus-workspace-superrepo` the commit that carries IR-005, on `9b4e045e34`;
   `autobyteus-extensions` `7990933` (IMP-40 ran on its working tree, committed unchanged). Skills unchanged.
+- Round 8 (IMP-70…IMP-81): `autobyteus-workspace-superrepo` `b107081ab4` on `5d159078a5` (IMP-72…IMP-79 ran on its
+  working tree, committed unchanged; IMP-80/81 on the commit); `autobyteus-extensions` `eeb89b5` (IMP-71 on its working
+  tree, committed unchanged; IMP-70 on the commit). Skills unchanged. Table in "Round 8" below.
 
 | ID | Check | Code exercised | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -442,6 +458,57 @@ restates "none above load 20"; the founder's earlier word to not wait for the lo
   against the changed delegation and receiver paths (778's explicit launch choice; 808's paths make none), reusing
   unchanged behavior where it can show it, and coordinating CMP with the founder's final gate (DEC-040), not repeating it.
 
+## Round 8 (SR-027, ARCH-REV-004; CR-8, CR-9, CR-10)
+
+Commits: `autobyteus-workspace-superrepo` `b107081ab4` (code, tests, docs) on `5d159078a5`;
+`autobyteus-extensions` `eeb89b5` on `7990933`; skills unchanged (`c30007e`).
+
+What changed, by place (design-spec C-2 "The version boundary", file mapping rows SR-027, implementation note 8):
+- Core `src/extensions/domain/extension-description.ts`: `SUPPORTED_CONTRACT_VERSIONS = [1, 2, 3, 4]`,
+  `ROLE_CONTRACT_VERSION["computer-engine"] = 4`; the doc comments say what version 3 shipped (the broad roots, no
+  `mountPoint`) and what version 4 adds. No `mountPoint` fallback; the package still refuses a start without one.
+- Package `computer-engine/extension.json`: `contractVersion: 4`. Packer `scripts/lib/extension-package.mjs` l.29:
+  `>= 4`, in the same commit. Header comments of `index.mjs` and the package test say version 4; the extensions README
+  (the table, the Computer Engine paragraph, the packer sentence and the release order) says version 4.
+- Fixtures, found by searching `computer-engine` with `contractVersion` across core, the package and the packer's
+  tests (note 8): `extension-availability.test.ts` (the engine entry 3 → 4; "newer" 4 → 5);
+  `extension-manager.test.ts` (engines at 3 → 4 at five places; "future" versions 4 → 5 at two);
+  `tests/e2e/computers/helpers/test-engine.ts` 3 → 4; `computer-engine-live.e2e.test.ts` "needs a newer AutoByteus"
+  4 → 5; the package's `tests/computer-engine.test.mjs`. `runtime-handover-notice-builder.test.ts`, which the design
+  lists, has no extension description (its "contract 3.6" is the hand-over notice's contract); nothing to change. The
+  web's `contractVersion` uses are the application contract and are unchanged.
+- New durable tests. Core, `extension-availability.test.ts` "the Computer Engine's contract version": a version-4
+  engine read through `readExtensionCatalogEntry` provides the role and is available; versions 3 and 2 provide none;
+  version 5 is `newerAutoByteus`. `extension-manager.test.ts`: the role test now offers engines at 4, 3 ("shipped") and
+  2; only 4 provides the role. Package: the description is version 4; the packer refuses `computer-engine` at 3 and 2.
+- Docs: `docs/modules/extensions.md` (version 3 as shipped, the new **Version 4** paragraph, "versions 1 to 4", the
+  `provides` row, the Computer Engine section) and `docs/modules/computers.md` (contract version 4).
+- CR-8, CR-9, CR-10 as in Known Risks.
+
+Checks (evidence IMP-70…IMP-81; load 6 to 10):
+
+| ID | Check | Result |
+| --- | --- | --- |
+| IMP-70 | The released apps against the version-4 manifest: `IMP-70-check-published-host.mjs`, the delivery's `evidence/delivery/check-published-host.mjs` with the same inputs (each tag's own `extension-description.ts`, `extension-availability.ts`, `release-version.ts`, read by `git show`) and without the start probe (with no Install there is no start). The delivery engineer's file is untouched: its probe throws once the reason is not `null` | **Pass** on package `eeb89b5`: v1.5.16-beta.6 (`1ae91b85c9`), beta.7 (`441b6f8666`), beta.8 (`5e81330a61`) each support `[1,2,3]` and give `unavailableReason: newerAutoByteus` |
+| IMP-71 | Package `npm test` | Pass, 63/63 |
+| — | Negative control (not kept as a file): the packer at `>= 3` fails the description test ("Missing expected exception"); core at `[1, 2, 3]` / role 3 fails 10 tests, the four new ones among them. Both files restored and diffed | As expected |
+| IMP-72 | Server `pnpm typecheck` | Pass (production 0; test files 848 in 275 = baseline) |
+| IMP-73 | Server units `tests/unit/extensions/`, `computers/`, `application-computers/`, `api/`, `tests/architecture/`, `--maxWorkers=4` | Pass, 100 files, 657 tests |
+| IMP-74 | Web `pnpm typecheck` | Pass (85 in 35 = baseline) |
+| IMP-75 | Web guards: web boundary, localization boundary, literal audit | Pass |
+| IMP-76 | Web specs reaching the moved helper: `ComputersPanel.spec`, the three `components/layout` specs that mount the tab, `components/settings/sharedFolders/__tests__/`, `components/settings/__tests__/`, `pages/__tests__/settings.spec`, `computersClient.spec` | Pass, 38 files, 289 tests |
+| IMP-77 | `check:module-cycles` before the commit | Cannot compare (exit 2): it reads committed trees only. Kept as a record |
+| IMP-78 | `codegen:check` (the GraphQL type file's comment move) | Pass: current |
+| IMP-79 | Licensing and repository hygiene (the file move) | Pass |
+| IMP-80 | `check:module-cycles` (strict) on `b107081ab4` | Cannot compare (exit 2): `origin/personal` is now `7f37c1d1c5`, not contained in HEAD (see Known Risks) |
+| IMP-81 | `check:module-cycles --ticket` on `b107081ab4`, base the merge-base `5e81330a61` | **Pass**, exit 0; no new reciprocal pair. Three findings, all as CRR-009 dispositioned them: the two composition edges (R-11, R-12), `computers → node-access` accepted. The web finding (`components/workspace → components/settings`, CR-10) is gone |
+
+- Reused, not rerun: everything outside extensions, computers, the GraphQL type and the moved helper (IMP-60…IMP-69 on
+  `38db0eeebc`; API-REV-005's receipts). Render (IMP-46) reused: CR-10 moves an import only and SR-027 changes no
+  text or layout; the Extensions page shows a version-4 engine as before.
+- Still required (API/E2E): the real-VM start on the final pair (the version-4 package with this app), showing only the
+  intended mounts (AC-004/AC-005); this app installs and starts the version-4 engine on the test engine.
+
 ## Frontend Rendered-Result Check
 
 - Surface: Nuxt dev (`pnpm exec nuxt dev`, the TESTING.md web surface) in headless Chrome, against a fixture node (an
@@ -493,6 +560,8 @@ restates "none above load 20"; the founder's earlier word to not wait for the lo
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
+- SR-027: the final pair (this app and the version-4 package) on the real VM: the engine is offered and installs,
+  and a start shows only the intended mounts (AC-004/AC-005). The released apps' side is IMP-70 (no Install offered).
 - SR-025 (with SR-024): on a real engine, a failed in-place Update after its marker leaves the engine "Not set up:
   update it again" (status and start), the VM and kept computers intact, and Update again converges; a failure before
   the marker (a download) leaves it working. A refused publish (hard to provoke for real; unit-proved) and a leftover

@@ -261,3 +261,38 @@ changed the code.
   DEC-040's founder gate unchanged.
 - Review result (recorded after the round): CRR-011 Pass on the beta.8 merge, no new finding (report
   `<ticket>/code-review-report.md`, recorded `0dda869e97`). CR-8, CR-9 and CR-10 stay open (Low).
+
+### IR-008 — SR-027: the Computer Engine role at extension contract version 4; CR-8, CR-9, CR-10
+
+- Triggering role, report path, and round: Architecture Reviewer (`/architecture_reviewer`) ARCH-REV-004 Pass of
+  SR-027 at `efa4fc5d82` (`<ticket>/design-review-report.md`, implementation note 8), the design approval under the
+  founder's rule; SR-027 / DEC-045 came from the delivery engineer's DR-003. Round 8.
+- Triggering finding IDs: DR-003 (through SR-027); CR-8 (CRR-006), CR-9 (CRR-007), CR-10 (CRR-009), which the code
+  reviewer let go with the next change.
+- Classification: `Design revision`. Large / High unchanged. Prior result: IR-007, CRR-011 Pass, CRR-012 Pass,
+  API-REV-005 Pass. Current result: implemented and checked; ready for code review.
+- Related solution revision IDs: SR-027. Architecture review: ARCH-REV-004. Code review: CRR-006, CRR-007, CRR-009
+  (the three Lows). API/E2E: N/A. Delivery: DR-003.
+- Approved behavior or requirement IDs affected: C-2 (contract version 4); AC-004/AC-005 protected against the released
+  apps' broad roots (they now show "Needs a newer AutoByteus" before Install). No intended behavior of this app changed.
+- Implementation delta:
+  - core `extension-description.ts`: supported `[1, 2, 3, 4]`, the role's minimum 4, doc comments;
+  - `autobyteus-extensions` `eeb89b5`: `extension.json` 4, the packer's `>= 4`, README, comments, package tests;
+  - fixtures: engines 3 → 4, "future" versions 4 → 5 (availability and manager tests, the live E2E helper and suite);
+  - new tests: version 4 provides the role and is available, 3 and 2 provide none, 5 is `newerAutoByteus`; the
+    manager's role test with a "shipped" version-3 engine; the packer refuses the role at 3;
+  - CR-8: `ExtensionItemGql`'s doc comment back above its class; CR-9: the failed Update's log line without "the
+    installed version stays", pinned in the double-failure test; CR-10: `computerTitle.ts` moved to `utils/`;
+  - docs `extensions.md` and `computers.md`.
+  Commit `b107081ab4` on `5d159078a5`.
+- Changed files or areas: `autobyteus-server-ts/src/extensions/{domain/extension-description.ts,services/extension-manager.ts}`,
+  `src/api/graphql/types/extensions.ts`, the four test files, two docs; `autobyteus-web/utils/computerTitle.ts` and its
+  five importers; the extensions repo's five files; the handoff and this record.
+- Local validation and result: IMP-70…IMP-81 (the handoff's "Round 8"): the released apps beta.6/7/8 give
+  `newerAutoByteus` against the version-4 manifest (IMP-70); package 63/63; server typecheck and 657 unit tests; web
+  typecheck, guards, 289 specs; codegen; licensing and hygiene; module cycles in ticket mode with the CR-10 edge gone.
+  Negative controls: the new core and packer tests fail on the old version-3 rules.
+- Next recipient or routing: `get_handoff_rules` (a new implementation on a Large/High package → code review).
+- Remaining limitations or risks: the strict module-cycles check cannot compare until the newer `origin/personal`
+  (`7f37c1d1c5`) is integrated (delivery's step); the real-VM start on the final pair is API/E2E's; DEC-040's founder
+  gate unchanged.

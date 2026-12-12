@@ -1,0 +1,14 @@
+# IMP-70-published-host-v4
+# command: (cd autobyteus-808-share-any-folder && node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder/tickets/in-progress/autobyteus-808-share-any-folder/evidence/implementation/IMP-70-check-published-host.mjs ../autobyteus-808-extensions)
+# commit: working tree over 5d159078a5 (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T22:51:18Z; load at start: { 14.31 12.95 13.92 }
+
+Node v22.23.1 package eeb89b5f6eb88acb2d2648eb5c07a323e8ea3bfd computer-engine 1.0.0 contract 4
+v1.5.16-beta.6 1ae91b85c93d0c14051057c4e27c4a2d84b7c651 supports [1,2,3] unavailableReason: newerAutoByteus PASS (Needs a newer AutoByteus, no Install)
+v1.5.16-beta.7 441b6f8666f23acfccf567c8b7ab53580915dbbd supports [1,2,3] unavailableReason: newerAutoByteus PASS (Needs a newer AutoByteus, no Install)
+v1.5.16-beta.8 5e81330a613b898ec0dd43302a4476883e56d324 supports [1,2,3] unavailableReason: newerAutoByteus PASS (Needs a newer AutoByteus, no Install)
+PASS: no released app offers the version-4 engine
+(node:25599) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit code: 0
