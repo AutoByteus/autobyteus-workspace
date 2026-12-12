@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-808
 
-> **API-REV-005: Pass, 95%** (reviewed, Large / High). See the final Acceptance-Criteria Proof and Latest Authoritative Result. Earlier case tables and evidence remain the source for unchanged checks.
+> **API-REV-006: Pass, 95%** (reviewed, Large / High). See the final Acceptance-Criteria Proof and Latest Authoritative Result. Earlier case tables and evidence remain the source for unchanged checks.
 
 ## Round 1
 
@@ -338,7 +338,7 @@ Seven equally weighted scores after signed catalog, VM and phone probes, before 
 - J/dsk-app-driver.mjs, CDP 59455, one existing isolated desktop session, visible controls after route navigation. JSON from each step includes the actual fields and names, not credentials. The command headers and P give the arguments. Corresponding PNGs in DSK-APP/ are from those same steps. For Nodes see the DOM rows, including both empty-state texts, and the renderer's registry snapshot (not merely the top of a long page). DSK-APP-receipts.log is the independent cross-step check; replay on the committed receipts with the command above.
 - **Open vs empty state:** the new window was the correct remote ID. It opened **Chat**, not the empty Agents mock. The earlier unconditional 45 s wait in DSK-APP-open-Lab was an invalid assumption: this node already reported 1 Agent before Stop, and clicking Agents in that same window showed the shipped Daily Assistant. See S/src/built-in-agents/built-in-agent-registry.ts and DSK-APP/DSK-APP-agents-Lab.json. REQ-025 requires a separate controlled window after starting, not the removal of its built-in agent. DEC-039 and design-spec.md:964 require the named empty view only with **no agents at all** and no search. That state is covered by AE-03-nuxt.log (AgentList.spec.ts, 11) and IMP-29 R10, not by the packaged run. Do not promise UXJ-007's empty illustration on every fresh node.
 
-### Acceptance-Criteria Proof — API-REV-003 (basis for rounds 4 and 5)
+### Acceptance-Criteria Proof — API-REV-003 (basis for rounds 4–6)
 
 All in-scope criteria treated as critical. Case identifiers refer to the tables above; R1 paths under EV, R2 under EV/round2, R3 under EV/round3. R3 changes are to failed Update, publication and stamp handling and the extension listing/card. The unaffected gates keep their earlier proofs per the investigation; R3 replaces affected lifecycle, Update and renderer results. No reliance on R1's failed retry, R2's failed upgrade or a replay instead of a real upgrade.
 
@@ -519,7 +519,7 @@ Durable coverage delta: **none added or edited by API/E2E this round**. CRR-008'
 | CP-03/04/05/06 | removed, retry, locales and input modes | same PANEL journey | P5 | Pass | PANEL.json: errorGone true, This computer was removed, 打开电脑, about:blank#cmp739control only after Control. PANEL-CP-05a-zh-computers.png and PANEL-CP-06-control-typed.png | 7/7 checks total. PANEL-nuxt.log: Nuxt 3.21.11, duplicate store import warnings, dev server up. The stub deliberately returns 503 for unrelated loads (red Workspaces in screenshot), 500/4404 for error cases. Clipboard permission denied by design. No unexpected browser errors. |
 | MERGE-cleanup | teardown | probe cleanup, helper --remove, inspect processes, ports, tracked changes, /usr/bin/trash four exact owned names | P5 | Pass | PANEL.log: No containers or fixture page left, Deleted c; MERGE-cleanup.log: no case processes, ports or active scratch | Trash not emptied |
 
-### Acceptance-Criteria Proof — API-REV-005 (current)
+### Acceptance-Criteria Proof — API-REV-005
 
 Use the R3 full table with the R4 integrated proof and this DR-002 delta. The earlier cases and their limits stand where no change met them (IR-007).
 
@@ -543,6 +543,82 @@ Equal weights **92.1% → 95.0% (665/7 final)**. Broader validation **Required, 
 
 **Durable coverage:** no additions, edits or removals by API/E2E this round. The seven server paths under Durable Coverage Changed plus autobyteus-web/components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts are unchanged from CRR-010. The temporary launch/inspection scripts under EV/round5 bind or inspect existing tests only. The R4 mobile probe was subsequently tightened by the base (run-specific frame hold, ready and switch assertions); its blob on this merge equals 5e81330a61. No 808 edit left there; R4's MSP-83-5 result is for the prior probe, not a run of this incoming version. FU-808-06 remains separate.
 
-## Latest Authoritative Result
+## Historical result — API-REV-005
 
 **API-REV-005: Pass, 95%, Large / High, reviewed.** Merge 38db0eeebc, extensions 7990933, skills c30007e. DR-002's API/E2E checks complete; request proportional test review reusing CRR-008 and CRR-010. CR-8, CR-9 and CR-10 remain Low per CRR-011. Not permission to merge to personal or release.
+
+## API-REV-006 — DR-003, final version-4 pair
+
+Large / High; SR-027, ARCH-REV-004, IR-008, CRR-013. Prior API-REV-005 evidence on 38db0eeebc stands outside this delta. New evidence relative to EV/round6. IMP logs in T/evidence/implementation; commands and environments in their headers. W=/private/tmp/ab808w (b107081ab4), D=/private/tmp/ab808t, X eeb89b5. No base merge in this round.
+
+### Cases — API-REV-006 repository and setup
+
+| ID | Coverage | Command | Environment | Result | Evidence | Notes |
+|---|---|---|---|---|---|---|
+| IMP-70 | DR-003 released hosts | Reused: IMP-70-check-published-host.mjs, git show of each tag's own parser and availability | tagged beta.6/7/8 and X | Pass | IMP-70-published-host-v4.log: all three unavailableReason: newerAutoByteus | no Install offered; supersedes the version-3 observation, no need to run an installed app |
+| IMP-71…76 | contract and CR-8/9/10 | Reused: npm test at X; server and web typechecks, units and guards on IR-008 | reviewed code | Pass | IMP-71…76-sr027 logs exit 0: 63 package, 657 server, 289 web tests. Typecheck baselines as in R5 | role at 4, none at 3; packer refusal; no shell change |
+| IMP-78/79/81 | codegen, hygiene, cycles | Reused: commands in corresponding logs | IR-008 | Pass | exit 0; IMP-81 ticket mode, 3 accepted findings, no new reciprocal pair | moved title helper removes CR-10 |
+| IMP-77/80 | strict cycles | Reused: check:module-cycles | before commit / b107081ab4 | Not Tested on integrated tree | strict checks exited 2, IMP-80: origin/personal 7f37c1d1c5 not contained | delivery must integrate and run strict; not a ticket-mode failure or waiver |
+| V4-clone | throwaway source clone, local object alternate only | git clone -q --shared --no-checkout --single-branch --no-tags -b codex/autobyteus-808-api-e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e /private/tmp/ab808w | A | Pass | V4-clone.log exit 0 | see header |
+| V4-checkout | reviewed code | git checkout --quiet --detach b107081ab4 | W | Pass | V4-checkout.log exit 0 | see header |
+| V4-deps | reuse IMP-72 prerequisites, no install | env -i HOME=/Users/normy PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/V4-deps.sh /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder | W | Pass | V4-deps.log exit 0 | see header |
+| V4-build | server build from source including built-in agent smoke, IMP-72 prerequisites | env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false pnpm -C autobyteus-server-ts run build:full | W | Pass | V4-build.log exit 0 | see header |
+| CEL-01 | contract 5 newer, contract 4 refusal states | env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-01 \( --no-watch --reporter=verbose | W | Pass | CEL-01.log exit 0 | CEL-01 only; nonselected live cases not claimed |
+| CEL-01 refusal evidence | unavailable, unsupported and off | preceding command | W | Pass | CEL-01.json: newer AutoByteus before Install at contract 5, offered at 4 when compatible, failed install and off, hostDockerCalls [], records 0 | isolated node, no real VM; 12 unselected |
+
+### Post-repository confidence — API-REV-006
+
+| Category | Score | Basis |
+|---|---:|---|
+| Requirements and AC | 90% | DR-003 old apps proven; real final-pair start missing. |
+| Changed-boundary directness | 90% | Tagged availability code and CEL-01 vs real test server but only stand-in packages. |
+| Integration realism | 90% | Test catalog and parser proven; VM and image evidence still from earlier contract. |
+| Environment and fixtures | 95% | Built reviewed server, new private settings, no product release. |
+| Failure and recovery | 95% | Negative version, install and off cases; R3 recovery behavior unchanged. |
+| User surface | 95% | Prior actual panels and 289 merged specs; CR-10 is a pure relocation. |
+| Durable regressions | 95% | Parser, packer and test fixtures updated and reviewed; no need to embed released tags in routine CI. |
+
+**92.9% (650/7)**. Broader validation **Required**. A check of the extension description alone would have missed DR-003. The actual host must discover and install the exact package through its verified loopback catalog and use it to create a computer with narrow mounts.
+
+**Environment V4.** W, isolated HOME under D, fresh data root and test-owned engine under S/tests/.tmp. TestExtensionCatalog and EngineTestNode from the SKL suite; current pinned files in /private/tmp/ab808d, no old-pin or node image needed. A scripted AGY agent creates one plain computer from the pinned desktop digest and uses its two added folders. Actual guest and container, no host Docker or provider. Product Destroy and Remove, then inspect teardown and processes and dispose of owned scratch by exact path.
+
+### Cases — API-REV-006 final pair
+
+| ID | Coverage | Command | Environment | Result | Evidence | Notes |
+|---|---|---|---|---|---|---|
+| MERGE-pins | DEC-040 current engine pins only | env -i HOME=/private/tmp/ab808t PATH=<PATH> bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/MERGE-pins.sh /private/tmp/ab808d | W | Pass | MERGE-pins.log exit 0 | see header |
+| SKL-03 | first final-pair attempt | bash SKL-03.sh under V4, exact invocation SKL-03.log | V4 | Probe setup failed after Install | SKL-02-first.json: contract 4, installed, ready, server identical; SKL-03.log: PATCH returned 400 not 200; SKL-cleanup-first.json | temporary inputs path outside HOME or other disks, 400 is correct under REQ-014. No start claim. Retry using the approved test disk, checking both refusal and grant. |
+| SKL-03-r2 | SR-027 verified version 4 Install plus real start | env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL-r2 bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/SKL-03-r2.sh | V4 | Pass | SKL-03-r2.log exit 0 | focused SKL-02/03 using checked-in suite setup; see JSON receipts |
+| SKL-02 | current app + package offered and installed | SKL-03-r2.sh via SKL prefix, TestExtensionCatalog → extensions(refreshCatalog:true) → installExtension → settledExtension | V4 | Pass | SKL-02.json: verified, notInstalled, notAvailableReason null → installed, ready, enabled. provides computer-engine. Installed contractVersion 4, sameServer true | SHA-256 matches X/server part, version 1.0.0. No changed pins. |
+| SKL-01-access | resolve the temporary setup refusal | same session, PATCH each of two added folders | V4 | Pass | SKL-01-access.json: temporary 400 SHARED_FOLDER_NOT_WRITABLE_HERE, disk 200 writable true | confirms the first expectation was wrong; no product issue |
+| SKL-03 mounts | AC-004/005 | same session, create_computer, findmnt in guest, listings and marker search, guest root writes and remount, run_in_computer, guest CLI inspect | V4 | Pass | SKL-03.json: mounts = expected (4), broadRootsAbsent true, MARKERS 0, touch=1 remount=0 touch-after=1, hostOwned true | real plain computer cmp_cb36423bc0, 128674 ms to ready incl image, no real model |
+| V4-cleanup | teardown | destroy_computer, guest CLI filtered ps, removeExtension, harness teardown, process/path checks, /usr/bin/trash by exact name | V4 | Pass | SKL-03-cleanup.json: listed 0, containers empty, machineFolder false, no host Docker calls. SKL-cleanup.json, V4-cleanup.log: no machine processes, disk gone | active scratch gone; Trash not emptied |
+
+### Acceptance-Criteria Proof — API-REV-006 (current)
+
+The API-REV-003 full table, API-REV-004 ownership and API-REV-005 Open and peer-path deltas stand except for the engine-version boundary below. Earlier runs with a version-3 engine are not proof that the final app accepts one.
+
+- **DR-003, SR-027 / DEC-045, REQ-012 C-2.** The delivery reproduction of 7990933 found that released beta.6…8 accepted a version-3 engine then sent no mountPoint. IMP-70 proves each released tag sees the new version-4 package as newerAutoByteus before Install. IMP-71/73 cover rejecting the role at 3 and accepting it at 4. CEL-01 verifies the too-new refusal at 5. On the final pair, SKL-02.json and SKL-03.json prove the newly built host discovers and installs the unchanged package from the test catalog and starts it through the real computer service. No use of the broad-root contract or guessed mount point.
+- **AC-004 proven.** SKL-03.json: the complete virtiofs list from findmnt has exactly four targets. Under /host/w are the test home's AutoByteus-Shared, the node data root's computers directory, and the test disk's inputs. Under /host/r is alpha. UID 0 failed both writes to alpha even though remount returned 0; neither file appeared on the Mac. The actual container had only alpha, inputs and its workspace as binds. It read alpha but could not write, and wrote the expected contents to inputs; the file belonged to the Mac user.
+- **AC-005 proven.** The guest has no /Users, /Volumes or /private roots. In the corresponding /host trees the only home and data entries are AutoByteus-Shared and computers. Only alpha and inputs appear under their respective parents. A search from guest root under /host saw zero unlisted markers placed in the test home, data root, fixtures and test disk. See visible, broadRootsAbsent, mounts and actualBinds in the same receipt. This is the Mac engine; AC-012 **moved to the Linux build's gate (DEC-041)**. Linux must use contract 4.
+- **Other AC and recovery.** No new field in persisted data and no migration. IR-008 changed the role constants and version checks, not the C-2 request shape in this app or the engine's behavior (X server diff comments only). CR-9 changes only the failure log, not state or retry; CR-8 is a comment, CR-10 an import relocation. R2 stale mount recovery and R3 failed Update plus retry, disk identity, files and login proof remain valid. R4 actual agent/application access and R5 browser evidence exercise unchanged behavior. Reuse by impact, not a claim that those runs used the final package. DEC-040's separate founder-authorized Mac package gate remains before personal, including install, CEL-03, CMP, owner-created /opt test folder and native checks as explained in R3.
+
+### Final confidence and disposition — API-REV-006
+
+| Category | Repository | Final | Evidence and remaining limit |
+|---|---:|---:|---|
+| Requirements and AC | 90% | 95% | Released-tag results and actual contract-4 pair close the missing case. Final Mac, Linux gates distinct. |
+| Changed-boundary directness | 90% | 95% | App offer, installed description and hash, real boot and four actual mounts. Released tags checked through their own readers, not installed. |
+| Integration realism | 90% | 95% | Actual service, guest and computer. Loopback catalog and scripted evaluator, not an external publication. |
+| Environment and fixtures | 95% | 95% | Exact pair, test disk and checked downloads. First invalid write expectation corrected and both outcomes then measured. |
+| Failure and recovery | 95% | 95% | Version refusal, real RO enforcement even after remount and clean removal. R-6/R-7 causes remain unknown; no new timeout. |
+| User surface | 95% | 95% | Prior real panel and shell plus current specs; no new native install or owner interactions. |
+| Durable regressions | 95% | 95% | Core/packer tests and current CEL fixture. Exact four-share catalog check is a ticket probe, not CI. |
+
+Equal weights **92.9% → 95.0% (665/7 final)**. Broader validation **Required, completed**. No critical unproven behavior in this API gate. One setup error resolved (no product failure); no evidence decision pending. No background work. Logs normalized for ANSI and trailing whitespace; value-free receipts only.
+
+**Durable coverage:** no API/E2E additions, edits or removals in this round. IR-008 changed the formerly reviewed server tests/e2e/computers/computer-engine-live.e2e.test.ts (too-new fixture 4 → 5) and helpers/test-engine.ts (engine stand-in 3 → 4), reviewed CRR-013; CEL-01 ran against both. Other API paths per Durable Coverage Changed and API-REV-005 unchanged. Request proportional review of this delta and the cumulative evidence, reusing CRR-012. No new compatibility path.
+
+## Latest Authoritative Result
+
+**API-REV-006: Pass, 95%, Large / High, reviewed.** b107081ab4, extensions eeb89b5, skills c30007e. DR-003's API checks complete. CR-8/9/10 resolved, CR-11 remains Low (three stale documentation headers). Strict module cycles after integration of the newer base and the final owner gate stay with delivery. No approval to merge, sign, publish or release.

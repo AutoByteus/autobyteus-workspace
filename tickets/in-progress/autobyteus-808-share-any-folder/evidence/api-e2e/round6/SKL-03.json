@@ -1,0 +1,78 @@
+{
+  "header": "# SKL-03-r2 Sun Dec 13 00:03:21 CET 2026 b107081ab4 eeb89b5 macOS arm64 v22.23.1 env -i HOME=/private/tmp/ab808t/home-SKL PATH=<PATH> USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t COREPACK_HOME=/private/tmp/ab808t/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true npm_config_manage_package_manager_versions=false RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL-r2 bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/evidence/api-e2e/round6/SKL-03-r2.sh",
+  "computerId": "cmp_cb36423bc0",
+  "readyMs": 128674,
+  "versions": {
+    "lima": "limactl version 2.3.1",
+    "dockerServer": "29.10.2",
+    "dockerClient": "29.10.2"
+  },
+  "mounts": [
+    {
+      "target": "/host/r/private/tmp/ab808t/skl-fixtures-T1NQ8U/alpha",
+      "readOnly": true
+    },
+    {
+      "target": "/host/w/private/tmp/ab808t/skl-home-H8WXBA/AutoByteus-Shared",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-40edc0/computers",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/Volumes/sklf4ae48/inputs",
+      "readOnly": false
+    }
+  ],
+  "expected": [
+    {
+      "target": "/host/r/private/tmp/ab808t/skl-fixtures-T1NQ8U/alpha",
+      "readOnly": true
+    },
+    {
+      "target": "/host/w/private/tmp/ab808t/skl-home-H8WXBA/AutoByteus-Shared",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-40edc0/computers",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w/Volumes/sklf4ae48/inputs",
+      "readOnly": false
+    }
+  ],
+  "broadRootsAbsent": true,
+  "visible": "HOME\nAutoByteus-Shared\nDATA\ncomputers\nSIBLINGS\nalpha\ninputs\nMARKERS\n0",
+  "rootWrite": "0\ntouch=1\nremount=0\ntouch-after=1",
+  "rootErrors": "touch: cannot touch '/host/r/private/tmp/ab808t/skl-fixtures-T1NQ8U/alpha/vm-root.txt': Read-only file system\ntouch: cannot touch '/host/r/private/tmp/ab808t/skl-fixtures-T1NQ8U/alpha/vm-root.txt': Permission denied",
+  "noROWrite": true,
+  "computer": "alpha input\ntouch=1\nwrite=0\nalpha\ninputs\n",
+  "actualBinds": [
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/r/private/tmp/ab808t/skl-fixtures-T1NQ8U/alpha",
+      "destination": "/home/autobyteus/shared/alpha",
+      "readOnly": true
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/w/Volumes/sklf4ae48/inputs",
+      "destination": "/home/autobyteus/shared/inputs",
+      "readOnly": false
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/host/w/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-40edc0/computers/cmp_cb36423bc0/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "saved": true,
+  "hostOwned": true,
+  "hostDockerCalls": []
+}
