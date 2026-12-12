@@ -1,0 +1,57 @@
+Server Docker Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49031735380 success
+Android APK Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49031735474 success
+Desktop Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49031735471 success
+iOS App Store Connect Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49031735543 success
+https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.8 published pre-release at 5e81330a613b898ec0dd43302a4476883e56d324
+2026-12-12T22:07:26Z AutoByteus_personal_android-1.5.16-beta.8-release.apk 4669384
+2026-12-12T22:07:26Z AutoByteus_personal_android-1.5.16-beta.8-release.apk.sha256 120
+2026-12-12T22:10:38Z autobyteus-server-1.5.16-beta.8-linux-x64.tar.gz 150960890
+2026-12-12T22:10:44Z autobyteus-server-1.5.16-beta.8-linux-x64.json 4064
+2026-12-12T22:10:45Z autobyteus-server-1.5.16-beta.8-linux-x64.json.sig 88
+2026-12-12T22:10:55Z autobyteus-server-1.5.16-beta.8-linux-arm64.tar.gz 150126238
+2026-12-12T22:11:02Z autobyteus-server-1.5.16-beta.8-linux-arm64.json 4068
+2026-12-12T22:11:03Z autobyteus-server-1.5.16-beta.8-linux-arm64.json.sig 88
+2026-12-12T22:30:53Z AutoByteus_personal_linux-arm64-1.5.16-beta.8.AppImage 351952453
+2026-12-12T22:30:53Z AutoByteus_personal_linux-arm64-1.5.16-beta.8.AppImage.release.json 253
+2026-12-12T22:30:53Z AutoByteus_personal_linux-arm64-1.5.16-beta.8.AppImage.release.json.sig 88
+2026-12-12T22:30:53Z AutoByteus_personal_linux-x64-1.5.16-beta.8.AppImage 361264415
+2026-12-12T22:30:53Z AutoByteus_personal_linux-x64-1.5.16-beta.8.AppImage.release.json 251
+2026-12-12T22:30:53Z AutoByteus_personal_linux-x64-1.5.16-beta.8.AppImage.release.json.sig 88
+2026-12-12T22:30:53Z AutoByteus_personal_macos-arm64-1.5.16-beta.8.dmg 402668603
+2026-12-12T22:30:53Z AutoByteus_personal_macos-arm64-1.5.16-beta.8.dmg.blockmap 421047
+2026-12-12T22:30:53Z AutoByteus_personal_macos-arm64-1.5.16-beta.8.zip 399532425
+2026-12-12T22:30:53Z AutoByteus_personal_macos-arm64-1.5.16-beta.8.zip.blockmap 407244
+2026-12-12T22:30:53Z AutoByteus_personal_macos-x64-1.5.16-beta.8.dmg 426719620
+2026-12-12T22:30:53Z AutoByteus_personal_macos-x64-1.5.16-beta.8.dmg.blockmap 443782
+2026-12-12T22:30:53Z AutoByteus_personal_macos-x64-1.5.16-beta.8.zip 423298124
+2026-12-12T22:30:53Z AutoByteus_personal_macos-x64-1.5.16-beta.8.zip.blockmap 430381
+2026-12-12T22:30:53Z AutoByteus_personal_windows-1.5.16-beta.8.exe 275628525
+2026-12-12T22:31:22Z latest-linux-arm64.yml 438
+2026-12-12T22:31:22Z latest-linux.yml 434
+2026-12-12T22:31:22Z latest-mac.yml 939
+2026-12-12T22:31:22Z latest.yml 375
+27 complete; all four updater manifests after all six server assets.
+Upload IPA to App Store Connect/TestFlight	success
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.8',
+  sha: '5e81330a613b898ec0dd43302a4476883e56d324',
+  runId: 49031735471,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+Docker Hub tag snapshots after publication (tag, digest, supported Linux architectures):
+1.5.16-beta.8 sha256:f012c0ebdea3a6b07d0c8a1e6a9656e766c486d2fb0591cd346d250e3ca92408 ['amd64', 'arm64']
+beta sha256:f012c0ebdea3a6b07d0c8a1e6a9656e766c486d2fb0591cd346d250e3ca92408 ['amd64', 'arm64']
+latest sha256:a5e0ed79228f998277a290d707b9fb33ce0fe6ce029dab701ff21d4abaf81ec9 ['amd64', 'arm64']
+GitHub body verified after note update:
+## Choose a model when delegating work
+
+Agents can now use `runtime_model` in `delegate_task` to choose a runtime, model and optional settings for a new local agent or team. A choice for a named member takes priority over the team choice. For example, a planner can ask one reviewer to use higher reasoning effort without changing the team's saved defaults.
+
+An explicit choice skips Model Routing for that delegation. If a choice is invalid or blocked, nothing starts and the agent gets a reason and a way to correct it. Leave the choice out for the usual routing behavior, for work on another node or when assigning work to an existing run.
+
+On desktop and phone, the launch list under the tool call shows which runtime and model each agent started with and who chose it. Reopen the conversation to see the same list, or check the source in the delegated run's Settings.
+
+**Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.16-beta.7...v1.5.16-beta.8

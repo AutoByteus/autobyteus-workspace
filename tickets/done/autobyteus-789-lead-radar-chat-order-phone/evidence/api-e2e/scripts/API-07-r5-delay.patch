@@ -1,0 +1,100 @@
+--- a/tests/e2e/lead-radar.ui.e2e.test.ts
++++ b/tests/e2e/lead-radar.ui.e2e.test.ts
+@@ -28,5 +28,5 @@
+ import { POST_AGE_DAYS, POSTS, dayOf, quoteOf } from "./support/corpus.js";
+ import {
+-  PROFILE, PROFILE_WITH_SITE, after, bindingOf, callTool, closing, e2eEnabled, filesHolding, gate, heldBy, makeSyntheticKey, playSteps, searchThenChat, sleep, startEnvironment, waitFor, waitWorkEnded,
++  PROFILE, PROFILE_WITH_SITE, conversationOf, runEventsOf, after, bindingOf, callTool, closing, e2eEnabled, filesHolding, gate, heldBy, makeSyntheticKey, playSteps, searchThenChat, sleep, startEnvironment, waitFor, waitWorkEnded,
+   type Environment, type Json,
+ } from "./support/harness.js";
+@@ -495,5 +495,5 @@
+     environment.model.setScript(playSteps([() => callTool("submit_profile", PROFILE), heldBy(held, callTool("search_tavily", { query: "q", scope: "posts" })), () => closing]));
+     await startFromPage("ui delete while running");
+-    await app().getByRole("button", { name: "Stop" }).waitFor({ timeout: 60_000 });
++    await app().locator("#detail .progress-head").getByRole("button", { name: "Stop", exact: true }).waitFor({ timeout: 60_000 });
+     const running = await waitFor("the running search in the list", () => searchOf("ui delete while running"));
+     await runIdOf(running.search.searchId);
+@@ -511,4 +511,5 @@
+     expect(await app().locator("#toast").isVisible(), "no error toast").toBe(false);
+     await shot("UI-80-01-04-running-deleted.png");
++
+   }, 600_000);
+
+@@ -525,5 +526,6 @@
+     ]));
+     await startFromPage("ui run view");
+-    await app().getByRole("button", { name: "Stop" }).waitFor({ timeout: 60_000 });
++    await app().locator("#detail .progress-head").getByRole("button",{name:"Stop",exact:true}).waitFor();
++    await app().locator("#detail .progress-head").getByRole("button", { name: "Stop", exact: true }).waitFor({ timeout: 60_000 });
+     const { search } = await waitFor("the search in the list", () => searchOf("ui run view"));
+     const runId = await runIdOf(search.searchId);
+@@ -619,4 +621,5 @@
+       url: post.url, platform, title: post.title, quote: quoteOf(post, 0, 10), reason: `Reason ${score}`, score, kind, ...(days === null ? {} : { postedAt: dayOf(days) }),
+     });
++    console.log("DR3 active before chat",JSON.stringify(((await environment.query("listSearches")) as Json[]).filter(s=>s.status==="running").map(s=>s.request)));
+     const findHeld = gate();
+     const stopHeld = gate();
+@@ -740,10 +743,56 @@
+     const errors = log.locator('[data-testid="agent-chat-error"]');
+     const leadsBeforeFailures = await titles();
++    const timeline: string[] = [];
++    const mark=(what:string)=>{timeline.push(Date.now()+":"+what);};
++    page.on("websocket",(ws:Json)=>{
++      ws.on("framereceived",(event:Json)=>{
++        let msg:Json;
++        try{msg=JSON.parse(event.payload);} catch{return;}
++        if(["READY","ERROR","CLOSED","EVENT"].includes(msg?.type)) mark([msg.type,msg.event?.event?.type,msg.error?.code,msg.close?.reason].filter(Boolean).join(" "));
++      });
++    });
++    page.on("response",async (resp:Json)=>{
++      if(resp.url().includes("/agent-conversations/")){
++        try{const rows=await resp.json();mark("history "+rows.entries.filter((e:Json)=>e.kind==="TURN_FAILURE").length+" ended="+rows.ended);}catch{mark("history status "+resp.status());}
++      }
++    });
++    const slowRoute="**/backend/commands/sendChatMessage*";
++    await page.route(slowRoute,async (route:Json)=>{
++      if(!route.request().postData().includes("Fail please 5")) return route.continue();
++      mark("send 5");
++      const reply=await route.fetch();
++      mark("command reply "+reply.status());
++      await waitWorkEnded(environment,search.searchId);
++      const hist=await conversationOf(environment,search.searchId);
++      mark("before fulfill: "+hist.entries.filter((e:Json)=>e.kind==="TURN_FAILURE").length+" ended="+hist.ended);
++      await route.fulfill({response:reply});
++      mark("fulfilled");
++    });
++
++    await log.evaluate((el: Element) => {
++      const timeline:string[]=[];
++      (window as any).dr3 = timeline;
++      new MutationObserver(() => {
++        const obs = el.querySelectorAll(".abc-user").length+":"+el.querySelectorAll('[data-testid="agent-chat-error"]').length;
++        if(timeline.at(-1)!==obs) timeline.push(obs);
++      }).observe(el,{childList:true,subtree:true});
++    });
++    const trace = async (round:number,before:number) => {
++      const hist=await conversationOf(environment,search.searchId);
++      const dom=await log.evaluate(()=>(window as any).dr3);
++      console.log("DR3 transport",JSON.stringify(timeline.splice(0)));
++      console.log("DR3 chat",JSON.stringify({round,before,dom,workingBar:await app().locator('[data-testid="agent-chat-working"]').isVisible(),errors:await errors.count(),working:hist.working,ended:hist.ended,
++         history:hist.entries.slice(-12).map((e:Json)=>[e.kind,/Fail please [0-9]/.exec(e.text)?.[0]??"-"]),
++         model:environment.model.requests.slice(-6).map(r=>[r.userMessageCount, /Fail please [0-9]/.exec(r.lastUserMessage)?.[0]??"-"]),
++         events:runEventsOf(environment,search.searchId).slice(-5).map(e=>e.family),
++         sends:responsesSeen.filter(r=>r.url.includes("/commands/sendChatMessage")).map(r=>r.status)}));
++    };
+     const failureSamples: Array<{ round: number; shownMs: number; lowestAfterShown: number; expected: number }> = [];
+     for (let round = 1; round <= 5; round += 1) {
+       const before = await errors.count();
+       const sentAt = Date.now();
++      mark("sending "+round);
+       await sendInPanel(`Fail please ${round}`);
+-      await waitFor(`the failed turn's error line (${round})`, async () => (await errors.count()) > before || null, 60_000, 25);
++      try { await waitFor(`the failed turn's error line (${round})`, async () => (await errors.count()) > before || null, 60_000, 25); } catch(error) { await trace(round,before); throw error; }
+       const shownMs = Date.now() - sentAt;
+       let lowest = Number.MAX_SAFE_INTEGER;
+@@ -758,4 +807,5 @@
+         await sleep(25);
+       }
++      await trace(round,before);
+       failureSamples.push({ round, shownMs, lowestAfterShown: lowest, expected: before + 1 });
+       await waitWorkEnded(environment, search.searchId);

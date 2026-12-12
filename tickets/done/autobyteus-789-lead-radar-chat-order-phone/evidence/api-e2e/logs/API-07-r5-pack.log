@@ -1,0 +1,6 @@
+DR-003 API-07 2026-12-12 macOS arm64 python3 tarfile, hashlib.sha256; compare extracted member bytes only, no writes.
+In order: delivery 21aa4cc, API/E2E clean 21aa4cc, API/E2E test 2bab84a.
+ff5227ca82f6cf9f7b29e81933908138d66646f62b522991ac036ab3ef7578b3 /tmp/dr002.9hdUss/lr-release/release/lead-radar-1.2.0.tar.gz count=22
+2b40a2a94c2f2877892a6cd7ffd0206737b4b92118809bad198063f6828783eb /private/tmp/api789dr3/start/lr/release/lead-radar-1.2.0.tar.gz count=22
+f6c6988889b245fb5d299aa7514ba6e2df5b8c82cf7e76c1c11c551bcb1864cb /private/tmp/api789dr3/candidate/lr/release/lead-radar-1.2.0.tar.gz count=22
+Both vs delivery: identical members and file bytes except the absolute checkout path in README.md; tar metadata not compared.

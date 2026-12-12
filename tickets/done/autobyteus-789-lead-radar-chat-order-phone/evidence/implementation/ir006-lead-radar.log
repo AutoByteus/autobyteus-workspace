@@ -1,0 +1,19 @@
+# IR-006: Lead Radar 2bab84a (temp copy; no lock, no node_modules) on the four SDK packages packed at AutoByteus 5520d355c8 (labelled 0.4.0, the branch's version; file: dependencies in the copy only), env -i, load: 17.76 17.57 25.48
+
+added 68 packages in 8s
+install exit 0
+installed panel carries the fix (catch-up settle on any close): 1
+## typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+typecheck exit 0
+## vitest
+ Test Files  16 passed | 5 skipped (21)
+      Tests  256 passed | 42 skipped (298)
+vitest exit 0
+## build
+Generated importable package at /private<temp>/lead-radar/dist/importable-package
+Generated application root at /private<temp>/lead-radar/dist/importable-package/applications/lead-radar
+build exit 0
+page bundle carries the fixed panel: 1 file(s) mention it
+note: the last line is not evidence of the fix (ESTABLISHMENT_FAILED is also in the connection code, and the bundle drops comments); the fix in the installed package is the line 'installed panel carries the fix … 1' above, and its behavior is the SDK controller tests (ir006-frontend-sdk-test.log).

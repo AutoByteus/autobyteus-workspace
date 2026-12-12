@@ -57,8 +57,57 @@ Sufficient for software. Read proof and named case logs in evidence/ and checked
 |007|API-04J/M/P/R-r5|Agent, Team and Org roots, forest restore, MR-01..09 and 61 peer cases including RC-26.|Proven|
 |008|API-08-r5, API-08D-r5 plus both live and reopened PNG pairs, IMP-33|Phone editor chosen by copy_planner, reviewer default; desktop writer chosen, lead and review inherited. Lists and notes persisted, chevrons and old call covered.|Proven|
 |009|API-09, IMP-03, actual agent tools docs and LLM contract|Agent, team and member examples match precedence and refusals. Contract suites 40 + 12 passed.|Proven|
-|010|Pre-tag and publication below|Delivery owns this after merge.|Pending|
+|010|Pre-tag and publication below|See publication and rollout below.|Proven|
 
 Controlled inference and quota fixtures; no physical handset, local signing or other OS proof. Whole-phone MSP-28 remains an unrelated preview race (CRR-009, FU-005), not a green whole probe. FU-001..003 pending; Solution Designer to confirm FU-004 closure against CR-005. No migration or rebuild of user data. Roll back regressions by reverting the merge and shipping forward on a new tag, never replacing a published tag. Docker users can pin a prior version; desktop does not downgrade.
 
-Docs sync passed; see docs-sync-report.md, handoff-summary.md and release-notes.md. The architecture reviewer's own SR-007 pass records supersede the stale SR-005 failure in the archived ticket; they were not product edits. No generated application output included. Terminal return blocked pending repository finalization, beta publication and cleanup.
+Docs sync passed; see docs-sync-report.md, handoff-summary.md and release-notes.md. The architecture reviewer's own SR-007 pass records supersede the stale SR-005 failure in the archived ticket; they were not product edits. No generated application output included. Repository and release results follow.
+
+### Repository finalization and pre-tag evidence
+
+- Archived tickets/done/autobyteus-778-delegation-runtime. Final index hygiene passed (118374 tracked files, maximum length 200); diff check clean. Ticket branch codex/autobyteus-778-delegation-runtime committed and pushed at 642332c01b after scripts/check_secrets.sh origin/personal..HEAD passed (70 commits). Branch SDK verification 49031302541 passed; no SDK publication requested.
+- Re-fetched a8269cb0ed, created finalize/autobyteus-778-delegation-runtime there in the dedicated worktree. git merge --no-ff produced 2bcb950ab9 with the identical ticket tree. Secret gate passed (71), fetched unchanged target and pushed HEAD:personal. No changes to the main checkout during finalization.
+- On 2bcb950ab9: python3 scripts/check_licensing.py, python3 scripts/check_repository_artifact_hygiene.py and scripts/check_secrets.sh v1.5.16-beta.7..HEAD passed (73 commits). Signing check initially stopped at “Verify the official origin fetch/push destinations”: local SSH host alias github.com-ryan instead of github.com. Local checkout configuration, not a workflow or signing-key failure. Used process-scoped Git insteadOf to use the official HTTPS repository for fetch and push, confirmed remote personal SHA and ryan-zheng-teki admin. No persistent Git change. Unmodified node scripts/desktop-package/check-release-trust.mjs passed, including again in helper: witness v1.5.16-beta.7 run 49024224575 attempt 1; signing code 7ad305aeb0.
+- Compared both embedded PEMs with their official public-key files via gh api. Fixed catalog and listing releases have JSON + signature; catalog includes voice-input. pnpm install --frozen-lockfile then pnpm -C autobyteus-server-ts build (including prebuild). No-override built-node probe tickets/done/applications-catalog/probes/api-post-release-check.mjs: verified, proofline 0.2.2 and lead-radar 1.1.0. See evidence/DEL-checks.log. No waiver.
+- python3 scripts/release_smoke.py, exit 0. Unlike the functional probes this release check uses live CLI subscriptions for Claude, Codex and Grok. Summary (evidence/DEL-smoke.log):
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    2bcb950ab9677536e92109e63999b95eff562ac1
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 103s, antigravity 23s, autobyteus 12s
+result    PASS
+```
+
+- First-parent merges since beta.7: SDK 0.4.0 and this ticket, neither needs a user action. No stable notes or migration warning. Archived release-notes.md supplies the functional beta section required by REQ-011, in addition to generated notes.
+- Removed five untracked application build folders from the worktree. Clean tree, bash scripts/desktop-release.sh beta --branch finalize/autobyteus-778-delegation-runtime --no-push. Migration order check passed (no diff). Version-only commit 5e81330a613b898ec0dd43302a4476883e56d324. Scanned commit; fetched and confirmed unchanged 2bcb950ab9; pushed personal then annotated tag v1.5.16-beta.8, verified remote peel. No duplicate dispatch.
+
+### Publication, rollout and closeout — DR-002 final result
+
+**AC-010 proven.** [v1.5.16-beta.8](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.16-beta.8) is an annotated tag at 5e81330a61, a published GitHub pre-release. Watched four workflows concurrently from one tag push; all succeeded on attempt one, no retries, manual dispatch or partial release. See [artifact evidence](evidence/DEL-release.log) for all 27 names, sizes, timestamps, workflow links, signing witness, Docker digests and published notes.
+
+| Workflow | Run | Verified |
+|---|---|---|
+| Desktop | 49031735471 | Both macOS installers, ZIPs and blockmaps, Windows executable, x64/ARM64 AppImages with signed sidecars. Signing witness independently rechecked for this run. Four updater files at 22:31:22 UTC, after the last server asset at 22:11:03 UTC. |
+| Server Docker | 49031735380 | Both Linux architectures, Docker Hub version and beta digest match at publication; latest distinct. Both signed server packages with manifests, six files. |
+| Android APK | 49031735474 | Signed APK and SHA-256. |
+| iOS App Store Connect | 49031735543 | Build, tests, archive and IPA upload step successful. TestFlight upload only; no public App Store release claimed. |
+
+After 4/4 success, compared all expected names against beta.7 with the version substituted, all nonempty and uploaded. Added the archived functional section above the generated changelog, keeping one copy of its duplicate link. Read back the exact notes including runtime_model and launch list, pre-release flag, non-draft status and 27 assets. No separate hosted deployment. The later autobyteus-789 merge and beta.9 are not this release; their commits contain this release and were fast-forwarded only to append these records, without changing the tag.
+
+User checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo on personal fast-forwarded from c76435dee5 to 0380e9ada7 including the release. Existing edits preserved. A second fast-forward after the records push is recorded with its resulting SHA in the terminal receipt. Dedicated worktree /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime and its two merged local branches to be removed after the records push and ancestry checks; no global prune or remote deletion needed. Remote ticket branch remains as review history. Verification, repository merge/push and release complete. Receipt is sent only after the final records push, checkout sync and cleanup, which it confirms.

@@ -1,0 +1,50 @@
+# IR-006 pnpm -C autobyteus-application-frontend-sdk test (build, node --test incl. the new controller tests, type tests) with the fix, load: 18.23 17.76 26.93
+ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+ok 4 - readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+ok 5 - a refusal keeps its code and the node reason; an answer outside the contract is refused
+ok 6 - history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+ok 7 - a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+ok 8 - a note that arrives while the reply streams does not cut the reply in two
+ok 9 - a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+ok 10 - a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+ok 11 - the panel brings its own neutral stylesheet with the --agent-chat-* properties
+ok 12 - tool events pass the stream validator only in their exact contract shape
+ok 13 - the page base URLs come from the transport bases in Studio and on a standalone host (C3)
+ok 14 - computers.list asks the page route and returns the computers
+ok 15 - a standalone host answers COMPUTERS_NEED_STUDIO
+ok 16 - an older AutoByteus, a network failure, a refusal or a body out of contract is COMPUTERS_UNAVAILABLE
+ok 17 - a transport without computers gives COMPUTERS_UNAVAILABLE and no desktop URL
+ok 18 - the client gives the computer-screen entry its desktop stream URL
+ok 19 - application client exposes the exact capability groups and notification sibling
+ok 20 - canonical WebSocket URL composition appends ordered business query values
+ok 21 - standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+ok 22 - standard establishment failure settles ready, error, and close once
+ok 23 - standard connection accepts exact events and rejects malformed nested payloads
+ok 24 - standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 25 - standard connection rejects unsupported frames and unserializable or oversized input safely
+ok 26 - custom backend WebSocket hides readiness
+ok 27 - a new-tab link and a plain link to an outside address become one request each, and the page stays
+ok 28 - links within the app, download links, other schemes and links an app handles itself are left alone
+ok 29 - a middle click, a link in a shadow root and an SVG link are routed too
+ok 30 - openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+ok 31 - dispose stops routing clicks
+ok 32 - a standalone page keeps its own link clicks; openExternalLink opens a new tab without opener
+ok 33 - startup coordinator acquires one runtime bootstrap and hands off once
+ok 34 - startup coordinator hands the provider's openExternalLink to the app and disposes its links with the startup (autobyteus-749)
+ok 35 - startup coordinator contains business mount failures
+ok 36 - startup disposal aborts provider work and is idempotent
+ok 37 - standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+ok 38 - the screen opens one stream in its mode, scaled to the element
+ok 39 - the stream close codes give the end reasons
+ok 40 - the screen ends once, and an unsubscribed listener is not called
+ok 41 - no stream URL ends the screen with connection-failed after it is returned
+ok 42 - the page's own close does not call onEnded
+ok 43 - a mode switch reopens once the old stream closed, without ending the screen
+ok 44 - a mode switch reopens after its wait when the old stream does not close
+ok 45 - closing during a mode switch opens nothing
+ok 46 - a second switch during the wait opens only the last mode
+# pass 46
+# fail 0
+exit 0

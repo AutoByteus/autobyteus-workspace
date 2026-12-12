@@ -1,0 +1,46 @@
+API-07 IR-006 5520d355c8, LR 2bab84a.
+API-07 IR-006 2026-12-12 23:28:03.381618 python3 tarfile, hashlib.sha256; comparison only; release archive and new test asset. macOS ARM64
+DR-003 21aa4cc vs 2bab84a fixed consumer, packages at 5520d355c8.
+/tmp/dr002.9hdUss/lr-release/release/lead-radar-1.2.0.tar.gz ff5227ca82f6cf9f7b29e81933908138d66646f62b522991ac036ab3ef7578b3
+/private/tmp/api789ir6/run/lr/release/lead-radar-1.2.0.tar.gz 1164a910bf0fa1c1bb69ed75a89643758b5733bb8c459774c7ce29658270ae54
+Same 22 members, ignoring metadata; differing file bytes:
+./README.md
+./applications/lead-radar/ui/app.js
+registry 7264d539c92826e0f92483bc685477153472b64dd17a0b878d5835d28e819837
+close.reason === "BINDING_ENDED") {
+          ended = true;
+          if (model.working)
+            model.endTurn();
+          if (stopRequested) {
+            stopRequested = false;
+            model.addLocal({ kind: "stopped" });
+          }
+          void settle();
+        }
+        draw();
+      })
+    ];
+    await next.ready;
+    if (mine === generation)
+      void settle(true);
+  };
+  const load = async (current) => {
+local 43fca657b674f0bcbb93ee5e469ca8714a252d5d93b091d28d3f252f653c4f4d
+close.reason === "BINDING_ENDED") {
+          ended = true;
+          if (model.working)
+            model.endTurn();
+          if (stopRequested) {
+            stopRequested = false;
+            model.addLocal({ kind: "stopped" });
+          }
+        }
+        void settle(true);
+        draw();
+      })
+    ];
+    await next.ready;
+    if (mine === generation)
+      void settle(true);
+  };
+  const load = async (current) => {

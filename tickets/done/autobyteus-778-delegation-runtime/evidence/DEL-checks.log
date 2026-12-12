@@ -1,0 +1,158 @@
+Integrated checks: cad9816dec vs a8269cb0ed
+22:52  up 11 days,  5:16, 9 users, load averages: 66.65 44.49 43.77
+pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = a8269cb0ed7f385e9dee011e9deefd719a0472de
+base:      a8269cb0ed7f385e9dee011e9deefd719a0472de
+candidate: cad9816decc8fdeef2ce2dc174bba466b0ace38d (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4707 source files in 17 scopes (base), 4716 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2348 -> 2354; depth 1 83/668/77 -> 83/670/77; depth 2 304/1919/114 -> 305/1932/114; depth 3 395/2458/134 -> 396/2472/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1592 -> 1595; depth 1 21/73/12; depth 2 165/948/73; depth 3 207/1187/82
+  total pairs: depth 1 95; depth 2 232; depth 3 266
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+  files of autobyteus-server-ts/src: enlarged or merged, 403 members; prior groups [400]; members that were in no cyclic group: autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-launch-list.ts, autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts, autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts:8 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts:6 -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-definition-catalog.ts -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-definition-catalog.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-launch-list.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-launch-list.ts:4 -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts -> autobyteus-server-ts/src/agent-collaboration/delegation/delegation-index.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts:3 -> autobyteus-server-ts/src/agent-collaboration/delegation/delegation-index.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-execution-input.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts:8 -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-execution-input.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-launch-list.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts:2 -> autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-launch-list.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts:3 -> autobyteus-server-ts/src/agent-collaboration/execution/task/new-run-work.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:3 -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration -> available-agent-runtimes  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: agent-execution -> available-agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-service.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 242 members; prior groups [241]; members that were in no cyclic group: agent-collaboration/runtime-choice
+    new edge inside the group: agent-collaboration/collaborators -> agent-collaboration/runtime-choice  T/V/D 5/5/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts:9 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts (V)
+    new edge inside the group: agent-collaboration/execution -> agent-collaboration/runtime-choice  T/V/D 3/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> agent-collaboration/domain  T/V/D 1/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts:2 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> agent-team-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/chosen-launch-records.ts:1 -> autobyteus-server-ts/src/agent-team-execution/domain/team-run-config.ts (T)
+    new edge inside the group: agent-collaboration/runtime-choice -> available-agent-runtimes  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: agent-collaboration/runtime-choice -> launch-preferences  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:3 -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> llm-management/services  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:2 -> autobyteus-server-ts/src/llm-management/services/model-config-schema-validation.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts:1 -> autobyteus-server-ts/src/run-history/domain/run-execution-tree-shared-records.ts (T)
+    new edge inside the group: agent-execution/runtime -> available-agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-service.ts (V)
+    new edge inside the group: agent-org-execution/services -> agent-collaboration/runtime-choice  T/V/D 1/0/0  autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-collaborators.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice.ts (T)
+  ... and 3 more (not shown)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 275 members; prior groups [274]; members that were in no cyclic group: agent-collaboration/runtime-choice
+    new edge inside the group: agent-collaboration/collaborators -> agent-collaboration/runtime-choice  T/V/D 5/5/0  autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-admission.ts:9 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts (V)
+    new edge inside the group: agent-collaboration/execution/domain -> agent-collaboration/runtime-choice  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/domain/member-execution-context.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts (T)
+    new edge inside the group: agent-collaboration/execution/task -> agent-collaboration/runtime-choice  T/V/D 2/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts:1 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> agent-collaboration/domain  T/V/D 1/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts:2 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> agent-team-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/chosen-launch-records.ts:1 -> autobyteus-server-ts/src/agent-team-execution/domain/team-run-config.ts (T)
+    new edge inside the group: agent-collaboration/runtime-choice -> available-agent-runtimes  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: agent-collaboration/runtime-choice -> launch-preferences  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:3 -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> llm-management/services  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-check.ts:2 -> autobyteus-server-ts/src/llm-management/services/model-config-schema-validation.ts (V)
+    new edge inside the group: agent-collaboration/runtime-choice -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice-matching.ts:1 -> autobyteus-server-ts/src/run-history/domain/run-execution-tree-shared-records.ts (T)
+    new edge inside the group: agent-execution/runtime -> available-agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts:1 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-service.ts (V)
+  ... and 4 more (not shown)
+
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+22:52  up 11 days,  5:17, 9 users, load averages: 63.15 44.13 43.64
+python3 scripts/check_licensing.py
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9747
+22:52  up 11 days,  5:17, 9 users, load averages: 58.58 43.50 43.42
+python3 scripts/check_repository_artifact_hygiene.py
+Tracked files scanned: 118369
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+22:52  up 11 days,  5:17, 9 users, load averages: 58.58 43.50 43.42
+pnpm check:contract-dist
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+22:53  up 11 days,  5:17, 9 users, load averages: 55.09 43.03 43.26
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 34.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+22:53  up 11 days,  5:18, 9 users, load averages: 29.28 37.87 41.33
+pnpm -C autobyteus-web typecheck
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Pre-tag on personal 2bcb950ab9
+22:56  up 11 days,  5:20, 9 users, load averages: 59.53 47.04 44.32
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9747
+22:56  up 11 days,  5:21, 9 users, load averages: 59.53 47.04 44.32
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 118374
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+22:56  up 11 days,  5:21, 9 users, load averages: 58.93 47.12 44.37
+scripts/check_secrets.sh v1.5.16-beta.7..HEAD
+secret gate: scanning 73 commit(s) in v1.5.16-beta.7..HEAD
+secret gate: PASS (no secrets found)
+22:56  up 11 days,  5:21, 9 users, load averages: 58.93 47.12 44.37
+node scripts/desktop-package/check-release-trust.mjs
+Verify the official origin fetch/push destinations. Verify official GitHub access and desktop signing configuration before retrying.
+Process-local official HTTPS for fetch and push (same revision); signing readiness retry:
+22:57  up 11 days,  5:21, 9 users, load averages: 51.14 46.01 44.02
+node scripts/desktop-package/check-release-trust.mjs
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.7',
+  sha: '441b6f8666f23acfccf567c8b7ab53580915dbbd',
+  runId: 49024224575,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}
+22:57  up 11 days,  5:21, 9 users, load averages: 44.58 44.79 43.62
+python3 /tmp/del778.LbaCMJ/catalog.py
+catalog public key matches, signed assets: ['extensions-catalog.json', 'extensions-catalog.json.sig']
+extensions: ['voice-input', 'private-network-tailscale', 'private-network-own-vpn']
+listing public key matches, signed assets: ['applications-listing.json', 'applications-listing.json.sig']
+22:57  up 11 days,  5:21, 9 users, load averages: 43.25 44.51 43.53
+pnpm install --frozen-lockfile
+Done in 1.4s using pnpm v10.28.2
+22:57  up 11 days,  5:21, 9 users, load averages: 43.25 44.51 43.53
+pnpm -C autobyteus-server-ts build
+
+> autobyteus-server-ts@0.1.1 prebuild /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/autobyteus-server-ts
+> pnpm prepare:source
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+22:57  up 11 days,  5:22, 9 users, load averages: 42.77 44.26 43.46
+env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.2
+  autobyteus/lead-radar 1.1.0
+PASS: a built node verifies the released listing

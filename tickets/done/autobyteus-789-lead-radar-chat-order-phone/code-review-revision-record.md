@@ -13,6 +13,9 @@
 | CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-003 Pass (cumulative, 27 durable paths) | Pass (CRR-006) | Pass | none (CR-009 Low carried from source review) |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 7 (IR-005: SR-013 folder-cycle repair for delivery DR-001, targeted delta) | Pass (CRR-006/007) | Pass (one Low carried) | CR-009 (Low, open); C-R7-1 → FU-011 |
 | CRR-009 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-004 Pass (one delta: `b62fe26077`) | Pass (CRR-008) | Pass | none (CR-009 Low carried from source review) |
+| CRR-010 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-005 F-7, delivery DR-003) | Pass (CRR-008/009) | Fail (Local Fix, implementation) | CR-010 (High, category 1); CR-009 (Low, open) |
+| CRR-011 | `code-review-report.md` | Implementation Review, round 9 (IR-006: CR-010 fix, targeted delta) | Fail (CRR-010) | Pass (one Low carried) | CR-010 (resolved); CR-009 (Low, open); FU-014 |
+| CRR-012 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-006 Pass (Lead Radar `2bab84a`) | Pass (CRR-011) | Pass | none (CR-009 Low carried from source review) |
 
 ## Revision Entries
 
@@ -255,3 +258,72 @@ None.
   - Delivery reruns strict `check:module-cycles` on the integrated commit in a clean checkout. The inherited `.tmp-tests` made setup exit 2 in this worktree (FU-012).
   - AC-002 real Tavily is still open (DEC-009/015/016).
   - Release items carried as in CRR-007.
+
+### CRR-010 — Failure-origin review of API-REV-005 F-7 (delivery DR-003)
+
+- Canonical review report updated: `code-review-report.md` (section "Failure-Origin Review Round 8 (CRR-010)")
+- Review entry point and round: API/E2E Failure-Origin Review, round 8
+- Review scope: F-7 only. Read the panel controller `agent-chat.ts` (connect, close, settle, send), the SDK connection's refusal close, and the node session's `failBeforeReady`, together with the wire trace `API-07-r5-delay.log` and `API-07-r5-full.log`. Not rerun: the trace and the code settle the cause.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-005, Fail 77%, F-7); UI-789-01 (round 5), UI-789-02; delivery DR-003
+- Relevant solution revision IDs: `SR-013` (context; DS-F4, SR-009)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-001` (panel origin `cf6643c5eb`), `IR-005` (current)
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: Pass (CRR-008 source, CRR-009 tests)
+- Current authoritative result: Fail, `Local Fix` owned by implementation
+- What changed in the review result and why: after an accepted custom send, a fast failed turn plus Lead Radar's idle shutdown can end the binding before the panel attaches. The node then refuses the attach (`TARGET_NOT_AVAILABLE` → `ESTABLISHMENT_FAILED`). The panel swallows that rejection, settles only on `BINDING_ENDED`, and so stays Working without reading the stored `TURN_FAILURE`, against DS-F4's catch-up rule.
+- Supported product scenario / material-premise basis changes: none. This is a supported explicit edge (a fast provider refusal on a chat send) under AC-005 and AC-014.
+- New or remaining finding IDs: CR-010 (High, category 1, open); CR-009 (Low, category 8, open)
+- Material score or classification changes: category 1 10 → 7
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - The fix needs a new SDK patch release (0.4.0 is published and not overwritten), and Lead Radar must depend on it before its v1.2.0 tag.
+  - The controller lifecycle has no unit test yet; the required action adds one.
+  - Review gap acknowledged: the same "turn ends before its observer attaches" shape as CR-004.
+
+### CRR-011 — Implementation review of IR-006: CR-010 resolved
+
+- Canonical review report updated: `code-review-report.md` (section "Implementation Review Round 9 (CRR-011)")
+- Review entry point and round: Implementation Review, round 9
+- Review scope: `Targeted Delta Review` of `5520d355c8`: the `onClose` handler in `agent-chat.ts`, the new controller tests with their fake DOM, and the test script. All of it is within CR-010's file and behavior.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-006, IMP-40..IMP-43); CR-010
+- Relevant solution revision IDs: `SR-013` (context; DS-F4)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-006` (`5520d355c8`, docs `f01a14bc09`)
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: Fail (CRR-010)
+- Current authoritative result: Pass, with one Low carried
+- What changed in the review result and why: every close of the panel's connection now runs the catch-up read (`settle(true)`), so a refused attach or a dropped transport ends the turn from the stored page. The panel's own disconnect still does not settle, and there is no reconnect, resend or timer. Before the fix, the controller tests failed (IMP-40); with it, they pass (IMP-41).
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: CR-009 (Low, category 8, open). Follow-up added: FU-014 (reconnect policy; Known Risk 8).
+- Material score or classification changes: category 1 7 → 10
+- Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
+- Remaining risks or uncertainty:
+  - Known Risk 6: the race with the native failure recorder. API/E2E checks it.
+  - SDK patch release (0.4.1) and Lead Radar's dependency bump before its v1.2.0 tag.
+  - Strict module-cycles on the refreshed base (`origin/personal` `5e81330a61`) is delivery's.
+
+### CRR-012 — Proportional test-code review after API-REV-006 Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (section "Round 3 (CRR-012)")
+- Review entry point and round: Successful API/E2E test-code review, round 3
+- Review scope: Lead Radar `2bab84a`, `tests/e2e/lead-radar.ui.e2e.test.ts` (+81/−14). This adds UI-789-02 and the scoped Stop and running-search targeting for UI-80-01/02 and the run view. AutoByteus `8fb0e34690..bb71c77b68` holds evidence and reports only. No rerun.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-006, Pass 96%); F-7 resolved
+- Relevant solution revision IDs: `SR-013` (context; DS-F4)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-006`
+- Relevant API/E2E revision IDs: `API-REV-005`, `API-REV-006`
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: Pass (CRR-011)
+- Current authoritative result: Pass
+- What changed in the review result and why: UI-789-02 drives the real send and holds the real reply in transit until the failed turn is stored and the binding has ended, so the refused-attach case happens every time. It was red before the fix and is green after (9/9 in the ordered file). The Stop and delete targeting now binds to the active detail and the intended running ID, and no assertion was loosened.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none from this review. CR-009 (Low) is carried from the source review.
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - SDK patch release (0.4.0 stays) and Lead Radar's dependency on it before the v1.2.0 tag.
+  - Strict module-cycles after delivery's base refresh.
+  - Known Risk 6 was not observed in two five-turn runs. Known Risk 8 is FU-014. FU-007 and DEC-018 are unchanged.
