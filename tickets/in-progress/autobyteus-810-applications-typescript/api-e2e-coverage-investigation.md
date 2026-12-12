@@ -18,10 +18,10 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Delivery Revision Record: N/A (first API/E2E round)
 - API/E2E Revision Record: [api-e2e-revision-record.md](api-e2e-revision-record.md)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review CRR-002 Pass (`/code_reviewer`, 2026-12-12)
-- Prior Investigation Reviewed: none (first round)
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: round 2, code review CRR-004 Pass of IR-003 (SR-008: REQ-015 / AC-013, D-10, test-only `e0dd1a4823`); round 1, CRR-002 Pass
+- Prior Investigation Reviewed: round 1 (this file, API-REV-001)
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -37,6 +37,16 @@ worker log (DEC-008). The three examples are TypeScript end to end. The release 
 Code under test: `7042a9ea91..df06fa4152` plus `1fe7795f0f`; HEAD `b3dd5ccecd` adds only ticket documents. Base
 `a8d348cd22`. autobyteus-789 is still not merged into `origin/personal` (fetched 2026-12-12 16:16): the step-0 rebase
 has not happened.
+
+## Round 2 Delta (SR-008)
+
+- Change: `e0dd1a4823` touches only `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` (the PTY
+  driver writes a step's bytes only when it has `hex` or a non-empty `send`). No product file; every round-1 result other
+  than API-03 stands.
+- AC-013: macOS arm64 by the implementation's IMP-16/17/18 on `e0dd1a4823` (reused as API-R08); Linux "where available":
+  Docker Desktop (linux/arm64) is available, so API-03L runs the gate and the case alone 3x in a throwaway
+  `node:22-bookworm` container from a depth-1 fetch of the commit.
+- Durable coverage: the changed test file is the implementation's and passed CRR-004; API/E2E adds none.
 
 ## Supported Scenarios And Real Usage
 
@@ -168,6 +178,8 @@ has not happened.
 | API-06 | AC-004, AC-003, R-007, DEC-003 | real `dev` session on API-02's AutoByteus.app (Electron Node mode) | Journey | starter + `src/backend/pricing.ts` throwing with a configured secret in its message; `dev --autobyteus <.app> --no-open`; call the command from the page (CDP/fetch on the dev page) → terminal and `worker.stderr.log` show `pricing.ts:<line>`, the secret redacted, the page gets the message only; save a type error → `[typecheck]` line and reload; fix → cleared; `build` output has no `.map`; `pack --source-maps` has them | the only proof of source maps under Electron (R-007); a durable test would need a built desktop app |
 | API-07 | AC-011, DEC-008 | file install in a running AutoByteus (API-02's app, isolated instance) | Journey | `release` in the starter → install the file through Settings → Applications "install from file" (file chooser), compare the printed sha256 with `shasum -a 256`; enter the app, call its typed command; call the throwing command → the application's `worker.stderr.log` holds the stack, the page the message only | the host's own C-2 checks on a devkit-written file; desktop UI path |
 | API-08 | AC-005 | the three examples in a running AutoByteus | Journey | pack each example in the clone; import each folder (Settings → Applications, install from a folder); open each, wait for its first backend answer; screenshot; no browser errors | the TS conversion's bundles in the real host page |
+| API-R08 | REQ-015, AC-013 (macOS arm64) | devkit engine-config PTY driver | Reused | IMP-16, IMP-17, IMP-18 | ran on `e0dd1a4823`, the code under test (round 2) |
+| API-03L | REQ-015, AC-013 (Linux) | devkit `config` against the built engine, on Linux | Existing Test | `docker run --rm node:22-bookworm` (linux/arm64): depth-1 fetch, frozen install, `test:engine-config` with the scripted `agy`, the "before Enter" case alone 3x | AC-013 asks for Linux where available (round 2) |
 | API-09 | Step 0 rerun plan | after the autobyteus-789 rebase | Existing Test | the handoff's Step 0 list | Not runnable: 789 is not merged; waits for the merge |
 
 - Test progress log needed: `Yes` ([api-e2e-test-progress.md](api-e2e-test-progress.md)).

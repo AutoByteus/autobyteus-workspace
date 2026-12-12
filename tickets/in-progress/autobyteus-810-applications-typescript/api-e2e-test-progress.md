@@ -26,3 +26,6 @@
 | 2026-12-12 17:00 | API-04b | Started | | gated standalone-host E2E files |
 | 2026-12-12 17:00 | API-04b | Completed | Pass | 3 files, 7 tests passed |
 | 2026-12-12 17:02 | — | Cleanup | Done | scratch under /private/tmp/ab810-api removed; monitors stopped |
+| 2026-12-12 17:12 | API-03L | Started | | AC-013 on Linux: node:22-bookworm container (linux/arm64), e0dd1a4823, scripted agy |
+| 2026-12-12 17:18 | API-03L | Completed | Pass | Linux arm64 container: test:engine-config 33/33; before-Enter case alone 3/3 |
+| 2026-12-12 17:19 | — | Cleanup | Done | round 2: container removed (--rm), /private/tmp/ab810-api2 removed; monitors stopped |
