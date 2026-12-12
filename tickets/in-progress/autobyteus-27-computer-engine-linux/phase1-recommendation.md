@@ -39,6 +39,31 @@ Other facts: core is OS-independent apart from the roots. The extension card alr
    - **Never touched:** the desktop node (29695), docker-8001/8002, their data, ports and containers, and the host's own Docker. Keys come only from the test vault.
    - **Afterwards:** Remove through the product; the scratch folders are deleted by exact name; we check that no `qemu-system`/`limactl` process, `~/.lima` or `~/.cache/lima` is left.
 
+## 3a. Additions after the Mac PTM's review (2026-12-12)
+
+**1. What each distribution's card shows (DEC-001, DEC-002).** The package reads `/etc/os-release` (`ID`, `ID_LIKE`) and names one command:
+
+| Family (`ID` / `ID_LIKE`) | x86_64 | arm64 | Source |
+| --- | --- | --- | --- |
+| debian, ubuntu (Debian, Ubuntu, Mint, Pop!_OS…) | `sudo apt install --no-install-recommends qemu-system-x86 qemu-utils` | `sudo apt install --no-install-recommends qemu-system-arm qemu-utils qemu-efi-aarch64` | measured here (apt simulate, Ubuntu 26.04, QEMU 10.2.1) |
+| fedora (Fedora, RHEL-like) | `sudo dnf install qemu-system-x86-core qemu-img` | `sudo dnf install qemu-system-aarch64-core qemu-img edk2-aarch64` | Fedora mdapi: f44 10.2.2, f45 11.1.2 (`qemu-system-x86-core` requires `seabios-bin`) |
+| arch | `sudo pacman -S qemu-base` | the same | archlinux.org: `qemu-base` 11.1.4 = qemu-img + qemu-system-x86 + virtiofsd |
+| any other | "Install QEMU (`qemu-system-x86_64` or `qemu-system-aarch64`, and `qemu-img`) with your distribution's packages, then Install again." | | — |
+
+The `/dev/kvm` group step (`sudo usermod -aG kvm $USER`, then log out and in) is added to the same line only when `/dev/kvm` exists but cannot be opened. On Fedora `/dev/kvm` is normally open to every user. Only the Debian/Ubuntu line is proven on a real host (here). The Fedora and Arch lines come from their package indexes and are named as untested (R-L4).
+**The card's description stops saying "No administrator password" for every platform.** The description is one text for all platforms (the contract has no per-platform description), so it becomes: "…On a Mac it needs no administrator password. On Linux it needs QEMU from your distribution: one command, shown when you install." The zh-CN text changes the same way.
+
+**3. The container never gets a root (DEC-004).** By the code: the roots go only to the VM (`compositions/computer-composition.ts:40` → `engineHostFolders` → the engine's `start { hostFolders }`). A container gets only its workspace (read-write), its node's run-memory folder (read-write, node kind) and each given shared folder at `/home/autobyteus/shared/<name>`, read-only (`computer-manager.ts:362-366`). **One gap:** `withinSharedRoots` also accepts a folder *equal to* a root (`within` is true for equality). `/home` is refused anyway (it contains the user's home), but an agent could share all of `/mnt`, `/media`, `/srv` or `/tmp`, as it can share `/Volumes` or `/private` on the Mac today. **Decision (Solution Designer, Mac PTM informed): a shared folder must be strictly inside a root, on both OS.** It is a one-line tightening with a unit test per root. Phase 2 proves it in a real run (CEL-03 terms, below).
+
+**4C. A hosted arm64 runner with KVM: not available.** GitHub's hosted arm64 Linux runners expose no `/dev/kvm`. GitHub's answer in actions/runner-images#14062 (closed 2026-08-20): "the ARM64 hosted fleet doesn't surface a nested KVM device … nested virtualization isn't officially supported on GitHub-hosted runners in general". In #14549 a commenter reports that `/dev/kvm` was also gone from the `ubuntu-22.04-arm` and `ubuntu-24.04-arm` images on 2026-12-07 (screenshots). Cloud arm64 VMs generally have no KVM; bare-metal Graviton instances (`*.metal`) do, at an hourly price, which needs the founder's word and a cap. DEC-006 stays: **A**, an arm64 Linux machine (founder's word and cap), or **B**, linux-x64 now and arm64 as its own Task.
+
+## 3b. Phase 2 plan additions (Mac PTM points 2 and 5)
+
+- **9p proven by real tests, not by reading** (CEL-03's terms): (a) a file the container's root writes into its workspace belongs to the node's user (`ownedByNodeUser: true`, uid 1000 here); (b) AC-003: inside the VM `/proc/mounts` shows the five roots as 9p `ro` and the computers folder `rw`, and a write by the VM's root into a root fails; inside the container only `shared/inputs` (read-only) and the workspace (read-write) are visible, and `/home`, `/mnt` etc. of the host are not. Also proven: a file under the HDD mount `/home/ryan-ai/hdd_drive` reads correctly through the `/home` export, and a root itself given as a shared folder is refused.
+- **Secrets:** no secret or key in any file or log. Real provider keys come only through the test vault (`AUTOBYTEUS_TEST_VAULT`), never from `.env` or the environment. The CEL/PLC/RDC/CMP scripted evaluator stays as in 770.
+- **One heavy run at a time** (`uptime` first). The founder's desktop node (29695), docker-8001/8002 and the host's Docker are never touched.
+- **A cleanup report at the end:** the VM data under `/var/tmp/ab27…` deleted by exact name; no `qemu-system`/`limactl` process, `~/.lima` or `~/.cache/lima` left; QEMU left installed or removed, by the founder's choice.
+
 ## 4. Expected Phase 2 scope (unchanged from the Task, made precise)
 
 - **Core** (`autobyteus-server-ts`): `SHARED_FOLDER_ROOTS.linux` (DEC-004) with unit tests. Nothing else.
