@@ -35,7 +35,7 @@ refuses a list signed with another key). It is a key of its own, not the Extensi
       "version": "1.0.0",
       "icon": "data:image/png;base64,iVBORw0KGgo…",
       "translations": { "zh-CN": { "name": "…", "description": "…" } },
-      "requires": { "manifestVersion": "5", "frontendSdkContractVersion": "6", "backendDefinitionContractVersion": "7" },
+      "requires": { "manifestVersion": "5", "frontendSdkContractVersion": "7", "backendDefinitionContractVersion": "7" },
       "packageUrl": "https://github.com/AutoByteus/autobyteus-lead-radar/releases/download/v1.0.0/lead-radar-1.0.0.tar.gz",
       "sha256": "d2fb5d2cb9869209…(64 hex)"
     }

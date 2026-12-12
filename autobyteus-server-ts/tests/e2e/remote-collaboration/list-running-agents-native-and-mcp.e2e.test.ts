@@ -266,14 +266,14 @@ suite("list_running_agents on the native tool and on Agent Tools MCP, with the h
     for (const dir of ["ui", "backend", "agents/lister"]) await fsp.mkdir(path.join(app, dir), { recursive: true });
     await fsp.writeFile(path.join(app, "ui/index.html"), "<!doctype html><title>LRN</title>");
     await fsp.writeFile(path.join(app, "application.json"), JSON.stringify({ manifestVersion: "5", id: "lrn", name: "LRN",
-      ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "6" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [], agentTools: [] }));
+      ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "7" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [], agentTools: [] }));
     await fsp.writeFile(path.join(app, "agents/lister/agent.md"), "---\nname: Lister\ndescription: LRN lister\nrole: Assistant\n---\n\nFollow the request.\n");
     await fsp.writeFile(path.join(app, "agents/lister/agent-config.json"), JSON.stringify({ toolNames: ["list_running_agents", "list_available_agents"], skillNames: [],
       inputProcessorNames: [], llmResponseProcessorNames: [], toolExecutionResultProcessorNames: [], toolInvocationPreprocessorNames: [],
       lifecycleProcessorNames: [], defaultLaunchConfig: null }));
     await fsp.writeFile(path.join(app, "backend/bundle.json"), JSON.stringify({ contractVersion: "1", entryModule: "backend/entry.mjs", moduleFormat: "esm",
       distribution: "self-contained", targetRuntime: { engine: "node", semver: ">=22 <27" },
-      sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+      sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
       supportedExposures: { queries: true, commands: true, routes: false, graphql: false, notifications: false, eventHandlers: false, webSockets: false } }));
     await fsp.writeFile(path.join(app, "backend/entry.mjs"), `const events = []; const subscriptions = [];
 export default { definitionContractVersion: '7', queries: { events: async () => events }, commands: {

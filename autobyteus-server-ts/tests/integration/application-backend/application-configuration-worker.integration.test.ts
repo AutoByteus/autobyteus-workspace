@@ -84,7 +84,7 @@ const bundleOf = (id: string, applicationRootPath: string): ApplicationBundle =>
     moduleFormat: "esm",
     distribution: "self-contained",
     targetRuntime: { engine: "node", semver: ">=22 <23" },
-    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
     supportedExposures: {
       queries: true, commands: false, routes: false, graphql: false, notifications: true, eventHandlers: false, webSockets: true,
     },

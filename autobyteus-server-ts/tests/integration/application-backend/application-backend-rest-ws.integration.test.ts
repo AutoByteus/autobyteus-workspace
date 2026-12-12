@@ -91,7 +91,7 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
     targetRuntime: { engine: "node", semver: ">=22 <23" },
     sdkCompatibility: {
       backendDefinitionContractVersion: "7",
-      frontendSdkContractVersion: "6",
+      frontendSdkContractVersion: "7",
     },
     supportedExposures: {
       queries: true,
@@ -366,6 +366,7 @@ export default {
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
         computers: {} as never,
+        agentConversations: {} as never,
       });
     }, { prefix: "/rest" });
     await registerApplicationPageWebsocketRoutes(app, {

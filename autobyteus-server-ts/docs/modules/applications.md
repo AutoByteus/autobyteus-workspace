@@ -30,7 +30,7 @@ Each application bundle lives under `applications/<application-id>/` and must sa
 - `manifestVersion` must be `"5"`.
 - `id` must match the bundle folder name.
 - `ui.entryHtml` is required and must point to a file under `ui/`.
-- `ui.frontendSdkContractVersion` must be `"6"`.
+- `ui.frontendSdkContractVersion` must be `"7"`.
 - `icon` is optional and must also stay under `ui/`.
 - `backend.bundleManifest` is required and must point to a file under `backend/`.
 - `agentTools[]` is optional and declares import-safe application-owned tool
@@ -56,7 +56,7 @@ There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents 
 - `distribution` must be `"self-contained"`.
 - `targetRuntime.engine` must be `"node"` and `targetRuntime.semver` declares the supported Node range.
 - `sdkCompatibility.backendDefinitionContractVersion` must be `"7"`; unsupported bundles are rejected during discovery.
-- `sdkCompatibility.frontendSdkContractVersion` must be `"6"`.
+- `sdkCompatibility.frontendSdkContractVersion` must be `"7"`.
 - `supportedExposures` is the sole seven-flag exposure authority (`queries`, `commands`, `routes`, `graphql`, `notifications`, `eventHandlers`, `webSockets`).
 - The loaded backend definition must use contract version `"7"`; its
   `agentToolHandlers` names must match the manifest declarations exactly, and

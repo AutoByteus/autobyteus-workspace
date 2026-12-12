@@ -4,6 +4,10 @@ import type { AgentDefinitionService } from "../../agent-definition/services/age
 import { getProcessProviderRelayAccess } from "../../credential-proxy/provider-relays/provider-relay-process-access.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import { ApplicationAgentCommunicationService } from "../../application-agent-communication/services/application-agent-communication-service.js";
+import { ApplicationAgentConversationService } from "../../application-agent-communication/services/application-agent-conversation-service.js";
+import { ApplicationAgentConversationMapper } from "../../application-agent-communication/services/application-agent-conversation-mapper.js";
+import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
+import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -48,6 +52,7 @@ import type { RuntimeAvailabilityService } from "../../runtime-management/runtim
 import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
+  ApplicationExecutionHistory,
   ApplicationExecutionMemoryLookup,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
@@ -88,6 +93,8 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
+  /** The app runs' stored history, for the page's conversation read (autobyteus-789). */
+  history: ApplicationExecutionHistory;
   runRows: ApplicationRunRows;
   runRemoval: ApplicationRunRemoval;
   runtimeAvailabilityService: RuntimeAvailabilityService;
@@ -208,6 +215,7 @@ export const createApplicationOrchestrationServices = (
     stopMarks: input.stopMarks,
     isStorageReady: isApplicationStorageReady,
   });
+  const bindingOperationQueue = new ApplicationBindingOperationQueue();
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
@@ -226,6 +234,16 @@ export const createApplicationOrchestrationServices = (
     runRemoval: input.runRemoval,
     agentActivity: runningApplicationsFeed,
     computers: input.computers,
+    queue: bindingOperationQueue,
+    continuation: new ApplicationRunBindingContinuationService({
+      queue: bindingOperationQueue,
+      bindingStore: input.bindingStore,
+      runObserverService,
+      terminalTransitionService,
+      agentExecution: input.agentExecution,
+      teamExecution: input.teamExecution,
+      agentActivity: runningApplicationsFeed,
+    }),
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -235,6 +253,11 @@ export const createApplicationOrchestrationServices = (
   const agentCommunicationService = new ApplicationAgentCommunicationService({
     streamingService: agentStreamingService,
     orchestrationService: orchestrationHostService,
+  });
+  const agentConversationService = new ApplicationAgentConversationService({
+    host: orchestrationHostService,
+    history: input.history,
+    mapper: new ApplicationAgentConversationMapper(),
   });
   const engineLauncher = new ApplicationEngineLauncher({
     applicationBundleService: input.bundleService,
@@ -304,6 +327,7 @@ export const createApplicationOrchestrationServices = (
     orchestrationHostService,
     agentStreamingService,
     agentCommunicationService,
+    agentConversationService,
     engineLauncher,
     runControlService,
     reentryService,

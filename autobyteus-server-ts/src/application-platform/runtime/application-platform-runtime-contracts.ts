@@ -3,6 +3,7 @@ import type { ApplicationConfigurationService } from "../configuration/applicati
 import type { ApplicationBackendApiGatewayService } from "../../application-backend-api-gateway/services/application-backend-api-gateway-service.js";
 import type { ApplicationBackendNotificationHub } from "../../application-backend-api-gateway/notifications/application-backend-notification-hub.js";
 import type { ApplicationAgentCommunicationService } from "../../application-agent-communication/services/application-agent-communication-service.js";
+import type { ApplicationAgentConversationService } from "../../application-agent-communication/services/application-agent-conversation-service.js";
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationRunOwnershipReader } from "../../application-orchestration/services/application-run-ownership-service.js";
@@ -66,6 +67,8 @@ export type ApplicationPlatformRestContracts = Readonly<{
   linkSettings: ApplicationLinkSettingsRestContract;
   /** The page's computer list (autobyteus-752); the standalone host's answers `COMPUTERS_NEED_STUDIO`. */
   computers: Pick<ApplicationComputerService, "list">;
+  /** The page's agent conversation (autobyteus-789): its history read, reopen and interrupt. */
+  agentConversations: Pick<ApplicationAgentConversationService, "read" | "reopen" | "interrupt">;
 }>;
 
 export type ApplicationBackendRealtimeContract = Pick<

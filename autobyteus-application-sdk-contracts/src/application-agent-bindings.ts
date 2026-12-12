@@ -76,3 +76,42 @@ export type ApplicationExecutionContext = Readonly<{
   bindingId: string;
   producer: ApplicationExecutionProducer;
 }>;
+
+export const APPLICATION_AGENT_TARGET_ERROR_CODES = [
+  "APPLICATION_NOT_AVAILABLE",
+  "TARGET_NOT_AVAILABLE",
+  "INVALID_TARGET",
+  "RUN_NOT_RESTORED",
+] as const;
+
+/**
+ * `APPLICATION_NOT_AVAILABLE`: the application is not active. `TARGET_NOT_AVAILABLE`: not one of this application's
+ * conversations, one whose run is gone (ORPHANED), or one that ended again while it was being reopened.
+ * `INVALID_TARGET`: a malformed address or a member the conversation does not have. `RUN_NOT_RESTORED`: the
+ * conversation's run could not be restored; the message is the node's reason (for example a runtime that is not signed in).
+ */
+export type ApplicationAgentTargetErrorCode = (typeof APPLICATION_AGENT_TARGET_ERROR_CODES)[number];
+
+export const isApplicationAgentTargetErrorCode = (value: unknown): value is ApplicationAgentTargetErrorCode =>
+  typeof value === "string" && (APPLICATION_AGENT_TARGET_ERROR_CODES as readonly string[]).includes(value);
+
+/**
+ * The refusal of `agentExecution.reopen` (backend) and of `agentCommunication.readConversation` / `reopen` / `interrupt`
+ * (page). `instanceof` recognises it by its name and code, not by class identity: an application's self-contained
+ * bundle carries its own copy of this class, and the worker's host bridge throws the host's copy.
+ */
+export class ApplicationAgentTargetError extends Error {
+  readonly code: ApplicationAgentTargetErrorCode;
+
+  static [Symbol.hasInstance](value: unknown): boolean {
+    return value instanceof Error
+      && value.name === "ApplicationAgentTargetError"
+      && isApplicationAgentTargetErrorCode((value as { code?: unknown }).code);
+  }
+
+  constructor(code: ApplicationAgentTargetErrorCode, message: string) {
+    super(message);
+    this.name = "ApplicationAgentTargetError";
+    this.code = code;
+  }
+}

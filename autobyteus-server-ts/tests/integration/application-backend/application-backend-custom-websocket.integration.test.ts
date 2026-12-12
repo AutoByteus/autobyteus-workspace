@@ -80,7 +80,7 @@ const createBundle = (
     targetRuntime: { engine: "node", semver: ">=22 <23" },
     sdkCompatibility: {
       backendDefinitionContractVersion: "7",
-      frontendSdkContractVersion: "6",
+      frontendSdkContractVersion: "7",
     },
     supportedExposures: {
       queries: false,

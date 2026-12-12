@@ -106,6 +106,13 @@ describe("route permissions", () => {
     expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName"))).toEqual(["owner", "phone"]);
   });
 
+  it("autobyteus-789: an application page's agent conversation (read, reopen, interrupt) is the page's, so a phone's page uses it too", () => {
+    const base = "/rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId";
+    expect(permitted(http("GET", base))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", `${base}/reopen`))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", `${base}/interrupt`))).toEqual(["owner", "phone"]);
+  });
+
   it("NAS-72, NAS-76 (autobyteus-781): a page's three WebSockets and the running applications are phone WebSocket routes", () => {
     for (const route of [
       "/ws/application-pages/:applicationId/:pageToken/backend/notifications",

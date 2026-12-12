@@ -1,5 +1,5 @@
 import type { ApplicationAgentInput, ApplicationAgentTargetAddress } from "./application-agent-bindings.js";
-import type { ApplicationAgentEvent } from "./application-agent-events.js";
+import type { ApplicationAgentEvent, ApplicationAgentToolOutcome } from "./application-agent-events.js";
 
 export const APPLICATION_AGENT_COMMUNICATION_PROTOCOL = "autobyteus.application-agent-communication.v1" as const;
 
@@ -101,4 +101,50 @@ export type ApplicationAgentEventStreamOptions = { signal?: AbortSignal };
 export type ApplicationAgentEventStreamSubscription = {
   subscriptionId: string;
   unsubscribe: () => Promise<void>;
+};
+
+type ApplicationAgentConversationEntryBase = {
+  /** Stable within the conversation's history. */
+  entryId: string;
+  /** The turn the entry belongs to; the entries of one turn share it. */
+  turnId: string;
+  /** ISO time, or `null` when the stored history has none. */
+  at: string | null;
+};
+
+/**
+ * One entry of an agent conversation's stored history, oldest first. `USER_MESSAGE` is a person's message as sent (messages
+ * between agents are left out); `AGENT_TEXT` the agent's reply text; `TOOL_CALL` one tool call (`RUNNING` while the current
+ * turn has not finished it; `arguments` is `null` when larger than the event size limit); `TURN_FAILURE` the reason a turn
+ * failed, as the node recorded it.
+ */
+export type ApplicationAgentConversationEntry =
+  | (ApplicationAgentConversationEntryBase & { kind: "USER_MESSAGE"; text: string })
+  | (ApplicationAgentConversationEntryBase & { kind: "AGENT_TEXT"; text: string })
+  | (ApplicationAgentConversationEntryBase & {
+      kind: "TOOL_CALL";
+      invocationId: string;
+      toolName: string;
+      arguments: Record<string, unknown> | null;
+      outcome: ApplicationAgentToolOutcome | "RUNNING";
+      error: string | null;
+    })
+  | (ApplicationAgentConversationEntryBase & { kind: "TURN_FAILURE"; message: string });
+
+/**
+ * A page of an agent conversation's history (`agentCommunication.readConversation`): whole turns, oldest first.
+ * `earlier` reads the page before (`null` at the start). `working`: the conversation's run works now. `ended`: the
+ * conversation is not live (no connection until it is reopened).
+ */
+export type ApplicationAgentConversationPage = {
+  address: ApplicationAgentTargetAddress;
+  entries: ApplicationAgentConversationEntry[];
+  earlier: string | null;
+  working: boolean;
+  ended: boolean;
+};
+
+export type ApplicationAgentConversationReadOptions = {
+  /** The `earlier` cursor of a page read before; omitted: the newest page. */
+  before?: string | null;
 };

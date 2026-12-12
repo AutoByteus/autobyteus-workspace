@@ -3,7 +3,7 @@
   "id": "configuration-probe",
   "name": "Configuration Probe",
   "description": "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
-  "ui": { "entryHtml": "ui/index.html", "frontendSdkContractVersion": "6" },
+  "ui": { "entryHtml": "ui/index.html", "frontendSdkContractVersion": "7" },
   "backend": { "bundleManifest": "backend/bundle.json" },
   "configurationFields": [
     { "key": "greeting", "label": "Greeting", "kind": "text", "default": "hello", "maxLength": 40 },

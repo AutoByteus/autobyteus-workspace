@@ -21,7 +21,7 @@ export type ApplicationManifest = {
   icon?: string | null;
   ui: {
     entryHtml: string;
-    frontendSdkContractVersion: "6";
+    frontendSdkContractVersion: "7";
   };
   backend: {
     bundleManifest: string;

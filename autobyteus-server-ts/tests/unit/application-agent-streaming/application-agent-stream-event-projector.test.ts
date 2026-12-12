@@ -6,6 +6,7 @@ import {
 } from "../../../src/application-agent-streaming/services/application-agent-stream-event-projector.js";
 import { APPLICATION_AGENT_EVENT_TEXT_LIMIT } from "../../../src/application-communication-limits.js";
 import { AgentRunEventMessageMapper } from "../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
+import { normalizeCodexAgentToolsToolNameForEvent } from "../../../src/agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-materializer.js";
 
 const projector = new ApplicationAgentStreamEventProjector();
 const event = (eventType: AgentRunEventType, payload: Record<string, unknown> = {}): AgentRunEvent => ({
@@ -133,6 +134,11 @@ describe("ApplicationAgentStreamEventProjector", () => {
       AgentRunEventType.TURN_COMPLETED,
       AgentRunEventType.TURN_INTERRUPTED,
       AgentRunEventType.ERROR,
+      AgentRunEventType.TOOL_EXECUTION_STARTED,
+      AgentRunEventType.TOOL_EXECUTION_SUCCEEDED,
+      AgentRunEventType.TOOL_EXECUTION_FAILED,
+      AgentRunEventType.TOOL_EXECUTION_INTERRUPTED,
+      AgentRunEventType.TOOL_DENIED,
     ]);
     for (const eventType of Object.values(AgentRunEventType)) {
       if (projectedTypes.has(eventType)) continue;
@@ -156,5 +162,63 @@ describe("ApplicationAgentStreamEventProjector", () => {
     expect(projector.project(text)).toEqual({ type: "TEXT_DELTA", delta: " exact \n" });
     expect(nativeMapper.map(completed)).toMatchObject({ type: "TURN_COMPLETED" });
     expect(projector.project(completed)).toEqual({ type: "TURN_COMPLETED" });
+  });
+
+  describe("tool calls (autobyteus-789 contract A)", () => {
+    const call = { invocation_id: "call-1", tool_name: "submit_leads", arguments: { leads: [{ url: "https://x" }] } };
+
+    it("projects a native run's started call with its declared name and arguments", () => {
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_STARTED, { ...call, provider_secret: "secret" })))
+        .toEqual({ type: "TOOL_STARTED", invocationId: "call-1", toolName: "submit_leads", arguments: call.arguments });
+    });
+
+    it("projects a Codex call under the name the app declared (the converter's normalized MCP name)", () => {
+      const toolName = normalizeCodexAgentToolsToolNameForEvent("mcp__autobyteus_agent_tools__submit_leads");
+      expect(toolName).toBe("submit_leads");
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_STARTED, { ...call, tool_name: toolName })))
+        .toMatchObject({ type: "TOOL_STARTED", toolName: "submit_leads" });
+    });
+
+    it.each([
+      [AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, { result: { ok: true } }, "SUCCEEDED", null],
+      [AgentRunEventType.TOOL_EXECUTION_FAILED, { error: "NOT_RUNNING: the search is not running." }, "FAILED",
+        "NOT_RUNNING: the search is not running."],
+      [AgentRunEventType.TOOL_EXECUTION_INTERRUPTED, { reason: "interrupted" }, "INTERRUPTED", null],
+      [AgentRunEventType.TOOL_DENIED, { reason: "Denied by the user." }, "DENIED", "Denied by the user."],
+      [AgentRunEventType.TOOL_DENIED, { reason: "r", error: "Tool not allowed." }, "DENIED", "Tool not allowed."],
+    ])("projects %s as TOOL_FINISHED with its outcome and error", (eventType, extra, outcome, error) => {
+      expect(projector.project(event(eventType, { ...call, ...extra }))).toEqual({
+        type: "TOOL_FINISHED", invocationId: "call-1", toolName: "submit_leads", outcome, error,
+      });
+    });
+
+    it("projects a team member's tool events from their details", () => {
+      const details = { invocationId: "call-2", toolName: "rank_leads", turnId: "t1", arguments: { order: ["a"] } };
+      expect(projector.projectTeam({ eventType: "TOOL_EXECUTION_STARTED", statusHint: null, occurredAt: 1, details } as never))
+        .toEqual({ type: "TOOL_STARTED", invocationId: "call-2", toolName: "rank_leads", arguments: { order: ["a"] } });
+      expect(projector.projectTeam({
+        eventType: "TOOL_EXECUTION_FAILED", statusHint: null, occurredAt: 1, details: { ...details, error: "bad order" },
+      } as never)).toEqual({ type: "TOOL_FINISHED", invocationId: "call-2", toolName: "rank_leads", outcome: "FAILED", error: "bad order" });
+    });
+
+    it("sends null arguments when their JSON is larger than the event text limit, and cuts a large error to it", () => {
+      const large = { text: "x".repeat(APPLICATION_AGENT_EVENT_TEXT_LIMIT) };
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_STARTED, { ...call, arguments: large })))
+        .toMatchObject({ type: "TOOL_STARTED", arguments: null });
+      const finished = projector.project(event(AgentRunEventType.TOOL_EXECUTION_FAILED, {
+        ...call, error: "é".repeat(APPLICATION_AGENT_EVENT_TEXT_LIMIT),
+      }));
+      expect(finished).toMatchObject({ type: "TOOL_FINISHED", outcome: "FAILED" });
+      const error = (finished as { error: string }).error;
+      expect(Buffer.byteLength(error, "utf8")).toBeLessThanOrEqual(APPLICATION_AGENT_EVENT_TEXT_LIMIT);
+      expect(error.endsWith("é")).toBe(true);
+    });
+
+    it("drops a call it cannot pair or name, and non-object arguments are null", () => {
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_STARTED, { tool_name: "x" }))).toBeNull();
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, { invocation_id: "c" }))).toBeNull();
+      expect(projector.project(event(AgentRunEventType.TOOL_EXECUTION_STARTED, { ...call, arguments: ["a"] })))
+        .toMatchObject({ arguments: null });
+    });
   });
 });

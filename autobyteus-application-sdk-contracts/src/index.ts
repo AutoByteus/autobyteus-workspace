@@ -45,7 +45,7 @@ export * from "./application-computers.js";
 
 export const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION = "1" as const;
 export const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION = "7" as const;
-export const APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "6" as const;
+export const APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "7" as const;
 export const APPLICATION_EVENT_DELIVERY_SEMANTICS = "AT_LEAST_ONCE" as const;
 
 export type ApplicationRouteMethod =
@@ -240,6 +240,24 @@ export type ApplicationAgentExecution = {
     options?: ApplicationAgentEventStreamOptions,
   ) => Promise<ApplicationAgentEventStreamSubscription>;
   terminate: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
+  /**
+   * Reopens one of this application's ended (TERMINATED) bindings: its run is restored with its conversation, and the
+   * binding is ATTACHED when this resolves. An ATTACHED, TERMINATING or FAILED binding is returned as it is. Rejects with
+   * `ApplicationAgentTargetError`: `RUN_NOT_RESTORED` with the node's reason (the binding stays TERMINATED), or
+   * `TARGET_NOT_AVAILABLE` (not this application's, ORPHANED, or its run ended again meanwhile). The event stream of the
+   * ended binding closed (`BINDING_ENDED`): subscribe again after reopening, before sending input.
+   */
+  reopen: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>;
+  /**
+   * Idle shutdown: ends the binding's run only when the run is quiet (no turn running, no input waiting, no pending
+   * command, no running background task). Then the binding is TERMINATED with `RUN_TERMINATED` `payload.reason`
+   * `"idle_shutdown"`, and `reopen` continues the conversation later. A binding that is not ATTACHED or FAILED, or a run
+   * that is not quiet or no longer active, is left as it is: `shutDown: false`.
+   */
+  shutDownIfIdle: (bindingId: string) => Promise<{
+    shutDown: boolean;
+    binding: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+  }>;
   /**
    * Deletes one of this application's bindings with its runs: a running one is stopped first, then its runs' history,
    * folders and memory, its event journal and the binding itself go. Resolves when the application has no binding with

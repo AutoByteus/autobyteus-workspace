@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
 import { ApplicationExecutionEventIngressService } from "../../../src/application-orchestration/services/application-execution-event-ingress-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
@@ -146,6 +147,7 @@ describe("run deletion and Stop with the run's computers (autobyteus-752 SR-004,
       deleteApplicationTeamRun: vi.fn(async () => ({ success: true, message: "deleted" })),
     };
     const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate, availabilityService: { requireApplicationActive: async () => undefined },
       bindingStore, lookupStore, runObserverService: observer,
       agentExecution: { observeAgentRunLifecycle: observe("AGENT_RUN"), terminateAgentRun: terminate },
