@@ -10,8 +10,10 @@ cd "$C" || exit 1
 echo "[api-15] $(date) dir $C commit $(git rev-parse --short HEAD); dist dirs before install: $(find . -maxdepth 2 -name dist -type d -not -path './node_modules/*' | wc -l | tr -d ' ')"
 E() { env -i PATH="$PATH" HOME="$R/home" TMPDIR="$R/tmp" LANG=en_US.UTF-8 "$@"; }
 step() { echo "[api-15] == $1"; shift; E bash -c "$*" || { echo "[api-15] FAILED: $*"; exit 1; }; }
+step "Release metadata: artifact hygiene" 'python3 scripts/check_repository_artifact_hygiene.py'
+step "Release metadata: licensing" 'python3 scripts/check_licensing.py'
 step "Install workspace dependencies" 'pnpm install --frozen-lockfile'
-step "Build Electron macOS ARM64 (unsigned)" 'ulimit -n 65536 || ulimit -n 10240 || true; cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64'
+step "Build Electron macOS ARM64 (unsigned)" 'ulimit -n 65536 || ulimit -n 10240 || true; cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false CI=true GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64'
 step "Verify bundled Prisma ARM64 engine target" '
 ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1)"
 test -n "$ENGINES_DIR" && echo "Prisma engines dir: $ENGINES_DIR" && test -f "$ENGINES_DIR/schema-engine-darwin-arm64" &&

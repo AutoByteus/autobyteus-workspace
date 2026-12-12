@@ -8,7 +8,7 @@
 # AppleDouble entries the node refuses, logs/API-09-release-file-appledouble.log).
 # Every run starts under env -i with an allowlist: a throwaway HOME and TMPDIR, no provider key, no ~/.autobyteus data.
 set -euo pipefail
-LR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+LR=${LR_COPY:-/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e}
 AB=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e
 RUN=/private/tmp/api789/lr
 mkdir -p "$RUN/home" "$RUN/tmp"

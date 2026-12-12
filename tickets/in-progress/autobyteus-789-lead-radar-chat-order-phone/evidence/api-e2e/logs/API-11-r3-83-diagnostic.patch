@@ -1,0 +1,35 @@
+API-11-r3-83-diagnostic | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines) | controlled phone A only: diagnostic, NOT a test result
+diff --git a/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs b/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
+index 864933766b..da00185d91 100644
+--- a/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
++++ b/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
+@@ -516,6 +516,13 @@ export const runTurnFailureCases = async (probe) => {
+         await setCodex('limit');
+         const runId = await standalone(`Two Phones ${order}`);
+         const key = `agent:${runId}`;
++        for(const phone of [phoneA,phoneB]) phone.page.on('websocket', ws => {
++          for(const direction of ['framesent','framereceived']) ws.on(direction, ({payload}) => {
++            const frame = JSON.parse(String(payload));
++            if (/^(CONTINUE_TURN|CONTINUE_TURN_RESULT|USER_MESSAGE|AGENT_STATUS)$/.test(frame.type))
++              console.log('DIAG',Date.now(),phone.label,direction,frame.type, frame.payload?.outcome ?? '');
++          })
++        });
+         await phoneA.openRun(key, runId);
+         await phoneA.send(`CASE:MSP-83-5 ${order}: draft the plan.`);
+         await assertFailedCard(phoneA, runId, key, `${order} on phone A`);
+@@ -531,7 +538,14 @@ export const runTurnFailureCases = async (probe) => {
+         await holdScriptedModel(phoneB, pickerB);
+         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
+         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
+-        if (order === 'continue-first') await Promise.all([clickContinue(), clickSwitch()]);
++        if (order === 'continue-first') {
++          const btn = pickerB.locator('[data-testid="turn-failure-picker-submit"]');
++          console.log('DIAG',Date.now(),'before competing click, B visible',await btn.isVisible(),'enabled',await btn.isEnabled());
++          await clickContinue();
++          await btn.waitFor({state:'detached',timeout:30000});
++          console.log('DIAG',Date.now(),'A action alone removed B submit, retries cannot reach it. B cards',JSON.stringify(await phoneB.cardFacts()));
++          return { diagnostic:true };
++        }
+         else await Promise.all([clickSwitch(), clickContinue()]);
+         await waitFor('one continue turn answered', async () => (await codexTurns()).length > turnsBefore || model.requests.length > nativeBefore, 120_000);
+         await sleep(4_000);

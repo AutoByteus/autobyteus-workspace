@@ -3,7 +3,7 @@
 # throwaway CODEX_HOME holding only a read-only link to the Codex login) and the Tavily stand-in (DEC-015: no Tavily key
 # for testing). CODEX_MODEL=<model> keeps Codex with another model (one Codex does not offer is refused before any turn);
 # CODEX_AUTH=<file> uses another Codex login (a synthetic invalid one fails the first turn at the provider); INSPECT=1 prints the search's conversation read and journal; CHAT="" sends no chat. A sentence request, then chat messages: another order (AC-007), a shorter rewrite (AC-003), find more.
-LR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+LR=${LR_COPY:-/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e}
 AB=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e
 RUN=/private/tmp/api789/live; mkdir -p "$RUN/home" "$RUN/tmp"
 cd "$LR"

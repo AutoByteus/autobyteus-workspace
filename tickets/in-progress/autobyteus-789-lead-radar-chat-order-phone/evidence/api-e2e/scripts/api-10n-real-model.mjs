@@ -12,7 +12,7 @@ import {resolveProviderApiKeyResolver} from '../../../../../../autobyteus-ts/dis
 if (process.env.RUN_LIVE_PROVIDER_TESTS !== '1' || !process.env.AUTOBYTEUS_TEST_VAULT) throw Error('live gate required');
 const control=process.argv.includes('--with-today');
 const reverse=process.argv.includes('--reverse');
-const diagnostics=[];
+// IR-004: use only the real app and real model. The isolated control replays in 992cd115a4 are not part of this test.
 const model = 'gpt-5.4-mini';
 const prefix = '/' + randomBytes(24).toString('hex');
 const resolver = resolveProviderApiKeyResolver();
@@ -32,6 +32,8 @@ const server = http.createServer(async(req,res)=>{
     if (calls === 1) console.log('first input:', JSON.stringify({
       clock:new Date().toISOString(), dates:dates(body),
       ageRule:body.includes('Never deliver a post older than 12 months.'),
+      lower:body.includes('a post older than about 6 months ranks below a recent post of similar fit'),
+      turnScoped:body.includes('write nothing more in this turn'),
       dateHints:(body.match(/.{0,24}(?:current date|today|December).{0,55}/gi) ?? []).slice(0,6)
     }));
     console.log('request',calls,'user inputs',JSON.stringify(messages.filter(m=>m.role==='user').map(m=>String(m.content).slice(0,130))),'latest',messages.at(-1)?.role);
@@ -47,19 +49,6 @@ const server = http.createServer(async(req,res)=>{
       body:JSON.stringify({model,messages:testMessages,tools,tool_choice,stream,stream_options,reasoning_effort:'none',max_completion_tokens:8192,store:false})
     });
     const upstream=await infer(messages);
-    if(reverse && messages.at(-1)?.role==='user' && calls>1 && diagnostics.length<2) diagnostics.push(async()=>{
-      // No changed input or reply goes back into the agent or the application.
-      const turnOnly=JSON.parse(JSON.stringify(messages)
-        .replaceAll('The search is complete; do not call any more tools.', 'The first search is complete. End this turn now; handle any later chat normally.')
-        .replaceAll('This ends the search; write nothing after it.', 'End this first turn. This does not apply to a later chat.'));
-      console.log('diagnostic replay, same prompt except two turn limits',JSON.stringify(turnOnly)!==JSON.stringify(messages));
-      for(const [label,body] of [['unaltered',messages],['turn-scoped',turnOnly]]){
-        const replay=await infer(body);
-        if(!replay.ok){console.log('replay HTTP',replay.status);await replay.body?.cancel();continue;}
-        const choices=(await replay.text()).split('\n').filter(l=>l.startsWith('data: {')).map(l=>JSON.parse(l.slice(6)).choices?.[0]).filter(Boolean);
-        console.log('replay',label,JSON.stringify({chars:choices.map(c=>c.delta?.content??'').join('').length,functions:choices.flatMap(c=>c.delta?.tool_calls??[]).map(t=>t.function?.name).filter(Boolean),finish:choices.map(c=>c.finish_reason).filter(Boolean)}));
-      }
-    });
     if (calls === 1) console.log('background tool schema:', JSON.stringify(tools?.find(t=>t.function?.name==='run_bash')?.function?.parameters).includes('run_in_background')); console.log('native completion', calls, 'HTTP', upstream.status, 'messages', messages.length, 'tools', tools?.map(t=>t.function?.name));
     if(!upstream.ok) {const {error} = await upstream.json();
       console.log('provider refusal', error?.code, error?.type, error?.param, error?.code==='invalid_api_key'?'':String(error?.message).replace(/sk-[^ ]+/g,'[redacted]').slice(0,240));
@@ -76,7 +65,7 @@ const server = http.createServer(async(req,res)=>{
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const root = process.cwd();
-const lr = root.replace(/789-api-e2e$/,'789-lead-radar-api-e2e');
+const lr = '/private/tmp/api789/lr-fresh';
 const env = {PATH:process.env.PATH, HOME:process.env.HOME, TMPDIR:process.env.TMPDIR, LANG:'en_US.UTF-8',
   AUTOBYTEUS_SERVER_DIR:root+'/autobyteus-server-ts',
   LEAD_RADAR_RELEASE_FILE:'/private/tmp/api789/lr-fresh/release/lead-radar-1.2.0.tar.gz',
@@ -87,7 +76,6 @@ try {
   for(const pipe of [child.stdout,child.stderr]) pipe.on('data',d=>output+=d);
   const [code] = await once(child,'close');
   console.log(output.replaceAll(prefix,'/[ephemeral]'));
-  for(const probe of diagnostics) await probe();
   console.log('API-10n native calls',calls,'exit',code);
   process.exitCode = code||!calls||!output.includes('done stage=')?1:0;
 } finally {server.close();server.closeAllConnections();}

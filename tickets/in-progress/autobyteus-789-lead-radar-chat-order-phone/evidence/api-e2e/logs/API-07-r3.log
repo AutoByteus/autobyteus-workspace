@@ -1,0 +1,25 @@
+API-07-r3 | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | scripts/lead-radar-suites.sh tests/e2e/lead-radar.ui.e2e.test.ts -t UI-789-01 --reporter=verbose with LR test 01b4d07
+Case API-07 IR-004 205b517820 LR 6d7e094 macOS arm64 node v22.23.1 Sat Dec 12 20:10:39 CET 2026
+
+ RUN  v3.2.7 /private/tmp/api789/lr-fresh
+
+(node:61434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+UI-789-01 failed chat turns (Known Risk 6): [{"round":1,"shownMs":294,"lowestAfterShown":1,"expected":1},{"round":2,"shownMs":232,"lowestAfterShown":2,"expected":2},{"round":3,"shownMs":181,"lowestAfterShown":3,"expected":3},{"round":4,"shownMs":235,"lowestAfterShown":4,"expected":4},{"round":5,"shownMs":202,"lowestAfterShown":5,"expected":5}] line: "The agent couldn't finish 400 scripted failure Try again"
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 23918ms
+ ↓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  20:10:40
+   Duration  43.71s (transform 83ms, setup 0ms, collect 94ms, tests 43.45s, environment 0ms, prepare 42ms)
+
+rc=0 Sat Dec 12 20:11:24 CET 2026

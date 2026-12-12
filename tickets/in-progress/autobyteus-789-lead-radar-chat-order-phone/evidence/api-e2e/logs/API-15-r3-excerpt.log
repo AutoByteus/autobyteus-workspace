@@ -1,0 +1,35 @@
+API-15-r3 | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | bash scripts/api-15-fresh-start-desktop.sh /private/tmp/api789/desktop
+[api-15] Sat Dec 12 19:55:46 CET 2026 dir /private/tmp/api789/desktop commit 205b51782; dist dirs before install: 3
+[api-15] == Release metadata: artifact hygiene
+Repository artifact hygiene check passed.
+[api-15] == Release metadata: licensing
+Licensing is consistent.
+[api-15] == Install workspace dependencies
+Done in 41.1s using pnpm v10.28.2
+[api-15] == Build Electron macOS ARM64 (unsigned)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 50.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Done in 1.8s using pnpm v10.28.1
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.6.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.6.zip
+[api-15] == Verify bundled Prisma ARM64 engine target
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[api-15] == Verify packaged terminal runtime ARM64
+[terminal-runtime] node-pty root: /private/tmp/api789/desktop/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api789/desktop/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api789/desktop/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api789/desktop/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+[api-15] artifact 401514159 autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.16-beta.6.dmg
+[api-15] exit 0 Sat Dec 12 20:04:02 CET 2026
+rc=0 Sat Dec 12 20:04:02 CET 2026
