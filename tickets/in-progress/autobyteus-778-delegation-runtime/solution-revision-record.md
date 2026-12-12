@@ -107,3 +107,8 @@
   - A delegation to an existing run keeps today's result exactly, with no `launches` and no new field; REQ-008's wording is aligned with UC-011.
   - The team read omits a not-set `runtime`/`model` (the tools' compact-result rule drops nulls) instead of sending `null`; the docs say "omitted = not set".
   - Two existing callback forwarding files are added to the mapping for `describeTeam`.
+
+## Evidence decision DEC-011 (2026-12-12)
+- **Request:** `/api_e2e_engineer` (run api_e2e_engineer_1f7ef61eac6c44858b8683ba0a6e9e5b). Host load above TESTING.md's limit blocks the heavy checks: server build/typechecks/whole suites, the two-node RC-26 run (AC-007), packaged desktop and phone live/reopen (AC-008), and the fresh-start package.
+- **Decision (Solution Designer, within the direction):** the environment is this host, used when the Machine load rule allows. The checks run one at a time in a fixed order: build and typechecks, then suites, then two nodes, then packaged UI. Nothing is accepted as unverified. Checked: `uptime` 114/68/48 at 17:08, with the load from other tickets' runs.
+- **Requirements/design impact:** none. Recorded as DEC-011 in the requirements' Decisions.
