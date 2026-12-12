@@ -1,0 +1,74 @@
+# API-S1 (autobyteus-781 SR-017 API/E2E, 2026-12-12): Release iOS job 'Build And Test iOS App' steps from a fresh clone of 123da58dc4 (IR-001 1f967fba6d)
+# macOS 26 arm64, Xcode 26.1.1 (runner: 27.2), Node 22, my simulator 'api781rel iPhone 17' iOS 26.1 (IOS_SIMULATOR_NAME / IOS_SIMULATOR_DESTINATION), MARKETING_VERSION=1.5.16 CURRENT_PROJECT_VERSION=1
+# script: evidence/api-e2e/validate.sh (temporary). Step log:
+#   == 00:43:30 clone
+#   123da58dc4 docs(autobyteus-781) [implementation]: IR-001 handoff commit references
+#   == 00:44:59 install
+#   install exit 0
+#   == 00:45:07 icon-check
+#   icon-check exit 0
+#   == 00:45:08 demo-build
+#   demo-build exit 0
+#   == 00:45:40 contract-check
+#   contract-check exit 0
+#   == 00:45:42 generate
+#   generate exit 0
+#   == 00:45:42 build
+#   build exit 0
+#   == 00:45:57 core-tests
+#   core-tests exit 0
+#   == 00:46:46 smoke-AC-S1
+#   smoke-AC-S1 exit 0
+#   == 00:49:32 add-zzz
+## contract check
+iOS release contract checks passed.
+## simulator build
+** BUILD SUCCEEDED **
+## core + hosted tests
+	 Executed 10 tests, with 0 failures (0 unexpected) in 10.748 (10.761) seconds
+autobyteus-ios/AutoByteusMobileCoreTests/Media/AuthorizedMediaLoaderTests.swift:22: -[AutoByteusMobileCoreTests.AuthorizedMediaLoaderTests testPlaysAtOnceSeeksByRangeReopensFromTheCacheAndFetchesAChangedFileAgain] : Test skipped - set TEST_RUNNER_AUTOBYTEUS_574_VIDEO to a 20+ MB MP4
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.089 (0.090) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 3.368 (3.371) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.017 (0.019) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.319 (0.323) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.028 (0.032) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.006) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.035 (0.038) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.047 (0.049) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 91 tests, with 1 test skipped and 0 failures (0 unexpected) in 14.722 (14.774) seconds
+	 Executed 91 tests, with 1 test skipped and 0 failures (0 unexpected) in 14.722 (14.775) seconds
+** TEST SUCCEEDED **
+## smoke (AC-S1)
+Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+-only-testing:AutoByteusMobileUITests
+-skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+-skip-testing:AutoByteusMobileUITests/ApplicationsRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (30.661 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (18.964 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 49.625 (49.628) seconds
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (19.413 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.195 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (8.704 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (23.902 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (24.216 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.490 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (17.467 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 106.387 (106.397) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 156.012 (156.028) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 156.012 (156.029) seconds
+** TEST SUCCEEDED **
+Smoke UI tests: executed and passed without skips
+## count of 'Test skipped' / 'tests skipped' lines: 0; RealNodeUITests test cases: 0; exit 0 (step log)

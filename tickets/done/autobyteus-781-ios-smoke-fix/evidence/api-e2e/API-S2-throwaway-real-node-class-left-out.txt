@@ -1,0 +1,27 @@
+# API-S2 (autobyteus-781 SR-017 API/E2E, 2026-12-12): AC-S2 — the same clone plus an uncommitted throwaway autobyteus-ios/AutoByteusMobileUITests/ZzzRealNodeUITests.swift (final class ZzzRealNodeUITests: XCTestCase, one test that throws XCTSkip), script untouched; then removed
+# cmd: autobyteus-ios/scripts/ios-simulator-smoke.sh <dir> (it regenerates the project, so the file is in the UI test target)
+Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests ZzzRealNodeUITests
+-only-testing:AutoByteusMobileUITests
+-skip-testing:AutoByteusMobileUITests/DemoIPadUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaPlayerUITests
+-skip-testing:AutoByteusMobileUITests/ApplicationsRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeMediaRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/NativeVideoRealNodeUITests
+-skip-testing:AutoByteusMobileUITests/ZzzRealNodeUITests
+SwiftCompile normal arm64 autobyteus-ios/AutoByteusMobileUITests/ZzzRealNodeUITests.swift (in target 'AutoByteusMobileUITests' from project 'AutoByteusMobile')
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (35.949 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (23.244 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 59.193 (59.196) seconds
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (9.564 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.153 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (8.670 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (13.449 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (23.708 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.244 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (27.426 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 95.216 (95.221) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 154.409 (154.419) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 154.409 (154.420) seconds
+** TEST SUCCEEDED **
+Smoke UI tests: executed and passed without skips
+## 'Test skipped' lines: 0; ZzzRealNodeUITests test cases: 0; exit 0 (step log); after removal: git status shows no Zzz file

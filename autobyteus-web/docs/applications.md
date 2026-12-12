@@ -489,7 +489,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
 - **Tests:** web specs next to the components; `tests/e2e/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
   `pnpm test:e2e:mobile-shell`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
-  journey in the real app against a node started by a script.
+  journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
+  (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.
 
 ## Package Refresh Behavior
 
