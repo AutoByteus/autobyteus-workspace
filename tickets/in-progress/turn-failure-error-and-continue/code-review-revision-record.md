@@ -12,6 +12,7 @@
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Targeted Delta Review of `2ea5768bcb..5515538c62`); implementation handoff `IR-005` | `Fail` (CRR-005) | `Pass`, 10/10 | CR-009 |
 | CRR-007 | `code-review-report.md` (CRR-007 section) | API/E2E Failure-Origin Review of `API-REV-002` | `Pass` (CRR-006) | `Fail`: CR-010 (High, Design Impact), CR-011 (High, Local Fix web) | CR-010, CR-011 |
 | CRR-008 | `code-review-report.md` (CRR-008 section) | Implementation Review, round 7 (Targeted Delta Review of `51558b35a8..84c86ccc0f`); `IR-006` | `Fail` (CRR-007) | `Pass`, 10/10 | CR-010, CR-011 |
+| CRR-009 | `api-e2e-test-review-report.md` | Proportional test-code review after `API-REV-003` Pass | `Pass` (CRR-008) | `Pass` | — |
 
 ## Revision Entries
 
@@ -279,3 +280,29 @@ None.
 - New or remaining finding IDs: none
 - Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: see the report's CRR-008 Residual risks
+
+### CRR-009 — Test-code review after API-REV-003: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the eight durable test paths API/E2E added or changed in `7b60c7b3c4`, `8001605b71` and `4c7acb67c6`:
+  - the built-server TFC suite
+  - the phone module and its wiring
+  - TF-D-07
+  - LT90-E2E-003, MH-01 and RS-10
+  - the scripted Codex fixture
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (`API-REV-003`, Pass, 95%)
+- Relevant solution revision IDs: `SR-015`
+- Relevant architecture-review revision IDs: `ARCH-REV-013`
+- Relevant implementation revision IDs: `IR-006`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-008, source)
+- Current authoritative result: `Pass` (test code)
+- What changed in the review result and why: all nine proportional checks pass, with no findings.
+  - The rewritten assertions match the approved behavior; MH-01 is stricter than before.
+  - The deferred checks are asserted.
+  - Gated skips have reasons.
+  - One observation, not a finding: TFC-18 reads the feed once per state.
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
