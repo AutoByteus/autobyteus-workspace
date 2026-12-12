@@ -176,3 +176,40 @@ Plan: api-e2e-coverage-investigation.md; record: api-e2e-execution-coverage-repo
 | 2026-12-12 21:43:01 CET | API-08T | Completed | Fail | MSP-28 controlled file timing; load 87.91, exit 1 |
 | 2026-12-12 21:43:14 CET | API-08T2 | Started | - | MSP-28 controlled file timing |
 | 2026-12-12 21:45:27 CET | API-08T2 | Completed | Fail | MSP-28 controlled file timing; load 74.64, exit 1 |
+| 2026-12-12 22:08:57 CET | API-08B | Started | - | Integrated production phone |
+| 2026-12-12 22:09:26 CET | API-08B | Completed | Pass | Integrated production phone; load 17.99, exit 0 |
+| 2026-12-12 22:09:26 CET | API-08 | Started | - | Integrated phone cases |
+| 2026-12-12 22:11:35 CET | API-08 | Completed | Pass | Integrated phone cases; load 24.71, exit 0 |
+| 2026-12-12 22:11:36 CET | API-06 | Started | - | Integrated desktop package |
+| 2026-12-12 22:16:58 CET | API-06 | Checkpoint | - | Running; 7 test result markers,    77142 bytes captured |
+| 2026-12-12 22:17:44 CET | API-06 | Completed | Pass | Integrated desktop package; load 65.45, exit 0 |
+| 2026-12-12 22:17:45 CET | API-08D | Started | - | Integrated packaged desktop |
+| 2026-12-12 22:18:12 CET | API-08D | Completed | Pass | Integrated packaged desktop; load 34.99, exit 0 |
+| 2026-12-12 22:18:13 CET | API-03 | Started | - | Integrated launch decisions |
+| 2026-12-12 22:18:35 CET | API-03 | Completed | Pass | Integrated launch decisions; load 45.08, exit 0 |
+| 2026-12-12 22:18:35 CET | API-03N | Started | - | Integrated native tool launch |
+| 2026-12-12 22:18:51 CET | API-03N | Completed | Pass | Integrated native tool launch; load 63.74, exit 0 |
+| 2026-12-12 22:18:51 CET | API-05ER | Started | - | Integrated retired agents |
+| 2026-12-12 22:19:07 CET | API-05ER | Completed | Pass | Integrated retired agents; load 70.77, exit 0 |
+| 2026-12-12 22:19:08 CET | API-04M | Started | - | Integrated model routing |
+| 2026-12-12 22:23:10 CET | API-04M | Checkpoint | - | Running; 5 test result markers,  2667193 bytes captured |
+| 2026-12-12 22:26:50 CET | API-04M | Completed | Pass | Integrated model routing; load 76.28, exit 0 |
+| 2026-12-12 22:26:50 CET | API-04J | Started | - | Integrated existing task copy |
+| 2026-12-12 22:27:47 CET | API-04J | Checkpoint | - | Running; 2 test result markers,   278169 bytes captured |
+| 2026-12-12 22:30:53 CET | API-04J | Completed | Pass | Integrated existing task copy; load 37.11, exit 0 |
+| 2026-12-12 22:30:54 CET | API-04R | Started | - | Integrated two-server pair |
+| 2026-12-12 22:32:47 CET | API-04R | Checkpoint | - | Running; 19 test result markers,    13595 bytes captured |
+| 2026-12-12 22:37:23 CET | API-04R | Checkpoint | - | Running; 43 test result markers,    24737 bytes captured |
+| 2026-12-12 22:42:32 CET | API-04R | Checkpoint | - | Running; 52 test result markers,    28777 bytes captured |
+| 2026-12-12 22:44:34 CET | API-04R | Completed | Pass | Integrated two-server pair; load 69.92, exit 0 |
+| 2026-12-12 22:44:34 CET | API-04P | Started | - | Integrated projects |
+| 2026-12-12 22:47:08 CET | API-04P | Checkpoint | - | Running; 4 test result markers,  1865654 bytes captured |
+| 2026-12-12 22:47:34 CET | API-04P | Completed | Pass | Integrated projects; load 36.80, exit 0 |
+| 2026-12-12 22:47:34 CET | API-05IS | Started | - | Incoming migrations |
+| 2026-12-12 22:48:30 CET | API-05IS | Completed | Pass | Incoming migrations; load 21.33, exit 0 |
+| 2026-12-12 22:48:31 CET | API-05IA | Started | - | Incoming application paths |
+| 2026-12-12 22:50:15 CET | API-05IA | Completed | Pass | Incoming application paths; load 17.54, exit 0 |
+| 2026-12-12 22:50:15 CET | API-05IH | Started | - | Incoming standalone application |
+| 2026-12-12 22:50:24 CET | API-05IH | Completed | Pass | Incoming standalone application; load 41.82, exit 0 |
+| 2026-12-12 22:50:24 CET | API-05IL | Started | - | Incoming running agents |
+| 2026-12-12 22:50:49 CET | API-05IL | Completed | Pass | Incoming running agents; load 41.35, exit 0 |

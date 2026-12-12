@@ -1,0 +1,13 @@
+API-05IH Sat Dec 12 22:50:15 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 41.82
+clean RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose tests/e2e/applications/standalone-application-configuration.e2e.test.ts tests/e2e/applications/native-application-tool-search.e2e.test.ts --maxWorkers=4
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Duration  7.50s (transform 104ms, setup 151ms, import 25ms, tests 6.77s, environment 0ms)
+exit 0
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts > standalone host with an application that declares configuration fields > API-27 the backend reads declared defaults and every secret Not set, without a gate, a vault entry or a configuration table (AC-009) 104ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts > standalone host with an application that declares configuration fields > API-19: the standalone page reads, reopens and stops its package's agent 887ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-1 finder: a call before a search is answered with the problem and the one tool's definition; a search finds only its own tool; the corrected call runs 2ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-2 desk: a search by a word finds the agent's own tool and not the sibling's; the fitting call runs 0ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-3 every request of a run carries the same tools, byte for byte, and not the application's tools (QR-001) 1ms
+ ✓ tests/e2e/applications/native-application-tool-search.e2e.test.ts > an application's tools on the native runtime, through a real application host > NAT-4 the host's console holds no warning about a tool without a definition 0ms

@@ -5,6 +5,7 @@
 |API-REV-002|code-review-report.md CRR-004 round 4|IR-003, CRR-003 origin, CR-005, DEC-011|API-REV-001|Fail 71.4%|
 |API-REV-003|code-review-report.md CRR-006 round 6|IR-004, CRR-005 origin, CR-006, DEC-011 amended|API-REV-002|Fail 82.9%|
 |API-REV-004|code-review-report.md CRR-008 round 8|IR-005, CRR-007 origin, CR-007, DEC-011 amended|API-REV-003|Pass 95% after CRR-009|
+|API-REV-005|DR-001 base merge; CRR-011|SR-008, IR-006, DEC-011 amended, DEC-012|API-REV-004 / CRR-010|Pass 95% scoped; beta pending Delivery|
 
 ## API-REV-001 — Native and MCP launch baseline; AGY card failure
 - Initial API validation d954513e5a (ticket head 8d75bef6ce then DEC-011 ee3fc2a0d6), tests f5b0a8853d. No prior failure resolution.
@@ -23,3 +24,9 @@
 ## API-REV-004 — icon, package and both renderers proven; whole phone red
 - Product 0c4216d01b, ticket review 2a4122c90c. API-F03 resolved by 05IC/IX/NR independently. All prior green server and contract results retained. No merge. Test 7654d94991, baseline test fix cbddc6aef7. All DEC-011 layers exercised. See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md Cases, Acceptance-Criteria Proof, Durable coverage changes and Latest authoritative result.
 - 06 fresh unsigned ARM64 build and verification passed. 08D packaged isolated renderer and 08 MSP-778-1 passed live and reopened. 08 whole phone failed two cases; 08R both passed after fixing MSP-83-5 harness, 08T/08T2 proved MSP-28 preview race. API-F04 returned for origin review; CRR-009 (aa9ce9a45c) confirmed pre-existing FU-005, out of scope, urgent follow-up sent (723904be94). Preserve the whole-suite red and the valid in-scope passes. No executable delta, no additional runs. Final API-REV-004 Pass, 95% (nine criteria proven); request cumulative proportional test-code review, Large / High. No user-only parts, no waiver.
+
+## API-REV-005 — integrated rerun after DR-001
+
+- CRR-011 at 37dc681805. Merge bfaeb3a7cc (2bfccf8753 + 441b6f8666) and type narrowing ddab42d541. Large / High unchanged. No unresolved in-scope prior failure. CRR-009 / FU-005 remains separate.
+- Reused IMP-35..45 (36 superseded by 37) and unaffected prior evidence. API-08B/08 on production phone including both merged gate orders, 06/08D packaged desktop, 03/03N/05ER/04M/J/R six own server files, 04P and 05IS/IA/IH/IL incoming/root checks passed. No new test changes here; request proportional delta review of the two mobile test paths since CRR-010. No duplicate whole suites.
+- See api-e2e-coverage-investigation.md round 5, api-e2e-execution-coverage-report.md Cases, Acceptance-Criteria Proof, Latest authoritative result and evidence/API-*-r5.*. API pass 95% over AC-001..009. New origin/personal a8269cb0ed not included. Latest target integration and AC-010 beta publication belong to Delivery.

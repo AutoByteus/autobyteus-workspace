@@ -1,0 +1,21 @@
+API-03 Sat Dec 12 22:18:13 CET 2026 / macOS arm64 Node v22.23.1 pnpm 10.28.2 worktree root 37dc681805 (product ddab42d541) / 1-min load 45.08
+agy tests/e2e/projects/delegation-runtime-choice.e2e.test.ts --maxWorkers=4
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  20.34s (transform 9.60s, setup 144ms, import 13.05s, tests 6.65s, environment 0ms)
+exit 0
+clean = env -i PATH="$PATH" HOME=<fresh resolved temp> TMPDIR="$TMPDIR"; agy = clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose
+Codex turn/start First chapter. gpt-e2e high
+Codex turn/start Other chapter. gpt-e2e null
+ ✓ tests/e2e/projects/delegation-runtime-choice.e2e.test.ts > Local launch choices with a scripted Codex app-server > refuses a live block with its reset, then honors high and omitted effort on the first turn with paid credits 1826ms
+Codex turn/start Plan the book: whole only. gpt-e2e high
+Codex turn/start Begin writer work: whole only. gpt-e2e high
+Codex turn/start Begin review work: whole only. gpt-e2e high
+ ✓ tests/e2e/projects/delegation-runtime-choice.e2e.test.ts > Local launch choices with a scripted Codex app-server > keeps the whole-team choice (whole only) through restore and delayed first messages 1230ms
+Codex turn/start Plan the book: named exception. gpt-e2e high
+Codex turn/start Begin writer work: named exception. gpt-e2e high
+Codex turn/start Begin review work: named exception. gpt-e2e low
+ ✓ tests/e2e/projects/delegation-runtime-choice.e2e.test.ts > Local launch choices with a scripted Codex app-server > keeps the whole-team choice (named exception) through restore and delayed first messages 1142ms
+Live skill receipt {"provider_state":"DONE","output":{"delegated":true,"target_kind":"team","target_team_run_id":"editors_8023f5d558df4a8280738b2062bff936","target_team_coordinator_agent_run_id":"leader_116b071cb1cc44a2a1c2df6df113aa5f","task_id":"ad_hoc_task_f935deda-999d-4e19-90cf-1bf969a717a2","launches":[{"name":"lead","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"},{"name":"writer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"delegator","chooser":"copy_planner"},{"name":"review","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"}],"launch_notes":["members[writer]: antigravity_cli gemini-3.8-flash-low: usage not reported, not checked."]}}
+Stored skill receipt {"provider_state":"DONE","output":{"delegated":true,"target_kind":"team","target_team_run_id":"editors_8023f5d558df4a8280738b2062bff936","target_team_coordinator_agent_run_id":"leader_116b071cb1cc44a2a1c2df6df113aa5f","task_id":"ad_hoc_task_f935deda-999d-4e19-90cf-1bf969a717a2","launches":[{"name":"lead","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"},{"name":"writer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"delegator","chooser":"copy_planner"},{"name":"review","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"inherited"}],"launch_notes":["members[writer]: antigravity_cli gemini-3.8-flash-low: usage not reported, not checked."]}}
+ ✓ tests/e2e/projects/delegation-runtime-choice.e2e.test.ts > Local launch choices with a scripted Codex app-server > uses a linked skill for a named choice, retaining each launch in the delegator's stored conversation 1537ms

@@ -1,5 +1,5 @@
 # API/E2E execution coverage report — autobyteus-778
-**Pass — 95% scoped confidence.** API-REV-004; implementation CRR-008 Pass (IR-005), API-F04 origin CRR-009 (aa9ce9a45c). Earlier rounds retained in Cases; latest result for each affected case supersedes its earlier result. See api-e2e-coverage-investigation.md, api-e2e-test-progress.md and api-e2e-revision-record.md (API-REV-004). No base refresh.
+**Pass — 95% scoped confidence (API-REV-005).** Integrated product ddab42d541, checked at 37dc681805 (CRR-011, IR-006 / DR-001). Large / High unchanged. Cases r5 supersede only the reached paths; retain earlier evidence elsewhere. SR-008: AC-010 is a required post-merge Delivery gate, not a result of these checks.
 Large / High, reviewed; successful route Code Review, proportional test review required on pass.
 Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-778-delegation-runtime/tickets/in-progress/autobyteus-778-delegation-runtime/evidence
 ENV-1: macOS arm64 Node 22.23.1 pnpm 10.28.2 worktree 8d75bef6ce (product d954513e5a), test changes noted below. Clean env for E2E; no credentials.
@@ -73,35 +73,56 @@ ENV-1: macOS arm64 Node 22.23.1 pnpm 10.28.2 worktree 8d75bef6ce (product d95451
 |API-08R r4|all|Phone targeted rerun with scoped observer|API-08R-r4.log header|cbddc6aef7 load 43.33|Pass|API-08R-r4.log|exit 0|MSP-83-5 both orders. MSP-28 passed on normal timing but remains out of scope under FU-005.|
 |API-08T r4|all|MSP-28 controlled file timing|API-08T-r4.log header|cbddc6aef7 load 87.91|Fail|API-08T-r4.log|exit 1|Out of scope: FU-005 per CRR-009. Scheduled lookup and rename, no payload changes.|
 |API-08T2 r4|all|MSP-28 controlled file timing|API-08T2-r4.log header|cbddc6aef7 load 74.64|Fail|API-08T2-r4.log|exit 1|Out of scope: FU-005 per CRR-009. Scheduled lookup and rename, no payload changes.|
+|API-08B r5|AC 008|Integrated production phone|API-08B-r5.log header|37dc681805 load 17.99|Pass|API-08B-r5.log|exit 0|DR-001|
+|API-08 r5|AC 008|Integrated phone cases|API-08-r5.log header|37dc681805 load 24.71|Pass|API-08-r5.log|exit 0|MSP-778-1; 83-5; 781-6; 789-1/2|
+|API-01 r5|001–009|Integrated gates and reached tests|IR-006 and exact commands in IMP logs|ddab42d541 / 58d83880f2|Pass|IMP-35..45 (36 superseded by 37)|586 server and 68 web; both typechecks; strict cycles zero new pairs|Reused, not a second run. Only tickets changed after ddab42d541.|
+|API-06 r5|AC 008|Integrated desktop package|API-06-r5.log header|37dc681805 load 65.45|Pass|API-06-r5.log|exit 0|DR-001 receipt build only; no release|
+|API-08D r5|AC 008|Integrated packaged desktop|API-08D-r5.log header|37dc681805 load 34.99|Pass|API-08D-r5.log|exit 0|AC-008 probe as in evidence/API-08D-r4-probe.mjs|
+|API-03 r5|AC 001–006,008|Integrated launch decisions|API-03-r5.log header|37dc681805 load 45.08|Pass|API-03-r5.log|4 passed (4)|Includes delayed team restore and skill|
+|API-03N r5|AC 002,006,008|Integrated native tool launch|API-03N-r5.log header|37dc681805 load 63.74|Pass|API-03N-r5.log|7 passed (7)|Scripted local provider and WS|
+|API-05ER r5|AC 001|Integrated retired agents|API-05ER-r5.log header|37dc681805 load 70.77|Pass|API-05ER-r5.log|3 passed (3)|RRB incl discovery|
+|API-04M r5|AC 001,004,005,007|Integrated model routing|API-04M-r5.log header|37dc681805 load 76.28|Pass|API-04M-r5.log|10 passed (10)|MR-01..09 + MR778|
+|API-04J r5|AC 005,007|Integrated existing task copy|API-04J-r5.log header|37dc681805 load 37.11|Pass|API-04J-r5.log|8 passed, 2 skipped (10)|No live Claude|
+|API-04R r5|AC 005,007|Integrated two-server pair|API-04R-r5.log header|37dc681805 load 69.92|Pass|API-04R-r5.log|61 passed (61)|Full shared session incl RC09/26|
+|API-04P r5|AC 003,007|Integrated projects|API-04P-r5.log header|37dc681805 load 36.80|Pass|API-04P-r5.log|8 passed, 1 skipped (9)|Defaults, lazy and forest restore|
+|API-05IS r5|AC 007|Incoming migrations|API-05IS-r5.log header|37dc681805 load 21.33|Pass|API-05IS-r5.log|10 passed (10)|Startup roots|
+|API-05IA r5|AC 007|Incoming application paths|API-05IA-r5.log header|37dc681805 load 17.54|Pass|API-05IA-r5.log|17 passed (17)|Native conversation, launch settings and import|
+|API-05IH r5|AC 001,007|Incoming standalone application|API-05IH-r5.log header|37dc681805 load 41.82|Pass|API-05IH-r5.log|6 passed (6)|Read, reopen, stop and native tool visibility|
+|API-05IL r5|AC 001,007|Incoming running agents|API-05IL-r5.log header|37dc681805 load 41.35|Pass|API-05IL-r5.log|2 passed (2)|Native and MCP discovery|
 
 Round 4: same macOS host and tool versions. 7e176f8956..2a4122c90c changed only the generated local icon bundle and ticket records. Reuse earlier green server, contract, desktop component, assignment, discovery, conversation-order and two-node cases (unchanged inputs); IMP-33 and 34 confirm the updated glyph and mocked render; reran the prior red independently. API-06 and 08D on fresh 2a4122c90c; 7654d94991 adds phone assertions only. Raw logs /tmp/api778.WwySga/<case number>-r4; committed excerpts by ID. 06V script is the exact workflow lines stated in Cases, run with bash -ex. API-08D probe saved in evidence; copy next to the fresh checkout, run from that checkout with Node. 06 signing, notarization and other OS Not Tested, runner-only per TESTING.md.
 
 Environment clarification: Round 2 (r2) macOS arm64 Node 22.23.1 / pnpm 10.28.2, 20b453b631 (product 89bbac4d37), ac3cf237fb test delta. Commands in evidence headers from worktree root unless noted; HOME=<temp> is a fresh mktemp -d directory resolved with pwd -P. API-10B/C read CRR-004 versions, not the new tests, for the 14 baseline-bearing files. No changes to baseline or dependencies. Reuse 01 (except affected renderer checks superseded by IMP-24..26), agent part of 03, 07, 08S, 09: delta from 1af67f589d changes only provider envelope reader, utility specs and tickets. API-02 repeated after fixture change. Full suites not substituted. No merge.
 
+Round 5: bfaeb3a7cc (2bfccf8753 + origin/personal 441b6f8666), type-only ddab42d541. Same macOS arm64, Node 22.23.1 / pnpm 10.28.2. Commands from root, fresh HOME per clean run (agy expansion in logs); server workers capped at four with file parallelism off. No new dependency or account. DEC-011 amended: serial, one-minute load immediately before each run above. Rebuild /mobile and unsigned personal arm64 Electron from this worktree; disposable paired Chrome and isolated Electron with r4 scripted fixture and throwaway workspace. Screenshots: API-08-r5-{live,reopened}.png and API-08D-r5-{live,reopened}.png. Raw captures in /tmp/api778.WwySga/<number>-r5; committed excerpts by case.
+
 ## Acceptance-Criteria Proof
 |AC|Critical|Cases|Result|Evidence limits|
 |---|---|---|---|---|
-|001|Yes|01,02,03,08S|Proven|Native/report units plus scoped local roster with unset members, non-team refusal, Codex settings and quota.|
-|002|Yes|03,03N|Proven|Both transports reach turn/start gpt-e2e high. Omitted effort null, not definition low; model report default medium. Stored settings from tree.|
-|003|Yes|03 r2,07|Proven|Six first-turn arguments and launches; high/high/high vs high/high/low; delayed members after reopening.|
-|004|Yes|02 r2,02M,03,07|Proven|Four-member decisions with blocked Claude report and router sentinel on/off; actual scoped mixed routing bypass, no request/record. Matrix is admission, not four vendor binaries.|
-|005|Yes|01,02,03,04L,04/04R|Proven|Five actual saved Task refusals, files and tree unchanged; settings, wrong runtime, signed-out unit and block. RC-09 passed: node plus choice on saved Task with file, Omit node guidance before transfer or new run.|
-|006|Yes|01,03,03N r2|Proven|Codex zero blocked with reset then paid credit allowed; native Sonnet without usage accepted and noted.|
-|007|Yes|01,04A,04T,04L,04P/J/M,04R RC-26|Proven|Agent/Team/Org roots, saved Task exact assignment, subwork passed. Defaults, forest restore, MR-01..09 and RC-26 on two real nodes passed, including discovery pin, Publisher and both Studio launch sources.|
-|008|Yes|01,08S,08W r2,05NR/IC/IX r4,08D,08 MSP-778-1|Proven|Desktop: writer chosen by copy_planner, other two inherited. Phone: editor chosen, reviewer default. Live, fold, reopened, chevrons, unknown usage note. No invented launches on older call (IMP-33).|
-|009|Yes|01,09|Proven|Shared contract and examples match successful checks; not proof of rendering.|
+|001|Yes|01,02,03,08S; r5 04M/05ER/05IL|Proven|Native/report units plus scoped local roster with unset members, non-team refusal, Codex settings and quota.|
+|002|Yes|03,03N; r5 03/03N|Proven|Both transports reach turn/start gpt-e2e high. Omitted effort null, not definition low; model report default medium. Stored settings from tree.|
+|003|Yes|03 r2,07; r5 03/04P|Proven|Six first-turn arguments and launches; high/high/high vs high/high/low; delayed members after reopening.|
+|004|Yes|02 r2,02M,03,07; r5 04M|Proven|Four-member decisions with blocked Claude report and router sentinel on/off; actual scoped mixed routing bypass, no request/record. Matrix is admission, not four vendor binaries.|
+|005|Yes|01,02,03,04L,04/04R; r5 03/04J/04R|Proven|Five actual saved Task refusals, files and tree unchanged; settings, wrong runtime, signed-out unit and block. RC-09 passed: node plus choice on saved Task with file, Omit node guidance before transfer or new run.|
+|006|Yes|01,03,03N r2; r5 03/03N|Proven|Codex zero blocked with reset then paid credit allowed; native Sonnet without usage accepted and noted.|
+|007|Yes|01,04A,04T,04L,04P/J/M,04R RC-26; r5 04M/J/P/R and 05IS/IA/IH|Proven|Agent/Team/Org roots, saved Task exact assignment, subwork passed. Defaults, forest restore, MR-01..09 and RC-26 on two real nodes passed, including discovery pin, Publisher and both Studio launch sources.|
+|008|Yes|01,08S,08W r2,05NR/IC/IX r4,08D,08 MSP-778-1; r5 03/03N/08D/08|Proven|Desktop: writer chosen by copy_planner, other two inherited. Phone: editor chosen, reviewer default. Live, fold, reopened, chevrons, unknown usage note. No invented launches on older call (IMP-33).|
+|009|Yes|01,09; r5 01|Proven|Shared contract and examples match successful checks; not proof of rendering.|
+|010|Delivery|REQ-011, DEC-012|Pending Delivery|After merge into personal: beta checks, tag, publication, artifacts and notes naming runtime_model. No tag or publication claimed here.|
 
 ## Validation Confidence Scorecard
 |Category|Repository|Final|Evidence, uncertainty and improvement|
 |---|---|---|---|
-|Requirements and AC|90%|95%|All nine now have evidence, including actual launch cards on both surfaces. Model responses intentionally deterministic.|
+|Requirements and AC|90%|95%|All nine software criteria have evidence, including actual launch cards on both surfaces. Model responses intentionally deterministic.|
 |Boundary directness|90%|95%|Scoped MCP and native, stored tree, built peer pair, live and reopened production renderer. Not all model vendors independently exercised.|
 |Cross-boundary realism|90%|95%|Real CLI clients, scripted first turns, actual servers, WS, mobile pairing and Electron. No paid inference or real account exhaustion.|
 |Environment and fixtures|95%|95%|Clean install and unsigned ARM64 package, packaged terminal process, test-owned data and isolated scripted CLI. Other OS and signing runner-only.|
 |Failure, edge, lifecycle|95%|95%|Refusals before writes/transfer, corrected call, router failure, late start, quota fixtures, stops, restore and reload. File preview race tracked separately under FU-005.|
 |User surface|75%|95%|08D and MSP-778-1 exact source labels, icons, keyboard/touch, saved result, fresh open. Phone via actual Chrome mobile viewport, not a physical handset.|
 |Durable coverage|90%|95%|Regression coverage for routing, starts, task assignment, peers, component and phone receipts, plus existing asset gate. Packaged journey is a temporary probe.|
-Repository 625/7 = **89.3%** before integrated views; final **665/7 = 95%** for the approved delegation scenarios. This does not turn the whole-phone failure into a pass. No user-only checks or accepted risks.
+Pre-merge repository 625/7 = **89.3%** before integrated views; final **665/7 = 95%** for the approved delegation scenarios. This does not turn the whole-phone failure into a pass. No user-only checks or accepted risks.
+
+Round 5 reassessment: the same final scores stand for AC-001..009. Rebuilt clients resolve the merge-specific uncertainty about the local icons, both phone replies and receipt rendering. Server execution covers the merged roots and their new application callers. Remaining improvements: additional real provider variants and account states, OS/device coverage and a repeatable packaged UI test. The scope excludes publication, not a waiver of AC-010.
 
 ## Broader Validation Decision
 Required and executed: 07 real Codex/Claude clients with controlled providers; 06 fresh arm64 release commands; 08D packaged Electron; 08 production mobile-shell/Chrome. These close the previous display and packaging gaps. No live vendor calls required by the approved scripted and recorded usage tests. The attachment preview failure is unrelated (CRR-009, FU-005); no remaining material risk requiring broader validation of delegation.
@@ -126,6 +147,8 @@ Round 2 test commit ac3cf237fb. No removals. Paths relative to server tests unle
 
 Round 4 test commit 7654d94991, no removals. autobyteus-web/tests/e2e/mobile-delegated-launches-cases.mjs checks visible glyph change on touch fold and the restored expanded glyph after a fresh open. See also round 3 test commits in Previous result below. Baseline-only cbddc6aef7 updates autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs for MSP-83-5 (below). No product file changed by API/E2E.
 
+Round 5: no new durable edits by API/E2E. CRR-010 reviewed the 14 paths above and in the r3 section. Only autobyteus-web/tests/e2e/{mobile-shell-probe.mjs,mobile-turn-failure-cases.mjs} differ within that set from 2bfccf8753: incoming Configure registration plus integrated MSP-83-5 send gates. Request proportional review of this delta only (CRR-011 already reviewed the resolutions).
+
 ## Dependencies and cleanup
 AGY, Grok and Codex session endpoints scripted; no model spend. Native synthetic vault and canned Anthropic stream, CLI probe loopback SSE and direct RPC. 08W mounts production presentation and indicator with existing mocked navigation/icons, not a full app. Harness teardown closed owned nodes, sockets and data directories. Temporary CLI probe removed; source embedded in API-07.log. Probe homes and generated CLI schema removed. Raw local diagnostics in /tmp/api778.WwySga (private temporary folder); reviewed excerpts in evidence. Existing unrelated report edits and SDK output left alone.
 
@@ -143,7 +166,7 @@ Round 3 durable test changes, no removals (under autobyteus-server-ts/tests):
 API-F03 — AC-008 / REQ-009, Local Fix recommended (implementation_engineer via focused failure-origin review). After the environment restart, 05NR ran Nuxt to completion (7,034 passed, 3 skipped, 2 failed). scripts/__tests__/buildIconBundle.spec.ts:19 and :34 both correctly require the registered local icons to match sources. New DelegatedLaunchList.vue:12 requests heroicons:chevron-up for the expanded team; two and three members start expanded. The committed bundle lacks it. plugins/01.localIcons.client.ts registers this bundle in every build and aborts online requests. API-05IC reproduces independently; API-05IX shows up false vs down true, up true after in-memory generation, and byte equality after removing just that one entry. No claim that text, clicks or persistence fail. Regenerate with pnpm -C autobyteus-web icons:build, check only the intended change, rerun icons:check, the affected Nuxt spec and registry, then complete 06/08. Do not mask with remote fetching or weaken the spec. Cumulative successful-test review waits for a passing round.
 
 
-## Latest authoritative result — Pass (API-REV-004)
+## Pre-merge result — Pass (API-REV-004)
 
 All nine critical criteria proven. 95% scoped confidence. CRR-009 confirmed FU-005 is outside the ticket. All original failures remain visible in Cases. No product or test delta since ee4428fb58, only review documents; no repeated checks or new validation round.
 API-F03 resolved: 05IC, 05IX and 05NR passed first. Verified committed registry loads both chevrons, matches generated bytes, 3/3 in formerly failing spec. API-06C/I/06/V: new clone, frozen install alone, unsigned macOS ARM64 DMG/ZIP, Prisma engine and client, staged and bundled terminal helpers, successful Electron Node spawn. API-08D real packaged app from this build; owned ports, HOME, backend, skill, scripted CLI. Keyboard composer request without runtime, three local tools, exact SVG paths up/down/up and three provenance rows live and after reload from a folded list. Screenshot and saved receipt agree. Stopped isolated instance by ID, data removed and instance gone from list.
@@ -156,3 +179,13 @@ API-08 ran the entire default phone probe at 7654d94991 (150 executed, 148 passe
 - 08T/08T2 reproduced the race on the real trigger by scheduling overlapping I/O only. Details in API-08T2-r4.log, including reproduction steps and matching timing trace. 08T immediate viewer tap got 500 ENOENT on draft image; 08T2 thumbnail itself got 500 ENOENT, finalize succeeded, no final image fetch, zero thumbnails, four chips and identical timeout. Server context-files.ts:159–162 resolves the draft, then separately stats/opens it; context-file-finalization-service.ts moves it in between. Pending send shows the draft before agentRunStore.ts:217–228 updates it. UserMessage.vue:151–171 remembers failure by ID; contextAttachmentModel.ts:191 uses storedFilename unchanged across phases. No changes vs a8d348cd22 in those paths or test, no delegation on the isolated epsilon run. No separate base run claimed (Rule 9). Timing observer and hooks removed, no product writes. Recommended owner: separate file lifecycle and conversation preview Task; sent FU-005 urgently to Solution Designer. No full-suite repeat.
 - All DEC-011 stages executed serially with loads in Cases. No unresolved 778-specific check. Test-review decision: request cumulative proportional review of all 14 API/E2E test paths before delivery (task_size=Large, architectural_risk=High).
 Cleanup: removed the private fresh clone (including package outputs) and desktop scratch home after recording the verification, screenshots and stop/list result. No residual diagnostic hook or active session.
+
+## Latest authoritative result — Pass (API-REV-005)
+
+**DR-001, integrated at 37dc681805.** AC-001..009 proven, 95% scoped confidence. AC-010 pending Delivery. No new product or test changes by API/E2E. No open delegation failure; API-F01..03 remain resolved, API-F04 remains the unrelated FU-005 per CRR-009. No whole-suite repeat.
+
+- **Integrated gates:** IR-006 records the parent comparisons (264 own, 908 incoming, seven shared), resolved assets and gate. IMP-37 strict against target/base origin/personal 441b6f8666 at ddab42d541 has zero new reciprocal pairs. Retain the four reviewed changes: three focused files, depth 1 runtime report edges, depths 2/3 runtime-choice joining existing consumers. IMP-38/40..45 cover hygiene, licensing, assets, fresh prerequisites, both typechecks, 654 reached tests and contract dist. Reused because ddab42d541..37dc681805 changes tickets only. Prior fresh-clone packaging, real CLI clients with controlled providers and unaffected suites stand at their original revisions.
+- **Production mobile:** 5/5. MSP-778-1 exact stored launches and source text before/after reopen, touch fold and both glyphs. MSP-83-5 released A Continue first then B Switch first on separate turns; the winner in each got accepted, the other already_continued, exactly one continuation each time. MSP-781-6 and 789-1/2 passed including Configure at 390 and 360, validation refusal then successful save. Frontend exited, zero servers left, test data removed.
+- **Packaged desktop:** rebuilt unsigned personal ARM64; repeated the isolated r4 probe. Live and reopened lists match three stored launches; writer chosen, lead and review inherited. Keyboard fold and up/down/up glyphs passed. Isolated instance stopped by ID, data removed, absent from list; scratch HOME moved to Trash. No signing or beta publication.
+- **Server:** 136 passed across 17 files, 3 skipped. Six own files: 93 passed, including first-turn high/high/high vs high/high/low after restore, five saved Task refusals and corrected assignment, and 61/61 peer tests in one session (including RC-09/26). Defaults/lazy activation/forest restore: 8 passed. Skips: EXC-006 lacks a real trigger (unit-covered), EXC-008 and the Org Claude case require live inference. Incoming: 35 passed including both startup migrations, conversation stop/failure/background/idle/reopen/restart, application launch and import, standalone and native/MCP listing. No live vendor calls required by the merge; no risk waiver.
+- **Next integration:** during validation origin/personal moved to a8269cb0ed (SDK 0.4.0, seven paths, no path overlap with the ticket). Not in the tested merge. Delivery to check the latest target, reached SDK/application paths, strict cycles and pre-tag gates on its integrated state.
