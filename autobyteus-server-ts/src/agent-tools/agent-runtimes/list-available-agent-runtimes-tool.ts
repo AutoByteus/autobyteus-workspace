@@ -26,8 +26,9 @@ export class AutoByteusListAvailableAgentRuntimesTool extends BaseTool<unknown, 
   static getDescription() { return LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION; }
   static getArgumentSchema() { return buildListAvailableAgentRuntimesParameterSchema(); }
 
-  protected async _execute(): Promise<string> {
-    const report = await listAvailableAgentRuntimes();
+  protected async _execute(_context: unknown, args: Record<string, unknown> = {}): Promise<string> {
+    const report = await listAvailableAgentRuntimes(undefined, args.runtime);
+    if (typeof report === "string") throw new Error(report);
     if (!report) throw new Error(LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE);
     return toToolResultJson(report);
   }
