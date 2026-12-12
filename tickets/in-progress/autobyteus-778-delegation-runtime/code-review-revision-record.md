@@ -10,6 +10,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-002 | code-review-report.md | Implementation Review, round 2 / IR-002 Local Fix | Fail | Pass (10.0) | CR-001, CR-002, CR-003, CR-004 (all resolved) |
 | CRR-003 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-001 API-F01 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-005 |
 | CRR-004 | code-review-report.md | Implementation Review, round 4 / IR-003 Local Fix | Fail (CRR-003) | Pass (10.0) | CR-005 (resolved) |
+| CRR-005 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-002 API-F02 | Pass | Fail — Local Fix (implementation), category 11 at 8 | CR-006 |
 
 ## Revision Entries
 
@@ -119,3 +120,28 @@ CR-001..CR-004 stay resolved (product unchanged since d954513e5a).
 - Material score or classification changes: category 1 8 → 10; overall 9.8 → 10. Large / High unchanged.
 - Recommended recipient: API/E2E; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: API-08W rerun and the DEC-011 heavy gates (build, typechecks, full suites, two-node run, packaged desktop and phone) are still pending.
+
+### CRR-005 — Failure-origin review of API-F02 (server typecheck baseline lower counts)
+
+- Canonical review report updated: `code-review-report.md` (failure context, CR-006, latest result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 5
+- Review scope: API-10B/10C evidence, `scripts/typecheck-gate/run-typecheck-gate.mjs` pass condition, TESTING.md server typecheck row, branch diff of the five files and `typecheck-baseline.json`, IMP-22's type evidence
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; API-F02 (API-10B/10C)
+- Relevant solution revision IDs: SR-007, DEC-011
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-004)
+- Current authoritative result: `Fail` — Local Fix (implementation)
+- What changed in the review result and why: the evidence is valid. The comparison is the project's own, with git inputs, and the base matches. The branch lowers test-file type errors in five files it changed without shrinking the baseline, and the gate fails on lower counts. IMP-22 checked only for higher counts. Minor review gap: I accepted "within baseline" as the type evidence. I ran nothing: the evidence settles it, and load was 62.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+CR-001..CR-005 stay resolved (API-08W-r2 passes on 89bbac4d37).
+
+- New or remaining finding IDs: CR-006 (Medium, cat. 11)
+- Material score or classification changes: category 11 10 → 8; overall 10 → 9.8. Large / High unchanged.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the full update needs a whole-package typecheck, which DEC-011's load rule governs; other files may move too in the full run.
