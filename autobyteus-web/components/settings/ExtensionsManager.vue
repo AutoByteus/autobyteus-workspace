@@ -49,7 +49,6 @@
             <EngineUpdateSteps
               v-if="item.provides === 'computer-engine' && item.updateFailure"
               :version="item.updateFailure.version"
-              :installed="item.installedVersion ?? ''"
             />
           </template>
           <template #after-page>

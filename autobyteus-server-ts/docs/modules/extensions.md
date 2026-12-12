@@ -192,9 +192,12 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
   `package.new/` beside an installed `package/` too, each after its staged server part's `stop(ctx)` (autobyteus-770;
   nothing when `state.json` cannot be read; each under the extension's own lifecycle lock, so a running Install is
   never touched). **Update:** the same, with
-  the old package kept until the swap; a failed update keeps the old version running ("Update to x failed: …"), and the
-  item carries it as `updateFailure: { version, message }` (the version tried, the error's text) until an Update starts
-  or a Remove (autobyteus-808 C-J). **Remove:**
+  the old package kept until the swap; a failed update keeps the old package ("Update to x failed: …"), and the
+  item carries it as `updateFailure: { version, message }` (the version tried, the error's text) until an Update or an
+  Install starts, or a Remove (autobyteus-808 C-J, SR-025). The swap (`swapIn`): a refused publish renames
+  `package.old` back and fails the Update (an error naming both when that fails too: no `package/` then, so the item
+  offers Install); a `package.old` that cannot be deleted after the publish is only noted in the log line
+  ("…installed; the earlier package's folder could not be deleted: …"), and the next swap deletes it first. **Remove:**
   stop, delete the `ctx.shortDir` of a `computer-engine` provider, then `<id>/`, then its entry. Update and Remove go on
   only when the server part's `stop(ctx)` finished within its 5 s: otherwise Remove deletes nothing and refuses with
   `EXTENSION_STOP_FAILED` ("<name> could not be stopped, so nothing was removed: try again."), Update keeps the installed
@@ -286,11 +289,14 @@ Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx
 `ctx.dir`, no administrator password. Install
 downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the
 machine up offline; the stamp `engine.json` (`{ pins: { lima, cli, engine }, image: { file, sha256 } }`: the programs
-set up and the image the machine was made from) is written last, so an install cut short is cleared at the next one.
+set up and the image the machine was made from) is written last, so an install cut short is cleared at the next one;
+every stamp write is a temporary file renamed over it, so a write cut short leaves the earlier stamp.
 An Update keeps the machine, its disk and the kept computers' volumes (autobyteus-808): it downloads only the changed
 programs, puts Lima and the Docker CLI in place beside the old ones and renames them over, and for a newer Docker
-Engine starts the machine without shared folders, replaces Docker in it and stops it; the stamp last, so an Update cut
-short is done again by the next one, and one whose download fails leaves the old machine working. A new Ubuntu image
+Engine starts the machine without shared folders, replaces Docker in it and stops it. Before the first replacement the
+stamp marks the programs being replaced `"replacing"` (SR-025), so no version reads as set up ("Not set up: update it
+again in Settings → Extensions.") until the full stamp, last; an Update cut short is done again by the next one, and
+one whose download fails leaves the old version working. A new Ubuntu image
 applies only to a new install. Core starts it with the first computer and stops
 it after the last ([computers.md](./computers.md#the-computer-engine)). Package: `AutoByteus/autobyteus-extensions`,
 `computer-engine/`.

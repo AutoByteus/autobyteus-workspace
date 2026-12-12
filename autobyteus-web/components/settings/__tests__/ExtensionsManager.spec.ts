@@ -120,16 +120,17 @@ describe('ExtensionsManager', () => {
       return wrapper
     }
 
-    it('shows the steps with the version it tried and the version that stays', async () => {
+    it('shows the steps with the version it tried, promising nothing about the installed one (SR-025)', async () => {
       const wrapper = await show([engine({ version: '1.0.1', message: 'The virtual machine did not start' })])
       const steps = wrapper.get('[data-testid="engine-update-steps"]')
       expect(steps.attributes('role')).toBe('alert')
-      expect(steps.text()).toContain('The update to 1.0.1 did not finish. Nothing was deleted: the Computer Engine 1.0.0 and your computers work as before.')
+      expect(steps.text()).toContain('The update to 1.0.1 did not finish. Nothing was deleted: your computers and their files are kept.')
       expect(steps.findAll('li').map((li) => li.text())).toEqual([
         'Press Update again.',
         'If it fails again, restart this computer, then press Update again.',
-        'If it still fails, keep using 1.0.0: everything works as before. When you ask for help, copy the line above.',
+        'If it still fails, copy the line above when you ask for help.',
       ])
+      expect(steps.text()).not.toContain('1.0.0')
     })
 
     it('shows no steps without a failed Update, nor for another extension that has one', async () => {

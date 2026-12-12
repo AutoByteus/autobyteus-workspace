@@ -170,3 +170,42 @@ changed the code.
   reviewer commits `acbe44fbdc`, `4c529d47c2`); CR-7 resolved. CR-8 (Low): `ExtensionUpdateFailureGql` was placed
   between `ExtensionItemGql`'s doc comment and its class; the comment moves back with the next change to that file.
   The `notice` slot was in the design's mapping; this entry's "a file not in the mapping" was wrong.
+
+### IR-005 — SR-025: update-failure recovery (the stamp's marker, atomic writes, the publish restore)
+
+- Triggering role, report path, and round: Architecture Reviewer (`/architecture_reviewer`) ARCH-REV-003 Pass of
+  SR-025 / DEC-043 (`dd98ab1d03`; record `9b4e045e34`), from the Linux team's review AR27-005 and AR27-006;
+  `<ticket>/design-review-report.md` Round 3 (implementation notes 6, 7), round 5.
+- Triggering finding IDs: AR27-005 (a mid-update failure could leave a stamp certifying a replaced program; a torn
+  stamp would delete the machine), AR27-006 (a refused publish left no package; a leftover `package.old` failed a
+  successful Update).
+- Classification: design revision implemented. Prior result: IR-004, code review Pass (CRR-006; CR-8 Low open).
+  Current result: implemented; ready for code review, then API/E2E.
+- Related solution revision IDs: SR-025 (DEC-043). Architecture review: ARCH-REV-003 (Pass). Code review: N/A (CR-8
+  stays open: `api/graphql/types/extensions.ts` is not changed this round). API/E2E: N/A. Delivery: N/A.
+- Approved behavior or requirement IDs affected: REQ-026, AC-027; C-D (the stamp's rule), C-J (publishing), DS-015,
+  UXJ-008.
+- Implementation delta:
+  - Package (`autobyteus-extensions` `7990933`): `writeStamp(ctx, stampPins, image)` writes `engine.json.tmp` and
+    renames it over `engine.json`. `updateInPlace` writes the marker once, after the downloads (they are `install`'s,
+    before it) and before the first `placeProgram` or the engine's `instanceYaml` rewrite and VM start: the changed
+    programs `"replacing"` (`REPLACING`), the others and `image` kept; the full stamp last as before. `setUp` and the
+    final write pass `ownPins`. `index.mjs` 589 effective lines (bound 600). Tests: the Docker-step test now expects
+    the marker; new: cut short between a program's two renames, engine-only boot failure (the fake `limactl` copies
+    the stamp it finds at the kept machine's boot), the stamp replaced by rename with a torn `.tmp` ignored. README:
+    the in-place update and the marker (it still described 770's recreate-on-update).
+  - Core: `extension-package-installer.ts` `swapIn` returns `PackageSwap {leftover}`; a refused publish renames
+    `package.old` back and rethrows, or throws "<publish error>; the earlier package could not be put back either:
+    <restore error>"; `withLeftover(line, swap)` formats the warning. `extension-manager.ts`: `prepareAndPublish`
+    (was `stageAndPrepare`) ends with `swapIn`; `runUpdate`/`runInstall` log through `withLeftover`; `install` deletes
+    `updateFailures`. 500 effective lines. Tests: `extension-parts.test` (three outcomes), `extension-manager.test`
+    (refused publish, leftover, double failure then Install). Doc: `docs/modules/extensions.md`.
+  - Web: `EngineUpdateSteps.vue` takes `version` only; `updateFailed.title` revised, `updateFailed.help` replaces
+    `keep` (en, zh-CN, the design's Guidance texts); `ExtensionsManager.vue` passes no `installed`. Specs updated;
+    `docs/settings.md`.
+- Changed files or areas: the files named above; the handoff and this record.
+- Local validation and result: IMP-40…IMP-46, all Pass. Each new or changed test fails on the code before this round
+  (package 4 of 63 on `d2bf61e`; core 7 on `1d60a83c3a`'s installer and manager; the Install clear alone by removing it).
+- Next recipient or routing: `get_handoff_rules` (Large/High implementation → code review).
+- Remaining limitations or risks: the crash points are proved with scripted `limactl`/`docker` and spied `fs` calls;
+  the real VM's are API/E2E's. Design note 7 (no failure line after a double failure) is as accepted.

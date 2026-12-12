@@ -3,7 +3,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 import enSharedFoldersMessages from '../en/sharedFolders';
 import zhCnSharedFoldersMessages from '../zh-CN/sharedFolders';
 
-const KEYS = ['title', 'again', 'restart', 'keep'].map((step) => `computerEngine.updateFailed.${step}`);
+const KEYS = ['title', 'again', 'restart', 'help'].map((step) => `computerEngine.updateFailed.${step}`);
 const placeholders = (text: string) => [...text.matchAll(/{{(\w+)}}/g)].map((match) => match[1]).sort();
 
 describe('The steps after a failed Update of the Computer Engine (autobyteus-808 C-J)', () => {
@@ -15,7 +15,10 @@ describe('The steps after a failed Update of the Computer Engine (autobyteus-808
       expect(zh[key], key).toBeTruthy();
       expect(placeholders(zh[key]!), key).toEqual(placeholders(en[key]!));
     }
-    expect(placeholders(en['computerEngine.updateFailed.title']!)).toEqual(['installed', 'version']);
-    expect(placeholders(en['computerEngine.updateFailed.keep']!)).toEqual(['installed']);
+    // SR-025: the steps name only the version tried; they promise nothing about the installed one.
+    expect(placeholders(en['computerEngine.updateFailed.title']!)).toEqual(['version']);
+    for (const step of ['again', 'restart', 'help']) expect(placeholders(en[`computerEngine.updateFailed.${step}`]!)).toEqual([]);
+    expect(en['computerEngine.updateFailed.keep']).toBeUndefined();
+    expect(zh['computerEngine.updateFailed.keep']).toBeUndefined();
   });
 });

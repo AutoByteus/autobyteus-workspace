@@ -7,32 +7,34 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 
 - Upstream review applicability and handoff-rule result: Large / High → independent architecture review selected;
   ARCH-REV-002 Pass (`/architecture_reviewer`). SR-019 (option A) from `/solution_designer` during implementation.
+  SR-025 passed ARCH-REV-003 (`dd98ab1d03`, recorded `9b4e045e34`), the founder's design approval under his rule.
 - Requirements doc: `<ticket>/requirements-doc.md`
 - Investigation notes: `<ticket>/investigation-notes.md`
-- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-024)
+- Solution revision record: `<ticket>/solution-revision-record.md` (SR-001…SR-025)
 - Design spec: `<ticket>/design-spec.md`
 - Supplemental task artifacts: `<ticket>/shared-folders-flow.md` (SR-016); the Product Team's UI/UX spec and mock
   (`autobyteus-web-design`, `tickets/done/shared-folders-808/ui-ux-spec.md`, branch `design/shared-folders-808` at
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
-- Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001, ARCH-REV-002)
-- Triggering rework report: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
+- Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001…ARCH-REV-003)
+- Triggering rework report: SR-025 / DEC-043 (the Linux team's review AR27-005, AR27-006; ARCH-REV-003 Pass, its
+  implementation notes 6 and 7 in `design-review-report.md` Round 3). Round 4: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
   Impact; failure-origin review of API/E2E F-808-2, at `a17ddc74bc` on `codex/autobyteus-808-api-e2e`). Earlier: CRR-003
   CR-6 (round 3), CRR-001 CR-1…CR-5 (round 2).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Design revision` (round 4, after SR-024; round 3 after CRR-003; round 2 after CRR-001)
+- Implementation cycle: `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-004` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6)
-- Related solution revision IDs: SR-001…SR-024 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
-  Update's steps)
-- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
+- Current implementation revision ID: `IR-005` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024)
+- Related solution revision IDs: SR-001…SR-025 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
+  Update's steps; SR-025 / DEC-043: update-failure recovery)
+- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
   IR-004 at `1509763a63`; CR-7 resolved; one Low, CR-8, open: see Known Risks)
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-7 (this round, through SR-024); CR-6 (round 3); CR-1…CR-5 (round 2)
+- Triggering finding IDs: AR27-005, AR27-006 (this round, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -108,6 +110,9 @@ code review checks it against 580.** Its labelled sections, in order: 1 pins and
 | UC-021 (DS-011), DS-016b | Delete, and the engine's Remove once it succeeded, take the computer's node out of the desktop's list (CR-2) | `managedComputersStore.confirmDelete` / `confirmRemoveEngine` → `useControlledComputerNodes.forget` → `nodeStore.removeRemoteNode`; `ExtensionDialogs.vue` routes the engine's Remove | Store, composable, dialog specs; rendered R6e |
 | UC-016, UC-001 (C-E) | An unknown image refuses `COMPUTER_IMAGE_UNKNOWN`; another pull failure states the daemon's reason once (CR-1) | `ComputerDocker.pullImage` (a refused pull's `message`) → `ComputerImagePulls.prepare` | `computer-docker-pull.test.ts` (scripted socket) |
 | REQ-026, AC-027, UXJ-008 (SR-024, DEC-042, C-J; CR-7) | Every failed Update of the Computer Engine shows the retry steps under the card's error line; `message` keeps "Update to x failed: …" for every extension | server `ExtensionManager` `runUpdate` catch → `updateFailures.set(id, {version, message})` (cleared at the Update's start and on Remove, as before) → item `updateFailure` → GraphQL `ExtensionUpdateFailureGql` → web fragment `updateFailure { version message }` → `ExtensionsManager.vue` → `ExtensionCard` `notice` slot → `EngineUpdateSteps.vue` (`provides === 'computer-engine'` and `updateFailure`) | `extension-manager.test` (set, cleared by the next Update and by Remove, `message` unchanged); `ExtensionsManager.spec` (shown with both versions, hidden for null and for another extension); `engineUpdateStepsCatalog.spec` (zh-CN keys and placeholders); rendered R11, R11z |
+| REQ-026, C-D, DS-015 (SR-025, AR27-005) | The stamp never certifies a program that may already have been replaced; a stamp write is atomic; the next install converges without deleting the machine | package `updateInPlace`: after the downloads, before the first `placeProgram` or (engine only) the `instanceYaml` rewrite and VM start, `writeStamp` with each changed program `"replacing"`, the others and `image` kept; full stamp last. `writeStamp`: `engine.json.tmp` renamed over `engine.json` | package tests (IMP-40): Docker step fails (all three marked; every version not set up; `start` refused; retry converges, no delete); cut short between a program's two renames (Lima and CLI marked; retry converges); engine only, the VM does not boot (the stamp at boot already marked; retry boots and finishes); the stamp replaced by rename, a torn `.tmp` ignored. All four fail on `d2bf61e` |
+| REQ-026, C-J (SR-025, AR27-006) | A refused publish puts the earlier package back and fails the Update; publish and restore both refused: one error naming both, no `package/`, Install offered; a `package.old` that cannot be deleted after the publish is only a warning; Install clears `updateFailure` | core `ExtensionPackageInstaller.swapIn` → `PackageSwap {leftover}`; `withLeftover` formats the log line; `ExtensionManager.prepareAndPublish` (was `stageAndPrepare` + the callers' `swapIn`) → `runUpdate`/`runInstall` log `withLeftover(…)`; `install` deletes `updateFailures` | `extension-parts.test` (the three outcomes, the next swap deleting the leftover); `extension-manager.test` (refused publish: failure on the item, 1.0.0 started again; leftover: Update succeeded, warning logged; double failure: `notInstalled` with no failure, Install clears it). The seven fail on the old code; the Install clear alone was proved by removing it |
+| REQ-026, UXJ-008 (SR-025) | The steps no longer promise the installed version works | `EngineUpdateSteps.vue` prop `version` only; keys `updateFailed.title` (revised), `again`, `restart`, `help` (replaces `keep`), en and zh-CN | `ExtensionsManager.spec`, `engineUpdateStepsCatalog.spec` (no placeholder but `version`; `keep` gone); rendered R11, R11z (IMP-46) |
 | UIS-006 → VIS-049, VIS-052 (SR-020, DEC-039) | Another node's window with no agents names the node and offers New agent; this computer's window and a search with no matches unchanged | `AgentList.vue` empty branch → `NodeAgentsEmpty.vue` (`nodeStore.getEntryById(windowNode.entryId)`), `create` → `navigate {view: 'create'}` | `AgentList.spec`; rendered R10 |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -152,6 +157,14 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   memory like `updateFailures` before it: a server restart forgets the failure and its steps (as it forgot the
   message). `extension-manager.ts` is now exactly 500 effective lines (497 before): the next addition there needs a
   split.
+- Round 5 (SR-025): `extension-manager.ts` stays at 500 effective lines: `stageAndPrepare` became `prepareAndPublish`,
+  which ends with the publish, so `runUpdate` and `runInstall` each lost their own `swapIn` line, and the two lines this
+  round adds (Install's clear, the publish's return) fit. The leftover's log text lives with the installer
+  (`withLeftover`), the publish's owner. The extensions README still described 770's rule (an Update deletes and
+  recreates the machine); corrected in this round with the marker.
+- After a double publish failure the in-memory `updateFailures` entry stays until the Install clears it; the item
+  shows none meanwhile (`notInstalled`, design note 7). The failed Update's log line still ends "the installed version
+  stays" there, which is not true without `package/`; the error before it names both refusals.
 - CRR-006 CR-8 (Low, open): in `src/api/graphql/types/extensions.ts` the new `ExtensionUpdateFailureGql` sits between
   `ExtensionItemGql`'s doc comment and its class (lines 15-24). The comment moves back above `ExtensionItemGql` with
   the next change to that file, as the reviewer asked.
@@ -191,7 +204,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   `NodeAgentsEmpty.vue` 26. Round 3: `computer-engine.ts` 146; the package's `index.mjs` 580 effective
   lines, at SR-019's bound of 580 (+10 for CR-6). Round 4: `extension-manager.ts` 500 (497 before, at the guardrail),
   `ExtensionCard.vue` 229, `api/graphql/types/extensions.ts` 129, `ExtensionsManager.vue` 124,
-  `extension-item.ts` 56, `types/extensions.ts` 47, `EngineUpdateSteps.vue` 19.
+  `extension-item.ts` 56, `types/extensions.ts` 47, `EngineUpdateSteps.vue` 19. Round 5: the package's `index.mjs` 589
+  (bound 600, SR-025); `extension-manager.ts` 500; `extension-package-installer.ts` 88; `ExtensionsManager.vue` 123;
+  `EngineUpdateSteps.vue` 21.
 - Round 4: `components/settings/extensions/ExtensionCard.vue` gained the `notice` slot (one line, under its message
   line), as the design's file mapping names it (`design-spec.md` ExtensionCard row, "the `notice` slot under the message
   line"); the round's first handoff called this a deviation by mistake (CRR-006). The zh-CN key check is in
@@ -229,6 +244,8 @@ commit tested is the working tree over each repository's base, committed unchang
 - `autobyteus-skills`: `c30007e` on `9473526`.
 - Round 4 (IMP-33…IMP-39): `autobyteus-workspace-superrepo` the commit that carries IR-004, on `3a6ac7441b`. The
   extensions and skills repositories are unchanged this round.
+- Round 5 (IMP-40…IMP-46): `autobyteus-workspace-superrepo` the commit that carries IR-005, on `9b4e045e34`;
+  `autobyteus-extensions` `7990933` (IMP-40 ran on its working tree, committed unchanged). Skills unchanged.
 
 | ID | Check | Code exercised | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -266,6 +283,13 @@ commit tested is the working tree over each repository's base, committed unchang
 | IMP-36 | Web `pnpm typecheck` (round 4, after the spec move) | as IMP-25 | **Pass**: production 0, test files 85 in 35 = baseline | `IMP-36-web-typecheck.log` |
 | IMP-37 | Web guards (round 4) | as IMP-26, with the new keys and component | **Pass**. Its first run failed `guard:localization-boundary` (the zh-CN check imported the message files from `ExtensionsManager.spec`); the check moved to `localization/messages/__tests__/`, the failed log was replaced by the rerun | `IMP-37-web-guards.log` |
 | IMP-38 | Web focused specs (round 4), `--maxWorkers=2` | ExtensionsManager, ExtensionCard, ExtensionDialogs, extensionsStore, all `localization/messages/__tests__` and `localization/runtime/__tests__`, the literal audit, settings page, the two computer stores, ComputersPanel | **Pass**, 25 files, 136 tests | `IMP-38-web-focused-specs.log` |
+| IMP-40 | Extensions `npm test` (round 5) | the package with the marker and the atomic stamp | **Pass**, 63/63; the four new or changed update tests fail on `d2bf61e`'s `index.mjs` (59/63, shown in the round, not kept as a log) | `IMP-40-extensions-node-test.log` |
+| IMP-41 | Server `pnpm typecheck` (round 5) | src and tests | Pass (production 0; test files 869 in 283 = baseline) | `IMP-41-server-typecheck.log` |
+| IMP-42 | Server units and guards (round 5), `--maxWorkers=4` | as IMP-35 | **Pass**, 140 files, 1068 tests | `IMP-42-server-extensions-computers-units-and-architecture.log` |
+| IMP-43 | Web `pnpm typecheck` (round 5) | as IMP-36 | **Pass**: production 0, test files 85 in 35 = baseline | `IMP-43-web-typecheck.log` |
+| IMP-44 | Web guards (round 5) | as IMP-37 | Pass | `IMP-44-web-guards.log` |
+| IMP-45 | Web focused specs (round 5) | as IMP-38 | **Pass**, 25 files, 136 tests | `IMP-45-web-focused-specs.log` |
+| IMP-46 | Rendered self-check (round 5) | R1–R10; R11, R11z with the revised steps (only the version tried; no installed version) | **Pass**, R1–R11z | `IMP-46-render/` |
 | IMP-39 | Rendered self-check (round 4) | R1–R10 again; R11: the failed Update (en); R11z: its steps in zh-CN in a 760 px window | **Pass**, R1–R11z; script `IMP-39-render/render.mjs` | `IMP-39-render/` |
 
 Each log's header gives its load at the start (36 to 88). The founder said not to wait for the load; checks ran one
@@ -277,6 +301,10 @@ changed `computer-docker.ts`'s pull, a type nobody used and a comment. Electron 
 (IMP-01) are unchanged. Round 4 reran what SR-024 reaches: the server's extensions module (and the units around the
 engine role, the API types and the guards), its typecheck; the web codegen, typecheck, guards, the specs around the
 extensions card and the localization catalogs, and the rendered check. The package, Electron and skills are unchanged.
+Round 5 reran what SR-025 reaches: the package's tests; the server's extensions module with the same units around it,
+its typecheck; the web's typecheck, guards, the same focused specs and the rendered check. No GraphQL field changed, so
+no codegen. Electron and skills unchanged. The load was 31 to 143 this round (the architecture reviewer's message
+restates "none above load 20"; the founder's earlier word to not wait for the load was followed, one heavy run at a time).
 
 - Base merged this round: `No`
 - Not run, and why: the live suites under `autobyteus-server-ts/tests/e2e/computers/` and
@@ -305,6 +333,9 @@ extensions card and the localization catalogs, and the rendered check. The packa
   VIS-052), and New agent opens the create view. The create view's own data (MCP servers, tools, skills) is not in the
   fixture, so `R10b` shows Nuxt's error page for `GetMcpServers`: the create view was mounted; its content is not this
   ticket's and was not rendered here.
+- Round 5 (IMP-46, `R11a`, `R11b`): the title now says "Nothing was deleted: your computers and their files are kept.",
+  step 3 "If it still fails, copy the line above when you ask for help."; no installed version anywhere in the box (en,
+  and zh-CN at 760 px). Inspected by eye; nothing needed polish.
 - Round 4 (IMP-39, screenshots `R11a-update-failed-steps-en.png`, `R11b-update-failed-steps-zh-narrow.png`): the
   fixture node answers the engine with `updateFailure {1.0.1, model download failed}`; the card shows its message line
   "Update to 1.0.1 failed: model download failed", then the amber box (`role="alert"`) with the title naming 1.0.1 and
@@ -333,6 +364,10 @@ extensions card and the localization catalogs, and the rendered check. The packa
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
+- SR-025 (with SR-024): on a real engine, a failed in-place Update after its marker leaves the engine "Not set up:
+  update it again" (status and start), the VM and kept computers intact, and Update again converges; a failure before
+  the marker (a download) leaves it working. A refused publish (hard to provoke for real; unit-proved) and a leftover
+  `package.old` are core's.
 - SR-024 first: on a real engine, a failed in-place Update (F-808-2's SKL-11) shows its error line and the steps;
   pressing Update again clears them while it runs; a successful retry leaves no steps; Remove clears them.
 

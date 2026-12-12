@@ -6,7 +6,7 @@ import { notAvailableText, roleUnavailableReason, unavailableReason, type Extens
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
 import type { ExtensionItem, ExtensionList, ExtensionProgress, ExtensionUpdate, ExtensionUpdateFailure } from "../domain/extension-item.js";
-import type { ExtensionPackageInstaller } from "../packages/extension-package-installer.js";
+import { withLeftover, type ExtensionPackageInstaller, type PackageSwap } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
 import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
 import {
@@ -115,6 +115,7 @@ export class ExtensionManager {
         throw new ExtensionError("EXTENSION_ALREADY_INSTALLED", `${entry.name} is already installed.`);
       }
       this.installFailures.delete(id);
+      this.updateFailures.delete(id);
       this.operations.set(id, { kind: "install", progress: { message: `Downloading ${entry.name} ${entry.version}`, percent: null } });
       void this.runInstall(entry);
     });
@@ -422,13 +423,12 @@ export class ExtensionManager {
       await this.unload(id);
       await fs.mkdir(this.deps.store.dataDir(id), { recursive: true });
       this.deps.log.append(id, `install: ${id} ${entry.version} from ${entry.packageUrl}`);
-      await this.stageAndPrepare(entry, staged);
-      await this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
+      const swap = await this.prepareAndPublish(entry, staged);
       // One extension per role is on (autobyteus-661): another one already providing it leaves this one off.
       const holder = await this.otherProviderOf(id);
       await this.deps.store.update((states) => { states[id] = { enabled: !holder }; });
-      this.deps.log.append(id, holder ? `install: ${id} ${entry.version} installed; left off: ${holder} already provides its role`
-        : `install: ${id} ${entry.version} installed and turned on`);
+      this.deps.log.append(id, withLeftover(holder ? `install: ${id} ${entry.version} installed; left off: ${holder} already provides its role`
+        : `install: ${id} ${entry.version} installed and turned on`, swap));
       installed = !holder;
     } catch (error) {
       this.installFailures.set(id, errorMessage(error));
@@ -451,9 +451,8 @@ export class ExtensionManager {
       // The installed version stays, and its part loaded, not started again (DS-004 step 5): a later attempt stops it.
       if (!stopped) throw new ExtensionError("EXTENSION_STOP_FAILED", `${entry.name} could not be stopped`);
       this.deps.log.append(id, `update: to ${entry.version} from ${entry.packageUrl}`);
-      await this.stageAndPrepare(entry, staged);
-      await this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
-      this.deps.log.append(id, `update: ${id} ${entry.version} installed`);
+      const swap = await this.prepareAndPublish(entry, staged);
+      this.deps.log.append(id, withLeftover(`update: ${id} ${entry.version} installed`, swap));
     } catch (error) {
       this.updateFailures.set(id, { version: entry.version, message: errorMessage(error) });
       this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}; the installed version stays`);
@@ -465,8 +464,8 @@ export class ExtensionManager {
     if (stopped && (await this.deps.store.read())[id]?.enabled === true) this.startInBackground(id);
   }
 
-  /** Download and check into `package.new/`, then the extension's own `install(ctx)` from there, with progress. */
-  private async stageAndPrepare(entry: ExtensionCatalogEntry, staged: string): Promise<void> {
+  /** Download and check into `package.new/`, the extension's own `install(ctx)` from there with progress, then publish. */
+  private async prepareAndPublish(entry: ExtensionCatalogEntry, staged: string): Promise<PackageSwap> {
     const { id } = entry;
     await this.deps.installer.stage(entry, staged);
     this.deps.log.append(id, "package verified: its SHA-256 matches the signed list of extensions");
@@ -480,6 +479,7 @@ export class ExtensionManager {
     } finally {
       this.installingParts.delete(id);
     }
+    return this.deps.installer.swapIn(staged, this.deps.store.packageDir(id));
   }
 
   private startInBackground(id: string): void {
