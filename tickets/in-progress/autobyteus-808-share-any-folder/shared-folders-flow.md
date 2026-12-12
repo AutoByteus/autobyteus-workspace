@@ -127,7 +127,7 @@
 - The page reports its height to AutoByteus like the other extensions' pages (contract §5 `{resize}`); today it never does, so "Loading…" stays drawn over it and the frame stays 120 px high (a bug at `autobyteus-extensions@ac4ed3d` `computer-engine/ui/index.html`, fixed in this ticket since it edits this page).
 
 - Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
-- Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
+- Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders it was given, with the access you chose."
 
 ## Restart cost, in numbers
 
