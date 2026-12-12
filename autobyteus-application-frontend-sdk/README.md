@@ -8,7 +8,7 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 - `createApplicationClient(...)`
 - `createApplicationBackendMountTransport(...)`
 - provider-neutral startup states for bootstrap acquisition, application handoff, failure, and disposal
-- schema-agnostic `applicationClient.backend` helpers for GraphQL, routes, queries, commands, and optional custom WebSockets
+- schema-agnostic `applicationClient.backend` helpers for GraphQL, routes, queries, commands, and optional custom WebSockets; `query` and `command` are typed from the backend when the page passes its type (`startApplication<typeof backend>`, `ApplicationClient<D>`, `ApplicationBackendClient<D>`)
 - sibling `applicationClient.notifications.subscribe(listener)` for backend notifications
 - standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
@@ -40,6 +40,25 @@ startApplication({
   },
 })
 ```
+
+### Typed backend calls
+
+Import the backend definition's type (only its type: `import type`, so nothing of the backend is bundled into the page) and pass it to `startApplication`. `query` and `command` then take only the backend's handler names and each handler's declared input, and give its result as JSON brings it: a `Date` becomes a `string`, functions and `undefined` members are dropped (`JsonSerialized`).
+
+```ts
+import { startApplication } from '@autobyteus/application-frontend-sdk'
+import type backend from '../backend/index.js'
+
+startApplication<typeof backend>({
+  rootElement: document.getElementById('app-root'),
+  onBootstrapped: async ({ applicationClient }) => {
+    const leads = await applicationClient.backend.query('listLeads', { limit: 5 })
+    console.log(leads.length)
+  },
+})
+```
+
+Without the type argument, every name and input is accepted and results are `unknown`, as before. The types check the page's code, not the request: the backend still receives whatever arrives. A typed client is accepted wherever a client is taken (`showComputerScreen`, an app's own helpers).
 
 ## Notes
 
