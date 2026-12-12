@@ -1,0 +1,35 @@
+API-10s Sat Dec 12 18:26:42 CET 2026 927801d105 + LR f8313b9 Mac arm64 signed out of old search runtime after slot change; API-10s-signed-out.e2e.test.ts under lead-radar-suites.sh
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:16855) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+New searches use codex_app_server 200
+
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+Search done 6 leads null
+
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+New searches use autobyteus 200
+
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+Test login removed, server restarted
+
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+Chat refusal: The agent couldn't finish
+
+Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.
+
+Try again
+
+stdout | tests/e2e/API-10s-signed-out.e2e.test.ts > API-10s: signed out of the runtime of the old search
+No changes to leads
+
+ ✓ tests/e2e/API-10s-signed-out.e2e.test.ts (1 test) 50125ms
+   ✓ API-10s: signed out of the runtime of the old search  50124ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:26:43
+   Duration  50.42s (transform 70ms, setup 0ms, collect 108ms, tests 50.12s, environment 0ms, prepare 50ms)

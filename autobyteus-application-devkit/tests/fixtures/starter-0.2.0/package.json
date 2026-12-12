@@ -1,0 +1,21 @@
+{
+  "name": "@autobyteus-custom/legacy-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "autobyteus-app pack",
+    "validate": "autobyteus-app validate --package-root dist/importable-package",
+    "dev": "autobyteus-app dev",
+    "dev:studio": "autobyteus-app dev --host studio",
+    "start": "autobyteus-app start"
+  },
+  "dependencies": {
+    "@autobyteus/application-backend-sdk": "^0.2.0",
+    "@autobyteus/application-frontend-sdk": "^0.2.0"
+  },
+  "devDependencies": {
+    "@autobyteus/application-devkit": "^0.2.0",
+    "typescript": "^5.9.3"
+  }
+}

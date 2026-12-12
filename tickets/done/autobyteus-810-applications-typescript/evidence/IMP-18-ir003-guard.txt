@@ -1,0 +1,10 @@
+# macOS (Darwin 25.5.0) arm64, Node 22.23.1; worktree; same scripted agy as IMP-16
+# IMP-18 — guard: the old unconditional write put back in PTY_DRIVER, the 'before Enter' case run once, file restored; commit e0dd1a4823; Sat Dec 12 17:09:17 CET 2026
+ .../tests/application-config-terminal.test.mjs                         | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+not ok 1 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+    OSError: [Errno 5] Input/output error
+# tests 1
+# pass 0
+# fail 1
+restored: 0 changed lines in git diff

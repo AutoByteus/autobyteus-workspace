@@ -1,0 +1,322 @@
+{
+ "MSP-789-1": {
+  "result": "Pass",
+  "seconds": 7.8,
+  "at390": [
+   {
+    "id": "mobile-application-setting-disclosureName",
+    "label": "Your name in the disclosure line",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Not set",
+    "help": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".",
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-draftTone",
+    "label": "Draft tone",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Friendly",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-platforms",
+    "label": "Sites to search",
+    "lines": 1,
+    "labelCut": false,
+    "value": "All 9",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-maxLeads",
+    "label": "Maximum leads per search",
+    "lines": 1,
+    "labelCut": false,
+    "value": "20",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-tavilyApiKey",
+    "label": "Tavily API key",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Saved",
+    "help": "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.",
+    "toggle": false,
+    "switch": false,
+    "lock": true,
+    "input": false
+   }
+  ],
+  "at360": [
+   {
+    "id": "mobile-application-setting-disclosureName",
+    "label": "Your name in the disclosure line",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Not set",
+    "help": "Used in each draft's disclosure, for example \"disclosure: I'm Ryan and I work on Cal.com\". Leave empty to write \"disclosure: I work on <product>\".",
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-draftTone",
+    "label": "Draft tone",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Friendly",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-platforms",
+    "label": "Sites to search",
+    "lines": 1,
+    "labelCut": false,
+    "value": "All 9",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-maxLeads",
+    "label": "Maximum leads per search",
+    "lines": 1,
+    "labelCut": false,
+    "value": "20",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-tavilyApiKey",
+    "label": "Tavily API key",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Saved",
+    "help": "Lead Radar reads the product and finds posts and companies through Tavily. Get a free key at tavily.com (1,000 credits a month, about 40 searches). The key stays in AutoByteus's vault.",
+    "toggle": false,
+    "switch": false,
+    "lock": true,
+    "input": false
+   }
+  ],
+  "layout390": {
+   "scrollWidth": 390,
+   "clientWidth": 390
+  },
+  "layout360": {
+   "scrollWidth": 360,
+   "clientWidth": 360
+  },
+  "saveBefore": 0,
+  "tone": [
+   {
+    "text": "Friendly",
+    "current": true
+   },
+   {
+    "text": "Professional",
+    "current": false
+   },
+   {
+    "text": "Short",
+    "current": false
+   }
+  ],
+  "toneAfter": "Professional",
+  "saveAfterTone": 1,
+  "sitesBefore": "All 9",
+  "sitesOpen": [
+   {
+    "text": "Reddit",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Hacker News",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Indie Hackers",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Stack Overflow",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Quora",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "X",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "LinkedIn",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "dev.to",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Medium",
+    "checked": true,
+    "visible": true
+   }
+  ],
+  "countOpen": "9 of 9 chosen",
+  "sitesAfterTaps": [
+   {
+    "text": "Reddit",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Hacker News",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Indie Hackers",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Stack Overflow",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Quora",
+    "checked": false,
+    "visible": true
+   },
+   {
+    "text": "X",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "LinkedIn",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "dev.to",
+    "checked": true,
+    "visible": true
+   },
+   {
+    "text": "Medium",
+    "checked": false,
+    "visible": true
+   }
+  ],
+  "countAfter": "7 of 9 chosen",
+  "sheetStayed": 1,
+  "sitesAfter": "7 of 9",
+  "nameBefore": "Not set",
+  "field": {
+   "focused": true,
+   "border": "1px",
+   "borderStyle": "solid",
+   "height": 48
+  },
+  "nameAfter": "Ryan",
+  "refusal": {
+   "error": "Maximum leads per search must be at most 20.",
+   "saveBar": 1,
+   "configureOpen": 1
+  },
+  "savedBeforeFix": 20,
+  "afterSave": {
+   "saveBar": 0,
+   "configureOpen": 0,
+   "error": null
+  },
+  "saved": {
+   "disclosureName": "Ryan",
+   "draftTone": "professional",
+   "platforms": [
+    "reddit",
+    "hackernews",
+    "indiehackers",
+    "stackoverflow",
+    "x",
+    "linkedin",
+    "devto"
+   ],
+   "maxLeads": 10
+  }
+ },
+ "MSP-789-2": {
+  "result": "Pass",
+  "seconds": 2.5,
+  "all": [
+   {
+    "id": "mobile-application-setting-greeting",
+    "label": "Greeting",
+    "lines": 1,
+    "labelCut": false,
+    "value": "hello",
+    "help": null,
+    "toggle": true,
+    "switch": false,
+    "lock": false,
+    "input": false
+   },
+   {
+    "id": "mobile-application-setting-apiKey",
+    "label": "API key",
+    "lines": 1,
+    "labelCut": false,
+    "value": "Not set",
+    "help": null,
+    "toggle": false,
+    "switch": false,
+    "lock": true,
+    "input": false
+   }
+  ],
+  "saveBefore": 0,
+  "sheet": {
+   "input": 1,
+   "done": 1
+  }
+ }
+}

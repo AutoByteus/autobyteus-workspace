@@ -1,0 +1,35 @@
+# IR-005 contracts, backend SDK, frontend SDK test (agent-chat entry moved into its folder), working tree on 1fca4e1566, load: 57.82 54.36 62.53
+## autobyteus-application-sdk-contracts
+# pass 15
+# fail 0
+exit 0
+## autobyteus-application-backend-sdk
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+exit 0
+## autobyteus-application-frontend-sdk
+# pass 43
+# fail 0
+exit 0
+## dist layout of the agent-chat entry
+agent-chat-model.d.ts
+agent-chat-model.d.ts.map
+agent-chat-model.js
+agent-chat-model.js.map
+agent-chat-styles.d.ts
+agent-chat-styles.d.ts.map
+agent-chat-styles.js
+agent-chat-styles.js.map
+agent-chat-view.d.ts
+agent-chat-view.d.ts.map
+agent-chat-view.js
+agent-chat-view.js.map
+agent-chat.d.ts
+agent-chat.d.ts.map
+agent-chat.js
+agent-chat.js.map
+index.d.ts
+index.d.ts.map
+index.js
+index.js.map
+ls: autobyteus-application-frontend-sdk/dist/agent-chat.js: No such file or directory

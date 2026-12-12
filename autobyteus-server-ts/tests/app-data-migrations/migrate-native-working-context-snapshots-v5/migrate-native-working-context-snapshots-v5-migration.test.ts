@@ -431,10 +431,12 @@ describe("MigrateNativeWorkingContextSnapshotsV5Migration", () => {
     });
     new WorkingContextSnapshotBootstrapper(migratedSnapshotStore).bootstrap(
       restoredManager,
-      "Ignored current system prompt",
+      "Current system prompt",
       { maxItemChars: null },
     );
+    // The restored context takes the run's current prompt (autobyteus-789 DEC-017); the migrated memory follows it.
     expect(restoredManager.getWorkingContextMessages()).toMatchObject([
+      { role: "system", content: "Current system prompt" },
       { role: "user", content: "Legacy filename retains this exact user message" },
     ]);
 
@@ -444,10 +446,10 @@ describe("MigrateNativeWorkingContextSnapshotsV5Migration", () => {
     );
     const continued = migratedSnapshotStore.read(runId)!;
     expect(WorkingContextSnapshotSerializer.validate(continued)).toBe(true);
-    expect(continued.messages).toMatchObject([{
-      role: "user",
-      content: expect.stringContaining("Continue after direct upgrade"),
-    }]);
+    expect(continued.messages).toMatchObject([
+      { role: "system", content: "Current system prompt" },
+      { role: "user", content: expect.stringContaining("Continue after direct upgrade") },
+    ]);
     expect(JSON.stringify(continued)).toContain("Legacy filename retains this exact user message");
   });
   const locationBytes = async (dir: string): Promise<Record<string, string>> => {

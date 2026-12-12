@@ -1,0 +1,37 @@
+# DEL-01 pre-tag checks on the merged state (finalize worktree, HEAD cd5720b8f0 = the merge; the release commit and the SDK merge add only version files)
+# Look for: 'Licensing is consistent.', 'Repository artifact hygiene check passed.', 'secret gate: PASS', the key lines 'equals repo key: True', 'status: verified', and the signing witness
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9689
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117706
+Path-length threshold: 200
+$ scripts/check_secrets.sh v1.5.16-beta.5..cd5720b8f0
+secret gate: scanning 217 commit(s) in v1.5.16-beta.5..cd5720b8f0
+secret gate: PASS (no secrets found)
+$ python3 keycheck.py (built-in public keys against the repositories)
+extensions key non-empty: True equals repo key: True
+applications listing key non-empty: True equals repo key: True
+$ gh release view catalog / listing (assets)
+extensions-catalog.json
+extensions-catalog.json.sig
+applications-listing.json
+applications-listing.json.sig
+$ node tickets/done/applications-catalog/probes/api-post-release-check.mjs (built node, no override; run after pnpm -C autobyteus-server-ts build)
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.2.2
+  autobyteus/lead-radar 1.1.0
+PASS: a built node verifies the released listing
+$ node scripts/desktop-package/check-release-trust.mjs (read-only, ryan-zheng-teki, admin). NOTE: this copy was captured AFTER the release, so its witness is v1.5.16-beta.6; the pre-tag run (17:0x CET, before the tag) printed witness tag v1.5.16-beta.5, sha 7a2d6fab58, run 48892893038, attempt 1, signing code 7ad305aeb0 (release-deployment-report.md)
+Desktop signing code to tag: 7ad305aeb0
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.16-beta.6',
+  sha: '1ae91b85c93d0c14051057c4e27c4a2d84b7c651',
+  runId: 49000174290,
+  attempt: 1,
+  signingCode: '7ad305aeb0'
+}

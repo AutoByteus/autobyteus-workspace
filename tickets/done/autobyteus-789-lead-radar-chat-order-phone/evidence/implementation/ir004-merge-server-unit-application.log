@@ -1,0 +1,26 @@
+# IMP-30 meeting point: 810's workerStderrEcho threaded through the orchestration services and platform runtime this ticket also changed (queue, continuation); 810's app-data migration. Server unit tests of every application-* folder, standalone host, app-data migrations and architecture, at 9615304e19, env -i, load: 46.46 58.10 57.82
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+[90mstderr[2m | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts[2m > [22m[2mthe per-run input gate (F-PENDING-FAILED, contract §5.4)[2m > [22m[2mmigrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+     [33m[2m✓[22m[39m Docker hanging: the run ends within the bound as FAILED to retry [33m 1007[2mms[22m[39m
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mEPISODIC_CATALOG_PASS_FAILED { error: [32m'this.readiness.listDiagnostics is not a function'[39m }
+[22m[39mPROJECT_CHANGE_BUILD_FAILED {
+[22m[39mPROJECT_CHANGE_BUILD_FAILED {
+[22m[39mPROJECT_CHANGE_BUILD_FAILED {
+[22m[39mPROJECT_CHANGE_BUILD_FAILED {
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mRUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+[22m[39mEPISODIC_CATALOG_PASS_FAILED { error: [32m'this.readiness.listDiagnostics is not a function'[39m }
+[2m Test Files [22m [1m[32m193 passed[39m[22m[90m (193)[39m
+[2m      Tests [22m [1m[32m1474 passed[39m[22m[90m (1474)[39m
+exit 0

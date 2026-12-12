@@ -1,4 +1,4 @@
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { PublishArtifactsToolArtifactInput } from "./published-artifact-tool-contract.js";
 import type {
   PublishedArtifactSummary,

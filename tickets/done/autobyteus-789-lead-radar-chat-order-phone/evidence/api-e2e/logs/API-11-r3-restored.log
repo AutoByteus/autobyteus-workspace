@@ -1,0 +1,47 @@
+API-11-r3-restored | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | phone-probe.sh --cases (selected IDs in first lines)
+[phone] Sat Dec 12 20:11:30 CET 2026 commit 205b517820 args: --cases=MSP-75,MSP-76,MSP-77,MSP-99,MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6,MSP-93,MSP-738-1,MSP-738-2,MSP-738-3 --output-dir=/private/tmp/api789/phone/restored
+
+> autobyteus@1.5.16-beta.6 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-75,MSP-76,MSP-77,MSP-99,MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6,MSP-93,MSP-738-1,MSP-738-2,MSP-738-3 --output-dir=/private/tmp/api789/phone/restored
+
+[mobile-shell] MSP-75 …
+[mobile-shell] MSP-75 Pass
+[mobile-shell] MSP-76 …
+[mobile-shell] MSP-76 Pass
+[mobile-shell] MSP-77 …
+[mobile-shell] MSP-77 Pass
+[mobile-shell] MSP-99 …
+[mobile-shell] MSP-99 Pass
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Fail: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-conversation"] [data-testid="turn-failure-card"]').last().locator('[data-testid="turn-failure-picker"]').locator('[data-testid="turn-failure-picker-submit"]')
+    - locator resolved to <button type="button" data-v-ac562fd1="" class="tf-btn tf-btn-primary" data-testid="turn-failure-picker-submit">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is not stable
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+[mobile-shell] MSP-93 …
+[mobile-shell] MSP-93 Pass
+[mobile-shell] MSP-738-1 …
+[mobile-shell] MSP-738-1 Pass
+[mobile-shell] MSP-738-2 …
+[mobile-shell] MSP-738-2 Pass
+[mobile-shell] MSP-738-3 …
+[mobile-shell] MSP-738-3 Pass
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+[phone] exit 1 Sat Dec 12 20:19:43 CET 2026

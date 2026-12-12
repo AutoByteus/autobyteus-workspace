@@ -5,16 +5,19 @@ import type {
 import { isApplicationAgentMemberAddress } from "@autobyteus/application-sdk-contracts";
 
 type RecordValue = Record<string, unknown>;
-type ValueValidator = (value: unknown) => boolean;
+export type ValueValidator = (value: unknown) => boolean;
 
-const isRecord = (value: unknown): value is RecordValue =>
+export const isRecord = (value: unknown): value is RecordValue =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const isString: ValueValidator = (value) => typeof value === "string";
-const isNullableString: ValueValidator = (value) => value === null || isString(value);
-const isNonEmptyString: ValueValidator = (value) => typeof value === "string" && value.trim().length > 0;
-const isOneOf = (...allowed: readonly string[]): ValueValidator => (value) =>
+export const isNullableString: ValueValidator = (value) => value === null || isString(value);
+export const isNonEmptyString: ValueValidator = (value) => typeof value === "string" && value.trim().length > 0;
+export const isOneOf = (...allowed: readonly string[]): ValueValidator => (value) =>
   typeof value === "string" && allowed.includes(value);
-const exact = (value: unknown, shape: Record<string, ValueValidator>): boolean => {
+const isNullableRecord: ValueValidator = (value) => value === null || isRecord(value);
+/** The finished tool call's outcomes (autobyteus-789); a conversation's `TOOL_CALL` adds `RUNNING`. */
+export const isToolOutcome: ValueValidator = isOneOf("SUCCEEDED", "FAILED", "INTERRUPTED", "DENIED");
+export const exact = (value: unknown, shape: Record<string, ValueValidator>): boolean => {
   if (!isRecord(value)) return false;
   const keys = Object.keys(shape);
   return Object.keys(value).length === keys.length && keys.every((key) =>
@@ -50,6 +53,21 @@ const isStreamEvent: ValueValidator = (value) => {
       return exact(value, {
         type: isOneOf("ERROR"),
         message: (message) => typeof message === "string" && message.length > 0,
+      });
+    case "TOOL_STARTED":
+      return exact(value, {
+        type: isOneOf("TOOL_STARTED"),
+        invocationId: isNonEmptyString,
+        toolName: isNonEmptyString,
+        arguments: isNullableRecord,
+      });
+    case "TOOL_FINISHED":
+      return exact(value, {
+        type: isOneOf("TOOL_FINISHED"),
+        invocationId: isNonEmptyString,
+        toolName: isNonEmptyString,
+        outcome: isToolOutcome,
+        error: isNullableString,
       });
     default:
       return false;

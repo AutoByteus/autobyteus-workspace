@@ -1,0 +1,6 @@
+API-18 Sat Dec 12 17:17:48 CET 2026 Lead Radar f8313b9 npm run typecheck
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+exit=0

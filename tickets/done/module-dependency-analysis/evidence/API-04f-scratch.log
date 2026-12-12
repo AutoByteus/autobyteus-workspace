@@ -1,0 +1,156 @@
+# API-04f 2026-12-12T15:05:12Z Linux arm64 Node 22.23.5; shared sparse scratch clone of 972ad19e5c3a3499c26f4b68395c7f490b6d78ce base ref set to that commit unless changed as reported; full Git trees; diff and output excerpts
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/src/config/app-config.ts; commit or stash them and rerun
+
+exit 2
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/src/untracked.ts; commit or stash them and rerun
+
+exit 2
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): the revision 'refs/remotes/origin/personal' does not name a commit in this repository; the check never fetches; run: git fetch origin personal
+
+exit 2
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): HEAD (972ad19e5c3a3499c26f4b68395c7f490b6d78ce) and origin/personal (67a8a4bb29354ac7f00e21830f5ef97d1252680c) share no history; the ticket base cannot be chosen
+
+exit 2
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/shallow
+module-cycles: cannot compare (exit 2): this clone is shallow, so the merge base of the ticket cannot be trusted; fetch the full history (git fetch --unshallow) and rerun
+
+exit 2
+unresolved local import 8f45a3ab9b96edd30c4b12a07c6a808e3c3e4ce5
+diff --git a/autobyteus-server-ts/src/broken.ts b/autobyteus-server-ts/src/broken.ts
+new file mode 100644
+index 0000000000..f98d7b482c
+--- /dev/null
++++ b/autobyteus-server-ts/src/broken.ts
+@@ -0,0 +1 @@
++import "./not-found.js"
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): candidate 8f45a3ab9b96edd30c4b12a07c6a808e3c3e4ce5: autobyteus-server-ts/src/broken.ts:1: unresolved local import './not-found.js': no tracked source or asset at autobyteus-server-ts/src/not-found.js
+
+exit 2
+unsupported alias b7efe8be960cc043de6cb80073c7eb52bc32ab0e
+diff --git a/autobyteus-server-ts/src/bad.ts b/autobyteus-server-ts/src/bad.ts
+new file mode 100644
+index 0000000000..3db23f834c
+--- /dev/null
++++ b/autobyteus-server-ts/src/bad.ts
+@@ -0,0 +1 @@
++import "@/stores/elsewhere"
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): candidate b7efe8be960cc043de6cb80073c7eb52bc32ab0e: autobyteus-server-ts/src/bad.ts:1: unsupported alias '@/stores/elsewhere' outside autobyteus-web: a new alias convention needs a reviewed update of scripts/module-cycles/source-index.mjs
+
+exit 2
+syntax.ts db63ae8ff51dc2aafca8371f7f07112a3819f38f
+diff --git a/autobyteus-server-ts/src/syntax.ts b/autobyteus-server-ts/src/syntax.ts
+new file mode 100644
+index 0000000000..cd8934c767
+--- /dev/null
++++ b/autobyteus-server-ts/src/syntax.ts
+@@ -0,0 +1 @@
++const x = ;
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): candidate db63ae8ff51dc2aafca8371f7f07112a3819f38f: autobyteus-server-ts/src/syntax.ts: syntax error: Expression expected.
+
+exit 2
+no reviewed rule 0ed396827b64adbd92f25f1a8e38ab822263a7a6
+diff --git a/autobyteus-server-ts/src/unreviewed/package.json b/autobyteus-server-ts/src/unreviewed/package.json
+new file mode 100644
+index 0000000000..0967ef424b
+--- /dev/null
++++ b/autobyteus-server-ts/src/unreviewed/package.json
+@@ -0,0 +1 @@
++{}
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: cannot compare (exit 2): candidate 0ed396827b64adbd92f25f1a8e38ab822263a7a6: autobyteus-server-ts/src/unreviewed/package.json: no reviewed rule classifies this package; a new package layout needs a reviewed update of scripts/module-cycles/source-index.mjs
+
+exit 2
+self-allowance report 7e32eaa5ef3a6d16ec873a0660fb8c039c9e63dc
+diff --git a/autobyteus-server-ts/src/alpha/index.ts b/autobyteus-server-ts/src/alpha/index.ts
+new file mode 100644
+index 0000000000..30b7bdb2af
+--- /dev/null
++++ b/autobyteus-server-ts/src/alpha/index.ts
+@@ -0,0 +1 @@
++import "../beta/index.js";
+diff --git a/autobyteus-server-ts/src/beta/index.ts b/autobyteus-server-ts/src/beta/index.ts
+new file mode 100644
+index 0000000000..7c9718e35c
+--- /dev/null
++++ b/autobyteus-server-ts/src/beta/index.ts
+@@ -0,0 +1 @@
++import "../alpha/index.js";
+diff --git a/module-cycles-baseline.json b/module-cycles-baseline.json
+new file mode 100644
+index 0000000000..eac8a1f8a7
+--- /dev/null
++++ b/module-cycles-baseline.json
+@@ -0,0 +1 @@
++{"allow":["alpha","beta"]}
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+base:      972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+candidate: 7e32eaa5ef3a6d16ec873a0660fb8c039c9e63dc (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4676 source files in 17 scopes (base), 4678 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 95 -> 96; depth 2 232 -> 233; depth 3 266 -> 267
+  package directions: 23
+new reciprocal folder pairs: 3
+  NEW autobyteus-server-ts/src depth 1: alpha <-> beta
+    alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  NEW autobyteus-server-ts/src depth 2: alpha <-> beta
+    alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  NEW autobyteus-server-ts/src depth 3: alpha <-> beta
+    alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+  files of autobyteus-server-ts/src: new, 2 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts/src/alpha/index.ts, autobyteus-server-ts/src/beta/index.ts
+    new edge inside the group: autobyteus-server-ts/src/alpha/index.ts -> autobyteus-server-ts/src/beta/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/beta/index.ts -> autobyteus-server-ts/src/alpha/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: new, 2 members; prior groups [none]; members that were in no cyclic group: alpha, beta
+    new edge inside the group: alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    new edge inside the group: beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: new, 2 members; prior groups [none]; members that were in no cyclic group: alpha, beta
+    new edge inside the group: alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    new edge inside the group: beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: new, 2 members; prior groups [none]; members that were in no cyclic group: alpha, beta
+    new edge inside the group: alpha -> beta  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    new edge inside the group: beta -> alpha  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+  files of autobyteus-server-ts/src without type-only imports: new, 2 members; prior groups [none]; members that were in no cyclic group: autobyteus-server-ts/src/alpha/index.ts, autobyteus-server-ts/src/beta/index.ts
+    new edge inside the group: autobyteus-server-ts/src/alpha/index.ts -> autobyteus-server-ts/src/beta/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/alpha/index.ts:1 -> autobyteus-server-ts/src/beta/index.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/beta/index.ts -> autobyteus-server-ts/src/alpha/index.ts  T/V/D 0/1/0  autobyteus-server-ts/src/beta/index.ts:1 -> autobyteus-server-ts/src/alpha/index.ts (V)
+result: 3 new reciprocal folder pair(s) (exit 1)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+exit 1
+recover with valid syntax f38b5863606db2356619f59e58926684bdcb6b73
+diff --git a/autobyteus-server-ts/src/sentinel.ts b/autobyteus-server-ts/src/sentinel.ts
+new file mode 100644
+index 0000000000..fd26c5c7a3
+--- /dev/null
++++ b/autobyteus-server-ts/src/sentinel.ts
+@@ -0,0 +1 @@
++throw new Error("never execute product source");
+$ node /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/scripts/module-cycles/check.mjs --ticket in /tmp/api98/sc
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+base:      972ad19e5c3a3499c26f4b68395c7f490b6d78ce
+candidate: f38b5863606db2356619f59e58926684bdcb6b73 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4676 source files in 17 scopes (base), 4677 in 17 (candidate); the working tree and the index are not read
+  total pairs: depth 1 95; depth 2 232; depth 3 266
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+clean status, refs and checkout file list identical before/after; file list sha256 aa86e063c7effbe7632262c3371bcef7a9ef247e9bfc202c9d7935acc78cb64e
+All checks matched.

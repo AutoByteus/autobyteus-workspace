@@ -1,0 +1,15 @@
+journey start Sat Dec 12 18:40:22 CET 2026
++1.8s seen: Standalone application ready
++1.9s processes:
++3.4s config set-secret --dev: exit 0
++4.8s page answer: error: Price service refused 11 x widget for key <redacted-secret>
++4.8s seen: stack line naming pricing.ts
++5.3s saved a type error in src/frontend/app.ts
++5.8s seen: [typecheck] error naming app.ts
++5.8s seen: source change seen
++7.0s seen: reloaded after the type error
++7.2s restored src/frontend/app.ts
++7.7s seen: [typecheck] cleared
++8.9s seen: reloaded after the fix
++10.1s result: {"findings":[],"secretScan":{"terminal":false,"workerLog":false,"pageAnswer":false,"filesUnderDotAutobyteus":[],"redactionMarkerInTerminal":true,"redactionMarkerInWorkerLog":true},"devExit":{"code":0,"signal":null},"leftovers":["21870 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-1797091408487-4ya0im.sh 2>/dev/null || true && \\builtin shopt -u extglob failglob 2>/dev/null || true && { \\builtin unalias -- 'which'; \\builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \\builtin unalias -- 'unset","22186 /bin/bash -c mkdir -p \"$TMPDIR\" && node /private/tmp/del810/ac004/dev-journey.mjs /private/tmp/del810/ac004/starter/ts-journey /private/tmp/del810/ac004/app/AutoByteus.app /private/tmp/del810/ac004/evidence","22188 node /private/tmp/del810/ac004/dev-journey.mjs /private/tmp/del810/ac004/starter/ts-journey /private/tmp/del810/ac004/app/AutoByteus.app /private/tmp/del810/ac004/evidence"]}
+journey exit=0 Sat Dec 12 18:40:32 CET 2026

@@ -14,6 +14,7 @@ import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/
 import type { PublishedArtifactPublisher } from "../../services/published-artifacts/published-artifact-publisher.js";
 import type { PublishedArtifactSummary } from "../../services/published-artifacts/published-artifact-types.js";
 import type { ApplicationExecutionProfileInput } from "./application-execution-profile-builder.js";
+import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
 
 export type ApplicationExecutionScopeIdentity = `application:${string}`;
 
@@ -65,6 +66,12 @@ export interface ApplicationAgentExecution {
     message: AgentInputUserMessage,
   ): Promise<ApplicationExecutionInputDisposition>;
   terminateAgentRun(runId: string): Promise<AgentRunTerminationResult>;
+  /** Makes the run live (restored when it is not), or rejects with the restore's own reason (autobyteus-789 reopen). */
+  restoreAgentRun(runId: string): Promise<void>;
+  /** The owner's idle shutdown of a live run, prepared only when the run is quiet. */
+  prepareIdleShutdown(runId: string): Promise<RunIdleShutdownPreparation>;
+  /** Interrupts the live run's current turn; nothing when it is not live or no turn runs. */
+  interruptAgentRun(runId: string): Promise<void>;
   observeAgentRunLifecycle(
     runId: string,
     listener: (event: ObservedRunLifecycleEvent) => void,
@@ -84,6 +91,12 @@ export interface ApplicationTeamExecution {
     targetAgentRunId: string | null,
   ): Promise<ApplicationExecutionInputDisposition>;
   terminateTeamRun(teamRunId: string): Promise<boolean>;
+  /** Makes the Team run live (restored when it is not), or rejects with its restore refusal's text. */
+  restoreTeamRunForInput(teamRunId: string): Promise<void>;
+  /** The owner's idle shutdown of a live Team run, prepared only when every member is quiet. */
+  prepareIdleShutdown(teamRunId: string): Promise<RunIdleShutdownPreparation>;
+  /** Interrupts one member's current turn; nothing when the Team run is not live or no turn runs. */
+  interruptTeamMember(teamRunId: string, memberRunId: string): Promise<void>;
   observeTeamRunLifecycle(
     teamRunId: string,
     listener: (event: ObservedRunLifecycleEvent) => void,

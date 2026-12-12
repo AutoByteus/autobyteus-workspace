@@ -1,0 +1,25 @@
+Integrated 9f4096bdeea07a05dad22caffed615b2429836d8
+Parents (tested, target) 423b9f63e1dda0294a0b4353369048b2f16fa08f c76435dee5bb353aa1a88e765e5c466ea8f73f8c
+git diff --name-status HEAD^1 HEAD
+M	tickets/done/autobyteus-810-applications-typescript/delivery-revision-record.md
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-01-pretag-checks.txt
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-02-release-smoke.log
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-03-beta-release.txt
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-03b-published-beta-body.md
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-04-sdk-release.txt
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-04c-verify-packed-registry.log
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-05-ac004-released-build/DEL-05-dev-terminal.txt
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-05-ac004-released-build/DEL-05-driver.log
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-05-ac004-released-build/DEL-05-page-after-quote.png
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-05-ac004-released-build/DEL-05-result.json
+A	tickets/done/autobyteus-810-applications-typescript/evidence/delivery/DEL-05-ac004-released-build/DEL-05-worker.stderr.log.txt
+A	tickets/done/autobyteus-810-applications-typescript/handoff-summary.md
+M	tickets/done/autobyteus-810-applications-typescript/release-deployment-report.md
+M	tickets/done/autobyteus-810-applications-typescript/release-notes.md
+git diff --exit-code HEAD^1 HEAD -- :!tickets
+exit 0. No changed build inputs.
+git ls-tree <ref> | grep -vE '[[:space:]]tickets$' | sha256sum
+HEAD^1: 9e32bcffbe3f0910fe0e8f3bd92f1f796d89156cee63005f6863afc142c69c36  -
+HEAD: 9e32bcffbe3f0910fe0e8f3bd92f1f796d89156cee63005f6863afc142c69c36  -
+git diff --exit-code HEAD^2 HEAD -- tickets/done/autobyteus-810-applications-typescript
+exit 0. Identical incoming records.

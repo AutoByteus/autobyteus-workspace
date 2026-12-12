@@ -1,0 +1,12 @@
+# IMP-22 Lead Radar IR-004 (CRR-005 CR-008) working tree on 9ba0f15; load at start: { 20.72 36.99 56.42 }
+## The old texts match the new test's forbidden patterns (so the test fails on them):
+"3 drafts saved. The search is complete; do not call any more tools." true
+"This ends the search; write nothing after it." true
+npm run typecheck: tsc exit 0
+ Test Files  16 passed | 5 skipped (21)
+      Tests  256 passed | 41 skipped (297)
+No secret-like value in 115 files.
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app/dist/importable-package/applications/lead-radar
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app/dist/importable-package
+## packed agent.md step 5:
+This ends the first search: write nothing more in this turn.

@@ -36,7 +36,7 @@ New external custom applications should start with `@autobyteus/application-devk
 - `ApplicationManifest`
   - `application.json`
   - requires `manifestVersion: "5"`
-  - requires `ui.frontendSdkContractVersion: "6"`
+  - requires `ui.frontendSdkContractVersion: "7"`
   - requires `backend.bundleManifest`
   - may declare app-consumable `executionResourceSlots[]` for host-managed saved setup: each entry is `{ slotKey, defaultExecutionResourceRef }`, and the default names the application's own agent or team (`source: "bundle"`). The user changes that agent's or team's run settings (runtime, model, thinking, folder), never which agent or team is used. Older entries may carry other keys (`name`, `required`, `supportedLaunchConfig`, ...); they are ignored
   - may declare static application-owned `agentTools[]`; a declaration is available only to an application run whose Agent/Team definition selects its name
@@ -65,6 +65,13 @@ New external custom applications should start with `@autobyteus/application-devk
   - returns MCP-safe content, optional structured content, and optional explicit error status
 - `ApplicationRouteRequest` / `ApplicationRouteResponse`
 - `ApplicationGraphqlRequest`
+
+### TypeScript types (autobyteus-810)
+
+Types only; nothing here checks a value at run time.
+
+- `ApplicationDeclaredManifest` and the mappings from an `application.json`'s declarations to types: `ApplicationDeclaredAgentToolInputs<M>` (each tool's input from its `inputSchema`), `ApplicationDeclaredConfigurationValues<M>` and `ApplicationDeclaredSecretKey<M>`. The handler context and handler types take the declared manifest as `M`; without it (`undefined`, the default) they are the untyped types above. The backend SDK supplies `M` from the generated `.autobyteus/types/application-declarations.d.ts`.
+- `ApplicationBackendCalls`, `ApplicationBackendCallArgs<H>`, `ApplicationBackendCallResult<H>` and `JsonSerialized<T>`: a page's typed calls to its backend, read from the backend definition's type (used by the frontend SDK's `ApplicationClient<D>`).
 
 ### Iframe / bootstrap contract
 
@@ -116,7 +123,9 @@ the runtime projection.
 
 Team binding members and execution producers expose their logical/member identity and correlation fields without an application-role `runtimeKind`; the enclosing Agent/Team subject already supplies that role. Provider and launch `runtimeKind` contracts are unchanged.
 
-`ApplicationAgentStreamEvent` is the closed provider-neutral live stream: `TURN_STARTED`, exact `TEXT_DELTA`, `TURN_COMPLETED`, `TURN_INTERRUPTED`, or safe `ERROR`. The `ERROR` variant preserves the original provider/runtime `message` after secret redaction and does not expose native transport/provider metadata. It excludes reasoning, tools, native/provider records, credentials, stacks/causes, and accumulated whole responses. Missing API-key configuration may use the local actionable setup message; other provider messages are not semantically rewritten.
+The provider-neutral `ApplicationAgentStreamEvent` stream starts a turn with `TURN_STARTED`. It can carry exact `TEXT_DELTA` events and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`). Tool events identify the invocation and tool, with arguments on start (null if oversized) and outcome and optional error on finish. Tool results are not streamed.
+
+Each turn ends exactly once: `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR { message }`. The last is the turn failure, not a diagnostic to be followed by completion. Messages preserve the failure reason after secret redaction; missing API-key configuration may use a local setup message. The stream excludes reasoning, credentials, native provider records, exception stacks and accumulated responses.
 
 `ApplicationPublishedArtifacts` includes durable reads through `list(runId)` and `readRevision({ runId, revisionId })`, and `ApplicationBackendDefinition` exposes live published-artifact callbacks through `artifactHandlers.persisted`. These artifact callbacks are intentionally separate from lifecycle `eventHandlers`.
 

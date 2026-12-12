@@ -1,0 +1,38 @@
+# API-08b 2026-12-12 963152f65d (only docs since W), Linux arm64 root, Node 22.23.5, pnpm 10.28.2; autobyteus-server-ts; env -i PATH=... HOME=<new temp> TMPDIR=/tmp USER=root, output excerpts; quote E-002|E-004 as one filter
+16:00:51 nas: pnpm exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests | 2 failed) 2175ms
+     × NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included 12ms
+     × NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line 2ms
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is r
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:305:102
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted rout
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:494:105
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Duration  20.74s (transform 13.43s, setup 404ms, import 17.43s, tests 2.18s, environment 0ms)
+exit 1
+16:01:13 noncontainer: python3 /tmp/api98/control.py
+ ✓ tests/e2e/node-access/api98-node-access-model.e2e.test.ts (23 tests) 2142ms
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Duration  19.22s (transform 11.59s, setup 207ms, import 15.89s, tests 2.14s, environment 0ms)
+exit 0
+16:01:33 permission: setpriv --bounding-set=-dac_override,-dac_read_search pnpm exec vitest run tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts -t E-002|E-004 --no-watch
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests | 2 skipped) 39205ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+   Duration  40.51s (transform 318ms, setup 201ms, import 288ms, tests 39.20s, environment 0ms)
+exit 0
+# control.py
+from pathlib import Path
+import subprocess as sp
+path=Path('tests/e2e/node-access/node-access-model.e2e.test.ts')
+copy=path.with_name('api98-'+path.name)
+with copy.open('x') as out:
+ out.write('vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));\n')
+ out.write(path.read_text())
+try:
+ raise SystemExit(sp.run(['pnpm','exec','vitest','run',str(copy),'--no-watch']).returncode)
+finally:copy.unlink()

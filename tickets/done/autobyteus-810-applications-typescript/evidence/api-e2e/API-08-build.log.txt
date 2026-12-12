@@ -1,0 +1,22 @@
+# API-08 the three examples built in the clone (pnpm install --frozen-lockfile --offline; pnpm -C applications/<app> build)
+# Commit b3dd5ccecd (fresh clone), built AutoByteus.app 1.5.16-beta.5, isolated instance iso-51175-bf99 (data root /private/tmp/ab810-api/instance), 2026-12-12
+# Look for: "Generated importable package" for brief-studio, socratic-math-teacher, computer-desk
+
+# API-08 prep: the three examples built in the clone (b3dd5ccecd), TESTING.md in-repository applications order; Sat Dec 12 16:39:26 CET 2026
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 2.4s using pnpm v10.28.2
+== brief-studio: build
+
+Generated importable package at /private/tmp/ab810-api/clone/applications/brief-studio/dist/importable-package
+Generated application root at /private/tmp/ab810-api/clone/applications/brief-studio/dist/importable-package/applications/brief-studio
+brief-studio
+== socratic-math-teacher: build
+
+Generated importable package at /private/tmp/ab810-api/clone/applications/socratic-math-teacher/dist/importable-package
+Generated application root at /private/tmp/ab810-api/clone/applications/socratic-math-teacher/dist/importable-package/applications/socratic-math-teacher
+socratic-math-teacher
+== computer-desk: build
+
+Generated importable package at /private/tmp/ab810-api/clone/applications/computer-desk/dist/importable-package
+Generated application root at /private/tmp/ab810-api/clone/applications/computer-desk/dist/importable-package/applications/computer-desk
+computer-desk

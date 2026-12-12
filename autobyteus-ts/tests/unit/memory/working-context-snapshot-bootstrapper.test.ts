@@ -38,7 +38,7 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('restores a valid v5 snapshot directly and preserves exact current memory shape', () => {
+  it('restores a valid v5 snapshot directly with the current system prompt and the stored memory', () => {
     const expected = new WorkingContextFinalizer().finalize({
       messages: [
         new Message(MessageRole.SYSTEM, { content: 'Stored system' }),
@@ -56,8 +56,33 @@ describe('WorkingContextSnapshotBootstrapper current-only restore', () => {
     );
 
     expect(manager.getWorkingContextMessages().map(({ content }) => content))
-      .toEqual(['Stored system', 'Current M1']);
+      .toEqual(['Different current base prompt', 'Current M1']);
+    expect(manager.getWorkingContextMessages()[0]!.metadata).toEqual(expected.buildMessages()[0]!.metadata);
     expect(WorkingContextSnapshotSerializer.validate(snapshotStore.read(agentId)!)).toBe(true);
+    expect(WorkingContextSnapshotSerializer.deserialize(snapshotStore.read(agentId)!).workingContext.buildMessages()
+      .map(({ content }) => content)).toEqual(['Different current base prompt', 'Current M1']);
+  });
+
+  it('puts the current system prompt first when the snapshot has no system message (autobyteus-789 DEC-017)', () => {
+    const stored = new WorkingContextFinalizer().finalize({ messages: [createCompactedMemoryUserMessage('Current M1')] });
+    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }));
+
+    new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(manager, 'Current prompt', { maxItemChars: null });
+
+    expect(manager.getWorkingContextMessages().map(({ role, content }) => [role, content]))
+      .toEqual([[MessageRole.SYSTEM, 'Current prompt'], [MessageRole.USER, 'Current M1']]);
+    expect(WorkingContextSnapshotSerializer.validate(snapshotStore.read(agentId)!)).toBe(true);
+  });
+
+  it('keeps the stored system message when the current prompt is empty', () => {
+    const stored = new WorkingContextFinalizer().finalize({
+      messages: [new Message(MessageRole.SYSTEM, { content: 'Stored system' }), createCompactedMemoryUserMessage('M1')],
+    });
+    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }));
+
+    new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(manager, '  ', { maxItemChars: null });
+
+    expect(manager.getWorkingContextMessages().map(({ content }) => content)).toEqual(['Stored system', 'M1']);
   });
 
   it('requires a current snapshot instead of replaying raw history', () => {

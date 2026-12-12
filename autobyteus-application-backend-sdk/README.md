@@ -5,6 +5,8 @@ Backend helper package for application bundle backends executed by the AutoByteu
 ## What it owns
 
 - `defineApplication(...)`
+- the `ApplicationDeclarations` interface the devkit's generated declarations augment (typed tool inputs and configuration)
+- `createTestHandlerContext(...)` for handler tests, from `@autobyteus/application-backend-sdk/testing`
 - pure target-address builders for bound agents, whole teams, and static team members
 - re-exported backend definition, handler, request, storage, notification, named context-capability, resource-slot, and execution-event types from `@autobyteus/application-sdk-contracts`
 
@@ -57,6 +59,50 @@ export default defineApplication({
     },
   },
 })
+```
+
+## Typed inputs, declarations and tests
+
+A query or command may declare its input type, and `defineApplication` keeps it, so a page that names the backend
+(`startApplication<typeof backend>`, see the frontend SDK) gets typed calls:
+
+```ts
+export default defineApplication({
+  definitionContractVersion: '7',
+  queries: {
+    listLeads: async (input: { limit: number }, context) => readLeads(context, input.limit),
+  },
+})
+```
+
+**A declared input type is not validated.** The host passes on whatever the caller sent; the type is a promise about
+your own page, not a check. Validate what you rely on (a schema library, or your own checks) in a handler whose
+callers you do not control. A handler that declares no input type receives `unknown`, as before.
+
+**Application declarations.** The devkit writes `.autobyteus/types/application-declarations.d.ts` from
+`application.json` (its `agentTools` and `configurationFields`); it augments this package's
+`ApplicationDeclarations` interface. With it:
+
+- an agent tool handler's input is typed from the tool's `inputSchema` (required and optional properties, string
+  `enum` as a union, arrays), and a handler for a tool `application.json` does not declare is a type error;
+- `context.configuration.read()` types `values` by field key (a `choice` as the union of its option values). Every
+  value is `| null`, also for a field with a `default`: a saved value that no longer satisfies the declaration (after
+  an update changed its options or limits) is read as `null`. `resolveSecret` takes only declared secret keys.
+
+Without the file (or with an empty `ApplicationDeclarations`) the same code compiles with the untyped types. The file
+is generated: do not edit or commit it.
+
+**Tests.** `createTestHandlerContext` (from `@autobyteus/application-backend-sdk/testing`, which a backend bundle
+never includes) returns a handler context made of the parts a test gives, plus
+`requestContext: { applicationId: 'test-application' }`. Using a part the test did not give throws
+`context.<part> is not part of this test context: pass it to createTestHandlerContext({ <part>: … }).`
+
+```ts
+import { createTestHandlerContext } from '@autobyteus/application-backend-sdk/testing'
+import backend from './index.js'
+
+const context = createTestHandlerContext({ storage })
+await expect(backend.queries.listLeads({ limit: 1 }, context)).resolves.toHaveLength(1)
 ```
 
 ## Application-owned agent tools
@@ -137,7 +183,7 @@ await context.agentExecution.sendInput({
 - `context.computers.list()` gives the application's computers (the ones its agents created) and `context.computers.remove(computerId)` removes one. They throw `ApplicationComputersError` (exported, with `code`): `COMPUTER_NOT_FOUND` for an unknown or another application's computer, `COMPUTERS_NEED_STUDIO` on a standalone host. See "Computers" in `docs/custom-application-development.md`.
 - Applications that need guaranteed artifact catch-up should use `agentExecution.list(...)`, `publishedArtifacts.list(...)`, and `publishedArtifacts.readRevision(...)`, then apply their own idempotency keyed by `revisionId`.
 - Application backends may observe a bound agent target through `agentExecution.subscribeEventStream(address, observer, options)` and send input through the same `ApplicationAgentTargetAddress` using `agentExecution.sendInput({ address, input })`.
-- Backend observers receive the same minimal provider-neutral stream as frontend connections: `TURN_STARTED`, exact `TEXT_DELTA`, `TURN_COMPLETED`, `TURN_INTERRUPTED`, or safe `ERROR`; durable structured results continue through published artifacts.
+- Backend observers receive the same live events as frontend connections. Between `TURN_STARTED` and the turn end, expect text deltas (`TEXT_DELTA`) and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`), not tool results. Each turn ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR` (failed). Use published artifacts for durable structured output.
 - App-authored migrations run only against `app.sqlite`; platform-owned `platform.sqlite` remains reserved.
 
 ## Teaching samples

@@ -87,7 +87,11 @@ const assertRefused = (result, message) => {
 const startHost = (dataDirArgs) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, [cliPath, 'start', '--package-root', packageRoot, ...dataDirArgs, '--port', '0', '--autobyteus', serverRoot], {
     cwd: projectRoot,
-    env: baseEnv(),
+    env: {
+      ...baseEnv(),
+      // The host checks the fixture team's runtime before starting; a real agy is signed out in this empty HOME.
+      ANTIGRAVITY_CLI_COMMAND: path.join(serverRoot, 'tests/fixtures/agy-failure-cli.mjs'),
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const host = { child, logs: '', url: null };
@@ -125,7 +129,7 @@ test.before(async () => {
     applicationName: 'Configuration Probe',
   });
   // Each evaluation of the project's config file appends one mark: an action reads the config once (CR-004).
-  const configPath = path.join(projectRoot, 'autobyteus-app.config.mjs');
+  const configPath = path.join(projectRoot, 'autobyteus-app.config.ts');
   await fs.writeFile(configPath, "import { appendFileSync } from 'node:fs';\n"
     + "appendFileSync(new URL('./.config-reads', import.meta.url), 'x');\n"
     + await fs.readFile(configPath, 'utf8'));

@@ -7,8 +7,10 @@ import {
 import type { WorkerFrameWriter, WorkerFrameMemberPath } from "./application-worker-output-redactor.js";
 import {
   ApplicationAgentEventStreamSubscribeError,
+  ApplicationAgentTargetError,
   ApplicationComputersError,
   ApplicationConfigurationError,
+  isApplicationAgentTargetErrorCode,
   isApplicationComputersErrorCode,
   isApplicationConfigurationErrorCode,
   type ApplicationAgentEventStreamSubscribeErrorCode,
@@ -93,6 +95,8 @@ export class ApplicationWorkerHostBridgeClient {
         pending.reject(new ApplicationConfigurationError(errorPayload.code, message));
       } else if (isApplicationComputersErrorCode(errorPayload?.code)) {
         pending.reject(new ApplicationComputersError(errorPayload.code, message));
+      } else if (isApplicationAgentTargetErrorCode(errorPayload?.code)) {
+        pending.reject(new ApplicationAgentTargetError(errorPayload.code, message));
       } else {
         pending.reject(new Error(message));
       }

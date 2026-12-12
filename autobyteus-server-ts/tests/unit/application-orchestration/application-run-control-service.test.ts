@@ -251,6 +251,7 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
       computers: {} as never,
       controller,
       stopMarks,
+      workerStderrEcho: null,
     });
     stopMarks.mark(APP);
 

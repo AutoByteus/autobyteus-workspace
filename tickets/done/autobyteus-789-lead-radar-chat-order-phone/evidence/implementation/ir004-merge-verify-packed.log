@@ -1,0 +1,67 @@
+# IMP-28 Step 0 item 3: pnpm application-sdk:verify-packed under env -i (merge in progress), load: { 23.43 44.64 53.14 }
+
+> autobyteus-workspace@ application-sdk:verify-packed /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar
+> node scripts/application-sdk/verify-packed-packages.mjs
+
+[verify-packed] packing the four packages at 0.3.0
+verify-packed: pnpm --version failed (exit 1) in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.GkKTsik6A3/abx-verify-packed-ppKP9l:
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.GkKTsik6A3/.cache/node/corepack/v1/pnpm/12.29.0/bin/pnpm.cjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at executeUserEntryPoint (node:internal/modules/run_main:171:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:88:21) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.23.1
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+== rerun 2026-12-12 19:05:25, load: 20.80 39.40 50.41; env -i PATH HOME=<temp> TMPDIR=<temp> COREPACK_HOME=~/.cache/node/corepack (the first run failed: corepack had no pnpm 12.29.0 under the empty temp HOME)
+
+> autobyteus-workspace@ application-sdk:verify-packed /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar
+> node scripts/application-sdk/verify-packed-packages.mjs
+
+[verify-packed] packing the four packages at 0.3.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: typecheck and test
+[verify-packed] npm: a type error fails build
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: typecheck and test
+[verify-packed] pnpm 10.28.2: a type error fails build
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] pnpm 11.29.1: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.1: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.1: installing the starter
+[verify-packed] pnpm 11.29.1: typecheck and test
+[verify-packed] pnpm 11.29.1: a type error fails build
+[verify-packed] pnpm 11.29.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] pnpm 12.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.29.0: installing the starter
+[verify-packed] pnpm 12.29.0: typecheck and test
+[verify-packed] pnpm 12.29.0: a type error fails build
+[verify-packed] pnpm 12.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: release
+[verify-packed] the packed packages at 0.3.0 install, create a starter, typecheck, test, pack, validate and release
+exit 0

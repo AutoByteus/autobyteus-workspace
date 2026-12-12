@@ -112,21 +112,27 @@ export class ApplicationRunObserverService {
     return () => { this.workingListeners.delete(listener); };
   }
 
+  /**
+   * Observes the binding's run (restoring it when it is not live). `emitAttachedEvent`: resolves after the initial ATTACHED
+   * is handled and RUN_STARTED appended (a launch). `awaitInitialAttached`: resolves after the initial ATTACHED is handled
+   * (the binding persisted ATTACHED), with no RUN_STARTED (a reopen, autobyteus-789).
+   */
   async attachBinding(
     binding: ApplicationAgentBindingRecord,
-    options: { emitAttachedEvent?: boolean } = {},
+    options: { emitAttachedEvent?: boolean; awaitInitialAttached?: boolean } = {},
   ): Promise<boolean> {
     await this.detachBinding(binding.bindingId);
 
     const emitAttachedEvent = Boolean(options.emitAttachedEvent);
+    const awaitInitialAttached = emitAttachedEvent || Boolean(options.awaitInitialAttached);
     const initialAttachedEventDeferred = createDeferredPromise();
     const registration: ObserverRegistration = {
       applicationId: binding.applicationId,
       stop: () => undefined,
       processing: Promise.resolve(),
       emitAttachedEventPending: emitAttachedEvent,
-      initialAttachedEvent: emitAttachedEvent ? initialAttachedEventDeferred.promise : Promise.resolve(),
-      initialAttachedEventSettled: !emitAttachedEvent,
+      initialAttachedEvent: awaitInitialAttached ? initialAttachedEventDeferred.promise : Promise.resolve(),
+      initialAttachedEventSettled: !awaitInitialAttached,
       resolveInitialAttachedEvent: () => {
         if (registration.initialAttachedEventSettled) {
           return;
@@ -155,7 +161,7 @@ export class ApplicationRunObserverService {
         return false;
       }
       registration.stop = stop;
-      if (emitAttachedEvent) {
+      if (awaitInitialAttached) {
         await registration.initialAttachedEvent;
       }
       return true;

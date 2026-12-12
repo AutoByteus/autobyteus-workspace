@@ -1,0 +1,20 @@
+# The macOS-packed 1.2.0 release file through the node's unpacker (dist/distribution/package-archive.js)
+unpacked
+top: [
+  '._.',
+  '._LICENSE',
+  '._README.md',
+  '._applications',
+  'LICENSE',
+  'README.md',
+  'applications'
+]
+applications: [ '._lead-radar', 'lead-radar' ]
+# bsdtar -tzf of the same file (hides AppleDouble):
+0
+# xattr on a built file:
+com.apple.provenance
+# Repacked with COPYFILE_DISABLE=1:
+unpacked
+top: [ 'LICENSE', 'README.md', 'applications' ]
+applications: [ 'lead-radar' ]

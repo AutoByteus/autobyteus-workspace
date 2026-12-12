@@ -55,6 +55,22 @@ export class MemoryManagerWorkingContextController {
     this.context.replaceMessage(index, message);
   }
 
+  /**
+   * The leading system message says `content`: its content is replaced (its provenance kept), or, when the context does
+   * not start with one, a system message with it goes first. Not persisted: the caller persists.
+   */
+  replaceSystemMessage(content: string): void {
+    const messages = this.context.buildMessages();
+    const first = messages[0];
+    if (first?.role === MessageRole.SYSTEM) {
+      first.content = content;
+      this.context.replaceMessage(0, first);
+      return;
+    }
+    const system = setWorkingContextMessageProvenance(new Message(MessageRole.SYSTEM, { content }), buildSingleMessageProvenance());
+    this.context = this.finalizer.finalize({ messages: [system, ...messages] });
+  }
+
   append(message: Message, options: WorkingContextAppendOptions = {}): void {
     const copied = new WorkingContext([message]).buildMessages()[0]!;
     if (copied.role === MessageRole.USER) {

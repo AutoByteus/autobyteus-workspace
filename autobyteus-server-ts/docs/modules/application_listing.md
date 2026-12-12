@@ -35,7 +35,7 @@ refuses a list signed with another key). It is a key of its own, not the Extensi
       "version": "1.0.0",
       "icon": "data:image/png;base64,iVBORw0KGgo…",
       "translations": { "zh-CN": { "name": "…", "description": "…" } },
-      "requires": { "manifestVersion": "5", "frontendSdkContractVersion": "6", "backendDefinitionContractVersion": "7" },
+      "requires": { "manifestVersion": "5", "frontendSdkContractVersion": "7", "backendDefinitionContractVersion": "7" },
       "packageUrl": "https://github.com/AutoByteus/autobyteus-lead-radar/releases/download/v1.0.0/lead-radar-1.0.0.tar.gz",
       "sha256": "d2fb5d2cb9869209…(64 hex)"
     }
@@ -64,8 +64,9 @@ empty.
 A gzip tar whose root is an importable package root: exactly one folder under `applications/`
 (`applications/<app id>/…`, valid by the bundle validation of [`applications.md`](./applications.md)), optionally plain
 files at the root (the devkit writes a README). Only files and folders: no links, devices, absolute or `..` paths.
-Nothing in it runs at install. At most 100 MiB (download and upload). Produced from `autobyteus-app pack` output:
-`tar -C dist/importable-package -czf <id>-<version>.tar.gz .`
+Nothing in it runs at install. At most 100 MiB (download and upload). Produced by `autobyteus-app release`
+(autobyteus-810), which archives the `pack` output as `dist/<id>-<version>.tar.gz` (version from `package.json`), checks
+these rules, and prints the file's sha256 and a listing entry to complete.
 
 ## The node
 

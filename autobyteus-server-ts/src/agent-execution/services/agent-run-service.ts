@@ -1,3 +1,4 @@
+import type { RunIdleShutdownPreparation } from "../domain/run-idle-shutdown-preparation.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
@@ -200,6 +201,23 @@ export class AgentRunService {
       route,
       runtimeKind: activeRun.runtimeKind,
     };
+  }
+
+  /**
+   * The owner's idle shutdown (autobyteus-789): the run's own quiescent preparation, as delegated runs' idle shutdown;
+   * an accepted finish is recorded as the owner's Stop records it. Called by an application's execution scope.
+   */
+  async prepareIdleShutdownAsOwner(runId: string): Promise<RunIdleShutdownPreparation> {
+    const normalizedRunId = normalizeRequiredRunId(runId);
+    const activeRun = this.agentRunManager.getActiveRun(normalizedRunId);
+    if (!activeRun) return { kind: "not_active" };
+    const prepared = await this.agentRunManager.tryPrepareAgentRunTerminationIfQuiescent(activeRun);
+    if (!prepared) return { kind: "not_quiet" };
+    return { kind: "prepared", cancel: () => prepared.cancel(), finish: async () => {
+      const result = await prepared.commit().finish();
+      if (result.accepted) await this.historyCatalogService.recordRunTerminated({ runId: normalizedRunId });
+      return result.accepted;
+    } };
   }
 
   private terminated(runtimeKind: RuntimeKind | null): AgentRunTerminationResult {

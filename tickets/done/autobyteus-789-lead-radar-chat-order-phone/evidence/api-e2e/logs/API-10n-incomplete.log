@@ -1,0 +1,190 @@
+API-10n Sat Dec 12 18:39:02 CET 2026 927801d105 + LR f8313b9 Mac arm64 node scripts/api-10n-real-model.mjs (LM Studio compatible catalog, OpenAI inference; synthetic Tavily)
+(node:98016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+background tool schema: true
+native completion 1 HTTP 200 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 2 HTTP 200 messages 4 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 3 HTTP 200 messages 7 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 4 HTTP 200 messages 9 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 5 HTTP 200 messages 15 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 6 HTTP 200 messages 17 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 7 HTTP 200 messages 19 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 8 HTTP 200 messages 21 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 9 HTTP 200 messages 23 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 10 HTTP 200 messages 24 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 11 HTTP 200 messages 26 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 12 HTTP 200 messages 28 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 13 HTTP 200 messages 29 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 14 HTTP 200 messages 31 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+native completion 15 HTTP 200 messages 33 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+(node:98071) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T17:39:06.498Z node up http://127.0.0.1:54573 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Fprivate%2Ftmp%2Fapi789%2Fnative%2Ftmp%2Flead-radar-livefull-7VJe8P%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["gpt-5.4-mini:lmstudio@127.0.0.1:54568"]
+chosen model gpt-5.4-mini:lmstudio@127.0.0.1:54568
+put slot 200
+set key 200
+2026-12-12T17:39:07.106Z startSearch 200 {"result":{"searchId":"55486b8b-7bea-4512-bd43-026810d30f6a"}}
+2026-12-12T17:39:11.120Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+2026-12-12T17:39:15.130Z running stage=writing_drafts kind=- leads=5 companies=0 drafts=0 tavilyCalls=12
+2026-12-12T17:39:23.152Z failed stage=writing_drafts kind=incomplete leads=5 companies=0 drafts=0 tavilyCalls=12
+FINAL {
+ "status": "failed",
+ "stage": "writing_drafts",
+ "failureKind": "incomplete",
+ "failureMessage": "The agent finished without delivering results.",
+ "profile": {
+  "productName": "Cal.com",
+  "summary": "Open source scheduling software that lets people book time with you without back and forth.",
+  "problems": [
+   "Double booking and calendar conflicts",
+   "Back-and-forth scheduling by email",
+   "Hard-to-manage booking flows for small teams",
+   "Scheduling tools that do not check the calendar before offering times"
+  ],
+  "idealCustomer": "Small agencies and small teams that book client or sales calls and need scheduling that respects their real calendar availability.",
+  "painPhrases": [
+   "we run a small agency and every week two clients end up booked into the same slot",
+   "calendar ping pong is killing my sales calls",
+   "there has to be a better way than sending times back and forth",
+   "a scheduling tool that checks my calendar before it offers a time",
+   "scheduling links that cannot see my real calendar are useless"
+  ],
+  "website": "https://cal.com/"
+ },
+ "queriesRun": [
+  "\"double booking\" scheduling tool calendar agency",
+  "\"calendar ping pong\" sales calls scheduling",
+  "\"how do you handle booking\" calls calendar sync",
+  "\"prospects pick a slot\" scheduling tool",
+  "\"real calendar\" scheduling links useless"
+ ],
+ "leads": 5,
+ "companies": 0,
+ "drafts": 0
+}
+lead {"score":10,"kind":"asking","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"We run a small agency and every week two clients end up booked into the same slot.","draft":null}
+lead {"score":9,"kind":"complaining","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Calendar ping pong is killing my sales calls","draft":null}
+lead {"score":8,"kind":"asking","quoteCheck":"verified","platform":"news.ycombinator.com","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves.","draft":null}
+lead {"score":7,"kind":"asking","quoteCheck":"verified","platform":"indiehackers.com","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","quote":"Looking for a booking page that takes payment and syncs to Google Calendar.","draft":null}
+lead {"score":6,"kind":"complaining","quoteCheck":"verified","platform":"x.com","url":"https://x.com/someone/status/1700000000000000001","quote":"scheduling links that cannot see my real calendar are useless","draft":null}
+leads before the chat [{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001"},{"score":7,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"}]
+2026-12-12T17:39:23.280Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+  tool search_tools SUCCEEDED {"query":"rank_leads"}
+  tool rank_leads SUCCEEDED {"leadUrls":["https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found/a-scheduling-tool-that-does-not-double-book/","https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","https://news.ycombinator.com/item?id=900001","https://www.indiehackers.com/post/lr
+2026-12-12T17:39:26.304Z after {"status":"failed","failureKind":"incomplete","leads":[{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","draft":null},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","draft":null},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001","draft":null},{"score":7,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","draft":null},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001","draft":null}]}
+2026-12-12T17:39:26.409Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+  tool search_tools SUCCEEDED {"query":"rewrite_drafts"}
+  tool rewrite_drafts SUCCEEDED {"drafts":[{"leadUrl":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","text":"Totally get it. Cal.com lets prospects pick an open slot instead of trading emails. disclosure: I work on Cal.com."}]}
+2026-12-12T17:39:29.426Z after {"status":"failed","failureKind":"incomplete","leads":[{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","draft":null},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","draft":null},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001","draft":null},{"score":7,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","draft":null},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001","draft":null}]}
+tavily calls 12 [{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com","depth":"basic","max":8},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com","depth":"basic","max":5,"domains":["cal.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"double booking\" scheduling tool calendar agency","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"double booking\" scheduling tool calendar agency","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"calendar ping pong\" sales calls scheduling","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"calendar ping pong\" sales calls scheduling","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"how do you handle booking\" calls calendar sync","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"how do you handle booking\" calls calendar sync","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"prospects pick a slot\" scheduling tool","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"prospects pick a slot\" scheduling tool","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"real calendar\" scheduling links useless","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"real calendar\" scheduling links useless","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]}]
+the key found in node output or responses: false
+cleaned
+
+API-10n native calls 15 exit 0

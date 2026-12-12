@@ -1,0 +1,33 @@
+# check API-01: node --test scripts/module-cycles/*.test.mjs (89 tests)
+# command: node --test scripts/module-cycles/*.test.mjs 2>&1 | tail -25
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (docs(autobyteus-98): keep hosted proof with Delivery before merge (DEC); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, pnpm 10.28.2, offline; date 2026-12-12T14:50:52Z
+
+  ---
+  duration_ms: 0.524625
+  type: 'test'
+  ...
+# Subtest: resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+ok 88 - resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph
+  ---
+  duration_ms: 0.659
+  type: 'test'
+  ...
+# Subtest: resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+ok 89 - resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+  ---
+  duration_ms: 1.229
+  type: 'test'
+  ...
+1..89
+# tests 89
+# suites 0
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4038.692169
+
+# exit 0; elapsed 4.1 s

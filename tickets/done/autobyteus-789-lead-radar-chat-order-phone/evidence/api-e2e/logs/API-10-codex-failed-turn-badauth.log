@@ -1,0 +1,27 @@
+Case API-10-codex-failed-turn-badauth | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | api-10-live-codex.sh (Tavily stand-in, see API-10 row for options)
+(node:90256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T15:12:15.075Z node up http://127.0.0.1:58826 runtime=codex (package default) tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Fprivate%2Ftmp%2Fapi789%2Flive%2Ftmp%2Flead-radar-livefull-3vKoOw%2Frelease-extracted","applicationCount":1}]}}
+chosen model (the package default: Codex)
+set key 200
+2026-12-12T15:12:16.327Z startSearch 200 {"result":{"searchId":"3fd35c7b-12af-4f67-a0c0-6c0f98d160b0"}}
+2026-12-12T15:12:20.341Z running stage=reading_product kind=- leads=0 companies=0 drafts=0 tavilyCalls=0
+2026-12-12T15:12:36.384Z failed stage=reading_product kind=run_failed leads=0 companies=0 drafts=0 tavilyCalls=0
+FINAL {
+ "status": "failed",
+ "stage": "reading_product",
+ "failureKind": "run_failed",
+ "failureMessage": "unexpected status 401 Unauthorized: Incorrect API key provided: sk-autob***************************-key. You can find your API key at https://platform.openai.com/account/api-keys., url: https://api.openai.com/v1/responses, cf-ray: a68daafb9d4ee521-TXL, request id: req_6efbbbca68e340cd9db81aabc0db1762, auth error: 401, auth error code: invalid_api_key",
+ "profile": null,
+ "queriesRun": null,
+ "leads": 0,
+ "companies": 0,
+ "drafts": 0
+}
+INSPECT search {"status":"failed","failureKind":"run_failed","failureMessage":"unexpected status 401 Unauthorized: Incorrect API key provided: sk-autob***************************-key. You can find your API key at https://platform.openai.com/account/api-keys., url: https://api.openai.com/v1/responses, cf-ray: a68daafb9d4ee521-TXL, request id: req_6efbbbca68e340cd9db81aabc0db1762, auth error: 401, auth error code: invalid_api_key","working":false,"bindingId":"present"}
+INSPECT conversation 200 {"ended":true,"working":false,"entries":["{\"entryId\":\"raw:v1:53:rt_1797088336335_6a56f037-fdff-4efc-878b-e79a3653c751\",\"turnId\":\"turn:v1:36:01a26acf-d9ba-7371-9dd7-3be8ec7d9959\",\"at\":\"2026-12-12T15:12:16.335Z\",\"kind\":\"USER_MESSAGE\",\"text\":\"The user's request: cal.com: people who run small agencies and lose calls to double booking\\nSettings ","{\"entryId\":\"turn-failure:01a26acf-d9ba-7371-9dd7-3be8ec7d9959\",\"turnId\":\"turn:v1:36:01a26acf-d9ba-7371-9dd7-3be8ec7d9959\",\"at\":\"2026-12-12T15:12:32.593Z\",\"kind\":\"TURN_FAILURE\",\"message\":\"unexpected status 401 Unauthorized: Incorrect API key provided: sk-autob***************************-key. You can "]}
+INSPECT journal [["RUN_STARTED",null],["RUN_FAILED","unexpected status 401 Unauthorized: Incorrect API key provided: sk-autob***************************-key. You can find your API key at https://platform.openai.com/account/api-keys., url: https://api.openai.com/v1/responses, cf-ray: a68daafb9d4ee521-TXL, request id: req_6efbbbca68e340cd9db81aabc0db1762, auth error: 401, auth error code: invalid_api_key"],["RUN_TERMINATED","idle_shutdown"]]
+tavily calls 0 []
+the key found in node output or responses: false
+cleaned

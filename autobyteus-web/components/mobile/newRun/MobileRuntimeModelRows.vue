@@ -29,7 +29,8 @@
     <p v-if="modelLoadError" class="py-2 text-sm text-red-700" role="alert">Couldn’t load the models.
       <button type="button" class="ml-1 h-11 min-w-[2.75rem] px-1 font-semibold underline" @click="retry">Retry</button>
     </p>
-    <ModelConfigSection
+    <!-- autobyteus-789 (DC-P06): the model's settings as the phone's rows, over the desktop's edit rules. -->
+    <MobileModelSettingRows
       v-if="modelConfigSchema"
       :key="llmModelIdentifier"
       :schema="modelConfigSchema"
@@ -46,7 +47,7 @@
 import { computed, toRef, watch } from 'vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import ModelListRefreshControl from '~/components/common/ModelListRefreshControl.vue';
-import ModelConfigSection from '~/components/workspace/config/ModelConfigSection.vue';
+import MobileModelSettingRows from '~/components/mobile/newRun/MobileModelSettingRows.vue';
 import { useRuntimeCurrentModelDescriptor } from '~/composables/useRuntimeCurrentModelDescriptor';
 import { normalizeScopedRuntimeKind, resolveEffectiveScopedRuntimeKind, useRuntimeScopedModelSelection } from '~/composables/useRuntimeScopedModelSelection';
 

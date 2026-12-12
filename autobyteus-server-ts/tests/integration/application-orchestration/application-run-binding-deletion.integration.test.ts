@@ -8,6 +8,7 @@ import type { ApplicationAgentBindingRecord } from "../../../src/application-orc
 import { ApplicationAgentActivityService } from "../../../src/application-orchestration/services/application-agent-activity-service.js";
 import { ApplicationExecutionEventIngressService } from "../../../src/application-orchestration/services/application-execution-event-ingress-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
 import { ApplicationRunBindingLifecycleHub } from "../../../src/application-orchestration/services/application-run-binding-lifecycle-hub.js";
 import { ApplicationRunBindingTerminalTransitionService } from "../../../src/application-orchestration/services/application-run-binding-terminal-transition-service.js";
@@ -114,6 +115,7 @@ describe("an application deletes its binding and runs (autobyteus-80 UC-002)", (
     };
     const agentActivity = { agentActivityChanged: vi.fn() };
     const host = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate, availabilityService: { requireApplicationActive: async () => undefined },
       bindingStore, lookupStore, runObserverService: observer, agentExecution, teamExecution, terminalTransitionService,
       runRemoval, agentActivity,

@@ -1,0 +1,11 @@
+# IMP-05 — the guide's and READMEs' TypeScript examples compile against the final API
+# Steps: scratch copies of the examples in applications/computer-desk (it has the starter's tsconfig layout), then
+#   `pnpm -C applications/computer-desk typecheck`; the three files were removed afterwards:
+#   src/backend/ab810-docs-probe.ts       the `listLeads` definition (guide "Typed backend calls", backend SDK README)
+#   src/backend/ab810-docs-probe.test.ts  the createTestHandlerContext example (guide "Tests", backend SDK README)
+#   src/frontend/ab810-docs-probe-page.ts the page call (guide, frontend SDK README), plus two @ts-expect-error lines:
+#       query('listLeads', {})                 a missing input field is an error
+#       leads[0]?.createdAt.getTime()          a Date arrives as a string
+# Commit: working tree equal to 4ca6d0c8f1 for the code read; macOS (Darwin 25.5.0), Node 22.23.1; 2026-12-12
+# Output, copied from the terminal:
+Type check passed.

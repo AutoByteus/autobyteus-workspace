@@ -1,0 +1,11 @@
+API-10n Sat Dec 12 18:39:02 CET 2026 927801d105 + LR f8313b9 Mac arm64 node scripts/api-10n-real-model.mjs (LM Studio compatible catalog, OpenAI inference; synthetic Tavily)
+(node:98016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+background tool schema: true
+native completion 1 HTTP 200 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'

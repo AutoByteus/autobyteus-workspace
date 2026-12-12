@@ -1,0 +1,274 @@
+# API-03L — AC-013 on Linux: devkit test:engine-config (whole run) and the "before Enter" case alone 3x; commit e0dd1a4823 (D-10)
+# Env ENV-5: throwaway Docker container node:22-bookworm, linux/arm64 (Docker Desktop linuxkit 6.12.54), Debian 12, Node 22.23.5, Python 3.11.2, pnpm 10.28.2; depth-1 fetch of the commit from the repository mounted read-only; pnpm install --frozen-lockfile; agy = the repository scripted runtime CLI (agy-account=signedIn); 2026-12-12; script scripts/api-03-linux-in-container.sh
+# Look for: "ok 31 - a bare Escape key before Enter: the line still ends there", "# tests 33", "# pass 33", "# fail 0", "== test:engine-config exit 0"; then three "## alone run N" each "ok 1 - a bare Escape key before Enter…" with "# pass 1"
+
+# API-03L Linux 6.12.54-linuxkit aarch64; Debian GNU/Linux 12 (bookworm); node v22.23.5; python Python 3.11.2; commit e0dd1a48237c7d7559c102dd3fbd30c7cad482ea; Sat Dec 12 16:12:48 UTC 2026
+HEAD e0dd1a482 test(devkit): the terminal test driver writes a step's input only when it has some (D-10)
+pnpm 10.28.2
+install exit 0
+which agy: /w/fake/bin/agy
+== test:engine-config (whole run)
+> @autobyteus/application-devkit@0.2.0 test:engine-config /w/clone/autobyteus-application-devkit
+> pnpm test:engine-config:prepare && node --test tests/application-config-export.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs
+> @autobyteus/application-devkit@0.2.0 test:engine-config:prepare /w/clone/autobyteus-application-devkit
+> pnpm -C ../autobyteus-server-ts build && pnpm build
+> autobyteus-server-ts@0.1.1 prebuild /w/clone/autobyteus-server-ts
+> pnpm prepare:source
+> autobyteus-server-ts@0.1.1 prepare:source /w/clone/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> autobyteus-server-ts@0.1.1 prepare:shared /w/clone/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 132ms
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+> autobyteus-server-ts@0.1.1 build /w/clone/autobyteus-server-ts
+> pnpm run build:full
+> autobyteus-server-ts@0.1.1 build:full /w/clone/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+AgentFactory (Singleton) initialized.
+(node:545) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+> @autobyteus/application-devkit@0.2.0 build /w/clone/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+TAP version 13
+# (node:588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+ok 1 - config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing
+  ---
+  duration_ms: 39302.295934
+  type: 'test'
+  ...
+# Subtest: config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+ok 2 - config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret
+  ---
+  duration_ms: 8617.845796
+  type: 'test'
+  ...
+# Subtest: config --dev works on the dev session data dir and leaves the start data dir alone
+ok 3 - config --dev works on the dev session data dir and leaves the start data dir alone
+  ---
+  duration_ms: 8727.783587
+  type: 'test'
+  ...
+# Subtest: config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+ok 4 - config set-secret with a test vault selected is refused: the vault is read-only and nothing changes
+  ---
+  duration_ms: 6401.883461
+  type: 'test'
+  ...
+# Subtest: the export translates every field kind into the frozen result shape
+ok 5 - the export translates every field kind into the frozen result shape
+  ---
+  duration_ms: 6733.714045
+  type: 'test'
+  ...
+# Subtest: an action the engine does not know refuses the whole call before anything is opened or written
+ok 6 - an action the engine does not know refuses the whole call before anything is opened or written
+  ---
+  duration_ms: 9935.938504
+  type: 'test'
+  ...
+# Subtest: an older data dir whose application folder still has its released name is refused until a host prepares it
+ok 7 - an older data dir whose application folder still has its released name is refused until a host prepares it
+  ---
+  duration_ms: 2524.028751
+  type: 'test'
+  ...
+# (node:595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a lock released soon is waited out: the command finishes after the release and saves its value
+ok 8 - a lock released soon is waited out: the command finishes after the release and saves its value
+  ---
+  duration_ms: 9333.785171
+  type: 'test'
+  ...
+# Subtest: a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+ok 9 - a lock held past the bounded wait is refused with the fixed line after the wait, and nothing changes
+  ---
+  duration_ms: 10433.457379
+  type: 'test'
+  ...
+# the command refused 5104 ms after its data dir was open (the bound is 5000 ms)
+# Subtest: a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+ok 10 - a person types the secret at the hidden prompt: nothing is echoed, Backspace edits it, Enter saves it, the running backend resolves exactly what was typed
+  ---
+  duration_ms: 7345.066504
+  type: 'test'
+  ...
+# Subtest: Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+ok 11 - Ctrl-C at the prompt prints "Cancelled; nothing changed." and leaves the saved secret as it was
+  ---
+  duration_ms: 1892.690959
+  type: 'test'
+  ...
+# Subtest: Enter with nothing typed is refused ("a secret value is required") and changes nothing
+ok 12 - Enter with nothing typed is refused ("a secret value is required") and changes nothing
+  ---
+  duration_ms: 1681.63796
+  type: 'test'
+  ...
+# Subtest: list at a terminal prints only the command's lines (the field lines and the readiness line)
+ok 13 - list at a terminal prints only the command's lines (the field lines and the readiness line)
+  ---
+  duration_ms: 1849.635459
+  type: 'test'
+  ...
+# Subtest: the left arrow at the hidden prompt: the saved secret is exactly "abc"
+ok 14 - the left arrow at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 2050.460958
+  type: 'test'
+  ...
+# Subtest: the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+ok 15 - the Delete key at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 1970.398876
+  type: 'test'
+  ...
+# Subtest: Home and End at the hidden prompt: the saved secret is exactly "abcd"
+ok 16 - Home and End at the hidden prompt: the saved secret is exactly "abcd"
+  ---
+  duration_ms: 2048.905876
+  type: 'test'
+  ...
+# Subtest: F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+ok 17 - F1 (an SS3 sequence) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 1890.075626
+  type: 'test'
+  ...
+# Subtest: Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+ok 18 - Alt-b (ESC and a letter) at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 1867.415251
+  type: 'test'
+  ...
+# Subtest: the Tab key at the hidden prompt: the saved secret is exactly "abc"
+ok 19 - the Tab key at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 1864.159543
+  type: 'test'
+  ...
+# Subtest: Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+ok 20 - Ctrl-W at the hidden prompt: the saved secret is exactly "ab cde"
+  ---
+  duration_ms: 1910.167334
+  type: 'test'
+  ...
+# Subtest: Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+ok 21 - Ctrl-D in the middle of a line at the hidden prompt: the saved secret is exactly "abc"
+  ---
+  duration_ms: 1886.686001
+  type: 'test'
+  ...
+# Subtest: Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+ok 22 - Ctrl-U (clears the line) at the hidden prompt: the saved secret is exactly "xyz"
+  ---
+  duration_ms: 1949.498334
+  type: 'test'
+  ...
+# Subtest: bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+ok 23 - bracketed-paste markers around pasted text at the hidden prompt: the saved secret is exactly "pasted"
+  ---
+  duration_ms: 1978.078543
+  type: 'test'
+  ...
+# Subtest: Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+ok 24 - Backspace over a multi-byte character at the hidden prompt: the saved secret is exactly "ab"
+  ---
+  duration_ms: 2390.227626
+  type: 'test'
+  ...
+# Subtest: Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+ok 25 - Latin-1 text at the hidden prompt: the saved secret is exactly "café"
+  ---
+  duration_ms: 1949.922334
+  type: 'test'
+  ...
+# Subtest: an escape sequence split across two writes (a slow link) is still dropped as a whole
+ok 26 - an escape sequence split across two writes (a slow link) is still dropped as a whole
+  ---
+  duration_ms: 2317.873626
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before the first character does not change the secret: it is saved as "abc"
+ok 27 - a bare Escape key before the first character does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 3032.292002
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before more text does not change the secret: it is saved as "abcde"
+ok 28 - a bare Escape key before more text does not change the secret: it is saved as "abcde"
+  ---
+  duration_ms: 2980.785209
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+ok 29 - a bare Escape key before a capital O (not an SS3 sequence) does not change the secret: it is saved as "abOcd"
+  ---
+  duration_ms: 2983.15546
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+ok 30 - a bare Escape key before a [ (not a CSI sequence) does not change the secret: it is saved as "ab[x"
+  ---
+  duration_ms: 2931.071293
+  type: 'test'
+  ...
+# Subtest: a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+ok 31 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+  ---
+  duration_ms: 3448.196793
+  type: 'test'
+  ...
+# Subtest: a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+ok 32 - a multi-byte character split across two writes is kept whole (the secret is 4 characters: a, b, the character, c)
+  ---
+  duration_ms: 5009.916835
+  type: 'test'
+  ...
+# Subtest: Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+ok 33 - Ctrl-D on an empty line cancels like Ctrl-C and leaves the saved secret as it was
+  ---
+  duration_ms: 1704.359709
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63170.82132
+== test:engine-config exit 0
+## alone run 1
+ok 1 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+# tests 1
+# pass 1
+# fail 0
+## alone run 2
+ok 1 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+# tests 1
+# pass 1
+# fail 0
+## alone run 3
+ok 1 - a bare Escape key before Enter: the line still ends there does not change the secret: it is saved as "abc"
+# tests 1
+# pass 1
+# fail 0
+== API-03L done Sat Dec 12 16:17:57 UTC 2026
+container exit 0 (docker run --rm; container removed, docker ps -a shows none)

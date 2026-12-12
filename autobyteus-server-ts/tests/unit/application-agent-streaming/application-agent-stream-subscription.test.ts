@@ -150,4 +150,31 @@ describe("ApplicationAgentStreamSubscription", () => {
     expect(harness.subscription.beginReadyCommit()).toBe(false);
     expect(harness.released).toHaveBeenCalledOnce();
   });
+
+  it("sends one end per turn: a native failed turn's trailing completion and a repeated failure are dropped", async () => {
+    const harness = setup();
+    await harness.subscription.establishPaused();
+    const failed = (turnId: string, message: string) => event(AgentRunEventType.TURN_FAILED, {
+      turn_id: turnId, code: "LLM_ERROR", message, error_kind: null, runtime_kind: "autobyteus", llm_model_identifier: "m",
+    });
+    for (const source of [
+      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-1" }),
+      failed("turn-1", "The provider failed."),
+      event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-1" }),
+      failed("turn-1", "The provider failed (usage limit)."),
+      event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-2" }),
+      event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-2" }),
+    ]) harness.emit({ source: "AGENT", producer, event: source });
+    expect(harness.subscription.beginReadyCommit()).toBe(true);
+    expect(harness.subscription.enableDrain()).toBe(true);
+    await flush();
+
+    expect(harness.emitted.map(({ value }) => (value as { event: unknown }).event)).toEqual([
+      { type: "TURN_STARTED" },
+      { type: "ERROR", message: "The provider failed." },
+      { type: "TURN_STARTED" },
+      { type: "TURN_COMPLETED" },
+    ]);
+    expect(harness.emitted.map(({ value }) => (value as { sequence: number }).sequence)).toEqual([1, 2, 3, 4]);
+  });
 });

@@ -30,7 +30,7 @@ Each application bundle lives under `applications/<application-id>/` and must sa
 - `manifestVersion` must be `"5"`.
 - `id` must match the bundle folder name.
 - `ui.entryHtml` is required and must point to a file under `ui/`.
-- `ui.frontendSdkContractVersion` must be `"6"`.
+- `ui.frontendSdkContractVersion` must be `"7"`.
 - `icon` is optional and must also stay under `ui/`.
 - `backend.bundleManifest` is required and must point to a file under `backend/`.
 - `agentTools[]` is optional and declares import-safe application-owned tool
@@ -56,7 +56,7 @@ There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents 
 - `distribution` must be `"self-contained"`.
 - `targetRuntime.engine` must be `"node"` and `targetRuntime.semver` declares the supported Node range.
 - `sdkCompatibility.backendDefinitionContractVersion` must be `"7"`; unsupported bundles are rejected during discovery.
-- `sdkCompatibility.frontendSdkContractVersion` must be `"6"`.
+- `sdkCompatibility.frontendSdkContractVersion` must be `"7"`.
 - `supportedExposures` is the sole seven-flag exposure authority (`queries`, `commands`, `routes`, `graphql`, `notifications`, `eventHandlers`, `webSockets`).
 - The loaded backend definition must use contract version `"7"`; its
   `agentToolHandlers` names must match the manifest declarations exactly, and
@@ -75,6 +75,14 @@ generates the importable package under `dist/importable-package/applications/<ap
 The generated package still uses this module's production bundle contract:
 `application.json`, runtime `ui/` assets, and runtime `backend/` bundle files
 inside each `applications/<application-id>/` package root.
+
+### Handler errors and their stacks (autobyteus-810)
+
+A backend error reaches the caller as its message only. Its stack goes to the application's
+`logs/worker.stderr.log`, with secrets redacted, and, when the app runs in the standalone host (`autobyteus-app dev`
+or `start`), to that terminal too. `dev` builds with inline source maps, so the stack names the `.ts` file and line;
+a package built by `pack` or `release` has no maps unless packed with `--source-maps`. In Studio (`dev --host studio`
+and installed applications) the stack is in the worker log only. Details: [Application Engine](./application_engine.md#operational-artifacts).
 
 ### The devkit runs this server as its engine
 
@@ -455,7 +463,8 @@ Every importer belongs to one closed profile: `server`, `studio-web`,
 `devkit-template:<name>`. Server and backend profiles use their checked-in
 TypeScript configuration. Studio uses deterministic Nuxt source aliases without
 loading generated `.nuxt` state. Frontend and template profiles use their
-checked-in application config and explicit JavaScript/NodeNext resolution.
+checked-in application config (`autobyteus-app.config.ts` or `.mjs`, as the
+devkit accepts) and explicit JavaScript/NodeNext resolution.
 
 AFB-005 checks `dependencies`, `devDependencies`, `peerDependencies`, and
 `optionalDependencies` only in the importing application's or template's own
