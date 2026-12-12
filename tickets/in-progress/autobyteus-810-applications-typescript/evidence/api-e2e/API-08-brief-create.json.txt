@@ -1,0 +1,18 @@
+# API-08 Brief Studio: create a brief through the page (step-brief.mjs)
+# Commit b3dd5ccecd (fresh clone), built AutoByteus.app 1.5.16-beta.5, isolated instance iso-51175-bf99 (data root /private/tmp/ab810-api/instance), 2026-12-12
+# Look for: "listed": true and the brief title in the list; console 500s are replays of the earlier intended TS Journey quote 500 (server.log has exactly one 500)
+
+{
+  "ok": true,
+  "out": {
+    "title": "API-08 TypeScript brief 1797090616730",
+    "listed": true,
+    "text": "Briefs Track each brief, its latest draft state, and its review outcome. Refresh API-08 TypeScript brief 1797090616730 Not_started Brief brief-e0574fc8-16eb-4bab-b473-dc5f7ffb17b7 Updated 12/12/2026, 4:50:16 PM Brief detail Review generated drafts, notes, and approval state for the selected brief. API-08 TypeScript brief 1797090616730 briefId brief-e0574fc8-16eb-4bab-b473-dc5f7ffb17b7 Not_started "
+  },
+  "errors": [
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

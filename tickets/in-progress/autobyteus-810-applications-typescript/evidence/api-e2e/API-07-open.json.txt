@@ -1,0 +1,20 @@
+# API-07 enter the installed TS Journey and click Quote without a secret (step-open-app.mjs)
+# Commit b3dd5ccecd (fresh clone), built AutoByteus.app 1.5.16-beta.5, isolated instance iso-51175-bf99 (data root /private/tmp/ab810-api/instance), 2026-12-12
+# Look for: text has "Backend checked at" + echo (typed query/command answered); clickResult "error: The secret is not set." (message only, no stack)
+
+{
+  "ok": true,
+  "out": {
+    "hash": "#/applications/bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579?view=app",
+    "entryReason": null,
+    "frameUrl": "http://127.0.0.1:51176/rest/application-pages/bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579/ZeVSYjWpiaB09Oor0RZMMWqHX",
+    "text": "TS Journey This custom application started through the host-neutral AutoByteus runtime contract. Business UI begins only after startApplication(...) receives bootstrap data. Backend checked at 2026-12-12T15:44:27.775Z; echo: Hello from bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579 { \"appInfo\": { \"applicationId\": \"bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579\", \"requestContext\": { \"applicationId\": \"bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579\" } }, \"status\": { \"ok\": true, \"applicationId\": \"bundle-app__6170706c69636174696f6e2d66696c653a74732d6a6f75726e6579__74732d6a6f75726e6579\", \"storageRoot\": \"/private/tmp/ab810-api/instance/server-data/applications/ts-journey\", \"checkedAt\": \"2026-12-12T15:44:27.775Z\" } } Quote 11 widgets error: The secret is not set.",
+    "clickResult": "error: The secret is not set.",
+    "errorsSoFar": [
+      "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  },
+  "errors": [
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

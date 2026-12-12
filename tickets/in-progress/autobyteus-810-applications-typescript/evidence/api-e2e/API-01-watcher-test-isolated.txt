@@ -1,0 +1,11 @@
+# API-01 — the devkit test that failed once in the full `pnpm -C autobyteus-application-devkit test` run (part 1),
+# rerun alone five times: node --test --test-name-pattern="project watcher replaces resolved input" tests/application-devkit.test.mjs
+# Env ENV-1 (fresh clone of b3dd5ccecd), env -i; 2026-12-12 16:22; 1-minute load printed per run.
+# Full-run failure (part 1, load 51.84 just after): not ok 34 ... duration_ms 5187 ... 'Timed out waiting for watcher to observe the reconfigured frontend input.'
+# (the first wait, "watcher to subscribe to the reconfigured frontend path", had passed; the 5 s wait for the polled 'add' of alternate/frontend/changed.js did not)
+  duration_ms: 647.36325 # pass 1  load 90.95
+  duration_ms: 431.930083 # pass 1  load 90.95
+  duration_ms: 536.792 # pass 1  load 90.95
+  duration_ms: 388.86575 # pass 1  load 90.95
+  duration_ms: 496.4935 # pass 1  load 90.95
+# Part 2 reran the whole devkit `test` step: # tests 116 / # pass 116 / # fail 0.

@@ -1,0 +1,8 @@
+# API-06 — real dev session: node <starter>/node_modules/@autobyteus/application-devkit/dist/cli.js dev --autobyteus <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open (driver scripts/api-06-dev-journey.mjs)
+# Env ENV-3: AutoByteus.app 1.5.16-beta.5 built by API-02 from b3dd5ccecd (engine and worker run by its Electron binary in Node mode); starter ENV-2 with the API-06 probe app; env -i PATH HOME=/private/tmp/ab810-api/home-dev TMPDIR USER LANG; headless Chromium 145 (Playwright 1.58.2); 2026-12-12 16:36
+Application backend request invokeApplicationCommand failed:
+Error: Price service refused 11 x widget for key <redacted-secret>
+    at priceFor (/private/tmp/ab810-api/starter/ts-journey/src/backend/pricing.ts:6:11)
+    at quote (/private/tmp/ab810-api/starter/ts-journey/src/backend/index.ts:18:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Interface.<anonymous> (file:///private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:78:42)

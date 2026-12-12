@@ -1,0 +1,22 @@
+# API-06 — real dev session: node <starter>/node_modules/@autobyteus/application-devkit/dist/cli.js dev --autobyteus <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open (driver scripts/api-06-dev-journey.mjs)
+# Env ENV-3: AutoByteus.app 1.5.16-beta.5 built by API-02 from b3dd5ccecd (engine and worker run by its Electron binary in Node mode); starter ENV-2 with the API-06 probe app; env -i PATH HOME=/private/tmp/ab810-api/home-dev TMPDIR USER LANG; headless Chromium 145 (Playwright 1.58.2); 2026-12-12 16:36
++4.3s seen: Standalone application ready
++4.3s processes:
+44625 11477 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-1797088537040-cg1e6r.sh 2>/dev/null || true && \builtin shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=/Users/normy/autob
+44940 44625 node scripts/api-06-dev-journey.mjs /private/tmp/ab810-api/starter/ts-journey /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app /private/tmp/ab810-api/ev-api06
+44941 44940 /Users/normy/.hermes/node/bin/node /private/tmp/ab810-api/starter/ts-journey/node_modules/@autobyteus/application-devkit/dist/cli.js dev --autobyteus /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open
+44942 44941 /Users/normy/.hermes/node/bin/node /private/tmp/ab810-api/starter/ts-journey/node_modules/typescript/bin/tsc -b tsconfig.json --watch --preserveWatchOutput
+44943 44941 /private/tmp/ab810-api/starter/ts-journey/node_modules/@esbuild/darwin-arm64/bin/esbuild --service=0.27.7 --ping
+44944 44941 /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/ab810-api/starter/ts-journey/node_modules/@autobyteus/application-devkit/dist/engine/autobyteus-engine-runner.js --kind installation
+45720 1 /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/prisma@5.22.0/node_modules/prisma/build/child {"product":"prisma","version":"5.22.0","cli_install_type":"local","information":"","local_timestamp":"2026-12
++6.0s config set-secret --dev: exit 0
++7.4s page answer: error: Price service refused 11 x widget for key <redacted-secret>
++7.4s seen: stack line naming pricing.ts
++8.0s saved a type error in src/frontend/app.ts
++8.5s seen: [typecheck] error naming app.ts
++8.5s seen: source change seen
++9.7s seen: reloaded after the type error
++10.0s restored src/frontend/app.ts
++10.5s seen: [typecheck] cleared
++11.7s seen: reloaded after the fix
++12.9s result: {"findings":[],"secretScan":{"terminal":false,"workerLog":false,"pageAnswer":false,"filesUnderDotAutobyteus":[],"redactionMarkerInTerminal":true,"redactionMarkerInWorkerLog":true},"devExit":{"code":0,"signal":null},"leftovers":["44625 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-1797088537040-cg1e6r.sh 2>/dev/null || true && \\builtin shopt -u extglob failglob 2>/dev/null || true && { \\builtin unalias -- 'which'; \\builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \\builtin unalias -- 'unset","44940 node scripts/api-06-dev-journey.mjs /private/tmp/ab810-api/starter/ts-journey /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app /private/tmp/ab810-api/ev-api06"]}
