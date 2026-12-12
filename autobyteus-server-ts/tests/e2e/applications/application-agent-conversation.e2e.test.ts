@@ -167,6 +167,8 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
     for (const database of databases) {
       const db = new DatabaseSync(database, { readOnly: true });
       try {
+        // The live node can still be writing when we inspect the journal. Only this test reader waits.
+        db.exec("PRAGMA busy_timeout = 5000");
         const tables = db.prepare("select name from sqlite_master where type = 'table' and name = '__autobyteus_execution_event_journal'").all();
         if (tables.length === 0) continue;
         const rows = db.prepare("select family, payload_json, binding_json from __autobyteus_execution_event_journal order by journal_sequence").all() as Json[];
