@@ -34,7 +34,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
   IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
-  path; recorded `5168fb45c4`). Two Lows open, CR-8 and CR-9: see Known Risks
+  path; recorded `5168fb45c4`), CRR-009 (Pass on IR-006, the base merge at `3d8ddd65d6`/`fe1f4774cd`; recorded
+  `ce0090cf94`). Three Lows open, CR-8, CR-9 and CR-10: see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: DR-001 (Blocked, Local Fix: the base integration)
 - Triggering finding IDs: DR-001 (this round); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
@@ -169,6 +170,10 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   shows none meanwhile (`notInstalled`, design note 7). CRR-007 CR-9 (Low, open): the failed Update's log line still
   ends "the installed version stays" there (`extension-manager.ts:458`), which is not true without `package/`; it is
   corrected with the next change to that file.
+- CRR-009 CR-10 (Low, open): `components/settings/sharedFolders/computerTitle.ts` is imported by the Computers tab
+  (`components/workspace/tools/ComputersPanel.vue`), an edge `components/workspace → components/settings` this ticket
+  added in round 1 (IMP-52). It moves to a neutral place (for example `utils/` beside `computersClient.ts`) with its
+  five imports, together with CR-8 and CR-9 in the next change.
 - CRR-006 CR-8 (Low, open): in `src/api/graphql/types/extensions.ts` the new `ExtensionUpdateFailureGql` sits between
   `ExtensionItemGql`'s doc comment and its class (lines 15-24). The comment moves back above `ExtensionItemGql` with
   the next change to that file, as the reviewer asked.
@@ -374,8 +379,8 @@ restates "none above load 20"; the founder's earlier word to not wait for the lo
   - `computers → node-access` (`computer-kept.ts:5` → `node-access/domain/access-code.ts`): the kept computer's access
     code reuses node-access's encoding, as the design names it ("keep, reused"). Accepted.
   - `components/workspace → components/settings` (`ComputersPanel.vue:90` → `settings/sharedFolders/computerTitle.ts`):
-    the Computers tab names a computer as the settings panels do, with one helper. Accepted for this ticket. Moving the
-    helper to a neutral folder would remove the edge; it is a candidate follow-up, not a change made here.
+    the Computers tab names a computer as the settings panels do, with one helper. CRR-009 made it CR-10 (Low): this
+    ticket added the edge, so the helper moves to a neutral folder in this ticket's next change (not a follow-up).
 - Reused, not rerun: the engine package (IMP-40, unchanged), skills (unchanged), the rendered check (IMP-46: no
   incoming change touches the Extensions page, its panels or the Computers tab; the incoming web changes are the
   phone's settings rows, Configure and the model config section).

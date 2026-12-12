@@ -236,3 +236,7 @@ changed the code.
 - Remaining limitations or risks: the blocked integrations and the API/E2E cases listed in the handoff. The secrets
   check on the merge used word boundaries: the plain pattern matched `task-…` file names in the incoming test logs
   (`sk-` inside "task-"); with word boundaries, nothing in the incoming diff or the resolved files.
+- Review result (recorded after the round): CRR-009 Pass on the base merge (report `<ticket>/code-review-report.md`,
+  recorded `ce0090cf94`); the two server module-cycles edges are planned (R-11, R-12). New CR-10 (Low): move
+  `computerTitle.ts` out of `components/settings/sharedFolders/` (for example to `utils/`) and update its five imports.
+  CR-8, CR-9 and CR-10 go together with the next change.
