@@ -9,17 +9,17 @@
 - Supplemental Task Artifacts: Lead Radar UI/UX spec (VIS-L01..L29), AutoByteus phone UI/UX spec (VIS-W01..W10), `mock-consistency-check.md`, `evidence/prototype/`, `follow-ups.md`
 - Design Review Report: `design-review-report.md` (ARCH-REV-005, Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-005)
+- Implementation Handoff: `implementation-handoff.md` (IR-006)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-008, Pass; prior durable tests CRR-007)
+- Code Review Report: `code-review-report.md` (CRR-010 failure origin, CRR-011 Pass; earlier durable tests CRR-007/009)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `delivery-revision-record.md` (DR-001..003, Lead Radar held before tagging)
-- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001..005)
-- Current API/E2E Revision ID: `API-REV-005`
-- Current Investigation Round: 5
-- Trigger: DR-003 after API-REV-004 and CRR-009: delivery's pre-tag check failed on the published SDK 0.4.0.
-- Prior Investigation Reviewed: rounds 1–4 (this file, updated in place)
-- Latest Authoritative Investigation: Round 5 below (beta.7, Lead Radar `21aa4cc` plus test `2bab84a`)
+- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001..006)
+- Current API/E2E Revision ID: `API-REV-006`
+- Current Investigation Round: 6
+- Trigger: CRR-011 implementation pass of IR-006 after F-7 blocked DR-003. The published 0.4.0 does not contain this repair.
+- Prior Investigation Reviewed: rounds 1–5 (this file, updated in place)
+- Latest Authoritative Investigation: Round 6 below (beta.7, SDK `5520d355c8`, Lead Radar `2bab84a`)
 
 Earlier commits under validation (round 2):
 
@@ -334,3 +334,10 @@ See [handoff-base-update-810.md](handoff-base-update-810.md). After the next imp
 - **Needs Update** UI-80-01/02. A pending browser list refresh while the new search was running proved the old test actually chose the previous ID: its Cal.com title and selected position both matched. The loose Stop was a Stopped history button. Confirm the request in the detail, exact Stop in the progress area, running status and selected row, deletion by ID, preservation of the old one. Keep the original confirmation, binding and late-response checks. Signal the model gates even if a test fails.
 - **Still Valid** UI-789-01. The fifth error was not an overly strict expectation. A full diagnostic saw the same missing error on turn three. On its own, delay delivery of the fifth real HTTP success to the browser until after idle shutdown: no work left, five failures stored, only four shown and Working stuck. In DS-F4 the stored history is authoritative even for events missed before connecting. **Missing** deterministic coverage: add UI-789-02, a single failed turn after a completed search with the actual response held until the real history shows the terminal state. No synthetic HTTP response, provider key, extra sleep or test-only retry. Keep the original five-turn case unchanged.
 - Preliminary F-7: Local Fix, frontend SDK. The independent single-turn case and UI-789-01 force different sides of the same timing boundary. Existing real-call, deletion, phone, package installation and SDK verification evidence does not exercise this ordering. Repeat API-07 after the fix on a packed SDK candidate, then verify the actual released dependency before Lead Radar delivery. No new data, compatibility or public API requirement.
+
+## Round 6 — F-7 after CR-010
+
+- CRR-010 classified F-7 as SDK Local Fix CR-010; IR-006 5520d355c8 passed CRR-011, 8fb0e34690. No base refresh here. Compared 90042b090a to 8fb0e34690: only SDK agent-chat.ts, two tests and a test-command change outside the archive. No server, schema, public API, compatibility, launch prompt or project guide change. Lead Radar unchanged at 2bab84a. Review basis: implementation-handoff.md IR-006, code-review-report.md CRR-010/011, FU-014, DS-F4, DR-003.
+- Reuse IMP-40..43 (controller red/green, ticket module gate, packed consumer), unaffected DR-003 real-node/install/real-search checks and prior cases. API-07 Rerun: prepare only the four fixed SDK packages in scratch, verify installed identity, rerun red UI-789-02 first, then full no-shot UI including five ordinary error settles, Stop and reload. Replay late fifth response with transport capture to compare to F-7; check phone use of the shared panel. No published 0.4.0 client as proof of the repair. No new durable case planned. No provider calls.
+- Execution matched the plan. The four tarballs were exported separately to avoid modifying the inherited dist and Devkit fixtures. Verified the resolved lock integrity, compiled panel bytes and packaged JS placement of the catch-up read. The previously red durable case passed, then the whole desktop file. The late fifth response produced the same attach refusal as before but recovered, and all sampled errors survived settling. Phone chat passed. No change to a repository test this round; the pending API/E2E test diff for proportional review is Lead Radar `2bab84a`.
+- Carry Known Risk 6 (the native recorder may still lose a race to the read), and Known Risk 8 (a connection lost while the page still says working; FU-014). No reconnect or resend is part of CR-010. No additional finding or change to the proof required of delivery.

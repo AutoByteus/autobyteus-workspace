@@ -202,3 +202,14 @@
 | 2026-12-12 23:13 | API-07 | Checkpoint | 2bab84a clean CI steps pass (256, 42 gated). Ordered no-shot browser: 8/9 passed including original UI-80-01, UI-80-02 and UI-789-01 (5 errors through reload). UI-789-02 only red, :861 expected visible agent-chat-error after real persisted TURN_FAILURE. API-36 passed. |
 | 2026-12-12 23:14 | API-07 | Completed | Fail F-7 (AC-005/014), SDK late attach. UI-80 targeting repaired. Logs, reproducer and diagnostics 6ee80edc92. Hygiene and licensing passed. Clones and diagnostic scratch removed. |
 | 2026-12-12 23:14 | API-REV-005 | Completed | Fail 77%. DR-003 user-confirmed search stands. Focused failure-origin review; no release or push. |
+| 2026-12-12 23:26 | API-07 | Started | IR-006. CRR-011 approved fix. Prepare isolated SDK export at 5520d355c8 for 2bab84a (api-07-ir006-pack.sh). Beta.7 engine retained per DR-003. |
+| 2026-12-12 23:26 | API-07 | Checkpoint | Fixed SDK 5520d355c8 exported, built and packed in isolation. Fresh 2bab84a clone with scratch lock. Require all four SHA-512 entries match packs and installed controller bytes match built source. First UI-789-02 only. |
+| 2026-12-12 23:27 | API-07 | Checkpoint | 2bab84a rebuilt, local pack integrity matched. UI-789-02 red → green in isolation. Same release file (1164a910bf…): full ordered desktop without screenshots next, no filters or instrumentation. |
+| 2026-12-12 23:28 | API-07 | Checkpoint | Ordered desktop 9/9 passed in 60s with UI-789-02, five errors, Stop, reload, IDs, activity view and API-36. |
+| 2026-12-12 23:28 | API-07 | Checkpoint | Transport control on the same tarball, isolated UI-789-01 diagnostic with delayed fifth Send and error counter through settle; patch confined to scratch test copy. |
+| 2026-12-12 23:29 | API-07 | Completed | Pass: isolated and ordered UI-789-02; UI-789-01 five rapid failures and late fifth replay through settle, Stop and reload. Diagnostic removed. |
+| 2026-12-12 23:29 | API-11p | Started | Same release file. Paired-phone smoke on the fixed bundle (beta.7, no screenshots). |
+| 2026-12-12 23:29 | API-11p | Completed | PHONE-789-01 passed (1/1). Same local SDK override, temporary test diagnostic absent. |
+| 2026-12-12 23:29 | API-18 | Started | Stage evidence only and check repository artifact hygiene, licensing and whitespace. Reuse IMP-42 for the module graph. |
+| 2026-12-12 23:31 | API-18 | Completed | Artifact hygiene, licensing and staged diff passed. Evidence d1e8c140ad; isolated homes, SDK export and consumer removed. No inherited generated file touched. |
+| 2026-12-12 23:31 | API-REV-006 | Completed | Pass 96%. API-07 F-7 red to green on local packs only. Request proportional review of 2bab84a before delivery refresh, SDK patch and actual release consumer check. |

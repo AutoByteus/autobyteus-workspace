@@ -9,6 +9,7 @@
 | API-REV-003 | Code Reviewer / `code-review-report.md` CRR-006 / API/E2E round 3 | IR-004, CRR-005..006, SR-012 | Fail / 87% | Pass / 96% |
 | API-REV-004 | Code Reviewer / `code-review-report.md` CRR-008 / API/E2E round 4 | CRR-007, DR-001, SR-013, ARCH-REV-005, IR-005, CRR-008 | Pass / 96% | Pass / 96% |
 | API-REV-005 | Delivery Engineer / `release-deployment-report.md` DR-003 / API/E2E round 5 | CRR-009, DR-002, DR-003 | Pass / 96% | Fail / 77% |
+| API-REV-006 | Code Reviewer / `code-review-report.md` CRR-011 / API/E2E round 6 | DR-003, CRR-010, IR-006, CRR-011 | Fail / 77% | Pass / 96% |
 
 ## Revision Entries
 
@@ -108,3 +109,19 @@ None.
 
 - Updated canonical artifacts: coverage investigation (round 5), execution report (ENV-10, Cases, F-7 evidence, AC-005/014, scores, cleanup and current result), progress and this record. No change to previous evidence.
 - Prior API pass 96%; now Fail 77%. Preliminary **Local Fix**, frontend SDK, implementation engineer subject to independent failure-origin review. Not a successful-test review. Next round: UI-789-02 red to green and ordered desktop file on the repaired SDK, real consumer verification and review of cumulative test delta before delivery. No change to existing releases in validation.
+
+### API-REV-006 — Failed chat recovers when the socket cannot attach
+
+- Trigger: CRR-010 classified F-7 as CR-010 (Local Fix), CRR-011 passed implementation IR-006. Reviewed Large/High. Compared `90042b090a` to `8fb0e34690`, no new base merge. Lead Radar unchanged at `2bab84a`. Built and packed the SDK at `5520d355c8`, not the defective registry 0.4.0. Verified file dependencies and the actual bundled close handler; no product edits by API/E2E.
+- Execution delta: API-07 red UI-789-02 first, ordered desktop file (9/9), isolated five-turn delayed-response replay and paired phone API-11p (1/1). Same beta.7 host and same test asset throughout. Broader validation required and executed. API-18 staged gates passed. IMP-40..43 reusable. Evidence commit `d1e8c140ad`; negative controls `6ee80edc92`.
+- Durable delta: none by API/E2E in this round. The only pending test-code review since CRR-009 is the Lead Radar test change `2bab84a` in `tests/e2e/lead-radar.ui.e2e.test.ts`. Added evidence scripts and a temporary diagnostic delta; the latter was reversed in the scratch checkout.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| DR-003 F-7, API-REV-005, AC-005/014 | Local Fix CR-010 (SDK controller) | Same refused attachment after the fifth message. The controller reads the stored page and displays all 5 errors; Working off. The one-failure case passes independently and in order. All five failures persist after reload. | API-07 UI-789-02, UI-789-01 ordered and diagnostic; API-11p shared-panel smoke |
+| UI-80-01/02 | Test targeting, repaired `2bab84a` | Intended running ID confirmed, confirmation and activity checks pass again. | API-07 ordered desktop |
+
+- Updated canonical artifacts: coverage investigation, execution report (ENV-11, Cases, F-7 resolution, proof, scorecard, cleanup and current result) and progress. Prior Fail 77%; current Pass 96%. No open product failure in scope. Next: Code Reviewer for proportional test-code review.
+- Risks: Known Risk 6 not observed; FU-014 carries Known Risk 8. The founder's Tavily confirmation stands. Delivery refreshes the base, runs strict module checks, ships a new SDK patch and verifies the actual Lead Radar consumer before tagging. No release action by API/E2E.
