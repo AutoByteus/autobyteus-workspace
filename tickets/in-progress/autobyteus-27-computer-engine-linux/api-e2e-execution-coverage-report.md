@@ -41,7 +41,8 @@
 | API-06 | UC-003; REQ-003; AC-006 (access lost after Install; never a boot without KVM); R-L1 | the real part (default export) with the real host probe; a real VM | `node probes/api-e2e/API-06-access-lost-after-install.mjs <ext>/computer-engine /home/ryan-ai/hdd_drive/ab27/api-06 /home/ryan-ai/hdd_drive/ab27/downloads`. The D steps run in `host-state-ns.sh kvm-denied`. Order: A install → A status → D status → D start → A start → D status (running) → D start (running) → A stop → delete | ENV-3 (A), ENV-2 (D) | Pass (12/12) | `API-06/API-06-access-lost.log` | `PASS D-status-stopped: {"ready":false,"message":"The Computer Engine needs access to /dev/kvm. Run: sudo usermod -aG kvm $USER, then log out and back in, and Install again."}`; `PASS D-start-refused: … (42 ms)`; `PASS D-no-boot: qemu 0, limactl start 0, lima Stopped`; `PASS A-start-boots: endpoint in 17.9 s; accel=kvm`; `PASS D-status-running: {"ready":true,"message":"Running"}`; `PASS D-start-running: …`; `PASS cleaned: … QEMU of this machine left: 0`; `12/12 PASS` | Part level. Core's mapping of a start failure to `COMPUTER_START_FAILED` is 770's code, unchanged here; the node-level form is planned for Phase 2. Install took 180.7 s from the local files (QR-003 ≤ 5 min). Observation: the cleanup step `A-stop` returned in ≈ 0.1 s with no forced-stop log line. IMP-05 measured 4.7 s, so stop timing is checked in Phase 2 (CEL-04, 05, 12 record it). No claim is made from that step. |
 | API-08 | UC-001, UC-003, UC-005; AC-001, AC-002 (engine path), AC-004, AC-005; QR-001…003 | built node + real package + real VM | CEL-02, 04…13 with the package and downloads | — | Next Round | — | — | Waits for (1) the rebase onto 808, which changes `vmYaml`'s mount line and every computer's bind path, and (2) a clone whose data root is ≤ 69 bytes, i.e. a clone path ≤ 26 bytes: a location outside `ab27/`, for the Solution Designer to decide. Also checks stop timing (API-06 observation). |
 | API-09 | AC-002 (plain), AC-004 | test engine (real part on Linux) | PLC, DSK-01…05, CFA, RDC, SMG | — | Next Round | — | — | Waits for the rebase: 808 changes `test-engine-host.mjs` and core's bind translation. |
-| API-10 | AC-002 (with AutoByteus: pairing, relay, package import) | test engine, node image, test vault | CMP-01…08, DSK-06, DSK-07 | — | Not Tested | — | — | Missing dependency: no test vault on this machine (`~/.autobyteus-test/vault` absent). Evidence decision requested from the Solution Designer. |
+| API-10 | AC-002 (with AutoByteus: pairing, relay, package import) | test engine, node image, test vault | CMP-01…08, DSK-06, DSK-07 | — | Not Tested | — | — | Missing dependency: no test vault on this machine (`~/.autobyteus-test/vault` absent). DEC-010: the vault is requested of the founder through the PTM; if it arrives before Phase 2 ends, these run as written. Otherwise they stay Not Tested, and API-13 proves the Linux-specific part. |
+| API-13 | UC-003; AC-002 (pairing, relay, amd64 node image); DEC-010 (b) | computer node in the QEMU VM; the host's relay; a scripted provider | keyless gated case, planned in the investigation | — | Next Round | — | — | Required by DEC-010. Waits for the rebase: the node image is built from the rebased worktree. Feasibility checked: the relay seam `createProviderRelayTable(originMap)` and a synthetic key in the server's own vault, as `deepseek-harness-scripted-provider.e2e.test.ts` does. |
 | API-11 | UC-004; REQ-005; AC-003, AC-007 | 808's folders on Linux | CEL-03 and 808's folder checks | — | Next Round | — | — | Waits for the rebase onto 808. |
 | API-12 | — | the rebase onto 808 | rerun plan per `reusing-test-results.md` § After a merge or rebase | — | Next Round | — | — | Made when the rebased commits arrive. |
 
@@ -50,7 +51,7 @@
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
 | AC-001 Install on Linux x86_64 (progress, On/Ready, ≈ 0.9 GB SHA-checked) | Yes | API-02 (part); API-06 (part install 180.7 s); API-07 (pins, 963.7 MB); API-08 (node, Next Round) | Not Proven (round 1): part-level only, the node/card path waits for API-08 | — |
-| AC-002 computers on Linux (plain and with AutoByteus) | Yes | API-08, API-09, API-10 | Not Proven: Next Round, and API-10 needs an evidence decision | — |
+| AC-002 computers on Linux (plain and with AutoByteus) | Yes | API-08, API-09, API-13 (DEC-010); API-10 if the vault arrives | Not Proven: Next Round | — |
 | AC-003 isolation (mounts in container and VM, read-only, ownership) | Yes | API-02 (VM side, pre-808); API-11 | Not Proven: waits for 808 | — |
 | AC-004 VM stops; no QEMU/limactl left | Yes | API-02, API-06 (part); API-08 | Not Proven: node level waits for API-08 | — |
 | AC-005 Off / Update / Remove | Yes | API-08 | Not Proven: Next Round | — |
@@ -122,15 +123,23 @@ A note on the run itself: a diagnostic node (08:00–08:02) overlapped API-05's 
 
 ## Latest Authoritative Result
 
-- Result: `Blocked`. Waiting for the Solution Designer's evidence decision (API-10: no test vault on this machine) and the clone-location decision (API-08). The rest of Phase 2 (API-08, 09, 11, 12) is `Next Round`: it waits for the rebase onto autobyteus-808, which reaches API/E2E through implementation and code review.
+- Result: waiting for the rebase. No result is sent this round.
+  - Both decisions arrived (SR-011, commit `f506298446`):
+    - DEC-010: API-13 is required; the vault is requested of the founder.
+    - DEC-011: the clone at `/home/ryan-ai/hdd_drive/w`.
+  - The remaining cases (API-08, 09, 11, 12, 13, and API-10 if the vault arrives) are `Next Round`. They wait for the rebase onto autobyteus-808, which reaches API/E2E through implementation and code review.
+  - The round's result is sent once, after Phase 2.
 - Criteria not proven: AC-001…AC-005, AC-007 (Phase 2). AC-008 is out of scope (DEC-006).
-- Evidence decisions requested: API-10 (CMP, DSK-06, DSK-07: no test vault), sent 2026-12-12; the Phase 2 clone location, in the same message.
-- Next recipient from `get_handoff_rules`: none (`Blocked`).
+- Evidence decisions requested:
+  - API-10/API-13 (no test vault): sent 2026-12-12, decided as DEC-010.
+  - The Phase 2 clone location: decided as DEC-011.
+- Next recipient from `get_handoff_rules`: none until Phase 2 ends.
 - Notes:
   - AC-006 needs no evidence decision: API-05 and API-06 prove it without a root change.
-  - Observation for the Solution Designer, no failure: `create_computer` after a refused Install relays "The Computer Engine failed: The Computer Engine needs … and Install again. Install it again in Settings → Extensions." That is 770's composition around this ticket's step text, and it is correct, though it says "Install again" twice.
+  - "Install again" said twice: recorded by the Solution Designer as follow-up FU-27-01 (low; core's 770 composition), not this ticket.
   - How work resumes:
-    1. on the decision, record it here;
-    2. when the rebased commits arrive, write the rerun plan (API-12);
-    3. build;
-    4. run API-08 in the short clone, then API-09, API-11 and API-10 per the decision; rerun API-01, and API-05 only if the rebase touched the host check.
+    1. When the rebased commits arrive, write the rerun plan (API-12) and build.
+    2. Clone to `/home/ryan-ai/hdd_drive/w` and run API-08 there.
+    3. Run API-09, then API-11, then API-13. Check `pnpm test-vault status` for API-10.
+    4. Rerun API-01, and API-05 only if the rebase touched the host check.
+    5. Delete the clone by its exact path and record it in the cleanup report.

@@ -16,3 +16,4 @@
 | 2026-12-12 08:14 | API-05 | Completed | Pass | 9/9 states (ex4, ex5 on the second attempt after the probe fix); evidence/API/API-05/API-05-summary.md |
 | 2026-12-12 08:14 | API-06 | Started | | real part, real VM under /home/ryan-ai/hdd_drive/ab27/api-06; log evidence/API/API-06/API-06-access-lost.log |
 | 2026-12-12 08:18 | API-06 | Completed | Pass | 12/12; VM deleted, data root removed, no QEMU left. Observation: A-stop (cleanup step) took ~0.1 s, no forced-stop line; check stop timing in Phase 2 CEL-04/05/12 |
+| 2026-12-12 08:22 | — | Checkpoint | | DEC-010 (API-13 keyless relay case required) and DEC-011 (clone /home/ryan-ai/hdd_drive/w) recorded; all remaining cases wait for the 808 rebase |

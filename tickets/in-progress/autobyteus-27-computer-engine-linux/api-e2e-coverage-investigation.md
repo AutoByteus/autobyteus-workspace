@@ -156,6 +156,7 @@ Code under validation (not merged, not pushed):
 | API-10 | AC-002 (with AutoByteus) | test engine, node image, vault | Existing Test | CMP, DSK-06/07 (Phase 2) | needs the test vault |
 | API-11 | UC-004; REQ-005; AC-003, AC-007 | 808's folders on Linux | Existing Test (808's) | CEL-03 and 808's folder checks (Phase 2) | — |
 | API-12 | — | the rebase onto 808 | Rerun plan | `reusing-test-results.md` § After a merge or rebase | — |
+| API-13 | UC-003; AC-002 (computers with AutoByteus: pairing, relay, amd64 node image); DEC-010 (b) | computer node in the QEMU VM ↔ host node over the VM network; the host's provider relay; a scripted provider | Durable (gated, keyless) | a test-owned IN-PROCESS host as in DSK-06 (test engine, `COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE` = this worktree's server package on `autobyteus/autobyteus-server:beta`, amd64), with the relay's upstream origin mapped to a loopback scripted Anthropic Messages endpoint through `createProviderRelayTable(originMap)` (the seam `deepseek-harness-scripted-provider.e2e.test.ts` uses with `vi.mock`), and a synthetic key in the server's own vault (no test vault, no real key). Steps: `create_computer` with AutoByteus → the host marks the peer `computer`; one native turn on the computer's node through the relay → the scripted endpoint records the call, the host's relay log has the line with status 200 and `peerNodeId` = the computer's node; destroy → no container, no peer | DEC-010 requires it now. The keyless case is useful on every OS and needs no vault, so it is durable: a new gated file, which goes to test-code review |
 
 - Test progress log needed: Yes (`api-e2e-test-progress.md`).
 
@@ -204,8 +205,8 @@ None.
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
 | Phase 2 live suites (API-08…API-11) | wait for the rebase onto 808 (not merged). Before 808 core refuses every shared folder on Linux, and 808 changes every computer's bind path and `vmYaml`'s mount line, so a run now would be redone | Linux defects found later | No | Next Round, after the rebase reaches API/E2E |
-| CEL on the HDD with a ≤ 69-byte data root | the clone must sit outside `ab27/` | — | No | Solution Designer: location decision |
-| CMP, DSK-06, DSK-07 | no test vault on this machine | relay/pairing on Linux unproven | No | Solution Designer: evidence decision |
+| CEL on the HDD with a ≤ 69-byte data root | the clone must sit outside `ab27/` | — | No | DEC-011: clone at `/home/ryan-ai/hdd_drive/w` (68 bytes), test-owned, deleted by its exact path afterwards, named in the cleanup report |
+| CMP, DSK-06, DSK-07 as written | no test vault on this machine | real provider calls (OS-independent) | No | DEC-010: (b) required as API-13; (a) requested of the founder through the PTM. If the vault arrives before Phase 2 ends, these run as written (check with `pnpm test-vault status`) |
 | AC-008 linux-arm64 | DEC-006 open | — | — | per DEC-006 |
 | Fedora / Arch steps on real systems (R-L4) | no such hosts | step text for those families | No | design-accepted risk |
 | darwin CLI member `docker/docker` | Mac only | Mac Install | No | Mac rerun (design step 6) |
@@ -221,5 +222,8 @@ None now. After the rebase: if `vmYaml`/`hostFoldersOf` change beyond the planne
 - Reroute Required Before Validation Execution: `No`
 - Notes:
   - API-05 and API-06 prove AC-006 live without a root change, so AC-006 needs no evidence decision.
-  - The Solution Designer is asked for two decisions: an evidence decision on the vault-dependent cases (API-10) and the Phase 2 clone location (API-08).
+  - Decided by the Solution Designer (SR-011, commit `f506298446`):
+    - DEC-010: the keyless relay case (API-13) is required; the vault is requested of the founder.
+    - DEC-011: the Phase 2 clone at `/home/ryan-ai/hdd_drive/w`.
+  - SR-009/SR-010: 808's mechanism changed (an explicit folder list, not `/host/<dir>`). That reaches this plan only through the rebase's rerun plan (API-12).
   - API-05's probe passes this host's Prisma engine pair to the node. An emulated os-release must reach only the part (execution report, API-05 notes).
