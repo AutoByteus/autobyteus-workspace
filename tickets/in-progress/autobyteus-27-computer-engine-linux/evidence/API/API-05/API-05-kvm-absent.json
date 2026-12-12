@@ -1,0 +1,74 @@
+{
+  "state": "kvm-absent",
+  "expected": "The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again.",
+  "platform": "linux-x64",
+  "catalog": "verified",
+  "before": {
+    "state": "notInstalled",
+    "description": "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). On a Mac it needs no administrator password. On Linux it needs QEMU and KVM: Install names the one command that adds what is missing."
+  },
+  "rounds": [
+    {
+      "round": "Install",
+      "mutationErrors": [],
+      "settledMs": 540,
+      "progressSeen": [
+        "Downloading Computer Engine 1.0.0"
+      ],
+      "item": {
+        "state": "failed",
+        "failureMessage": "The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again.",
+        "message": null,
+        "ready": null,
+        "installedVersion": null
+      }
+    },
+    {
+      "round": "Install again",
+      "mutationErrors": [],
+      "settledMs": 550,
+      "progressSeen": [
+        "Downloading Computer Engine 1.0.0"
+      ],
+      "item": {
+        "state": "failed",
+        "failureMessage": "The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again.",
+        "message": null,
+        "ready": null,
+        "installedVersion": null
+      }
+    }
+  ],
+  "extensionTree": [
+    "computer-engine/",
+    "computer-engine/data/",
+    "computer-engine/extension.log"
+  ],
+  "vmTree": [],
+  "homeLima": [],
+  "processes": [],
+  "createComputer": {
+    "ok": false,
+    "code": "COMPUTER_ENGINE_UNAVAILABLE",
+    "message": "The Computer Engine failed: The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again. Install it again in Settings → Extensions."
+  },
+  "records": 0,
+  "hostDockerCalls": [],
+  "item": {
+    "id": "computer-engine",
+    "name": "Computer Engine",
+    "description": "Runs agents' computers in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (1.1 GB, or 2.2 GB with AutoByteus). On a Mac it needs no administrator password. On Linux it needs QEMU and KVM: Install names the one command that adds what is missing.",
+    "state": "failed",
+    "catalogVersion": "1.0.0",
+    "installedVersion": null,
+    "update": null,
+    "enabled": null,
+    "ready": null,
+    "message": null,
+    "starting": false,
+    "failureMessage": "The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again.",
+    "notAvailableReason": null,
+    "provides": "computer-engine",
+    "progress": null
+  }
+}

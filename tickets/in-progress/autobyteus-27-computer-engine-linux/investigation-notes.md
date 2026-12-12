@@ -138,3 +138,20 @@ All read-only (evidence/P-2/readonly-probes.md).
 - 100 MB read from the host page cache: `mmap` 0.17 s, `none` 1.1 s, `fscache` 0.16 s / 0.08 s.
 - Lima writes the 9p options into cloud-init's mounts at every start (`cidata.go:259`), but the mount in force is the previous boot's option. On the first boot after Install the mounts are new and take the option at once.
 - Decision: DEC-009 (`mmap` on every 9p mount).
+
+## Kept computers (808 scope change, 2026-12-12): answer to the PTM (Read from the package @ ac4ed3d; P-2b measurements)
+
+- Nothing in the package or the Linux build wipes the VM at start or assumes a clean Docker state.
+  - `start` boots the existing instance after rewriting `lima.yaml`.
+  - Docker's data is on the VM disk; dockerd is enabled at boot.
+- The VM disk is deleted only by:
+  - an unfinished install (`clearUnfinished`);
+  - an Update with changed pins (`setUp`);
+  - a failed set-up;
+  - Remove.
+- Leftover containers are removed by core (`computer-manager.ts` `sweepAtStart` :327, `removeIdle` :277), not by the package.
+- Points for 808:
+  - bind mounts are fixed at container creation, so a kept computer whose folder place changes needs its container recreated;
+  - the node's stop is usually a forced VM stop (3 s graceful against ≈ 15 s measured);
+  - an Update with changed pins loses kept computers.
+- 27's design is unaffected. A start/stop contract change is adopted at the rebase.

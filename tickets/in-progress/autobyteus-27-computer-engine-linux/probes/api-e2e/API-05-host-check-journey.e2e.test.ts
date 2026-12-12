@@ -95,7 +95,11 @@ describe.skipIf(!(STATE && EXPECTED && PACKAGE))(`API-05 the card's Install on a
     node = await startBuiltTestServer({
       runtimeRoot,
       environment: { HOME: home, PATH: `${shim}:${process.env.PATH ?? "/usr/bin:/bin"}`, ANTIGRAVITY_CLI_COMMAND: FIXTURE,
-        AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLog, ...catalog.nodeEnvironment() },
+        AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLog, ...catalog.nodeEnvironment(),
+        // Prisma picks its engines from /etc/os-release too: a namespaced os-release (os=…) must reach only the part, so
+        // the node gets this host's own engine pair (the variables the packaged app sets; src/startup/migrations.ts).
+        PRISMA_QUERY_ENGINE_LIBRARY: process.env.AB27_PRISMA_QUERY_ENGINE_LIBRARY,
+        PRISMA_SCHEMA_ENGINE_BINARY: process.env.AB27_PRISMA_SCHEMA_ENGINE_BINARY },
       timeoutMs: 180_000,
     });
     url = `http://127.0.0.1:${node.port}`;

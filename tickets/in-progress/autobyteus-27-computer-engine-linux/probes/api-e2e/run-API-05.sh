@@ -5,6 +5,9 @@ set -uo pipefail
 P="$(cd "$(dirname "$0")" && pwd)"; CORE="$1"; EXT="$2"; EV="$3"; shift 3
 N="$HOME/.nvm/versions/node/v22.23.2/bin"
 PROBE="$CORE/autobyteus-server-ts/tests/e2e/computers/ab27-api05-probe.e2e.test.ts"
+# This host's Prisma engines for the node (a namespaced os-release must not change them).
+QE="$CORE/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/libquery_engine-debian-openssl-3.0.x.so.node"
+SE="$CORE/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/schema-engine-debian-openssl-3.0.x"
 cp "$P/API-05-host-check-journey.e2e.test.ts" "$PROBE"
 trap 'rm -f "$PROBE"' EXIT
 mkdir -p "$EV"
@@ -19,7 +22,7 @@ for label in $labels; do
     echo "# expected: $expected"; } > "$log"
   ( cd "$CORE" && "$P/host-state-ns.sh" "$facts" -- env -i PATH="/tmp/ab27-bin:$N:/usr/bin:/bin" HOME="$H" TMPDIR=/tmp USER="$USER" LOGNAME="$USER" \
       COREPACK_ENABLE_DOWNLOAD_PROMPT=0 AB27_STATE="$label" AB27_EXPECTED="$expected" AB27_EVIDENCE_DIR="$EV" \
-      COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$EXT/computer-engine" \
+      COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$EXT/computer-engine" AB27_PRISMA_QUERY_ENGINE_LIBRARY="$QE" AB27_PRISMA_SCHEMA_ENGINE_BINARY="$SE" \
       pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/ab27-api05-probe.e2e.test.ts --no-watch ) >> "$log" 2>&1
   code=$?
   echo "exit $code" >> "$log"
