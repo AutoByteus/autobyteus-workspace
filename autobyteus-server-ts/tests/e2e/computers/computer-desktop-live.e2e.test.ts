@@ -34,7 +34,7 @@
  *   drives its Chromium with the browser-automation launcher, asks the user to sign in; the user (this test) types the
  *   password over the Control stream; the agent reads the secret and destroys the computer.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS or Linux, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), COMPUTER_DESKTOP_LIVE_E2E_IMAGE (a
  * base image with the Chromium switch in that engine, e.g. the pinned `autobyteus/chrome-vnc@sha256:…`), ANTIGRAVITY_CLI_COMMAND (absolute path of
  * `tests/fixtures/agy-failure-cli.mjs`). DSK-06 also needs AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE
@@ -64,7 +64,7 @@ const NODE_IMAGE = process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE?.trim() ?? "
 const SKILLS = process.env.COMPUTER_DESKTOP_LIVE_E2E_SKILLS?.trim() ?? "";
 const AGY = process.env.ANTIGRAVITY_CLI_COMMAND?.trim() ?? "";
 const ENGINE = testEngineEndpoint();
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && ENGINE !== null && process.platform === "darwin";
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && ENGINE !== null && ["darwin", "linux"].includes(process.platform);
 
 // Before the server modules load: the local base for plain computers and a 2-minute idle time (TESTING.md § Computers).
 vi.mock("../../../src/computers/computer-images.js", async (original) => ({

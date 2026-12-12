@@ -18,7 +18,7 @@
  *   migration SUCCEEDED_WITH_WARNINGS naming the containers to remove, and the node lists no computer and the peer is
  *   gone all the same (the released records file left as it was).
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS or Linux, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
  * (COMPUTER_LIVE_E2E_DOCKER_HOST and COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them) and
  * REMOVE_DOCKER_DESKTOP_COMPUTERS_LIVE_E2E_IMAGE: an image in that engine with `sleep`. Command (repository root; about
  * 2 minutes):
@@ -44,7 +44,7 @@ const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.REMOVE_DOCKER_DESKTOP_COMPUTERS_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.REMOVE_DOCKER_DESKTOP_COMPUTERS_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const ENGINE = testEngineEndpoint();
-const READY = GATE && Boolean(IMAGE) && ENGINE !== null && process.platform === "darwin";
+const READY = GATE && Boolean(IMAGE) && ENGINE !== null && ["darwin", "linux"].includes(process.platform);
 const MIGRATION_ID = "20261211_remove_docker_desktop_computers";
 const ADDED = "2026-12-05T10:00:00.000Z";
 const docker = ENGINE ? engineDocker(ENGINE) : async () => ({ code: 1, stdout: "", stderr: "no test engine" });
