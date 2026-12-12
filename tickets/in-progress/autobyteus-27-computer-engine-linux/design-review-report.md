@@ -5,15 +5,15 @@
 - Upstream Requirements Doc: `requirements-doc.md` (SR-004 basis, approved for linux-x64; DEC-006 open)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-006)
-- Reviewed Design Spec: `design-spec.md` at branch `design/autobyteus-27-computer-engine-linux` @ `113fd2e16f` (SR-006)
+- Reviewed Design Spec: `design-spec.md` at branch `design/autobyteus-27-computer-engine-linux` @ `db1d1895da` (SR-007)
 - Supplemental Task Artifacts Reviewed: `evidence/P-2/readonly-probes.md` (cited), `evidence/P-2b/summary.md`, `evidence/P-2c/summary.md`, `folder-sharing-handoff-to-mac.md`, `phase1-recommendation.md` §3a (the `QEMU_STEP` source), `probes/p2b/engine-part-linux.mjs`
-- Relevant Solution Revision IDs: SR-004, SR-005, SR-006
+- Relevant Solution Revision IDs: SR-004, SR-005, SR-006, SR-007
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: `1`
-- Trigger: Solution Designer handoff (SR-005), then the SR-006 revision received during the round. This round reviews SR-006.
-- Prior Review Round Reviewed: `N/A`
-- Latest Authoritative Round: `1`
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: `2`
+- Trigger: SR-007, the Solution Designer's answer to ARCH-REV-001 (AR27-001, AR27-002).
+- Prior Review Round Reviewed: `1` (`ARCH-REV-001`, Fail)
+- Latest Authoritative Round: `2`
 - Current-State Evidence Basis:
   - package `AutoByteus/autobyteus-extensions` `computer-engine/` @ `ac4ed3d` (read-only clone `/tmp/ab27-ro/ext`);
   - core at `origin/personal` `a8d348cd22` (the ticket worktree): `computer-engine-role.ts`, `extension-manager.ts`, `server-part-host.ts`, `computer-images.ts`, the live suites and `test-engine-host.mjs`;
@@ -43,7 +43,7 @@
   - `status.ready` only feeds the card (`extension-manager.ts:357`). `enabledProvider` ignores it (`:229-237`), so `status` returning `ready: false` with the step does not change the refusal path of UC-003.
 - Scope guardrail confirmed: in scope are the package's Linux build, the host check, 9p, the texts, the live gates and the docs. Out of scope: `computer-folders.ts`, C-2's folder change, the folder rule and bind translation (all 808), Windows, arm64 (until DEC-006), and the project documents.
 - Approved change, preserved behavior and outside scope: understood. The preserved behavior is UC-006 and every macOS behavior of 770. The only Mac-visible changes are listed in the Mac delta list, and the Mac reruns its checks before the merge.
-- Every prospective blocking `Design Impact` finding traces to approved IDs: `Yes` (AR27-001 → REQ-002, AC-006, UC-002).
+- Every prospective blocking `Design Impact` finding traces to approved IDs: `Yes`. No blocking finding remains.
 - Remaining material ambiguity: none in the requirements. 808's C-2 is planned, not final, and the design gates on it explicitly (status, escalation trigger, change sequence step 1).
 - Use cases missing from the design: none.
   - Checked the side paths: Update re-runs `install` with its check; Remove; the lifecycle stop; status while the VM is stopped or running.
@@ -56,7 +56,7 @@
 | UC ID | UC Status | Alignment With Intent | Trigger / Current-State Evidence | Spines; Outcome / Path Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | New | Pass | Pass (`index.mjs:440-459`) | Pass (DS-001, DS-004) | Confirmed | — |
-| UC-002 | New | Pass | Pass (P-2b log 01) | Fail: two refusal outcomes of REQ-002 have no designed step text (AR27-001) | Needs Correction | AR27-001 |
+| UC-002 | New | Pass | Pass (P-2b log 01) | Pass: every REQ-002 outcome has its designed text in § The host check's steps (SR-007) | Confirmed | — |
 | UC-003 | New | Pass | Pass (`computer-engine-role.ts:105-113`; images are multi-arch) | Pass (DS-002, DS-004) | Confirmed | — |
 | UC-004 | New (808's rule; the VM side here) | Pass | Pass (P-2b run 2; SR-006 planned C-2) | Pass: core's `vmPathOf` owns the place, and the package reads `mountPoint` through `mountPointOf` | Confirmed (gated on 808) | — |
 | UC-005 | New | Pass | Pass (`index.mjs:309-330, 473-518`; P-2b) | Pass (DS-003, unchanged) | Confirmed | — |
@@ -69,7 +69,7 @@
 | `evidence/P-2b/summary.md` | Pass | Pass | Pass | Pass | Pass | — |
 | `evidence/P-2c/summary.md` | Pass | Pass | Pass | Pass (DEC-009) | Pass | — |
 | `folder-sharing-handoff-to-mac.md` | Pass | Pass | Pass | Pass (superseded in part by SR-006's core-owned `mountPoint`; the design is consistent with SR-006) | Pass | — |
-| `phase1-recommendation.md` §3a (`QEMU_STEP`) | Pass | Pass | Fail: QEMU packages only; no `ssh` package and no too-old-QEMU text (AR27-001) | Pass | Pass | AR27-001 |
+| `phase1-recommendation.md` §3a | Pass (marked superseded for the step texts by the design spec, SR-007) | Pass | N/A (superseded) | Pass | Pass | — |
 | `probes/p2b/engine-part-linux.mjs` | Pass (a draft, "not code to copy") | Pass | N/A | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
@@ -116,7 +116,7 @@
 | --- | --- | --- | --- | --- | --- |
 | platform of this computer | Pass | Pass (`ctx.platform`) | N/A | Pass | — |
 | program runner for `qemu --version` | Pass | Pass (`run`, `index.mjs:128`) | N/A | Pass | — |
-| host check | Pass | Pass | Pass | Pass | I searched `kvm`, `qemu`, `os-release` and `prerequisite` in core and the extensions repo. Nothing in either checks host prerequisites today. |
+| host check (`HOST_STEPS`) | Pass | Pass | Pass | Pass | I searched `kvm`, `qemu`, `os-release` and `prerequisite` in core and the extensions repo. Nothing in either checks host prerequisites today. |
 | folder's place in the VM | Pass | Pass (core `vmPathOf`, 808) | N/A | Pass | — |
 
 ## Ownership Overlap Verdict
@@ -173,7 +173,7 @@ Empty indirection check: `Pass`. The host probe sits at a real I/O boundary, wit
 | Area | Allocation Clear | Decision Sound | Supports Spine Owners | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | extensions `computer-engine/` | Pass | Pass (extend) | Pass | Pass | — |
-| core `tests/e2e/computers/`, docs | Pass | Pass | Pass | Pass | AR27-002 is about how the inventory is written, not the allocation. |
+| core `tests/e2e/computers/`, docs | Pass | Pass | Pass | Pass | — |
 
 ## Reusable Owned Structures Verdict
 
@@ -197,7 +197,7 @@ Empty indirection check: `Pass`. The host probe sits at a real I/O boundary, wit
 | `computer-engine/server/index.mjs` | Pass (one module by contract §4) | Pass | N/A | Pass | — |
 | `computer-engine/extension.json` | Pass | Pass | N/A | Pass | — |
 | `tests/computer-engine.test.mjs` | Pass | Pass | N/A | Pass | — |
-| core live suites and `test-engine-host.mjs` | Pass | Pass | N/A | Pass, with AR27-002 (Low) | The CEL-03 macOS-specific probes and the R-F folder location are not inventoried precisely. |
+| core live suites and `test-engine-host.mjs` | Pass | Pass | N/A | Pass | Inventoried line by line, split between 808 and this ticket (SR-007). Every cited line matches the code at `a8d348cd22`. |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -228,32 +228,44 @@ Empty indirection check: `Pass`. The host probe sits at a real I/O boundary, wit
 
 | Topic | Needed | Present | Bad Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| build table, step text | Yes | Pass | Pass | Pass | The step example covers QEMU and KVM only (see AR27-001). |
+| build table, step text | Yes | Pass (six exact step texts) | Pass | Pass | — |
 
 ## Design Walk Verdict
 
-`Fail`, for AR27-001. My own walk of UC-002 through DS-004, following REQ-002's list of checked items:
+`Pass`. I repeated the walk of UC-002 through DS-004 against § The host check's steps (SR-007), combination by combination:
 
-| Item missing on the host | Step the design gives |
+| Host state | Text the design gives |
 | --- | --- |
-| `/dev/kvm` absent | the firmware text |
-| `/dev/kvm` not openable | `usermod -aG kvm` |
-| QEMU or `qemu-img` missing | the `QEMU_STEP` line per family |
-| the `ssh` client missing | none; the design checks it (DS-004; test 3 "no `ssh`") but names no package or command for any family |
-| `qemu-system-x86_64` older than 6.2 | none; the design checks it (test 3 "QEMU 6.1 (too old)") but names no text, and no package command fixes it on that distribution release |
+| KVM absent | part a (firmware); `denied` cannot be known then |
+| KVM denied | part d (`usermod`), followed by ", then log out and back in" |
+| QEMU or `qemu-img` missing | the family's packages in part c |
+| QEMU too old | part b (update the distribution), with the version found and the 6.2 minimum; a version that cannot be read counts as `ok`, and Lima then fails the boot with its own message, which reaches `COMPUTER_START_FAILED`; KVM is still checked first, so this never falls back to emulation |
+| `ssh` missing | the family's `ssh` package, after QEMU's, in the same command |
+| family `other` | the install phrase instead of a command |
 
-The rule for joining these into one line is designed only for QEMU together with KVM.
+Parts c and d form one `run: … && …`, so there is at most one administrator line (REQ-002). Examples 1–6 follow from these rules. I also derived the cases the examples leave out and found no gap:
+
+- QEMU too old with `ssh` missing: part b, then `run:` with the `ssh` package;
+- family `other` with KVM denied: the install phrase, then `run:` with `usermod`.
 
 The other walks pass:
-- UC-001, UC-003, UC-004 (gated on 808), UC-005 and UC-006;
-- status while stopped or running;
-- Update through `install`.
+- UC-001, UC-003 (the version probe has a 1 s bound), UC-004 (gated on 808), UC-005 and UC-006;
+- status, and Update through `install`.
 
-The change inventory covers the area, with AR27-002 (Low) noted.
+The change inventory now covers the live suite line by line. I checked every cited line at `a8d348cd22`:
+
+- `:19`, `:558`, `:796`, `:868`: Lima's cache folder;
+- `:21`, `:594`, `:624-626`: CEL-03's folder layout;
+- `:49-55` and `:568`: the 65-byte data-root limit. The Linux limit of 69 is 108 − 39, the same margin as 104 − 39 = 65;
+- `:297`, `:336`, `:477`;
+- `:404-405`, `:407-410`;
+- `:479-484`, `:500`;
+- `:570`, `:585`;
+- `:616`, `:636`.
 
 ## Material Premise Validation (Only When Needed)
 
-None. AR27-001 rests on REQ-002 itself: the `ssh` client and QEMU ≥ 6.2 are among the items it lists as checked. No assumed scenario was needed.
+None. REQ-002 itself names every refusal outcome.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -264,98 +276,55 @@ None. AR27-001 rests on REQ-002 itself: the `ssh` client and QEMU ≥ 6.2 are am
 
 ## Review Decision
 
-`Fail`. One open `Medium` finding (AR27-001) in category 11. Every other category is at `9.5` or above.
+`Pass`. Every category is at 10, and no finding is open.
 
 ## Findings
 
-### AR27-001 — The host check's step is not designed for a missing `ssh` client or a QEMU older than 6.2
-
-- Type: Design Impact.
-- Severity: `Medium`. It lowers category 11 (`Design Walk`): a rule a use case needs is left for implementation to decide.
-- Protects: REQ-002, AC-006, UC-002 (and UC-003 through REQ-003, since the same check runs at start and in status).
-- Scope status: Within Approved Scope. The requirements defer "the check's text per distribution" to the design.
-- Changes approved behavior: No. It completes the behavior REQ-002 already requires.
-- Affected behavior: Install's refusal before any download, the start refusal and the status message, each of which must name "the exact step … one line combining what is missing".
-- Problem:
-  - `hostCheck` checks `ssh` and the QEMU version (DS-004; tests 3 "no `ssh`" and "QEMU 6.1 (too old)"). For those outcomes, the design and its source table (`phase1-recommendation.md` §3a) give no step:
-    - no `ssh` package per family (for example Debian/Ubuntu `openssh-client`, Fedora `openssh-clients`, Arch `openssh`);
-    - no rule for adding the `ssh` package to the family's one install command;
-    - no generic line for "other" that mentions `ssh`;
-    - no text for a QEMU that is present but too old. There, no package command of that release helps, so the step is something else, and the text needs the version found and the 6.2 minimum.
-  - The draft probe's `install openssh-client` (`probes/p2b/engine-part-linux.mjs:80`) is Debian-only and not a command.
-  - Implementation would have to invent user-facing refusal texts and the joining rule, and the package tests in test 3 would assert texts the design never set.
-- Evidence: `design-spec.md` DS-004 (line 139), the test list (line 321), the step example (line 363); `phase1-recommendation.md` §3a table; `requirements-doc.md` REQ-002.
-- Required update: extend the step table that `hostCheck` owns (`QEMU_STEP` or a renamed `STEPS`):
-  - for each family (debian, fedora, arch, other), the package that adds `ssh` and how it joins the same install command;
-  - the too-old-QEMU text, naming the found and minimum versions and what the user does;
-  - the joining rule for every combination that REQ-002's one line covers. That includes too-old QEMU with denied KVM, and `ssh` with QEMU.
-
-  Add these to the step example and to test 3's expected texts.
-- Why proportionate: a few table rows and one text. Both are refusal outcomes the approved requirement names, and the design itself already checks for them.
-- Recommended recipient: Solution Designer.
-
-### AR27-002 — The core live-suite rows of the change inventory leave the macOS-specific CEL-03 probes and the Linux R-F folder location unclear
-
-- Type: Design Impact (how the design is written).
-- Severity: `Low`. It lowers category 9 (`Owner-To-File Mapping`).
-- Protects: AC-002, AC-003, AC-007 (their verification on Linux).
-- Scope status: Within Approved Scope. Changes approved behavior: No.
-- Problem: in `computer-engine-live.e2e.test.ts`, the inventory names only the gate lines and the R-F folder.
-  - Other macOS-specific lines are not covered:
-    - CEL-03's in-VM and in-container probes `ls /Users /Volumes /private` (`:594`);
-    - the expected VM mounts `/Users`, `/Volumes`, `/private` (`:624-626`);
-    - the gate's header text (`:49-55`: "on macOS", "PINS", "a clone under /private/tmp", 65 bytes);
-    - `test-engine-host.mjs`'s usage line `--share-ro /Users …`.
-  - 808 will rewrite some of these for the new layout. The design does not say which lines 808 rewrites and which Linux branch this ticket adds.
-  - The R-F folder is described as "a test folder under `/home/ryan-ai/hdd_drive/ab27/…`-style test root". This reads as a machine-specific path in a checked-in test, where the intent seems to be the suite's own folder under its data root.
-- Required update: name these lines with their change, split into 808's part and this ticket's Linux part. State that the Linux R-F folder is created by the suite under its own test root (on another file system per AC-007 where available), not at a fixed personal path.
-- Why proportionate: wording in two inventory rows; nothing that is built changes.
-- Recommended recipient: Solution Designer. It can be fixed with AR27-001.
+None open. AR27-001 and AR27-002 are resolved in SR-007; see `architecture-review-revision-record.md` ARCH-REV-002.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | — |
-| 2 | `Data Contract And Persisted Data` | 10 | — |
-| 3 | `Data-Flow Spines` | 10 | — |
-| 4 | `Boundary Encapsulation` | 10 | — |
-| 5 | `Ownership Overlap And Reuse` | 10 | — |
-| 6 | `Dependency Graph` | 10 | — |
-| 7 | `Interface Boundaries` | 10 | — |
-| 8 | `Shared Structures` | 10 | — |
-| 9 | `Owner-To-File Mapping` | 9.5 | AR27-002 (Low) |
-| 10 | `Removal And Legacy` | 10 | — |
-| 11 | `Design Walk` | 8 | AR27-001 (Medium) |
+| 1 | `Use Cases And Behavior Basis` | 10 (carried from ARCH-REV-001; UC-002 rechecked) | — |
+| 2 | `Data Contract And Persisted Data` | 10 (carried from ARCH-REV-001) | — |
+| 3 | `Data-Flow Spines` | 10 (carried; DS-004 rechecked) | — |
+| 4 | `Boundary Encapsulation` | 10 (carried) | — |
+| 5 | `Ownership Overlap And Reuse` | 10 (`HOST_STEPS` held by `hostCheck` alone; it replaces `QEMU_STEP`) | — |
+| 6 | `Dependency Graph` | 10 (carried; no edge added) | — |
+| 7 | `Interface Boundaries` | 10 (carried) | — |
+| 8 | `Shared Structures` | 10 (carried) | — |
+| 9 | `Owner-To-File Mapping` | 10 (AR27-002 resolved) | — |
+| 10 | `Removal And Legacy` | 10 (`QEMU_STEP` → `HOST_STEPS`; §3a marked superseded) | — |
+| 11 | `Design Walk` | 10 (AR27-001 resolved) | — |
 
-Overall: 9.8 / 10 (summary only). The pass bar is not met in category 11.
+Overall: 10 / 10.
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`). The Solution Designer gets the informational pass notification.
 
 ## Residual Risks
 
-- **Status time budget.** Core gives `status()` 5 s (`server-part-host.ts:9`). `vmState` may use up to 4 s (`LIMITS.list`) before `hostCheck` spawns `qemu --version`. Suggestion: give the probe's run a short explicit bound (for example 1 s) so a stopped VM's status stays inside core's budget.
-- **Mac delta 2.** Unpacking only the member `docker/docker` assumes the Mac CLI archive has that member path. Check it with `tar -tzf` on the pinned Mac file during implementation; the Mac rerun confirms it.
-- **`mountPointOf` "checks" the value core sent (808).** Its check should validate shape only (for example an absolute path). It should not re-encode the `/host` rule, which would give the rule a second owner. This is for 808's review; it is not this ticket's to decide.
-- **QEMU lookup only on `TOOL_PATH`.** This matches Lima's PATH (`index.mjs:259`), so the check and Lima agree. A QEMU installed only under `/usr/local/bin` is refused, and the refusal names the distribution's package command. Consider a wording that also fits this case when settling AR27-001.
-- **linux-arm64 (DEC-006).** Adding the row brings a UEFI firmware-file check and the aarch64 step lines (`qemu-efi-aarch64` / `edk2-aarch64`). If the founder chooses A, route that row back through review.
-- **Computer images.** Linux x86_64 needs amd64 images. Both are published multi-arch today (verified). A release that published only arm64 would break UC-003 on Linux; the release workflow is not in this ticket.
+- **Status time budget.** `vmState` may use up to 4 s (`LIMITS.list`), and the version probe now has a 1 s bound. Only a worst case of both together reaches core's 5 s (`server-part-host.ts:9`).
+- **Family matching.** "`ID_LIKE` contains `arch`" and similar rules should match whole tokens of the space-separated list, not substrings. This is implementation care; tests 3 (Mint, Manjaro, CentOS) cover it.
+- **Untested distribution commands (R-L4).** Only the Debian/Ubuntu command is proven on a real host. The Fedora and Arch commands come from package indexes. RHEL-like systems get the generic phrase, and QEMU under `/usr/libexec` stays unsupported there, as the requirements' non-goals allow.
+- **`mountPointOf` checks the value core sent (808).** Its check should validate shape only and should not re-encode the `/host` rule. This is for 808's review.
+- **AC-007's "another drive under `/home` or `/mnt`".** The live suite's R-F folder lives under `os.tmpdir()` (tmpfs on this machine). The HDD-under-`/home` case is AC-007's own live check after the rebase (808's folder checks on Linux), which the API/E2E plan should cover explicitly.
+- **linux-arm64 (DEC-006).** Adding the row brings the UEFI firmware check and the aarch64 step lines. If the founder chooses A, route that row back through review.
+- **Computer images.** Both are multi-arch today (verified).
+- **Resolved since round 1.** The Mac CLI archive holds only `docker/docker`; the Solution Designer checked it with `tar -tzvf` on 2026-12-12.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`.
-- Material-Premise Gate: `Pass` (no premise needed).
-- Score: overall 9.8 / 10. Below 10: category 11 `Design Walk` 8 (AR27-001); category 9 `Owner-To-File Mapping` 9.5 (AR27-002).
+- Review Decision: `Pass`.
+- Material-Premise Gate: `Pass`.
+- Score: overall 10 / 10; no category below 10.
 - Notes:
-  - The structure is sound:
-    - one build table per platform;
-    - one `hostCheck` owner before every boot;
-    - core owns the folder's place in the VM (SR-006);
-    - a leaf module with no new edges.
-  - The fix is limited to the step table and the inventory wording.
+  - Implementation follows the design's own change sequence: 808 merges first, then the rebase.
+  - Nothing merges into `personal` before 808, the PTM's check with the Mac PTM, and the Mac's rerun with the founder's word.
+  - Nothing is released without the founder's word.

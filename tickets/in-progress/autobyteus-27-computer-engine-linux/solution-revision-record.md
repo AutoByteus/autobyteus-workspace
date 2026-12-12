@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-008 | Design | Implementation Design Impact: file size | implementation 2026-12-12 | Design Ready | Design Ready (revised) | none (structure only) | exception recorded; reviewer told |
 | SR-007 | Design | ARCH-REV-001 Fail (Design Impact) | AR27-001, AR27-002 | Design Ready | Design Ready (revised) | REQ-002, AC-006, UC-002; AC-002/003/007 verification | design-spec revised; back to review |
 | SR-006 | Design | 808's planned C-2 form; one package version | PTM 2026-12-12 | Design Ready | Design Ready | UC-004 (VM side) | design-spec revised; reviewer told |
 | SR-005 | Design (evidence) | 808's freshness question (REQ-010) | P-2c | Approved (engine) | Approved; DEC-009 added | DEC-009, REQ-005 | design spec Ready |
@@ -104,3 +105,10 @@
 - AR27-002 (Low): `computer-engine-live.e2e.test.ts` inventoried line by line, split into 808's rewrite and this ticket's Linux values. The suite also has macOS-only probes the review did not list, now named: Lima's cache folder, `virtualMachineCount`, `serialv.log`, `vmType`, `findmnt -t`, `ownedByMacUser`. The Linux R-F folder is created by the suite under `os.tmpdir()`; no personal path.
 - Residual risk "Mac delta 2": already verified. The pinned Mac CLI archive (`d014808f…`) holds only `docker/docker`, checked with `tar -tzvf` on 2026-12-12.
 - Next action: the architecture reviewer re-reviews.
+
+### SR-008 — the part's size: a recorded exception
+
+- Phase: Design. Classification: Design Impact from implementation. No behavior change.
+- Trigger: the implementation engineer measured `computer-engine/server/index.mjs` at 491 non-empty lines today, about 600–620 after the design. That passes the 500-line limit, and the design did not address it.
+- Decision: option (a), a recorded deviation in `design-spec.md` § Task Design Health. The contract §4 forces one self-contained module. Splitting it with a bundling step at pack time (option b) adds a build step and changes `pack.mjs` and the test imports for the same shipped file. The section order is kept as the compensation, and code review checks the exception against the record.
+- 808 not merged yet: implementation builds against `ac4ed3d` on a local branch and rebases at 808's merge. Phase 2 live runs wait for the rebase. The PTM is asked to tell the implementation engineer when 808 merges.

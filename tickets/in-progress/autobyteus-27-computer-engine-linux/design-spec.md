@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002))
+- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002); SR-008 records the part's size exception, raised by implementation)
 - Approved requirements baseline: `requirements-doc.md` SR-004, approved for linux-x64 by the founder 2026-12-12 (SR-002); scope narrowed by the founder's own decision that autobyteus-808 merges first (SR-004). linux-arm64 (AC-008) waits for DEC-006.
 - Behavior-defining supplements: none. Evidence supplements: `evidence/P-2/readonly-probes.md`, `evidence/P-2b/summary.md`, `evidence/P-2c/` (9p freshness), `folder-sharing-handoff-to-mac.md`.
 - User approval of the design: `Not required` (no new behavior; the founder's decisions DEC-001, DEC-007 are recorded). The shared description text changes for the Mac too (Mac delta list, below): the PTM brings it to the Mac PTM.
@@ -96,7 +96,12 @@ The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new
   - *Derived data* (Principle 14): `platforms` in `extension.json` and the keys of `BUILDS` say the same thing. Response: a package test asserts they are equal (the description is data the contract freezes; the module cannot import JSON at runtime without a file read, so the test is the single check).
   - *Ownership overlap* (Principle 10): the folder's place in the VM is decided by core (`computer-folders.ts` `vmPathOf`, 808), which uses the same place for the Docker bind source, and sent in C-2 as `mountPoint`. Response: the package only reads it through 808's one exported `mountPointOf(folder)` (check and return); this ticket neither computes nor checks it again.
   - Ruled out: *Data contract* (no field added: C-2 unchanged by this ticket; 808 owns its change); *Persisted data* (none); *Hidden dependency* (the host probe is passed in like `pins`/`env` today).
-- Deliberate deviations: none.
+- Deliberate deviations: one (SR-008, raised by implementation).
+  - Principle 15 and the implementation rule of at most 500 effective non-empty lines per source file: `computer-engine/server/index.mjs` grows from 491 to about 600–620 non-empty lines and stays one file.
+  - Why the reason holds: the extension contract §4 makes the server part "one self-contained ES module, Node built-ins only", and `scripts/pack.mjs` / `packageFiles` ship only that file under `server/`. The contract is out of scope (requirements § Out Of Scope).
+  - Rejected alternative: splitting the source into `server/src/*.mjs` bundled at pack time. It adds a build step to a package that has none, changes `pack.mjs` and how the tests import the part, and the shipped artifact would still be one file.
+  - Compensation: the module keeps the section order of § Draft File Responsibility Mapping, each section with a one-line header comment (pins per platform → `BUILDS` → `TEXT` → host probe, `HOST_STEPS` and `hostCheck` → layout and socket check → run/sha → `vmYaml` → provisioning → `createComputerEngine`).
+  - Code review checks the exception against this record, not against the general limit.
 - Root cause classification: `File Placement Or Responsibility Drift` (platform facts spread through the module).
 - Refactor needed now: `Yes`, local: gather the platform facts into `BUILDS`.
 - Evidence: `index.mjs:31-64, 166-193, 441`.
@@ -408,7 +413,7 @@ New package tests (scripted host, no VM):
 
 | Path | Depth | Clear? | Risk | Note |
 | --- | --- | --- | --- | --- |
-| `computer-engine/server/index.mjs` | Mixed Justified | Yes | Low | one module by contract §4 |
+| `computer-engine/server/index.mjs` | Mixed Justified | Yes | Low | one module by contract §4; it passes the 500-line limit by recorded exception (Task Design Health, deviations; SR-008) |
 
 ## Derived Layering
 
