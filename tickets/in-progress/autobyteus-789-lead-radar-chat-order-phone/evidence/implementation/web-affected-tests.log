@@ -1,0 +1,929 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/__tests__/MobileRemoteAccessShell.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/__tests__/MobileRemoteAccessShell.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > stopped Agent same-view canonical saved rows > keeps the accepted saved model in the mounted row after Save, not the stale live view
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > keeps the mounted Settings view through Save, then uses the new value as the next original
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > clears committed edits, locks stale rows with an honest error and retries reads without saving again
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > Cancel writes nothing and rejected Save keeps the recoverable edit without Saved feedback
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > renders the refreshed canonical settings on the real card of the focused copy
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > renders the refreshed canonical settings on the real card of the focused copy
+[Vue warn]: injection "Symbol(router)" not found. 
+  at <RunSubjectCard key="agent:copy" node= {
+  key: [32m'agent:copy'[39m,
+  kind: [32m'agent'[39m,
+  name: [32m'writer'[39m,
+  agentRunId: [32m'copy'[39m,
+  isCoordinator: [33mfalse[39m,
+  values: {
+    workspace: [1mnull[22m,
+    runtimeKind: [32m'codex_app_server'[39m,
+    llmModelIdentifier: [32m'old'[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mfalse[39m
+  },
+  parentValues: {
+    workspace: [1mnull[22m,
+    runtimeKind: [32m'codex_app_server'[39m,
+    llmModelIdentifier: [32m'old'[39m,
+    llmConfig: [1mnull[22m,
+    autoExecuteTools: [33mfalse[39m
+  },
+  fields: [ [32m'model'[39m, [32m'thinking'[39m, [32m'approval'[39m ],
+  customized: { model: [33mfalse[39m, thinking: [33mfalse[39m, approval: [33mfalse[39m, workspace: [33mfalse[39m },
+  customizedOptionKeys: [],
+  modelRequired: [33mfalse[39m,
+  launchNotes: [],
+  badge: [32m'delegated_run'[39m,
+  sourceKey: [32m'not_recorded'[39m,
+  delegated: {
+    target: [32m'agent:copy'[39m,
+    original: {
+      runtimeKind: [32m'codex_app_server'[39m,
+      llmModelIdentifier: [32m'old'[39m,
+      llmConfig: [1mnull[22m
+    },
+    stop: { agentRunId: [32m'copy'[39m },
+    running: [33mfalse[39m,
+    stopping: [33mfalse[39m
+  },
+  locked: { workspace: [33mtrue[39m, model: [33mfalse[39m, thinking: [33mfalse[39m, approval: [33mtrue[39m },
+  children: []
+} locked= { workspace: [33mtrue[39m, model: [33mtrue[39m, thinking: [33mtrue[39m, approval: [33mtrue[39m }  ... > 
+  at <ExistingRunSettings key="agent:host" kind="agent" name="Host"  ... > 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > refreshes a Team selection only (CR-461-089: each member keeps its own launch), and neighboring instances
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > edits across focus changes (autobyteus-366, AC-005) > an edit stays pending after the focus moves, the save bar names it, and Save commits exactly it
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > edits across focus changes (autobyteus-366, AC-005) > Cancel discards the edit of an agent no longer on screen; edits on two agents are both named
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > an active run's rows are its tree's too: after Save they show the saved value from its next read
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > the saved model's "no longer offered" label (REQ-016, SR-004) > shows only for a readable answer that lacks the model, never for a list the server could not read (first read included)
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > saved-run model menus re-read the options through the editor (REQ-010, AC-012) > provides one refresh that re-reads the run's options and its copies' options, and reports success
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > saved-run model menus re-read the options through the editor (REQ-010, AC-012) > reports a failure when the server answers that the model list could not be read, and keeps the options already shown
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts > saved-run model menus re-read the options through the editor (REQ-010, AC-012) > reports a failure when either read fails, so the menu keeps its last options and offers Retry
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.savedSnapshot.spec.ts (13 tests) 180ms
+ ✓ components/mobile/__tests__/MobileRemoteAccessShell.spec.ts (28 tests) 427ms
+stderr | composables/__tests__/useWorkspaceHistoryTreeState.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useVncSession.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useWorkspaceHistoryTreeState.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useVncSession.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useVncSession.spec.ts (30 tests) 15ms
+ ✓ composables/__tests__/useWorkspaceHistoryTreeState.spec.ts (12 tests) 8ms
+stderr | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/runList/__tests__/MobileRunList.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/runList/__tests__/MobileRunList.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/runList/__tests__/MobileRunList.spec.ts (12 tests) 92ms
+ ✓ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts (27 tests) 121ms
+stderr | components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileNodeDesktop.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/views/__tests__/MobileNodeDesktop.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileNodeDesktop.spec.ts (21 tests) 206ms
+ ✓ components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts (4 tests) 623ms
+   ✓ the phone viewer zooms PDFs and images by touch (autobyteus-472) > AC-005 a zoomed PDF keeps its zoom and position across a live refresh in place, also when one rewrite redraws twice  415ms
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileViews.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > a Team shows its focused member, and follows the focus
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[runTree] Could not read the tree of agent_team:team-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > an Org shows its selection: a member of a placed team too; with nothing selected, the group view
+[runTree] Could not read the tree of agent_org:org-run. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts > ExistingRunConfigEditor: the focused agent > a focused agent with no row falls back to the group view
+[runTree] Could not read the tree of agent_team:team-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-001 a node file (autobyteus-436) opens full screen, read-only, fetched by its absolute path with the phone credential; ← closes it
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.subject.spec.ts (6 tests) 57ms
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > AC-004 a missing node file and a folder say so; another failure says the preview could not be opened
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > a node file that was not there offers Retry, which reads it again and opens it; a folder offers no Retry
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+stderr | components/mobile/views/__tests__/MobileViews.spec.ts > the phone's view screens read the open target (autobyteus-277 DS-005, REQ-007) > Files > a node file that was not there offers Retry, which reads it again and opens it; a folder offers no Retry
+Error fetching folder children: Error: Folder children response was missing.
+    at createFolderChildrenError [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:27:3[90m)[39m
+    at Proxy.fetchFolderChildren [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/fileExplorerTreeActions.ts:128:15[90m)[39m
+    at resolveWorkspaceForContext [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/mobile/useMobileWorkspaceFileExplorer.ts:142:9[90m)[39m
+
+ ✓ components/mobile/views/__tests__/MobileViews.spec.ts (17 tests) 136ms
+stderr | components/mobile/applications/__tests__/MobileApplicationHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/config/__tests__/ModelConfigSection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/applications/__tests__/MobileApplicationHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/config/__tests__/ModelConfigSection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/config/__tests__/ModelConfigSection.spec.ts (23 tests) 81ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (8 tests) 82ms
+stderr | components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/views/__tests__/MobileRunSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (6 tests) 70ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (13 tests) 61ms
+stderr | composables/__tests__/useEventMonitorFilePreview.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useRightSideTabs.contextualDefault.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.spec.ts (25 tests) 28ms
+ ✓ composables/__tests__/useRightSideTabs.contextualDefault.spec.ts (14 tests) 552ms
+stderr | composables/__tests__/useWorkspaceHistorySubjectActions.coldHistory.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useSettingsNavigationResize.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useWorkspaceHistorySubjectActions.coldHistory.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useWorkspaceHistorySubjectActions.coldHistory.spec.ts (8 tests) 45ms
+stdout | composables/__tests__/useSettingsNavigationResize.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useSettingsNavigationResize.spec.ts (8 tests) 16ms
+stderr | composables/__tests__/usePictureZoom.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useWorkspaceHistoryGroupArchive.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/usePictureZoom.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/usePictureZoom.spec.ts (13 tests) 32ms
+stdout | composables/__tests__/useWorkspaceHistoryGroupArchive.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useWorkspaceHistoryGroupArchive.spec.ts (11 tests) 27ms
+stderr | composables/__tests__/useContextAttachmentComposer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useWorkspaceHistorySubjectActions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useContextAttachmentComposer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useContextAttachmentComposer.spec.ts (13 tests) 20ms
+stdout | composables/__tests__/useWorkspaceHistorySubjectActions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useWorkspaceHistorySubjectActions.spec.ts (21 tests) 14ms
+stderr | components/mobile/views/__tests__/MobileActivity.backgroundTasks.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useWorkspaceHistorySelectionActions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileActivity.backgroundTasks.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileActivity.backgroundTasks.spec.ts (10 tests) 66ms
+stdout | composables/__tests__/useWorkspaceHistorySelectionActions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useWorkspaceHistorySelectionActions.spec.ts (13 tests) 9ms
+stderr | components/mobile/views/__tests__/MobileActivityDetail.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileActivityDetail.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileActivityDetail.spec.ts (7 tests) 60ms
+stdout | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts > MobileArtifacts content viewer integration > fetches selected text, PDF, and SVG artifact content through the active mobile credential
+[Vue warn]: inject() can only be used inside setup() or functional components.
+
+ ✓ components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts (1 test) 49ms
+stderr | components/mobile/views/__tests__/MobileFileViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/views/__tests__/MobileFileViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileFileViewer.spec.ts (27 tests) 62ms
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts > ExistingRunConfigEditor: copies' choices in the run's Save bar > saves the stopped run's own model by its own save, then each delegated run's by its own, then re-reads the run (SR-064)
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts > ExistingRunConfigEditor: copies' choices in the run's Save bar > saves a copy's other agent runtime with its model, though the old runtime offers no such model (autobyteus-348)
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts > ExistingRunConfigEditor: copies' choices in the run's Save bar > without copies' choices, Save is the run's own Save
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts > ExistingRunConfigEditor: copies' choices in the run's Save bar > a delegated row's stop icon stops that run as itself (SR-066)
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <ExistingRunConfigEditor ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.delegatedSave.spec.ts (4 tests) 42ms
+stderr | components/mobile/__tests__/MobilePairingBootstrap.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useWorkspaceHistoryMutations.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/__tests__/MobilePairingBootstrap.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useWorkspaceHistoryMutations.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/__tests__/MobilePairingBootstrap.spec.ts (8 tests) 50ms
+ ✓ composables/__tests__/useWorkspaceHistoryMutations.spec.ts (4 tests) 5ms
+stderr | components/mobile/newRun/__tests__/MobileNewRun.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/connection/__tests__/MobileConnectionSheet.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/newRun/__tests__/MobileNewRun.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/connection/__tests__/MobileConnectionSheet.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/connection/__tests__/MobileConnectionSheet.spec.ts (6 tests) 40ms
+ ✓ components/mobile/newRun/__tests__/MobileNewRun.spec.ts (7 tests) 89ms
+stderr | components/mobile/newRun/__tests__/MobileSettingRows.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/views/__tests__/MobileRunActivityItem.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/newRun/__tests__/MobileSettingRows.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/views/__tests__/MobileRunActivityItem.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/views/__tests__/MobileRunActivityItem.spec.ts (22 tests) 42ms
+ ✓ components/mobile/newRun/__tests__/MobileSettingRows.spec.ts (9 tests) 66ms
+stderr | composables/__tests__/useAccessibleDrawer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useRunListDisclosure.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRunListDisclosure.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useAccessibleDrawer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useAccessibleDrawer.spec.ts (3 tests) 20ms
+ ✓ composables/__tests__/useRunListDisclosure.spec.ts (10 tests) 16ms
+stderr | composables/__tests__/usePdfPinchZoom.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useApplicationConfiguration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/usePdfPinchZoom.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useApplicationConfiguration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/usePdfPinchZoom.spec.ts (9 tests) 23ms
+ ✓ composables/__tests__/useApplicationConfiguration.spec.ts (8 tests) 6ms
+stderr | composables/__tests__/useRuntimeScopedModelSelection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useTerminalSession.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useTerminalSession.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useRuntimeScopedModelSelection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > connects to the cwd-based WebSocket URL
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/2fa48dbf-ab35-41d8-aa99-8627f0dbf530?cwd=%2Ftmp%2Fproject
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > connects without cwd or rootPath query params when server-home default is enabled
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/c6a9198d-29f8-45b7-bb0c-6bce2179b4ab
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > keeps explicit empty root paths explicit instead of falling back to server home
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/6e90ca08-46a0-4428-926a-05d09c78d99f?cwd=
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > updates status to connected on open
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/a15d8e3e-831e-4e56-85cd-fd365c402183?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Connected
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > sends UTF-8 encoded input when connected
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/1c671d9e-e970-475a-b7ef-eb7add982d61?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Connected
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > sends non-ASCII input as UTF-8 bytes instead of browser binary-string text
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/2792686d-624b-4467-b3cd-1713cb204108?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Connected
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > sends resize events
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/4a4260ab-6ec2-496b-a756-9523633a2588?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Connected
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > handles output messages
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/54c7c43e-fbf8-418f-b061-fed74e7c1ddf?cwd=%2Ftmp%2Fws-1
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > decodes Unicode output bytes before dispatching terminal text
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/57c92a88-6f41-4513-8905-a7c1dad6d270?cwd=%2Ftmp%2Fws-1
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > streams split UTF-8 output chunks through one session decoder
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/a2c48dff-c190-4354-92f9-c0eea62c7ae9?cwd=%2Ftmp%2Fws-1
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > preserves server startup error messages when the socket closes
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/4b4456fa-69e7-4562-856d-b9e3e5b55ef0?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Disconnected: [33m1011[39m Terminal startup failed
+
+stderr | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > preserves server startup error messages when the socket closes
+[useTerminalSession] Server error: Failed to create terminal session using backend IsolatedPtySession: posix_spawnp failed
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > uses close reason when no server error frame was received
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/c4d62eb4-ec1d-4c0b-88d9-ef80134b89ff?cwd=%2Ftmp%2Fws-1
+[useTerminalSession] Disconnected: [33m1011[39m Terminal startup failed
+
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > handles disconnection
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/b433a3c9-5f4b-43e4-8622-5fa9ba37c665?cwd=%2Ftmp%2Fws-1
+
+ ✓ composables/__tests__/useRuntimeScopedModelSelection.spec.ts (7 tests) 6ms
+stdout | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > does not crash on garbage JSON
+[useTerminalSession] Connecting to: ws://test-host:8000/ws/terminal/3f5e67cc-75d6-40c0-a189-69ffb0f02aa9?cwd=%2Ftmp%2Fws-1
+
+stderr | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > does not crash on garbage JSON
+[useTerminalSession] Error parsing message: SyntaxError: Unexpected token 'i', "invalid json" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at MockWebSocket.ws.onmessage [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/useTerminalSession.ts:161:32[90m)[39m
+    at [90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mcomposables/__tests__/useTerminalSession.spec.ts:282:14
+    at Proxy.assertThrows (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/chai@5.3.3/node_modules/[4mchai[24m/index.js:2767:5)
+    at Proxy.methodWrapper (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/chai@5.3.3/node_modules/[4mchai[24m/index.js:1686:25)
+    at Proxy.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/@vitest+expect@3.2.7/node_modules/[4m@vitest/expect[24m/dist/index.js:1088:12)
+    at Proxy.overwritingMethodWrapper (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/chai@5.3.3/node_modules/[4mchai[24m/index.js:1735:33)
+    at Proxy.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/@vitest+expect@3.2.7/node_modules/[4m@vitest/expect[24m/dist/index.js:1420:16)
+    at Proxy.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/@vitest+expect@3.2.7/node_modules/[4m@vitest/expect[24m/dist/index.js:1029:14)
+    at Proxy.methodWrapper (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/node_modules/[4m.pnpm[24m/chai@5.3.3/node_modules/[4mchai[24m/index.js:1686:25)
+
+stderr | composables/__tests__/useTerminalSession.spec.ts > useTerminalSession > does not connect without a root path
+[useTerminalSession] No terminal root path
+
+ ✓ composables/__tests__/useTerminalSession.spec.ts (15 tests) 14ms
+stderr | composables/__tests__/useAvatarObjectUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useDefinitionLaunchDefaults.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useDefinitionLaunchDefaults.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useAvatarObjectUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useDefinitionLaunchDefaults.spec.ts (21 tests) 15ms
+ ✓ composables/__tests__/useAvatarObjectUrl.spec.ts (8 tests) 30ms
+stderr | composables/__tests__/useAuthorizedObjectUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useApplicationLaunchSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useAuthorizedObjectUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useApplicationLaunchSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useAuthorizedObjectUrl.spec.ts (5 tests) 16ms
+ ✓ composables/__tests__/useApplicationLaunchSetup.spec.ts (3 tests) 19ms
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useAddWithAccessCode.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useAddWithAccessCode.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useBackgroundTaskPanelView.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > live → Offline: the status owner ends a task still shown running as the run's end; an ended task keeps its end
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > 654-L2: the panel opened after the stop shows no running task
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > a run first seen Offline ends nothing (its first status never counts)
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > switching to another run whose status reads Offline ends nothing of either
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > a stopped run is not re-read every 2 s; when it is live again it is read once
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+ ✓ composables/__tests__/useBackgroundTaskPanelView.spec.ts (5 tests) 18ms
+ ✓ composables/__tests__/useAddWithAccessCode.spec.ts (5 tests) 11ms
+stderr | composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts (9 tests) 7ms
+ ✓ composables/__tests__/useEventMonitorFilePreview.mobileBoundary.spec.ts (9 tests) 11ms
+stderr | components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (3 tests) 32ms
+ ✓ components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts (3 tests) 38ms
+stderr | components/mobile/runList/__tests__/MobileOnThisPhoneMenu.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useRunListArchiveOlder.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRunListArchiveOlder.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/runList/__tests__/MobileOnThisPhoneMenu.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRunListArchiveOlder.spec.ts (8 tests) 6ms
+ ✓ components/mobile/runList/__tests__/MobileOnThisPhoneMenu.spec.ts (4 tests) 24ms
+stderr | composables/__tests__/useRightPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.workspace.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/config/__tests__/ExistingRunConfigEditor.workspace.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useRightPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRightPanel.spec.ts (8 tests) 30ms
+stderr | components/workspace/config/__tests__/ExistingRunConfigEditor.workspace.spec.ts > ExistingRunConfigEditor workspace display > resolves a history-derived workspace id to the known workspace with the same root
+[runTree] Could not read the tree of agent:run-1. ZodError: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+    at read [90m(/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-web/[39mstores/runTreeStore.ts:110:49[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:103:5)[39m
+
+ ✓ components/workspace/config/__tests__/ExistingRunConfigEditor.workspace.spec.ts (3 tests) 26ms
+stderr | composables/__tests__/useDesktopConnection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useTokenUsageWorkspaceScope.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useDesktopConnection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useDesktopConnection.spec.ts (11 tests) 27ms
+stdout | composables/__tests__/useTokenUsageWorkspaceScope.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useTokenUsageWorkspaceScope.spec.ts (10 tests) 10ms
+stderr | composables/__tests__/useNodeDesktopAvailability.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useAppLeftPanelSectionResize.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useAppLeftPanelSectionResize.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useNodeDesktopAvailability.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useAppLeftPanelSectionResize.spec.ts (2 tests) 14ms
+ ✓ composables/__tests__/useNodeDesktopAvailability.spec.ts (4 tests) 19ms
+stderr | composables/__tests__/useRightSideTabs.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useShellPrimaryNavigation.highlight.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useRightSideTabs.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useShellPrimaryNavigation.highlight.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRightSideTabs.spec.ts (6 tests) 4ms
+ ✓ composables/__tests__/useShellPrimaryNavigation.highlight.spec.ts (8 tests) 3ms
+stderr | composables/__tests__/useAuthorizedObjectUrl.reload.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useMarkdownSegments.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useMarkdownSegments.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useAuthorizedObjectUrl.reload.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useAuthorizedObjectUrl.reload.spec.ts (3 tests) 9ms
+ ✓ composables/__tests__/useMarkdownSegments.spec.ts (4 tests) 20ms
+stderr | composables/__tests__/useLockedModelOptionsRefresh.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useShellPrimaryNavigation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useShellPrimaryNavigation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useLockedModelOptionsRefresh.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useLockedModelOptionsRefresh.spec.ts (5 tests) 9ms
+ ✓ composables/__tests__/useShellPrimaryNavigation.spec.ts (5 tests) 3ms
+stderr | composables/__tests__/useDraftRunPromotionRouteSync.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useShellPrimaryNavigation.capabilities.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useDraftRunPromotionRouteSync.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | composables/__tests__/useShellPrimaryNavigation.capabilities.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useDraftRunPromotionRouteSync.spec.ts (2 tests) 8ms
+ ✓ composables/__tests__/useShellPrimaryNavigation.capabilities.spec.ts (3 tests) 3ms
+stderr | components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/config/__tests__/RunConfigPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/config/__tests__/RunConfigPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts (5 tests) 28ms
+ ✓ components/workspace/config/__tests__/RunConfigPanel.spec.ts (2 tests) 18ms
+stderr | composables/__tests__/useOncePerFrame.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | composables/__tests__/useRunHistoryAvatarState.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useOncePerFrame.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useOncePerFrame.spec.ts (2 tests) 6ms
+stdout | composables/__tests__/useRunHistoryAvatarState.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useRunHistoryAvatarState.spec.ts (5 tests) 3ms
+ ✓ composables/__tests__/useMarkdownSegments.wrapping.spec.ts (5 tests) 39ms
+stderr | components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ composables/__tests__/useMarkdownSegments.sanitization.spec.ts (3 tests) 28ms
+stdout | components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts (1 test) 10ms
+
+ Test Files  73 passed (73)
+      Tests  683 passed (683)
+   Start at  12:55:59
+   Duration  78.84s (transform 5.29s, setup 118.19s, collect 7.29s, tests 4.10s, environment 11.58s, prepare 6.59s)
+

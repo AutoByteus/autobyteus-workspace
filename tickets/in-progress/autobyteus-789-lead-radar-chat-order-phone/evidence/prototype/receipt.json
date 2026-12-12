@@ -1,0 +1,294 @@
+{
+  "P1_events": [
+    {
+      "type": "TURN_STARTED"
+    },
+    {
+      "type": "TOOL_STARTED",
+      "invocationId": "call_9902ed20",
+      "toolName": "search_with_key",
+      "arguments": {}
+    },
+    {
+      "type": "TOOL_FINISHED",
+      "invocationId": "call_9902ed20",
+      "toolName": "search_with_key",
+      "outcome": "FAILED",
+      "error": "Error executing tool 'search_with_key' (ID: call_9902ed20): ApplicationAgentToolError: Application tool execution failed."
+    },
+    {
+      "type": "TEXT_DELTA",
+      "delta": "CALLED:Error: Error executing tool 'search_with_key' (ID: call_9902ed20): ApplicationAgentToolError: Application tool execution failed."
+    },
+    {
+      "type": "TURN_COMPLETED"
+    }
+  ],
+  "P2_terminated": "TERMINATED",
+  "P5_sendToEnded": "The application agent target is not available.",
+  "P5_reopenUnknown": "TARGET_NOT_AVAILABLE",
+  "P2_reopened": {
+    "status": "TERMINATED",
+    "runId": "probe_solo_5dcf404b0d524fea86eaa80e9c72922b",
+    "error": null
+  },
+  "P2_statusAfterWait": "ATTACHED",
+  "P3_modelSawEarlierTurns": [
+    "system:## Agent Identity\n\n- Name: Probe Solo\n- Description: Answers",
+    "user:FIRST hello",
+    "assistant:REPLY:FIRST hello",
+    "user:NATIVE_CALL:{\"name\":\"search_with_key\",\"arguments\":{}}",
+    "assistant:",
+    "tool:Error: Error executing tool 'search_with_key' (ID: call_9902",
+    "assistant:CALLED:Error: Error executing tool 'search_with_key' (ID: ca",
+    "user:SECOND after reopen"
+  ],
+  "P4_historyFrames": [
+    {
+      "type": "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      "keys": [
+        "trace_id",
+        "content",
+        "ts"
+      ],
+      "sample": "{\"type\":\"SYSTEM_INSTRUCTIONS_SUPPLIED\",\"payload\":{\"trace_id\":\"rt_1797067639058_43f78503-6161-45e0-bbe9-874fb1e48bdb\",\"content\":\"## Agent Identity\\n\\n- Name: Probe Solo\\n- Description: Answers what it is asked.\\n\\n### Responsibilities and Boundaries\\n\\nYou answer what you are asked.\\n\\n## Semantic Me"
+    },
+    {
+      "type": "TURN_STARTED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_STARTED\",\"payload\":{\"turnId\":\"turn_0001\",\"turn_id\":\"turn_0001\"}}"
+    },
+    {
+      "type": "USER_MESSAGE",
+      "keys": [
+        "turn_id",
+        "message_id",
+        "dedupe_key",
+        "content",
+        "context_file_paths",
+        "image_urls",
+        "sender_peer_node",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"USER_MESSAGE\",\"payload\":{\"turn_id\":\"turn_0001\",\"message_id\":\"raw:v1:53:rt_1797067639111_bca24f90-c40a-41ca-be01-f90af328d60b\",\"dedupe_key\":null,\"content\":\"FIRST hello\",\"context_file_paths\":[],\"image_urls\":[],\"sender_peer_node\":null,\"occurred_at\":\"2026-12-12T09:27:19.111Z\"}}"
+    },
+    {
+      "type": "SEGMENT_START",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "metadata",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_START\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639170_82a92f5e-4040-4d12-9980-92c4b6113ff2\",\"turn_id\":\"turn_0001\",\"segment_type\":\"text\",\"metadata\":null,\"occurred_at\":\"2026-12-12T09:27:19.170Z\"}}"
+    },
+    {
+      "type": "SEGMENT_CONTENT",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "delta",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_CONTENT\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639170_82a92f5e-4040-4d12-9980-92c4b6113ff2\",\"turn_id\":\"turn_0001\",\"segment_type\":\"text\",\"delta\":\"REPLY:FIRST hello\",\"occurred_at\":\"2026-12-12T09:27:19.170Z\"}}"
+    },
+    {
+      "type": "SEGMENT_END",
+      "keys": [
+        "id",
+        "turn_id",
+        "metadata",
+        "interrupted",
+        "reason",
+        "failed",
+        "error"
+      ],
+      "sample": "{\"type\":\"SEGMENT_END\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639170_82a92f5e-4040-4d12-9980-92c4b6113ff2\",\"turn_id\":\"turn_0001\",\"metadata\":null,\"interrupted\":false,\"reason\":null,\"failed\":false,\"error\":null}}"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_COMPLETED\",\"payload\":{\"turnId\":\"turn_0001\",\"turn_id\":\"turn_0001\"}}"
+    },
+    {
+      "type": "TURN_STARTED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_STARTED\",\"payload\":{\"turnId\":\"turn_0002\",\"turn_id\":\"turn_0002\"}}"
+    },
+    {
+      "type": "USER_MESSAGE",
+      "keys": [
+        "turn_id",
+        "message_id",
+        "dedupe_key",
+        "content",
+        "context_file_paths",
+        "image_urls",
+        "sender_peer_node",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"USER_MESSAGE\",\"payload\":{\"turn_id\":\"turn_0002\",\"message_id\":\"raw:v1:53:rt_1797067639218_d84c0ca9-e509-4ffa-871b-9d268e667bf2\",\"dedupe_key\":null,\"content\":\"NATIVE_CALL:{\\\"name\\\":\\\"search_with_key\\\",\\\"arguments\\\":{}}\",\"context_file_paths\":[],\"image_urls\":[],\"sender_peer_node\":null,\"occurred_a"
+    },
+    {
+      "type": "TOOL_EXECUTION_STARTED",
+      "keys": [
+        "turnId",
+        "turn_id",
+        "invocation_id",
+        "tool_name",
+        "arguments",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"TOOL_EXECUTION_STARTED\",\"payload\":{\"turnId\":\"turn_0002\",\"turn_id\":\"turn_0002\",\"invocation_id\":\"call_9902ed20\",\"tool_name\":\"search_with_key\",\"arguments\":{},\"occurred_at\":\"2026-12-12T09:27:19.280Z\"}}"
+    },
+    {
+      "type": "TOOL_EXECUTION_FAILED",
+      "keys": [
+        "turnId",
+        "turn_id",
+        "invocation_id",
+        "tool_name",
+        "arguments",
+        "error",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"TOOL_EXECUTION_FAILED\",\"payload\":{\"turnId\":\"turn_0002\",\"turn_id\":\"turn_0002\",\"invocation_id\":\"call_9902ed20\",\"tool_name\":\"search_with_key\",\"arguments\":{},\"error\":\"Error executing tool 'search_with_key' (ID: call_9902ed20): ApplicationAgentToolError: Application tool execution failed.\",\"occu"
+    },
+    {
+      "type": "SEGMENT_START",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "metadata",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_START\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639300_abaced07-b3c3-43df-9364-4d2721eb7e36\",\"turn_id\":\"turn_0002\",\"segment_type\":\"text\",\"metadata\":null,\"occurred_at\":\"2026-12-12T09:27:19.300Z\"}}"
+    },
+    {
+      "type": "SEGMENT_CONTENT",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "delta",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_CONTENT\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639300_abaced07-b3c3-43df-9364-4d2721eb7e36\",\"turn_id\":\"turn_0002\",\"segment_type\":\"text\",\"delta\":\"CALLED:Error: Error executing tool 'search_with_key' (ID: call_9902ed20): ApplicationAgentToolError: Application tool execution failed.\",\"o"
+    },
+    {
+      "type": "SEGMENT_END",
+      "keys": [
+        "id",
+        "turn_id",
+        "metadata",
+        "interrupted",
+        "reason",
+        "failed",
+        "error"
+      ],
+      "sample": "{\"type\":\"SEGMENT_END\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639300_abaced07-b3c3-43df-9364-4d2721eb7e36\",\"turn_id\":\"turn_0002\",\"metadata\":null,\"interrupted\":false,\"reason\":null,\"failed\":false,\"error\":null}}"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_COMPLETED\",\"payload\":{\"turnId\":\"turn_0002\",\"turn_id\":\"turn_0002\"}}"
+    },
+    {
+      "type": "TURN_STARTED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_STARTED\",\"payload\":{\"turnId\":\"turn_0003\",\"turn_id\":\"turn_0003\"}}"
+    },
+    {
+      "type": "USER_MESSAGE",
+      "keys": [
+        "turn_id",
+        "message_id",
+        "dedupe_key",
+        "content",
+        "context_file_paths",
+        "image_urls",
+        "sender_peer_node",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"USER_MESSAGE\",\"payload\":{\"turn_id\":\"turn_0003\",\"message_id\":\"raw:v1:53:rt_1797067639752_78cca958-c0a1-4a58-a1c5-3663548fcb90\",\"dedupe_key\":null,\"content\":\"SECOND after reopen\",\"context_file_paths\":[],\"image_urls\":[],\"sender_peer_node\":null,\"occurred_at\":\"2026-12-12T09:27:19.752Z\"}}"
+    },
+    {
+      "type": "SEGMENT_START",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "metadata",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_START\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639770_4f293635-9263-4620-8a74-0f29f37f66e0\",\"turn_id\":\"turn_0003\",\"segment_type\":\"text\",\"metadata\":null,\"occurred_at\":\"2026-12-12T09:27:19.770Z\"}}"
+    },
+    {
+      "type": "SEGMENT_CONTENT",
+      "keys": [
+        "id",
+        "turn_id",
+        "segment_type",
+        "delta",
+        "occurred_at"
+      ],
+      "sample": "{\"type\":\"SEGMENT_CONTENT\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639770_4f293635-9263-4620-8a74-0f29f37f66e0\",\"turn_id\":\"turn_0003\",\"segment_type\":\"text\",\"delta\":\"REPLY:SECOND after reopen\",\"occurred_at\":\"2026-12-12T09:27:19.770Z\"}}"
+    },
+    {
+      "type": "SEGMENT_END",
+      "keys": [
+        "id",
+        "turn_id",
+        "metadata",
+        "interrupted",
+        "reason",
+        "failed",
+        "error"
+      ],
+      "sample": "{\"type\":\"SEGMENT_END\",\"payload\":{\"id\":\"raw:v1:53:rt_1797067639770_4f293635-9263-4620-8a74-0f29f37f66e0\",\"turn_id\":\"turn_0003\",\"metadata\":null,\"interrupted\":false,\"reason\":null,\"failed\":false,\"error\":null}}"
+    },
+    {
+      "type": "TURN_COMPLETED",
+      "keys": [
+        "turnId",
+        "turn_id"
+      ],
+      "sample": "{\"type\":\"TURN_COMPLETED\",\"payload\":{\"turnId\":\"turn_0003\",\"turn_id\":\"turn_0003\"}}"
+    }
+  ],
+  "P4_earlier": null,
+  "P2_eventsAfterReopen": [
+    {
+      "type": "SUBSCRIPTION_CLOSED",
+      "reason": "BINDING_ENDED"
+    },
+    {
+      "type": "TURN_STARTED"
+    },
+    {
+      "type": "TEXT_DELTA",
+      "delta": "REPLY:SECOND after reopen"
+    },
+    {
+      "type": "TURN_COMPLETED"
+    }
+  ]
+}
