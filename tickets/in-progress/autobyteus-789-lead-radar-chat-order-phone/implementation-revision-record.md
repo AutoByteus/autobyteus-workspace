@@ -171,3 +171,27 @@ The current code and `implementation-handoff.md` are the authority. This record 
 - Next recipient or routing: Code Review (Large/High), a source review of the merge and the CR-008 fix together; then API/E2E reruns API-10n on native and the Codex chat case.
 - Remaining limitations or risks: whether gpt-5.4-mini now calls the chat's tools is a live model check (API-10n). The reviewer's replay that limited only these two clauses produced the tool calls (`API-10n-reverse.log:170-175`).
 
+
+### IR-005 — Design revision SR-013: the two DR-001 folder cycles removed
+
+- Triggering role, report path, and round: Delivery Engineer, DR-001 (`evidence/delivery/dr-001/check-module-cycles.log`: strict `pnpm check:module-cycles` on the integrated commit `22179edc85`, four new reciprocal folder pairs); answered by the Solution Designer's SR-013 (`design-spec.md` "Delivery Response (DR-001): Folder Cycles"), passed by the Architecture Reviewer, ARCH-REV-005 round 5 (`design-review-report.md`).
+- Triggering finding IDs: DR-001.
+- Classification: design revision implemented (no requirement or behavior change). Classification stays Large/High.
+- Prior authoritative result: IR-004 (CRR-006 Pass), API/E2E API-REV-003 Pass; delivery's strict check failed (exit 1).
+- Current authoritative result: AutoByteus `4718ef655c` on `codex/autobyteus-789-api-e2e`; strict and `--ticket` checks exit 0.
+- Related solution revision IDs: SR-013.
+- Related architecture-review revision IDs: ARCH-REV-005.
+- Related code-review revision IDs: CRR-006 (Low CR-009 still open; Lead Radar is unchanged this round).
+- Related API/E2E revision IDs: API-REV-003.
+- Related delivery revision IDs: DR-001.
+- Why this implementation revision is recorded: the design revision for the delivery finding.
+- Approved behavior or requirement IDs affected: none (the public subpath, the page routes, the contract versions and behavior are unchanged).
+- Implementation delta:
+  - `6eba0899d3`: ARCH-REV-005's documents, committed as found.
+  - `4718ef655c`:
+    - frontend SDK `src/agent-chat.ts` → `src/agent-chat/index.ts` (re-exports now relative to the folder); `package.json` `exports["./agent-chat"]` → `./dist/agent-chat/index.js` / `.d.ts`; `tests/typed-backend-calls.type-test.ts` imports `../dist/agent-chat/index.js`;
+    - server: new `application-agent-communication/domain/application-agent-conversation-history.ts` (`ApplicationAgentConversationHistory`); `ApplicationExecutionHistory` removed from `application-execution-scope-contracts.ts`; `application-agent-conversation-service.ts`, `application-execution-scope.ts`, `create-application-orchestration-services.ts` use the new port.
+- Changed files or areas: the eight files above.
+- Local validation and result (handoff IMP-31..IMP-39): the failure reproduced (exit 1, 4 pairs); SDK tests 15/14/43 with type tests; server typecheck 860 = baseline; server architecture, conversation, platform and route tests 258/258; `check:module-cycles --ticket` and strict exit 0; devkit 116/116; verify-packed; Lead Radar `01b4d07` from the packed tarballs (subpath resolves to `dist/agent-chat/index.js`, typecheck, 256 tests, build); web typecheck 85 = baseline, licensing, hygiene.
+- Next recipient or routing: Code Review (Large/High), the recipient `get_handoff_rules` returns; then API/E2E reruns only where the files meet (the panel's entry import, the conversation read), and delivery reruns the strict check on the integrated commit.
+- Remaining limitations or risks: one review item differs from the design's table: `application-agent-communication/domain` joins the server folder group at depths 2 and 3 (240 → 241, 273 → 274) through the pre-existing chain of FU-010. No pair; recorded as FU-011 with its cycle path.

@@ -1,0 +1,6 @@
+# IR-005 server typecheck (history port moved to application-agent-communication/domain), load: 55.23 53.98 62.25
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.8s
+[typecheck] server tests (tsconfig.tests.json): 860 errors, exit 2, 42.1s
+[typecheck] production errors: 0; test-file errors: 860 in 278 files (baseline 860 in 278 files)
+[typecheck] PASS
+exit 0
