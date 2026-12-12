@@ -5,6 +5,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (Full Review); implementation handoff `IR-001` | — | `Fail`, 9.8/10: CR-001 (Medium, cat 1, Local Fix) | CR-001 |
 | CRR-002 | `code-review-report.md` (CRR-002 section) | Implementation Review, round 2 (Targeted Delta Review of `a0f15e2a44..0e0ce86738`); `IR-002` | `Fail` (CRR-001) | `Pass`, 10/10 | CR-001 |
 | CRR-003 | `code-review-report.md` (CRR-003 section) | API/E2E Failure-Origin Review; API-REV-001 (API-08, IMP-08 baseline) | `Pass` (CRR-002) | Origin: pre-existing problems, unrelated to this change (FU-009); returned to API/E2E to record as out of scope | none |
+| CRR-004 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-002 `Pass` | CRR-003 (failure origin) | `Not Applicable` (no durable test changed) | none |
 
 ### CRR-001 — Baseline: the checker and Round 1 hold; aliases outside web fail open
 
@@ -73,3 +74,20 @@
   - The unit failures are baseline, flake or flag artifacts. 7 of them also fail on base text.
 - New or remaining finding IDs: none. Follow-up: FU-009 (existing)
 - Recommended recipient: `/api_e2e_engineer`
+
+### CRR-004: Proportional test-code review, Not Applicable
+
+- Canonical review report: `api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the durable tests changed during API/E2E. There were none: since CRR-002 only `TESTING.md` changed outside `tickets/`.
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-002)
+- Relevant solution revision IDs: `SR-009`, DEC-005, DEC-010
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`, `API-REV-002`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003 (failure origin: pre-existing problems in the test environment, FU-009); CRR-002 `Pass`, 10/10
+- Current authoritative result: `Not Applicable`
+- What changed and why: no durable test was added, updated or removed. The TESTING.md entry matches the design's wording and the tool's modes.
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
