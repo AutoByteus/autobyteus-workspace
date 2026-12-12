@@ -30,4 +30,6 @@ To be written after the discussion and the investigation.
 
 | ID | Decision | Owner | Status |
 | --- | --- | --- | --- |
-| — | the questions put to the founder 2026-12-12 (his Windows users; what agents should do; a Windows PC for the test) | Founder | Asked |
+| DEC-001 | Who the Windows users are | Founder 2026-12-12: "a lot of Windows user they don't understand anything so it's just the normal user right … whatever user who is running the trying to install it". Everything works with clicks; no command for the user to type. | Founder | Decided |
+| DEC-002 | What is built: the Computer Engine for Windows (computers for agents, as on the Mac) | Founder 2026-12-12: "we work on the computer engine". Agents work inside their computers (browser, files, commands), so controlling Windows programs is not asked. "Run AutoByteus in Linux" (Task point 2) stays a comparison for the recommendation, not the first build. | Founder (focus) / Solution Designer (scope reading) | Decided |
+| DEC-003 | A real Windows PC (x64) for the WSL2 test | asked 2026-12-12; the founder's Mac cannot run WSL2 | Founder | Needs user |
