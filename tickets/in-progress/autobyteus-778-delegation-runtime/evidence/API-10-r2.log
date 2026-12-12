@@ -1,0 +1,23 @@
+Sat Dec 12 17:33:30 CET 2026
+20b453b631 + r2 tests / worktree root / Node 22.23.1 / macOS; node --check autobyteus-web/tests/e2e/{mobile-shell-probe,mobile-delegated-launches-cases}.mjs separately; use mobile-shell-case-ids.mjs on probe+caseModulesOf dependencies; count CASE_ID_PATTERN matches, includes MSP-778-1, duplicateCaseIds
+151 true []
+cd autobyteus-server-ts; node types2.cjs (below) uncommitted tests
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(308,5): error TS2322: Type 'ChildProcessByStdio<null, Readable, Readable>' is not assignable to type 'ChildProcessWithoutNullStreams'.   Types of property 'stdin' are incompatible.     Type 'null' is not assignable to type
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(2600,37): error TS2339: Property 'teamRunId' does not exist on type '{ workspaceRootPath: any; }'.
+tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts(4615,52): error TS2345: Argument of type 'string' is not assignable to parameter of type '"/rest/remote/delegated-runs" | "/rest/remote/messages" | "/rest/remote-access/status" | "/rest/remote/availability" | "/rest/remote/a
+5 changed files; 3 diagnostics before baseline
+  "tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts": 3,
+  "tests/unit/agent-collaboration/collaborators/collaborator-admission-launch-defaults.test.ts": 5,
+const ts=require(process.cwd()+'/node_modules/typescript'),path=require('path');
+const files=require("child_process").execSync('git diff --name-only --relative HEAD -- tests; git ls-files --others --exclude-standard -- tests').toString().trim().split('\n').filter(f=>f.endsWith('.ts')&&ts.sys.fileExists(f));
+const cfg=ts.getParsedCommandLineOfConfigFile(path.resolve('tsconfig.tests.json'),{},{...ts.sys,onUnRecoverableConfigFileDiagnostic:console.error});
+const p=ts.createProgram(files,cfg.options);
+let err=0;
+for(const f of files) {
+ const file=p.getSourceFile(f);
+ for(const d of [...p.getSyntacticDiagnostics(file),...p.getSemanticDiagnostics(file)]) {
+ const {line,character}=file.getLineAndCharacterOfPosition(d.start);
+ console.log(f+'('+(line+1)+','+(character+1)+'): error TS'+d.code+': '+ts.flattenDiagnosticMessageText(d.messageText,' ').slice(0,200));err++;
+ }
+}
+console.log(files.length, "changed files;", err, "diagnostics before baseline");

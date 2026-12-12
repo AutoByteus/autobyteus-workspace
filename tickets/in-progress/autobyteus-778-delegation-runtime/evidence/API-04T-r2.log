@@ -1,0 +1,7 @@
+Sat Dec 12 17:33:30 CET 2026
+macOS arm64 20b453b631 + r2 tests / worktree root / Node v22.23.1
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch --reporter=verbose tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts -t 'EXC-E2E-00[23]'
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts > Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MCP, scripted AGY actor) > EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner 24467ms
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts > Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MCP, scripted AGY actor) > EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner 25753ms
+      Tests  2 passed | 8 skipped (10)
+   Duration  65.24s (transform 9.89s, setup 140ms, import 13.67s, tests 50.90s, environment 0ms)
