@@ -1,6 +1,47 @@
 # Code Review Report — autobyteus-98 `module-dependency-analysis`
 
-## Review Round Meta
+## CRR-002 — Targeted Delta Review of IR-002 (latest authoritative result)
+
+- Review Entry Point: `Implementation Review`, round 2. Scope: `Targeted Delta Review` of `a0f15e2a44..0e0ce86738`.
+  - It touches only CR-001's files: `source-index.mjs` (+5 net) and the two tests.
+  - No product file, interface or report contract changed.
+- Trigger: `IR-002` (Local Fix for CR-001). Head `b5dddcd189`, tool digest `44a3c7001612a0df`.
+- Classification: Medium / High (unchanged). Result: **`Pass`, 10/10**, with no `Low` findings.
+
+### CR-001: resolved
+
+- `createResolver().resolve` now tests `WEB_ALIAS` before the package-name lookup (`source-index.mjs:149-155`).
+  - Inside `autobyteus-web` it resolves as before.
+  - In any other scope it throws `unsupported alias '<specifier>' outside autobyteus-web: a new alias convention needs a reviewed update of scripts/module-cycles/source-index.mjs`. `resolveImports` prefixes that with `path:line`, and `main` ends it as exit 2 with the side and commit named.
+- No false refusal of a real package: `WEB_ALIAS` (`/^(?:@{1,2}|~{1,2})\//`) requires `/` right after `@` or `~`, so a scoped name such as `@scope/pkg` does not match and stays external (asserted). No workspace package name can start with `@/`.
+- Tests:
+  - `source-index.test.mjs:179-192` expects the refusal for all four aliases.
+  - `check.test.mjs:227-230` proves the end-to-end exit 2 with the message, from a committed file.
+  - IMP-12 shows that disabling the rule fails exactly these two tests.
+- The pin is unaffected. IMP-02 still reconciles exactly (595/595 pair identities, 8,164 edges, 85 group views, 23 package directions, 8 computed sites, 4 assets), so no scope outside web uses these aliases. IMP-04a still shows only the Round 1 reduction.
+- I did not rerun the checks. They ran on this tool digest (IMP-01 89/89, IMP-02, IMP-03a-d, IMP-04a, IMP-12). Reusing IMP-05..IMP-10 holds, because no product file changed.
+
+### Scorecard
+
+Every category is 10 (category 1 is back from 8). Overall 10/10.
+
+### Recipient
+
+- `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`.
+- API/E2E owns:
+  - the TESTING.md cheap-gates entry (its own `docs(testing)` commit, wording in the design's file table)
+  - the isolated whole server E2E
+  - the fresh-clone frozen-install run of the gate
+  - the build-only release run
+  - the strict run on the integrated commit against a freshly fetched `origin/personal`
+
+### CRR-001 status
+
+CR-001 is resolved. CRR-001's sections below are kept as the round-1 full review, and they still hold for everything CR-001 did not touch.
+
+---
+
+## Review Round Meta (CRR-001)
 
 - Review Entry Point: `Implementation Review`
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-008 basis; UC-001..UC-012, REQ-001..REQ-010, AC-001..AC-010, DEC-001..DEC-009)
