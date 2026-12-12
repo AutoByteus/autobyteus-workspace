@@ -1,4 +1,6 @@
-# Note for the Linux Solution Designer (autobyteus-27), not yet delivered
+# Note for the Linux Solution Designer (autobyteus-27)
+
+Delivery: 2026-12-12, the Project Task Manager sent this note and design-spec.md to the Linux PTM (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805` on ryan-ai-linux) for its team when it resumes (FU-808-05). Its confirmation and any Design Impact come to the 808 Solution Designer.
 
 Attempted 2026-12-12 after ARCH-REV-002 passed SR-018. Not delivered: run `solution_designer_3a220ce1701e4564aa6f792827b2ecbc` on node `ryan-ai-linux` was not running (`REMOTE_TARGET_NOT_RUNNING`). Send this when the Linux team runs again.
 
