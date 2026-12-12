@@ -134,3 +134,45 @@ Plan: api-e2e-coverage-investigation.md; record: api-e2e-execution-coverage-repo
 | 2026-12-12 20:10:59 CET | API-05STP | Started | - | Server typecheck after RC edits |
 | 2026-12-12 20:11:25 CET | API-05STP | Checkpoint | - | Running; 0 test result markers,     1797 bytes captured |
 | 2026-12-12 20:11:56 CET | API-05STP | Completed | Pass | Server typecheck after RC edits; load 71.49, exit 0 |
+| 2026-12-12 20:18:17 CET | API-05IC | Started | - | Icon bundle check |
+| 2026-12-12 20:18:17 CET | API-05IC | Completed | Pass | Icon bundle check; load 53.15, exit 0 |
+| 2026-12-12 20:18:18 CET | API-05IX | Started | - | Registry check |
+| 2026-12-12 20:18:18 CET | API-05IX | Completed | Pass | Registry check; load 53.15, exit 0 |
+| 2026-12-12 20:18:18 CET | API-05NR | Started | - | Previously failing Nuxt file |
+| 2026-12-12 20:18:22 CET | API-05NR | Completed | Pass | Previously failing Nuxt file; load 53.15, exit 0 |
+| 2026-12-12 20:18:22 CET | API-06C | Started | - | Fresh clone |
+| 2026-12-12 20:19:56 CET | API-06C | Completed | Pass | Fresh clone; load 53.38, exit 0 |
+| 2026-12-12 20:19:56 CET | API-06I | Started | - | Frozen dependencies |
+| 2026-12-12 20:20:05 CET | API-06I | Completed | Pass | Frozen dependencies; load 98.36, exit 0 |
+| 2026-12-12 20:20:05 CET | API-06 | Started | - | Unsigned package |
+| 2026-12-12 20:26:28 CET | API-06 | Checkpoint | - | Running; 8 test result markers,    77337 bytes captured |
+| 2026-12-12 20:26:29 CET | API-06 | Completed | Pass | Unsigned package; load 104.33, exit 0 |
+| 2026-12-12 20:26:29 CET | API-06V | Started | - | Prisma and terminal runtime |
+| 2026-12-12 20:26:36 CET | API-06V | Completed | Pass | Prisma and terminal runtime; load 86.89, exit 0 |
+| 2026-12-12 20:26:44 CET | API-08D | Started | - | Packaged desktop |
+| 2026-12-12 20:27:05 CET | API-08D | Completed | Pass | Packaged desktop; load 79.28, exit 0 |
+| 2026-12-12 20:27:13 CET | API-08B | Started | - | Production phone build |
+| 2026-12-12 20:27:45 CET | API-08B | Completed | Pass | Production phone build; load 83.07, exit 0 |
+| 2026-12-12 20:27:45 CET | API-08 | Started | - | Whole phone probe |
+| 2026-12-12 20:32:11 CET | API-08 | Checkpoint | - | Running; 12 test result markers,      889 bytes captured |
+| 2026-12-12 20:37:03 CET | API-08 | Checkpoint | - | Running; 26 test result markers,     1750 bytes captured |
+| 2026-12-12 20:41:40 CET | API-08 | Checkpoint | - | Running; 35 test result markers,     2363 bytes captured |
+| 2026-12-12 20:46:20 CET | API-08 | Checkpoint | - | Running; 40 test result markers,     2628 bytes captured |
+| 2026-12-12 20:50:56 CET | API-08 | Checkpoint | - | Running; 57 test result markers,     3529 bytes captured |
+| 2026-12-12 20:56:02 CET | API-08 | Checkpoint | - | Running; 60 test result markers,     3688 bytes captured |
+| 2026-12-12 21:00:40 CET | API-08 | Checkpoint | - | Running; 72 test result markers,     4355 bytes captured |
+| 2026-12-12 21:00:54 CET | API-08 | Checkpoint | - | MSP-778-1 passed: both chevrons, two rows visible with different sources and identical on reopen. Screenshots reviewed. Remainder of whole probe running. |
+| 2026-12-12 21:05:34 CET | API-08 | Checkpoint | - | Running; 76 test result markers,     4576 bytes captured |
+| 2026-12-12 21:10:10 CET | API-08 | Checkpoint | - | Running; 82 test result markers,     4894 bytes captured |
+| 2026-12-12 21:14:50 CET | API-08 | Checkpoint | - | Running; 90 test result markers,     5367 bytes captured |
+| 2026-12-12 21:19:27 CET | API-08 | Checkpoint | - | Running; 95 test result markers,     5638 bytes captured |
+| 2026-12-12 21:26:06 CET | API-08 | Checkpoint | - | Running; 109 test result markers,     6390 bytes captured |
+| 2026-12-12 21:30:42 CET | API-08 | Checkpoint | - | Running; 130 test result markers,     7545 bytes captured |
+| 2026-12-12 21:35:25 CET | API-08 | Checkpoint | - | Running; 139 test result markers,     8748 bytes captured |
+| 2026-12-12 21:38:59 CET | API-08 | Completed | Fail | Whole phone probe; load 91.25, exit 1 |
+| 2026-12-12 21:39:01 CET | API-08R | Started | - | Phone targeted rerun with scoped observer |
+| 2026-12-12 21:41:22 CET | API-08R | Completed | Pass | Phone targeted rerun with scoped observer; load 43.33, exit 0 |
+| 2026-12-12 21:41:23 CET | API-08T | Started | - | MSP-28 controlled file timing |
+| 2026-12-12 21:43:01 CET | API-08T | Completed | Fail | MSP-28 controlled file timing; load 87.91, exit 1 |
+| 2026-12-12 21:43:14 CET | API-08T2 | Started | - | MSP-28 controlled file timing |
+| 2026-12-12 21:45:27 CET | API-08T2 | Completed | Fail | MSP-28 controlled file timing; load 74.64, exit 1 |

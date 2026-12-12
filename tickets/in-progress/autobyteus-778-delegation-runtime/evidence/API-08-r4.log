@@ -219,3 +219,4 @@ exit 1
     ]
   ]
 }
+Whole probe invoked without --cases. Three opt-in real-provider cases skipped (MSP-98 and MSP-106/107). 150 executed. Phone ID 778-1, two exact provenance strings at top. The initial result is retained; see 08R/08T/08T2 for the two reds.

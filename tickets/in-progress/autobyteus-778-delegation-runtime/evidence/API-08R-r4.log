@@ -17,36 +17,36 @@ TRACE28 1797108012978 GET file png 200
 [mobile-shell] MSP-83-5 …
 [mobile-shell] MSP-83-5 Pass
 mobile-shell probe: Pass
-      ]
-    },
-    "MSP-83-5": {
-      "result": "Pass",
-      "seconds": 23.5,
-      "outcomes": [
-        {
-          "order": "continue-first",
-          "continued": 1,
-          "a": null,
-          "b": "Already continued."
-        },
-        {
-          "order": "switch-first",
-          "continued": 1,
-          "a": null,
-          "b": null
-        }
-      ]
-    }
-  },
-  "unknown": []
-}
 {
-  "startedAt": "2026-12-12T20:39:01.780Z",
-  "finishedAt": "2026-12-12T20:41:22.772Z",
   "result": "Pass",
+  "summary": {
+    "cases": {
+      "MSP-28": "Pass",
+      "MSP-83-5": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
   "cleanup": {
     "frontendExited": true,
     "serversLeft": 0,
     "rootRemoved": true
   },
-  "summary": {
+  "orders": [
+    {
+      "order": "continue-first",
+      "continued": 1,
+      "a": null,
+      "b": "Already continued."
+    },
+    {
+      "order": "switch-first",
+      "continued": 1,
+      "a": null,
+      "b": null
+    }
+  ],
+  "sent": {
+    "blob": true,
+    "width": 4
+  }
+}
