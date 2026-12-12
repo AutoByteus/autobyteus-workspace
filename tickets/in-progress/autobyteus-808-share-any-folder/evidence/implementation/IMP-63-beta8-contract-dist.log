@@ -1,0 +1,20 @@
+# IMP-63-beta8-contract-dist
+# command: (cd autobyteus-808-share-any-folder && env -u AUTOBYTEUS_COMPACTION_MODEL_IDENTIFIER -u AUTOBYTEUS_COMPACTION_DEBUG_LOGS -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_VNC_SERVER_URL -u AUTOBYTEUS_LLM_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_RUNTIME -u AUTOBYTEUS_VNC_SERVER_HOSTS -u AUTOBYTEUS_MODEL_ROUTER_MODEL -u AUTOBYTEUS_SHOW_INTERNAL_AGENTS -u AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE -u AUTOBYTEUS_BROWSER_BRIDGE_TOKEN -u AUTOBYTEUS_API_KEY -u AUTOBYTEUS_VNC_SERVER_URLS -u AUTOBYTEUS_DESKTOP_EMBEDDED_NODE -u AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL -u AUTOBYTEUS_SERVER_HOST -u AUTOBYTEUS_DEFINITION_SOURCE_PATHS -u AUTOBYTEUS_FEATURED_CATALOG_ITEMS -u AUTOBYTEUS_COMPACTION_AGENT_DEFINITION_ID -u AUTOBYTEUS_MEMORY_DIR -u AUTOBYTEUS_MODEL_ROUTING_ENABLED -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS -u AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG -u AUTOBYTEUS_COMPACTION_TRIGGER_RATIO -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED -u AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS -u AUTOBYTEUS_RELEASE_VERSION -u AUTOBYTEUS_SKILL_EVOLVER_AGENT_DEFINITION_ID pnpm check:contract-dist)
+# commit: working tree over 38db0eeebc (codex/autobyteus-808-share-any-folder), working tree state (see git status)
+# environment: macOS 26.5.2 arm64, node v22.23.1, pnpm 10.28.2
+# date: 2026-12-12T22:07:58Z; load at start: { 60.32 47.97 44.05 }
+
+
+> autobyteus-workspace@ check:contract-dist /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+# exit code: 0

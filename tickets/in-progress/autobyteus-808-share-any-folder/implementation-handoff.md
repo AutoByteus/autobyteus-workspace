@@ -17,7 +17,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   `0ef290c6`); `<ticket>/product-design-brief.md`; `<ticket>/linux-handoff-note.md`.
 - Design review report: `<ticket>/design-review-report.md`
 - Architecture review revision record: `<ticket>/architecture-review-revision-record.md` (ARCH-REV-001…ARCH-REV-003)
-- Triggering rework report: round 6, DR-001 Local Fix from `/delivery_engineer` (base integration: merge
+- Triggering rework report: round 7, DR-002 Local Fix from `/delivery_engineer` (the beta.8 base refresh;
+  `release-deployment-report.md` DR-002). Round 6: DR-001 Local Fix from `/delivery_engineer` (base integration: merge
   `origin/personal` into the ticket; `release-deployment-report.md`, `delivery-revision-record.md`). Round 5: SR-025 / DEC-043 (the Linux team's review AR27-005, AR27-006; ARCH-REV-003 Pass, its
   implementation notes 6 and 7 in `design-review-report.md` Round 3). Round 4: SR-024 / DEC-042 (design commits `ec65a9b62c`, `3a6ac7441b`), from CRR-005 CR-7 (Design
   Impact; failure-origin review of API/E2E F-808-2, at `a17ddc74bc` on `codex/autobyteus-808-api-e2e`). Earlier: CRR-003
@@ -25,10 +26,10 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Local Fix` (round 6, the base merge after DR-001); `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
+- Implementation cycle: `Local Fix` (round 7, the beta.8 merge after DR-002; round 6, the base merge after DR-001); `Design revision` (round 5, after SR-025; round 4 after SR-024; round 3 after CRR-003; round 2 after CRR-001)
 - Implementation revision record: `<ticket>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-006` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024,
-  IR-005 SR-025)
+- Current implementation revision ID: `IR-007` (IR-001 the baseline, IR-002 CRR-001's fixes, IR-003 CR-6, IR-004 SR-024,
+  IR-005 SR-025, IR-006 the 441b6f8666 merge)
 - Related solution revision IDs: SR-001…SR-025 (SR-020 / DEC-039: UIS-006's owner; SR-024 / DEC-042: the failed
   Update's steps; SR-025 / DEC-043: update-failure recovery)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
@@ -37,8 +38,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   path; recorded `5168fb45c4`), CRR-009 (Pass on IR-006, the base merge at `3d8ddd65d6`/`fe1f4774cd`; recorded
   `ce0090cf94`). Three Lows open, CR-8, CR-9 and CR-10: see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
-- Related delivery revision IDs: DR-001 (Blocked, Local Fix: the base integration)
-- Triggering finding IDs: DR-001 (this round); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
+- Related delivery revision IDs: DR-001 (closed by IR-006), DR-002 (Blocked, Local Fix: the beta.8 base refresh)
+- Triggering finding IDs: DR-002 (this round); DR-001 (round 6); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
 
 Three repositories, one branch each (`codex/autobyteus-808-share-any-folder`):
 
@@ -393,6 +394,52 @@ restates "none above load 20"; the founder's earlier word to not wait for the lo
   - the five Brief Studio and standalone integrations blocked in IMP-55, once the devkit can be built (its dependencies
     installed with the founder's or the delivery owner's word), then `test:integration:prepare`;
   - the built application and standalone configuration E2Es through the changed paths.
+
+## Base merge (round 7, DR-002)
+
+- Merge: `origin/personal` fetched again: `5e81330a61` (beta.8, 74 commits after `441b6f8666`; nothing newer). `git merge
+  --no-ff origin/personal` into the delivery engineer's local `c69052d922` (the API-REV-004 / CRR-010 receipts merged;
+  identical to `3d8ddd65d6` outside `tickets/`), committed `38db0eeebc`. Incoming outside `tickets/`: 145 paths
+  (`git diff --name-only c69052d922 38db0eeebc -- ':!tickets'`), as the plan said. The delivery engineer's two untracked
+  records and the five untracked `dist/` folders untouched. Extensions `7990933`, skills `c30007e` unchanged.
+- Resolution (two hunks, `autobyteus-web/localization/messages/{en,zh-CN}/workspace.ts`): in each locale 808's removal
+  of `workspace.components.workspace.tools.ComputersPanel.starting` is kept, and 778's
+  `workspace.components.conversation.DelegatedLaunchList.team` (en "Team launches · {count}", zh-CN "团队启动配置 ·
+  {count} 人") is added; neither side taken whole. Each file differs from `origin/personal` by the removed key only.
+  Checked: the removed key occurs nowhere in the web source; the new key once per locale, the same `{count}`
+  placeholder, read by `DelegatedLaunchList.vue:11` with `{ count }`; the runtime fills both `{x}` and `{{x}}`
+  (`localizationRuntime.ts:56-57`).
+- Automatic merges read: `GLOSSARY.md` adds 778's "Delegation launches" section; `autobyteus-web/docs/settings.md` adds
+  "Chosen by" to the delegated copy's notes. Neither changes a line of 808's.
+- Intersection read: the incoming `utils/computerToolResult.ts` now reads results through the new shared
+  `utils/toolResultRecord.ts` (the same three shapes: object, MCP `structuredContent`/`content` text, JSON text) and still
+  takes `computerId`, which 808's `create_computer` still returns; `ComputersPanel.vue` uses its `changesRunComputers`
+  unchanged.
+- Checks on `38db0eeebc` (evidence IMP-60…IMP-69; load 19 to 43; DEC-044: no wait for the load, one heavy run at a
+  time):
+
+| ID | Check | Result |
+| --- | --- | --- |
+| IMP-60 | Server `pnpm typecheck` | Pass (production 0; test files 848 in 275 = the incoming baseline) |
+| IMP-61 | Web `pnpm typecheck` | Pass (85 in 35 = baseline) |
+| IMP-62 | `codegen:check` | Pass: current |
+| IMP-63 | `check:contract-dist` | Pass (3 packages, the collaboration and team declarations included) |
+| IMP-64 | Licensing and repository hygiene | Pass |
+| IMP-65 | `check:module-cycles` (strict) | **Pass**, exit 0. Integrated (strict); target and base `origin/personal` `5e81330a61`; HEAD `38db0eeebc`; no new reciprocal pair, none removed. The same four review findings as IMP-52, as CRR-009 dispositioned them: the two composition edges planned (R-11, R-12), `computers → node-access` accepted, `components/workspace → components/settings` is CR-10 (open, Low) |
+| IMP-66 | Web guards: web boundary, localization boundary, literal audit | Pass |
+| IMP-67 | Web specs: the ticket's 13 changed specs; the incoming `ToolCallIndicator.spec` (the delegation card and its launch list), `RunMemberRowModelRouting.spec`, `computerToolResult.spec`, `toolCardPresentation.spec`; `mobile-shell-case-ids.spec`; the literal audit; settings page; all of `localization/` (catalog and runtime specs) | **Pass**, 35 files, 215 tests (each named file checked to exist first) |
+| IMP-68 | Electron `preload.spec` | Pass, 6 |
+| IMP-69 | Server units by impact, `--maxWorkers=4`: `tests/unit/` computers, application-computers, agent-tools (808's computer tools; 778's task-delegation, MCP, runtimes), extensions, api, node-access, remote-collaboration (808's kept computers' peers; the incoming inbound), agent-collaboration, agent-team-execution, standalone-agent-run-root, standalone-application-host, available-agent-runtimes; `tests/architecture/`; `tests/integration/agent-tools/` | **Pass**, 321 files, 2409 tests, none skipped |
+
+- Reused, not rerun: DR-001's merged results outside these paths (IMP-47…IMP-59 and API-REV-004's receipts: the
+  application platform, configuration and worker composition, the phone race (MSP-83 is base-only now), CFA, SKL-09); the
+  engine package (IMP-40); the rendered check (IMP-46: no incoming change touches the Extensions page or its panels; the
+  Computers tab's code is unchanged, its tool-result reader refactored as above). No new lockfile entry, so no install
+  question this round.
+- Still required (API/E2E, on the test engine only): PANEL CP-02 (a `create_computer` card opens the right tile) against
+  the refactored result reader and indicator; an assessment of the remote delegation intersections CMP-03/06 and DSK-06
+  against the changed delegation and receiver paths (778's explicit launch choice; 808's paths make none), reusing
+  unchanged behavior where it can show it, and coordinating CMP with the founder's final gate (DEC-040), not repeating it.
 
 ## Frontend Rendered-Result Check
 

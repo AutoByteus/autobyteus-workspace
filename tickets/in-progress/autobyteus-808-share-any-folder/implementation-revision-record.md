@@ -240,3 +240,22 @@ changed the code.
   recorded `ce0090cf94`); the two server module-cycles edges are planned (R-11, R-12). New CR-10 (Low): move
   `computerTitle.ts` out of `components/settings/sharedFolders/` (for example to `utils/`) and update its five imports.
   CR-8, CR-9 and CR-10 go together with the next change.
+
+### IR-007 — DR-002: origin/personal beta.8 merged into the ticket
+
+- Triggering role, report path, and round: Delivery Engineer (`/delivery_engineer`) DR-002, Blocked / Local Fix
+  (`<ticket>/release-deployment-report.md` DR-002, `<ticket>/delivery-revision-record.md`, untracked by its choice), round 7.
+- Triggering finding IDs: DR-002 (two locale conflicts in `git merge-tree c69052d922 5e81330a61`).
+- Classification: `Local Fix` (base integration). Prior result: IR-006, CRR-009 Pass, API-REV-004 Pass, CRR-010 Pass.
+  Current result: merged and checked by impact; ready for code review of the merge, then API/E2E.
+- Related solution revision IDs: N/A. Architecture review: N/A. Code review: CRR-009, CRR-010 (CR-8, CR-9, CR-10 Low
+  open, untouched: none of their files is in this merge). API/E2E: API-REV-004. Delivery: DR-002.
+- Approved behavior or requirement IDs affected: none changed. Preserved: 808's removal of the unused
+  `ComputersPanel.starting` text; 778's `DelegatedLaunchList.team`.
+- Implementation delta: merge commit `38db0eeebc` (`origin/personal` `5e81330a61` into `c69052d922`); the two locale files
+  keep the removal and the addition. No other file edited.
+- Changed files or areas: the two locale files; the incoming 145; the handoff and this record.
+- Local validation and result: IMP-60…IMP-69, all Pass (the handoff's "Base merge (round 7, DR-002)").
+- Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
+- Remaining limitations or risks: API/E2E's PANEL CP-02 and the CMP-03/06, DSK-06 assessment, listed in the handoff;
+  DEC-040's founder gate unchanged.
