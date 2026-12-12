@@ -33,6 +33,8 @@ The four packages always carry the same version. A version records the applicati
 | 0.2.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.4 |
 | 0.3.0 | 5 | 6 | 7 | 1 | 1.5.16-beta.6 |
 
+**Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
+
 Every command that runs the engine prints which AutoByteus it uses (`Using AutoByteus 1.5.16 at /Applications/AutoByteus.app`). An installation older than the devkit's minimum is refused before any engine work, with a message that names both versions and tells you to update AutoByteus. A built server folder (a repository checkout) has no version and is not checked.
 
 ## Canonical project layout

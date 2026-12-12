@@ -183,7 +183,7 @@ await context.agentExecution.sendInput({
 - `context.computers.list()` gives the application's computers (the ones its agents created) and `context.computers.remove(computerId)` removes one. They throw `ApplicationComputersError` (exported, with `code`): `COMPUTER_NOT_FOUND` for an unknown or another application's computer, `COMPUTERS_NEED_STUDIO` on a standalone host. See "Computers" in `docs/custom-application-development.md`.
 - Applications that need guaranteed artifact catch-up should use `agentExecution.list(...)`, `publishedArtifacts.list(...)`, and `publishedArtifacts.readRevision(...)`, then apply their own idempotency keyed by `revisionId`.
 - Application backends may observe a bound agent target through `agentExecution.subscribeEventStream(address, observer, options)` and send input through the same `ApplicationAgentTargetAddress` using `agentExecution.sendInput({ address, input })`.
-- Backend observers receive the same minimal provider-neutral stream as frontend connections: `TURN_STARTED`, exact `TEXT_DELTA`, `TURN_COMPLETED`, `TURN_INTERRUPTED`, or safe `ERROR`; durable structured results continue through published artifacts.
+- Backend observers receive the same live events as frontend connections. Between `TURN_STARTED` and the turn end, expect text deltas (`TEXT_DELTA`) and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`), not tool results. Each turn ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED` or `ERROR` (failed). Use published artifacts for durable structured output.
 - App-authored migrations run only against `app.sqlite`; platform-owned `platform.sqlite` remains reserved.
 
 ## Teaching samples
