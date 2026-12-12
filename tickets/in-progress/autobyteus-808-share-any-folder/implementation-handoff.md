@@ -31,7 +31,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
   Update's steps; SR-025 / DEC-043: update-failure recovery)
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
-  IR-004 at `1509763a63`; CR-7 resolved; one Low, CR-8, open: see Known Risks)
+  IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
+  path; recorded `5168fb45c4`). Two Lows open, CR-8 and CR-9: see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: N/A
 - Triggering finding IDs: AR27-005, AR27-006 (this round, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)
@@ -163,8 +164,9 @@ See the revision record IR-001 and `git status` of each repository. Docs: `autob
   (`withLeftover`), the publish's owner. The extensions README still described 770's rule (an Update deletes and
   recreates the machine); corrected in this round with the marker.
 - After a double publish failure the in-memory `updateFailures` entry stays until the Install clears it; the item
-  shows none meanwhile (`notInstalled`, design note 7). The failed Update's log line still ends "the installed version
-  stays" there, which is not true without `package/`; the error before it names both refusals.
+  shows none meanwhile (`notInstalled`, design note 7). CRR-007 CR-9 (Low, open): the failed Update's log line still
+  ends "the installed version stays" there (`extension-manager.ts:458`), which is not true without `package/`; it is
+  corrected with the next change to that file.
 - CRR-006 CR-8 (Low, open): in `src/api/graphql/types/extensions.ts` the new `ExtensionUpdateFailureGql` sits between
   `ExtensionItemGql`'s doc comment and its class (lines 15-24). The comment moves back above `ExtensionItemGql` with
   the next change to that file, as the reviewer asked.

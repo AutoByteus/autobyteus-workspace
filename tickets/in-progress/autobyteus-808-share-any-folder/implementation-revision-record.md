@@ -209,3 +209,7 @@ changed the code.
 - Next recipient or routing: `get_handoff_rules` (Large/High implementation → code review).
 - Remaining limitations or risks: the crash points are proved with scripted `limactl`/`docker` and spied `fs` calls;
   the real VM's are API/E2E's. Design note 7 (no failure line after a double failure) is as accepted.
+- Review result (recorded after the round): CRR-007 Pass at `aaec5ea6ea` (full re-audit of the update path; report
+  `<ticket>/code-review-report.md`, recorded `5168fb45c4`); folding `swapIn` into `prepareAndPublish` accepted (R-9).
+  Open Lows, each for the next change to its file: CR-8 (`api/graphql/types/extensions.ts`, the doc comment's place)
+  and CR-9 (`extension-manager.ts:458`, "the installed version stays" after a double publish failure).
