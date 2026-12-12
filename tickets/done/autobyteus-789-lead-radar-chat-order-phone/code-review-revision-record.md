@@ -13,6 +13,7 @@
 | CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-003 Pass (cumulative, 27 durable paths) | Pass (CRR-006) | Pass | none (CR-009 Low carried from source review) |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 7 (IR-005: SR-013 folder-cycle repair for delivery DR-001, targeted delta) | Pass (CRR-006/007) | Pass (one Low carried) | CR-009 (Low, open); C-R7-1 → FU-011 |
 | CRR-009 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-004 Pass (one delta: `b62fe26077`) | Pass (CRR-008) | Pass | none (CR-009 Low carried from source review) |
+| CRR-010 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-005 F-7, delivery DR-003) | Pass (CRR-008/009) | Fail (Local Fix, implementation) | CR-010 (High, category 1); CR-009 (Low, open) |
 
 ## Revision Entries
 
@@ -255,3 +256,26 @@ None.
   - Delivery reruns strict `check:module-cycles` on the integrated commit in a clean checkout. The inherited `.tmp-tests` made setup exit 2 in this worktree (FU-012).
   - AC-002 real Tavily is still open (DEC-009/015/016).
   - Release items carried as in CRR-007.
+
+### CRR-010 — Failure-origin review of API-REV-005 F-7 (delivery DR-003)
+
+- Canonical review report updated: `code-review-report.md` (section "Failure-Origin Review Round 8 (CRR-010)")
+- Review entry point and round: API/E2E Failure-Origin Review, round 8
+- Review scope: F-7 only. Read the panel controller `agent-chat.ts` (connect, close, settle, send), the SDK connection's refusal close, and the node session's `failBeforeReady`, together with the wire trace `API-07-r5-delay.log` and `API-07-r5-full.log`. Not rerun: the trace and the code settle the cause.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-005, Fail 77%, F-7); UI-789-01 (round 5), UI-789-02; delivery DR-003
+- Relevant solution revision IDs: `SR-013` (context; DS-F4, SR-009)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-001` (panel origin `cf6643c5eb`), `IR-005` (current)
+- Relevant API/E2E revision IDs: `API-REV-005`
+- Relevant delivery revision IDs: DR-003
+- Prior authoritative result: Pass (CRR-008 source, CRR-009 tests)
+- Current authoritative result: Fail, `Local Fix` owned by implementation
+- What changed in the review result and why: after an accepted custom send, a fast failed turn plus Lead Radar's idle shutdown can end the binding before the panel attaches. The node then refuses the attach (`TARGET_NOT_AVAILABLE` → `ESTABLISHMENT_FAILED`). The panel swallows that rejection, settles only on `BINDING_ENDED`, and so stays Working without reading the stored `TURN_FAILURE`, against DS-F4's catch-up rule.
+- Supported product scenario / material-premise basis changes: none. This is a supported explicit edge (a fast provider refusal on a chat send) under AC-005 and AC-014.
+- New or remaining finding IDs: CR-010 (High, category 1, open); CR-009 (Low, category 8, open)
+- Material score or classification changes: category 1 10 → 7
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - The fix needs a new SDK patch release (0.4.0 is published and not overwritten), and Lead Radar must depend on it before its v1.2.0 tag.
+  - The controller lifecycle has no unit test yet; the required action adds one.
+  - Review gap acknowledged: the same "turn ends before its observer attaches" shape as CR-004.
