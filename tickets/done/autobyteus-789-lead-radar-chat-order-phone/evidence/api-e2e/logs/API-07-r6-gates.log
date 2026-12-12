@@ -1,0 +1,8 @@
+API-18 Sat Dec 12 23:29:43 CET 2026 SDK 5520d355c8 AB docs 8fb0e34690 + staged evidence, LR 2bab84a, macOS ARM64
+git diff --cached --check ; python3 scripts/check_repository_artifact_hygiene.py ; python3 scripts/check_licensing.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 118232
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 9735
