@@ -4,8 +4,8 @@ This is the proportional review of the durable test code that API/E2E added or c
 
 ## Review Meta
 
-- Review Round: 1 (proportional test-code review; cumulative over API/E2E rounds 1–3)
-- Trigger: API/E2E `API-REV-003` Pass, 96% (`/api_e2e_engineer`), on IR-004 / CRR-006
+- Review Round: 2 (CRR-009: the one durable test delta of API-REV-004, after IR-005 / CRR-008). Round 1 (CRR-007) reviewed the cumulative 27 paths of API/E2E rounds 1–3; that section stands.
+- Trigger: API/E2E `API-REV-004` Pass, 96% (`/api_e2e_engineer`), on IR-005 / CRR-008 (round 2); round 1: `API-REV-003` Pass, 96%, on IR-004 / CRR-006
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (AC-008, AC-011, AC-013, REQ-013..017, SR-009 turn-end contract)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (as needed)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (DEC-017, DEC-018, DEC-019, SR-012)
@@ -15,7 +15,7 @@ This is the proportional review of the durable test code that API/E2E added or c
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md` (IR-004)
 - Original Code Review Report: `code-review-report.md` (CRR-006, Pass with Low CR-009)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-007`
+- Current Code Review Revision ID: `CRR-009` (round 1: `CRR-007`)
 - Coverage Investigation: `api-e2e-coverage-investigation.md`
 - Execution Coverage Report: `api-e2e-execution-coverage-report.md` (section "Durable Coverage Changed In The Codebase")
 - API/E2E Revision Record Reviewed As Context: `api-e2e-revision-record.md` (API-REV-001..003)
@@ -28,7 +28,18 @@ This is the proportional review of the durable test code that API/E2E added or c
 
 Reviewed heads: AutoByteus `codex/autobyteus-789-api-e2e` `6dfffe01c5` (on `205b517820`); Lead Radar `codex/autobyteus-789-api-e2e` `01b4d07` (on `6d7e094`). Test commits: AutoByteus `7bc072f712`, `e573930f8a`, `99b2ee8482`, `2f53131bcc`, `3be7e2db06`, `8449f8823e`, `927801d105`, `aeb6f88677`, `d2cf0d95c4`; Lead Radar `b984dd5`, `f8313b9`, `9ba0f15`, `01b4d07`. `4b99c0e345` and `6dfffe01c5` hold only ticket evidence and reports.
 
-## Changed Durable Test Scope
+## Round 2 (CRR-009): API-REV-004 delta
+
+- Scope: one durable change, AutoByteus `b62fe26077` (labelled baseline fix). `application-agent-conversation.e2e.test.ts:170-171` adds `PRAGMA busy_timeout = 5000` to the test's own read-only `DatabaseSync` journal observer. No other test or product file changed since CRR-008 (`git diff --stat c34f1d1e51 HEAD -- . ':!tickets'`: this file, +2). Lead Radar unchanged at `01b4d07`.
+- Cause found first (TESTING.md Rule 9). CONV-03 failed with `ERR_SQLITE_ERROR` errcode 5 `database is locked` on the `sqlite_master` query (`API-05-r4.log`). Before that, CONV-03's own product assertions had held: the failure counts in the read were 1/2/3 at each ERROR. `API-05-r4-busy-control.log` reproduces it with a controlled writer: the read-only connection's default `busy_timeout` is 0, so it fails at once while the writer holds the lock, and the same query succeeds with the bounded wait after the commit.
+- Judgment: Pass.
+  - The wait is bounded at 5 s and applies only to the test's observer connection; a comment says why.
+  - The node's database and HTTP waits are untouched, and no assertion changed.
+  - A live node writing its journal while the test reads it is the real condition, so waiting for the lock is the right reading discipline (Rule 12, "wait for what the assertion reads"). It does not mask a product failure: errcode 5 here is an observer-side contention error, not node behavior.
+  - Rerun: the affected cases passed 6/6, including their prerequisites (`API-05-journal-r4.log`). The other two cases had passed on the first run.
+- Findings: none. Follow-ups added: none. FU-012 (the inherited untracked `.tmp-tests` and SDK `dist` folders) was recorded by API/E2E.
+
+## Changed Durable Test Scope (round 1, CRR-007)
 
 | Durable Test Path | Change | Related Use Case / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
@@ -84,8 +95,8 @@ None.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
-- Changed durable test paths reviewed: all 27 cumulative paths in the table above (AutoByteus 14, Lead Radar 13 incl. 5 support files)
+- Result: `Pass` (CRR-009, round 2: `b62fe26077`, the one delta after CRR-007; round 1 CRR-007 Pass stands for the cumulative paths)
+- Changed durable test paths reviewed: round 2, `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts` (+2); round 1, all 27 cumulative paths in the table above (AutoByteus 14, Lead Radar 13 incl. 5 support files)
 - Unresolved finding IDs: none from this review. Carried from the source review: CR-009 (Low, category 8, LR `src/backend/services/search-result-service.ts:23-35`, `FIRST_SEARCH_COMPLETE` between `eligibleResults` and its doc comment). It passed the bar and is open for delivery to tidy at its discretion.
 - Recommended Recipient: `delivery_engineer`
 - Notes: open release-gate items carried, not test findings:

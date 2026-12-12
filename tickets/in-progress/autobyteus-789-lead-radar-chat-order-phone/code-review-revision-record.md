@@ -12,6 +12,7 @@
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-004: CR-008 fix + SR-012 base merge) | Fail (CRR-005) | Pass (one Low) | CR-008 (resolved), CR-009 (Low) |
 | CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-003 Pass (cumulative, 27 durable paths) | Pass (CRR-006) | Pass | none (CR-009 Low carried from source review) |
 | CRR-008 | `code-review-report.md` | Implementation Review, round 7 (IR-005: SR-013 folder-cycle repair for delivery DR-001, targeted delta) | Pass (CRR-006/007) | Pass (one Low carried) | CR-009 (Low, open); C-R7-1 → FU-011 |
+| CRR-009 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-004 Pass (one delta: `b62fe26077`) | Pass (CRR-008) | Pass | none (CR-009 Low carried from source review) |
 
 ## Revision Entries
 
@@ -228,3 +229,29 @@ None.
   - API/E2E reruns only where the files meet: the subpath import from the packed SDK and the conversation read.
   - Delivery reruns strict mode on the integrated commit.
   - The implementation checks ran at high machine load (recorded).
+
+### CRR-009 — Proportional test-code review after API-REV-004 Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (section "Round 2 (CRR-009)")
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: the one durable test delta since CRR-007/CRR-008. AutoByteus `b62fe26077`, a labelled baseline fix: `application-agent-conversation.e2e.test.ts` +2, `PRAGMA busy_timeout = 5000` on the test's read-only journal observer. No rerun.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-004, Pass 96%); API-05 CONV-03 observer errcode 5
+- Relevant solution revision IDs: `SR-013` (context)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: DR-001 (context)
+- Prior authoritative result: Pass (CRR-008)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The cause was found before the fix (`API-05-r4-busy-control.log`): a read-only observer's default `busy_timeout` of 0 makes it fail at once while the live node writes.
+  - The wait is bounded and limited to the test's own connection. No assertion, HTTP wait or product file changed.
+  - The affected cases passed 6/6 (`API-05-journal-r4.log`).
+- Supported product scenario / material-premise basis changes: none.
+- New or remaining finding IDs: none from this review. CR-009 (Low) is carried from the source review.
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - Delivery reruns strict `check:module-cycles` on the integrated commit in a clean checkout. The inherited `.tmp-tests` made setup exit 2 in this worktree (FU-012).
+  - AC-002 real Tavily is still open (DEC-009/015/016).
+  - Release items carried as in CRR-007.
