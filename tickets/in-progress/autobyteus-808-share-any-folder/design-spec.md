@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-017`
+- Current solution revision ID: `SR-018` (revises SR-017 after ARCH-REV-001: AR-001…AR-005)
 - Approved requirements baseline: `SR-016` (requirements-doc.md and shared-folders-flow.md, approved 2026-12-12 by the Solution Designer under the founder's delegation, after validating the final mock), with the clarifications SR-017 adds (DEC-032…DEC-037, UC-023, UC-024; evidence and solution details within the approved direction, listed in the revision record).
 - Behavior-defining supplements: `shared-folders-flow.md` (SR-016); the Product Team's mock, `autobyteus-web-design` branch `design/shared-folders-808` at `0ef290c6` (frozen). The Product Team closed its ticket on 2026-12-12: merged into the design repo's `personal` (`cf2251e8`; `0ef290c6` is its ancestor); nothing in the UI reference changed after `0ef290c6`. Its UI/UX spec and screenshots are at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/`. Mock limits stated by the Product Team: OS windows are drawn stand-ins; the Computers tab's run computers come from fixtures; Books' window is a browser tab; the Nodes row shows "Starting…" without download progress (the progress is on the card); sizes, times and versions are illustrative.
 - User approval of the design: **required by the Task** ("the founder approved requirements, design and mock"). Under the founder's standing rule of 2026-12-08 (global memory `founder-rule-architecture-pass-is-design-approval.md`: "if architecture reviewer approves, then it's approval"), the architecture reviewer's Pass is that approval. **State: Pending (the architecture review).** The founder is told the data contract and the outcome in plain words.
@@ -46,7 +46,7 @@ The raw log is the investigation notes, rows A-01…A-16. The decisions they sup
 | Code | A-06 `autobyteus-web/composables/useAddWithAccessCode.ts`; `utils/accessCode.ts`; `electron/nodeAccess/*` | Add-by-code makes a desktop entry and stores the owner credential | "Controlled" = the existing desktop path, fed a code from the host | — |
 | Code | A-07 `autobyteus-web/electron/server/backendPortAvailability.ts` | The embedded node's port is fixed (a conflict is an error) | A kept computer's link to its host survives restarts | — |
 | Code | A-08 `remote-collaboration/settings/peer-directory.ts:153` | `changeAddress(nodeId, address)` exists | A rebuilt computer with a new node port updates its peer row | — |
-| Code | A-09 `extensions/services/extension-manager.ts:520-533`; `extension-stopping-listeners.ts:7-8` | The stopping notice carries `{id, provides}`, not why | The notice gains `reason`; Remove forgets kept computers | — |
+| Code | A-09 `extensions/services/extension-manager.ts:68, 143-171, 520-533`; `extension-stopping-listeners.ts:7-8` | The stopping notice carries `{id, provides}`; `onRemoved` fires only after a Remove succeeded | Every stop stops kept computers; `onRemoved` forgets them (SR-018; SR-017's `reason` withdrawn) | — |
 | Code | A-10 extensions `computer-engine/server/index.mjs:262-268, 405-459` | Any pin change recreates the VM | In-place update (DEC-022) in `install` | Image-pin change path: package test only (no release changes the image yet) |
 | Evidence | A-11 `evidence/mac-p2/walk.log` | Kept home volume, `docker start`, rebuild, forced stop, in-place update all measured | The kept-computer mechanics | — |
 | Code | A-12 `run-history/services/agent-run-history-catalog-service.ts:118`; `agent-run-history-index-record-types.ts` | `getCatalogRow(runId)` → `agentName`, `summary` | The list's agent label comes from the run catalog | A team member's run has no row of its own: label `null` |
@@ -125,7 +125,7 @@ UC-019 is withdrawn (DEC-026). UC-023 and UC-024 are added to the requirements a
 | --- | --- | --- | --- | --- |
 | `shared-folders-flow.md` | the approved flow | all | the behavior each spine serves | Approved SR-016 |
 | mock `0ef290c6` (frozen UI reference; an ancestor of the design repo's `personal`, final revision `cf2251e8`) | screens, texts (en/zh-CN, 160 keys each, plus `nodesPage.ts`), states | UC-002…UC-022 | the web files port its components and texts; its mock stores are replaced by real ones | Approved; design ticket closed and merged 2026-12-12 |
-| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` | journeys UXJ-001…010, surfaces UIS-001…007, transitions TR-001…011, REQ/AC/DEC → screens | UC-002…UC-022 | the screen authority for the web build | Approved |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/ui-ux-spec.md` | journeys UXJ-001…010, surfaces UIS-001…007, transitions TR-001…011, REQ/AC/DEC → screens | UC-002…UC-022 | the screen authority for the web build; this design adds only texts in existing places (DEC-033, DEC-034, DEC-037, DEC-038: the access menu and the Remove dialog name the kept computers a change resets), listed under Guidance | Approved |
 | `…/tickets/done/shared-folders-808/visual-references/` (VIS-001…VIS-064) | final screenshots, 1440 and 390 px, en and zh-CN, Mac and Windows | UC-003…UC-022 | the implementation and validation compare against them | Approved |
 | `…/tickets/done/shared-folders-808/design-review-notes.md`, `ui-reference-runbook.md` (start page `/review-808`) | the review history; how to run the reference | — | context | — |
 | `evidence/mac-p2/*`, `evidence/mac-p1/*` | measured mechanics | REQ-003, REQ-010, REQ-016, REQ-020, REQ-024, REQ-026 | contract checks (below) | evidence |
@@ -191,13 +191,13 @@ Invariants: at most 10 `added`; no entry inside or containing AutoByteus-Shared,
 | `workspaceFolder` | host path of its workspace | create | spec (bind), start-failed cleanup |
 | `screenPort` | loopback port its screen is published on | create; rebuild when taken | `desktopTarget`, spec |
 | `node` | `null` (plain) or `{port, nodeId, runMemoryFolder}` | create; pairing; rebuild when the port was taken | spec, pairing, `notePeerActivity`, access code, list view `nodeId` |
-| `applied` | the spec its current container was made with, beyond `image`/ports: `{folders: [{name, vmPath, writable}], environment}`; `null` before its first container | each container creation | kept start's rebuild decision; list view (`appliedFolders`) |
+| `applied` | the spec its current container was made with, beyond `image`/ports: `{folders: [{name, vmPath, writable}], environment}`; `null` when no container is known to match (before its first container, and from the step before a rebuild removes the old container until the step before `docker run` of the new one, so a start cut short at any point rebuilds next time) | the start sequence's steps (DS-008) | kept start's rebuild decision; list view (`appliedFolders`) |
 | `createdAt`, `lastUsedAt` | as today | create; use | idle sweep, list order |
 | `state` | `starting \| ready \| stopping \| stopped \| removing`; `stopping` and `stopped` only for kept | lifecycle steps (state machine below) | every step; engine stop rule |
 
 `applied.environment` holds only the names and values the node already puts in a computer's environment today (the Chromium switch, the relay offer, the node settings; never a key, token or credential, data-contract §3.2 of 739).
 
-Identities and relationships: `computerId` identifies a record, its container (`autobyteus-<computerId>`), its named volumes (`autobyteus-<computerId>-<part>`), its workspace folder and, for a computer With AutoByteus, its peer (by `node.nodeId`; the peer's name is `computerId` for a temporary one and the kept name for a kept one). `owner.runId` refers to a run (not stored on the run's side). `owner.folders` refers to Shared folders entries by name; an entry removed from the list is dropped from every kept record's `folders` in the same step (`SharedFolders.remove` → `ComputerManager.forgetFolder`), so no dangling name stays. A kept name is unique among kept records.
+Identities and relationships: `computerId` identifies a record, its container (`autobyteus-<computerId>`), its named volumes (`autobyteus-<computerId>-<part>`), its workspace folder and, for a computer With AutoByteus, its peer (by `node.nodeId`; the peer's name is `computerId` for a temporary one and the kept name for a kept one). `owner.runId` refers to a run (not stored on the run's side). `owner.folders` refers to Shared folders entries by name; an entry removed from the list is dropped from every kept record's `folders` in the manager's next step (`SharedFolders` notifies its `onRemoved` listeners; the composition connects `ComputerManager.forgetFolder`). Between the two steps a kept record may name an entry the list no longer has: `resolveKept` leaves an unknown name out (as a missing folder, with the note), so that moment changes nothing a start does. A kept name is unique among kept records.
 
 Kept state machine (bounded local spine DS-L1, governing owner `ComputerManager`):
 
@@ -205,11 +205,19 @@ Kept state machine (bounded local spine DS-L1, governing owner `ComputerManager`
 (create) → stopped → starting → ready → stopping → stopped
                        │                     ↑
                        └── start failed ─────┘   (kept: back to stopped, the reason shown; the record stays)
-any of stopped | ready → removing → (record gone)        (Delete; Remove of the engine)
-starting | ready | stopping → stopped                      (engine stop; node start)
+any of stopped | starting | ready | stopping → removing → (record gone)   (Delete)
+any kept record → (record gone)                                           (the engine removed: DS-016b)
+starting | ready | stopping → stopped                                     (Stop, Restart now, engine stop, node start)
 ```
 
 Temporary records keep today's machine (`starting → ready → removing`). Every transition is a compare-and-set in the serialized tail, as today (AR-001 of 752).
+
+**Start generation (kept computers; ARCH-REV-001 AR-001).** A kept record can return to `starting`, so the state alone cannot tell one start from the next. `ComputerManager` keeps in memory, per kept computer, a start generation (a number) and the promise of the sequence that holds it (`keptStarts: Map<computerId, {generation, settled}>`; in memory only: at a node start every kept record becomes `stopped`, DS-014).
+- `stopped → starting` begins a new generation in the same step.
+- Every later step of that start sequence is a compare-and-set on `state === "starting"` **and** its own generation. Stop, Restart now, the engine stopping (DS-016), the start sweep and Delete end the generation in the step that changes the record.
+- A sequence checks its generation before each Docker call for its computer and again after it. When it finds its generation ended, it writes no record, makes no further Docker call except one: if it had created or started the container, it stops it (`whenRunning(docker.stop)`). It then settles and answers `COMPUTER_START_INTERRUPTED` ("The Computer Engine stopped while Research was starting: start it again.").
+- A new start (or Delete) of the same computer waits until the previous sequence has settled before its first Docker call, so two sequences never act on one container.
+- Temporary records never return to `starting`; their state-only check stays as today.
 
 Examples:
 
@@ -328,11 +336,13 @@ The `?runId` form of `GET /rest/computers` is removed (clean cut): the Computers
 
 ### C-G. Refusal codes
 
-Added to `ComputerRefusalCode`: `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_SHARED_FOLDER_PENDING`, `COMPUTER_SHARED_FOLDER_AMBIGUOUS`, `COMPUTER_NAME_INVALID`, `COMPUTER_NAME_TAKEN`, `COMPUTER_KEPT_LIMIT_REACHED`. `COMPUTER_LIMIT_REACHED` now means "4 computers are running". The Shared folders routes' codes (`SHARED_FOLDER_*`) live in `shared-folders.ts`. Messages name the folder or computer and what the user or agent can do (REQ-015 texts: "ask the user to add it in Settings → Extensions → Computer Engine → Shared folders"; PENDING: "the user added it; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)").
+Added to `ComputerRefusalCode`: `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_SHARED_FOLDER_PENDING`, `COMPUTER_SHARED_FOLDER_AMBIGUOUS`, `COMPUTER_NAME_INVALID`, `COMPUTER_NAME_TAKEN`, `COMPUTER_KEPT_LIMIT_REACHED`, `COMPUTER_START_INTERRUPTED` (AR-001). `COMPUTER_LIMIT_REACHED` now means "4 computers are running". The Shared folders routes' codes (`SHARED_FOLDER_*`) live in `shared-folders.ts`. Messages name the folder or computer and what the user or agent can do (REQ-015 texts: "ask the user to add it in Settings → Extensions → Computer Engine → Shared folders"; PENDING: "the user added it; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)").
 
-### C-H. The extension stopping notice (node-internal)
+### C-H. The extension notices the computers use (node-internal, unchanged)
 
-`StoppingExtension = { id, provides, reason: "off" | "update" | "remove" | "install_again" }`; `ExtensionManager.unload(id, reason)` passes it from `setEnabled(false)`, `update`, `remove`, `install` (again). Read by `ComputerManager.engineStopping(reason)`.
+- `onStopping({id, provides})` (unchanged): every engine stop (Off, Update, Remove, Install again) stops kept computers and removes temporary ones (DS-016).
+- `onRemoved({id, description, wasOn})` (existing, `extension-manager.ts:68`, called only after a Remove succeeded, `:170`): when `description.provides === "computer-engine"`, the kept computers are forgotten (DS-016b).
+- SR-017's `reason` field is withdrawn (ARCH-REV-001 AR-003): with Remove's forgetting moved to `onRemoved`, every stop does the same for computers, so no stop needs to know why. `ExtensionManager` is not changed.
 
 ### C-I. Docker objects (crosses the Docker boundary)
 
@@ -365,7 +375,9 @@ Added to `ComputerRefusalCode`: `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_S
 | UC-018 | an application's agent names "Research" | `isApplicationRun` | — (`COMPUTER_NOT_YOURS`) | Yes |
 | UC-021 | Delete "Books" | record | `removing`; engine start if needed; container, volumes, peer removed; record gone | Yes |
 | REQ-026 | Update with new Lima and Docker pins | stamp | `lima/`, `docker/` swapped; Docker in the VM; stamp | Yes |
-| REQ-020 | Remove the engine | records | kept records and peers forgotten; temporary removed | Yes (C-H added `reason`: the walk found Remove and Off indistinguishable) |
+| REQ-020 | Remove the engine | records | at the stop: temporary removed, kept stopped; after the Remove succeeded (`onRemoved`): kept records and peers forgotten | Yes (SR-018: forgetting moved to `onRemoved`; a Remove whose stop fails keeps them, AR-003) |
+| UC-021 | Delete with the engine Off | record | record and peer gone; container and volumes left to the next engine start's `removeLeftovers(keep)` | Yes (SR-018, AR-002) |
+| UC-017 | Restart now while "Research" starts; then Start | record, generation | first sequence ends (`COMPUTER_START_INTERRUPTED`); the second waits for it, then starts | Yes (SR-018, AR-001) |
 | DEC-032 | the host's relay offer changes; Start "Books" | `applied.environment` vs desired | rebuild | Yes |
 
 Checks run against real data and dependencies:
@@ -375,7 +387,7 @@ Checks run against real data and dependencies:
 - The access code with `127.0.0.1:<port>`: the app's reader accepts it (`utils/accessCode.ts:26`); the host already exchanges a setup code at that address today (`computer-pairing.ts:67`). Proved in the final Mac run (AC-026).
 - Persisted data was not read from the user's `~/.autobyteus` (TESTING.md); the transitions below rest on the code.
 
-Contract changes the validation caused: DEC-033 (refusals `insideAdded`, `containsAdded`); C-H's `reason`; `applied.environment` (DEC-032); `{name}`'s resolution order and AMBIGUOUS (DEC-035); `firstDownload` derived from records rather than a stored image cache.
+Contract changes the validation caused: DEC-033 (refusals `insideAdded`, `containsAdded`); C-H's `reason` (SR-017; withdrawn in SR-018 for `onRemoved`); `applied` `null` across a rebuild and `COMPUTER_START_INTERRUPTED` (SR-018); `applied.environment` (DEC-032); `{name}`'s resolution order and AMBIGUOUS (DEC-035); `firstDownload` derived from records rather than a stored image cache.
 
 ## Persisted Data / State Transition Decision (Mandatory When Persisted Data May Be Affected)
 
@@ -399,15 +411,16 @@ Contract changes the validation caused: DEC-033 (refusals `insideAdded`, `contai
 | DS-008 | Primary | UC-017, 020, 022 | - | Start (user, agent) | the computer ready | `ComputerManager` | start vs rebuild |
 | DS-009 | Primary | UC-017 | - | Stop, idle, engine stop | `stopped` | `ComputerManager` | kept never removed by stops |
 | DS-010 | Primary | UC-020 | - | Edit | record changed | `ComputerManager` | applied at next start |
-| DS-011 | Primary | UC-021 | - | Delete | everything of it gone, workspace kept | `ComputerManager` | volumes need the engine |
+| DS-011 | Primary | UC-021 | - | Delete | record and peer gone; container and volumes now or at the next engine start; workspace kept | `ComputerManager` | works with the engine Off |
 | DS-012 | Primary | REQ-025, UC-022 | - | a kept With-AutoByteus computer is ready (created, or Open its AutoByteus) | the app controls it; its window opens | `managedComputersStore` (web) | paired + controlled |
 | DS-013 | Primary | UC-018 | - | `list_computers` / `run_in_computer` | command result | `ComputerManager` | agents on kept computers |
 | DS-014 | Primary | UC-017 | - | the node starts | temporary gone, kept stopped | `ComputerManager` | survives restarts |
 | DS-015 | Primary | UC-017, REQ-026 | - | Update | new engine, VM kept | `ExtensionManager` → package `install` | in-place update |
-| DS-016 | Primary | REQ-020 | - | Off / Remove | stopped / forgotten | `ComputerManager` | Remove asks; forgets kept |
+| DS-016 | Primary | REQ-020 | - | any engine stop (Off, Update, Remove, Install again) | temporary removed, kept stopped | `ComputerManager` | kept survive every stop |
+| DS-016b | Primary | REQ-020 | - | a Remove of the engine succeeded | kept records and peers forgotten | `ComputerManager` | forget only when the engine is gone |
 | DS-017 | Primary | UC-015, 024 | - | Open; the Computers tab | the tile shown or stopped tile | `ComputersPanel` (web) | one list in the tab |
 | DS-018 | Bounded local | UC-014 | DS-003 at `SharedFolders.view`; DS-002 at `SharedFolders.hostFolders` | — | `~/AutoByteus-Shared` exists | `SharedFolders` | made when missing |
-| DS-L1 | Bounded local | UC-016, 017, 020, 021 | DS-007…DS-011, DS-013, DS-014, DS-016 at each `ComputerManager` step | event | next state | `ComputerManager` | kept state machine |
+| DS-L1 | Bounded local | UC-016, 017, 020, 021 | DS-005, DS-007…DS-011, DS-013, DS-014, DS-016, DS-016b at each `ComputerManager` step | event | next state | `ComputerManager` | kept state machine |
 | DS-L2 | Bounded local | UC-017 | DS-009 at `ComputerManager.startIdleSweep` | timer | idle kept stopped, idle temporary removed | `ComputerManager` | idle |
 | DS-L3 | Bounded local | UC-016, 022 | DS-008 at `ComputerManager.prepareImage` | pull | progress map | `ComputerDocker` (stream) / `ComputerManager` (map) | download progress |
 | DS-R1 | Return/event | UC-023 | DS-001 at `ComputerManager.updateStarting`; DS-L1 at removal | `ready`/`removed` | the application relay | `ComputerManager` | applications unchanged |
@@ -420,19 +433,20 @@ Contract changes the validation caused: DEC-033 (refusals `insideAdded`, `contai
 - **DS-001** `create_computer` → tool manifest (`computer-tool-manifest.ts`) → `ComputerManager.create(caller, input)` → `SharedFolders.resolveForComputer(given, engine.applied())` (refusals NOT_LISTED / PENDING / INVALID / AMBIGUOUS; each folder re-checked) → serialized: running count, record `starting` → `ComputerEngine.ensureRunning(keep)` (DS-002) → `prepareImage` (DS-L3) → `ComputerDocker.startContainer(spec from computer-container-spec)` → pairing (With AutoByteus) → `ComputerReadiness.waitForBrowser` → record `ready` + `applied`, announced (DS-R1).
 - **DS-002** `ComputerManager` step → `ComputerEngine.ensureRunning(keep)` → `SharedFolders.hostFolders()` (ensure AutoByteus-Shared; each added folder re-checked; missing or refused left out) → `ComputerEngineRole.start(hostFolders)` → package `start` (`hostFoldersOf` → `mountPointOf` → `vmYaml` → `limactl start`) → `ComputerDocker.connect` → `applied = hostFolders` → `removeLeftovers(keep)` (containers and labelled volumes not in `keep`).
 - **DS-003** "Add folder" → Electron `show-folder-dialog` (`openDirectory`, `createDirectory`) → `sharedFoldersStore.add(path)` → `POST /rest/shared-folders/added` → `SharedFolders.add` → `computer-folder-refusals.checkShareable` → limit, name, nesting (DEC-033) → `SharedFoldersStore.write` → view (`waiting` from `engine.applied()`).
-- **DS-004** access / Remove → `PATCH`/`DELETE /rest/shared-folders/added/:name` or `PUT …/autobyteus-shared` → `SharedFolders.setAccess` / `remove` (remove: `ComputerManager.forgetFolder(name)` drops it from kept records) → store → view.
-- **DS-005** Restart now (the confirm lists the running computers from DS-006) → `POST /rest/computer-engine/restart` → `ComputerManager.restartEngine()` → serialized: temporary running → claim removal (`computer_engine_stopped`); kept `starting | ready` → `stopping` → `engine.stop()` (containers stop with the VM) → kept → `stopped` → 204.
+- **DS-004** access / Remove → `PATCH`/`DELETE /rest/shared-folders/added/:name` or `PUT …/autobyteus-shared` → `SharedFolders.setAccess` / `remove` (each mutation serialized in `SharedFolders`' own tail: the limit, unique names and nesting are read-modify-write rules over one file) → store → view; after a remove, `onRemoved(name)` → `ComputerManager.forgetFolder(name)` drops it from kept records in its next step. In the UI, the access menu and the Remove dialog name the kept computers whose `folders` include this entry, and say they get the change at their next start with programs reset (DEC-038).
+- **DS-005** Restart now (the confirm lists the running computers from DS-006) → `POST /rest/computer-engine/restart` → `ComputerManager.restartEngine()` → one serialized step: temporary running → claim removal (`computer_engine_stopped`); kept `starting | ready` → `stopping`, their start generations ended; `engine.stop()` enqueued in the step and awaited outside it (the tail is not held for the VM's stop) → temporary claimed records removed (no Docker call: their containers went with the VM) → a step: kept `stopping` → `stopped` → 204.
 - **DS-006** the panel → `managedComputersStore.refresh` → `GET /rest/computers` → `ComputerManager.list()` → records + `runLabelOf(runId)` (run catalog) + `applicationOf(runId)` + progress map + `images` → `computer-views.ts` projection.
 - **DS-007** "New computer" → `POST /rest/computers` → `ComputerManager.createKept({name, kind, folders})` → serialized: name rules, kept count, folder names exist in the list → record `stopped` → if fewer than 4 running: `startKept` (DS-008), else `note: createdStopped` → for With AutoByteus: the first start pairs (DS-008) → the app runs DS-012.
-- **DS-008** Start (UI `POST …/start`, `run_in_computer`, Open, `restart`) → `ComputerManager.startKept(id)` → serialized: `stopped → starting`, running count → `engine.ensureRunning(keep)` → desired spec (`computer-container-spec.keptSpec(record, SharedFolders.resolveKept(owner.folders, applied), images, relayOffer)`) → decision: `docker start` if the container exists and desired = applied (image, folders, environment) and its ports are free; else rebuild: `prepareImage` (DS-L3) → `docker rm -f` (named volumes stay) → `startContainer` (new ports only when the old are taken; With AutoByteus: `peers.changeAddress`) → first start With AutoByteus: pair → `waitForBrowser` → `ready`, `applied`, `note`.
+- **DS-008** Start (UI `POST …/start`, `run_in_computer`, Open, `restart`) → `ComputerManager.startKept(id)` → serialized: `stopped → starting`, running count, a new start generation (C-B) → waits for this computer's previous sequence to settle → `engine.ensureRunning(keep)` → desired spec (`computer-container-spec.keptSpec(record, SharedFolders.resolveKept(owner.folders, applied), images, relayOffer)`) → decision: `docker start` if the container exists and desired = applied (image, folders, environment) and its ports are free; else rebuild: `prepareImage` (DS-L3) → step: `applied = null` → `docker rm -f` (named volumes stay) → step: `applied = desired` → `startContainer` (new ports only when the old are taken; With AutoByteus: `peers.changeAddress`) → first start With AutoByteus: pair → `waitForBrowser` → `ready`, `note`. Every step checks `starting` and the generation; Docker calls are checked before and after (C-B).
 - **DS-009** Stop (UI, idle DS-L2) → `ComputerManager.stopKept(id, reason)` → `ready → stopping` → `ComputerDocker.stop(id)` (`docker stop -t 10`) → `stopped` → `stopEngineIfIdle()`.
 - **DS-010** Edit → `PATCH /rest/computers/:id` → `ComputerManager.editKept` → serialized: name rules / folder names → record → (UI "Restart it now": `POST …/restart` = DS-009 then DS-008).
-- **DS-011** Delete → `DELETE /rest/computers/:id` → `ComputerManager.deleteKept` → claim `removing` → `engine.ensureRunning(keep without it)` → `docker rm -f` + `docker volume rm` (its labelled volumes) → peer removed → record gone → `stopEngineIfIdle()`; workspace folder kept → the app removes the desktop entry of its node (DS-012's `forgetNode`).
+- **DS-011** Delete → `DELETE /rest/computers/:id` → `ComputerManager.deleteKept` → claim `removing` from any kept state (a start in flight: its generation ends; Delete waits for that sequence to settle) → if the engine runs: `whenRunning(docker rm -f + docker volume rm of its labelled volumes)`, "not found" accepted, a failure logged; if it does not run (stopped, Off, not installed): no engine start, the container and volumes are leftovers its next start removes (`removeLeftovers(keep)`, DS-002) → peer removed (a failure logged; the start sweep removes computer peers no kept record names) → record gone → `stopEngineIfIdle()` → 204 in every case; workspace folder kept → the app removes the desktop entry of its node (DS-012's `forgetNode`).
 - **DS-012** (web) a kept With-AutoByteus computer is `ready` and the app has no entry for its `nodeId` → `managedComputersStore.ensureControlled(computer)` → `POST /rest/computers/:id/access-code` → `ComputerManager.accessCode(id)` → `ComputerPairing.readSetupCode` → `encodeAccessCode` → `useAddWithAccessCode().add(code, {name, expectNodeId})` (desktop entry + owner credential, existing) → "Open its AutoByteus" → `nodeListStore.openNode(nodeId)` → `openNodeWindow`. An entry whose `baseUrl` differs from `nodeAddress` → `nodeListStore.changeAddress`. Only in the window of this computer's own node (DEC-034).
 - **DS-013** `list_computers` → `ComputerManager.listUsable(caller)`; `run_in_computer {computerName}` → `ComputerManager.runIn(caller, selector, argv)` → `requireUsable` (own temporary, or kept and `!isApplicationRun(runId)`) → stopped kept: DS-008 → exec → `lastUsedAt`.
 - **DS-014** node start → `ComputerManager.start()` → `sweepAtStart`: `engine.stop()` → temporary records: removal (`node_restarted`) → kept `starting | ready | stopping` → `stopped`; kept `removing` → record dropped (its container and volumes are leftovers of the next engine start) → computer peers not named by a kept record removed → idle sweep starts.
-- **DS-015** Update → `ExtensionManager.update` → `unload(id, "update")` → `ComputerManager.engineStopping("update")` (DS-016) → part `stop` → new package `install(ctx)`: stamp → in-place (download changed pins; `lima.new`/`docker.new` unpacked then renamed over; new engine: `limactl start` the kept VM, copy, `systemctl stop docker`, unpack into `/usr/local/bin`, `systemctl start docker`, wait for Docker, stop the VM) → stamp last → swap package → start part.
-- **DS-016** Off / Update / Remove / Install again → `onStopping({reason})` → `ComputerManager.engineStopping(reason)`: `engine.release()`; temporary: claim + remove (`computer_engine_stopped`, no Docker call: the engine is released); kept `starting | ready | stopping` → `stopped`; `reason === "remove"`: every kept record and its peer forgotten (the VM with its volumes goes with `ctx.shortDir`; workspaces stay); the app's Remove confirm named them first.
+- **DS-015** Update → `ExtensionManager.update` → `unload(id)` → `ComputerManager.engineStopping()` (DS-016) → part `stop` → new package `install(ctx)`: stamp → in-place (download changed pins; `lima.new`/`docker.new` unpacked then renamed over; new engine: `limactl start` the kept VM, copy, `systemctl stop docker`, unpack into `/usr/local/bin`, `systemctl start docker`, wait for Docker, stop the VM) → stamp last → swap package → start part.
+- **DS-016** Off / Update / Remove / Install again → `onStopping` → `ComputerManager.engineStopping()`: `engine.release()`; temporary: claim + remove (`computer_engine_stopped`, no Docker call: the engine is released); kept `starting | ready | stopping` → `stopped`, start generations ended. Same for every stop. A Remove whose part's stop fails (770 `EXTENSION_STOP_FAILED`) leaves the engine installed and the kept computers stopped, all kept.
+- **DS-016b** Remove succeeded → `extensions.onRemoved({description})` with `provides === "computer-engine"` → `ComputerManager.engineRemoved()`: in one step every kept record forgotten, then their peers removed (the VM and its volumes went with `ctx.shortDir`; workspaces stay); the app's Remove confirm named them first. If the node stops between Remove's last write and this notice, the kept records stay listed, stopped: Start answers `COMPUTER_ENGINE_UNAVAILABLE` and Delete works (DS-011), so nothing is stuck.
 - **DS-017** Open (engine page) → `router` to the conversation view (the agent's run, or the last conversation / New chat for a kept one, DEC-027) with `useComputerFocus` → `ComputersPanel` reads `managedComputersStore` filtered (kept + `owner.runId === activeRunId`) → `DesktopTile` (running) or `StoppedComputerTile` (Start → DS-008).
 
 ## Return Or Event Spine(s) (If Applicable)
@@ -456,7 +470,7 @@ Contract changes the validation caused: DEC-033 (refusals `insideAdded`, `contai
 | DS-005 | The user's yes stops the engine: agents' computers close, kept ones stop; the next start uses the list | routes, manager, engine | `ComputerManager` | — |
 | DS-007/008 | A kept computer is a record first; each start compares what it should have with what its container has, and either starts it again (0.2 s) or rebuilds it with its volumes | routes, manager, engine, docker | `ComputerManager` | container spec, image prep, pairing |
 | DS-012 | When a kept computer With AutoByteus runs and the app does not control it yet, the app asks its host for an access code and adds it as any node | web store, routes, manager, pairing, desktop node store | `managedComputersStore` | access code encoding |
-| DS-014/016 | Restarts and engine stops stop kept computers and remove only temporary ones; Remove forgets kept ones | manager | `ComputerManager` | — |
+| DS-014/016 | Restarts and engine stops stop kept computers and remove only temporary ones; only a Remove that succeeded forgets kept ones (DS-016b) | manager | `ComputerManager` | — |
 | DS-015 | Update replaces only changed programs, inside and outside the VM, and writes the stamp last | extension manager, package | package `install` | — |
 
 ## Spine Actors / Main-Line Nodes
@@ -474,7 +488,8 @@ SharedFolders (src/computers/shared-folders.ts; planned)
 - Holds or writes: shared-folders.json (through SharedFoldersStore); ~/AutoByteus-Shared (mkdir when missing).
 - Creates: none (entry names come from the user).
 - Starts: none.
-- Publishes to: REST answers (through the routes); ComputerManager.forgetFolder(name) on remove.
+- Publishes to: REST answers (through the routes); its `onRemoved(name)` listeners (contract owned by shared-folders.ts; the composition connects ComputerManager.forgetFolder).
+- Serializes: its own mutations (add, setAccess, remove, setSharedRootAccess) in one tail.
 - Used by: DS-001 (resolve), DS-002 (hostFolders), DS-003, DS-004, DS-008 (resolveKept), DS-018.
 - Does not own: the refusal rules (computer-folder-refusals), the VM's applied set (ComputerEngine), kept records
   (ComputerManager), vmPathOf (computer-folders).
@@ -494,9 +509,9 @@ computer-folders.ts (existing, modified)
 ComputerManager (src/computers/computer-manager.ts; existing, modified)
 - Decides: create and use rules (who may use which computer: own temporary; kept unless isApplicationRun), limits (4
   running, 4 kept), kept names unique, the kept state machine, start vs rebuild, when the engine stops (no record
-  starting | ready | stopping), sweeps (start, idle), what engineStopping does per reason, restartEngine, the list view's
+  starting | ready | stopping), sweeps (start, idle), engineStopping, engineRemoved, the start generations, restartEngine, the list view's
   facts (via computer-views), the access code of a kept computer With AutoByteus.
-- Holds or writes: computers.json (through ComputerRecordsStore); in memory: use throttles, the progress map, the idle timer.
+- Holds or writes: computers.json (through ComputerRecordsStore); in memory: use throttles, the progress map, the idle timer, the kept start generations.
 - Creates: computerId; named volume names (through the spec); peer names.
 - Starts: the idle sweep timer; engine start/stop (enqueued in its serialized steps).
 - Publishes to: lifecycle listeners (DS-R1); REST answers; tool results.
@@ -528,7 +543,7 @@ ComputerManager.accessCode.
 ComputerRecordsStore (existing, modified): new path and shape; unreadable entries left out and logged (rule 7).
 SharedFoldersStore (planned): the list file; unreadable → defaults in memory, file kept.
 
-ExtensionManager (existing, modified): `unload(id, reason)`; the stopping notice carries `reason`.
+ExtensionManager (existing, unchanged): its `onStopping` and `onRemoved` notices are used as they are.
 
 Agent tools (existing, modified): `list_computers` added; contracts as C-F.
 
@@ -578,7 +593,7 @@ Engine package (modified): install (in-place update), mountPointOf, status text,
 | application ownership | `getLookupByRunId`, `ownerOf` | server | application run lookup | Reuse (constructed earlier) |
 | folder picker / open | `showOpenDialog`, `openPath` | electron | `electronApplication.ts:334, 366` | Extend (`createDirectory`) |
 | JSON store | `readJsonFile`, `writeJsonFile` | server | `persistence/file/store-utils.js` | Reuse |
-| extension stop notice | `onStopping` | server | `extension-stopping-listeners.ts` | Extend (`reason`) |
+| extension stop notice; engine removed | `onStopping`, `onRemoved`, `removedListeners` | server | `extension-stopping-listeners.ts`; `extension-manager.ts:68, 170` | Reuse (both unchanged) |
 | download progress | `progress`, `pull` | server | `ctx.progress` (extensions install only) | Create (Docker pull is the computers' Docker) |
 
 ## Main Domain Subject Naming Check
@@ -633,14 +648,15 @@ Pass 3: nothing new.
 | `agent-tools/computers/*` | `computers/computer-process-binding.ts`, `computer-refusal.ts` | DS-001, DS-013 | Allowed (existing binding) |
 | `computers/computer-manager.ts` | `shared-folders.ts` (type `Pick<SharedFolders, "resolveForComputer" \| "resolveKept">`), `computer-engine.ts`, `computer-docker.ts`, `computer-pairing.ts`, `computer-records-store.ts`, `computer-container-spec.ts`, `computer-views.ts`, `computer-images.ts` (types), `node-access/domain/access-code.ts`, `remote-collaboration/settings/peer-directory.ts` (type) | DS-001…016 | Allowed |
 | `computers/shared-folders.ts` | `shared-folders-store.ts`, `computer-folder-refusals.ts`, `computer-folders.ts` | DS-002…004 | Allowed |
-| `computers/shared-folders.ts` | `computer-manager.ts` (type `Pick<ComputerManager, "forgetFolder">`), `computer-engine.ts` (type `Pick<ComputerEngine, "applied">`) | DS-004 remove; view waiting | Allowed: passed in by the composition (see below) |
+| `computers/shared-folders.ts` | `computer-engine.ts` (type `Pick<ComputerEngine, "applied">`) | view waiting | Allowed: passed in by the composition (see below) |
+| `computers/shared-folders.ts` | `computer-manager.ts` | — | Forbidden: a removal reaches the manager through `SharedFolders.onRemoved` (its own listener contract); the composition connects `forgetFolder` |
 | `computers/computer-engine.ts` | `shared-folders.ts` | — | Forbidden: the engine gets `hostFolders: () => Promise<HostFolder[]>` (a function from the composition), as today (`computer-engine.ts:35`) |
 | `computers/*` | `agent-execution/*`, `application-*`, `run-history/*` | — | Forbidden (existing rule, `computer-manager.ts:99`): they arrive as functions (`isRunActive`, `isApplicationRun`, `runLabelOf`, `applicationOf`) |
 | `compositions/computer-composition.ts` | all of the above; `run-history` catalog; application run lookup | wiring | Allowed |
 | web `managedComputersStore` | `useAddWithAccessCode`, `nodeListStore`, `nodeStore` | DS-012 | Allowed |
 | web components | stores only | — | components never call REST directly |
 
-Contracts shared by pattern: `ComputerLifecycleEvent` (owner `computer-lifecycle.ts`; importer the relay, DS-R1); `StoppingExtension` (owner `extension-stopping-listeners.ts`; importer the computers composition, DS-016); `HostFolder` (owner `computer-folders.ts`; importers engine, role, SharedFolders, DS-002).
+Contracts shared by pattern: `ComputerLifecycleEvent` (owner `computer-lifecycle.ts`; importer the relay, DS-R1); `StoppingExtension` and `RemovedExtension` (owners `extension-stopping-listeners.ts`, `extension-manager.ts`; importer the computers composition, DS-016, DS-016b); `SharedFolderRemovedListener` (owner `shared-folders.ts`; importer the computers composition, DS-004); `HostFolder` (owner `computer-folders.ts`; importers engine, role, SharedFolders, DS-002).
 
 Collaborators: every owner gets them through its constructor from `computer-composition.ts`. The two-way need between `SharedFolders` (remove → `forgetFolder`; view → `engine.applied`) and `ComputerManager` (resolve) is only construction order: the composition builds `ComputerEngine` with a `hostFolders` function, then `SharedFolders({store, engine})`, then `ComputerManager({sharedFolders, engine, …})`, then connects `sharedFolders.onRemoved(manager.forgetFolder)` as a notification listener (Principle 13 "where it bends": the emitter behaves the same without a listener; the wiring is visible in the composition). Process-wide lookups: the existing `getProcessComputerManager` (unchanged reasons). `isApplicationRun`: the studio composition constructs `ApplicationGlobalPlatformStateStore` and `ApplicationRunLookupStore` once, before `composeComputers`, and passes the lookup to both the computers (`isApplicationRun: (runId) => lookup.getLookupByRunId(runId) !== null`) and `buildApplicationPlatformRuntime` (a new optional input, `src/compositions/studio-application-services.ts:39`; the standalone host, `start-standalone-application-host.ts:286`, keeps building its own). The lookup is a stateless reader (A-13); no lookup after construction. The lookup covers team members' runs too (the store records every run of a binding).
 
@@ -649,7 +665,7 @@ Collaborators: every owner gets them through its constructor from `computer-comp
 | Interface | Subject | Responsibility | Identity shape | Notes |
 | --- | --- | --- | --- | --- |
 | `ComputerManager.create(caller, input)` | temporary computer | agent creation | `caller.runId` | unchanged name |
-| `createKept({name, kind, folders})` / `startKept(id)` / `stopKept(id, reason)` / `restartKept(id)` / `editKept(id, change)` / `deleteKept(id)` | kept computer | user actions | `computerId` | refuse a temporary id (`COMPUTER_NOT_FOUND`) |
+| `createKept({name, kind, folders})` / `startKept(id)` / `stopKept(id, reason)` / `restartKept(id)` / `editKept(id, change)` / `deleteKept(id)` / `engineRemoved()` | kept computer | user actions | `computerId` | refuse a temporary id (`COMPUTER_NOT_FOUND`) |
 | `closeTemporary(id)` | temporary computer | user Close | `computerId` | refuses kept and applications' |
 | `runIn(caller, {computerId} \| {computerName}, argv, timeout)` | any usable | agent command | explicit union | — |
 | `list()` / `listUsable(caller)` | views | UI / tool | — | two subjects (all for the owner, usable for a run) |
@@ -675,7 +691,7 @@ Collaborators: every owner gets them through its constructor from `computer-comp
 | `src/computers` | everything about computers and the list | all server spines | Extend |
 | `src/agent-tools/computers` | tool contracts | DS-001, DS-013 | Extend |
 | `src/api/rest` | transport | DS-R2 | Extend |
-| `src/extensions` | lifecycle notice reason | DS-015, DS-016 | Extend |
+| `src/extensions` | lifecycle notices (used as they are) | DS-015, DS-016, DS-016b | Reuse |
 | web `stores`, `components/settings/sharedFolders`, `components/workspace/tools` | UI | DS-003…017 | Extend / Create |
 | extensions repo `computer-engine` | the package | DS-002, DS-015 | Extend |
 | skills repo `autobyteus-computers` | agent instructions | DS-001, DS-013 | Extend |
@@ -728,7 +744,7 @@ Server (`autobyteus-server-ts/`):
 | `src/computers/computer-pairing.ts` | Modify | `ComputerPairing` | `readSetupCode` extracted | — |
 | `src/computers/computer-lifecycle.ts` | Modify | contracts | `ComputerSummary.owner`; reasons + `closed_by_user`, `deleted_by_user`, `stopped` reasons are not removals | — |
 | `src/computers/computer-calls.ts` | Modify | contracts | `CreateComputerInput.sharedFolders` union; `CreatedComputer.sharedFolders[].access`; `RunComputer` removed | — |
-| `src/computers/computer-refusal.ts` | Modify | contracts | new codes (C-G) | — |
+| `src/computers/computer-refusal.ts` | Modify | contracts | new codes (C-G, `COMPUTER_START_INTERRUPTED` included) | — |
 | `src/computers/computer-settings.ts` | Modify | settings | `maxRunning: 4`, `maxKept: 4` | `maxComputers` |
 | `src/computers/computer-images.ts`, `computer-readiness.ts`, `computer-process-binding.ts` | Keep | — | — | — |
 | `src/agent-tools/computers/computer-tool-contract.ts` | Modify | tools | C-F schemas, parsers, descriptions | — |
@@ -738,7 +754,7 @@ Server (`autobyteus-server-ts/`):
 | `src/api/rest/shared-folders.ts` | Add | route | C-E shared folders | — |
 | `src/api/rest/index.ts` | Modify | wiring | registers both | — |
 | `src/api/security/node-route-permissions.ts` | Modify | gate | owner rows (prefixes) | exact `/rest/computers` row |
-| `src/extensions/services/extension-manager.ts`, `extension-stopping-listeners.ts` | Modify | extensions | `reason` | — |
+| `src/extensions/services/extension-manager.ts`, `extension-stopping-listeners.ts` | Keep | extensions | `onStopping`, `onRemoved` used as they are | — |
 | `src/compositions/computer-composition.ts`, `build-studio-server.ts`, `src/compositions/studio-application-services.ts`, `src/application-platform/runtime/build-application-platform-runtime.ts` | Modify | composition | construction order; run lookup built once and passed in | — |
 | `src/application-computers/studio-application-computer-service.ts` | Modify | applications | `ownerOf` reads `owner.kind === "run"` | — |
 | `docs/modules/computers.md`, `docs/modules/extensions.md`, `docs/design/node_access_model.md`, `GLOSSARY.md` | Modify | docs | contracts, routes (scenario rows for the new owner routes), words | — |
@@ -758,7 +774,7 @@ Web (`autobyteus-web/`):
 | `components/workspace/tools/StoppedComputerTile.vue` | Add | from the mock | — |
 | `components/settings/nodes/NodeRow.vue`, `stores/nodeListStore.ts` | Modify | a kept computer's node: Stopped label; Open starts it first | — |
 | `electron/application/electronApplication.ts` | Modify | `createDirectory` in the folder dialog | — |
-| `localization/messages/{en,zh-CN}/sharedFolders.ts` | Add | the mock's 160 texts (+ the few DEC-033/034/037 texts) | — |
+| `localization/messages/{en,zh-CN}/sharedFolders.ts` | Add | the mock's 160 texts (+ the DEC-033/034/037/038 texts, below) | — |
 | `localization/messages/{en,zh-CN}/workspace.ts` | Modify | Computers tab texts | — |
 | tests | Add/Modify | stores, panels | — |
 
@@ -831,7 +847,7 @@ Dead code in touched files: none found beyond the above (checked by reading each
 2. `SharedFolders` + store + routes + permissions; `ComputerEngine` (`applied`, `hostFolders` from `SharedFolders`, `keep`).
 3. Package: C-2 `mountPoint`, stamp, in-place update, texts, resize (extensions repo branch `codex/autobyteus-808-share-any-folder`).
 4. Records store (new path, shape); `ComputerManager` owner union; container spec; views; temporary path through the list (DS-001); tools (C-F) and skill.
-5. Kept lifecycle (DS-007…011, 014, 016), Docker additions, pull with progress, access code; extension stopping `reason`; composition order (run lookup).
+5. Kept lifecycle (DS-007…011, 014, 016), Docker additions, pull with progress, access code; start generations; `onRemoved` for the engine; composition order (run lookup).
 6. Web: stores, panels, Computers tab, Nodes page, card confirms, Electron picker, texts.
 7. Docs and GLOSSARY.
 8. Validation per TESTING.md; the final Mac run with the founder's word (release gate).
@@ -844,6 +860,8 @@ Dead code in touched files: none found beyond the above (checked by reading each
 - Relay-offer change rebuilds a kept With-AutoByteus computer (DEC-032): its node then has the host's current keys; it costs the system layer, which its release changes reset anyway.
 
 ## Risks
+
+- Volumes of a computer deleted while the engine is stopped stay in the VM's disk until the engine's next start (bounded: removed then; the VM's disk is deleted by Remove).
 
 - Lima rejects `/host/r`/`/host/w` (low; checked by the final Mac run and the Linux PTM).
 - The Engine API pull stream through the engine's socket from the node process (low; documented API; package tests use a scripted socket).
@@ -874,9 +892,15 @@ Dead code in touched files: none found beyond the above (checked by reading each
 | UC-018 application agent | Fixed | `isApplicationRun` was a lookup after construction → run lookup built earlier and passed in |
 | UC-018 stopped kept, 4 running | Pass | `COMPUTER_LIMIT_REACHED` with "ask the user to stop one" |
 | UC-020 Edit while running | Pass | view shows `folders ≠ appliedFolders`; Restart it now = stop + start |
-| UC-021 Delete while the engine is stopped | Fixed | volumes need Docker → `deleteKept` starts the engine (with `keep` excluding it) then stops it if idle |
+| UC-021 Delete while the engine is stopped | Fixed (revised SR-018) | volumes need Docker → SR-017 started the engine; SR-018 leaves them to the next engine start's `removeLeftovers(keep)` |
 | UC-022 new release, port taken | Pass | rebuild with new ports; `peers.changeAddress`; the app's entry follows `nodeAddress` |
-| REQ-020 Remove | Fixed | Off and Remove were the same notice → `reason` (C-H) |
+| REQ-020 Remove | Fixed (SR-018) | SR-017 forgot kept computers at the stop notice, before Remove's outcome; a failed stop lost them (AR-003) → forget on `onRemoved` only; every stop just stops them |
+| REQ-020 Remove whose part's stop fails | Pass (SR-018) | the engine stays; kept records stopped, volumes kept; next engine start keeps them (`keep` = kept records) |
+| UC-017/UC-012 Restart now while "Research" starts (pulling); then Start | Fixed (SR-018) | the old sequence's state-only check passed against the new start (AR-001) → start generation; the old sequence stops what it started and answers INTERRUPTED; the new one waits for it |
+| UC-017 node crash during a rebuild | Pass (SR-018) | `applied` is `null` between removing the old container and `docker run`; the next start rebuilds |
+| UC-021 Delete with the engine Off, or not installed | Fixed (SR-018) | SR-017 started the engine to delete (AR-002) → record and peer go now; container and volumes at the next engine start |
+| UC-021 Delete while it starts | Pass (SR-018) | generation ended; Delete waits for the sequence to settle, then removes |
+| UC-011/UC-004 access change or Remove from list of a folder kept computers use | Fixed (SR-018) | REQ-020's notice existed only in Edit (AR-005) → the access menu and Remove dialog name those computers and say what resets (DEC-038) |
 | REQ-026 Update fails midway | Pass | `lima.new`/`docker.new` renamed only after unpacking; stamp last; the old version keeps running ("Update to x failed: …" with the steps text) |
 | UC-023 application computers | Pass | owner `run`; relay unchanged |
 | UC-024 stopped kept in the tab | Pass | stopped tile; `desktopTarget` null |
@@ -890,5 +914,9 @@ Dead code in touched files: none found beyond the above (checked by reading each
 
 - Reproduction to start from: none (feature). Start from the contract tests: `computer-folder-refusals` (identity cases on real temporary folders, AC-002), `SharedFolders` (add, limits, nesting, waiting, resolve, unreadable file), records store (unreadable entries), container spec equality, kept state machine transitions, the package's in-place update with scripted `limactl`/`docker`.
 - Keep `ComputerManager`'s serialized-step discipline for every new transition; announce nothing for kept computers beyond today's events.
-- Texts: port the mock's `localization/messages/{en,zh-CN}/sharedFolders.ts` at `0ef290c6`; the additions (DEC-033 refusal texts, DEC-034 remote-window note, DEC-037 application row) in both languages, same key structure.
+- Texts: port the mock's `localization/messages/{en,zh-CN}/sharedFolders.ts` at `0ef290c6`; the additions (DEC-033 refusal texts, DEC-034 remote-window note, DEC-037 application row, DEC-038 below) in both languages, same key structure.
+- DEC-038 (ARCH-REV-001 AR-005), shown only when at least one kept computer's `folders` includes the entry (the web joins `managedComputersStore`'s kept computers with the entry's name: a display of two facts the server gives, no rule of its own). The mock's Edit text `computers.form.keeps` sets the wording:
+  - in the access menu (AutoByteus-Shared and each added folder), under the two choices: `sharedFolders.access.kept`: en "{{names}} get the change at their next start. Their files, logins and browser settings stay; programs installed into their systems are reset." / zh-CN "{{names}} 会在下次启动时使用新的访问权限。其中的文件、登录和浏览器设置都会保留；装进其系统的程序会被重置。"
+  - in the Remove dialog, after `removeDialog.running`: `sharedFolders.removeDialog.kept`: en "{{names}} use it and lose it at their next start. Their files, logins and browser settings stay; programs installed into their systems are reset." / zh-CN "{{names}} 正在使用它，下次启动时将不再有它。其中的文件、登录和浏览器设置都会保留；装进其系统的程序会被重置。"
+  - `{{names}}`: the kept computers' names joined as the mock joins names elsewhere (`restartBar.removed`).
 - Never test against the user's running AutoByteus or `~/.autobyteus` (TESTING.md); the final Mac run happens with the founder's word.

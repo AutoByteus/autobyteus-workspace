@@ -90,7 +90,8 @@
    - a new name applies at once;
    - new folders or a changed access apply at its next start. If it is running, the dialog offers **Restart it now** or **At its next start**;
    - the confirm line says what stays and what doesn't: "Its files, logins and browser settings stay. Programs you installed into its system are reset." (The computer is rebuilt from its image with its home kept; measured.)
-6. **Delete** (asked first, naming what goes: its logins, browser settings and programs): the computer goes; its workspace folder on the Mac stays.
+   - the same applies when the user changes a folder's access in the Shared folders list, or removes it from the list: the access menu and the Remove dialog name the kept computers that use it and say what resets at their next start (DEC-038, SR-018).
+6. **Delete** (asked first, naming what goes: its logins, browser settings and programs): the computer goes; its workspace folder on the Mac stays. Delete works also while the Computer Engine is off; what it leaves inside the engine is cleared at the engine's next start (SR-018).
 7. **Agents:**
    - "Use my computer Research": the agent lists the computers it may use, starts "Research" if it is stopped, and works in it;
    - agents in the user's own conversations may use kept computers. Applications' agents may not;

@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (2026-12-12). The founder's open points (DEC-018, DEC-004's flow, DEC-012's details, DEC-016) are settled by the flow and the mock he reviewed and changed (DEC-024…DEC-031).
-- Current solution revision ID: `SR-017` (approved baseline `SR-016`; SR-017 adds evidence-only clarifications from the architecture design: UC-023, UC-024, DEC-032…DEC-037, the REQ-022 wording; intended behavior unchanged)
+- Current solution revision ID: `SR-018` (approved baseline `SR-016`; SR-017 and SR-018 add clarifications from the architecture design and its review: UC-023, UC-024, DEC-032…DEC-038, the REQ-022 wording; intended behavior unchanged)
 - Package identifier: `autobyteus-808-share-any-folder`
 - Request / ticket: Project Task autobyteus-808 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the founder's decisions
@@ -280,6 +280,7 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | DEC-035 | `{name}` that matches both an added folder and a folder inside AutoByteus-Shared | Agents name folders | First match; refuse | Refused as ambiguous, naming both and asking for the path (`COMPUTER_SHARED_FOLDER_AMBIGUOUS`). One name, one folder otherwise. | Solution Designer | Decided (SR-017) |
 | DEC-036 | What "Restart now" does | REQ-006 | Stop and start again at once; stop only | Stop: agents' computers close, kept ones stop; the engine starts again with the next computer, with the list. Nothing starts that nobody asked for. | Solution Designer | Decided (SR-017) |
 | DEC-037 | An application's computers on the Computer Engine's page | 752's applications own them | Close like an agent's; list without actions; hide | Listed with the application as owner and no actions; "Restart now" names them among the computers that will close. | Solution Designer | Decided (SR-017) |
+| DEC-038 | Where the user is told that a list change resets programs in kept computers (REQ-020: "told so before he confirms the change") | Architecture review ARCH-REV-001 AR-005: the flow told it only in Edit, yet an access change or a Remove from the list changes the folders of every kept computer using that folder | Tell it where the change is made; or read REQ-020 as Edit only | Tell it where the change is made: the access menu and the Remove dialog name the kept computers that use the folder and say they get the change at their next start, files, logins and browser settings kept, programs installed into their systems reset (the mock's Edit wording). Shown only when a kept computer uses it. Keeps REQ-020 as approved. | Solution Designer | Decided (SR-018) |
 
 ## Traceability
 

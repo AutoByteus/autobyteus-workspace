@@ -1,7 +1,7 @@
 # Handoff: autobyteus-808, Architecture Design Complete (SR-017)
 
 - Package: `autobyteus-808-share-any-folder`; Project Task autobyteus-808 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`), requested by `/project_task_manager`, carrying the founder's decisions.
-- Classification: `Architecture Design Complete`. Task size `Large`, architectural risk `High` (design-spec.md, "Task Size And Architectural Risk").
+- Classification: `Architecture Design Complete` (round 2, SR-018). Task size `Large`, architectural risk `High` (design-spec.md, "Task Size And Architectural Risk").
 - Workspace: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-share-any-folder`, branch `codex/autobyteus-808-share-any-folder`, base `origin/personal` at `a8d348cd22`; finalization target `personal`. Other repositories this design changes: `/Users/normy/autobyteus_org/autobyteus-extensions` (`computer-engine/`, main at `ac4ed3d`) and `/Users/normy/autobyteus_org/autobyteus-skills` (`autobyteus-computers/SKILL.md`, main at `9473526`); no branch made there yet (implementation makes them).
 
 ## Original request
@@ -44,3 +44,13 @@ Architecture review. On Pass: implementation; the Solution Designer sends the Li
 ## Route
 
 `get_handoff_rules` (2026-12-12): Large / High matches the first rule → `/architecture_reviewer`. Sent by `send_message_to` with this file and the package attached.
+
+## Round 2: SR-018 (after ARCH-REV-001)
+
+Each finding and what changed (design-spec.md):
+- AR-001: a start generation per kept computer, kept in memory (C-B "Start generation"). Every start step checks `starting` and its generation, and Docker calls are checked before and after. A sequence whose generation ended stops what it started and answers `COMPUTER_START_INTERRUPTED`. A new start or Delete of the same computer waits for the previous sequence to settle. `applied` is `null` across a rebuild. Walk rows added.
+- AR-002: Delete never starts the engine (DS-011). When the engine runs, it removes the container and volumes now ("not found" accepted). Otherwise they are leftovers of the next engine start. Record and peer go at once; the answer is 204 in every case.
+- AR-003: every engine stop only stops kept computers (DS-016). They are forgotten only on `onRemoved`, after a Remove succeeds (DS-016b). C-H's `reason` is withdrawn, and `ExtensionManager` is unchanged.
+- AR-004: the `shared-folders.ts → computer-manager.ts` row is replaced by a Forbidden row. `onRemoved`'s contract is owned by `shared-folders.ts`, and C-B is reworded.
+- AR-005: DEC-038. The access menu and the Remove dialog name the kept computers that use the folder and say what resets; texts are under Guidance, in en and zh-CN. REQ-020 is kept as approved.
+- Implementation notes 1–3 are taken into the design: DS-005 enqueues the stop and awaits it outside the tail; SharedFolders serializes its mutations; Delete accepts "not found".
