@@ -1,0 +1,11 @@
+# Note for the Linux Solution Designer (autobyteus-27), not yet delivered
+
+Attempted 2026-12-12 after ARCH-REV-002 passed SR-018. Not delivered: run `solution_designer_3a220ce1701e4564aa6f792827b2ecbc` on node `ryan-ai-linux` was not running (`REMOTE_TARGET_NOT_RUNNING`). Send this when the Linux team runs again.
+
+The final package-side contracts the Linux build takes are in design-spec.md:
+- C-C: C-2 `start { hostFolders: [{ path, writable, mountPoint }] }`, with `mountPoint = vmPathOf(path, writable)` = `/host/w<path>` or `/host/r<path>`. The package validates it (absolute, under `/host/r/` or `/host/w/`, normalized, no `..`). AutoByteus-Shared and the computers folder are always `/host/w`. Bind sources are VM paths. There are no more roots.
+- C-D: the stamp `{ pins: { lima, cli, engine }, image: { file, sha256 } }`. `isSetUp` compares lima, cli and engine only. A stamp without `image` means set up again.
+- DS-015: in-place update. Download the changed pins only; unpack into `*.new` and rename over; for a new engine, start the kept VM, `systemctl stop docker`, untar into `/usr/local/bin`, `systemctl start docker`, wait, stop the VM; write the stamp last. The VM is never deleted; the QEMU build checks the same steps.
+- Kept computers: named volumes labelled `autobyteus.computer=<id>` plus the host label. `removeLeftovers(keep)` also removes labelled volumes that are not kept. Every stop only stops kept computers; only a successful Remove forgets them.
+- Status text "Stopped: starts when a computer starts"; the page posts `{resize}`.
+- AC-012 (the Linux PTM run): AC-001, AC-003, AC-004, AC-005 and AC-010 on Linux against this C-2. A refusal of `/host/r` or `/host/w` mount points, or a different in-place Docker swap under QEMU, is a Design Impact for the 808 Solution Designer.
