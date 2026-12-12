@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-020` (SR-018 passed ARCH-REV-002; SR-019 an implementation-raised size deviation; SR-020 gives UIS-006 an owner after code review CRR-001 CR-5; no architecture change)
+- Current solution revision ID: `SR-024` (SR-018 passed ARCH-REV-002; SR-019 a size deviation; SR-020 UIS-006's owner, CRR-001 CR-5; SR-023 AC wording; SR-024 the failed Update's steps, CRR-005 CR-7; no architecture change)
 - Approved requirements baseline: `SR-016` (requirements-doc.md and shared-folders-flow.md, approved 2026-12-12 by the Solution Designer under the founder's delegation, after validating the final mock), with the clarifications SR-017 adds (DEC-032…DEC-037, UC-023, UC-024; evidence and solution details within the approved direction, listed in the revision record).
 - Behavior-defining supplements: `shared-folders-flow.md` (SR-016); the Product Team's mock, `autobyteus-web-design` branch `design/shared-folders-808` at `0ef290c6` (frozen). The Product Team closed its ticket on 2026-12-12: merged into the design repo's `personal` (`cf2251e8`; `0ef290c6` is its ancestor); nothing in the UI reference changed after `0ef290c6`. Its UI/UX spec and screenshots are at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/`. Mock limits stated by the Product Team: OS windows are drawn stand-ins; the Computers tab's run computers come from fixtures; Books' window is a browser tab; the Nodes row shows "Starting…" without download progress (the progress is on the card); sizes, times and versions are illustrative.
 - User approval of the design: **required by the Task** ("the founder approved requirements, design and mock"). Under the founder's standing rule of 2026-12-08 (global memory `founder-rule-architecture-pass-is-design-approval.md`: "if architecture reviewer approves, then it's approval"), the architecture reviewer's Pass is that approval. **State: Approved**: ARCH-REV-002 passed SR-018 (`507a322ab2`, 10/10) on 2026-12-12; under the founder's rule this is his design approval. The founder is told the data contract and the outcome in plain words.
@@ -349,6 +349,29 @@ Added to `ComputerRefusalCode`: `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_S
 - Container labels (unchanged): `autobyteus.computer=<computerId>`, `autobyteus.computer.host=<hostNodeId>`.
 - Kept computers' named volumes, each created with both labels (`--mount type=volume,src=…,dst=…,volume-label=…`): plain `autobyteus-<id>-home` → `/home/vncuser`; With AutoByteus also `-data` → `/home/autobyteus/data`, `-root` → `/root`, `-server-packages` → `/home/autobyteus/server-packages` (the shipped Docker node's set, A-11). Temporary computers keep anonymous volumes.
 - Pull progress: the Engine API `POST /images/create?fromImage=…` streamed over the engine's socket (`dockerHost`), summing each layer's `progressDetail.current/total` (Docker's documented JSON message stream).
+
+### C-J. A failed Update, and the steps the card shows (SR-024, CRR-005 CR-7, DEC-042)
+
+`ExtensionItem` gains one field, set and cleared exactly where `ExtensionManager.updateFailures` is today (`extension-manager.ts:132, 164, 455`):
+
+| Field | Meaning | Written by | Read by |
+| --- | --- | --- | --- |
+| `updateFailure` | `{ version, message }` of this extension's last failed Update (the version it tried; the package's or core's error text), or `null`. It is cleared when an Update starts or the extension is removed. | `ExtensionManager.update` (catch), unchanged moments | the web card (the steps notice); `message` keeps today's "Update to x failed: …" text for every extension |
+
+```json
+{ "id": "computer-engine", "state": "installed", "installedVersion": "1.0.0",
+  "message": "Update to 1.0.1 failed: The virtual machine did not start: … timed out after 180000 ms",
+  "updateFailure": { "version": "1.0.1", "message": "The virtual machine did not start: … timed out after 180000 ms" } }
+```
+
+Which failures get steps: **every failed Update of the Computer Engine** (`provides === "computer-engine"`). The in-place update leaves the installed version working and writes its stamp last, so retrying redoes every step (DS-015); the steps guide that retry. There is no per-failure list. The package and the extension contract are unchanged (C-2/C-D; SR-019's bound, FU-808-04); the package's error text stays the detail line.
+
+Owner of the steps: the web (`EngineUpdateSteps.vue`, the mock's amber box, UXJ-008), localized in core's texts like the card's other engine texts. The steps are on the engine card in Settings → Extensions, under the message line, while `updateFailure` is set:
+- title: "The update to {{version}} did not finish. Nothing was deleted: the Computer Engine {{installed}} and your computers work as before."
+- 1. "Press Update again."
+- 2. "If it fails again, restart this computer, then press Update again."
+- 3. "If it still fails, keep using {{installed}}: everything works as before. When you ask for help, copy the line above."
+- zh-CN: see Guidance.
 
 ### Data Contract Validation
 
@@ -754,7 +777,9 @@ Server (`autobyteus-server-ts/`):
 | `src/api/rest/shared-folders.ts` | Add | route | C-E shared folders | — |
 | `src/api/rest/index.ts` | Modify | wiring | registers both | — |
 | `src/api/security/node-route-permissions.ts` | Modify | gate | owner rows (prefixes) | exact `/rest/computers` row |
-| `src/extensions/services/extension-manager.ts`, `extension-stopping-listeners.ts` | Keep | extensions | `onStopping`, `onRemoved` used as they are | — |
+| `src/extensions/services/extension-manager.ts` | Modify (SR-024) | extensions | `updateFailures` holds `{version, message}`; the item's `updateFailure` (C-J); `message` text unchanged; `onStopping`, `onRemoved` unchanged | — |
+| `src/extensions/domain/extension-item.ts`, `src/api/graphql/types/extensions.ts` | Modify (SR-024) | extensions | `updateFailure` field and its GraphQL type | — |
+| `src/extensions/services/extension-stopping-listeners.ts` | Keep | extensions | — | — |
 | `src/compositions/computer-composition.ts`, `build-studio-server.ts`, `src/compositions/studio-application-services.ts`, `src/application-platform/runtime/build-application-platform-runtime.ts` | Modify | composition | construction order; run lookup built once and passed in | — |
 | `src/application-computers/studio-application-computer-service.ts` | Modify | applications | `ownerOf` reads `owner.kind === "run"` | — |
 | `docs/modules/computers.md`, `docs/modules/extensions.md`, `docs/design/node_access_model.md`, `GLOSSARY.md` | Modify | docs | contracts, routes (scenario rows for the new owner routes), words | — |
@@ -768,8 +793,9 @@ Web (`autobyteus-web/`):
 | `stores/managedComputersStore.ts` | Add | the computers list, polling, actions, DS-012 | `useRunComputers` |
 | `composables/useRunComputers.ts` | Remove | — | `managedComputersStore` |
 | `components/settings/sharedFolders/*` | Add | panels from the mock (Shared folders, Computers, New/Edit, confirms) | — |
-| `components/settings/ExtensionsManager.vue` | Modify | the panels in the engine's card (`#after-page`), embedded window only (DEC-034) | — |
-| `components/settings/extensions/ExtensionCard.vue` | Modify | Update / Remove confirms for the engine (mock texts) | — |
+| `components/settings/ExtensionsManager.vue` | Modify | (also SR-024) in the engine card's `notice` slot: `EngineUpdateSteps` when `item.provides === 'computer-engine' && item.updateFailure` | the panels in the engine's card (`#after-page`), embedded window only (DEC-034) | — |
+| `components/settings/extensions/ExtensionCard.vue` | Modify | Update / Remove confirms for the engine (mock texts); the `notice` slot under the message line (mock) | — |
+| `components/settings/sharedFolders/EngineUpdateSteps.vue` | Add | C-J (SR-024): the failed Update's steps for the Computer Engine, ported from the mock's `EngineUpdateSteps.vue` at `0ef290c6` with core's localized texts in place of its illustrative English; props `version`, `installed` | — |
 | `components/workspace/tools/ComputersPanel.vue` | Modify | one list (kept + this run's), stopped tile | — |
 | `components/workspace/tools/StoppedComputerTile.vue` | Add | from the mock | — |
 | `components/agents/NodeAgentsEmpty.vue` | Add | UIS-006 (SR-020, DEC-039): ported from the mock's `components/settings/sharedFolders/ComputerAgentsEmpty.vue` at `0ef290c6` (same markup and the mock's keys `computers.using.emptyTitle`, `emptyLine`, `newAgent`); props `name`, emits `create` | — |
@@ -903,7 +929,8 @@ Dead code in touched files: none found beyond the above (checked by reading each
 | UC-021 Delete with the engine Off, or not installed | Fixed (SR-018) | SR-017 started the engine to delete (AR-002) → record and peer go now; container and volumes at the next engine start |
 | UC-021 Delete while it starts | Pass (SR-018) | generation ended; Delete waits for the sequence to settle, then removes |
 | UC-011/UC-004 access change or Remove from list of a folder kept computers use | Fixed (SR-018) | REQ-020's notice existed only in Edit (AR-005) → the access menu and Remove dialog name those computers and say what resets (DEC-038) |
-| REQ-026 Update fails midway | Pass | `lima.new`/`docker.new` renamed only after unpacking; stamp last; the old version keeps running ("Update to x failed: …" with the steps text) |
+| REQ-026 Update fails midway | Pass (revised SR-024) | `lima.new`/`docker.new` renamed only after unpacking; stamp last; the old version keeps running; the card shows "Update to x failed: …" and, from `updateFailure`, the retry steps (C-J). SR-017 named "the steps text" without an owner (CRR-005 CR-7) |
+| REQ-026 the VM does not boot during the update (API/E2E SKL-11) | Pass (SR-024) | installed version, stamp, VM and kept computers intact; steps shown; Update again redoes every step |
 | UC-023 application computers | Pass | owner `run`; relay unchanged |
 | UC-024 stopped kept in the tab | Pass | stopped tile; `desktopTarget` null |
 | DEC-032 relay offer changed | Pass | `applied.environment` differs → rebuild |
@@ -917,6 +944,11 @@ Dead code in touched files: none found beyond the above (checked by reading each
 - Reproduction to start from: none (feature). Start from the contract tests: `computer-folder-refusals` (identity cases on real temporary folders, AC-002), `SharedFolders` (add, limits, nesting, waiting, resolve, unreadable file), records store (unreadable entries), container spec equality, kept state machine transitions, the package's in-place update with scripted `limactl`/`docker`.
 - Keep `ComputerManager`'s serialized-step discipline for every new transition; announce nothing for kept computers beyond today's events.
 - UIS-006 (SR-020, DEC-039): the Agents page owns its empty state. With no agents at all and no search, in any window other than this computer's own, it shows the mock's centered empty state ("Books has no agents yet" / "It is a separate AutoByteus with its own agents. Make its first one here." / New agent), named after that window's node. A kept computer's window (Open its AutoByteus, or the Nodes page's Open) is the case the mock draws (VIS-049, VIS-052). The window does not need to know the node is a computer: the line is true of every other node, so one rule serves all. This computer's own window keeps today's empty state.
+- C-J texts (SR-024), keys in `localization/messages/{en,zh-CN}/sharedFolders.ts`:
+  - `computerEngine.updateFailed.title`: en "The update to {{version}} did not finish. Nothing was deleted: the Computer Engine {{installed}} and your computers work as before." / zh-CN "更新到 {{version}} 没有完成。没有删除任何内容：计算机引擎 {{installed}} 和你的电脑照常工作。"
+  - `computerEngine.updateFailed.again`: en "Press Update again." / zh-CN "再次点击“更新”。"
+  - `computerEngine.updateFailed.restart`: en "If it fails again, restart this computer, then press Update again." / zh-CN "如果再次失败，请重启这台电脑，然后再点击“更新”。"
+  - `computerEngine.updateFailed.keep`: en "If it still fails, keep using {{installed}}: everything works as before. When you ask for help, copy the line above." / zh-CN "如果仍然失败，请继续使用 {{installed}}：一切照常。寻求帮助时，请复制上面那一行。"
 - Texts: port the mock's `localization/messages/{en,zh-CN}/sharedFolders.ts` at `0ef290c6`; the additions (DEC-033 refusal texts, DEC-034 remote-window note, DEC-037 application row, DEC-038 below) in both languages, same key structure.
 - DEC-038 (ARCH-REV-001 AR-005), shown only when at least one kept computer's `folders` includes the entry (the web joins `managedComputersStore`'s kept computers with the entry's name: a display of two facts the server gives, no rule of its own). The mock's Edit text `computers.form.keeps` sets the wording:
   - in the access menu (AutoByteus-Shared and each added folder), under the two choices: `sharedFolders.access.kept`: en "{{names}} get the change at their next start. Their files, logins and browser settings stay; programs installed into their systems are reset." / zh-CN "{{names}} 会在下次启动时使用新的访问权限。其中的文件、登录和浏览器设置都会保留；装进其系统的程序会被重置。"
