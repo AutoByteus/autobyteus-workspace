@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-011 | Evidence decision | API/E2E round 1 requests | API/E2E 2026-12-12 | Design Ready | unchanged; DEC-010, DEC-011 | AC-002 (with AutoByteus), Phase 2 location | decisions to API/E2E; vault asked of the founder |
 | SR-010 | Design (note) | 808's revised mechanism (draft, 808 SR-003) | PTM 2026-12-12; P-2d | Design Ready, except the folder layout | Design Ready; folder layout per 808's draft, within the escalation trigger | UC-004 (VM side) | note; PTM and implementation told |
 | SR-009 | Mixed (note) | the founder rejected 808's `/host/<dir>` | PTM 2026-12-12 | Design Ready | Design Ready, except the folder layout (waits for 808) | UC-004 (VM side), AC-002/003/007 live | revision note; PTM and implementation told |
 | SR-008 | Design | Implementation Design Impact: file size | implementation 2026-12-12 | Design Ready | Design Ready (revised) | none (structure only) | exception recorded; reviewer told |
@@ -141,3 +142,13 @@
 - Evidence: P-2d (`evidence/P-2d/summary.md`, Measured). A mount point with a space works on Linux 9p with the pinned image, because its cloud-init escapes it. Lima's own repair is virtiofs-only, and reading it alone had suggested a silent empty mount.
 - Code: at the rebase `vmYaml` calls `mountPointOf`. No other change.
 - Next action: wait for the founder's approval of 808. If the approved C-2 differs beyond each folder's mount point, the design goes back through review.
+
+### SR-011 — evidence decisions for API/E2E round 1
+
+- Phase: Evidence Decision. Neither the requirements' behavior nor the design changes.
+- DEC-010: the vault-dependent cases (CMP-01…08, DSK-06/07).
+  - (b), a keyless pairing and relay probe with a scripted provider stand-in, is required now.
+  - (a), the founder provisioning the test vault, is requested through the PTM. With it, CMP and DSK-06/07 also run as written.
+  - (c) is rejected.
+- DEC-011: the Phase 2 clone at `/home/ryan-ai/hdd_drive/w`: on the HDD, test-owned, deleted afterwards.
+- Follow-up FU-27-01 (low): after a refused Install, core's relayed message says "Install again" twice (770's composition around the host-check text).
