@@ -174,3 +174,4 @@
 | 2026-12-12 20:39 | API-18 | Checkpoint | 3 tracked dist packages clean. Server merged gate passes, zero production, 860 test errors/278 files at baseline, no new errors. |
 | 2026-12-12 20:41 | API-18 | Completed | Pass: IR-004 and durable changes at d2cf0d95c4 + 01b4d07, contract dist, LR and server TS gates, artifact hygiene with evidence staged, licensing, shell/adapter syntax and no credential-pattern matches in new logs. |
 | 2026-12-12 20:44 | API-REV-003 | Completed | Pass 96%, evidence 4b99c0e345; temporary homes, clones, scratch sources and build artifacts removed. Real Tavily still open per DEC-015/009 before release. Large/High proportional test review. |
+| 2026-12-12 21:12 | API-20 | Started | DR-001, SR-013, IR-005 c34f1d1e51. Commit plan and run new clean tracked-tree module gate. Inherited untracked build artifacts inventoried. |

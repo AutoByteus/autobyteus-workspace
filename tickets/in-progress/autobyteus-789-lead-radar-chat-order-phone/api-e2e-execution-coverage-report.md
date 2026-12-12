@@ -211,3 +211,7 @@ Round 1 F-1..4 resolved on rerun: see API-06/08, API-05 and API-09/10u. Round 1 
 - **Open before Lead Radar release:** real Tavily date coverage and search, per DEC-009/015/016. No safe test credential in the vault. Founder access needed; no provider keys taken from the environment. The app supplied the age instructions and received dates. Variation in including a 400-day-old post is a model decision (DEC-019), not an application defect.
 - Known Risk 1: materialized on native app-bound runs, pre-existing; outside Lead Radar’s supported scenarios; accepted by DEC-018; FU-007. The agent has run_bash; no supported flow needs background shell work. A background command can leave that run working until the next message or Stop. Other follow-ups include FU-005 (macOS packing), FU-008 (Configure summary), FU-009 (standalone failure feedback).
 - Carry SR-012 and API-17 to delivery: contract-6 projects must declare 7 with the corresponding engine/SDK. Apply the 0.4.0 bump and compatibility row at release, confirm branch verification and published consumer, and sync documentation including the single ERROR turn end in application_communication_model.md. No tag, release, publication or deployment in validation.
+
+## Round 4 working record
+
+Accepted CRR-008, IR-005, SR-013 for the DR-001 rerun. API-REV-003 remains the prior decision until the focused rerun is scored. No release action.
