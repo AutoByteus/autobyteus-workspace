@@ -1,0 +1,40 @@
+# IMP-01-before | 02a38cff357c69e443f4f27a940731222a51d390 | 2026-12-12T18:58:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# investigation-notes.md reproduction (NUL separators displayed as colons), REF=ef4ec629c4
+ef4ec629c42ba068b3e7dae62091df1f75a12947 typescript 5.9.3, vue compiler-sfc 3.5.44 4687 {
+  files: 1587,
+  depths: {
+    '1': { modules: 21, edges: 73, pairs: 12 },
+    '2': { modules: 165, edges: 948, pairs: 73 },
+    '3': { modules: 207, edges: 1188, pairs: 82 }
+  }
+}
+1 { T: 0, V: 5, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+2 { T: 0, V: 1, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+3 { T: 0, V: 1, D: 0 } { T: 0, V: 1, D: 0 } [
+  {
+    file: 'autobyteus-web/utils/apolloClient.ts',
+    line: 3,
+    kind: 'V',
+    target: 'autobyteus-web/plugins/30.apollo.client.ts'
+  }
+]
+readers 84
+file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 134 plugin true reader true
+file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 133 plugin true reader false
+value-file:autobyteus-web autobyteus-web/utils/apolloClient.ts cycle size 0 other files reachable 131 plugin true reader true
+value-file:autobyteus-web autobyteus-web/plugins/30.apollo.client.ts cycle size 0 other files reachable 130 plugin true reader false
+# exit 0
