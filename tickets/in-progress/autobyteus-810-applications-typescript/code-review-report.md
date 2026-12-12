@@ -10,28 +10,52 @@
   revision as it stands uncommitted in the worktree (Solution Designer's document): A-19, the Data Contract row for
   `ApplicationDeclaredConfigurationValues`, the derived-consumer, UC-003, DS-002 and UC-008 validation rows
 - Supplemental Task Artifacts Reviewed As Context: [typescript-for-applications-report.md](typescript-for-applications-report.md), [follow-ups.md](follow-ups.md)
-- Relevant Solution Revision IDs: `SR-006` (round 1), `SR-007` (round 2)
+- Relevant Solution Revision IDs: `SR-006` (round 1), `SR-007` (round 2), `SR-008` (round 3: D-10, REQ-015, AC-013)
 - Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md)
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Relevant Architecture Review Revision IDs: `ARCH-REV-002` (Pass, round 1), `ARCH-REV-003` (Pass on SR-007, round 2)
+- Relevant Architecture Review Revision IDs: `ARCH-REV-002` (Pass, round 1), `ARCH-REV-003` (Pass on SR-007, round 2),
+  `ARCH-REV-004` (Pass on SR-008, round 3)
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: `IR-001` (round 1), `IR-002` (round 2)
+- Relevant Implementation Revision IDs: `IR-001` (round 1), `IR-002` (round 2), `IR-003` (round 3)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
-- Review Scope: `Targeted Delta Review`
-- Review scope evidence: the rework commit `1fe7795f0f` changes 7 files (+38/−14), all within CR-001's and CR-002's
-  files and behavior: the one type alias and its comment, the README line, the declared type test, the guide's three
-  passages, the one condition in each `dev` session, and the AC-003 test. No spine, owner, module edge or shared data
-  shape other than CR-001's own type changes; no fix layered on another fix. Round 1's evidence for every other check
-  is carried forward.
-- Trigger: implementation handoff IR-002 (rework for CRR-001)
-- Prior Review Round Reviewed: `1` (`CRR-001`, Fail: CR-001, CR-002)
-- Latest Authoritative Round: `2` (`CRR-002`)
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: `3`
+- Review Scope: `Targeted Delta Review` (rounds 2 and 3)
+- Review scope evidence: round 2, the rework commit `1fe7795f0f` changes 7 files (+38/−14), all within CR-001's and
+  CR-002's files and behavior: the one type alias and its comment, the README line, the declared type test, the
+  guide's three passages, the one condition in each `dev` session, and the AC-003 test. No spine, owner, module edge or
+  shared data shape other than CR-001's own type changes; no fix layered on another fix. Round 3, commit `e0dd1a4823`
+  changes one test file (+7/−3, `application-config-terminal.test.mjs`), as D-10's Change Scope row allows; no
+  product file. Earlier rounds' evidence for every other check is carried forward.
+- Trigger: implementation handoff IR-002 (rework for CRR-001); round 3, IR-003 (D-10, test-only, after FU-006)
+- Prior Review Round Reviewed: `2` (`CRR-002`, Pass); `CRR-003` (test review, Not Applicable) between them
+- Latest Authoritative Round: `3` (`CRR-004`)
 - Reviewed tree: round 1, code commits `7042a9ea91..df06fa4152` against base `a8d348cd22` (origin/personal); round 2,
-  `git show 1fe7795f0f` (rework) on top of them, read at `1fe7795f0f`. The worktree's uncommitted tracked changes are
-  the Solution Designer's and architecture reviewer's documents only (no source).
+  `git show 1fe7795f0f` (rework) on top of them, read at `1fe7795f0f`; round 3, `git show e0dd1a4823`. The worktree's
+  uncommitted tracked changes are the Solution Designer's and architecture reviewer's documents only (no source).
+
+## Round 3 (CRR-004): D-10, the engine-config terminal test driver
+
+- Basis: SR-008 D-10 (`design-spec.md:110`), Change Scope row `:663` (modify `PTY_DRIVER` and the `runInTerminal`
+  comment; not allowed: changing a case's steps or expectations, a blanket `except OSError`), A-20 (`:81`), REQ-015 /
+  AC-013; ARCH-REV-004 Pass. The change is test code: the test-code standard applies to it, not source-size limits.
+- Change (`e0dd1a4823`): the step write in `PTY_DRIVER` is guarded by `if 'hex' in step or step['send']:`
+  (`application-config-terminal.test.mjs:74-75`), with a comment giving the EIO reason (`:73`); the doc comment
+  (`:34-36`) says an empty `send` only waits and that any other write after the exit still fails the run.
+- Runtime correctness: writing an empty `send` wrote zero bytes, so for every step that is still running the guard
+  changes nothing; it only removes the zero-byte write that raises EIO on macOS after the child exited. Steps that
+  carry `hex` with `send: ''` (`:310-311`) still write their bytes (the `'hex' in step` branch is checked first). The
+  only wait-only step is the bare-Escape case's last one (`:294`, `send: ''`), the case FU-006 named. No assertion is
+  weakened: the case still waits for `SAVED_LINE` and checks its exit code and screen as before. A non-empty write after
+  the exit still raises and fails the run (no `except` added).
+- Scope: one file, matching the Change Scope row; no case's steps or expectations changed (`git show e0dd1a4823`).
+- Evidence reused: IMP-16 (`test:engine-config` 33/33, replacing IMP-08's blocked result), IMP-17 (the case alone, 3
+  of 3), IMP-18 (with the old write put back: `OSError: [Errno 5] Input/output error`, `# fail 1`; restored). Linux was
+  not run (none available); the guard is platform-neutral and a zero-byte write was a no-op there.
+- Candidates: none promoted. C-10 (a step with neither `hex` nor `send` would raise `KeyError`): Reject, as before the
+  change every step has `send` and the driver already read `step['send']`; no behavior change.
+- Findings: none. Scores unchanged (10 in every category).
 
 ## Routing Classification Review
 
@@ -299,7 +323,7 @@ No open findings. Round 1's findings, kept for their IDs:
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
-- Review Scope: `Targeted Delta Review` (round 2, `CRR-002`)
+- Review Scope: `Targeted Delta Review` (round 3, `CRR-004`: IR-003, D-10, test-only; see "Round 3" above)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
 - Score: overall 10/10; every category 10. No open findings; no `Low` findings.
@@ -307,4 +331,6 @@ No open findings. Round 1's findings, kept for their IDs:
 - Notes: CR-001 and CR-002 are resolved as round 1 required, within their own files; the rest of round 1's evidence
   (spines, owners, dependency graph with no new cycle and every new edge planned, sizes) is unaffected and carried
   forward. Checks reused: IMP-13, IMP-14, IMP-15 on `1fe7795f0f`; IMP-01/02/04/07/12 on `df06fa4152`, which the rework
-  does not touch beyond the reasons above.
+  does not touch beyond the reasons above. Round 3: D-10 matches its Change Scope row; IMP-16 (33/33), IMP-17 (3 of 3)
+  and IMP-18 (fails on the old write) reused. For API/E2E: AC-013 on macOS arm64 is proven by IMP-16/17; Linux is not
+  run. API-REV-001's other results are on product code that `e0dd1a4823` does not touch.

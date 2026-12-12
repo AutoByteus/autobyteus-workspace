@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, round 1 (IR-001) | N/A | Fail (Design Impact + Local Fix) | CR-001, CR-002 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 (IR-002, on SR-007) | Fail | Pass | CR-001, CR-002 (both resolved) |
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, round 1 (API-REV-001) | Pass (CRR-002) | Not Applicable | — |
+| CRR-004 | [code-review-report.md](code-review-report.md) | Implementation Review, round 3 (IR-003, D-10 on SR-008, test-only) | Pass (CRR-002) | Pass | — |
 
 ## Revision Entries
 
@@ -104,3 +105,34 @@ None open.
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: API-09 (789 rebase reruns), AC-006 and AC-012 (delivery), Electron source maps
   proven on macOS arm64 only; SR-007/ARCH-REV-003 documents still uncommitted.
+
+### CRR-004 — Review of IR-003 (D-10, test-only)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) ("Round 3" section, meta, latest result)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`. Commit `e0dd1a4823` changes one test file
+  (`autobyteus-application-devkit/tests/application-config-terminal.test.mjs`, +7/−3), as D-10's Change Scope row
+  allows; no product file.
+- Triggering role, report path, and finding or case IDs: implementation engineer,
+  [implementation-handoff.md](implementation-handoff.md), IR-003 (D-10, REQ-015, AC-013; FU-006)
+- Relevant solution revision IDs: `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-004` (Pass)
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001` (prior round's evidence, unaffected)
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `CRR-002` Pass (implementation); `CRR-003` Not Applicable (test review)
+- Current authoritative result: `Pass`; 10/10, every category 10; no findings, no `Low` findings.
+- What changed in the review result and why: the PTY driver's empty-`send` step no longer writes (a zero-byte write that
+  raised EIO on macOS after the child exited); `hex` steps still write; no case or assertion changed; no `except`
+  added. IMP-16 33/33, IMP-17 3 of 3, IMP-18 guard fails on the old write.
+- Supported product scenario / material-premise basis changes: none. C-10 rejected.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer` (primary pass rule); implementation informed.
+- Remaining risks or uncertainty: AC-013 not run on Linux; the 789 rebase reruns (API-09); SR-008/ARCH-REV-004
+  documents still uncommitted (their owners').
