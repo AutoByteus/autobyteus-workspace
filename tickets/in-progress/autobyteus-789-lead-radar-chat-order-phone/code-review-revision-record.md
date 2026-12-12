@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail (Local Fix) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002, targeted delta) | Fail (Local Fix) | Pass | CR-001, CR-002 (resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review (API/E2E round 1 Fail, F-1..F-4) | Pass | Fail (Design Impact + Local Fix) | CR-003, CR-004, CR-005, CR-006 |
 
 ## Revision Entries
 
@@ -61,3 +62,31 @@ None.
 - Material score or classification changes: overall 9.7 → 10; category 1 7 → 10, category 10 9.5 → 10
 - Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
 - Remaining risks or uncertainty: Known Risk 1 (Claude background-task case of `shutDownIfIdle`); live ACs (AC-003, AC-007, AC-011 on a real node, phone devices); stale Lead Radar gated E2E suites.
+
+### CRR-003 — Failure-origin review of API/E2E round 1 (F-1..F-4)
+
+- Canonical review report updated: `code-review-report.md` (section "Failure-Origin Review (CRR-003)")
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; F-1 (API-17, API-80-02), F-2 (CONV-06), F-3 (API-09), F-4 (CONV-03)
+- Relevant solution revision IDs: `SR-005`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: API/E2E round 1 (`e573930f8a`; Lead Radar `34405a4`)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail. Design Impact (CR-005, CR-006) to the Solution Designer, with Local Fixes CR-003 and CR-004 in the same package
+- What changed in the review result and why: F-2 is a mapper defect (`turnGroupId` used as `beforeTurnId`; `history-window.ts:93-95` wraps it again) that review missed. F-1 is the Lead Radar launch watching after the first input; the design's own rule at line 974 applies to launch too, and review missed it. F-3 fired the design's escalation trigger. F-4 contradicts the design premise at line 94: runtimes send `TURN_FAILED`, and the projector maps only `ERROR`.
+- Supported product scenario / material-premise basis changes: design premise at line 94 ("a failed turn sends ERROR") reclassified as contradicted (CR-006).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved (CRR-002) | Still resolved | API-10 live Codex | `rank_leads` / `rewrite_drafts` called live (API-10 logs) |
+| CR-002 | Resolved (CRR-002) | Still resolved | — | — |
+
+- New or remaining finding IDs: CR-003 (High, category 1, Local Fix), CR-004 (High, category 1, Local Fix), CR-005 (Design Impact), CR-006 (Design Impact)
+- Material score or classification changes: category 1 10 → 7 (CR-003, CR-004)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether F-1 reproduces with 1.1.0 on the base node was not established; this does not change the owner. FU-005 urgent (release file).

@@ -16,14 +16,75 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`, `IR-002`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence (round >1): IR-002 is one Lead Radar commit `7f027b8` (`8ae4532..7f027b8`): `agent-config.json` (+2 tool names), `tests/manifest.test.ts` (+1 case), `lead-radar-model.ts` (−1 constant), `DESIGN.md` (+1 sentence). All inside CR-001/CR-002's files and behavior; no AutoByteus code changed (`480e1a8b23` is ticket docs and a log only). Round-1 evidence for every other check is carried forward.
-- Trigger: implementation engineer, IR-002 Local Fix for CRR-001
-- Prior Review Round Reviewed: 1 (`CRR-001`, Fail, Local Fix, CR-001, CR-002)
-- Latest Authoritative Round: 2
-- Failure-origin and delivery fields: N/A
+- Current Code Review Revision ID: `CRR-003` (API/E2E failure-origin review; the implementation-review sections below are CRR-002's, kept as context)
+- Current Review Round: 3 (failure-origin)
+- Review Scope: `N/A` (failure-origin round); CRR-002 was `Targeted Delta Review`
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (round 1, Fail, confidence 76%)
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API/E2E round 1 (AutoByteus `e573930f8a`, fixtures `7bc072f712`; Lead Radar `34405a4` on `7f027b8`)
+- Failing Case IDs: F-1 API-17, API-80-02 (AC-008, AC-012, AC-015); F-2 CONV-06 (AC-014, AC-005); F-3 API-09 (AC-011); F-4 CONV-03 (AC-014, AC-005)
+- Exact Failing Commands: `evidence/api-e2e/scripts/lead-radar-suites.sh tests/e2e/lead-radar.e2e.test.ts` and `… tests/e2e/search-deletion.e2e.test.ts`; `scripts/server-e2e-file.sh tests/e2e/applications/application-agent-conversation.e2e.test.ts`; `RELEASE_FILE=/private/tmp/api789/lr120-nometa/lead-radar-1.2.0.tar.gz scripts/lead-radar-suites.sh tests/e2e/upgrade-from-1.1.0.e2e.test.ts`
+- Failure Evidence Paths: `evidence/api-e2e/logs/` (API-17-worker-log-excerpt.txt, PROBE-first-turn-race.log, API-08-search-deletion.log, API-05-application-agent-conversation.log, API-09-upgrade-from-1.1.0.log)
+- CRR-002 Review Scope Evidence: IR-002 is one Lead Radar commit `7f027b8` (`8ae4532..7f027b8`): `agent-config.json` (+2 tool names), `tests/manifest.test.ts` (+1 case), `lead-radar-model.ts` (−1 constant), `DESIGN.md` (+1 sentence). All inside CR-001/CR-002's files and behavior; no AutoByteus code changed (`480e1a8b23` is ticket docs and a log only). Round-1 evidence for every other check is carried forward.
+- Trigger: API/E2E engineer, round 1 Fail (F-1..F-4), failure-origin review requested
+- Prior Review Round Reviewed: 2 (`CRR-002`, Pass)
+- Latest Authoritative Round: 3 (failure-origin, `CRR-003`)
+- Delivery fields: N/A
+
+## Failure-Origin Review (CRR-003, latest authoritative result)
+
+Each failing scenario still represents approved behavior. Each was checked against its supported scenario and traced in the production code at `c7bb93bcc9` (AutoByteus) and `7f027b8` (Lead Radar).
+
+| Failure | Finding | Origin | Classification | Owner |
+| --- | --- | --- | --- | --- |
+| F-2 earlier pages always expire | CR-003 | Implementation defect; earlier review gap | `Local Fix` | implementation |
+| F-1 first turn ends before the watch | CR-004 | Lead Radar launch order (unchanged since 1.1.0) on a path this ticket makes the only way to free the run; partial review gap | `Local Fix` | implementation |
+| F-3 restored 1.1.0 run keeps its 1.1.0 system prompt | CR-005 | Runtime-only behavior; the design's escalation trigger (design-spec lines 72, 1023) fired | `Design Impact` | Solution Designer |
+| F-4 no ERROR on the app stream for a failed turn | CR-006 | Design premise contradicted (design-spec line 94): runtimes report a failed turn as `TURN_FAILED`, which the app projector does not map | `Design Impact` | Solution Designer |
+
+### CR-003 — The conversation cursor carries a turn group ID where the history window expects a turn ID (F-2)
+
+- Severity `High`, category 1. Protects UC-002 / AC-014 and AC-005 ("earlier messages"); scenario: the user scrolls up and loads earlier messages (Supported Normal).
+- Path: `ApplicationAgentConversationMapper.toCursor` (`application-agent-conversation-mapper.ts:36-40`) puts `read.replay[…].turnGroupId` (`turn:v1:<len>:<turnId>`, built by `buildReplayTurnGroupId`) into `beforeTurnId`. `history-window.ts:93-95` treats `beforeTurnId` as a raw turn ID and wraps it again (`buildReplayTurnGroupId(turnId, "")`), so the anchor never matches and every `?before=` read throws `HistoryCursorExpiredError` → 409 `HISTORY_PAGE_EXPIRED`. The desktop's GraphQL page passes the raw turn ID (`agent-run-history-page.ts:37-41`).
+- Required action: unwrap with the existing `turnIdOfReplayTurnGroup` (`historical-replay-event-identity.ts:30-35`) when building the cursor. If the first event is ungrouped, return `null` rather than a cursor that cannot work. Make the mapper unit test use a real `buildReplayTurnGroupId` value instead of `"t1"`, and add a read → earlier-page test through the real `history-window`.
+- Review gap: yes. CRR-001 read the mapper but did not follow `beforeTurnId` into `history-window.ts:93-95`, where the mismatch is visible in the source.
+
+### CR-004 — Lead Radar starts the first turn before it watches the run (F-1)
+
+- Severity `High`, category 1. Protects UC-001/UC-013 run-end rules, AC-008, AC-012, AC-015. Scenario: a search whose first turn ends quickly. Examples are the agent giving up at once (`report_search_failure`), or answering with text and no tool. Both are real model behavior (Supported Explicit Edge).
+- Path: `search-launch-service.ts` calls `startAgent({ …, initialInput })` and then `watchSearchRun`. The host's `startAgent` returns only after `postAgentInput` resolves (`application-orchestration-host-service.ts:171-183`, unchanged in this branch). The worker log shows the first turn's tool call and result before `subscribeEventStream` (`API-17-worker-log-excerpt.txt`, lines 11-16). The turn end is therefore never seen. `onTurnEnded` / `shutDownIfIdle` never run, and the search stays `running` with its binding ATTACHED. In the probe, the text reply was still `running` after 44 s.
+- Origin: the order is unchanged since 1.1.0, where the turn end also freed the run (`endRun`). In this ticket, the watched turn end becomes the only thing that ends work and frees an idle run. The design's own rule for chat (design-spec line 974: "sendInput → watch misses the first turn's end") applies equally to launch. The design's launch spine (line 495) kept the old order. API-80-02 passed in 854 ms when autobyteus-80 was delivered (`tickets/done/application-runs-delete-and-status-80/evidence/API-80-01-07-search-deletion.txt:12`), so the timing that exposes the race is newer or depends on the environment. Either way the failure blocks in-scope ACs, so it belongs to this ticket (ticket-scope).
+- Required action: start the run without `initialInput`, then `watchSearchRun`, then `sendInput(launch message)`. Keep the existing "the binding decides" handling when `startAgent` throws. A refused first `sendInput` fails the search as a launch failure and frees the run. Add a test with a first turn that ends at once. The Solution Designer should update the launch spine at design-spec line 495 to match.
+- Review gap: partial. The rule at design line 974 was available, and CRR-001 did not apply it to the launch path.
+
+### CR-005 — A reopened 1.1.0 run keeps its 1.1.0 instructions (F-3)
+
+- Protects UC-011 / AC-011 ("follows the 1.2.0 instructions"). Evidence: `API-09-upgrade-from-1.1.0.log:19`: "the reopened run's system prompt is the one 1.1.0 sent: true | holds 1.2.0's "**Another order**": false". The tools are refreshed: `rank_leads` resolves and re-ranks.
+- Origin: runtime restore behavior, which design-spec lines 72 and 1023 name as the escalation trigger. The options listed there are a fresh run seeded from the search's data, or a restore that refreshes the app's agent definition. Source review could not detect this; the design gave it to validation.
+- Classification: `Design Impact`, Solution Designer.
+
+### CR-006 — A failed turn reaches the app stream without ERROR (F-4)
+
+- Protects AC-014 (streaming) and AC-005's "runtime error: the reason in the chat" live path; the Lead Radar monitor's `errorMessage` (design rule table AR-003).
+- Evidence: CONV-03 stream for the failed turn has only `TURN_STARTED`, `TURN_COMPLETED`. The binding goes FAILED with the message (RUN_FAILED), and the read's `TURN_FAILURE` holds it.
+- Origin: design-spec line 94 says "A failed turn: ERROR, then TURN_FAILED, then the event that ends the turn". Its cited source (`agent-run-resource-manager.ts:95-97`) shows only that TURN_FAILED comes before the turn's end. All runtimes report the failure as `AgentRunEventType.TURN_FAILED` (`turn-failure-payload.ts`, `codex-turn-event-converter.ts:75`, `claude-session-output-events.ts:129-139`). `application-agent-stream-event-projector.ts:43-46` maps only `ERROR`, and it is unchanged since base. The approved contract (a failed turn sends ERROR) therefore rests on a false premise.
+- What the design must decide: the app's ERROR for a failed turn, i.e. map `TURN_FAILED` (and avoid a duplicate where a runtime also sends ERROR), or rely on the settle re-read's `TURN_FAILURE`. Lead Radar's `failureOfTurn` must also not read a failed turn as "incomplete" when the turn end is handled before RUN_FAILED.
+- Source review did not check the cited premise against its source. The defect is in the design, not the code.
+- Classification: `Design Impact`, Solution Designer.
+
+### Score rationale affected
+
+CRR-002 scored category 1 (Runtime Correctness) 10. With CR-003 and CR-004 open, category 1 is 7; the other categories are unchanged. CR-005 and CR-006 are design findings and do not change the code score. No new scorecard is written for a failure-origin round.
+
+### Also reported, not failures
+
+- FU-005 (AppleDouble `._` entries in the macOS release file; RELEASE.md's check hides them) was recorded by API/E2E as urgent for this ticket's release. It is the Solution Designer's to send on.
+- A FAILED binding reads `ended: true` and never `working`. This matches the design's definition of `ended`; not a finding.
+
+### Routing
+
+Mixed owners. Design Impact (CR-005, CR-006) goes to the Solution Designer. The package also includes the two bounded implementation Local Fixes (CR-003, CR-004), so one implementation round can carry the design revision and both fixes. Then source review and API/E2E run again.
 
 Code reviewed:
 
@@ -219,6 +280,17 @@ No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 - Live behavior (real node, phone devices, 1.1.0 upgrade AC-011, Tavily dates) is API/E2E's; Lead Radar gated E2E suites are stale and need updating there.
 
 ## Latest Authoritative Result
+
+CRR-003 (failure-origin) supersedes CRR-002's pass:
+
+- Review Decision: `Fail` (API/E2E failure-origin review)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Failure Origin: CR-003 implementation defect (review gap); CR-004 Lead Radar launch order (partial review gap); CR-005 runtime restore behavior, design escalation trigger; CR-006 design premise contradicted
+- Classification: `Design Impact` (CR-005, CR-006) with `Local Fix` (CR-003, CR-004) carried in the same package
+- Recommended Recipient: `/solution_designer`
+- Code score effect: category 1 = 7 (CR-003, CR-004); others as CRR-002
+
+CRR-002 (implementation review, superseded):
 
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
