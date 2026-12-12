@@ -9,7 +9,7 @@ changed the code.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design spec after ARCH-REV-002 (Pass), round 1 | N/A | `Initial Baseline` | SR-001…SR-019, ARCH-REV-001, ARCH-REV-002 | Implemented in three repositories; handed to code review |
 | IR-002 | Code Reviewer, `code-review-report.md` CRR-001 (Fail), round 2; Solution Designer SR-020 | CR-1, CR-2, CR-3, CR-4; CR-5 (as SR-020) | `Local Fix` (CR-1…CR-4); `Design Revision Applied` (CR-5, SR-020) | SR-020, DEC-039, CRR-001, CRR-002 | Fixed; code review CRR-002 Pass (10/10, report at `a5c1271019`), sent on to API/E2E by the reviewer |
-| IR-003 | Code Reviewer failure-origin review CRR-003 of API/E2E F-808-1 (API-REV-001 Fail), round 3 | CR-6 | `Local Fix` | CRR-003, API-REV-001 | Fixed in core and the package; back to code review |
+| IR-003 | Code Reviewer failure-origin review CRR-003 of API/E2E F-808-1 (API-REV-001 Fail), round 3 | CR-6 | `Local Fix` | CRR-003, API-REV-001, CRR-004 | Fixed in core (`49e54cf513`) and the package (`d2bf61e`); code review CRR-004 Pass (10/10, `1fd94ff348`), sent on to API/E2E by the reviewer |
 
 ## Revision Entries
 
