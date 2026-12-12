@@ -67,8 +67,12 @@ for step in steps:
         except OSError:
             pass
         break
-    time.sleep(step.get('pause', 0.15))
-    os.write(fd, bytes.fromhex(step['hex']) if 'hex' in step else step['send'].encode())
+    data = bytes.fromhex(step['hex']) if 'hex' in step else step['send'].encode()
+    # A wait-only step can observe the CLI's final line after it closed the terminal.
+    # Even writing zero bytes to that terminal can raise EIO on macOS.
+    if data:
+        time.sleep(step.get('pause', 0.15))
+        os.write(fd, data)
 pump(None, 0)
 # let the command finish and drain what it prints
 end = time.time() + 120
