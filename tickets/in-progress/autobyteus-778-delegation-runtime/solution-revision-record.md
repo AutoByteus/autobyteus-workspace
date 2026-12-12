@@ -102,3 +102,4 @@
 - **Classification:** task_size Large (fewer files than SR-006), architectural_risk High (unchanged: the launch order, a stored union and a wire DTO still change).
 - **Review impact:** ARCH-REV-003 covered SR-006; ARCH-REV-004 reviews SR-007.
 - **Next:** architecture review, then the implementation engineer resumes from the revised design.
+- **Review result (2026-12-12):** ARCH-REV-004 passed SR-007 (with the 9880a14cfa `decisionSourceOf` invariant, which resolved AR-012) at 10/10 with no open findings. Under the founder's standing rule this Pass is his design approval. The reviewer told `/implementation_engineer` to resume steps 4–6; there is no Solution Designer handoff.
