@@ -2,7 +2,22 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (CRR-009, round 8: IR-006, the base merge of `origin/personal` for the delivery engineer's DR-001 Local Fix). Rounds 7 (CRR-007) and earlier are kept below; CRR-008 (test-code review) is in `api-e2e-test-review-report.md`.
+- Review Entry Point: `Implementation Review` (CRR-011, round 9: IR-007, the beta.8 base merge for the delivery engineer's DR-002 Local Fix). Round 8 (CRR-009) and earlier are kept below; CRR-008 and CRR-010 (test-code reviews) are in `api-e2e-test-review-report.md`.
+- Round 9 (CRR-011):
+  - Reviewed commits: merge `38db0eeebc` (parents `c69052d922`, the delivery engineer's merge of the CRR-010 receipts, identical to `3d8ddd65d6` outside `tickets/`, and `origin/personal` `5e81330a61`, beta.8), records `536b2d48e1`. Merge-base `441b6f8666`. Extensions `7990933` and skills `c30007e` unchanged.
+  - Review Scope: `Targeted Delta Review` of a base merge. Evidence:
+    - 145 incoming paths outside `tickets/`. Each is blob-equal to `5e81330a61`, except the 4 that both sides changed: `GLOSSARY.md`, `autobyteus-web/docs/settings.md`, and `localization/messages/{en,zh-CN}/workspace.ts`.
+    - Hand-resolved, the two locale files. Each keeps 808's removal of `workspace.components.workspace.tools.ComputersPanel.starting`, which is unused in the web source, and adds 778's `workspace.components.conversation.DelegatedLaunchList.team` with `{count}`. Each differs from the base only by the removed key (`git diff 5e81330a61 38db0eeebc`). `DelegatedLaunchList.vue:11` passes `{ count }`, and the runtime fills both `{x}` and `{{x}}` (`localizationRuntime.ts:56-57`).
+    - Merged automatically: the two docs add only 778's delegation text and change no 808 line.
+    - Where the sides meet in code: the incoming `utils/computerToolResult.ts` now reads through the shared `toolResultRecord.ts`, a pure extraction of the same three result shapes, and still takes `computerId`.
+  - Rerun plan ("Base merge (round 7, DR-002)", `implementation-handoff.md` at `536b2d48e1`), against the four groups:
+    1. Whole tree: IMP-60…66, including strict module-cycles (IMP-65: the same four findings as IMP-52).
+    2. The resolved files: all localization specs and the literal audit (IMP-66/67).
+    3. The ticket's tests the base reached: the ticket's 13 web specs and the units of computers and agent-tools (IMP-67/69).
+    4. Incoming tests over the ticket's code: `computerToolResult.spec`, `ToolCallIndicator.spec`, remote-collaboration and agent-tools units (IMP-67/69, 2,409 tests).
+    Left to API/E2E: PANEL CP-02, and an assessment of CMP-03/06 and DSK-06 against 778's delegation paths. Covered.
+  - Result: `Pass`. No new finding; CR-8, CR-9 and CR-10 are untouched by the merge. The scores carry from CRR-009.
+- Round 8 (CRR-009): IR-006, IR-006, the base merge of `origin/personal` for the delivery engineer's DR-001 Local Fix). Rounds 7 (CRR-007) and earlier are kept below; CRR-008 (test-code review) is in `api-e2e-test-review-report.md`.
 - Round 8 (CRR-009):
   - Reviewed commits: merge `3d8ddd65d6` (parents `fc62797871`, the delivery engineer's merge of the API/E2E tip `43e9ecb7e7` into the ticket, and `origin/personal` `441b6f8666`), records `fe1f4774cd`. Merge-base `a8d348cd22`. Extensions `7990933` and skills `c30007e` unchanged.
   - Review Scope: `Targeted Delta Review` of a base merge, as `reusing-test-results.md` defines it: where the two sides meet, not the 296 incoming files. Evidence:
@@ -34,11 +49,11 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 (Pass of SR-025, `9b4e045e34`, notes 6–7)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005, IR-006 (base merge)
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003, IR-004, IR-005, IR-006 (base merge), IR-007 (beta.8 merge)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-009`
-- Current Review Round: 8 (implementation review rounds; CRR-008 was the test-code review)
-- Review Scope: `Targeted Delta Review` of the base merge (round 8, evidence above). Round 7 was a `Full Re-Audit` of the update path. Round 6 was a `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-011`
+- Current Review Round: 9 (implementation review rounds; CRR-008 and CRR-010 were test-code reviews)
+- Review Scope: `Targeted Delta Review` of the beta.8 merge (round 9, evidence above). Round 8 was a `Targeted Delta Review` of the earlier base merge. Round 7 was a `Full Re-Audit` of the update path. Round 6 was a `Targeted Delta Review`
 - Review Scope Evidence (round 6):
   - `git diff 3a6ac7441b 1509763a63` changes, outside `tickets/`, only C-J's files: `extension-item.ts`, `extension-manager.ts`, the GraphQL extension types, the web fragment, `generated/graphql.ts`, `types/extensions.ts`, `ExtensionsManager.vue`, one slot line in `ExtensionCard.vue`, the new `EngineUpdateSteps.vue`, four keys in each language, their tests and docs.
   - One additive field, `ExtensionItem.updateFailure`, nullable. Its set and clear moments are unchanged.
@@ -67,7 +82,7 @@
   - The extensions (`a0eb4a5`) and skills (`c30007e`) commits are unchanged, so round 1's evidence for them carries.
 - Trigger: the implementation engineer's IR-003 handoff (the fix for CR-6). Round 3 was triggered by API/E2E's API-REV-001 Fail (77.9%), F-808-1, which asked for a failure-origin review. Round 2 was triggered by the implementation engineer's IR-002 handoff (fixes for CRR-001, and SR-020).
 - Prior Review Round Reviewed: 7 (CRR-007, Pass, and CRR-008, test-code Pass); before it, 6 (CRR-006, Pass; superseded by SR-025 before API/E2E used it); before it, 5 (CRR-005, failure-origin: CR-7); before it, 4 (CRR-004, Pass), 3 (CRR-003, failure-origin: CR-6), 2 (CRR-002, Pass) and 1 (CRR-001, Fail)
-- Latest Authoritative Round: 8 (CRR-009)
+- Latest Authoritative Round: 9 (CRR-011)
 - Reviewed commits:
   - round 2: superrepo `e49777df4c` (on `55f2f2ef1e`);
   - round 1: superrepo `32984bde4e` (code base `507a322ab2`; SR-019 docs in `ee0cab68fd`);
@@ -575,6 +590,8 @@ The round-1 entries below are kept for the record.
 
 ## Classification
 
+- CRR-011: the review passes; no new finding. CR-8, CR-9 and CR-10 stay open `Low`s.
+
 - CRR-009: the review passes. CR-8, CR-9 and CR-10 are open `Low`s (`Local Fix`, implementation), allowed by the bar.
 
 - CRR-007: the review passes. CR-8 and CR-9 are open `Low`s (`Local Fix`, implementation), in two categories, allowed by the bar.
@@ -586,6 +603,8 @@ The round-1 entries below are kept for the record.
 - Round 1 (CRR-001): CR-1 to CR-4 were `Local Fix` (implementation); CR-5 was `Design Impact` (Solution Designer).
 
 ## Recommended Recipient
+
+- CRR-011: `/api_e2e_engineer`, then `/implementation_engineer` with an informational note. API/E2E runs PANEL CP-02 on `38db0eeebc`, and assesses CMP-03/06 and DSK-06 against 778's delegation paths (CMP is coordinated with the founder's final gate, DEC-040).
 
 - CRR-009: `/api_e2e_engineer` (implementation review passes), then `/implementation_engineer` with an informational pass note. API/E2E reruns on `3d8ddd65d6` what the merge plan leaves to it: MSP-83-1…6 (both orders of -5); CFA-01…11 (fixture contract 7); AC-023 and SKL-09 against the merged lookup; the application and standalone configuration E2Es. The 5 Blocked integrations need `pnpm install` first, which takes the founder's or the delivery owner's word.
 
@@ -626,7 +645,11 @@ The round-1 entries below are kept for the record.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-009, round 8, Targeted Delta Review of the base merge, IR-006 / DR-001)
+- Review Decision: `Pass` (CRR-011, round 9, Targeted Delta Review of the beta.8 merge, IR-007 / DR-002)
+- Score: 9.9/10, carried from CRR-009 (categories 1, 5 and 8 at 9.5 for CR-9, CR-10, CR-8; all others 10).
+- Reviewed commits: merge `38db0eeebc`, records `536b2d48e1`; extensions `7990933`, skills `c30007e`.
+- Recommended Recipient: `/api_e2e_engineer`
+- CRR-009 (for the record): Pass (Targeted Delta Review of the base merge, IR-006 / DR-001)
 - Score: 9.9/10 (108.5/11 ≈ 9.86). Category 1 is 9.5 (CR-9), 5 is 9.5 (CR-10), 8 is 9.5 (CR-8); all others are 10.
 - Reviewed commits: merge `3d8ddd65d6`, records `fe1f4774cd`; extensions `7990933`, skills `c30007e`.
 - Recommended Recipient: `/api_e2e_engineer`

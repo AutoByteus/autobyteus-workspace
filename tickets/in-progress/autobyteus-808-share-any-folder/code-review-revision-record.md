@@ -14,6 +14,7 @@
 | CRR-008 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-003 | Pass (CRR-007) | Pass | none (CR-8, CR-9 unchanged) |
 | CRR-009 | `code-review-report.md` | Implementation Review, IR-006 (base merge of `origin/personal`, DR-001 Local Fix) | Pass (CRR-007; CRR-008 test review) | Pass, 9.9/10, three Lows | CR-10 (new, Low); CR-8, CR-9 (open, Low) |
 | CRR-010 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-004 (after the base merge) | Pass (CRR-008; CRR-009) | Pass | none (CR-8, CR-9, CR-10 unchanged) |
+| CRR-011 | `code-review-report.md` | Implementation Review, IR-007 (beta.8 merge, DR-002 Local Fix) | Pass (CRR-009; CRR-010 test review) | Pass, 9.9/10, three Lows | none new; CR-8, CR-9, CR-10 (open, Low) |
 
 ## Revision Entries
 
@@ -375,3 +376,37 @@ None.
 - New or remaining finding IDs: none from this review; the source Lows CR-8, CR-9, CR-10 are open
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the founder's Mac gate before the personal merge (DEC-040); AC-012 belongs to the Linux build (DEC-041); FU-808-06.
+
+### CRR-011 — Review of the beta.8 merge (DR-002)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 9
+- Review scope: `Targeted Delta Review` of the merge `38db0eeebc` (parents `c69052d922` and `origin/personal` `5e81330a61`; merge-base `441b6f8666`).
+  - 145 incoming paths, each blob-equal to the base except the 4 that both sides changed.
+  - Two locale files resolved by hand; two docs merged automatically.
+  - The rerun plan was checked against the four groups.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-007, "Base merge (round 7, DR-002)"); the delivery engineer's DR-002
+- Relevant solution revision IDs: SR-025, SR-026 (unchanged)
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-004 (the validated basis before this merge)
+- Relevant delivery revision IDs: DR-002
+- Prior authoritative result: CRR-009 Pass (implementation); CRR-010 Pass (test-code)
+- Current authoritative result: `Pass`, 9.9/10 (carried), at `38db0eeebc` (records `536b2d48e1`). No new finding.
+- What changed in the review result and why:
+  - Each locale keeps 808's removal of the unused `ComputersPanel.starting` and adds 778's `DelegatedLaunchList.team` (`{count}`, filled by `localizationRuntime.ts:56-57`). Each differs from the base only by the removed key.
+  - The docs add only 778's text.
+  - The incoming `computerToolResult.ts` is a pure extraction into `toolResultRecord.ts` and still reads `computerId`.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8, CR-9, CR-10 | Open, Low | Open, Low, unchanged | — | none of their files is among the 145 incoming paths; IMP-65 still lists CR-10's edge |
+| CR-1…CR-7 | Resolved | Resolved, unchanged | — | no incoming file touches their code |
+
+- New or remaining finding IDs: none new; CR-8, CR-9, CR-10 (Low, open)
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer` (PANEL CP-02; CMP-03/06 and DSK-06 assessment); then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty: the remote delegation intersections (CMP-03/06, DSK-06) are API/E2E's to assess. The founder's Mac gate (DEC-040) comes before the personal merge.
