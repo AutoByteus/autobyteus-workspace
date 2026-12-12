@@ -67,7 +67,12 @@ export class ComputerEngine {
       if (this.running) return;
       const hostFolders = await this.deps.hostFolders();
       if (epoch !== this.epoch) throw releasedWhileStarting();
-      const endpoint = await this.deps.role.start(hostFolders);
+      const endpoint = await this.deps.role.start(hostFolders).catch(async (error: unknown) => {
+        // A start that failed after the machine booted (Docker did not answer) left it running: stopped, so no machine
+        // runs that core counts as stopped (CRR-003 CR-6). Released meanwhile: the provider's own stop stops it.
+        if (epoch === this.epoch) await this.stopProvider();
+        throw error;
+      });
       // Released while the provider started: its stop is cancelling this start, so the endpoint is going away.
       if (epoch !== this.epoch) throw releasedWhileStarting();
       this.deps.docker.connect(endpoint);
@@ -104,8 +109,12 @@ export class ComputerEngine {
       this.deps.docker.disconnect();
       this.running = false;
       this.appliedFolders = null;
-      await this.deps.role.stop().catch((error: unknown) => logger.warn(`The Computer Engine did not stop: ${String(error)}`));
+      await this.stopProvider();
     });
+  }
+
+  private stopProvider(): Promise<void> {
+    return this.deps.role.stop().then(() => undefined, (error: unknown) => logger.warn(`The Computer Engine did not stop: ${String(error)}`));
   }
 
   /**

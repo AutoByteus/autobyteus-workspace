@@ -11,6 +11,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ComputerEngine } from "../../../src/computers/computer-engine.js";
 import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
+import type { HostFolder } from "../../../src/computers/computer-folders.js";
 
 const HOST = "srv_host";
 const ENDPOINT = { dockerCommand: "/engine/bin/docker", dockerHost: "unix:///engine/sock/docker.sock", dockerConfig: "/engine/docker-config" };
@@ -88,16 +89,46 @@ describe("ComputerEngine", () => {
     expect(other.docker.remove).toHaveBeenCalledTimes(2);
   });
 
-  it("a start that fails rejects as the role did, connects nothing, and the next one tries again", async () => {
+  it("a start that fails rejects as the role did, connects nothing, stops the provider, and the next one tries again", async () => {
     const h = scripted();
     const refusal = new ComputerRefusal("COMPUTER_START_FAILED", "The Computer Engine could not start: no space");
     h.role.start.mockRejectedValueOnce(refusal);
     await expect(h.engine.ensureRunning([])).rejects.toBe(refusal);
     expect(h.docker.connect).not.toHaveBeenCalled();
+    // CRR-003 CR-6: the machine a failed start may have booted is stopped.
+    expect(h.calls).toEqual(["stop"]);
     await h.engine.whenRunning(async () => { h.calls.push("op"); });
-    expect(h.calls).toEqual([]);
+    expect(h.calls).toEqual(["stop"]);
     await h.engine.ensureRunning([]);
     expect(h.role.start).toHaveBeenCalledTimes(2);
+  });
+
+  it("CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now", async () => {
+    const h = scripted();
+    let folders: readonly HostFolder[] = FOLDERS.slice(0, 1);
+    const engine = new ComputerEngine({ role: h.role, docker: h.docker, hostFolders: async () => folders, hostNodeId: async () => HOST });
+    h.role.start.mockRejectedValueOnce(new ComputerRefusal("COMPUTER_START_FAILED", "Docker in the virtual machine did not answer"));
+    h.role.stop.mockRejectedValueOnce(new Error("EXTENSION_BUSY"));
+    // A stop that fails is logged; the start still rejects with its own reason.
+    await expect(engine.ensureRunning([])).rejects.toMatchObject({ message: "Docker in the virtual machine did not answer" });
+    expect(h.role.stop).toHaveBeenCalledTimes(1);
+    expect([engine.applied(), engine.isRunning()]).toEqual([null, false]);
+    folders = FOLDERS;
+    await engine.ensureRunning([]);
+    expect(h.role.start).toHaveBeenLastCalledWith(FOLDERS);
+    expect(engine.applied()).toEqual(FOLDERS);
+  });
+
+  it("a start that fails after a release does not stop the provider: its own stop is stopping it", async () => {
+    const h = scripted();
+    const gate = deferred();
+    h.role.start.mockImplementationOnce(async () => { await gate.promise; throw new Error("cancelled"); });
+    const starting = h.engine.ensureRunning([]).catch((error: unknown) => error);
+    await vi.waitFor(() => expect(h.role.start).toHaveBeenCalledTimes(1));
+    h.engine.release();
+    gate.resolve();
+    expect(await starting).toMatchObject({ message: "cancelled" });
+    expect(h.role.stop).not.toHaveBeenCalled();
   });
 
   it("whenRunning waits for a start in flight, also the one at the queue's head (note 9); a stopped engine skips the operation", async () => {

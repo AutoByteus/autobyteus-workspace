@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 (initial baseline) | N/A | Fail, 9.5/10 | CR-1, CR-2, CR-3, CR-4, CR-5 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 (fixes for CRR-001; SR-020) | Fail, 9.5/10 | Pass, 10/10 | CR-1, CR-2, CR-3, CR-4, CR-5 (all resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 F-808-1 | Pass, 10/10 (CRR-002) | Fail: Local Fix, implementation | CR-6 (new) |
+| CRR-004 | `code-review-report.md` | Implementation Review, IR-003 (the fix for CR-6) | Fail (CRR-003) | Pass, 10/10 | CR-6 (resolved) |
 
 ## Revision Entries
 
@@ -114,3 +115,41 @@ None.
 - Remaining risks or uncertainty:
   - the cause of the first Docker timeout (collect the guest `journalctl -u docker` and Lima's host-agent logs if it recurs);
   - API/E2E's open items: AE-03/04, QR-002, the packaged DSK-APP, a clean full SKL run, and the final Mac run.
+
+### CRR-004 — Delta review of the CR-6 fix
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`
+  - Superrepo `92cd7ce4c1..49e54cf513`: outside `tickets/`, only `computer-engine.ts`, its unit test, and the `computers.md` and `extensions.md` paragraphs.
+  - Extensions `a0eb4a5..d2bf61e`: only the `start` of `index.mjs` and one package test.
+  - The web and the skills are untouched.
+- Triggering role, report path, and finding or case IDs: the implementation engineer, `implementation-handoff.md` (IR-003); CR-6
+- Relevant solution revision IDs: N/A
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001 (the trigger of CR-6)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-003, Fail (CR-6)
+- Current authoritative result: `Pass`, 10/10, at superrepo `49e54cf513` (CRR-003 cherry-picked on top as `3e361ed1bf`), extensions `d2bf61e`, skills `c30007e`
+- What changed in the review result and why: CR-6 is fixed in both owners, as required.
+  - The package restarts a running machine whose `lima.yaml` mounts differ from the request: `index.mjs:204`, `:563-565`.
+  - Core stops the provider after a rejected start in the same epoch: `computer-engine.ts:70-73`, `:116`.
+  - Tests on both sides fail on the old code.
+  - `index.mjs` is at 580 non-blank lines, exactly SR-019's bound.
+- Supported product scenario / material-premise basis changes: none. S-7 is satisfied. A new residual risk is held for evidence: a retry now gets a fresh boot and a fresh 60 s Docker deadline.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-6 | Open, High (CRR-003) | Resolved | IR-003 | `index.mjs:204, 550-569` at `d2bf61e`; `computer-engine.ts:70-73, 112, 116` at `49e54cf513`; tests `tests/computer-engine.test.mjs:331`, `computer-engine.test.ts:92, 106, 122`; IMP-30 60/60, IMP-31 718/718, IMP-32 typecheck |
+| CR-1…CR-5 | Resolved (CRR-002) | Resolved, unchanged | — | not touched by IR-003 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 is back from 7 to 10; overall 10/10.
+- Recommended recipient: `/api_e2e_engineer`; then an informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - real-VM proof: SKL-R, then SKL-08/09;
+  - the cause of R-6, and whether a fresh boot on retry still meets the 60 s deadline under load;
+  - `index.mjs` has no line headroom left (FU-808-04).

@@ -304,7 +304,9 @@ silicon Macs). Core never imports it: `ComputerEngineRole` reaches it through `E
   check now with their access; `mountPoint` is `vmPathOf`), answered with `{ dockerCommand, dockerHost, dockerConfig }`,
   read strictly (absolute paths, a `unix://` socket). The engine remembers the folders it gave (`applied`).
   `ComputerDocker` connects to it; then the containers and labelled volumes this node left in the engine are removed,
-  except the kept computers' (logged and skipped when that fails).
+  except the kept computers' (logged and skipped when that fails). A start that fails stops the provider (`stop {}`, a
+  failure logged): a machine that booted before Docker answered does not stay running while core counts the engine
+  stopped (CRR-003 CR-6); a start released meanwhile leaves that to the provider's own stop.
 - **Stop** when no computer runs any more (the last temporary one removed, the last kept one stopped), and at this
   node's start: `stop {}`; a stop that fails (the provider busy, or its action failed) is logged.
 - **Restart now** (`POST /rest/computer-engine/restart`): the engine stops as below (temporary computers removed, kept

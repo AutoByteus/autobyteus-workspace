@@ -9,6 +9,7 @@ changed the code.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design spec after ARCH-REV-002 (Pass), round 1 | N/A | `Initial Baseline` | SR-001…SR-019, ARCH-REV-001, ARCH-REV-002 | Implemented in three repositories; handed to code review |
 | IR-002 | Code Reviewer, `code-review-report.md` CRR-001 (Fail), round 2; Solution Designer SR-020 | CR-1, CR-2, CR-3, CR-4; CR-5 (as SR-020) | `Local Fix` (CR-1…CR-4); `Design Revision Applied` (CR-5, SR-020) | SR-020, DEC-039, CRR-001, CRR-002 | Fixed; code review CRR-002 Pass (10/10, report at `a5c1271019`), sent on to API/E2E by the reviewer |
+| IR-003 | Code Reviewer failure-origin review CRR-003 of API/E2E F-808-1 (API-REV-001 Fail), round 3 | CR-6 | `Local Fix` | CRR-003, API-REV-001, CRR-004 | Fixed in core (`49e54cf513`) and the package (`d2bf61e`); code review CRR-004 Pass (10/10, `1fd94ff348`), sent on to API/E2E by the reviewer |
 
 ## Revision Entries
 
@@ -94,3 +95,38 @@ changed the code.
 - Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
 - Remaining limitations or risks: as IR-001, without the UIS-006 open point; the pull path against a real daemon
   stays with API/E2E.
+
+### IR-003 — CR-6: a failed engine start leaves no machine with other folders
+
+- Triggering role, report path, and round: Code Reviewer (`/code_reviewer`) CRR-003, the failure-origin review of
+  API/E2E's F-808-1 (API-REV-001, Fail), committed at `b6caffac3c` on `codex/autobyteus-808-api-e2e`
+  (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/code-review-report.md`;
+  evidence `evidence/api-e2e/SKL-R/run.log` 98-132 there), round 3.
+- Triggering finding IDs: CR-6 (High, category 1).
+- Classification: `Local Fix`. Prior result: IR-002, code review Pass, API/E2E Fail (F-808-1). Current result: fixed;
+  ready for code review, then API/E2E reruns SKL-R and the live SKL-08/09 path.
+- Related solution revision IDs: N/A (DS-002 and C-2 already say the folders apply at each start). Architecture review:
+  N/A. Code review: CRR-003. API/E2E: API-REV-001. Delivery: N/A.
+- Approved behavior or requirement IDs affected: DS-002 and C-2 (the machine shares exactly the folders of its start;
+  `applied` is what it shares); UC-006, UC-011, UC-012.
+- Implementation delta:
+  - Package (`autobyteus-extensions` `computer-engine/server/index.mjs`, the owner of C-2): `start` compares the
+    running machine's `lima.yaml` `mounts` block (`mountsOf`) with the one `vmYaml` writes for the requested
+    `hostFolders`; when they differ it stops the machine (`stopVm`: graceful, then forced), and the existing stopped
+    path writes the new `lima.yaml` and boots. The same folders answer as before. `index.mjs` is 580 effective lines,
+    at SR-019's bound (580).
+  - Core (`src/computers/computer-engine.ts`): when `role.start` rejects in the current epoch, `ensureRunning` stops
+    the provider (`stopProvider`: `role.stop`, a failure logged, shared with `stop()`) before rethrowing; a start
+    released meanwhile does not (the provider's own stop stops it).
+  - Tests: package `CRR-003 CR-6` (a running machine with a folder added, an access changed, a folder removed: stop,
+    new `lima.yaml`, boot; the same folders: no call); core: a failed start stops the provider, `applied()` null, the
+    next start passes the folders as they are now, a failing stop logged without hiding the start's reason; a start
+    failing after a release does not stop. Each fails on the code before this round (the package test 1 of 1, the core
+    tests 2 of 12).
+  - Docs: `computers.md` (Start), `extensions.md` (`start`'s comparison).
+- Local validation and result: IMP-30 (package, 60/60), IMP-31 (server computers, tools, extensions units and
+  architecture guards, 718 tests), IMP-32 (server typecheck).
+- Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
+- Remaining limitations or risks: the restart on other folders and the stop after a failed start are proved with a
+  scripted `limactl` and a scripted role; on the real VM they are API/E2E's SKL-R and SKL-08/09. The first Docker
+  timeout in SKL-r3 is not attributed (held for evidence by the reviewer); nothing changed for it.
