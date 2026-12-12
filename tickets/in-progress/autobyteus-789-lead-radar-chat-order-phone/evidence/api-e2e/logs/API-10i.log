@@ -1,0 +1,20 @@
+API-10i Sat Dec 12 18:45:45 CET 2026 macOS arm64 LR f8313b9 plus new test, npm test -- tests/agent-instructions.test.ts --maxWorkers=1
+
+> @autobyteus/lead-radar@1.2.0 test
+> vitest run --no-watch tests/agent-instructions.test.ts --maxWorkers=1
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+ ✓ tests/agent-instructions.test.ts (1 test) 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:45:46
+   Duration  193ms (transform 25ms, setup 0ms, collect 18ms, tests 2ms, environment 0ms, prepare 51ms)
+
+API-10i packed prompt, same release as API-10n (tar -xOf <1.2.0> ./applications/lead-radar/agents/lead-radar/agent.md)
+f15e859486160fb74097d2b4714ea2d8d3fc0fc689b66dd958ef3f0faecf8f3d  /private/tmp/api789/lr-fresh/release/lead-radar-1.2.0.tar.gz
+- Never deliver a post older than 12 months.
+- Rank newer posts and better fits higher: a post older than about 6 months ranks below a recent post of similar fit.
+   Call `submit_drafts` with them; each `leadUrl` is the exact url of a lead you submitted. If no lead scores 5 or more, call it with an empty list. This ends the search; write nothing after it.

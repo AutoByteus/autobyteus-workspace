@@ -2,26 +2,29 @@
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-005; DEC-015 added at SR-006)
+- Requirements Doc: `requirements-doc.md` (SR-011; DEC-019 (AC-004), DEC-015 at SR-006, DEC-017 at SR-009, DEC-018 at SR-010)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-001..SR-006)
-- Design Spec: `design-spec.md` (SR-005)
+- Solution Revision Record: `solution-revision-record.md` (SR-001..SR-011)
+- Design Spec: `design-spec.md` (SR-009)
 - Supplemental Task Artifacts: Lead Radar UI/UX spec (VIS-L01..L29), AutoByteus phone UI/UX spec (VIS-W01..W10), `mock-consistency-check.md`, `evidence/prototype/`, `follow-ups.md`
-- Design Review Report: `design-review-report.md` (ARCH-REV-002, Pass)
+- Design Review Report: `design-review-report.md` (ARCH-REV-004, Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Implementation Handoff: `implementation-handoff.md` (IR-002, IMP-01..IMP-14)
+- Implementation Handoff: `implementation-handoff.md` (IR-003)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-002, Pass)
+- Code Review Report: `code-review-report.md` (CRR-004, Pass; CRR-003 was the failure-origin review of round 1)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: N/A
-- API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `N/A` (round 1)
-- Current Investigation Round: 1
-- Trigger: code review CRR-002 Pass (`/code_reviewer`, 2026-12-12)
-- Prior Investigation Reviewed: none
+- API/E2E Revision Record: `api-e2e-revision-record.md` (API-REV-001 round 1; API-REV-002 round 2)
+- Current API/E2E Revision ID: `API-REV-002` (round 2)
+- Current Investigation Round: 2
+- Trigger: code review CRR-004 Pass of IR-003 (`/code_reviewer`, 2026-12-12); round 1 ended Fail (F-1..F-4)
+- Prior Investigation Reviewed: round 1 (this file, updated in place)
 - Latest Authoritative Investigation: this round
 
-Commits under validation:
+Commits under validation (round 2):
+
+- AutoByteus: code `42c2c678ee` (IR-003), docs to `ec3f8d0e0a`; my worktree's branch was fast-forwarded to `ec3f8d0e0a`. Lead Radar: `ca6e1a3` (IR-003) on `7f027b8`, merged into my Lead Radar branch.
+- Round 1 (kept for the reuse basis):
 
 - AutoByteus `codex/autobyteus-789-lead-radar-chat-order-phone`: code `a8d348cd22..c7bb93bcc9`; docs up to `92f82e1872`. My worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e`, branch `codex/autobyteus-789-api-e2e`, made from `92f82e1872`.
 - Lead Radar `codex/autobyteus-789-chat-order-phone` `bbf2ced..7f027b8`. My worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e`, branch `codex/autobyteus-789-api-e2e`, made from `7f027b8`. It builds from SDK tarballs that I pack from my AutoByteus worktree. They are not taken from the implementation's `.local-sdk`.
@@ -48,7 +51,8 @@ Commits under validation:
 - **Phone**:
   - Configure rows and sheets for every app;
   - New run and Run settings model rows over `useModelConfigEditing`.
-- **Evidence decisions**: DEC-015. AC-002's code path is proven by the recorded unit tests plus real-node stand-in cases. AC-003/AC-004 are proven by live Codex runs over a dated stand-in corpus. Real Tavily date coverage is reported as "open: waiting for DEC-009".
+- **Round 2 changes (SR-008/SR-009, IR-003)**: one turn end per app turn (a failed turn sends `ERROR` and nothing after it: native `TURN_FAILED` → `ERROR`, the subscription drops the trailing `TURN_COMPLETED`); the conversation cursor carries the turn ID (F-2); a native restore replaces the system prompt with the current processed prompt (DEC-017, F-3); Lead Radar launch order `startAgent` → watch → `sendInput` (F-1), RUN_FAILED → `shutDownIfIdle`, worker start terminates ATTACHED and FAILED bindings.
+- **Evidence decisions**: DEC-015; DEC-018 (Known Risk 1 on native app-bound runs is follow-up FU-007, not fixed here; CONV-08 asserts only the approved part). AC-002's code path is proven by the recorded unit tests plus real-node stand-in cases. AC-003/AC-004 include live Codex runs over a dated stand-in corpus. DEC-019 clarifies AC-004: prove the age instructions, date transport and absence of an app filter; record adherence by model only. Real Tavily date coverage is reported as "open: waiting for DEC-009".
 
 ## Supported Scenarios And Real Usage
 
@@ -59,6 +63,8 @@ Commits under validation:
   - UC-008: a message sent while the **first search** still runs. The idle shutdown at that turn's end answers `shutDown:false`, and the queued message runs as the next turn.
   - UC-015: tool names on **Codex** arrive as declared, not `mcp__…`, both live and in history (design Risks).
   - Known Risk 1 (UC-015 framework contract): a Claude turn ends while a background task still runs.
+  - Round 2, UC-005/UC-016: a turn that **fails on Codex** (the provider refuses the login) reaches the app stream as one `ERROR` and nothing after it (contract 7, SR-009). Real trigger: a Codex search or chat turn whose provider call fails. A model Codex does not offer cannot trigger it: Codex refuses it before any turn (`logs/API-10-codex-failed-turn.log`), so the run uses a throwaway Codex login with a synthetic invalid key.
+  - Round 2, UC-005/UC-008: Known Risk 1 on the **native** runtime: a background `run_bash` command that is still running when the turn ends. `shutDownIfIdle` must answer `false` while it runs and `true` after it ends.
 - Scenarios that fit no listed use case: none so far.
 - Rejected scenarios (not tested): chat in AutoByteus's normal run view; a chat that starts a search for another target; posting; voice/images; changing settings from the chat.
 
@@ -186,6 +192,27 @@ Commits under validation:
 | API-17 | AC-014 docs | docs review | Journey (read) | `docs/custom-application-development.md` + SDK READMEs against the API | AC-014 "the guide documents it" |
 | — | conversation order invariant | — | Not run | — | The history projection did not change; the read is a new mapper, unit-tested (handoff). The suite cannot reach the new code |
 
+### Round 2 plan
+
+Reuse basis: `git diff --name-only 92f82e1872 ec3f8d0e0a` (IR-003 and round 1's own test commit) touches server `src/application-agent-streaming/`, `src/application-agent-communication/`, `src/agent-team-execution/`, the native restore in `autobyteus-ts/src/memory`, the frontend SDK panel model (`src/agent-chat/`), server tests, one web E2E test (mine, round 1) and the guide; Lead Radar `src/backend` changed (`ca6e1a3`). It does not touch `autobyteus-web/` source or the built-in apps. So API-01 (web guards) and API-11a (the round-1 targeted phone cases) are reused; every case that reaches the server, the SDK or Lead Radar runs again, and API-14 runs the SDK package tests on the round-2 code.
+
+| Case ID | UC / AC | Kind | Round 2 plan |
+| --- | --- | --- | --- |
+| API-05 | AC-014, F-2, F-4 | Durable (update) | CONV-03 rewritten to contract 7 (one `ERROR`, no `TURN_COMPLETED` after it, FAILED binding still takes input); CONV-06 rerun (F-2); new CONV-08 (Known Risk 1, native, DEC-018 part only) |
+| API-05c | AC-014, SR-009 on Codex | Durable (new, gated `RUN_CODEX_E2E=1`) | `application-agent-conversation-codex-failure.e2e.test.ts` CONV-C01: synthetic invalid Codex login → first turn fails → `ERROR` alone on the app stream, TURN_FAILURE in the read, FAILED, `shutDownIfIdle` → TERMINATED |
+| API-06/07/08 | F-1 and all Lead Radar cases | Durable (rerun) | whole files on `ca6e1a3`; API-07 adds the Known Risk 6 check (error lines stay until the next turn) |
+| API-09 | AC-011 native, F-3 | Durable (update) | the restored run's request carries the 1.2.0 instructions, strictly |
+| API-10 | AC-003, AC-007, Codex failed turn | Probe | live chat rerun on Codex; first search with the synthetic invalid login (`run_failed`, 401 shown) |
+| API-10u | AC-011 on Codex | Probe (new evidence script + `live/live-upgrade-run.ts`) | 1.1.0 search on a base node (Codex default), this build + 1.2.0 replace, chat: re-rank and a question that the 1.2.0 instructions answer, the same Codex thread |
+| API-11p | UC-005 phone, AC-005 | Durable (new, Lead Radar `lead-radar.phone.e2e.test.ts` PHONE-789-01) | a paired phone (phone bundle, phone credential) runs a search and chats; the sheet sizes |
+| API-11c / API-11 | AC-013, AC-015 | Durable (new MSP-789-1/2) | the new cases alone, then the whole phone probe once |
+| API-02, 03, 12..17 | as planned | as planned | the round-1 `Next Round` cases; separate fresh clones for API-14 and API-15. Restrict native devices to AC-013; AC-005 and AC-015 specify the paired phone bundle (API-11p and API-11). |
+| API-13 | Known Risk 1 | New gated CONV-C02 | Built node and vault-backed Claude haiku, real background Bash task, autonomous follow-on turn and journal |
+| API-10i | AC-004 (DEC-019) | New unit check | Existing manifest tests check timeRange options, not the age instructions. Assert the two instructions in the shipped agent source, not a particular set of returned leads. |
+| API-10s | AC-005 sign-in refusal | Focused phone probe | Complete a Codex search, change the slot for new searches, remove only the test login symlink, restart, ask about the saved search. The earlier failed-turn tests do not exercise restore admission. |
+| API-10n | UC-003/005/012 | Live native model | Lead Radar TESTING.md additionally requires a native live run for a changed prompt. Use the same dated stand-in and a real model on the native runtime. The only installed local LLM is 32 GB, too large on this shared machine under load. Use a short-lived loopback LM Studio-shaped catalog and forward native chat completions to a real model through the test-vault resolver; the app node needs a separate writable vault to save a synthetic app secret. |
+| API-18 | Package contracts, regression budget | Project gates | server typecheck after added files; contract-dist check. Desktop validation stays separate in API-15. |
+
 - Test progress log needed: Yes.
 
 ## Durable Coverage To Add
@@ -195,9 +222,23 @@ Commits under validation:
 | API-05 | `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts` (+ fixture app builder) | contract 7 on real HTTP and WebSocket boundaries |
 | API-06/07/08 | Lead Radar `tests/e2e/*.e2e.test.ts` chat cases (IDs API-789-*) | chat, order, dates and run-end rules on a real node |
 | API-09 | Lead Radar `tests/e2e/upgrade-from-1.1.0.e2e.test.ts` | AC-011 and migration 002 on real 1.1.0 data |
-| API-11 | `autobyteus-web/tests/e2e/mobile-applications-789-cases.mjs` (MSP-789-n) | phone Configure, New run, Run settings and the chat sheet on the phone bundle |
+| API-10i | Lead Radar `tests/agent-instructions.test.ts` | Required AC-004 age-rule unit coverage, no model oracle |
+| API-11 | `autobyteus-web/tests/e2e/mobile-applications-789-cases.mjs` (MSP-789-1, MSP-789-2), wired into `mobile-applications-781-cases.mjs` and `mobile-shell-probe.mjs` | phone Configure rows and sheets for Lead Radar and another app (round 2) |
+| API-05 | `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation.e2e.test.ts` CONV-08 | Known Risk 1 on native, the DEC-018 part (round 2) |
+| API-05c | `autobyteus-server-ts/tests/e2e/applications/application-agent-conversation-codex-failure.e2e.test.ts` | contract 7's failed-turn end on Codex (round 2) |
+| API-11p | Lead Radar `tests/e2e/lead-radar.phone.e2e.test.ts` (PHONE-789-01) | the Lead Radar chat on a paired phone (round 2) |
+| API-10u | Lead Radar `tests/e2e/live/live-upgrade-run.ts` | AC-011 on Codex live (round 2; a live script, as `live-full-run.ts`) |
 
 ## Durable Coverage To Update
+
+- **API-14e terminal baseline**: the final Escape-before-Enter step is a read of SAVED_LINE, no input. The Python harness writes an empty byte string even after the CLI has closed the PTY; on this Mac that throws EIO after a successful CLI exit (control in API-14e-pty-control.log). Do not write on read-only steps. Retain the output check, process exit and backend assertions.
+
+
+- **API-14e baseline fixture**: Devkit test:engine-config (command and terminal) starts the exact configuration-probe package from the server with an empty HOME. Since autobyteus-774, a signed-in runtime is required for every slot at startup; neither file supplies one. Follow standalone-application-configuration.e2e.test.ts and give each host the scripted AGY CLI (no provider or login), leaving every assertion intact. Command failure and dependent check in API-14e-engine.log. This is a test baseline fix under TESTING.md rule 9, not a change to readiness.
+
+
+- **Round 2, API-14, Needs Update**: the Devkit pack test (autobyteus-application-devkit/tests/application-devkit.test.mjs:91,95) still asserts frontend contract 6 for the UI and backend package manifests. The clean cut and the starter template require 7 in both places. The fresh job reported 7 vs 6 after the package validated. Replace both literals, retain the two independent checks, rerun the file and verify. No other literal contract-6 tests found by a workspace search including ignored-by-default gates (excluding ticket records).
+
 
 | Case ID | Existing Path / Test | Required Update | Notes |
 | --- | --- | --- | --- |
@@ -212,7 +253,7 @@ None planned. A 1.1.0 assertion that no longer holds is rewritten to the 1.2.0 b
 
 ## Live Environment And Fixture Plan
 
-- Order (one heavy run at a time): API-01 → API-03 (background, long) → API-02 → API-04 → API-05 → Lead Radar packing and API-06/07/08 → API-09 → API-10 (live) → API-11 → API-12 → API-13 → API-14/15/16.
+- Order (one heavy run at a time): API-01 → API-03 (background, long) → API-02 → API-04 → API-05 → Lead Radar packing and API-06/07/08 → API-09 → API-10 (live; includes API-10n) → API-11 → API-12 → API-13 → API-14/15/16.
 - Every node runs under `env -i` with an allowlist, on temp roots under `/private/tmp/api789/`, never `~/.autobyteus`.
 - Evidence: logs, receipts, screenshots and DOM reads under `evidence/api-e2e/`. No credential or key is printed.
 
@@ -221,25 +262,35 @@ None planned. A 1.1.0 assertion that no longer holds is rewritten to the 1.2.0 b
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Follow-Up |
 | --- | --- | --- | --- | --- |
 | Real Tavily date coverage (U-001) | no Tavily test key (DEC-009); DEC-015 | most real leads may show "Date unknown" | Yes (his key) | open: waiting for DEC-009 |
+| API-11 remaining default cases and API-15 local unsigned build | Next Round: return F-6 now rather than start further heavy jobs above the machine-load threshold | regressions/build not ruled out | No | resume remaining 66 IDs; fresh clone of corrected revision |
 | Signing and notarization, other OS builds | the runner | — | No | release run |
-| AC-011 on Codex (API-10 part) | waits for the design decision on the restore (API-09) | as API-09 | No | next round |
+| AC-011 on Codex (API-10 part) | round 1: waited for the design decision on the restore | — | No | resolved by API-10u |
+| Known Risk 1, native app-bound notice turn | pre-existing (base `a8d348cd22` too); DEC-018 keeps it out of this ticket | an app-bound native run is not woken when its background command ends; Lead Radar's agent has `run_bash`, but no supported scenario requires a background task | No | FU-007 |
 
 ## Ambiguities Or Reroute Triggers
 
 The escalation triggers to watch were:
 
-- AC-011 restore keeps the 1.1.0 instructions or lacks the tools: **fired** (round 1, API-09). On the native runtime the reopened 1.1.0 run is sent exactly the system prompt 1.1.0 sent (no 1.2.0 instructions); the tools come from 1.2.0 (`call_tool rank_leads` resolves and re-ranks). design-spec "Known risks" makes this a return to design (a fresh run seeded from the search, or a restore that refreshes the agent definition). Codex not run: it waits for that decision.
+- AC-011 restore keeps the 1.1.0 instructions or lacks the tools: **fired** (round 1, API-09). On the native runtime the reopened 1.1.0 run is sent exactly the system prompt 1.1.0 sent (no 1.2.0 instructions); the tools come from 1.2.0 (`call_tool rank_leads` resolves and re-ranks). design-spec "Known risks" makes this a return to design (a fresh run seeded from the search, or a restore that refreshes the agent definition). Codex waited in round 1. Round 2 checks the approved refreshed restore on both runtimes.
 - a Codex or native restore loses its memory: not seen (API-789-03, API-789-09, API-09, CONV-05, CONV-07).
 - Codex tool names arrive `mcp__…`: not seen (API-10: `rank_leads`, `rewrite_drafts`, `search_tavily`, `submit_leads` as declared).
+- Round 2: Known Risk 1 on native app-bound runs **materialized** (CONV-08 first version, API-13): no notice turn when the background command ends; pre-existing at the base. Sent to the Solution Designer as `Design Impact`; DEC-018 (SR-010) made it FU-007, and CONV-08 asserts only `shutDownIfIdle` false while the command runs and true after it.
 
 Found in round 1 (each in the report's Preliminary Classification):
 
 - The app stream carries no `ERROR` for a native failed turn (CONV-03): only `TURN_STARTED`, `TURN_COMPLETED`; the binding goes FAILED (RUN_FAILED has the message) and the read's TURN_FAILURE has it. The design (AR-003, contract 7 "a failed turn sends ERROR, then the event that ends it") and Lead Radar's monitor (`turnEnded.errorMessage`) rely on it. The projector is unchanged since base.
 - A FAILED binding reads as `ended: true` and never `working`, though it still takes input (design-spec: `ended` = not ATTACHED; input, reopen-as-is and idle shutdown accept FAILED). Lead Radar shuts it down at the turn end, so its chat is unaffected; another app's panel after a reload would not connect to a FAILED binding until the user sends. Recorded as observed, not asserted beyond the design's words.
 
+- Round 2, UC-003: initially treated delivery of a post aged 400 days as F-5. The founder clarified and Solution Designer recorded DEC-019: only the instructions, actual date input and no app filter are AC-004 assertions. Keep model adherence as an observation. See API-10i and API-10n.
+- Round 2, UC-007 and UC-012: F-6. A real user asks for an explicitly different order and a shorter draft after the first search. The native model can take the message ending the first search as applying to later chat. Inspect actual streamed model chunks, history and results; use an isolated replay, never a changed product, to distinguish a dropped call from a missing one.
+
 ## Investigation Decision
 
 - Proceed To API/E2E Execution: Yes
 - Durable Coverage Added / Updated: Yes
 - Reroute Required Before Validation Execution: No
-- Notes: the rerun-by-impact basis is the implementation's records at `c7bb93bcc9` / `7f027b8`.
+- Notes: round 1 basis `c7bb93bcc9` / `7f027b8`; round 2 IR-003 `42c2c678ee` / `ca6e1a3` (see Round 2 plan).
+
+### Round 2 — Known Risk 1 premise check
+
+The API-10n actual request advertises run_bash with run_in_background, even though Lead Radar does not declare that tool. Native prepends AUTOBYTEUS_DEFAULT_TOOL_NAMES (unchanged since base). No ordinary posts/search/chat scenario requires a shell, but absence of run_bash is not a valid reason for exclusion. Solution Designer reconfirmed DEC-018/FU-007 on supported-scenario grounds, corrected the premise; unchanged CONV-08 observations. Not a failure of a case.

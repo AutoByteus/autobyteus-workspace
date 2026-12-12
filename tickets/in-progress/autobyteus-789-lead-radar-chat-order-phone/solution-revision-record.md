@@ -146,3 +146,20 @@
 - Prior state: SR-008 (ARCH-REV-003 Fail on AR-009)
 - Classification: Large / High → architecture review (round 4)
 - Remaining gaps: DEC-009 Tavily key (needed for Lead Radar's release, DEC-016); FU-005 (urgent before the 1.2.0 release)
+
+### SR-010 — Evidence decision DEC-018 (API/E2E round 2, Known Risk 1)
+
+- Phase and classification: Evidence Decision; requirements and design unchanged
+- Trigger: `/api_e2e_engineer` (run `api_e2e_engineer_7600be4a0d244a22adfcad75491bdf0f`), logs `API-05-conv08-diagnose.log`, `API-05-conv08-diagnose-no-turn-end-check.log`, `API-13-base-app-bound-notice-probe.log`, `API-13-native-bgt-01-standalone.log`
+- Decision: DEC-018: a native app-bound run not woken by its background task's end is a pre-existing gap outside this ticket; it stays follow-up FU-007 (normal urgency). CONV-08 asserts only the approved part (false while running, true at the next check after the end)
+- Premise corrected (API/E2E premise check, `API-10n-tools.log`): Lead Radar's native agent does have `run_bash` (native default tools). DEC-018 now rests on supported scenarios and scope: no supported scenario needs background shell work. Lead Radar's effect if it happened: the search or chat stays "working" until the next message or Stop
+- Who decided: Solution Designer, low risk, pre-existing, outside supported scenarios; founder informed
+- Classification: unchanged (Large / High); no new review round
+
+### SR-011 — Founder's clarification DEC-019 (AC-004: an old post the model delivers)
+
+- Phase and classification: Requirement clarification within DEC-004 (no change to intended app behavior; the design is unchanged)
+- Trigger: the founder to `/api_e2e_engineer` (2026-12-12), relayed by API/E2E round 2 with `API-10n-with-today.log`, `API-10n-reverse.log`, `API-10-live-codex-chat-r2.log`
+- Change: AC-004's expected outcome now names the app's part (the age rule in the first input, the date given to the agent, no app filter). The model's adherence is recorded per model, not judged as an app failure (DEC-019)
+- Not covered by DEC-019: the chat's stop wording after `submit_drafts` (the native model stops answering in the chat). API/E2E routes it separately through failure-origin review
+- Classification: unchanged (Large / High); no new review round

@@ -7,10 +7,10 @@ stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web fronte
 CONSOLE debug [vite] connecting...
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
-WS open [33m1797080737099[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+WS open [33m1797080737099[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted]
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
-WS <- [33m1797080737109[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+WS <- [33m1797080737109[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted] {"type":"connected"}
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
 CONSOLE debug [vite] connected.
@@ -52,7 +52,7 @@ stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web fronte
 WS <- [33m1797080739228[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
-WS close [33m1797080739239[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+WS close [33m1797080739239[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted]
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
 WS close [33m1797080739239[39m ws://127.0.0.1:52486/ws/agent-package-definitions
@@ -67,10 +67,10 @@ stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web fronte
 CONSOLE debug [vite] connecting...
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
-WS open [33m1797080739362[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+WS open [33m1797080739362[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted]
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
-WS <- [33m1797080739380[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+WS <- [33m1797080739380[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted] {"type":"connected"}
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
 CONSOLE debug [vite] connected.
@@ -107,7 +107,7 @@ CONSOLE error Failed to fetch runtime availabilities: Error: Failed to fetch
     at http://127.0.0.1:52486/_nuxt/stores/runtimeAvailabilityStore.ts:94:30
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
-WS close [33m1797080739743[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+WS close [33m1797080739743[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted]
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
 WS close [33m1797080739743[39m ws://127.0.0.1:52486/ws/agent-package-definitions
@@ -122,10 +122,10 @@ stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web fronte
 CONSOLE debug [vite] connecting...
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
-WS open [33m1797080739788[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+WS open [33m1797080739788[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted]
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
-WS <- [33m1797080739819[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+WS <- [33m1797080739819[39m ws://127.0.0.1:52486/_nuxt/?token=[redacted] {"type":"connected"}
 
 stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
 CONSOLE debug [vite] connected.

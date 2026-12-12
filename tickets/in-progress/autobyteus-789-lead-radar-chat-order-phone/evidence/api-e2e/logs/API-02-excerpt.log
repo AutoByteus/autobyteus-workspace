@@ -1,0 +1,8 @@
+Case API-02-web-test-nuxt | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | api-02-web-nuxt.sh (2 workers)
+
+ Test Files  887 passed | 1 skipped (888)
+      Tests  7037 passed | 3 skipped (7040)
+   Start at  16:21:33
+   Duration  554.04s (transform 56.30s, setup 3787.92s, collect 367.22s, tests 134.82s, environment 256.56s, prepare 148.43s)
+
+[api-02] exit 0 Sat Dec 12 16:30:49 CET 2026
