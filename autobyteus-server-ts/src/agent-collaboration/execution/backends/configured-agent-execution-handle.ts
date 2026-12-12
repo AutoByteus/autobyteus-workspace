@@ -2,7 +2,7 @@ import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execu
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
-import type { ApplicationExecutionContext } from "../../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config.js";
 import type { AgentRun } from "../../../agent-execution/domain/agent-run.js";
