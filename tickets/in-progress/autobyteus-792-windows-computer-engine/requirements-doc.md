@@ -25,6 +25,7 @@ To be written after the discussion and the investigation.
 - No build, merge or release before the founder approves requirements and design (Task constraint).
 - Nothing bought or installed on the founder's machines without his word; a Windows VM on his Mac (M1 Max) needs a licence and cannot run WSL2 (no nested virtualization).
 - Linux is Task autobyteus-800 (ryan-ai-linux); `computer-folders.ts` is not edited without checking with the PM (the Linux branch carries DEC-008).
+- Carried from autobyteus-808 (shared folders, the founder's FR-4/FR-5, 2026-12-12): the engine's Linux on Windows sees only `C:\Users\<name>\AutoByteus-Shared`, the folders the user added to Shared folders (each with the access he chose), and the computers' own folder; nothing else of the Windows disk. WSL2 mounts every drive at `/mnt/c` by default, so the design must turn that off (`[automount] enabled=false` in the distribution's `wsl.conf`) and share only the listed folders. Unlike the Mac's VM, root inside a WSL2 distribution can still mount a drive itself (`mount -t drvfs`) and start Windows programs (interop, off with `[interop] enabled=false`): whether "nothing else" holds against the Linux's root, or only against the containers, is to be checked in the real Windows test and said plainly to the founder.
 
 ## Decisions
 
