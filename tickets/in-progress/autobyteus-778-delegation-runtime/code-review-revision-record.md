@@ -12,6 +12,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-004 | code-review-report.md | Implementation Review, round 4 / IR-003 Local Fix | Fail (CRR-003) | Pass (10.0) | CR-005 (resolved) |
 | CRR-005 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-002 API-F02 | Pass | Fail — Local Fix (implementation), category 11 at 8 | CR-006 |
 | CRR-006 | code-review-report.md | Implementation Review, round 6 / IR-004 Local Fix | Fail (CRR-005) | Pass (10.0) | CR-006 (resolved) |
+| CRR-007 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-003 API-F03 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-007 |
 
 ## Revision Entries
 
@@ -173,3 +174,28 @@ CR-001..CR-005 stay resolved (API-08W-r2 passes on 89bbac4d37).
 - Material score or classification changes: category 11 8 → 10; overall 9.8 → 10. Large / High unchanged.
 - Recommended recipient: API/E2E; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: API-10B/10C rerun and the remaining DEC-011 heavy gates (web typecheck, full suites, two-node run, packaged desktop and phone, fresh build) are still with API/E2E.
+
+### CRR-007 — Failure-origin review of API-F03 (missing local icon)
+
+- Canonical review report updated: `code-review-report.md` (failure context, CR-007, latest result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 7
+- Review scope: API-05NR/05IC/05IX-r3 evidence, `DelegatedLaunchList.vue:12`, the committed bundle, `buildIconBundle.spec.ts`, `01.localIcons.client.ts`, web docs' icon rule
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; API-F03
+- Relevant solution revision IDs: SR-007, DEC-011 (amended)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-006)
+- Current authoritative result: `Fail` — Local Fix (implementation)
+- What changed in the review result and why: the new card's expanded state names `heroicons:chevron-up`, which the committed local bundle lacks (verified by reading the bundle: `chevron-down` present, `chevron-up` absent). Every build renders no icon there, and the web suite and `icons:check` fail. Minor review gap. I ran nothing: load was high, and reading the bundle settles it.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+CR-001..CR-006 stay resolved (API-F02 rerun passes per API-REV-003).
+
+- New or remaining finding IDs: CR-007 (Medium, cat. 1)
+- Material score or classification changes: category 1 10 → 8; overall 10 → 9.8. Large / High unchanged.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the fresh unsigned package and the packaged desktop and whole phone live/reopen are still pending under DEC-011.
