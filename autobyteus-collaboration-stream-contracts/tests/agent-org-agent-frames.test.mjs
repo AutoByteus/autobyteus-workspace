@@ -4,7 +4,7 @@ import { RootExecutionEventDtoSchema } from "../dist/index.js";
 
 const envelope = (event, extra = {}) => ({ root_subject_kind: "agent_org", root_run_id: "org-run-1", change_sequence: 21, event, ...extra });
 const frame = (message) => ({ kind: "agent_presentation", member_address: "/writer", agent_run_id: "agent-a", message });
-const status = { type: "AGENT_STATUS", payload: { status: "running", background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } };
+const status = { type: "AGENT_STATUS", payload: { status: "running", background_tasks_running: 0, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } };
 
 test("an Org's view shows an agent's status (autobyteus-688 C-6)", () => {
   assert.deepEqual(RootExecutionEventDtoSchema.parse(envelope(frame(status))).event.message, status);

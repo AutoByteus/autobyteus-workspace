@@ -15,6 +15,11 @@ const status = {
     status: z.enum(["offline", "initializing", "idle", "running", "error"]),
     /** Background tasks the agent has running (work beyond its turn; autobyteus-448). */
     background_tasks_running: z.number().int().nonnegative(),
+    /**
+     * The agent's latest turn failed and the failure is still open (autobyteus-83): read only when `status` is `offline` (a
+     * live agent repeats `status === "error"`); `offline` keeps meaning "not live".
+     */
+    last_turn_failed: z.boolean(),
     trigger: nullableNonEmptyStringSchema,
     tool_name: nullableNonEmptyStringSchema,
     error_message: nullableNonEmptyStringSchema,
@@ -83,6 +88,15 @@ export const agentPresentationPayloadSchemas = {
     TURN_STARTED: z.object({ turn_id: turnId }).strict(),
     TURN_COMPLETED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
     TURN_INTERRUPTED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
+    /**
+     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
+     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
+     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+     */
+    TURN_FAILED: z.object({
+        turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
+        runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, ...occurredAt,
+    }).strict(),
     SEGMENT_START: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, metadata: jsonValueSchema.nullable(), ...occurredAt }).strict(),
     SEGMENT_CONTENT: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, segment_type: segmentType, delta: z.string(), ...occurredAt }).strict(),
     SEGMENT_END: z.object({ segment_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, metadata: jsonValueSchema.nullable(), interrupted: z.boolean(), reason: nullableNonEmptyStringSchema, failed: z.boolean(), error: nullableNonEmptyStringSchema }).strict(),
@@ -104,7 +118,9 @@ export const agentPresentationPayloadSchemas = {
     TOOL_LOG: z.object({ log_entry: z.string(), tool_invocation_id: nonEmptyStringSchema, tool_name: nonEmptyStringSchema, turn_id: turnId, ...occurredAt }).strict(),
     BACKGROUND_TASK_UPDATED: z.object({ task_id: nonEmptyStringSchema, kind: backgroundTaskKindSchema, description: z.string(), command: z.string().nullable(), status: backgroundTaskStatusSchema, summary: z.string().nullable(), end_reason: backgroundTaskEndReasonSchema.nullable(), exit_code: z.number().int().nullable(), started_at: nonEmptyStringSchema }).strict(),
     /** `message_id`: the notice's one id, the same on every copy (autobyteus-526); null for a notice that has none. */
-    SYSTEM_TASK_NOTIFICATION: z.object({ sender: z.union([z.object({ kind: z.literal("system"), sender_id: nonEmptyStringSchema.nullable().optional() }).strict(), z.object({ kind: z.literal("execution"), identity: executionIdentity }).strict()]), content: z.string(), message_id: nonEmptyStringSchema.nullable(), ...occurredAt }).strict(),
+    SYSTEM_TASK_NOTIFICATION: z.object({ sender: z.union([z.object({ kind: z.literal("system"), sender_id: nonEmptyStringSchema.nullable().optional() }).strict(), z.object({ kind: z.literal("execution"), identity: executionIdentity }).strict()]), content: z.string(), message_id: nonEmptyStringSchema.nullable(),
+        /** The platform notice the runtime read in front of this input, shown with it (autobyteus-83 REQ-011); absent for none. */
+        preface: z.string().min(1).optional(), ...occurredAt }).strict(),
     ARTIFACT_PERSISTED: z.object({ artifact_id: nonEmptyStringSchema, path: nonEmptyStringSchema, artifact_type: nonEmptyStringSchema, status: z.literal("available"), description: z.string().nullable(), revision_id: nonEmptyStringSchema, created_at: nonEmptyStringSchema, updated_at: nonEmptyStringSchema }).strict(),
     FILE_CHANGE: z.object({ file_change_id: nonEmptyStringSchema, path: nonEmptyStringSchema, file_type: nonEmptyStringSchema, status: nonEmptyStringSchema, source_tool: nonEmptyStringSchema, source_invocation_id: nullableNonEmptyStringSchema, content: z.string().nullable(), created_at: nonEmptyStringSchema, updated_at: nonEmptyStringSchema }).strict(),
     MEMBER_INPUT_MESSAGE: z.object({ message_id: nonEmptyStringSchema, dedupe_key: nonEmptyStringSchema, content: z.string(), input_origin: z.enum(["user_message", "inter_agent_delivery"]), received_at: nonEmptyStringSchema, context_file_paths: z.array(contextPath), sender_agent_run_id: nonEmptyStringSchema.nullable(), parent_communication_message_id: nonEmptyStringSchema.nullable(),

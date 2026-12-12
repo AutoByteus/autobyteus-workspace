@@ -20,6 +20,8 @@ import { NO_RUN_SIDE_TASK_PORTS } from "../../helpers/explicit-host-collaborator
 /** A run that is the top of its own tree, and a worker with no kept address. */
 const ownTop = async (execution: Parameters<typeof runIdentityOf>[0]) => runIdentityOf(execution);
 const noName = () => null;
+/** A worker whose failure is never open: the cases that do not look at failed turns (autobyteus-83). */
+const noFailure = () => false;
 
 const hostRoot = createRootExecutionIdentity({ rootSubjectKind: "agent_team", rootRunId: "team-root" });
 const stored = (extra: Record<string, unknown> = {}) => ({
@@ -50,42 +52,42 @@ describe("Task roots: recorded address, reader/writer, and views", () => {
     ] }, "t");
     const resolve = vi.fn(() => "running" as const);
     const root = latestAssignedEntry(file)!;
-    expect((await buildTaskRootView(root, resolve, ownTop, noName))).toEqual({ kind: "agent", recipientAddress: "/second", displayName: null, ingressAgentRunId: "second", teamRunId: null,
+    expect((await buildTaskRootView(root, resolve, noFailure, ownTop, noName))).toEqual({ kind: "agent", recipientAddress: "/second", displayName: null, ingressAgentRunId: "second", teamRunId: null,
       delegatingRun: { kind: "agent_team", runId: "team-root" }, topRun: { kind: "agent", runId: "second" }, openTarget: { runKind: "agent", runId: "second", agentRunId: "second" },
-      start: "failed", startError: { code: "NO_MODEL", message: "No model is set." }, closed: false, status: "offline" });
+      start: "failed", startError: { code: "NO_MODEL", message: "No model is set." }, closed: false, status: "offline", lastTurnFailed: false });
     expect(resolve).not.toHaveBeenCalled();
-    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined, closedAt: "x" }, resolve, ownTop, noName)).status).toBe("offline");
-    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined }, resolve, ownTop, noName)).status).toBe("running");
+    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined, closedAt: "x" }, resolve, noFailure, ownTop, noName)).status).toBe("offline");
+    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined }, resolve, noFailure, ownTop, noName)).status).toBe("running");
     expect(resolve).toHaveBeenCalledWith({ agentRunId: "second" });
     // Starting: Initializing while its active host has no live run yet; its own status once live;
     // Offline when the host is not active (a start left behind by a stopped root).
     const starting = { ...root, start: "starting" as const, startError: undefined };
-    expect((await buildTaskRootView(starting, () => "offline", ownTop, noName)).status).toBe("initializing");
-    expect((await buildTaskRootView(starting, () => "idle", ownTop, noName)).status).toBe("idle");
-    expect((await buildTaskRootView(starting, () => null, ownTop, noName)).status).toBe("offline");
-    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined }, () => null, ownTop, noName)).status).toBe("offline");
+    expect((await buildTaskRootView(starting, () => "offline", noFailure, ownTop, noName)).status).toBe("initializing");
+    expect((await buildTaskRootView(starting, () => "idle", noFailure, ownTop, noName)).status).toBe("idle");
+    expect((await buildTaskRootView(starting, () => null, noFailure, ownTop, noName)).status).toBe("offline");
+    expect((await buildTaskRootView({ ...root, start: "started", startError: undefined }, () => null, noFailure, ownTop, noName)).status).toBe("offline");
   });
 
   it("SR-080: the root names the run whose view lists its row, the top of its tree, from the resolver (required, autobyteus-500 FU-018)", async () => {
     const file = parseTaskExecutionResourceFile({ taskId: "t", agentRunResources: [stored()] }, "t");
     const root = latestAssignedEntry(file)!;
     const topOf = vi.fn(async () => createRootExecutionIdentity({ rootSubjectKind: "agent", rootRunId: "manager" }));
-    expect((await buildTaskRootView(root, () => "idle", topOf, noName))).toMatchObject({ delegatingRun: { kind: "agent_team", runId: "team-root" },
+    expect((await buildTaskRootView(root, () => "idle", noFailure, topOf, noName))).toMatchObject({ delegatingRun: { kind: "agent_team", runId: "team-root" },
       topRun: { kind: "agent", runId: "manager" } });
     expect(topOf).toHaveBeenCalledWith({ agentRunId: "worker" });
-    expect((await buildTaskRootView(root, () => "idle", ownTop, noName)).topRun).toEqual({ kind: "agent", runId: "worker" });
+    expect((await buildTaskRootView(root, () => "idle", noFailure, ownTop, noName)).topRun).toEqual({ kind: "agent", runId: "worker" });
   });
 
   it("SR-086 G-F1: the root opens where its tree's row opens: its agent run; a team at its recorded coordinator, a row error without one; a peer's on its node", async () => {
     const file = parseTaskExecutionResourceFile({ taskId: "t", agentRunResources: [stored()] }, "t");
     const agent = latestAssignedEntry(file)!;
-    expect((await buildTaskRootView(agent, () => "idle", ownTop, noName)).openTarget).toEqual({ runKind: "agent", runId: "worker", agentRunId: "worker" });
+    expect((await buildTaskRootView(agent, () => "idle", noFailure, ownTop, noName)).openTarget).toEqual({ runKind: "agent", runId: "worker", agentRunId: "worker" });
     const team = { ...agent, execution: { teamRunId: "squad" }, teamCoordinatorAgentRunId: "squad-lead" } as never;
-    expect((await buildTaskRootView(team, () => "idle", ownTop, noName)).openTarget).toEqual({ runKind: "agent_team", runId: "squad", agentRunId: "squad-lead" });
+    expect((await buildTaskRootView(team, () => "idle", noFailure, ownTop, noName)).openTarget).toEqual({ runKind: "agent_team", runId: "squad", agentRunId: "squad-lead" });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    expect((await buildTaskRootView({ ...(team as object), teamCoordinatorAgentRunId: undefined } as never, () => "idle", ownTop, noName)).openTarget).toBeNull();
+    expect((await buildTaskRootView({ ...(team as object), teamCoordinatorAgentRunId: undefined } as never, () => "idle", noFailure, ownTop, noName)).openTarget).toBeNull();
     warn.mockRestore();
-    expect((await buildTaskRootView({ ...agent, nodeId: "beta" }, () => "idle", ownTop, noName)).openTarget).toEqual({ runKind: "agent", runId: "worker", agentRunId: "worker", nodeId: "beta" });
+    expect((await buildTaskRootView({ ...agent, nodeId: "beta" }, () => "idle", noFailure, ownTop, noName)).openTarget).toEqual({ runKind: "agent", runId: "worker", agentRunId: "worker", nodeId: "beta" });
   });
 
   describe("on disk", () => {
@@ -96,7 +98,7 @@ describe("Task roots: recorded address, reader/writer, and views", () => {
       adHocLayout = new AdHocTasksLayout(path.join(appData, "ad-hoc-tasks"));
       tasks = new ProjectTaskService({ ...NO_RUN_SIDE_TASK_PORTS, store: new ProjectStore(layout), adHocTasks: new AdHocTaskStore(adHocLayout), contextStore: new ProjectTaskContextStore(layout),
         taskExecutionResources: taskRunResources(new TaskExecutionResourceStore(layout, adHocLayout)),
-        changes: new ProjectChangePublisher(), workerStatus: () => "running" });
+        changes: new ProjectChangePublisher(), workerStatus: () => "running", workerFailure: noFailure });
       await tasks.load();
     });
     afterEach(async () => { vi.restoreAllMocks(); await fs.rm(appData, { recursive: true, force: true }); });
@@ -126,7 +128,51 @@ describe("Task roots: recorded address, reader/writer, and views", () => {
     const entry = latestAssignedEntry(parseTaskExecutionResourceFile({ taskId: "t", agentRunResources: [
       stored({ recipientAddress: "/squad/release_writer", agentRun: { kind: "agent", agentRunId: "w" } })] }, "t"))!;
     const nameOf = (address: string | null) => (address ? `slot of ${address}` : null);
-    expect((await buildTaskRootView(entry, () => "idle", ownTop, nameOf)).displayName).toBe("slot of /squad/release_writer");
-    expect((await buildTaskRootView(entry, () => "idle", ownTop, noName)).displayName).toBeNull();
+    expect((await buildTaskRootView(entry, () => "idle", noFailure, ownTop, nameOf)).displayName).toBe("slot of /squad/release_writer");
+    expect((await buildTaskRootView(entry, () => "idle", noFailure, ownTop, noName)).displayName).toBeNull();
+  });
+
+  describe("an open failure of the worker (autobyteus-83)", () => {
+    const entryOf = (extra: Record<string, unknown> = {}, execution: Record<string, unknown> = { kind: "agent", agentRunId: "worker" }) =>
+      latestAssignedEntry(parseTaskExecutionResourceFile({ taskId: "t", agentRunResources: [stored({ agentRun: execution, ...extra })] }, "t"))!;
+    const failures = (open: boolean) => vi.fn((_execution: unknown, _ingress: string) => open);
+
+    it("an open Task's worker that is not live reads its failure from its root agent's folder", async () => {
+      const failureOf = failures(true);
+      const view = await buildTaskRootView(entryOf(), () => null, failureOf, ownTop, noName);
+      expect(view).toMatchObject({ status: "offline", lastTurnFailed: true });
+      expect(failureOf).toHaveBeenCalledWith({ agentRunId: "worker" }, "worker");
+    });
+
+    it("a team's root agent is its coordinator", async () => {
+      const failureOf = failures(true);
+      const team = entryOf({}, { kind: "team", teamRunId: "squad", coordinatorAgentRunId: "lead" });
+      expect(await buildTaskRootView(team, () => null, failureOf, ownTop, noName)).toMatchObject({ status: "offline", lastTurnFailed: true });
+      expect(failureOf).toHaveBeenCalledWith({ teamRunId: "squad" }, "lead");
+    });
+
+    it("a live worker is never asked: its error is in its status", async () => {
+      const failureOf = failures(true);
+      for (const live of ["running", "idle", "error", "initializing"] as const) {
+        expect((await buildTaskRootView(entryOf(), () => live, failureOf, ownTop, noName)).lastTurnFailed).toBe(false);
+      }
+      expect(failureOf).not.toHaveBeenCalled();
+    });
+
+    it("a closed Task, a start that failed and a peer's run read false without asking (DEC-018)", async () => {
+      const failureOf = failures(true);
+      expect((await buildTaskRootView(entryOf({ closedAt: "x" }), () => null, failureOf, ownTop, noName)).lastTurnFailed).toBe(false);
+      expect((await buildTaskRootView(entryOf({ start: "failed", startError: { code: "NO_MODEL", message: "No model is set." } }), () => null, failureOf, ownTop, noName)).lastTurnFailed).toBe(false);
+      expect((await buildTaskRootView(entryOf({ nodeId: "beta" }), () => null, failureOf, ownTop, noName)).lastTurnFailed).toBe(false);
+      expect(failureOf).not.toHaveBeenCalled();
+    });
+
+    it("a resolver that fails leaves the root readable: the failure reads false and says so", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const broken = () => { throw new Error("unreadable folder"); };
+      expect((await buildTaskRootView(entryOf(), () => null, broken, ownTop, noName)).lastTurnFailed).toBe(false);
+      expect(warn).toHaveBeenCalledWith("TASK_ROOT_FAILURE_UNAVAILABLE", expect.any(Error));
+      warn.mockRestore();
+    });
   });
 });

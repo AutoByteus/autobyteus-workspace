@@ -11,7 +11,6 @@ import { AgentConversationActivityInspector } from "../../agent-memory/services/
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { AgentRunIdentityAllocator } from "../services/agent-run-identity-allocator.js";
 import { AgentRunManager } from "../services/agent-run-manager.js";
-import { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
 import { getAgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import { WorkJournalRunUpdater } from "../../agent-work-journal/services/work-journal-run-updater.js";
 import { getWorkJournalService } from "../../agent-work-journal/services/work-journal-service.js";
@@ -161,7 +160,7 @@ export class ProcessRunSupervisor {
           baseUrl: input.contextFilePathEnvironment.baseUrl,
         }),
       );
-      const memoryRecorder = new AgentRunMemoryRecorder();
+      const { memoryRecorder } = input;
       const resourceManager = new AgentRunResourceManager({
         runFileChangeService,
         memoryRecorder,
@@ -203,8 +202,7 @@ export class ProcessRunSupervisor {
       const processAgentRuns = agentRunManager;
       const metadataService = new AgentRunMetadataService(memoryDir);
       const historyCatalogService = new AgentRunHistoryCatalogService(memoryDir, {
-        agentDefinitionService: input.agentDefinitionService,
-        agentRunManager,
+        agentDefinitionService: input.agentDefinitionService, agentRunManager, orgCatalog: () => agentOrgRunHistoryCatalogService,
       });
       const agentRunIdentityAllocator = new AgentRunIdentityAllocator({
         agentDefinitionService: input.agentDefinitionService,
@@ -305,8 +303,8 @@ export class ProcessRunSupervisor {
           getActiveRun: (agentRunId) => processAgentRuns.getActiveRun(agentRunId),
           activateRunAgent: (agentRunId, activation) => lifecycleService.activateRunAgent(agentRunId, activation),
           terminateRunAgent: (agentRunId) => lifecycleService.terminateRunAgent(agentRunId),
-          checkAutomaticRuntimeSwitch: (input) => lifecycleService.checkAutomaticRuntimeSwitch(input),
-          switchRuntimeAutomatically: (input) => lifecycleService.switchRuntimeAutomatically(input),
+          checkInPlaceRuntimeSwitch: (input) => lifecycleService.checkInPlaceRuntimeSwitch(input),
+          switchRuntimeInPlace: (input) => lifecycleService.switchRuntimeInPlace(input),
           readMetadata: (agentRunId) => metadataService.readMetadata(agentRunId),
         },
         rootDependencies: {

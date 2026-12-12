@@ -81,6 +81,23 @@ describe("pairing within one file (contract §3.4–§3.5)", () => {
   });
 });
 
+describe("a failed turn in the journal (autobyteus-83 SR-009)", () => {
+  it("a turn_failure raw trace shows as one \"Record (turn_failure)\" line with the runtime's message, so a model switched in reads that the previous one failed", () => {
+    const builder = new RecordBuilder();
+    const records = [
+      builder.user("Write it"),
+      builder.record("turn_failure", { content: "You've hit your usage limit. Try again later.", errorCode: "RUNTIME_ERROR", errorKind: "usage_limit",
+        runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" }),
+    ];
+    const rendering = render(RuntimeKind.CODEX_APP_SERVER, records);
+    expect(rendering.renderedRecordCount + rendering.omittedRecordCount).toBe(records.length);
+    expect(comparableLines(rendering.markdown)).toEqual([
+      "User: Write it",
+      "Record (turn_failure): You've hit your usage limit. Try again later.",
+    ]);
+  });
+});
+
 describe("REQ-W2 nothing lost silently (AC-W2)", () => {
   it("rendered + intentionally omitted records = source records", () => {
     const builder = new RecordBuilder();

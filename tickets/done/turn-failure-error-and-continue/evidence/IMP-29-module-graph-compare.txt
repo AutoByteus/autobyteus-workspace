@@ -1,0 +1,39 @@
+# IMP-29 module graph of autobyteus-server-ts/src: origin/personal 5fb7eccc55 vs branch HEAD bdb19d4a0b
+# Command: node IMP-18-module-graph-compare.cjs <git archive of origin/personal src> <git archive of HEAD src> depth1 | depth2   (compare script runs IMP-04-module-graph.cjs on each tree)
+# Commit: bdb19d4a0b; Environment: Linux 6.12.54-linuxkit, node v22.23.5, root; Date: 2026-12-11T07:52:44Z; Check ID: IMP-29
+# Look for: depth1 'NEW two-way pairs: []'; depth2 any new pair must be judged
+
+depth1: files base 2318 branch 2331; module edges base 747 branch 749; two-way pairs base 82 branch 82
+NEW two-way pairs: []
+removed two-way pairs: []
+new module edges (2):
+   api/websocket -> agent-execution    e.g. api/websocket/index.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+   remote-collaboration -> config    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts
+
+depth2: files base 2318 branch 2331; module edges base 1899 branch 1921; two-way pairs base 114 branch 116
+NEW two-way pairs: ["agent-collaboration/execution <-> agent-execution/turn-failures","agent-execution/domain <-> agent-execution/turn-failures"]
+removed two-way pairs: []
+new module edges (22):
+   agent-collaboration/execution -> agent-execution/turn-failures    e.g. agent-collaboration/execution/backends/configured-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/domain -> agent-execution/turn-failures    e.g. agent-execution/domain/agent-run.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/events -> agent-execution/turn-failures    e.g. agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/services -> agent-execution/turn-failures    e.g. agent-execution/services/agent-run-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/turn-failures -> agent-execution/domain    e.g. agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/continue-notice-text.ts
+   agent-execution/turn-failures -> agent-execution/input    e.g. agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/agent-run-input-contract.ts
+   agent-execution/turn-failures -> agent-collaboration/execution    e.g. agent-execution/turn-failures/failed-turn-continuation.ts -> agent-collaboration/execution/services/live-agent-roots.ts
+   agent-execution/turn-failures -> runtime-management    e.g. agent-execution/turn-failures/failed-turn-continuation.ts -> runtime-management/runtime-kind-enum.ts
+   agent-memory/store -> agent-execution/domain    e.g. agent-memory/store/external-runtime-memory-writer.ts -> agent-execution/domain/agent-run-event.ts
+   agent-org-execution/container -> agent-execution/turn-failures    e.g. agent-org-execution/container/org-view-composition.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/domain -> agent-execution/turn-failures    e.g. agent-team-execution/domain/team-agent-status.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/local -> agent-execution/turn-failures    e.g. agent-team-execution/local/flat-team-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/services -> agent-execution/turn-failures    e.g. agent-team-execution/services/member-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   api/websocket -> agent-execution/turn-failures    e.g. api/websocket/index.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+   compositions -> agent-execution/turn-failures    e.g. compositions/build-studio-server.ts -> agent-execution/turn-failures/turn-failure-claims.ts
+   compositions -> agent-execution/input    e.g. compositions/live-agent-root-of.ts -> agent-execution/input/post-as-notice.ts
+   remote-collaboration/inbound -> config    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts
+   remote-collaboration/inbound -> agent-memory/services    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> agent-memory/services/agent-memory-location-service.ts
+   remote-collaboration/inbound -> agent-execution/turn-failures    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   run-events/listeners -> agent-execution/turn-failures    e.g. run-events/listeners/usage-limit-switch-listener.ts -> agent-execution/turn-failures/turn-failure-claims.ts
+   run-history/services -> agent-execution/turn-failures    e.g. run-history/services/team-run-history-service.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   services/agent-streaming -> agent-execution/turn-failures    e.g. services/agent-streaming/agent-org-stream-handler.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+

@@ -79,7 +79,7 @@ const snapshotPayload = (team: ReturnType<typeof buildTestTeamContext>, baseChan
     trigger: null,
     tool_name: null,
     error_message: null,
-    error_details: null, background_tasks_running: 0,
+    error_details: null, background_tasks_running: 0, last_turn_failed: false,
     recoverableBlock: null,
   })),
 });
@@ -100,7 +100,7 @@ const statusPayload = (changeSequence: number, agentRunId: string, status: strin
   trigger: null,
   tool_name: null,
   error_message: null,
-  error_details: null, background_tasks_running: 0,
+  error_details: null, background_tasks_running: 0, last_turn_failed: false,
     recoverableBlock: null,
 });
 
@@ -212,7 +212,7 @@ describe('TeamStreamingService current AgentRun event dispatch', () => {
       trigger: null,
       tool_name: null,
       error_message: null,
-      error_details: null, background_tasks_running: 0,
+      error_details: null, background_tasks_running: 0, last_turn_failed: false,
     recoverableBlock: null,
     });
 

@@ -66,3 +66,12 @@ export const stripPlatformInputPreface = (content: string, preface: PlatformInpu
   const prefix = `${preface.content}\n\n`;
   return content.startsWith(prefix) ? content.slice(prefix.length) : preface.originalContent;
 };
+
+/**
+ * Whether a platform notice is shown with its input (autobyteus-83 REQ-011, "Show the full message"): a notice the
+ * conversation shows no row for of its own (`recordAsNotice === false`: today the runtime hand-over, whose marker is its one
+ * row) that rode on an input with content of its own. The one rule for every writer of an input's row: the live row, the
+ * stored external-runtime trace and the stored native trace. The text shown is the notice's `content`.
+ */
+export const prefaceShownWithInput = (fields: Readonly<{ recordAsNotice?: boolean; originalContent: string | null }>): boolean =>
+  fields.recordAsNotice === false && fields.originalContent !== null;

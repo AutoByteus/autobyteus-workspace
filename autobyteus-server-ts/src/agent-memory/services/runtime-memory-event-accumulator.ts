@@ -1,6 +1,7 @@
 import { normalizeAcceptedInputIdentity } from "@autobyteus/agent-presentation-contracts";
 import type { AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
+import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 import type { ExternalRuntimeMemoryWriter } from "../store/external-runtime-memory-writer.js";
 import type { ToolTraceLifecycleGroup } from "autobyteus-ts/memory/tool-trace-lifecycle-index.js";
 import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
@@ -16,6 +17,7 @@ import { RuntimeToolTraceSequencer } from "./runtime-tool-trace-sequencer.js";
 import {
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
+  FAILED_TURN_CONTINUE_SENDER_ID,
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
   MODEL_ROUTER_REQUEST_SENDER_ID,
   RESTART_RESUME_NOTICE_SENDER_ID,
@@ -37,6 +39,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
+  // autobyteus-83: the notice the user's Continue posts; its row is in the run's history ("Continued after an error").
+  FAILED_TURN_CONTINUE_SENDER_ID,
   // autobyteus-677 S-3: a delegation's work packet, recorded as the delegated run's "New task" notice.
   TASK_DELEGATION_NOTICE_SENDER_ID,
 ]);
@@ -98,6 +102,8 @@ export class RuntimeMemoryEventAccumulator {
       senderId: agent ? asString(event.payload.sender_agent_id) : null,
       // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is.
       peerOwnerNode: agent ? null : asString(event.payload.sender_peer_node),
+      // autobyteus-83 REQ-011: the hand-over the runtime read in front of this input, kept on its trace.
+      preface: asString(event.payload.preface),
       ...normalizeAcceptedInputIdentity({ messageId: event.payload.message_id, dedupeKey: event.payload.dedupe_key }),
     });
   }
@@ -122,6 +128,9 @@ export class RuntimeMemoryEventAccumulator {
         return;
       case AgentRunEventType.SEGMENT_END:
         this.endSegment(event);
+        return;
+      case AgentRunEventType.TURN_FAILED:
+        this.recordTurnFailure(event);
         return;
       case AgentRunEventType.TURN_COMPLETED:
         this.completeTurn(event);
@@ -195,14 +204,32 @@ export class RuntimeMemoryEventAccumulator {
     if (turnId && id) this.flushSegment(this.segmentKey(turnId, id), event.eventType);
   }
 
+  /**
+   * A failed turn (autobyteus-83 SR-009): the turn's open segments are written first, then its `turn_failure` record, so the
+   * record follows every assistant and reasoning record of its turn (the open-failure reader relies on that order). A second
+   * event of the same turn (the usage-limit classification found afterwards) appends a second record; a reader takes the
+   * latest of a turn.
+   */
+  private recordTurnFailure(event: AgentRunEvent): void {
+    const failure = readTurnFailedPayload(event);
+    if (!failure) {
+      console.warn(`[RuntimeMemoryEventAccumulator] run '${this.input.runId}' published an invalid TURN_FAILED event; it is not stored.`);
+      return;
+    }
+    this.flushTurnSegments(failure.turn_id, AgentRunEventType.TURN_COMPLETED);
+    this.input.writer.appendTurnFailure(failure, event.occurredAt);
+  }
+
+  private flushTurnSegments(turnId: string, sourceEvent: string): void {
+    for (const segment of [...this.segments.values()]) {
+      if (segment.turnId === turnId) this.flushSegment(segment.id, sourceEvent);
+    }
+  }
+
   private completeTurn(event: AgentRunEvent): void {
     const turnId = extractTurnId(event.payload);
     if (!turnId) return;
-    for (const segment of [...this.segments.values()]) {
-      if (segment.turnId === turnId) {
-        this.flushSegment(segment.id, event.eventType);
-      }
-    }
+    this.flushTurnSegments(turnId, event.eventType);
     this.toolTraceSequencer.completeTurn(turnId);
     if (this.activeTurnId === turnId) this.activeTurnId = null;
   }
@@ -289,6 +316,7 @@ export class RuntimeMemoryEventAccumulator {
       senderId,
       // The notice's one id (autobyteus-526), so the conversation shows it once beside its live copy.
       messageId: asString(event.payload.message_id) ?? undefined,
+      preface: asString(event.payload.preface),
       sourceEvent: event.eventType,
       ts: extractTimestamp(event.payload),
     });

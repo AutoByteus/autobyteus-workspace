@@ -1,0 +1,48 @@
+# IMP-57 server-focused-unit-and-architecture
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/compositions tests/unit/agent-collaboration tests/unit/run-events tests/unit/services/agent-streaming tests/unit/agent-org-execution tests/unit/remote-collaboration tests/unit/agent-execution tests/architecture --maxWorkers=2 --testTimeout=180000 --hookTimeout=180000 --no-watch)
+# commit:   5515538c62 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T12:58:18Z .. 2026-12-11T13:07:15Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-57-server-focused-unit-and-architecture.full.log (6797 lines; not committed, excerpt below)
+
+test-owned exact retry receipt {"first":{"accepted":false,"code":"RUNTIME_COMMAND_FAILED","message":"Failed to terminate run for runtime 'codex_app_server': AggregateError: Codex exact thread cleanup failed."},"retry":{"accepted":true},"sameThread":"owned-thread-1","sameTurn":"owned-thread-1-turn","facts":[{"kind":"admitted"},{"kind":"forwarded","dispatchKind":"start_turn","turnId":"owned-thread-1-turn","acceptedAt":"2026-12-11T12:58:38.825Z"},{"kind":"turn_associated","turnId":"owned-thread-1-turn"},{"kind":"interrupted","turnId":"owned-thread-1-turn"}]}
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+ Test Files  369 passed | 4 skipped (373)
+      Tests  3565 passed | 8 skipped (3573)
+...
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-image-input-live.test.ts (1 test | 1 skipped)
+stdout | tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:89316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts (2 tests | 2 skipped)
+stdout | tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:89324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-production-live.test.ts (2 tests | 2 skipped)
+stdout | tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:89333) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/unit/agent-execution/backends/antigravity/agy-restore-live.test.ts (1 test | 1 skipped)
+
+ Test Files  369 passed | 4 skipped (373)
+      Tests  3565 passed | 8 skipped (3573)
+   Start at  12:58:18
+   Duration  536.14s (transform 23.15s, setup 20.18s, import 295.61s, tests 153.37s, environment 26ms)

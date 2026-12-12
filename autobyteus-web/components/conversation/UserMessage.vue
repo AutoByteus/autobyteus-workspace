@@ -27,6 +27,7 @@
           class="rounded bg-sky-50 px-1 py-0.5 font-medium text-sky-800 ring-1 ring-inset ring-sky-200"
           data-test="user-message-mention"
         >@{{ part.value }}</span><template v-else>{{ part.value }}</template></template></div>
+        <FullMessageToggle :preface="message.preface" :text="message.text" />
 
         <p v-if="message.pendingInput && message.pendingInput.state !== 'forwarded'" role="status" class="mt-2 text-xs text-amber-700">
           {{ message.pendingInput.state === 'held' ? $t('workspace.components.conversation.UserMessage.compaction_held') : $t('workspace.components.conversation.UserMessage.queued') }}
@@ -83,6 +84,7 @@ import { contextAttachmentPresentation } from '~/utils/contextFiles/contextAttac
 import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
 import { presentSentUserMessage, splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
 import SkillRequestChips from '~/components/conversation/SkillRequestChips.vue';
+import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachmentThumbnail.vue';
 import PersonAvatar from '~/components/common/PersonAvatar.vue';
 import { useLocalization } from '~/composables/useLocalization';

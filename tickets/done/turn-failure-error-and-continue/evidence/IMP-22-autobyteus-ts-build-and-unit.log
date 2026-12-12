@@ -1,0 +1,39 @@
+# IMP-22 autobyteus-ts-build-and-unit
+# command:  (cd autobyteus-ts && node_modules/.bin/tsc -p tsconfig.build.json --noEmit && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit --no-watch --maxWorkers=2)
+# commit:   aa64de5dba (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T07:05:44Z .. 2026-12-11T07:07:19Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-22-autobyteus-ts-build-and-unit.full.log (2660 lines; not committed, excerpt below)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+ Test Files  1 failed | 325 passed (326)
+      Tests  2 failed | 2354 passed (2356)
+...
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-JajY5O",
++   "outputFile": "/tmp/autobyteus-background-tasks/7ac1963a-7709-4b81-b3d6-1e3777a2de64/call-1796972751125-24852.log",
++   "pid": 24862,
++   "status": "running",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:200:89
+    198|     fs.chmodSync(inaccessibleRoot, 0o600);
+    199|     try {
+    200|       await expect(runBash(context, 'echo should-not-start', inaccessi…
+       |                                                                                         ^
+    201|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    202|       expect(startSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 325 passed (326)
+      Tests  2 failed | 2354 passed (2356)
+   Start at  07:05:50
+   Duration  89.84s (transform 5.45s, setup 7.58s, import 58.06s, tests 31.89s, environment 23ms)

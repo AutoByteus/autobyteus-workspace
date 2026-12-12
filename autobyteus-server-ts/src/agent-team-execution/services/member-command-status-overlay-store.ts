@@ -8,6 +8,7 @@ import {
   type TeamAgentStatusSnapshot,
 } from "../domain/team-agent-status.js";
 import type { TeamRunEvent } from "../domain/team-run-event.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 export class MemberCommandStatusOverlayStore {
   private readonly statuses = new Map<string, TeamAgentStatusDetails>();
@@ -25,6 +26,8 @@ export class MemberCommandStatusOverlayStore {
     const details = createTeamAgentStatusDetails({
       status: input.status,
       backgroundTasksRunning: 0, // a member command overlay: no run activity yet
+      // A live status repeats `status === "error"` (autobyteus-83 SR-006): a command that failed to start (DEC-011).
+      lastTurnFailed: turnFailedOf(input.status, null),
       trigger: "member_command",
       errorMessage: input.errorMessage ?? null,
     });
@@ -52,6 +55,7 @@ export class MemberCommandStatusOverlayStore {
       details: createTeamAgentStatusDetails({
         status: fallback.status,
         backgroundTasksRunning: fallback.background_tasks_running,
+        lastTurnFailed: fallback.last_turn_failed,
       }),
     });
   }

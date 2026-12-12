@@ -3,6 +3,8 @@ import {
   type AgentRunEvent,
 } from "../../../domain/agent-run-event.js";
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
+import { turnFailedEvent } from "../../../domain/turn-failure-payload.js";
+import { turnFailedOf } from "../../../turn-failures/turn-failure-records.js";
 import {
   buildAgentStatusPayload,
   normalizeAgentApiStatus,
@@ -34,28 +36,56 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
     for (const event of input.events) {
       if (event.eventType === AgentRunEventType.AGENT_STATUS) {
         state.observeExplicitStatus(normalizeAgentApiStatus(event.payload.status));
-        output.push(this.buildStatusEvent(input.runContext.runId, state));
+        output.push(this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir));
         continue;
       }
 
+      // A failure comes before the event that triggers it, so it is queued for storing before the event that ends the
+      // turn reaches the stream sequence (autobyteus-83 DS-002/DS-003).
+      const failures = this.failuresOf(input, state, event);
+
       if (TERMINAL_EVENT_TYPES.has(event.eventType)) {
-        output.push(event);
+        output.push(...failures, event);
         if (event.eventType === AgentRunEventType.ERROR) {
           state.observeError(resolveAgentRunErrorEvidence(event));
         } else {
           state.observeEvent(event);
         }
-        output.push(this.buildStatusEvent(input.runContext.runId, state));
+        output.push(this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir));
         continue;
       }
 
       state.observeEvent(event);
-      output.push(this.buildStatusEvent(input.runContext.runId, state), event);
+      output.push(...failures, this.buildStatusEvent(input.runContext.runId, state, input.runContext.config.memoryDir), event);
     }
     return output;
   }
 
-  buildStatusEvent(runId: string, state: Pick<AgentTurnLifecycleState, "status" | "recoverableBlock" | "backgroundTasksRunning">): AgentRunEvent {
+  /** The `TURN_FAILED` events this event makes (`AgentTurnFailures`); a new failure opens in the lifecycle state. */
+  private failuresOf(
+    input: AgentRunEventTransformerInput,
+    state: AgentTurnLifecycleState,
+    event: AgentRunEvent,
+  ): AgentRunEvent[] {
+    const { runtimeKind, llmModelIdentifier } = input.runContext.config;
+    const observed = state.failures.observe({
+      event,
+      activeTurnId: state.failableTurnId,
+      turnEnded: (turnId) => state.hasTurnCompleted(turnId),
+      launch: { runtimeKind, llmModelIdentifier },
+    });
+    return observed.map(({ failure, classification }) => {
+      if (!classification) state.declareTurnFailure(failure.turn_id);
+      return turnFailedEvent(input.runContext.runId, failure);
+    });
+  }
+
+  /** `memoryDir` is the run's: where a run that is not live reads whether its latest failure is open (`turnFailedOf`). */
+  buildStatusEvent(
+    runId: string,
+    state: Pick<AgentTurnLifecycleState, "status" | "recoverableBlock" | "backgroundTasksRunning">,
+    memoryDir: string | null,
+  ): AgentRunEvent {
     const status = state.status;
     return {
       eventType: AgentRunEventType.AGENT_STATUS,
@@ -63,6 +93,7 @@ export class LifecycleStatusEventTransformer implements AgentRunEventTransformer
       payload: buildAgentStatusPayload({
         status,
         backgroundTasksRunning: state.backgroundTasksRunning,
+        lastTurnFailed: turnFailedOf(status, memoryDir),
         agentId: runId,
         recoverableBlock: state.recoverableBlock,
       }),

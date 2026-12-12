@@ -729,12 +729,13 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
       const copyId = result.target_agent_run_id as string;
       runIds.push(copyId);
       // The work packet is the worker's own first (automatic) input; its provider fails before any reply, so only the
-      // packet is ever recorded, as PRB-01's reproduction read on the user's real runs.
+      // packet and the failure are ever recorded, as PRB-01's reproduction read on the user's real runs (autobyteus-83:
+      // a failed turn leaves its one `turn_failure` record).
       await until(() => activeRecords(copyId).some((record) => record.trace_type === "system_task_notification" && record.sender_id === "system.task_delegation"),
         `${label}: worker's work packet recorded`, 60_000);
       await wait(800); // the failed first turn settles; nothing further is written
       const packetOnly = activeRecords(copyId);
-      expect(packetOnly.map((record) => record.trace_type), `${label}: only the work packet is saved`).toEqual(["system_task_notification"]);
+      expect(packetOnly.map((record) => record.trace_type), `${label}: only the work packet and the turn's failure are saved`).toEqual(["system_task_notification", "turn_failure"]);
       expect(packetOnly[0]).toMatchObject({ sender_id: "system.task_delegation" });
       return copyId;
     };
@@ -746,7 +747,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     const sameRuntimeCopy = await delegateTaskOnlyWorker("same-runtime");
     await talk(sameRuntimeCopy, "Continue", "same-runtime: the worker continues on its own runtime");
     const afterContinue = activeRecords(sameRuntimeCopy);
-    expect(afterContinue.map((record) => record.trace_type), "no refusal, no fresh start: the saved session resumed").toEqual(["system_task_notification", "user", "assistant"]);
+    expect(afterContinue.map((record) => record.trace_type), "no refusal, no fresh start: the saved session resumed").toEqual(["system_task_notification", "turn_failure", "user", "assistant"]);
     expect(afterContinue.at(-1)).toMatchObject({ trace_type: "assistant", content: "RESUMED_TURN_OK" });
     expect(await metadata(sameRuntimeCopy)).toMatchObject({ runtimeKind: AGY });
 
@@ -769,7 +770,7 @@ describe.runIf(ENABLED)("agent runtime switch, native runtime and stopped-run se
     expect(active[0], "the marker opens the new native session").toMatchObject({ trace_type: "system_task_notification", correlation_id: key,
       content: expect.stringMatching(/^Agent runtime changed from Antigravity CLI \(.+\) to AutoByteus \(.+\)\.$/) });
     const archived = readRaw(path.join(runDir(switchCopy), "raw_traces_000001.jsonl"));
-    expect(archived.map((record) => record.trace_type), "the work packet is archived behind the marker, not lost").toEqual(["system_task_notification"]);
+    expect(archived.map((record) => record.trace_type), "the work packet and the failure are archived behind the marker, not lost").toEqual(["system_task_notification", "turn_failure"]);
     expect(archived[0]).toMatchObject({ sender_id: "system.task_delegation" });
     const committed = await metadata(switchCopy);
     expect(committed).toMatchObject({ runtimeKind: NATIVE, platformAgentRunId: expect.any(String) });

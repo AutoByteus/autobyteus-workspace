@@ -306,6 +306,54 @@ describe('AgentStreamingService', () => {
         expect(mockAgentContext.state.currentStatus).toBe(AgentStatus.Idle);
     });
 
+    describe('Continue on a failed turn (autobyteus-83)', () => {
+        const openService = (state: string, bound = true) => {
+            const callbacks = new Map<string, (payload?: any) => void>();
+            const wsClient = {
+                state, connect: vi.fn(), disconnect: vi.fn(), send: vi.fn(), off: vi.fn(),
+                on: vi.fn((event: string, callback: (payload?: any) => void) => callbacks.set(event, callback)),
+            } as any;
+            const opened = new AgentStreamingService('ws://localhost:8000/ws/agent', { wsClient });
+            opened.connect('run-1', mockAgentContext);
+            if (bound) callbacks.get('onMessage')?.(JSON.stringify({ type: 'CONNECTED', payload: {} }));
+            return { opened, wsClient, callbacks };
+        };
+
+        it('sends CONTINUE_TURN with the failed turn and, when a model was picked, the model to switch to first', () => {
+            const { opened, wsClient } = openService('connected');
+            opened.continueTurn('turn-9', null);
+            opened.continueTurn('turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' });
+            expect(wsClient.send.mock.calls.map(([frame]: [string]) => JSON.parse(frame))).toEqual([
+                { type: 'CONTINUE_TURN', payload: { turn_id: 'turn-9', switch_to: null } },
+                { type: 'CONTINUE_TURN', payload: { turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5' } } },
+            ]);
+        });
+
+        it('throws when the stream is not ready, so the card can say nothing changed', () => {
+            const { opened, wsClient } = openService('connecting', false);
+            expect(() => opened.continueTurn('turn-9', null)).toThrow(/not ready/);
+            expect(wsClient.send).not.toHaveBeenCalled();
+        });
+
+        it('folds the answer into the failed turn\'s card', () => {
+            const { callbacks } = openService('connected');
+            mockConversation.messages.push({ type: 'ai', text: '', isComplete: true, timestamp: new Date(), segments: [{
+                type: 'turn_failure', turnId: 'turn-9', code: 'X', message: 'm', errorKind: null, runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt', pending: 'continue', refusal: null, continued: false,
+            }] });
+            callbacks.get('onMessage')?.(JSON.stringify({ type: 'CONTINUE_TURN_RESULT', payload: { agent_run_id: 'run-1', turn_id: 'turn-9', outcome: 'accepted', reason: null } }));
+            expect(mockConversation.messages[0].segments[0]).toMatchObject({ pending: null, continued: true });
+        });
+
+        it('a status frame carries the open failure into the run\'s state', () => {
+            const { callbacks } = openService('connected');
+            callbacks.get('onMessage')?.(JSON.stringify({ type: 'AGENT_STATUS', payload: { recoverableBlock: null, status: 'offline', background_tasks_running: 0, last_turn_failed: true } }));
+            expect(mockAgentContext.state.currentStatus).toBe(AgentStatus.Offline);
+            expect(mockAgentContext.state.lastTurnFailed).toBe(true);
+            callbacks.get('onMessage')?.(JSON.stringify({ type: 'AGENT_STATUS', payload: { recoverableBlock: null, status: 'running', background_tasks_running: 0, last_turn_failed: false } }));
+            expect(mockAgentContext.state.lastTurnFailed).toBe(false);
+        });
+    });
+
     it('reports every SEND_MESSAGE ack to onSendMessageCommandAck and still projects it', () => {
         const callbacks = new Map<string, (payload?: any) => void>();
         const wsClient = {

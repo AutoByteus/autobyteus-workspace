@@ -43,6 +43,7 @@ const stableAgent = (
   summary: 'Team task summary',
   lastActivityAt: '2026-06-30T00:00:00.000Z',
   currentStatus: AgentStatus.Idle,
+  lastTurnFailed: false,
   isActive: true,
   deleteLifecycle: 'READY',
   children: [],
@@ -60,7 +61,7 @@ const rootRow = (children: TeamMemberTreeRow[], teamRunId = 'team-run-1'): TeamM
   workspaceRootPath: '/ws/a',
   summary: 'Team task summary',
   lastActivityAt: '2026-06-30T00:00:00.000Z',
-  currentStatus: null,
+  currentStatus: null, lastTurnFailed: false,
   isActive: true,
   deleteLifecycle: 'READY',
   children,
@@ -128,7 +129,7 @@ const delegatedTeam = (teamRunId: string, under: string, address: string, member
 /** Each run's own state as its node answered it (SR-083, SR-086 G-A4): an agent's status, a team run's own. */
 const answerStatuses = (runs: Record<string, string>, agents: Record<string, string> = {}) => useRunStatusStore().apply({ type: 'RUN_STATUS_SNAPSHOT', payload: {
   runs: Object.entries(runs).map(([runId, status]) => ({ kind: runId.includes('team') ? 'agent_team' : 'agent', runId, answer: 'ok', lastActivityAt: null, node: null,
-    status: status as never, backgroundTasksRunning: 0, agents: Object.entries(agents).map(([agentRunId, agentStatus]) => ({ agentRunId, status: agentStatus as never, backgroundTasksRunning: 0 })) })) } });
+    status: status as never, backgroundTasksRunning: 0, lastTurnFailed: false, agents: Object.entries(agents).map(([agentRunId, agentStatus]) => ({ agentRunId, status: agentStatus as never, backgroundTasksRunning: 0 , lastTurnFailed: false})) })) } });
 
 const mountSubject = (options: {
   treeRows?: RunTreeRowDto[];

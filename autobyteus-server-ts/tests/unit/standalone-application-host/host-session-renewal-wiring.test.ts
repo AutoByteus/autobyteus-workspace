@@ -22,6 +22,7 @@ import {
 } from "../../helpers/session-renewal-wiring.js";
 import { stubAgentToolMcpSessionAuthorities } from "../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { NO_APPLICATION_HOST } from "../../helpers/run-routing-fakes.js";
+import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
 
 vi.mock("../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -48,6 +49,7 @@ describe("the standalone application host: a lost Claude session", () => {
     const teamChangeNotices = new TeamChangeNoticeSource();
     return createProcessRunSupervisor({
       memoryDir: path.join(root, "memory"),
+      memoryRecorder: new AgentRunMemoryRecorder(),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
       agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,

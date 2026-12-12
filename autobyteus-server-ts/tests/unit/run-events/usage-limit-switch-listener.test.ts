@@ -5,8 +5,8 @@ import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-noti
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
+import { CONTINUE_TEXT } from "../../../src/agent-execution/domain/continue-notice-text.js";
 import {
-  CONTINUE_TEXT,
   noFallbackText,
   UsageLimitSwitchListener,
   type SwitchAction,
@@ -23,8 +23,13 @@ const SUBJECT = { agentDefinitionId: "operator", agentName: "operator", agentDes
 const ROUTED: SwitchChoice = { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" }, chosenBy: "model_router",
   reason: "Claude worked well.", routerFailure: null };
 
+type Claim = { kind: "claimed"; turnId: string } | { kind: "already_continued" } | { kind: "not_continuable" };
 const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; outcomes: SwitchActionOutcome[]; idle: boolean; subject: typeof SUBJECT | null;
-  choose: () => Promise<SwitchChoice> }> = {}) => {
+  choose: () => Promise<SwitchChoice>; claim: Claim }> = {}) => {
+  // The run's open failed turn's one claim (autobyteus-83 DEC-016); by default the listener gets it.
+  const claimOpen = vi.fn(async () => input.claim ?? { kind: "claimed" as const, turnId: "turn-7" });
+  const markContinued = vi.fn(async () => undefined);
+  const release = vi.fn();
   const outcomes = [...(input.outcomes ?? [{ kind: "switched" }])];
   const switchAgentRuntime = vi.fn(async (_id: string, _action: SwitchAction) => outcomes.shift() ?? { kind: "switched" as const });
   const choose = vi.fn(input.choose ?? (async () => input.choice ?? ROUTED));
@@ -36,6 +41,7 @@ const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; out
     describeRun: async () => input.subject === undefined ? SUBJECT : input.subject,
     chooser: { choose },
     switcher: { switchAgentRuntime },
+    claims: { claimOpen, markContinued, release },
     nextIdle,
     exhaustion: { exhaustedNow: () => [
       { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", until: "2026-11-27T09:00:00.000Z", resetKnown: true },
@@ -45,7 +51,7 @@ const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; out
     records: { record },
     now: () => new Date("2026-11-25T06:43:05.000Z"),
   });
-  return { listener, switchAgentRuntime, choose, record, showNotice, nextIdle };
+  return { listener, switchAgentRuntime, choose, record, showNotice, nextIdle, claimOpen, markContinued, release };
 };
 
 describe("UsageLimitSwitchListener (DS-003)", () => {
@@ -58,7 +64,7 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
     expect(action.launch).toEqual({ runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: null });
     expect(action.cause).toEqual({ kind: "usage_limit", resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "model_router", reason: "Claude worked well." });
     expect(action.notice.content).toBe(CONTINUE_TEXT);
-    expect(CONTINUE_TEXT).toBe("Continue the task where you left off.");
+    expect(CONTINUE_TEXT).toBe("Continue the task where it was left off.");
     expect(action.notice.senderType).toBe(SenderType.SYSTEM);
     expect(action.notice.metadata).toMatchObject({ sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, message_id: expect.any(String),
       [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true });
@@ -73,6 +79,63 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
     expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",
       from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" },
       chosenBy: "model_router", reason: "Claude worked well.", routerFailure: null, outcome: "switched" });
+  });
+
+  describe("one claim per failed turn (autobyteus-83 DEC-016)", () => {
+    it("keeps the claim when its switch took: the failure is continued", async () => {
+      const f = listenerOf();
+      await f.listener.handle(EVENT);
+      expect(f.claimOpen).toHaveBeenCalledWith("run-1");
+      expect(f.markContinued).toHaveBeenCalledExactlyOnceWith("run-1", "turn-7");
+      expect(f.release).not.toHaveBeenCalled();
+    });
+
+    it("gives the claim back on every end that is not a switch, so the user's Continue still works", async () => {
+      for (const input of [
+        { choice: { kind: "no_fallback", routerFailure: null } as SwitchChoice },
+        { outcomes: [{ kind: "failed", reason: "no model" }] as SwitchActionOutcome[] },
+        { outcomes: [{ kind: "switched_not_posted", reason: "the continue message was not taken" }] as SwitchActionOutcome[] },
+        { outcomes: [{ kind: "already_switched" }] as SwitchActionOutcome[] },
+        { outcomes: [{ kind: "not_quiet" }, { kind: "not_quiet" }] as SwitchActionOutcome[] },
+        { subject: null },
+      ]) {
+        const f = listenerOf(input);
+        await f.listener.handle(EVENT);
+        expect(f.markContinued).not.toHaveBeenCalled();
+        expect(f.release).toHaveBeenCalledExactlyOnceWith("run-1", "turn-7");
+      }
+    });
+
+    it("gives the claim back when choosing throws", async () => {
+      const f = listenerOf({ choose: async () => { throw new Error("router unavailable"); } });
+      await expect(f.listener.handle(EVENT)).rejects.toThrow("router unavailable");
+      expect(f.release).toHaveBeenCalledExactlyOnceWith("run-1", "turn-7");
+      expect(f.markContinued).not.toHaveBeenCalled();
+    });
+
+    it("a failure the user already continued is left alone: nothing is chosen, switched or recorded", async () => {
+      const f = listenerOf({ claim: { kind: "already_continued" } });
+      await f.listener.handle(EVENT);
+      expect(f.choose).not.toHaveBeenCalled();
+      expect(f.switchAgentRuntime).not.toHaveBeenCalled();
+      expect(f.record).not.toHaveBeenCalled();
+      expect(f.markContinued).not.toHaveBeenCalled();
+    });
+
+    it("with no open failed turn recorded for the run, the switch goes on as it always did and touches no claim", async () => {
+      const f = listenerOf({ claim: { kind: "not_continuable" } });
+      await f.listener.handle(EVENT);
+      expect(f.switchAgentRuntime).toHaveBeenCalledOnce();
+      expect(f.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switched" }));
+      expect(f.markContinued).not.toHaveBeenCalled();
+      expect(f.release).not.toHaveBeenCalled();
+    });
+
+    it("Model Routing off: the failure is not claimed", async () => {
+      const f = listenerOf({ enabled: false });
+      await f.listener.handle(EVENT);
+      expect(f.claimOpen).not.toHaveBeenCalled();
+    });
   });
 
   it("a history choice stores no reason in the cause, but records it in C-2", async () => {

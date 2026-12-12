@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
@@ -73,7 +74,8 @@ const unreachable = remoteView.unreachable;
 /** The run's own stream lost its node and could not reconnect (autobyteus-738 D-2): the bar says so, the body stays. */
 const reachability = useAgentRunStreamReachabilityStore();
 const subjectLine = computed(() => mobileRunSubjectLine({
-  status: props.target.context.state.currentStatus, backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
+  status: displayedRunStatus(props.target.context.state.currentStatus, props.target.context.state.lastTurnFailed),
+  backgroundTasksRunning: props.target.context.state.backgroundTasksRunning,
   unreachable: unreachable.value || reachability.isNotReachable(props.target.context.state.runId), parentName: props.parentName, t,
 }));
 const dotClass = computed(() => subjectLine.value.dotClass);

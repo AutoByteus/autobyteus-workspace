@@ -31,7 +31,6 @@
     "ArchiveStoredAgentRunGroup": "runAdmin",
     "ArchiveStoredRun": "runAdmin",
     "ArchiveStoredTeamRun": "runAdmin",
-    "AvailableAgentRuntimes": "settings",
     "CancelAgentRuntimeSignIn": "settings",
     "CancelEmbeddingModelDownload": "settings",
     "CancelPairRequest": "peers",

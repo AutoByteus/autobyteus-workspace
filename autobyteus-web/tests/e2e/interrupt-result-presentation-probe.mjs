@@ -168,7 +168,7 @@ const sendJson = (socket, message) => socket.send(JSON.stringify(message));
 const sendTeamJson = (socket, message) => sendJson(socket, parseTeamStreamServerMessage(message));
 const agentStatus = (status) => ({
   type: 'AGENT_STATUS',
-  payload: { status, agent_id: 'browser-agent-run', recoverableBlock: null, background_tasks_running: 0 },
+  payload: { status, agent_id: 'browser-agent-run', recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
 });
 
 const startWsServer = async () => {
@@ -211,7 +211,7 @@ const startWsServer = async () => {
             trigger: null,
             tool_name: null,
             error_message: null,
-            error_details: null, background_tasks_running: 0,
+            error_details: null, background_tasks_running: 0, last_turn_failed: false,
             recoverableBlock: null,
           }],
           agent_input_states: [],
@@ -537,7 +537,7 @@ try {
       for (const socket of connections.team) {
         sendTeamJson(socket, { type: 'AGENT_STATUS', payload: {
           change_sequence: 1, agent_run_id: TEAM_MEMBER_RUN_ID, status: 'idle', trigger: null, tool_name: null,
-          error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
+          error_message: null, error_details: null, background_tasks_running: 0, last_turn_failed: false, recoverableBlock: null,
         } });
       }
       await page.locator('button[title="Send message"]').waitFor({ state: 'visible' });

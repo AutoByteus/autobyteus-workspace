@@ -51,6 +51,7 @@ import runSettingsMessages from './runSettings';
 import workspaceFolderMessages from './workspaceFolders';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
+import turnFailureMessages from './turnFailure';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const enMessages: TranslationCatalog = {
@@ -107,6 +108,7 @@ const enMessages: TranslationCatalog = {
   ...workspaceFolderMessages,
   ...agentPackageDefinitionsMessages,
   ...personalSettingsMessages,
+  ...turnFailureMessages,
 };
 
 export default enMessages;

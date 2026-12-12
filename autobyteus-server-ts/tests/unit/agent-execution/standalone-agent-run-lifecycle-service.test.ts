@@ -88,6 +88,7 @@ const harness = (input: {
   restoredCandidate?: ReturnType<typeof candidate>;
   recordRunStarted?: ReturnType<typeof vi.fn>;
   getCatalogRow?: ReturnType<typeof vi.fn>;
+  standingOf?: ReturnType<typeof vi.fn>;
   commitRunRuntimeSwitch?: ReturnType<typeof vi.fn>;
   validateModelConfig?: ReturnType<typeof vi.fn>;
   switching?: RuntimeSwitching | null;
@@ -107,7 +108,8 @@ const harness = (input: {
   const historyCatalogService = {
     recordRunStarted: input.recordRunStarted ?? vi.fn(async (input: StartedInput) => startedMetadata(input)),
     recordRunSummary: vi.fn(async () => undefined),
-    getCatalogRow: input.getCatalogRow ?? vi.fn(async () => ({ archivedAt: null })),
+    getCatalogRow: input.getCatalogRow ?? vi.fn(async () => ({ archivedAt: null })), // a person's Settings save of a stopped run
+    standingOf: input.standingOf ?? vi.fn(async () => "present"), // the automatic switch
     commitRunRuntimeSwitch: input.commitRunRuntimeSwitch ?? vi.fn(),
   };
   const workspaceManager = {

@@ -1,0 +1,173 @@
+Check ID: IMP-44
+Command: python3 /tmp/t83-mut.py   (copied as IMP-44-mutation-script.py)
+Commit: ab42c4f080 (the product code at HEAD; the working tree held only ticket documents)
+Environment: Linux 6.12.54-linuxkit, node v22.23.5, container root; vitest run with env -i, --maxWorkers=2
+Date: 2026-12-11T09:49:58Z (run started 2026-12-11 09:42 UTC)
+Result: 15 of 15 mutations CAUGHT (exit 1), 15 of 15 control runs exit 0; no source file left modified (git status shows ticket documents only). '# tree clean after: False' at the end is the ticket documents, not source.
+Full output follows.
+-----
+# commit ab42c4f080; tree clean before: False
+
+== M1: the live row shows the preface even when the input's notice is its own row (rule always true)
+   file: src/agent-execution/input/agent-run-input-rows.ts
+   tests: tests/unit/agent-execution/input-shown-preface.test.ts
+   control (unmutated): exit 0; Tests  10 passed (10)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 9 passed (10)
+     failing: shows nothing on an input whose notice is its own row, or that carried no notice 4ms
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the live row of an input that carried the hand-over > shows nothing on an input whose notice is its own row, or that carried no notice
+
+== M2: the external-runtime recorder drops the row's preface from the stored trace (both recorders)
+   file: src/agent-memory/services/runtime-memory-event-accumulator.ts
+   tests: tests/unit/agent-execution/input-shown-preface.test.ts
+   control (unmutated): exit 0; Tests  10 passed (10)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  3 failed | 7 passed (10)
+     failing: keeps it on an agent's message trace and replays it into the same row 4ms
+     failing: keeps it on the continue notice trace and replays it into the same row 3ms
+     failing: keeps the hand-over on the user trace and replays it into the same row 10ms
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps it on an agent's message trace and replays it into the same r
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps it on the continue notice trace and replays it into the same 
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps the hand-over on the user trace and replays it into the same 
+
+== M3: replay drops the stored preface of a user row
+   file: src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts
+   tests: tests/unit/agent-execution/input-shown-preface.test.ts tests/unit/run-history
+   control (unmutated): exit 0; Tests  383 passed | 1 skipped (384)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 65 passed (66) | Tests  2 failed | 381 passed | 1 skipped (384)
+     failing: keeps it on an agent's message trace and replays it into the same row 3ms
+     failing: keeps the hand-over on the user trace and replays it into the same row 11ms
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps it on an agent's message trace and replays it into the same r
+     failing: tests/unit/agent-execution/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps the hand-over on the user trace and replays it into the same 
+
+== M4: a failure can be claimed twice (the in-flight claim is no longer checked)
+   file: src/agent-execution/turn-failures/turn-failure-claims.ts
+   tests: tests/unit/agent-execution/turn-failures
+   control (unmutated): exit 0; Tests  47 passed (47)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 4 passed (5) | Tests  3 failed | 44 passed (47)
+     failing: a released claim can be taken again, and releasing another turn's claim changes nothing 3ms
+     failing: claims the open failure by its run, naming the turn it found 2ms
+     failing: one claim per failure: a second claim, from another client or Model Routing, is already continued 6ms
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts > TurnFailureClaims > a released claim can be taken again, and releasing another turn's claim changes nothing
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts > TurnFailureClaims > claims the open failure by its run, naming the turn it found
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts > TurnFailureClaims > one claim per failure: a second claim, from another client or Model Routing, is already continued
+
+== M5: the web's full message is empty (the toggle never has text)
+   file: utils/conversation/fullMessage.ts
+   tests: components/conversation/__tests__/UserMessage.spec.ts components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts components/conversation/segments/__tests__/InterAgentMessageSegment.spec.ts services/agentStreaming/__tests__/inputPreface.spec.ts
+   control (unmutated): exit 0; Tests  56 passed (56)
+   mutated: exit 1 (CAUGHT); Test Files  4 failed (4) | Tests  5 failed | 51 passed (56)
+     failing: InterAgentMessageSegment: Show the full message (autobyteus-83 REQ-011) > offers the preface then the message when the input carried one, and nothing otherwise 17ms
+     failing: Show the full message > assembles the preface, a blank line, then the row's own text; no preface, nothing to show 5ms
+     failing: Show the full message > is collapsed with its label until opened, and shows the assembled text 8ms
+     failing: SystemTaskNotificationSegment: Show the full message (autobyteus-83 REQ-011) > offers the preface, a blank line, then the notice's text, under the unchanged row 15ms
+     failing: UserMessage > shows the message as typed, with the hand-over it carried under "Show the full message"; a message without one has no toggle 16ms
+     failing: components/conversation/__tests__/UserMessage.spec.ts > UserMessage > shows the message as typed, with the hand-over it carried under "Show the full message"; a message without one has no toggle
+     failing: components/conversation/segments/__tests__/InterAgentMessageSegment.spec.ts > InterAgentMessageSegment: Show the full message (autobyteus-83 REQ-011) > offers the preface then the message when the inp
+     failing: components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts > SystemTaskNotificationSegment: Show the full message (autobyteus-83 REQ-011) > offers the preface, a blank line, then
+
+== M6: a stopped run whose latest turn failed reads Stopped, not Error (display rule ignores the flag)
+   file: utils/runStatusDisplay.ts
+   tests: utils/__tests__/runStatusDisplay.spec.ts utils/__tests__/runTreeDisplayRowsTurnFailed.spec.ts stores/__tests__/runStatusStoreTurnFailed.spec.ts
+   control (unmutated): exit 0; Tests  9 passed (9)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 2 passed (3) | Tests  1 failed | 8 passed (9)
+     failing: displayedRunStatus > an Offline run whose latest failure is open reads Error 6ms
+     failing: utils/__tests__/runStatusDisplay.spec.ts > displayedRunStatus > an Offline run whose latest failure is open reads Error
+
+== M7: the reader takes a switch marker and a system instruction for turn records (a failure is lost behind two switches)
+   file: src/agent-execution/turn-failures/turn-failure-records.ts
+   tests: tests/unit/agent-execution/turn-failures/turn-failure-records.test.ts tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts
+   control (unmutated): exit 0; Tests  36 passed (36)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed (2) | Tests  6 failed | 30 passed (36)
+     failing: a failure that survived two switches with no turn between is claimable (the archive walk) 18ms
+     failing: answers none for a run whose manifest is unreadable, with a warning that names the run's directory 9ms
+     failing: reads the failure back through two switches that left only markers after it (segments k, k+1 and the active file) 14ms
+     failing: sees a continue in the next runtime's file: T is continued, the new turn's failure open 11ms
+     failing: skips a switch marker and a system instruction as turn records 12ms
+     failing: takes a classification written into the next runtime's file: T stays open with usage_limit 9ms
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts > TurnFailureClaims > after a restart (nothing in memory: the answers come from the traces) > a failure that survived two switches 
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-records.test.ts > turn failure records > across runtime switches (the archive walk) > answers none for a run whose manifest is unreadable, with a 
+
+== M8: a continue notice in the next turn no longer marks the failure continued (restart answers 'not continuable')
+   file: src/agent-execution/turn-failures/turn-failure-records.ts
+   tests: tests/unit/agent-execution/turn-failures
+   control (unmutated): exit 0; Tests  47 passed (47)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 3 passed (5) | Tests  10 failed | 37 passed (47)
+     failing: R-18: a failure whose next turn began with the usage-limit notice of Model Routing's no-fallback is already continued 2ms
+     failing: UC-012, T classified before the Continue: the continue turn's failure is the open one 3ms
+     failing: UC-012, T2 fails and then T is classified: T2 is open, T is continued 1ms
+     failing: UC-012: the earlier failure is already continued and the continue turn's own failure is claimable 1ms
+     failing: a failure whose next turn began with a continue notice is already continued 5ms
+     failing: is continued by Model Routing's continue sender too 1ms
+     failing: late classification after a newer turn that succeeded: T stays continued, its card gets the usage-limit text 1ms
+     failing: open → continued by the user's Continue, among the next turn's records 7ms
+
+== M9: the accumulator writes the failure record before the turn's own segments
+   file: src/agent-memory/services/runtime-memory-event-accumulator.ts
+   tests: tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts
+   control (unmutated): exit 0; Tests  30 passed (30)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 29 passed (30)
+     failing: tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts > RuntimeMemoryEventAccumulator > a failed turn (autobyteus-83 SR-009) > writes the turn's own records first, then one turn_failure rec
+     failing: writes the turn's own records first, then one turn_failure record that holds the failure and the event's time 9ms
+
+== M10: a claim does not wait for the recorder's queue (a just-emitted failure is not yet written)
+   file: src/agent-execution/turn-failures/turn-failure-claims.ts
+   tests: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts
+   control (unmutated): exit 0; Tests  13 passed (13)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 12 passed (13)
+     failing: a claim waits for what the recorder was asked to write: a just-emitted failure is claimable 7ms
+     failing: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts > TurnFailureClaims > a claim waits for what the recorder was asked to write: a just-emitted failure is claimable
+
+== M11: the replay keeps every record of a turn as its own card (no fold by turn id)
+   file: src/run-history/projection/transformers/turn-failure-replay-placement.ts
+   tests: tests/unit/run-history/projection/turn-failure-replay.test.ts
+   control (unmutated): exit 0; Tests  8 passed (8)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  2 failed | 6 passed (8)
+     failing: a failure archived by a runtime switch replays once, with the classification the next runtime's file holds 13ms
+     failing: folds a turn's records by turn id: the latest wins and there is one card, in the turn's own group, not where the late record stands 6ms
+     failing: tests/unit/run-history/projection/turn-failure-replay.test.ts > a stored turn failure replays at the end of its turn > folds a turn's records by turn id: the latest wins and there is one card, in the 
+     failing: tests/unit/run-history/projection/turn-failure-replay.test.ts > a stored turn failure replays at the end of its turn > through the history provider over a real run directory > a failure archived by a 
+
+== M12: a native run's failure is not recorded (the failure-only listener drops it)
+   file: src/agent-memory/services/agent-run-memory-recorder.ts
+   tests: tests/unit/agent-memory/agent-run-memory-recorder.test.ts
+   control (unmutated): exit 0; Tests  10 passed (10)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  3 failed | 7 passed (10)
+     failing: appends a failure after the records the native runtime wrote, and a classification as a second record 3ms
+     failing: autobyteus: its own records are the native runtime's, so the recorder writes its failed turns only, and stops when detached 9ms
+     failing: future_runtime: its own records are the native runtime's, so the recorder writes its failed turns only, and stops when detached 3ms
+     failing: tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > a native runtime (autobyteus-83 SR-009) > appends a failure after the records the native runtime wrote, and a class
+     failing: tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > a native runtime (autobyteus-83 SR-009) > autobyteus: its own records are the native runtime's, so the recorder wri
+     failing: tests/unit/agent-memory/agent-run-memory-recorder.test.ts > AgentRunMemoryRecorder > a native runtime (autobyteus-83 SR-009) > future_runtime: its own records are the native runtime's, so the recorder
+
+== M13: the claim reads the recorder's folder, not the one its caller names (a not-started member is not continuable)
+   file: src/agent-execution/turn-failures/turn-failure-claims.ts
+   tests: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts tests/unit/services/agent-streaming/agent-org-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  99 passed (99)
+   mutated: exit 1 (CAUGHT); Test Files  4 failed (4) | Tests  14 failed | 85 passed (99)
+     failing: Continue posts the notice, and an accepted post marks the failure continued 8ms
+     failing: a notice the agent did not take gives the claim back: nothing changed, and Continue works again 2ms
+     failing: a post that throws gives the claim back and lets the error through 2ms
+     failing: a run the recorder has not attached (a Team member or Org unit that has not started) is claimed by the folder the caller names 6ms
+     failing: a second click answers already_continued and posts nothing more 2ms
+     failing: after a restart a failure whose next turn began with a continue notice answers already_continued and posts nothing 2ms
+     failing: continues a stopped member that has not started (no recorder attached) through the real claim, in the folder the handler resolved 16ms
+     failing: continues a stopped unit that has not started (no recorder attached) through the real claim, in the folder the Org resolved 12ms
+
+== M14: an offline run's flag is not its lifecycle state's open failure (the run reads no failure once it stops)
+   file: src/agent-execution/domain/agent-run.ts
+   tests: tests/unit/agent-execution/agent-run.test.ts
+   control (unmutated): exit 0; Tests  56 passed (56)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 55 passed (56)
+     failing: a run restored with its latest failure open reads error with the flag, and keeps the flag when it goes offline 15ms
+     failing: tests/unit/agent-execution/agent-run.test.ts > AgentRun last_turn_failed (autobyteus-83 SR-012) > a run restored with its latest failure open reads error with the flag, and keeps the flag when it goes
+
+== M15: the Switch form closes whenever a pending switch ends, a refusal too
+   file: components/conversation/segments/TurnFailureSegment.vue
+   tests: components/conversation/segments/__tests__/TurnFailureSegment.spec.ts
+   control (unmutated): exit 0; Tests  18 passed (18)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  2 failed | 16 passed (18)
+     failing: TurnFailureSegment (autobyteus-83 UI spec) > a refused switch keeps the form until Cancel, and an accepted one closes it with the buttons 15ms
+     failing: TurnFailureSegment (autobyteus-83 UI spec) > while a switch is pending both buttons are disabled and the form says "Switching…"; a refusal is one line on the card and the form stays open (TR-008) 18ms
+     failing: components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > TurnFailureSegment (autobyteus-83 UI spec) > a refused switch keeps the form until Cancel, and an accepted one closes it with th
+     failing: components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > TurnFailureSegment (autobyteus-83 UI spec) > while a switch is pending both buttons are disabled and the form says "Switching…";
+
+# tree clean after: False

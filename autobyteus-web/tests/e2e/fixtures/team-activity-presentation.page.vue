@@ -146,8 +146,8 @@ const historyGroups = computed<TeamRunHistoryDefinitionGroup[]>(() => [{
 const runStatus = useRunStatusStore();
 const runState = (teamRunId: string, alive: boolean) => {
   const status = alive ? memberStatus.value : AgentStatus.Offline;
-  return { kind: 'agent_team' as const, runId: teamRunId, answer: 'ok' as const, lastActivityAt: null, node: null, status, backgroundTasksRunning: 0,
-    agents: [{ agentRunId: `${teamRunId}-critic`, status, backgroundTasksRunning: 0 }] };
+  return { kind: 'agent_team' as const, runId: teamRunId, answer: 'ok' as const, lastActivityAt: null, node: null, status, backgroundTasksRunning: 0, lastTurnFailed: false,
+    agents: [{ agentRunId: `${teamRunId}-critic`, status, backgroundTasksRunning: 0, lastTurnFailed: false }] };
 };
 watch([memberStatus, activeRunIsActive], () => runStatus.apply({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs: [
   runState('team-run-active-browser', activeRunIsActive.value), runState('team-run-inactive-browser', false),

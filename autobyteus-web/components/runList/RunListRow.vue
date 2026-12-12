@@ -34,9 +34,9 @@
         @click="open"
       >
         <span class="inline-flex h-5 flex-shrink-0 items-center">
-          <StatusDot v-if="entry.kind === 'agent'" class="mr-1.5" :status="entry.run.currentStatus" :background-tasks-running="agentRunBackgroundTasks(entry.runId)" />
+          <StatusDot v-if="entry.kind === 'agent'" class="mr-1.5" :status="displayedRunStatus(entry.run.currentStatus, entry.run.lastTurnFailed)" :background-tasks-running="agentRunBackgroundTasks(entry.runId)" />
           <TeamAggregateStatusDot v-else-if="entry.kind === 'team'" class="mr-1.5" :status="teamRunStatus(entry.team)" :background-tasks-running="teamRunBackgroundTasks(entry.team)" />
-          <span v-else class="mr-1.5 h-2 w-2 rounded-full" :class="entry.isActive ? 'bg-emerald-500' : 'bg-gray-300'" :aria-label="t(entry.isActive ? 'workspace.agentOrg.history.running' : 'workspace.agentOrg.history.stopped')" />
+          <span v-else class="mr-1.5 h-2 w-2 rounded-full" :class="orgDotClass" :aria-label="t(orgStatusLabelKey)" />
         </span>
         <!-- Its definition's picture in the slot (autobyteus-669 W-5); else initials, the Team icon or the Org icon. -->
         <DefinitionAvatar
@@ -116,6 +116,9 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
+import { agentStatusDotClass } from '~/utils/workspaceStatusDotPresentation';
+import { AgentStatus } from '~/types/agent/AgentStatus';
 import { teamRowFocusOf } from '~/composables/useRunOpening'
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -125,7 +128,7 @@ import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vu
 import WorkspaceTeamExecutionTree from '~/components/workspace/history/WorkspaceTeamExecutionTree.vue'
 import AgentOrgRunMemberTree from '~/components/workspace/history/AgentOrgRunMemberTree.vue'
 import RunListRowActions from '~/components/runList/RunListRowActions.vue'
-import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus'
+import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus'
 import { formatRunLabel, formatTeamRunLabel } from '~/components/workspace/history/workspaceHistoryRunLabels'
 import type { WorkspaceHistoryAvatarBindings } from '~/components/workspace/history/workspaceHistorySectionContracts'
 import type { RunListSectionActions, RunListSectionState } from '~/components/runList/runListSectionContracts'
@@ -180,6 +183,11 @@ const orgTerminationError = computed(() => props.entry.kind === 'org' ? props.st
 // A listed run's own state is held while it is listed: a Team's status is its root's (SR-086 G-A4), and every run's last
 // activity is its node's (autobyteus-688 C-8).
 useHeldRunStates(() => [{ kind: props.entry.kind === 'team' ? 'agent_team' : props.entry.kind === 'org' ? 'agent_org' : 'agent', runId: props.entry.runId }])
+// An Org run's row reads Error while a unit's failure is open and none is working (autobyteus-83 DEC-021); else its liveness.
+const orgStatusLabelKey = computed(() => props.entry.kind === 'org' && agentOrgRunShowsError(props.entry.runId) ? 'workspace.agentOrg.history.error'
+  : props.entry.isActive ? 'workspace.agentOrg.history.running' : 'workspace.agentOrg.history.stopped')
+const orgDotClass = computed(() => orgStatusLabelKey.value === 'workspace.agentOrg.history.error' ? agentStatusDotClass(AgentStatus.Error)
+  : props.entry.isActive ? 'bg-emerald-500' : 'bg-gray-300')
 // The run's tree (SR-084) has rows under its own agent: it delegated runs that are still listed.
 const trees = useRunTreeStore()
 const hasDelegated = computed(() => props.entry.kind === 'agent' && trees.rowsOf({ kind: 'agent', runId: props.entry.runId }).length > 1)

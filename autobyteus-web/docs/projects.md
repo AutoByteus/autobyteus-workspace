@@ -341,8 +341,11 @@ A Task row and the Task page ("Assigned to") show the Task's **root**: the agent
 or team it was handed to, named from the delegated address (`release writer` for
 `/release_writer`; older assignments show "Agent" or "Team"), with the worker's
 own status, the left panel's dot and word: Running, Initializing, Idle, Error,
-Offline. A root that could not start shows **Couldn't start** with its error. A
-closed root (Task DONE or CANCELLED) is Offline with a muted name. There is no "Stopped".
+Offline. A root that is not live and whose latest turn failed (the failure still
+open) reads **Error**, not Offline (autobyteus-83; `displayedRunStatus`). A root that could not start shows
+**Couldn't start** with its error. A
+closed root (Task DONE or CANCELLED) is Offline with a muted name, whatever its last turn did: a closed Task's
+worker is finished work, not a run to continue. There is no "Stopped".
 
 One agent or team can hold several open Tasks (each given to it with `delegate_task`), so
 the same root can appear on several Task pages. Under a live root, the Task page's help

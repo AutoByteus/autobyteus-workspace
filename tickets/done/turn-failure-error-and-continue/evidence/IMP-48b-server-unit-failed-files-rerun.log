@@ -1,0 +1,114 @@
+# IMP-48b server-unit-failed-files-rerun
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/api/rest/user-file-routes.test.ts tests/unit/config/app-config.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/private-network/private-network-resolver.test.ts --no-watch --maxWorkers=1)
+# commit:   2ea5768bcb (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T12:28:57Z .. 2026-12-11T12:29:09Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-48b-server-unit-failed-files-rerun.full.log (1138 lines; not committed, excerpt below)
+
+     ✓ F3 uploaded media: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 26ms
+     ✓ F9 run file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 5ms
+     ✓ F10 team member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 5ms
+     ✓ F11 org member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+     ✓ F13 message reference, Team root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F14 message reference, Org root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F15 message reference, standalone root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+     ✓ F3 uploaded media: 206 for a Range, the ETag, 304 for it, and Cache-Control no-cache 1ms
+     ✓ F9 run file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F10 team member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F11 org member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F13 message reference, Team root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     ✓ F14 message reference, Org root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 3ms
+     ✓ F15 message reference, standalone root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+     × F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 5ms
+     ✓ F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+     × F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+     × F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+     ✓ F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     × F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+     × F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+     ✓ F13 message reference, Team root: 416 outside the file, 200 whole otherwise 1ms
+     ✓ F14 message reference, Org root: 416 outside the file, 200 whole otherwise 1ms
+     ✓ F15 message reference, standalone root: 416 outside the file, 200 whole otherwise 1ms
+     ✓ throws if AUTOBYTEUS_SERVER_HOST is missing 6ms
+     ✓ initializes base URL and sqlite db path when sqlite DB config is selected 3ms
+     ✓ ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone 2ms
+     ✓ retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged) 3ms
+     ✓ names the database by APP_ENV=development: development.db 2ms
+     ✓ names the database by APP_ENV=test: test.db 2ms
+     ✓ names the database by APP_ENV=production: production.db 2ms
+     ✓ names the database by APP_ENV=staging: production.db 2ms
+     ✓ publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR 2ms
+     ✓ refuses to set the retired location setting DATABASE_URL 2ms
+     ✓ refuses to set the retired location setting DB_TYPE 2ms
+     ✓ refuses to set the retired location setting AUTOBYTEUS_LOG_DIR 2ms
+     ✓ throws if getBaseUrl is called before initialize 0ms
+     ✓ sets custom app data dir when valid 1ms
+     ✓ accepts an initial app data dir in the constructor 1ms
+     ✓ clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir 2ms
+     ✓ throws when setting custom app data dir after initialize 1ms
+     ✓ throws when setting custom app data dir for non-existent path 0ms
+     ✓ returns additional skills dirs that exist 1ms
+     ✓ returns additional agent package roots that are absolute and exist 2ms
+     ✓ returns every registered agent package root, including missing ones, absolute and deduplicated 1ms
+     ✓ returns additional application package roots that are absolute, existing, and deduplicated 1ms
+     ✓ exposes md-centric agent/team path helpers 2ms
+     ✓ sets and gets config values and updates the env file 2ms
+     ✓ discards the exact retired stream-parser key while preserving unrelated settings 2ms
+     ✓ discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7) 2ms
+     ✓ rejects the exact retired key through normal and durable writes 1ms
+     × keeps the retired key inert in-session when its persisted file is read-only 8ms
+     ✓ durably replaces the env file before publishing runtime state 4ms
+     ✓ preserves the exact env file mode under a restrictive process umask 2ms
+     ✓ keeps file and runtime state unchanged when durable replacement fails before commit 3ms
+     ✓ requires initialization and retains the sensitive-setting guard for durable writes 2ms
+     ✓ creates temp workspace directory under the app data dir by default 1ms
+     ✓ resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir 1ms
+     ✓ loadEnvironment returns false when .env is missing 2ms
+     ✓ migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode 3ms
+     ✓ migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode 3ms
+     ✓ migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode 3ms
+     ✓ does not rewrite non-retired selection undefined 2ms
+     ✓ does not rewrite non-retired selection  2ms
+     ✓ does not rewrite non-retired selection gemini-3.8-flash-lite-tts 2ms
+     ✓ does not rewrite non-retired selection gpt-4o-mini-tts 2ms
+     ✓ does not rewrite non-retired selection unknown-model 2ms
+     ✓ migrates the file but preserves an inherited current override 3ms
+     ✓ rejects an inherited retired override without rewriting the file 2ms
+     × does not block population: other packages, admission and Teams stay available 19ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 12ms
+     ✓ NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 8ms
+     ✓ NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 9ms
+     × NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 3ms
+     ✓ autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code 3ms
+     ✓ autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing 1ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+...
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796992144000-1796992144489.215-3…' not to be '"25-1796992144000-1796992144489.215-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-file-routes.test.ts:143:32
+    141|       const inPlace = rewrite((body) => fs.writeFileSync(filePath, bod…
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  10 failed | 68 passed (78)
+   Start at  12:28:58
+   Duration  11.34s (transform 4.34s, setup 379ms, import 9.29s, tests 368ms, environment 0ms)

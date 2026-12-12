@@ -17,6 +17,16 @@ export const NO_APPLICATION_RUN_VISIBILITY = new ApplicationRunVisibility({
   owners: { ownersOfRuns: async () => new Map(), folderOwner: async () => null },
 });
 
+/** The agent stream's Continue (autobyteus-83) in a test that sends no `CONTINUE_TURN`: a click would be a defect of the test. */
+export const NO_CONTINUE_TURN = Object.freeze({
+  run: async (agentRunId: string): Promise<never> => { throw new Error(`No test continues a failed turn of run '${agentRunId}'.`); },
+});
+
+/** The Team and Org streams' continuation (autobyteus-83) in a test that sends no `CONTINUE_TURN`. */
+export const NO_FAILED_TURN_CONTINUATION = Object.freeze({
+  continueTurn: async (input: Readonly<{ target: Readonly<{ agentRunId: string }> }>): Promise<never> => { throw new Error(`No test continues a failed turn of run '${input.target.agentRunId}'.`); },
+});
+
 /** The standalone runs of a test with no eligible runs: every answer is "not eligible". */
 export const NO_ELIGIBLE_STANDALONE_RUNS: StandaloneRunLifecyclePort & StandaloneRunCommandPort = Object.freeze({
   resolveRootAndEnsureAgent: async () => null,

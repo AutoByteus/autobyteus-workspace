@@ -1,0 +1,47 @@
+# IMP-09 contracts-tests-and-dist
+# command:  (cd /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue && for p in autobyteus-agent-presentation-contracts autobyteus-team-stream-contracts autobyteus-collaboration-stream-contracts; do (cd $p && env -u NODE_ENV pnpm test) || exit 1; done; env -u NODE_ENV node scripts/check-contract-dist.mjs)
+# commit:   664679f5fc (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T05:07:10Z .. 2026-12-11T05:07:26Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-09-contracts-tests-and-dist.full.log (531 lines; not committed, excerpt below)
+
+# Subtest: autobyteus-83: TURN_FAILED is a timed message with the failure's facts; error_kind is usage_limit or null
+ok 10 - autobyteus-83: TURN_FAILED is a timed message with the failure's facts; error_kind is usage_limit or null
+# tests 26
+# pass 26
+# fail 0
+# tests 12
+# pass 12
+# fail 0
+# tests 40
+# pass 40
+# fail 0
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+...
+  ...
+# Subtest: the shared team status fold ranks offline < idle < error < initializing < running
+ok 40 - the shared team status fold ranks offline < idle < error < initializing < running
+  ---
+  duration_ms: 0.525042
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 628.822917
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

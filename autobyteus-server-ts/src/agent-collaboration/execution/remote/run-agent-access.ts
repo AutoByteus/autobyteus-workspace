@@ -9,14 +9,17 @@ export type RunAgentPresentationListener = (agentRunId: string, message: AgentPr
 export type RunAgentObservation = Readonly<{ close(): void }>;
 /** The node whose owner sends a command, by this node's name for it (the peer's registered name). */
 export type RemoteOwner = Readonly<{ nodeName: string }>;
-/** A live run agent's status and how many background tasks it has running (autobyteus-448). */
-export type RunAgentStatusEntry = Readonly<{ agentRunId: string; status: RemoteAgentStatus; backgroundTasksRunning: number }>;
 /**
- * A run agent's status as a presentation message: its current status and background task count when followed, or
- * `offline` with `0` when its run ends.
+ * A live run agent's status and how many background tasks it has running (autobyteus-448); `lastTurnFailed`
+ * (autobyteus-83): its latest turn failed and the failure is open (read only while `status` is `offline`).
  */
-export const runAgentStatusFrame = (status: string, backgroundTasksRunning: number): AgentPresentationMessage => ({ type: "AGENT_STATUS", payload: {
-  status, background_tasks_running: backgroundTasksRunning, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
+export type RunAgentStatusEntry = Readonly<{ agentRunId: string; status: RemoteAgentStatus; backgroundTasksRunning: number; lastTurnFailed: boolean }>;
+/**
+ * A run agent's status as a presentation message: its current status, background task count and open failure when
+ * followed, or `offline` with `0` when its run ends (with whether its latest failure is still open in its file).
+ */
+export const runAgentStatusFrame = (status: string, backgroundTasksRunning: number, lastTurnFailed: boolean): AgentPresentationMessage => ({ type: "AGENT_STATUS", payload: {
+  status, background_tasks_running: backgroundTasksRunning, last_turn_failed: lastTurnFailed, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
 } } as AgentPresentationMessage);
 
 /**

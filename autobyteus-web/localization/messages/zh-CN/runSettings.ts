@@ -49,6 +49,7 @@ const runSettingsMessages = {
   'runSettings.locked.fixedAria': '{{setting}}：{{value}}。此运行中固定',
   'runSettings.status.active': '运行中',
   'runSettings.status.stopped': '已停止',
+  'runSettings.status.error': '错误',
   'runSettings.existing.readOnlyNote': '此运行的设置无法更改。',
   'runSettings.existing.refreshNote': '需要刷新已保存的设置后才能更改。',
   'runSettings.existing.runtimeChangeHint': '更换智能体运行时的智能体会保留其运行及对话。该智能体下次收到消息时，新的智能体运行时将接手。',

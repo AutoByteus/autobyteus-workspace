@@ -2,10 +2,11 @@ import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
 import type { AgentOrgRunHistoryItem, RunHistoryDelegatedRunRow, TeamTreeNode } from '~/stores/runHistoryTypes';
 import type { RunTreeRef } from '~/stores/runTreeStore';
 import { AgentStatus } from '~/types/agent/AgentStatus';
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { agentOrgFirstMemberAddress } from '~/utils/agentOrgFirstMemberAddress';
 import type { RunListEntry } from '~/utils/runListProjection';
 import type { RunTreeRow } from '~/utils/runTreeProjection';
-import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
 import { teamActivityOf, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import { formatRunLabel, formatTeamRunLabel } from '~/components/workspace/history/workspaceHistoryRunLabels';
 import { isTeamRow, runTreeDisplayRows, type RunTreeDisplayRow } from '~/utils/runTree/runTreeDisplayRows';
@@ -56,6 +57,8 @@ export interface MobileRunListSources {
   treeRows(entry: RunListEntry): readonly RunTreeRowDto[];
   /** A row's status by the ID the server named: an agent's, or a team run's own. */
   statusOf(row: RunTreeRowDto, id: string): AgentStatus | string | null;
+  /** A row's open failure by the same ID (autobyteus-83): an agent's, a team run's (any member's). */
+  turnFailedOf(row: RunTreeRowDto, id: string): boolean;
   /** A row's running background tasks by the same ID (autobyteus-448): an agent's own, a team run's sum. */
   backgroundTasksOf(row: RunTreeRowDto, id: string): number;
   isTreeRowExpanded(entry: RunListEntry, row: RunTreeRowDto): boolean;
@@ -73,10 +76,10 @@ export const treeRefOf = (entry: RunListEntry): RunTreeRef =>
   ({ kind: entry.kind === 'agent' ? 'agent' : entry.kind === 'team' ? 'agent_team' : 'agent_org', runId: entry.runId });
 
 /** The rows of a listed run's tree under its own row (an Org's start at its own parts), as the desktop shows them. */
-export const treeDisplayRowsOf = (entry: RunListEntry, sources: Pick<MobileRunListSources, 'treeRows' | 'statusOf' | 'isTreeRowExpanded'>): RunTreeDisplayRow[] =>
+export const treeDisplayRowsOf = (entry: RunListEntry, sources: Pick<MobileRunListSources, 'treeRows' | 'statusOf' | 'turnFailedOf' | 'isTreeRowExpanded'>): RunTreeDisplayRow[] =>
   runTreeDisplayRows({
     rows: sources.treeRows(entry), rootKey: entry.kind === 'agent' ? `agent:${entry.runId}` : entry.kind === 'team' ? `team:${entry.runId}` : null,
-    topRunId: entry.runId, isExpanded: (row) => sources.isTreeRowExpanded(entry, row), statusOf: sources.statusOf,
+    topRunId: entry.runId, isExpanded: (row) => sources.isTreeRowExpanded(entry, row), statusOf: sources.statusOf, turnFailedOf: sources.turnFailedOf,
   });
 
 /** A row's shown status and count: an agent's own; a Team's by the Team rule (busy > background > error > idle > offline). */
@@ -95,7 +98,7 @@ const treeRowsOf = (entry: RunListEntry, sources: MobileRunListSources): MobileR
     // A peer's run shows the fallback: this node cannot vouch for another node's definition (DEC-006).
     avatarUrl: tree.peer ? null : sources.avatarOf(team ? 'team' : 'agent', tree.definitionId),
     title: sources.taskSummary(display.row) || peer?.title || '',
-    ...activityOf(team, String((team ? display.teamStatus : display.row.currentStatus) ?? AgentStatus.Offline),
+    ...activityOf(team, String((team ? display.teamStatus : displayedRunStatus(display.row.currentStatus, display.row.lastTurnFailed)) ?? AgentStatus.Offline),
       tree.statusIds[0] ? sources.backgroundTasksOf(tree, tree.statusIds[0]) : 0),
     remote: peer ? Object.freeze({ nodeName: peer.nodeName, reachable: peer.reachable !== false }) : null,
     hasChildren: display.row.hasChildren, expanded: sources.isTreeRowExpanded(entry, tree),
@@ -112,7 +115,7 @@ const topLevelRow = (entry: RunListEntry, hasChildren: boolean, expanded: boolea
   const base = { avatarUrl, key: entry.key, depth: 0, name: entry.name, remote: null, hasChildren, expanded, lastActivityAt: entry.lastActivityAt };
   if (entry.kind === 'agent') {
     return Object.freeze({ ...base, avatar: 'agent', title: formatRunLabel(entry.run.summary),
-      ...activityOf(false, String(entry.run.currentStatus || AgentStatus.Offline), agentRunBackgroundTasks(entry.runId)),
+      ...activityOf(false, String(displayedRunStatus(entry.run.currentStatus || AgentStatus.Offline, entry.run.lastTurnFailed)), agentRunBackgroundTasks(entry.runId)),
       fold: hasChildren ? Object.freeze({ kind: 'run', runId: entry.runId }) : null, open: Object.freeze({ kind: 'agentRun', run: entry.run }) });
   }
   if (entry.kind === 'team') {
@@ -121,7 +124,8 @@ const topLevelRow = (entry: RunListEntry, hasChildren: boolean, expanded: boolea
       fold: hasChildren ? Object.freeze({ kind: 'team', teamRunId: entry.runId }) : null, open: Object.freeze({ kind: 'team', team: entry.team }) });
   }
   return Object.freeze({ ...base, avatar: 'org', title: entry.orgRun.summary || '',
-    status: entry.isActive ? AgentStatus.Running : AgentStatus.Offline, backgroundTasksRunning: 0,
+    // Error while a unit's failure is open and none is working (autobyteus-83 DEC-021); else the Org's liveness.
+    status: agentOrgRunShowsError(entry.runId) ? AgentStatus.Error : entry.isActive ? AgentStatus.Running : AgentStatus.Offline, backgroundTasksRunning: 0,
     fold: hasChildren ? Object.freeze({ kind: 'orgRun', rootRunId: entry.runId }) : null,
     // It opens its first configured member (DEC-012): an Org without one has nothing to open.
     open: agentOrgFirstMemberAddress(entry.orgRun) ? Object.freeze({ kind: 'orgRun', orgRun: entry.orgRun }) : null });

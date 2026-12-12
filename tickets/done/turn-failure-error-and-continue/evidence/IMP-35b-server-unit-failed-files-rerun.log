@@ -1,0 +1,45 @@
+# IMP-35b server-unit-failed-files-rerun
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/api/rest/user-file-routes.test.ts tests/unit/config/app-config.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/private-network/private-network-resolver.test.ts --no-watch --maxWorkers=1)
+# commit:   ab42c4f080 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T09:32:44Z .. 2026-12-11T09:32:57Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-35b-server-unit-failed-files-rerun.full.log (1114 lines; not committed, excerpt below)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  4 failed | 1 passed (5)
+      Tests  8 failed | 70 passed (78)
+...
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796981571000-1796981571759.326-3…' not to be '"25-1796981571000-1796981571759.326-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-file-routes.test.ts:143:32
+    141|       const inPlace = rewrite((body) => fs.writeFileSync(filePath, bod…
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  8 failed | 70 passed (78)
+   Start at  09:32:44
+   Duration  12.71s (transform 4.97s, setup 446ms, import 10.40s, tests 388ms, environment 0ms)

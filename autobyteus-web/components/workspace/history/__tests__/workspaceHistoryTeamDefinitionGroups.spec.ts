@@ -16,7 +16,7 @@ const workerRow: TeamMemberTreeRow = {
   workspaceRootPath: '/workspace',
   summary: 'Task',
   lastActivityAt: '2026-08-03T00:00:00.000Z',
-  currentStatus: AgentStatus.Running,
+  currentStatus: AgentStatus.Running, lastTurnFailed: false,
   isActive: true,
   deleteLifecycle: 'READY',
   children: [],
@@ -35,7 +35,7 @@ const teamNode = (overrides: Partial<TeamTreeNode>): TeamTreeNode => ({
   rootTeam: {
     teamRunId: 'team-run-1', kind: 'agent_team', memberAddress: '/', displayName: 'Team One', agentRunId: null,
     teamDefinitionId: 'team-def-1', teamRunIdForNode: 'team-run-1', coordinatorAddress: '/worker', workspaceRootPath: null,
-    summary: 'Task', lastActivityAt: '2026-08-03T00:00:00.000Z', currentStatus: null, isActive: false, deleteLifecycle: 'READY',
+    summary: 'Task', lastActivityAt: '2026-08-03T00:00:00.000Z', currentStatus: null, lastTurnFailed: false, isActive: false, deleteLifecycle: 'READY',
     children: [workerRow],
   },
   members: [workerRow],

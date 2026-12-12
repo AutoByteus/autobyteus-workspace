@@ -21,7 +21,8 @@ const row = (runId: string, createdAt: string, extra: Partial<RunHistoryIndexRow
 
 const agentHistory = (rows: RunHistoryIndexRow[]) => new AgentRunHistoryService("/unused", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
   catalogService: { listCatalogRows: async () => rows } as never,
-  statusProjectionService: { getCatalogListStatusProjection: () => ({ status: "offline", isActive: false, shouldConnectStream: false, statusSource: "TEST" }) } as never,
+  statusProjectionService: { getCatalogListStatusProjection: () => ({ status: "offline", isActive: false, shouldConnectStream: false, statusSource: "TEST",
+    statusPayload: { status: "offline", background_tasks_running: 0, last_turn_failed: false } }) } as never,
   agentRunManager: {} as never,
   visibility: { hiddenDefinitionIds: async () => new Set(["internal"]) },
 });

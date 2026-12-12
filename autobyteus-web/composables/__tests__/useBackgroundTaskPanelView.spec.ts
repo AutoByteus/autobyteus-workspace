@@ -64,7 +64,7 @@ describe('useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I)', () =>
     await nextTick();
     expect(result.tasks.value.map((row) => row.status)).toEqual(['running', 'completed']);
     // ...the run's live status turning Offline does.
-    applyLiveAgentStatusEvent(liveContext('run-1'), { status: 'offline', background_tasks_running: 0 });
+    applyLiveAgentStatusEvent(liveContext('run-1'), { status: 'offline', background_tasks_running: 0, last_turn_failed: false });
     await nextTick();
     expect(result.tasks.value).toEqual([
       expect.objectContaining({ taskId: 'bg-1', status: 'stopped', endReason: 'run_ended', exitCode: null }),
@@ -76,7 +76,7 @@ describe('useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I)', () =>
   it('654-L2: the panel opened after the stop shows no running task', async () => {
     const store = useAgentBackgroundTaskStore();
     store.upsertTask('run-1', task('bg-1', 'running'));
-    applyLiveAgentStatusEvent(liveContext('run-1'), { status: 'offline', background_tasks_running: 0 });
+    applyLiveAgentStatusEvent(liveContext('run-1'), { status: 'offline', background_tasks_running: 0, last_turn_failed: false });
     io.query.mockResolvedValue(inactive('run-1'));
     const { result } = view('run-1', true);
     await flushPromises();

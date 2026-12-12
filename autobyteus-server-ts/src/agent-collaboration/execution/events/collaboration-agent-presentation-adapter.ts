@@ -22,6 +22,7 @@ import type {
 import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domain/agent-run-token-usage.js";
 import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
 import { parseBackgroundTaskUpdatedPayload } from "../../../agent-execution/domain/agent-background-task.js";
+import { readTurnFailedPayload } from "../../../agent-execution/domain/turn-failure-payload.js";
 
 export type AgentRunPresentationAdaptationResult =
   | Readonly<{ kind: "publish"; event: AgentPresentationEvent }>
@@ -305,6 +306,11 @@ export class AgentRunPresentationAdapter {
         return correlated({ eventType: "TURN_COMPLETED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
       case AgentRunEventType.TURN_INTERRUPTED:
         return correlated({ eventType: "TURN_INTERRUPTED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
+      case AgentRunEventType.TURN_FAILED: {
+        const failed = readTurnFailedPayload(event);
+        if (!failed) throw new Error("TURN_FAILED payload is invalid");
+        return correlated({ eventType: "TURN_FAILED", details: { turnId: failed.turn_id, code: failed.code, message: failed.message, errorKind: failed.error_kind, runtimeKind: failed.runtime_kind, llmModelIdentifier: failed.llm_model_identifier }, statusHint: null });
+      }
       case AgentRunEventType.SEGMENT_START: {
         exactKeys(p, ["id", "turn_id", "segment_type", "metadata"]);
         return correlated({ eventType: "SEGMENT_START", details: { segmentId: required(p.id, "id"), turnId: required(p.turn_id, "turn_id"), segmentType: segmentType(p.segment_type), metadata: json(p.metadata) }, statusHint: hint });
@@ -325,6 +331,7 @@ export class AgentRunPresentationAdapter {
       case AgentRunEventType.AGENT_STATUS:
         return correlated({ eventType: "AGENT_STATUS", details: {
           status: normalizeAgentApiStatus(p.status), backgroundTasksRunning: backgroundTasksRunningOf(p.background_tasks_running),
+          lastTurnFailed: p.last_turn_failed === true,
           trigger: text(p.trigger),
           toolName: text(raw(p, "tool_name", "toolName")), errorMessage: text(raw(p, "error_message", "errorMessage")),
           errorDetails: text(raw(p, "error_details", "errorDetails")),
@@ -373,7 +380,7 @@ export class AgentRunPresentationAdapter {
         const sender = senderRunId
           ? (() => { const identity = this.resolveIdentityByAgentRunId(senderRunId); if (!identity) throw new Error("sender_run_id does not resolve in the active collaboration root"); return Object.freeze({ kind: "execution" as const, identity }); })()
           : Object.freeze({ kind: "system" as const, senderId: text(raw(p, "sender_id", "senderId")) });
-        return correlated({ eventType: "SYSTEM_TASK_NOTIFICATION", details: { sender, content: stringValue(p.content), messageId: text(raw(p, "message_id", "messageId")) }, statusHint: hint });
+        return correlated({ eventType: "SYSTEM_TASK_NOTIFICATION", details: { sender, content: stringValue(p.content), messageId: text(raw(p, "message_id", "messageId")), preface: typeof p.preface === "string" && p.preface.length > 0 ? p.preface : null }, statusHint: hint });
       }
       case AgentRunEventType.ARTIFACT_PERSISTED:
         return correlated({ eventType: "ARTIFACT_PERSISTED", details: { artifactId: required(raw(p, "artifact_id", "id"), "artifact_id"), path: required(p.path, "path"), artifactType: required(raw(p, "artifact_type", "type"), "artifact_type"), status: "available", description: typeof p.description === "string" ? p.description : null, revisionId: required(raw(p, "revision_id", "revisionId"), "revision_id"), createdAt: required(raw(p, "created_at", "createdAt"), "created_at"), updatedAt: required(raw(p, "updated_at", "updatedAt"), "updated_at") }, statusHint: hint });

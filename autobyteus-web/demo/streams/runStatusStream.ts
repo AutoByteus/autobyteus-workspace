@@ -11,17 +11,18 @@ import {
 } from '@autobyteus/collaboration-stream-contracts';
 import type { DemoStreamSession } from '../demoTransport';
 import { backgroundTasksRunningOf } from '../world/backgroundTasks';
-import type { DemoAgent, DemoRun, DemoWorld } from '../world/DemoWorld';
+import { lastTurnFailedOf, type DemoAgent, type DemoRun, type DemoWorld } from '../world/DemoWorld';
 import type { DemoStreamContext } from './index';
 
 const refOf = (run: DemoRun): RunStatusRunRef => ({ kind: run.kind === 'agent' ? 'agent' : run.kind === 'team' ? 'agent_team' : 'agent_org', runId: run.runId });
 
-const agentState = (world: DemoWorld, agent: DemoAgent) => ({ agentRunId: agent.agentRunId, status: agent.status, backgroundTasksRunning: backgroundTasksRunningOf(world, agent) });
+const agentState = (world: DemoWorld, agent: DemoAgent) => ({ agentRunId: agent.agentRunId, status: agent.status, backgroundTasksRunning: backgroundTasksRunningOf(world, agent), lastTurnFailed: lastTurnFailedOf(agent) });
 
 const runState = (world: DemoWorld, run: DemoRun) => ({
   answer: 'ok' as const, node: null, status: world.statusOf(run),
   backgroundTasksRunning: run.agents.reduce((sum, agent) => sum + backgroundTasksRunningOf(world, agent), 0),
   // The demo's list keeps its rows' own times (autobyteus-688 C-8: the node tells a run's last activity).
+  lastTurnFailed: run.agents.some(lastTurnFailedOf),
   lastActivityAt: null,
 });
 
@@ -55,7 +56,7 @@ export const openRunStatusStream = (context: DemoStreamContext): DemoStreamSessi
         payload: {
           runs: [
             ...runs.map((run) => ({ ...refOf(run), ...runState(world, run), agents: run.agents.map((agent) => agentState(world, agent)) })),
-            ...unknown.map((ref) => ({ ...ref, answer: 'not_found' as const, node: null, status: null, backgroundTasksRunning: 0, lastActivityAt: null, agents: [] })),
+            ...unknown.map((ref) => ({ ...ref, answer: 'not_found' as const, node: null, status: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, agents: [] })),
           ],
         },
       });

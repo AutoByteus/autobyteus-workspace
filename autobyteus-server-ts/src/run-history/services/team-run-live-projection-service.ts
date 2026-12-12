@@ -10,6 +10,8 @@ export type TeamRunMemberStatusProjection = Readonly<{
   agentRunId: string;
   memberAddress: string;
   status: AgentApiStatus;
+  /** The member's latest turn failed and the failure is open (read only while `status` is `offline`, autobyteus-83). */
+  lastTurnFailed: boolean;
 }>;
 
 export class TeamRunLiveProjectionService {
@@ -24,6 +26,7 @@ export class TeamRunLiveProjectionService {
       isActive: true,
       memberStatusSnapshots: root.getLeafAgentStatusSnapshots().map((snapshot) => ({
         status: snapshot.details.status,
+        lastTurnFailed: snapshot.details.lastTurnFailed,
         agentRunId: snapshot.execution.agentRunId,
         memberAddress: snapshot.execution.memberAddress,
       })),

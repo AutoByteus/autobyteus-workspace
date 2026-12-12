@@ -9,7 +9,8 @@ export type RuntimeExhaustionPort = Readonly<{
  * launch origin it records (R-8, R-19).
  */
 export type FallbackLaunchPort = Readonly<{
-  fallbackLaunch(agentDefinitionId: string, withNodeFallback: boolean): Promise<Readonly<{
+  /** `exclude`: a launch that just failed, never the answer (the failed-turn picker's suggestion, autobyteus-83). */
+  fallbackLaunch(agentDefinitionId: string, withNodeFallback: boolean, exclude?: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>): Promise<Readonly<{
     runtimeKind: string; llmModelIdentifier: string; chosenBy: "agent_history" | "node_fallback";
   }> | null>;
 }>;
@@ -41,6 +42,6 @@ export const PROCESS_RUNTIME_EXHAUSTION: RuntimeExhaustionPort = Object.freeze({
 
 /** The process's fallback launch; none on a server that does not compose the usage-limit switch. */
 export const PROCESS_FALLBACK_LAUNCH: FallbackLaunchPort = Object.freeze({
-  fallbackLaunch: (agentDefinitionId: string, withNodeFallback: boolean) =>
-    fallback?.fallbackLaunch(agentDefinitionId, withNodeFallback) ?? Promise.resolve(null),
+  fallbackLaunch: (agentDefinitionId: string, withNodeFallback: boolean, exclude?: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>) =>
+    fallback?.fallbackLaunch(agentDefinitionId, withNodeFallback, exclude) ?? Promise.resolve(null),
 });

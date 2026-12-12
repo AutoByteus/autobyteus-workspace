@@ -1,0 +1,13 @@
+# IMP-20 phone-demo-probe
+# command:  (cd autobyteus-web && env -u NODE_ENV node tests/e2e/turn-failure-demo-probe.mjs --output-dir=/tmp/t83-probes2/phone-demo)
+# commit:   47653034fd (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T06:09:51Z .. 2026-12-11T06:10:23Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-20-phone-demo-probe.full.log (2 lines; not committed, excerpt below)
+
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
+...
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors

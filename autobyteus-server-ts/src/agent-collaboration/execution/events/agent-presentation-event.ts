@@ -29,6 +29,8 @@ export type AgentPresentationStatusDetails = Readonly<{
   status: "offline" | "initializing" | "idle" | "running" | "error";
   /** Background tasks the agent has running (autobyteus-448); 0 when it has none or its runtime cannot say. */
   backgroundTasksRunning: number;
+  /** The agent's latest turn failed and the failure is open; read only when `status` is `offline` (autobyteus-83). */
+  lastTurnFailed: boolean;
   trigger: string | null;
   toolName: string | null;
   errorMessage: string | null;
@@ -108,6 +110,7 @@ export type AgentPresentationEvent =
   | Correlated<"TURN_STARTED", { turnId: string | null }>
   | Correlated<"TURN_COMPLETED", { turnId: string | null; reason: string | null }>
   | Correlated<"TURN_INTERRUPTED", { turnId: string | null; reason: string | null }>
+  | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string }>
   | Correlated<"SEGMENT_START", { segmentId: string; turnId: string; segmentType: AgentSegmentType; metadata: JsonValue | null }>
   | Correlated<"SEGMENT_CONTENT", { segmentId: string; turnId: string; segmentType: AgentSegmentType; delta: string }>
   | Correlated<"SEGMENT_END", { segmentId: string; turnId: string; metadata: JsonValue | null; interrupted: boolean; reason: string | null; failed: boolean; error: string | null }>
@@ -136,7 +139,7 @@ export type AgentPresentationEvent =
   | Correlated<"TOOL_EXECUTION_INTERRUPTED", { invocationId: string; toolName: string; turnId: string | null; arguments: JsonValue | null; reason: string }>
   | Correlated<"TOOL_LOG", { logEntry: string; toolInvocationId: string; toolName: string; turnId: string | null }>
   | Correlated<"BACKGROUND_TASK_UPDATED", AgentBackgroundTask>
-  | Correlated<"SYSTEM_TASK_NOTIFICATION", { sender: Readonly<{ kind: "system"; senderId: string | null }> | Readonly<{ kind: "execution"; identity: CollaborationMemberExecutionIdentity }>; content: string; messageId: string | null }>
+  | Correlated<"SYSTEM_TASK_NOTIFICATION", { sender: Readonly<{ kind: "system"; senderId: string | null }> | Readonly<{ kind: "execution"; identity: CollaborationMemberExecutionIdentity }>; content: string; messageId: string | null; preface: string | null }>
   | Correlated<"ARTIFACT_PERSISTED", { artifactId: string; path: string; artifactType: string; status: "available"; description: string | null; revisionId: string; createdAt: string; updatedAt: string }>
   | Correlated<"FILE_CHANGE", { fileChangeId: string; path: string; fileType: AgentRunFileChangeArtifactType; status: AgentRunFileChangeStatus; sourceTool: AgentRunFileChangeSourceTool; sourceInvocationId: string | null; content: string | null; createdAt: string; updatedAt: string }>
   | Correlated<"MEMBER_INPUT_MESSAGE", { messageId: string; dedupeKey: string; content: string; inputOrigin: "user_message" | "inter_agent_delivery"; receivedAt: string; contextFilePaths: readonly AgentPresentationContextPath[]; senderAgentRunId: string | null; parentCommunicationMessageId: string | null; senderPeerNode: string | null }>

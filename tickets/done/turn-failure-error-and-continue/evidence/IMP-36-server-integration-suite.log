@@ -1,0 +1,38 @@
+# IMP-36 server-integration-suite
+# command:  (cd autobyteus-server-ts && node ./scripts/integration-test-prerequisites.mjs prepare && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node ./scripts/integration-test-prerequisites.mjs check && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/integration .integration.test.ts --no-watch --maxWorkers=2)
+# commit:   ab42c4f080 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T09:36:13Z .. 2026-12-11T09:42:21Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-36-server-integration-suite.full.log (4155 lines; not committed, excerpt below)
+
+SEND_MESSAGE command not accepted for agent run agent-e2e: [ACTIVATION_FAILED] Failed to prepare agent run 'agent-e2e'.
+INTERRUPT_GENERATION rejected for agent run agent-interrupt-ack: [RUNTIME_COMMAND_FAILED] The provider could not interrupt the turn.
+ Test Files  102 passed | 21 skipped (123)
+      Tests  598 passed | 73 skipped (671)
+...
+
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-long-turn-cadence.probe.test.ts (1 test | 1 skipped)
+stdout | tests/integration/runtime-execution/codex-app-server/thread/codex-raw-vs-backend-cadence.probe.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-raw-vs-backend-cadence.probe.test.ts (1 test | 1 skipped)
+stdout | tests/integration/runtime-execution/codex-app-server/thread/codex-thread-manager.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-thread-manager.integration.test.ts (3 tests | 3 skipped)
+stdout | tests/integration/runtime-execution/codex-app-server/thread/codex-thread.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/integration/runtime-execution/codex-app-server/thread/codex-thread.integration.test.ts (5 tests | 5 skipped)
+stdout | tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:24974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped)
+
+ Test Files  102 passed | 21 skipped (123)
+      Tests  598 passed | 73 skipped (671)
+   Start at  09:37:13
+   Duration  307.51s (transform 17.86s, setup 6.55s, import 169.11s, tests 110.67s, environment 8ms)

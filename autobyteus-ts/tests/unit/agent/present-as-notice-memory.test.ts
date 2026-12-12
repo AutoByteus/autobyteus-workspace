@@ -35,7 +35,7 @@ class DummyLLM extends BaseLLM {
 }
 
 const HANDOVER = '[System: runtime hand-over]\nRead work_journal_000001.md completely.';
-const CONTINUE = 'Continue the task where you left off.';
+const CONTINUE = 'Continue the task where it was left off.';
 const SENDER = 'system.usage_limit';
 const tempDirs: string[] = [];
 

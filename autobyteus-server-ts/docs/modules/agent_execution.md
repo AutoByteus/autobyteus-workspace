@@ -143,7 +143,7 @@ package-private skill roots under `skills/<skillName>`. Runs and the Skills page
 use the same catalog copy of every name; application-owned agents resolve from
 their own bundle first.
 
-`AgentRunManager` also owns active-run sidecars that must be attached independently of websocket clients. For Codex and Claude runs with a `memoryDir`, it attaches `AgentRunMemoryRecorder` so accepted user commands and normalized runtime events are written to server-owned local memory even when no browser is subscribed to the live stream. Native AutoByteus runs are skipped by that recorder because their memory remains owned by the native `autobyteus-ts` memory manager.
+`AgentRunManager` also owns active-run sidecars that must be attached independently of websocket clients. For Codex and Claude runs with a `memoryDir`, it attaches `AgentRunMemoryRecorder` so accepted user commands and normalized runtime events are written to server-owned local memory even when no browser is subscribed to the live stream. Native AutoByteus runs keep their memory owned by the native `autobyteus-ts` memory manager; the recorder attaches to them for one record only, a failed turn's `turn_failure` (autobyteus-83).
 
 Both `AgentRun` input entry points (`postUserMessage(...)` and `reserveUserMessage(...)`) feed an internal command-observer seam. Observers are notified only when an admitted input is forwarded to the runtime, and observer failures are isolated from the input result.
 
@@ -715,6 +715,13 @@ run execution profile has it as its only notice, autobyteus-599).
     delivery, `AgentRun` publishes `SYSTEM_TASK_NOTIFICATION` with the
     preface's sender, its id as `message_id` and the turn ID. Every other outcome (not forwarded,
     failed, uncertain, `undeliveredRetryAsStart`) returns it.
+  - **Shown preface** (autobyteus-83 REQ-011, "Show the full message"). A preface with `recordAsNotice: false` is a notice that
+    has no row of its own (today only the runtime hand-over: its marker is its one row). When it rode on an input that has content
+    of its own, that input's row carries its text as an optional `preface`: the `USER_MESSAGE`, `INTER_AGENT_MESSAGE` or
+    presented-as-notice `SYSTEM_TASK_NOTIFICATION` payload that `inputRowEvents` builds, then the trace the recorder stores and the
+    replayed row (the one rule is `prefaceShownWithInput`, autobyteus-ts `platform-input-preface-metadata.ts`). A notice that is its
+    own row (a skill update, a restart notice) is never repeated on the input. The web shows the preface, a blank line and the row's
+    text under "Show the full message"; the combined text is never stored a second time.
   - A failing port never affects the input.
   - Admission state and the backend dispatch contract are unchanged.
 - **`AgentRunPlatformNotices`** asks its sources in order and hands over the

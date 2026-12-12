@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collaboratorMentionsDtoSchema, nonEmptyStringSchema } from "@autobyteus/agent-presentation-contracts";
+import { collaboratorMentionsDtoSchema, continueTurnOutcomeSchema, continueTurnSwitchToSchema, nonEmptyStringSchema } from "@autobyteus/agent-presentation-contracts";
 import { agentOrgExecutionEventDtoSchema, agentOrgExecutionViewDtoSchema } from "./agent-org-execution-dtos.js";
 import {
   agentRunCollaborationEventDtoSchema,
@@ -150,6 +150,11 @@ export const CollaborationStreamServerMessageSchema = z.discriminatedUnion("type
     base_change_sequence: z.number().int().nonnegative(), rows: z.array(runTreeRowDtoSchema) }).strict() }).strict(),
   z.object({ type: z.literal("ROOT_LIFECYCLE"), payload: z.object({ root_subject_kind: rootSubjectKind, root_run_id: nonEmptyStringSchema, is_active: z.boolean() }).strict() }).strict(),
   z.object({ type: z.literal("AGENT_COMMAND_ACK"), payload: commandAck }).strict(),
+  /** The answer to a `CONTINUE_TURN` (autobyteus-83), to the client that sent it. */
+  z.object({ type: z.literal("CONTINUE_TURN_RESULT"), payload: z.object({
+    root_subject_kind: commandRootSubjectKind, root_run_id: nonEmptyStringSchema, command_id: nonEmptyStringSchema,
+    target_agent_run_id: nonEmptyStringSchema, turn_id: nonEmptyStringSchema, outcome: continueTurnOutcomeSchema, reason: z.string().nullable(),
+  }).strict() }).strict(),
   z.object({ type: z.literal("ERROR"), payload: z.object({ code: nonEmptyStringSchema, message: nonEmptyStringSchema }).strict() }).strict(),
 ]);
 
@@ -157,6 +162,8 @@ const commandRoot = { root_subject_kind: commandRootSubjectKind, root_run_id: no
 export const CollaborationStreamClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("SEND_MESSAGE"), payload: z.object({ ...commandRoot, content: z.string(), context_file_paths: z.array(z.string()), image_urls: z.array(z.string()), message_id: nonEmptyStringSchema, dedupe_key: nonEmptyStringSchema, mentions: collaboratorMentionsDtoSchema.optional() }).strict() }).strict(),
   z.object({ type: z.literal("INTERRUPT_GENERATION"), payload: z.object(commandRoot).strict() }).strict(),
+  /** The user's Continue on one agent's failed turn, with the model to switch to first when the user picked one (autobyteus-83). */
+  z.object({ type: z.literal("CONTINUE_TURN"), payload: z.object({ ...commandRoot, turn_id: nonEmptyStringSchema, switch_to: continueTurnSwitchToSchema.nullable() }).strict() }).strict(),
   z.object({ type: z.literal("APPROVE_TOOL"), payload: z.object({ ...commandRoot, invocation_id: nonEmptyStringSchema, reason: z.string().nullable() }).strict() }).strict(),
   z.object({ type: z.literal("DENY_TOOL"), payload: z.object({ ...commandRoot, invocation_id: nonEmptyStringSchema, reason: z.string().nullable() }).strict() }).strict(),
 ]);

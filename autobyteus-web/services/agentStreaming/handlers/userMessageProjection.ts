@@ -4,6 +4,7 @@ import type { UserMessage } from '~/types/conversation';
 import type { UserMessageProjectionPayload, UserMessageRowPayload } from '../protocol/messageTypes';
 import { hydrateContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
 import { takePendingEntry } from '../pendingTray';
+import { prefaceOf } from '~/utils/conversation/fullMessage';
 
 /** A user message's time, as the node recorded it (autobyteus-628 D-3); null when it has none yet, never the viewer's clock. */
 const toServerTime = (value?: string | null): Date | null => {
@@ -46,6 +47,7 @@ export const buildUserMessageFromProjectionPayload = (
     contextFilePaths,
     ...identity,
     ...peerOwnerOf(payload.sender_peer_node),
+    ...prefaceOf(payload.preface),
   };
 };
 
@@ -86,7 +88,7 @@ export const upsertUserMessageByIdentity = (input: {
 export const handleUserMessageRow = (payload: UserMessageRowPayload, context: AgentContext): boolean => {
   const message = buildUserMessageFromProjectionPayload({
     content: payload.content, message_id: payload.message_id, dedupe_key: payload.dedupe_key,
-    received_at: payload.occurred_at, sender_peer_node: payload.sender_peer_node,
+    received_at: payload.occurred_at, sender_peer_node: payload.sender_peer_node, preface: payload.preface,
   });
   if (payload.turn_id) message.turnId = payload.turn_id;
   message.contextFilePaths = payload.context_file_paths.map((file) => hydrateContextAttachment({

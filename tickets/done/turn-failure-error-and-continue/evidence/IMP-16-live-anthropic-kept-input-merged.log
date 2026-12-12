@@ -1,0 +1,30 @@
+# IMP-16 live-anthropic-kept-input-merged
+# command:  (cd autobyteus-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp AUTOBYTEUS_TEST_VAULT=$HOME/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 node_modules/.bin/vitest run tests/integration/agent/failed-call-keeps-input-live.test.ts --no-watch)
+# commit:   aec61ee5c5 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset; the Anthropic key came from the test vault (RUN_LIVE_PROVIDER_TESTS=1), never read or printed
+# date:     2026-12-11T05:00:51Z .. 2026-12-11T05:00:55Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-16-live-anthropic-kept-input-merged.full.log (18 lines; not committed, excerpt below)
+
+stdout | tests/integration/agent/failed-call-keeps-input-live.test.ts > Anthropic claude-haiku-5-5: a failed call keeps the accepted input (live) > the next input follows the kept input as one user message, and the provider answers from both
+ ✓ tests/integration/agent/failed-call-keeps-input-live.test.ts (1 test) 1522ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+...
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-ts
+
+stdout | tests/integration/agent/failed-call-keeps-input-live.test.ts > Anthropic claude-haiku-5-5: a failed call keeps the accepted input (live) > the next input follows the kept input as one user message, and the provider answers from both
+AgentRuntimeState initialized for agent_id 'keep_input_live'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentConfig created for name='LiveKeepInput', role='assistant'.
+AgentContext composed for agent_id 'keep_input_live'. Config and State linked.
+
+(node:40141) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/integration/agent/failed-call-keeps-input-live.test.ts (1 test) 1522ms
+     ✓ the next input follows the kept input as one user message, and the provider answers from both  1520ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:00:52
+   Duration  3.44s (transform 1.05s, setup 82ms, import 1.59s, tests 1.52s, environment 0ms)

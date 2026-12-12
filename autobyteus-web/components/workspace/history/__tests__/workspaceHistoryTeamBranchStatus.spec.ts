@@ -29,7 +29,7 @@ const memberTreeRow = (
   workspaceRootPath: '/workspace',
   summary: 'Summary',
   lastActivityAt: '2026-08-29T00:00:00.000Z',
-  currentStatus: status,
+  currentStatus: status, lastTurnFailed: false,
   isActive: status !== AgentStatus.Offline,
   deleteLifecycle: 'READY',
   children: [],
@@ -68,7 +68,7 @@ const taskAgentRow = (
   teamRunIdForNode: null,
   memberKind: 'agent',
   displayName: key,
-  currentStatus: status,
+  currentStatus: status, lastTurnFailed: false,
   delegatedBy: null,
   depth,
   hasChildren: false,
@@ -88,7 +88,7 @@ const taskTeamRow = (
   teamRunIdForNode: `${key}-team-run`,
   memberKind: 'agent_team',
   displayName: key,
-  currentStatus: status,
+  currentStatus: status, lastTurnFailed: false,
   delegatedBy: null,
   depth,
   hasChildren: true,
@@ -191,7 +191,7 @@ describe('teamBranchStatus', () => {
 describe('teamRunStatus and teamDefinitionGroupStatus (SR-086 G-A4)', () => {
   beforeEach(() => setActivePinia(createPinia()));
   const answer = (runs: Record<string, string>) => useRunStatusStore().apply({ type: 'RUN_STATUS_SNAPSHOT', payload: {
-    runs: Object.entries(runs).map(([runId, status]) => ({ kind: 'agent_team' as const, runId, answer: 'ok' as const, lastActivityAt: null, node: null, status: status as never, backgroundTasksRunning: 0, agents: [] })) } });
+    runs: Object.entries(runs).map(([runId, status]) => ({ kind: 'agent_team' as const, runId, answer: 'ok' as const, lastActivityAt: null, node: null, status: status as never, backgroundTasksRunning: 0, lastTurnFailed: false, agents: [] })) } });
 
   it('reads a run\'s own status as its root computed it, never its rows; offline until its node answered', () => {
     expect(teamRunStatus({ teamRunId: 'idle-run' })).toBe(AgentStatus.Offline);
@@ -208,5 +208,49 @@ describe('teamRunStatus and teamDefinitionGroupStatus (SR-086 G-A4)', () => {
     expect(teamDefinitionGroupStatus(runs('stopped-run', 'idle-run'))).toBe(AgentStatus.Idle);
     expect(teamDefinitionGroupStatus(runs('stopped-run'))).toBe(AgentStatus.Offline);
     expect(teamDefinitionGroupStatus([])).toBe(AgentStatus.Offline);
+  });
+});
+
+/** autobyteus-83 SR-008: a Team row follows the Team rule over its members' shown statuses (Error ranks above idle and offline, below running). */
+describe('a Team with a member whose latest turn failed (autobyteus-83 SR-008)', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+  const failedAgent = (key: string, depth: number, status: AgentStatus) => ({ ...taskAgentRow(key, depth, status, 'task_team_child'), lastTurnFailed: true });
+
+  it('teamBranchStatus reads Error for an offline failed member, in a stopped and a live branch alike', () => {
+    const team = taskTeamRow('team-a', 0, null);
+    const stopped: RunHistoryTeamExecutionRow[] = [team, failedAgent('lead', 1, AgentStatus.Offline), taskAgentRow('dev', 1, AgentStatus.Offline, 'task_team_child')];
+    expect(teamBranchStatus(stopped, team, true)).toBe(AgentStatus.Error);
+    const live: RunHistoryTeamExecutionRow[] = [team, failedAgent('lead', 1, AgentStatus.Offline), taskAgentRow('dev', 1, AgentStatus.Idle, 'task_team_child')];
+    expect(teamBranchStatus(live, team, true)).toBe(AgentStatus.Error);
+  });
+
+  it('busy ranks first, and a Team with no failed member keeps its own word', () => {
+    const team = taskTeamRow('team-a', 0, null);
+    const busy: RunHistoryTeamExecutionRow[] = [team, failedAgent('lead', 1, AgentStatus.Offline), taskAgentRow('dev', 1, AgentStatus.Running, 'task_team_child')];
+    expect(teamBranchStatus(busy, team, true)).toBe(AgentStatus.Running);
+    const quiet: RunHistoryTeamExecutionRow[] = [team, taskAgentRow('lead', 1, AgentStatus.Offline, 'task_team_child')];
+    expect(teamBranchStatus(quiet, team, true)).toBe(AgentStatus.Offline);
+  });
+
+  it('a stable member row\'s flag counts the same way', () => {
+    const team = taskTeamRow('team-a', 0, null);
+    const stable = stableAgentRow('lead', 1, AgentStatus.Offline);
+    const rows: RunHistoryTeamExecutionRow[] = [team, { ...stable, row: { ...stable.row, lastTurnFailed: true } }];
+    expect(teamBranchStatus(rows, team, true)).toBe(AgentStatus.Error);
+  });
+
+  it('teamRunStatus reads the Team\'s own flag from the feed: Error when stopped or idle with a failed member, and the group row follows', () => {
+    const tell = (runId: string, status: string, lastTurnFailed: boolean) => useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: {
+      kind: 'agent_team', runId, answer: 'ok', lastActivityAt: null, node: null, status: status as never, backgroundTasksRunning: 0, lastTurnFailed } });
+    tell('stopped-failed', 'offline', true);
+    tell('idle-failed', 'idle', true);
+    tell('busy-failed', 'running', true);
+    tell('stopped-clean', 'offline', false);
+    expect(teamRunStatus({ teamRunId: 'stopped-failed' })).toBe(AgentStatus.Error);
+    expect(teamRunStatus({ teamRunId: 'idle-failed' })).toBe(AgentStatus.Error);
+    expect(teamRunStatus({ teamRunId: 'busy-failed' })).toBe(AgentStatus.Running);
+    expect(teamRunStatus({ teamRunId: 'stopped-clean' })).toBe(AgentStatus.Offline);
+    const runs = (...ids: string[]) => ids.map((teamRunId) => ({ teamRunId }) as TeamTreeNode);
+    expect(teamDefinitionGroupStatus(runs('stopped-clean', 'stopped-failed'))).toBe(AgentStatus.Error);
   });
 });

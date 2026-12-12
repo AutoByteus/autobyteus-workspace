@@ -8,6 +8,7 @@ import type {
   AgentRunHistoryIndexRowRecord,
 } from "../../../../src/run-history/store/agent-run-history-index-record-types.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
+import type { AgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 
 vi.mock("../../../../src/agent-definition/services/agent-definition-service.js", () => ({
   AgentDefinitionService: {
@@ -69,7 +70,7 @@ describe("AgentRunHistoryCatalogService", () => {
     await fs.rm(memoryDir, { recursive: true, force: true });
   });
 
-  const buildService = async () => {
+  const buildService = async (orgCatalog?: () => { getCatalogRow: (orgRunId: string) => Promise<{ archivedAt: string | null } | null> }) => {
     const { AgentRunHistoryCatalogService } = await import(
       "../../../../src/run-history/services/agent-run-history-catalog-service.js"
     );
@@ -81,6 +82,7 @@ describe("AgentRunHistoryCatalogService", () => {
         hasActiveRun: vi.fn().mockReturnValue(false),
       } as never,
       collaborationRoots: noCollaborationRoots(),
+      ...(orgCatalog ? { orgCatalog } : {}),
     });
   };
 
@@ -233,6 +235,74 @@ describe("AgentRunHistoryCatalogService", () => {
         selection: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-5", llmConfig: null, continuation: "hand_over" } });
       await service.recordRunStarted({ runId: "run-1", platformAgentRunId: "thread-9" });
       expect((await readFile(file)).pendingRuntimeSwitch).toMatchObject({ switchId: pending.switchId });
+    });
+  });
+
+  describe("a run's standing (autobyteus-83 SR-015, CR-010)", () => {
+    const orgRows = new Map<string, { archivedAt: string | null }>();
+    const orgCatalog = () => ({ getCatalogRow: vi.fn(async (orgRunId: string) => orgRows.get(orgRunId) ?? null) });
+    const unitMetadata = (runId: string, orgRunId: string) => buildMetadata(runId, {
+      memoryDir: path.join(memoryDir, "agents", runId), address: "/director" as AgentTeamAddress, startedAt: "2026-03-26T10:01:00.000Z",
+      containedIn: { orgRunId, address: "/director" as AgentTeamAddress },
+    });
+    const SWITCH = { selection: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: null, continuation: "hand_over" as const } };
+    beforeEach(() => { orgRows.clear(); });
+
+    it("a run with its own row has that row's standing, archived or not; an unknown run is absent", async () => {
+      const service = await buildService(orgCatalog);
+      await service.recordPreparedRun({ runId: "run-1", metadata: buildMetadata("run-1", { memoryDir: path.join(memoryDir, "agents", "run-1") }) });
+      await expect(service.standingOf("run-1")).resolves.toBe("present");
+      await expect(service.standingOf(" run-1 ")).resolves.toBe("present");
+      await service.archiveRun("run-1");
+      await expect(service.standingOf("run-1")).resolves.toBe("archived");
+      await expect(service.standingOf("nobody")).resolves.toBe("absent");
+    });
+
+    it("a unit run of an Org container has no row of its own: its standing is its Org's row", async () => {
+      const service = await buildService(orgCatalog);
+      await service.recordPreparedUnit({ runId: "unit-1", metadata: unitMetadata("unit-1", "org-1") });
+      await expect(service.getCatalogRow("unit-1")).resolves.toBeNull();
+      await expect(service.standingOf("unit-1")).resolves.toBe("absent"); // its Org has no history row
+      orgRows.set("org-1", { archivedAt: null });
+      await expect(service.standingOf("unit-1")).resolves.toBe("present");
+      orgRows.set("org-1", { archivedAt: "2026-03-27T10:00:00.000Z" });
+      await expect(service.standingOf("unit-1")).resolves.toBe("archived");
+      await expect(service.listCatalogRows()).resolves.toEqual([]);
+    });
+
+    it("the runtime switch commit takes the same answer: a unit of a listed Org commits, an archived or unlisted Org's does not", async () => {
+      const service = await buildService(orgCatalog);
+      await service.recordPreparedUnit({ runId: "unit-1", metadata: unitMetadata("unit-1", "org-1") });
+      await expect(service.commitRunRuntimeSwitch({ runId: "unit-1", switchId: "sw-0", ...SWITCH })).resolves.toMatchObject({ kind: "not_found" });
+      orgRows.set("org-1", { archivedAt: "2026-03-27T10:00:00.000Z" });
+      await expect(service.commitRunRuntimeSwitch({ runId: "unit-1", switchId: "sw-1", ...SWITCH })).resolves.toMatchObject({ kind: "archived" });
+      orgRows.set("org-1", { archivedAt: null });
+      await expect(service.commitRunRuntimeSwitch({ runId: "unit-1", switchId: "sw-2", ...SWITCH })).resolves.toMatchObject({
+        kind: "committed", metadata: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", containedIn: { orgRunId: "org-1" },
+          pendingRuntimeSwitch: { switchId: "sw-2" } } });
+    });
+
+    it("the commit answers inside the catalog's write queue without entering it again, so a write queued before it does not deadlock it", async () => {
+      const service = await buildService(orgCatalog);
+      orgRows.set("org-1", { archivedAt: null });
+      await service.recordPreparedUnit({ runId: "unit-1", metadata: unitMetadata("unit-1", "org-1") });
+      await service.recordPreparedRun({ runId: "run-1", metadata: buildMetadata("run-1", { memoryDir: path.join(memoryDir, "agents", "run-1") }) });
+      const results = await Promise.race([
+        Promise.all([
+          service.recordRunSummary({ runId: "run-1", summary: "a title" }),
+          service.commitRunRuntimeSwitch({ runId: "unit-1", switchId: "sw-3", ...SWITCH }),
+          service.commitRunRuntimeSwitch({ runId: "run-1", switchId: "sw-4", ...SWITCH }),
+        ]),
+        new Promise<"stuck">((resolve) => setTimeout(() => resolve("stuck"), 5000)),
+      ]);
+      expect(results).not.toBe("stuck");
+      expect((results as unknown[])[1]).toMatchObject({ kind: "committed" });
+    });
+
+    it("a catalog built without the Org history (a test's, or a lone one) answers absent for a unit", async () => {
+      const service = await buildService();
+      await service.recordPreparedUnit({ runId: "unit-1", metadata: unitMetadata("unit-1", "org-1") });
+      await expect(service.standingOf("unit-1")).resolves.toBe("absent");
     });
   });
 

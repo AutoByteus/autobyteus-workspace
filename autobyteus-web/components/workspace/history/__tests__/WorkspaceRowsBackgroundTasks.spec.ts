@@ -20,7 +20,7 @@ vi.mock('@iconify/vue', () => ({ Icon: { props: ['icon'], template: '<span :data
 const teamRow: RunHistoryDelegatedRunRow = {
   kind: 'delegated_run', delegatedRunKind: 'task_team', rowKey: 'team:squad', teamRunId: 'manager-run',
   memberAddress: '/squad', agentRunId: null, teamRunIdForNode: 'squad', memberKind: 'agent_team',
-  displayName: 'squad', currentStatus: null, delegatedBy: 'manager', depth: 0, hasChildren: true, remote: null,
+  displayName: 'squad', currentStatus: null, lastTurnFailed: false, delegatedBy: 'manager', depth: 0, hasChildren: true, remote: null,
 };
 const agentRow: RunHistoryDelegatedRunRow = {
   ...teamRow, delegatedRunKind: 'task_agent', rowKey: 'agent:worker', agentRunId: 'worker', teamRunIdForNode: null, memberKind: 'agent',
@@ -33,8 +33,8 @@ describe('rows with background tasks running (autobyteus-448)', () => {
   it('a Team row with one member in "background" while another is idle shows "Background task running" with the active dot', async () => {
     // The Team's node answers each member and the Team's own state: idle, with its agents' sum (1).
     useRunStatusStore().apply({ type: 'RUN_STATUS_SNAPSHOT', payload: { runs: [{ kind: 'agent_team', runId: 'squad', answer: 'ok', lastActivityAt: null, node: null,
-      status: 'idle', backgroundTasksRunning: 1, agents: [
-        { agentRunId: 'lead', status: 'idle', backgroundTasksRunning: 1 }, { agentRunId: 'dev', status: 'idle', backgroundTasksRunning: 0 }] }] } });
+      status: 'idle', backgroundTasksRunning: 1, lastTurnFailed: false, agents: [
+        { agentRunId: 'lead', status: 'idle', backgroundTasksRunning: 1 , lastTurnFailed: false}, { agentRunId: 'dev', status: 'idle', backgroundTasksRunning: 0 , lastTurnFailed: false}] }] } });
     const wrapper = mount(WorkspaceDelegatedRunRow, { props: { row: teamRow, teamStatus: AgentStatus.Idle, hasChildren: true } });
     const dot = wrapper.get('[data-test="team-aggregate-status-dot"]');
     expect(dot.attributes('data-status')).toBe('background');
@@ -43,7 +43,7 @@ describe('rows with background tasks running (autobyteus-448)', () => {
     expect(dot.find('.animate-pulse').exists()).toBe(false);
 
     // The task ends: the Team is idle again.
-    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'squad', answer: 'ok', lastActivityAt: null, node: null, status: 'idle', backgroundTasksRunning: 0 } });
+    useRunStatusStore().apply({ type: 'RUN_STATE_CHANGED', payload: { kind: 'agent_team', runId: 'squad', answer: 'ok', lastActivityAt: null, node: null, status: 'idle', backgroundTasksRunning: 0 , lastTurnFailed: false} });
     await wrapper.vm.$nextTick();
     expect(wrapper.get('[data-test="team-aggregate-status-dot"]').attributes('data-status')).toBe('idle');
   });
@@ -57,7 +57,7 @@ describe('rows with background tasks running (autobyteus-448)', () => {
   });
 
   it('an agent row reads its own count by its run ID; its accessible status names it', () => {
-    useRunStatusStore().apply({ type: 'RUN_STATUS_CHANGED', payload: { kind: 'agent', runId: 'worker', agentRunId: 'worker', status: 'idle', backgroundTasksRunning: 2 } });
+    useRunStatusStore().apply({ type: 'RUN_STATUS_CHANGED', payload: { kind: 'agent', runId: 'worker', agentRunId: 'worker', status: 'idle', backgroundTasksRunning: 2 , lastTurnFailed: false} });
     const wrapper = mount(WorkspaceDelegatedRunRow, { props: { row: agentRow } });
     expect(wrapper.get('[data-test="workspace-transient-status-dot"]').classes()).toContain('bg-blue-500');
     expect(wrapper.html()).toContain('2 background tasks running');

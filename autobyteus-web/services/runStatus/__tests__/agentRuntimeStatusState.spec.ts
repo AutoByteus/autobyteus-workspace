@@ -41,15 +41,15 @@ describe('agentRuntimeStatusState', () => {
 
     it('a live Offline from a live status ends them as the run\'s end; an ended task and other runs keep theirs', () => {
       const store = seed();
-      applyLiveAgentStatusEvent(buildContext(AgentStatus.Running), { status: 'offline', background_tasks_running: 0 });
+      applyLiveAgentStatusEvent(buildContext(AgentStatus.Running), { status: 'offline', background_tasks_running: 0, last_turn_failed: false });
       expect(statuses(store, 'run-1')).toEqual([['bg-1', 'stopped', 'run_ended'], ['bg-2', 'completed', null]]);
       expect(statuses(store, 'run-2')).toEqual([['bg-3', 'running', null]]);
     });
 
     it('a live Offline on a run already Offline, or a live non-Offline status, ends nothing', () => {
       const store = seed();
-      applyLiveAgentStatusEvent(buildContext(AgentStatus.Offline), { status: 'offline', background_tasks_running: 0 });
-      applyLiveAgentStatusEvent(buildContext(AgentStatus.Running), { status: 'idle', background_tasks_running: 1 });
+      applyLiveAgentStatusEvent(buildContext(AgentStatus.Offline), { status: 'offline', background_tasks_running: 0, last_turn_failed: false });
+      applyLiveAgentStatusEvent(buildContext(AgentStatus.Running), { status: 'idle', background_tasks_running: 1, last_turn_failed: false });
       expect(statuses(store, 'run-1')[0]).toEqual(['bg-1', 'running', null]);
     });
 
@@ -81,9 +81,9 @@ describe('agentRuntimeStatusState', () => {
   it('autobyteus-448: a live status carries the running background task count (a count-only change is a change); offline clears it', () => {
     const context = buildContext(AgentStatus.Idle);
     context.state.backgroundTasksRunning = 0;
-    expect(applyLiveAgentStatusEvent(context, { status: 'idle', background_tasks_running: 1 })).toBe(true);
+    expect(applyLiveAgentStatusEvent(context, { status: 'idle', background_tasks_running: 1, last_turn_failed: false })).toBe(true);
     expect(context.state.backgroundTasksRunning).toBe(1);
-    expect(applyLiveAgentStatusEvent(context, { status: 'idle', background_tasks_running: 1 })).toBe(false);
+    expect(applyLiveAgentStatusEvent(context, { status: 'idle', background_tasks_running: 1, last_turn_failed: false })).toBe(false);
     applyMemberOrHistoryStatusSnapshot(context, AgentStatus.Idle);
     expect(context.state.backgroundTasksRunning).toBe(1); // a history status carries no count
     applyMemberOrHistoryStatusSnapshot(context, AgentStatus.Offline);
@@ -94,7 +94,7 @@ describe('agentRuntimeStatusState', () => {
     const context = buildContext(AgentStatus.Running);
     context.submissionPending = true;
 
-    applyLiveAgentStatusEvent(context, { status: 'initializing', background_tasks_running: 0 });
+    applyLiveAgentStatusEvent(context, { status: 'initializing', background_tasks_running: 0, last_turn_failed: false });
 
     expect(context.state.currentStatus).toBe(AgentStatus.Initializing);
     expect(context.submissionPending).toBe(false);
@@ -103,7 +103,7 @@ describe('agentRuntimeStatusState', () => {
   it('recovers error only when a canonical running status event arrives', () => {
     const context = buildContext(AgentStatus.Error);
 
-    applyLiveAgentStatusEvent(context, { status: 'running', background_tasks_running: 0 });
+    applyLiveAgentStatusEvent(context, { status: 'running', background_tasks_running: 0, last_turn_failed: false });
 
     expect(context.state.currentStatus).toBe(AgentStatus.Running);
     expect(context.submissionPending).toBe(false);
@@ -116,7 +116,7 @@ describe('agentRuntimeStatusState', () => {
     expect(context.state.currentStatus).toBe(AgentStatus.Offline);
     expect(context.submissionPending).toBe(true);
 
-    applyLiveAgentStatusEvent(context, { status: 'initializing', background_tasks_running: 0 });
+    applyLiveAgentStatusEvent(context, { status: 'initializing', background_tasks_running: 0, last_turn_failed: false });
     expect(context.state.currentStatus).toBe(AgentStatus.Initializing);
     expect(context.submissionPending).toBe(false);
   });

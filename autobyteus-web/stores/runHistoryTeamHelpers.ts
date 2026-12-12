@@ -84,6 +84,7 @@ const rootDisplayRow = (params: {
   summary: params.summary,
   lastActivityAt: params.lastActivityAt,
   currentStatus: null,
+  lastTurnFailed: false,
   isActive: params.isActive,
   deleteLifecycle: 'READY',
   children: params.children,

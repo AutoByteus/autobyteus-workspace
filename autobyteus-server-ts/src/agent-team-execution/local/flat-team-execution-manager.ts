@@ -20,6 +20,8 @@ import { FlatTeamMemberConfigResolver } from "./registries/flat-team-member-conf
 import type { FrozenTeamRunTerminationScope } from "../domain/frozen-team-run-termination-scope.js";
 import type { TeamMemberSwitchControl } from "../backends/team-run-backend.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
+import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
 
 /** How long a leaving member that was not quiet waits before it is asked again. */
 const LEAVE_RETRY_MS = 1000;
@@ -32,6 +34,7 @@ export class FlatTeamExecutionManager {
   private termination: Promise<AgentOperationResult> | null = null;
   private frozenTerminationScope: FrozenTeamRunTerminationScope | null = null;
   private readonly configured: ConfiguredAgentExecutionRegistry;
+  private readonly memberLocator: AgentRunMemoryLocator;
   /** Removed members finishing their turn (DS-004): who is told when each one has stopped. */
   private readonly leavingWatch = new Map<string, (agentRunId: string) => void>();
   private readonly retiring = new Set<string>();
@@ -40,6 +43,7 @@ export class FlatTeamExecutionManager {
     private readonly context: TeamRunContext<FlatTeamExecutionContext>,
     options: FlatTeamExecutionManagerOptions,
   ) {
+    this.memberLocator = options.memoryLocator ?? new AgentRunMemoryLocator();
     const agentMechanics = {
       teamContext: context,
       agentRunManager: options.agentRunManager,
@@ -382,7 +386,9 @@ export class FlatTeamExecutionManager {
         memberAddress: address,
         agentRunId,
       })),
-      details: createTeamAgentStatusDetails({ status: "offline", backgroundTasksRunning: 0 }),
+      details: createTeamAgentStatusDetails({ status: "offline", backgroundTasksRunning: 0,
+        // Offline is liveness; the member's latest failure may still be open in its file (autobyteus-83).
+        lastTurnFailed: () => turnFailedOf("offline", this.memberLocator.getMemoryDir(this.context.memberMemoryPlacement, agentRunId)) }),
     });
   }
 

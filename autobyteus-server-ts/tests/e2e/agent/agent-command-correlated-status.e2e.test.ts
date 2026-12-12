@@ -1,4 +1,4 @@
-import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../helpers/run-routing-fakes.js";
 import fastify from "fastify";
 import websocket from "@fastify/websocket";
 import WebSocket from "ws";
@@ -371,7 +371,7 @@ const startHarness = async (input: {
     projectionService,
     null,
     sequences,
-    async () => ({ replay: [], earlier: null }), undefined, NO_APPLICATION_RUN_VISIBILITY);
+    async () => ({ replay: [], earlier: null }), undefined, NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
 
   const app = fastify();
   await app.register(websocket);
@@ -440,7 +440,7 @@ describe("Agent command-correlated status overlay e2e", () => {
       });
       expect(await waitForBufferedMessage(firstMessages, 1)).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "idle", agent_id: runId, recoverableBlock: null, background_tasks_running: 0 },
+        payload: { status: "idle", agent_id: runId, recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
       });
 
       const firstSendStart = firstMessages.length;
@@ -454,7 +454,7 @@ describe("Agent command-correlated status overlay e2e", () => {
         ),
       ).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "initializing", agent_id: runId, recoverableBlock: null, background_tasks_running: 0 },
+        payload: { status: "initializing", agent_id: runId, recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
       });
       await firstBackend.emitTurnStarted("turn-first");
       await waitForMessageAfter(
@@ -492,7 +492,7 @@ describe("Agent command-correlated status overlay e2e", () => {
       });
       expect(await waitForBufferedMessage(secondMessages, 1)).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "offline", agent_id: runId, recoverableBlock: null, background_tasks_running: 0 },
+        payload: { status: "offline", agent_id: runId, recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
       });
       expect(harness.agentRunService.restoreAgentRun).not.toHaveBeenCalled();
 
@@ -507,7 +507,7 @@ describe("Agent command-correlated status overlay e2e", () => {
         ),
       ).toEqual({
         type: "AGENT_STATUS",
-        payload: { status: "initializing", agent_id: runId, recoverableBlock: null, background_tasks_running: 0 },
+        payload: { status: "initializing", agent_id: runId, recoverableBlock: null, background_tasks_running: 0, last_turn_failed: false },
       });
       expect(harness.agentRunService.resolveCommandReadyAgentRun).toHaveBeenCalledWith(runId);
 

@@ -41,6 +41,13 @@ export type FallbackRequest = Readonly<{
  * The runtimes and models usable now (C-7, REQ-004): in the node's report (so installed and signed in), not blocked by
  * a used-up limit, and not exhausted (C-3). A runtime without a usable model is left out.
  */
+/** The usable runtimes without one launch: that model is dropped, and a runtime left with no model is too. */
+export const withoutLaunch = (usable: readonly UsableRuntime[], excluded: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>): readonly UsableRuntime[] =>
+  Object.freeze(usable.flatMap((runtime) => {
+    const models = runtime.runtimeKind === excluded.runtimeKind ? runtime.models.filter((model) => model !== excluded.llmModelIdentifier) : runtime.models;
+    return models.length ? [Object.freeze({ runtimeKind: runtime.runtimeKind, models: Object.freeze([...models]) })] : [];
+  }));
+
 export const usableRuntimesNow = (facts: NodeRuntimesReading, exhaustion: ExhaustionReading): readonly UsableRuntime[] =>
   Object.freeze(facts.report.agentRuntimes.flatMap((entry) => {
     const models = "providers" in entry
@@ -127,11 +134,14 @@ export class FallbackChooser {
   /**
    * The delegation's layers after an exhausted skip (R-2, R-17): this agent's history pick among what is usable now,
    * then (only when `withNodeFallback`, the inherited launch can't run either) the node fallback; null when none.
+   * `exclude`: a launch that just failed, which is never the answer (the failed-turn picker's suggestion, autobyteus-83
+   * REQ-010: a failure that is not a usage limit leaves that model usable, but it is not where to go).
    */
-  async fallbackLaunch(agentDefinitionId: string, withNodeFallback: boolean): Promise<ChosenLaunch | null> {
+  async fallbackLaunch(agentDefinitionId: string, withNodeFallback: boolean, exclude?: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>): Promise<ChosenLaunch | null> {
     const facts = await this.readFacts();
     if (!facts) return null;
-    const usable = usableRuntimesNow(facts, this.dependencies.exhaustion);
+    const allUsable = usableRuntimesNow(facts, this.dependencies.exhaustion);
+    const usable = exclude ? withoutLaunch(allUsable, exclude) : allUsable;
     const history = await this.dependencies.history.launchesOf(agentDefinitionId).catch(() => []);
     const picked = historyPick(history, usable);
     if (picked) return { launch: picked, chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON };

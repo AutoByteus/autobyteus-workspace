@@ -1,0 +1,56 @@
+# IMP-74 phone-bundle-and-msp83
+# command:  (cd autobyteus-web && env -u NODE_ENV pnpm build:mobile-web && env -i PATH=$PATH HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR=/tmp USER=root node tests/e2e/mobile-shell-probe.mjs --cases=MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6 --output-dir=/tmp/t83-probes6/msp83)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T20:50:16Z .. 2026-12-11T20:54:09Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-74-phone-bundle-and-msp83.full.log (324 lines; not committed, excerpt below)
+
+> autobyteus@1.5.16-beta.3 build:mobile-web /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+> autobyteus@1.5.16-beta.3 generate /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Mobile web assets written to /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/dist-mobile/public
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass
+...
+[nitro]   ├─ /projects/new (78ms)
+[nitro] ℹ Prerendered 21 routes in 1.387 seconds
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web/dist-mobile/public
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Pass

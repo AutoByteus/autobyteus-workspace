@@ -114,6 +114,7 @@ const treeRows = computed<VisibleTeamExecutionRow[]>(() => {
     statusOf: (row, id) => row.kind === 'team' || row.kind === 'peer_team'
       ? runStatus.runStateOf({ kind: 'agent_team', runId: id })?.status ?? null
       : runStatus.statusOf(id),
+    turnFailedOf: runStatus.treeRowLastTurnFailedOf,
   }).map((display) => {
     const own = display.tree.kind === 'team_member' && display.tree.parentKey === rootKey && display.tree.openTarget
       ? ownRowsByAgentRunId.value.get(display.tree.openTarget.agentRunId) : undefined;

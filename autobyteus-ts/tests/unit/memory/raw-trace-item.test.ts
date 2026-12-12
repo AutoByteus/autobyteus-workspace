@@ -75,3 +75,32 @@ describe('optional native accepted-input identity codec', () => {
     expect(new RawTraceItem({ ...base, traceType, messageId: 'A', dedupeKey: 'token' }).toDict()).not.toHaveProperty('message_id');
   });
 });
+
+describe('RawTraceItem turn_failure (autobyteus-83 SR-009)', () => {
+  const failure = {
+    id: 'rt_f', ts: 5, turnId: 'turn_c41', seq: 7, traceType: 'turn_failure', content: 'Claude AI usage limit reached',
+    sourceEvent: 'TURN_FAILED', errorCode: 'CLAUDE_TURN_FAILED', errorKind: 'usage_limit', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'opus',
+  };
+
+  it('stores the failure fields under their wire names and reads them back', () => {
+    const trace = new RawTraceItem(failure);
+    expect(trace.toDict()).toEqual({
+      id: 'rt_f', ts: 5, turn_id: 'turn_c41', seq: 7, trace_type: 'turn_failure', content: 'Claude AI usage limit reached', source_event: 'TURN_FAILED',
+      error_code: 'CLAUDE_TURN_FAILED', error_kind: 'usage_limit', runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'opus',
+    });
+    expect(RawTraceItem.fromDict(trace.toDict())).toMatchObject({ errorCode: 'CLAUDE_TURN_FAILED', errorKind: 'usage_limit', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'opus' });
+  });
+
+  it('writes error_kind null for a failure without a kind', () => {
+    const dict = new RawTraceItem({ ...failure, errorKind: null }).toDict();
+    expect(dict).toHaveProperty('error_kind', null);
+    expect(RawTraceItem.fromDict(dict).errorKind).toBeNull();
+  });
+
+  it('keeps the failure fields on a turn_failure only', () => {
+    const user = new RawTraceItem({ ...failure, traceType: 'user' });
+    expect(user.toDict()).not.toHaveProperty('error_code');
+    expect(user.toDict()).not.toHaveProperty('error_kind');
+    expect(user.errorCode).toBeUndefined();
+  });
+});

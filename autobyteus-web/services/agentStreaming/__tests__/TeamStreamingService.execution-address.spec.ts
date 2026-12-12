@@ -36,7 +36,7 @@ const createHarness = (state = 'connected') => {
           trigger: null,
           tool_name: null,
           error_message: null,
-          error_details: null, background_tasks_running: 0,
+          error_details: null, background_tasks_running: 0, last_turn_failed: false,
       recoverableBlock: null,
         })),
       },
@@ -184,6 +184,24 @@ describe('TeamStreamingService exact AgentRun command selection', () => {
     expect(sent(wsClient)).toEqual({
       type: 'INTERRUPT_GENERATION', payload: { command_id: 'interrupt-1', agent_run_id: agentRunId },
     });
+  });
+
+  // autobyteus-83: the user's Continue on a member's failed turn goes through the Team's stream, naming the member.
+  it('serializes CONTINUE_TURN with the member, the failed turn and the model to switch to first', () => {
+    const { service, wsClient } = createHarness();
+    service.continueTurn({ agentRunId: 'reviewer-run' }, 'turn-9', null);
+    service.continueTurn({ agentRunId: 'worker-run' }, 'turn-9', { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet-5' });
+    expect(sent(wsClient, 0)).toEqual({ type: 'CONTINUE_TURN', payload: { agent_run_id: 'reviewer-run', turn_id: 'turn-9', switch_to: null } });
+    expect(sent(wsClient, 1)).toEqual({ type: 'CONTINUE_TURN', payload: {
+      agent_run_id: 'worker-run', turn_id: 'turn-9', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'sonnet-5' } } });
+  });
+
+  it('refuses a Continue for a member outside the Team and while the stream is not ready, sending nothing', () => {
+    const { callbacks, service, wsClient } = createHarness();
+    expect(() => service.continueTurn({ agentRunId: 'foreign-run' }, 'turn-9', null)).toThrow("AgentRun 'foreign-run' is not part of the current Team execution.");
+    callbacks.get('onDisconnect')?.('socket closed', true);
+    expect(() => service.continueTurn({ agentRunId: 'reviewer-run' }, 'turn-9', null)).toThrow(/Team stream is/i);
+    expect(wsClient.send).not.toHaveBeenCalled();
   });
 
   it('uses one explicit current AgentRun for approval and denial', () => {

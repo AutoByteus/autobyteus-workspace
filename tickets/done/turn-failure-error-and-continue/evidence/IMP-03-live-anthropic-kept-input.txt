@@ -1,0 +1,19 @@
+# IMP-03 (REQ-006, AC-007: a failed native call keeps the accepted input; a real Anthropic request takes the next input)
+# Test: autobyteus-ts/tests/integration/agent/failed-call-keeps-input-live.test.ts (real AnthropicLLM, first call fails once, second call is real)
+# Command: env -i PATH=$PATH HOME=<temp> TMPDIR=/tmp AUTOBYTEUS_TEST_VAULT=/root/.autobyteus-test/vault RUN_LIVE_PROVIDER_TESTS=1 pnpm -C autobyteus-ts exec vitest run tests/integration/agent/failed-call-keeps-input-live.test.ts
+# Commit: dd12d43e18 + uncommitted working tree (autobyteus-ts/src/agent/llm-request-assembler.ts); model claude-haiku-5-5; Linux container, node v22
+# Date: 2026-12-10T16:05Z
+# Key: the test vault key replaced by the user earlier; not printed.
+# Look for: with the change, 1 passed (the request after the earlier answer holds ONE user message with the code word first, the model answers from it); without it (assembler change stashed), 1 failed: the code word is absent from the request (the failed input was rolled back).
+
+== with the change
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  3.04s (transform 779ms, setup 69ms, import 1.03s, tests 1.80s, environment 0ms)
+
+== without the change (autobyteus-ts/src/agent/llm-request-assembler.ts stashed)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected -1 to be greater than or equal to 0
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Duration  2.53s (transform 765ms, setup 60ms, import 1.02s, tests 1.30s, environment 0ms)

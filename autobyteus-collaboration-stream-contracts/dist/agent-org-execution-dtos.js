@@ -61,6 +61,11 @@ export const agentOrgAgentStatusDtoSchema = z.object({
     status: z.enum(["offline", "initializing", "idle", "running", "error"]),
     /** Background tasks the agent has running (work beyond its turn; autobyteus-448). */
     background_tasks_running: z.number().int().nonnegative(),
+    /**
+     * The agent's latest turn failed and the failure is still open (autobyteus-83): read only when `status` is `offline` (a
+     * live agent repeats `status === "error"`); `offline` keeps meaning "not live".
+     */
+    last_turn_failed: z.boolean(),
     trigger: nullableText, tool_name: nullableText, error_message: nullableText, error_details: nullableText,
     recoverableBlock: compactionRecoveryBlockSchema.nullable(),
 }).strict();

@@ -25,10 +25,13 @@ import type { AgentDefinitionChangeSignal } from "../../agent-definition/service
 import type { TeamChangeNoticeSource } from "../../agent-team-execution/membership/team-change-notice-source.js";
 import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
+import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
 
 /** What the host composition gives the process run supervisor: its definitions, owners and dispositions. */
 export type ProcessRunSupervisorInput = Readonly<{
   memoryDir: string;
+  /** The process's memory recorder (autobyteus-83 SR-009): it records the runs' failed turns too, and the composition shares it with the continuation's claims. */
+  memoryRecorder: AgentRunMemoryRecorder;
   contextFilePathEnvironment: ContextFilePathEnvironment;
   agentDefinitionService: AgentDefinitionService;
   agentTeamDefinitionService: AgentTeamDefinitionService;
@@ -103,6 +106,7 @@ export const requireProcessRunSupervisorInput = (
     !input
     || typeof input.memoryDir !== "string"
     || !input.memoryDir.trim()
+    || !input.memoryRecorder
     || !input.contextFilePathEnvironment
     || typeof input.contextFilePathEnvironment.appDataDir !== "string"
     || !input.contextFilePathEnvironment.appDataDir.trim()

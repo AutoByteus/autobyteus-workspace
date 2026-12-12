@@ -1,0 +1,14 @@
+# Case: IMP-54 rerun on the changed Codex fixture (TF-D-01..TF-D-06), desktop window
+# Command: cd autobyteus-web && env -i PATH=$PATH HOME=<tmp> TMPDIR=/tmp USER=root node tests/e2e/turn-failure-desktop-probe.mjs --output-dir=<dir>
+# Commit: 5ada810fc6 (product source == 5515538c62; web unchanged since ab42c4f080)
+# Environment: Linux aarch64 container, root, Node 22; nuxt dev against a test-owned built server, headless Chromium 1440 px, scripted Codex (fixture with the turn-id fix) and Antigravity
+# Date: 2026-12-11
+
+TF-D-01: Pass
+TF-D-02: Pass
+TF-D-03: Pass
+TF-D-04: Pass
+TF-D-05: Pass
+TF-D-06: Pass
+turn-failure desktop probe: Pass
+exit=0

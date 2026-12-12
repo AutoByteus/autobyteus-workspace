@@ -35,16 +35,22 @@ describe("agent API status and runtime lifecycle projectors", () => {
     const payload = buildAgentStatusPayload({
       status: "running",
       backgroundTasksRunning: 0,
+      lastTurnFailed: false,
       agentId: "run-1",
     });
 
-    expect(payload).toEqual({ status: "running", background_tasks_running: 0, agent_id: "run-1", recoverableBlock: null });
+    expect(payload).toEqual({ status: "running", background_tasks_running: 0, last_turn_failed: false, agent_id: "run-1", recoverableBlock: null });
     expect(payload).not.toHaveProperty("can_interrupt");
+  });
+
+  it("autobyteus-83: carries the open failure as last_turn_failed beside the status, which keeps its meaning", () => {
+    expect(buildAgentStatusPayload({ status: "offline", backgroundTasksRunning: 0, lastTurnFailed: true, agentId: "run-1" }))
+      .toMatchObject({ status: "offline", last_turn_failed: true });
   });
 
   it("autobyteus-448: carries the running background task count; anything but a positive safe integer is 0", () => {
     const count = (backgroundTasksRunning: number) =>
-      buildAgentStatusPayload({ status: "idle", backgroundTasksRunning }).background_tasks_running;
+      buildAgentStatusPayload({ status: "idle", backgroundTasksRunning, lastTurnFailed: false }).background_tasks_running;
     expect(count(2)).toBe(2);
     for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) expect(count(bad)).toBe(0);
   });

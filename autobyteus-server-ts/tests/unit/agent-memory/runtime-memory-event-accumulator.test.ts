@@ -13,6 +13,7 @@ import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-sto
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
+import { openTurnFailureOf } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
 
 const tempDirs = new Set<string>();
 
@@ -633,12 +634,12 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const accumulator = createAccumulator(memoryDir);
     // Its turn's row events (autobyteus-688 C-3): the notice only.
     for (const row of inputRowEvents("run-1", { turnId: "turn-c", preface: null,
-      message: new AgentInputUserMessage("Continue the task where you left off.", SenderType.SYSTEM, null, {
+      message: new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, null, {
         sender_id: "system.usage_limit", message_id: "continue-1", ...presentAsNoticeMetadata({ senderId: "system.usage_limit" }),
       }) })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(readView(memoryDir).rawTraces?.map((trace) => [trace.traceType, trace.senderId ?? null, trace.content]))
-      .toEqual([["system_task_notification", "system.usage_limit", "Continue the task where you left off."]]);
+      .toEqual([["system_task_notification", "system.usage_limit", "Continue the task where it was left off."]]);
   });
 
   it("does not substitute the active turn for an input row without its exact turn identity", async () => {
@@ -1146,5 +1147,62 @@ describe("RuntimeMemoryEventAccumulator", () => {
       ["provider_compaction_boundary", "Provider-owned context compaction boundary: codex/codex.thread_compacted"],
     ]);
     expect(fullView.rawTraces?.filter((trace) => trace.traceType === "provider_compaction_boundary")).toHaveLength(1);
+  });
+
+  describe("a failed turn (autobyteus-83 SR-009)", () => {
+    const failed = (turnId: string, extra: Record<string, unknown> = {}) => event(AgentRunEventType.TURN_FAILED, {
+      turn_id: turnId, code: "RUNTIME_ERROR", message: "You've hit your usage limit.", error_kind: null,
+      runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5", ...extra,
+    });
+    const rawLines = (memoryDir: string) => new RunMemoryFileStore(memoryDir).listRawTraceDicts();
+
+    it("writes the turn's own records first, then one turn_failure record that holds the failure and the event's time", async () => {
+      const memoryDir = await mkTempDir();
+      const accumulator = createAccumulator(memoryDir);
+      accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
+      startSegment(accumulator, { id: "text-1", turnId: "turn-1", segmentType: "text" });
+      accumulator.recordRunEvent(event(AgentRunEventType.SEGMENT_CONTENT, { id: "text-1", turn_id: "turn-1", segment_type: "text", delta: "partial answer" }));
+      const failure = failed("turn-1", { error_kind: "usage_limit" });
+      accumulator.recordRunEvent(failure);
+
+      const lines = rawLines(memoryDir);
+      expect(lines.map((line) => [line.trace_type, line.turn_id])).toEqual([["assistant", "turn-1"], ["turn_failure", "turn-1"]]);
+      expect(lines[1]).toMatchObject({
+        content: "You've hit your usage limit.", source_event: "TURN_FAILED", error_code: "RUNTIME_ERROR", error_kind: "usage_limit",
+        runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5", ts: failure.occurredAt! / 1000,
+      });
+      // the turn's end after the failure writes nothing more
+      accumulator.recordRunEvent(event(AgentRunEventType.TURN_COMPLETED, { turn_id: "turn-1" }));
+      expect(rawLines(memoryDir)).toHaveLength(2);
+    });
+
+    it("a classification of the same turn appends a second record: the earlier one is never rewritten", async () => {
+      const memoryDir = await mkTempDir();
+      const accumulator = createAccumulator(memoryDir);
+      accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
+      accumulator.recordRunEvent(failed("turn-1"));
+      accumulator.recordRunEvent(failed("turn-1", { error_kind: "usage_limit" }));
+      expect(rawLines(memoryDir).map((line) => [line.trace_type, line.error_kind])).toEqual([["turn_failure", null], ["turn_failure", "usage_limit"]]);
+    });
+
+    it("a failure the run published with no turn, or no message, is not stored and says so", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const memoryDir = await mkTempDir();
+      const accumulator = createAccumulator(memoryDir);
+      accumulator.recordRunEvent(event(AgentRunEventType.TURN_FAILED, { code: "RUNTIME_ERROR" }));
+      expect(rawLines(memoryDir)).toHaveLength(0);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("invalid TURN_FAILED"));
+      warn.mockRestore();
+    });
+
+    it("the stored record reads back as the failure the reader and the replay take", async () => {
+      const memoryDir = await mkTempDir();
+      const accumulator = createAccumulator(memoryDir);
+      accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turnId: "turn-1", origin: "input" }));
+      accumulator.recordRunEvent(event(AgentRunEventType.ASSISTANT_COMPLETE, { turn_id: "turn-1", content: "I started." }));
+      accumulator.recordRunEvent(failed("turn-1", { error_kind: "usage_limit" }));
+      expect(readView(memoryDir).rawTraces?.map((trace) => trace.traceType)).toEqual(["assistant", "turn_failure"]);
+      expect(openTurnFailureOf(memoryDir)).toMatchObject({ turnId: "turn-1", errorKind: "usage_limit", code: "RUNTIME_ERROR", runtimeKind: "codex_app_server" });
+    });
   });
 });

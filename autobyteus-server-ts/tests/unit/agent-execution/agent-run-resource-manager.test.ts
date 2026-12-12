@@ -4,8 +4,9 @@ import {
   AgentRunResourceManager,
 } from "../../../src/agent-execution/services/agent-run-resource-manager.js";
 import { testExecutionProfile } from "../../fixtures/agent-run-execution-profile-fixtures.js";
+import { RunTraceFixture } from "../../helpers/turn-failure-fakes.js";
 
-const createRun = (runId: string) => ({ runId });
+const createRun = (runId: string) => ({ runId, config: { memoryDir: undefined } });
 const noMcpServers = () => ({ cleanupMcpServerInstancesForAgent: vi.fn(async () => undefined) });
 const profileWith = (input: Readonly<{
   deactivateForRun?: () => number;
@@ -27,6 +28,44 @@ const managerWith = (mcpServerInstances: unknown, memoryDispose: () => void = vi
 } as never);
 
 describe("AgentRunResourceManager", () => {
+  it("attaches the memory recorder, restores the open failure read from the run's raw traces, and only then attaches the sequence (autobyteus-83)", () => {
+    const order: string[] = [];
+    const traces = new RunTraceFixture();
+    try {
+      traces.user("turn-9").failure("turn-9");
+      const restoreOpenTurnFailure = vi.fn(() => order.push("restore"));
+      const recorder = { attachToRun: vi.fn(() => { order.push("memory"); return vi.fn(); }), whenPersisted: vi.fn() };
+      const manager = new AgentRunResourceManager({
+        runFileChangeService: { attachToRun: vi.fn(() => vi.fn()) },
+        memoryRecorder: recorder,
+        streamSequences: { attachToRun: vi.fn((_run: unknown, sequenceRecorder: unknown) => {
+          order.push("sequence");
+          // the sequence confirms a turn when the memory recorder has written what it was asked to (the failure record included)
+          expect(sequenceRecorder).toBe(recorder);
+          return vi.fn();
+        }) },
+        workJournalUpdater: { attachToRun: vi.fn(() => vi.fn()) },
+        mcpServerInstances: noMcpServers(), runPasses: null,
+      } as never);
+      manager.attach({ runId: "run-1", config: { memoryDir: traces.dir }, restoreOpenTurnFailure } as never, profileWith());
+      expect(order).toEqual(["memory", "restore", "sequence"]);
+      expect(restoreOpenTurnFailure).toHaveBeenCalledExactlyOnceWith("turn-9");
+    } finally { traces.cleanup(); }
+  });
+
+  it("restores nothing on a run whose failure is not open, or that has no memory directory (autobyteus-83)", () => {
+    const traces = new RunTraceFixture();
+    try {
+      traces.user("turn-1").failure("turn-1").user("turn-2").assistant("turn-2");
+      const restoreOpenTurnFailure = vi.fn();
+      const manager = managerWith({ cleanupMcpServerInstancesForAgent: vi.fn() });
+      manager.attach({ runId: "run-1", config: { memoryDir: traces.dir }, restoreOpenTurnFailure } as never, profileWith());
+      manager.attach({ runId: "run-2", config: { memoryDir: undefined }, restoreOpenTurnFailure } as never, profileWith());
+      manager.attach({ runId: "run-3", config: { memoryDir: "  " }, restoreOpenTurnFailure } as never, profileWith());
+      expect(restoreOpenTurnFailure).not.toHaveBeenCalled();
+    } finally { traces.cleanup(); }
+  });
+
   it("releases every attached category at most once", () => {
     const fileDispose = vi.fn();
     const relayDispose = vi.fn();

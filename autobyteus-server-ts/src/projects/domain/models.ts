@@ -129,6 +129,17 @@ export interface TaskRootView {
   startError: { code: string; message: string } | null;
   closed: boolean;
   status: TaskRootStatus;
+  /**
+   * The worker's latest turn failed and the failure is still open (autobyteus-83): only for an open Task whose worker is
+   * `offline` (a closed Task, DEC-018, a start that failed or a peer's run reads `false`).
+   */
+  lastTurnFailed: boolean;
+}
+
+/** What the Task root's live feed message carries: the worker's status and whether its failure is open. */
+export interface TaskRootLiveStatus {
+  status: TaskRootStatus;
+  lastTurnFailed: boolean;
 }
 
 /** A Task as returned to clients; `projectId` is added for client keying and is not stored in the Task. */

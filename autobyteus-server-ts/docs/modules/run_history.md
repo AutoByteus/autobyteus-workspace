@@ -213,6 +213,12 @@ General lifecycle owners:
   made at the first pending save, kept by later saves of the same switch, new after an undo; it is part of the switch key
   `runtime_switch:<runId>:<switchId>`). A second save before the first message keeps the first `from`. No memory file is
   touched by the save.
+- **Whose standing a run has** (`AgentRunHistoryCatalogService.standingOf(runId)`, autobyteus-83: `present`, `archived` or
+  `absent`; it reads only and never enters the write queue). A standalone run answers from its own catalog row. A unit run
+  of an Org container has no row of its own (`recordPreparedUnit`): its metadata's `containedIn` names its Org and it answers
+  from the Org's row, so an Org's agent unit switches like any run (Model Routing's automatic switch, and the person's
+  "Switch model" on a failed turn's card, both through `StandaloneInPlaceRuntimeSwitch`), and an archived Org's unit is
+  refused as "the run was archived", not found-and-switched. `commitRunRuntimeSwitch` asks the same answer inside its queue.
 - The first message makes the switch real in `StandaloneAgentRunLifecycleService.activateSwitched` (the pending field
   decides, inside the same transition lane), through the one `RuntimeSwitchMemory` port (`begin`, `record`, `discard`) in
   this order: `begin` takes a ticket (the switch and the watermark: the ID of the last record the previous agent wrote;
@@ -952,6 +958,9 @@ standalone run metadata -> memoryDir/runId -> chat raw traces -> historical repl
 team member metadata -> member memoryDir -> chat raw traces -> historical replay events -> history frames
 ```
 
+- A `user` or `system_task_notification` trace's optional `preface` (autobyteus-83 REQ-011, the hand-over the agent read in front of
+  that input) is carried into the same row's frame (`USER_MESSAGE`, `INTER_AGENT_MESSAGE`, `SYSTEM_TASK_NOTIFICATION`) as `preface`;
+  a trace without one gives a row without it.
 - `AgentRunViewProjectionService` owns the normal UI source policy and always
   delegates to `LocalMemoryRunViewProjectionProvider` for the history read,
   regardless of `runtimeKind` (`autobyteus`, `codex_app_server`,

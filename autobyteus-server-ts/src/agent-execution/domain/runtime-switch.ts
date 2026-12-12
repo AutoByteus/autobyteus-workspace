@@ -3,6 +3,9 @@ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata, PendingRuntimeSwitch, RuntimeSwitchCause } from "../../run-history/store/agent-run-metadata-types.js";
 
+/** The turn of a runtime switch's marker record: it belongs to no turn of either agent runtime (`RuntimeSwitchRecorder`). */
+export const RUNTIME_SWITCH_MARKER_TURN_ID = "runtime_switch";
+
 /** The agent runtime and model on one side of a switch. */
 export type RuntimeSwitchSide = Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string }>;
 

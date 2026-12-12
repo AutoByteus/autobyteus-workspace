@@ -10,7 +10,7 @@ import { useRunStatusStore } from '../runStatusStore'
  * autobyteus-688 C-8: a listed run's last activity is its node's (`lastActivityAt` on `/ws/run-status`). The run-status
  * store keeps it with the run's state and hands it to the run list, which keeps the later time by minute.
  */
-const state = (lastActivityAt: string | null) => ({ answer: 'ok' as const, node: null, status: 'running' as const, backgroundTasksRunning: 0, lastActivityAt })
+const state = (lastActivityAt: string | null) => ({ answer: 'ok' as const, node: null, status: 'running' as const, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt })
 
 describe('a run\'s last activity, as its node tells it (autobyteus-688 C-8)', () => {
   beforeEach(() => {

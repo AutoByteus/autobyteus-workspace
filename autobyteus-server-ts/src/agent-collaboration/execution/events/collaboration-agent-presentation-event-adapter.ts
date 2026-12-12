@@ -73,6 +73,7 @@ export class CollaborationAgentPresentationEventAdapter {
         details: Object.freeze({
           status: rawEvent.snapshot.details.status,
           backgroundTasksRunning: rawEvent.snapshot.details.backgroundTasksRunning,
+          lastTurnFailed: rawEvent.snapshot.details.lastTurnFailed,
           trigger: rawEvent.snapshot.details.trigger,
           toolName: null,
           errorMessage: rawEvent.snapshot.details.errorMessage,

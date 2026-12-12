@@ -20,7 +20,7 @@ describe('live compaction input projection',()=>{
   expect(c.conversation.messages.filter((m:any)=>m.type==='user')).toHaveLength(0);
   expect(c.state.pendingMessages).toHaveLength(2);
   expect(c.state.pendingMessages[0]).toMatchObject({messageId:'A',text:'real A',pendingInput:{state:'held'},contextFilePaths:[{locator:'/workspace/plan.md'}]});
-  handleAgentStatus({status:'error',background_tasks_running:0,recoverableBlock:block},c);
+  handleAgentStatus({status:'error',background_tasks_running:0, last_turn_failed: false,recoverableBlock:block},c);
   expect(c.conversation.messages[0].isComplete).toBe(false);
   expect(resolveAgentPrimaryAction({hasContext:true,status:c.state.currentStatus,submissionPending:false,interruptPending:false,isUploading:false,hasDraft:true})).toEqual({kind:'send',enabled:true});
   expect(handleAgentInputState(snapshot(1,[]),c)).toBe(false);

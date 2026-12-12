@@ -394,10 +394,14 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     expect(markers(runDir(runId))).toHaveLength(1);
     expect(notices(runDir(runId))).toEqual([]);
     // The reopened chat keeps the earlier conversation and shows the marker, once (autobyteus-654 I1).
-    const chat = JSON.stringify(historyEntriesOfFrames(((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection as { conversation: HistoryFrame[] }).conversation));
+    const entries = historyEntriesOfFrames(((await gql("query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).getRunProjection as { conversation: HistoryFrame[] }).conversation) as Array<Record<string, unknown>>;
+    const chat = JSON.stringify(entries);
     expect(chat).toContain("NATIVE-TURN-ONE");
     expect(chat.split(`Model changed from ${model["mh-gone-solo"]} to ${model["mh-small"]}.`), "one Model changed row").toHaveLength(2);
-    expect(chat, "the hand-over text is not a row").not.toContain(NOTICE);
+    expect(entries.filter((entry) => String(entry.content ?? "").includes(NOTICE)), "the hand-over text is not a row of its own").toEqual([]);
+    // autobyteus-83 REQ-011 / AC-016 (b): the hand-over rides the typed message's row as its `preface` (shown under "Show the full message"); no other row has one.
+    expect(entries.filter((entry) => entry.preface !== undefined).map((entry) => entry.content), "only the typed message after the switch carries the hand-over").toEqual(["NATIVE-AFTER-HANDOVER: carry on."]);
+    expect(String(entries.find((entry) => entry.preface !== undefined)!.preface), "its preface is the hand-over the model read").toContain(NOTICE);
     expect(chat).toContain("NATIVE-AFTER-HANDOVER");
   }, 420_000);
 

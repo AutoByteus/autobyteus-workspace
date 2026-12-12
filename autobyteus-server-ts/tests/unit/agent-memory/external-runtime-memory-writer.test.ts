@@ -194,4 +194,22 @@ describe("ExternalRuntimeMemoryWriter", () => {
     ]);
     await expect(fs.access(path.join(memoryDir, WORKING_CONTEXT_SNAPSHOT_FILE_NAME))).rejects.toThrow();
   });
+  it("writes a failed turn's record in one shape, in the order it is asked, with the event's time and no turn-less fallback (autobyteus-83 SR-009)", async () => {
+    const memoryDir = await mkTempDir();
+    const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
+    writer.appendRawTrace({ traceType: "user", turnId: "turn-1", content: "hello", sourceEvent: "test" });
+    const failure = { turn_id: "turn-1", code: "RUNTIME_ERROR", message: "limit", error_kind: "usage_limit" as const, runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5" };
+    writer.appendTurnFailure(failure, 1_800_000_000_500);
+    writer.appendTurnFailure({ ...failure, error_kind: null }, null);
+
+    const lines = new RunMemoryFileStore(memoryDir).listRawTraceDicts();
+    expect(lines.map((line) => line.trace_type)).toEqual(["user", "turn_failure", "turn_failure"]);
+    expect(lines[1]).toMatchObject({
+      turn_id: "turn-1", content: "limit", source_event: "TURN_FAILED", error_code: "RUNTIME_ERROR", error_kind: "usage_limit",
+      runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5", ts: 1_800_000_000.5,
+    });
+    // a failure with no kind writes the field as null, so a later reader never mistakes "none" for "unread"
+    expect(lines[2]).toHaveProperty("error_kind", null);
+    expect(new Set(lines.map((line) => line.id)).size).toBe(3);
+  });
 });

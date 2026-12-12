@@ -8,7 +8,7 @@
 import { foldTeamAggregateStatus } from '@autobyteus/collaboration-stream-contracts';
 import { DemoRuntime, type DemoAgentFrame, type DemoMemberInput } from '../runtime';
 import { DemoContextFiles } from './contextFiles';
-import { DEMO_RUN_SPECS, SHOWCASE_RUN_KEY, type DemoMemberSpec, type DemoRunSpec, type DemoStatus } from './content/runs';
+import { DEMO_RUN_SPECS, DEMO_USAGE_LIMIT, SHOWCASE_RUN_KEY, type DemoMemberSpec, type DemoRunSpec, type DemoStatus } from './content/runs';
 
 export type { DemoStatus } from './content/runs';
 export type DemoRunKind = 'agent' | 'team' | 'org';
@@ -21,6 +21,9 @@ export type DemoLaunch = {
   autoExecuteTools: boolean;
   workspaceRootPath: string;
 };
+
+/** The facts of an agent's open failure (autobyteus-83): its latest turn ended with an error and was not continued. */
+export type DemoFailure = { message: string; runtimeKind: string; llmModelIdentifier: string };
 
 export type DemoAgent = {
   agentRunId: string;
@@ -38,7 +41,12 @@ export type DemoAgent = {
   run: DemoRun;
   /** The runs this agent delegated, in the order it started them. */
   delegated: DemoRun[];
+  /** Its latest turn failed and the failure is still open; null otherwise. It reads as Error while the agent is offline. */
+  failure: DemoFailure | null;
 };
+
+/** Whether the agent's open failure shows: `last_turn_failed` (read by the clients only while it is offline). */
+export const lastTurnFailedOf = (agent: DemoAgent): boolean => agent.failure !== null && agent.status === 'offline';
 
 export type DemoRun = {
   kind: DemoRunKind;
@@ -94,6 +102,13 @@ const hex = (key: string): string => {
   return hash.toString(16).padStart(8, '0');
 };
 
+/**
+ * What a start of the demo is told (autobyteus-83). `failedTurns`: the agents the content marks `failed` have an open
+ * failure (their latest turn ended with a usage limit): Error on a stopped run, the failure card, a working Continue.
+ * Off by default: the phone demo probes treat an error word on any screen as a finding.
+ */
+export type DemoWorldOptions = Readonly<{ failedTurns?: boolean }>;
+
 export class DemoWorld {
   readonly topLevelRuns: DemoRun[] = [];
   private readonly runsById = new Map<string, DemoRun>();
@@ -106,7 +121,16 @@ export class DemoWorld {
   /** The files the user attached (in memory). */
   readonly contextFiles = new DemoContextFiles();
 
-  constructor(readonly startedAt: Date) {
+  /**
+   * Until when the node's runtimes reading shows a model blocked (autobyteus-83): the usage limit of the demo's failed turns
+   * holds for `DEMO_USAGE_LIMIT.resetsInMinutes` after the demo starts, continued or not; null for a model that can run.
+   */
+  usageLimitBlockOf(runtimeKind: string, llmModelIdentifier: string): { until: string; by: string } | null {
+    if (this.options.failedTurns !== true || runtimeKind !== DEMO_USAGE_LIMIT.runtimeKind || llmModelIdentifier !== DEMO_USAGE_LIMIT.llmModelIdentifier) return null;
+    return { until: new Date(this.startedAt.getTime() + DEMO_USAGE_LIMIT.resetsInMinutes * 60_000).toISOString(), by: 'Usage limit' };
+  }
+
+  constructor(readonly startedAt: Date, private readonly options: DemoWorldOptions = {}) {
     for (const spec of DEMO_RUN_SPECS) this.topLevelRuns.push(this.buildRun(spec, null));
     this.runtime = new DemoRuntime(this);
   }
@@ -173,7 +197,7 @@ export class DemoWorld {
     } as unknown as DemoRun;
     const agent: DemoAgent = {
       agentRunId: run.runId, key, agentName: definition.name, definitionId: definition.id, memberName: null, status: 'offline',
-      launch: { ...launch }, createdAt: now, lastActivityAt: now, run, delegated: [],
+      launch: { ...launch }, createdAt: now, lastActivityAt: now, run, delegated: [], failure: null,
     };
     run.agents.push(agent);
     run.coordinator = agent;
@@ -189,12 +213,16 @@ export class DemoWorld {
     return id;
   }
 
-  private buildAgent(run: DemoRun, agentName: string, memberName: string | null, status: DemoStatus, minutes: number, key: string): DemoAgent {
+  private buildAgent(run: DemoRun, agentName: string, memberName: string | null, status: DemoStatus, minutes: number, key: string, failed = false): DemoAgent {
+    // An agent whose turn failed is launched on the model that failed (the failure names its launch).
+    const failure = failed && this.options.failedTurns === true
+      ? { message: DEMO_USAGE_LIMIT.message, runtimeKind: DEMO_USAGE_LIMIT.runtimeKind, llmModelIdentifier: DEMO_USAGE_LIMIT.llmModelIdentifier } : null;
     const agent: DemoAgent = {
       agentRunId: run.kind === 'agent' ? run.runId : `${snake(agentName)}_${hex(key)}`,
       key, agentName, definitionId: this.define('agent', agentName), memberName, status,
-      launch: { ...DEMO_DEFAULT_LAUNCH, workspaceRootPath: DEMO_WORKSPACE_ROOT },
+      launch: { ...DEMO_DEFAULT_LAUNCH, ...(failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : {}), workspaceRootPath: DEMO_WORKSPACE_ROOT },
       createdAt: this.minutesAgo(minutes + 30), lastActivityAt: this.minutesAgo(minutes), run, delegated: [],
+      failure,
     };
     this.agentsById.set(agent.agentRunId, agent);
     return agent;
@@ -212,10 +240,10 @@ export class DemoWorld {
     } as unknown as DemoRun;
     this.runsById.set(run.runId, run);
     if (spec.kind === 'agent') {
-      run.agents.push(this.buildAgent(run, spec.agent, null, spec.status, spec.minutes, spec.key));
+      run.agents.push(this.buildAgent(run, spec.agent, null, spec.status, spec.minutes, spec.key, spec.failed === true));
     } else {
       for (const member of spec.members) {
-        run.agents.push(this.buildAgent(run, member.agent, member.name, member.status, member.minutes ?? spec.minutes, `${spec.key}/${member.name}`));
+        run.agents.push(this.buildAgent(run, member.agent, member.name, member.status, member.minutes ?? spec.minutes, `${spec.key}/${member.name}`, member.failed === true));
       }
     }
     run.coordinator = run.agents[0]!;
@@ -228,4 +256,4 @@ export class DemoWorld {
   }
 }
 
-export const createDemoWorld = (now: Date): DemoWorld => new DemoWorld(now);
+export const createDemoWorld = (now: Date, options: DemoWorldOptions = {}): DemoWorld => new DemoWorld(now, options);

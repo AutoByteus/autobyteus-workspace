@@ -7,6 +7,7 @@ import type { ActiveCollaborationRootDirectory } from "./services/active-collabo
 import type { RunAgentAccess, RunAgentObservation } from "./remote/run-agent-access.js";
 import type { PeerRun, PeerRunOf } from "./remote/peer-runs.js";
 import type { AgentRunActivity } from "./agent-run-activity.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** Where a run's statuses come from: the run itself (its own root, or its peer's handle), never its delegator. */
 export type RunStatusSources = Readonly<{
@@ -14,8 +15,11 @@ export type RunStatusSources = Readonly<{
   agents(kind: "agent" | "agent_team" | "agent_org"): Pick<RunAgentAccess, "observeRunAgents" | "runAgentStatuses">;
   /** Whether a run's root runs, and when that changes. */
   registrations: Pick<ActiveCollaborationRootDirectory, "onRegistrationChanged" | "resolve">;
-  /** A local run's agents, from its own file (offline until its root says otherwise). */
-  agentsOf(run: RootExecutionIdentity): Promise<readonly Readonly<{ agentRunId: string }>[]>;
+  /**
+   * A local run's agents, from its own file (offline until its root says otherwise), each with where it keeps its memory
+   * (`null` when that is not known): an offline agent's open failure is read there (autobyteus-83).
+   */
+  agentsOf(run: RootExecutionIdentity): Promise<readonly Readonly<{ agentRunId: string; memoryDir: string | null }>[]>;
   /** The handle of a run on a peer node, by its ID; `null` for a local run. */
   peerRunOf: PeerRunOf;
   /** A peer node's name, from this node's own registry (its ID when it names none). */
@@ -36,24 +40,32 @@ export type RunStatusSources = Readonly<{
 /**
  * A run's own state (SR-086 G-A2 … G-A4): the node's answer, the peer node when it did not answer, the run's own status,
  * how many background tasks its own agents have running (autobyteus-448: the sum; 0 unless answered), and the time of
- * its own agents' latest event (autobyteus-688 C-8; `null` until one has an event while the run is held).
+ * its own agents' latest event (autobyteus-688 C-8; `null` until one has an event while the run is held), and whether one of
+ * them is `offline` with its latest failure still open (`lastTurnFailed`, autobyteus-83 SR-008: a Team's or Org's row shows
+ * Error for it; `status` itself stays the liveness fold).
  */
 export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number;
-  lastActivityAt: string | null }>;
-/** One agent's answer: its status and how many background tasks it has running (autobyteus-448). */
-export type RunAgentAnswer = Readonly<{ status: RunAgentStatus; backgroundTasksRunning: number }>;
+  lastTurnFailed: boolean; lastActivityAt: string | null }>;
+/**
+ * One agent's answer: its status and how many background tasks it has running (autobyteus-448), and whether its latest turn
+ * failed and the failure is still open (autobyteus-83): read only while `status` is `offline`.
+ */
+export type RunAgentAnswer = Readonly<{ status: RunAgentStatus; backgroundTasksRunning: number; lastTurnFailed: boolean }>;
 
 const STATUSES: readonly RunAgentStatus[] = ["offline", "idle", "error", "initializing", "running"];
 const toStatus = (value: unknown): RunAgentStatus => {
   const normalized = typeof value === "string" ? value.trim().toLowerCase() : "";
   return (STATUSES as readonly string[]).includes(normalized) ? normalized as RunAgentStatus : "offline";
 };
-const OFFLINE: RunAgentAnswer = Object.freeze({ status: "offline", backgroundTasksRunning: 0 });
-const answerOf = (status: unknown, backgroundTasksRunning: unknown): RunAgentAnswer => Object.freeze({
-  status: toStatus(status), backgroundTasksRunning: backgroundTasksRunningOf(backgroundTasksRunning),
+/** A run that is not live: offline, with whether its latest failure is still open in its folder (`null`: not known, so not open). */
+const offlineAnswerOf = (memoryDir: string | null | undefined): RunAgentAnswer =>
+  Object.freeze({ status: "offline", backgroundTasksRunning: 0, lastTurnFailed: turnFailedOf("offline", memoryDir) });
+const OFFLINE: RunAgentAnswer = offlineAnswerOf(null);
+const answerOf = (status: unknown, backgroundTasksRunning: unknown, lastTurnFailed: unknown): RunAgentAnswer => Object.freeze({
+  status: toStatus(status), backgroundTasksRunning: backgroundTasksRunningOf(backgroundTasksRunning), lastTurnFailed: lastTurnFailed === true,
 });
 const answerOfFrame = (message: AgentPresentationMessage): RunAgentAnswer | null =>
-  message.type === "AGENT_STATUS" ? answerOf(message.payload.status, message.payload.background_tasks_running) : null;
+  message.type === "AGENT_STATUS" ? answerOf(message.payload.status, message.payload.background_tasks_running, message.payload.last_turn_failed) : null;
 const keyOf = (ref: Pick<RunStatusRunRef, "kind" | "runId">): string => `${ref.kind}:${ref.runId}`;
 /** The activity bucket the run list reads by (C-8): a run's last activity is told at most once a minute. */
 const activityMinute = (time: number): number => Math.floor(time / 60_000);
@@ -67,6 +79,8 @@ type Listener = Readonly<{
 /** One subscribed run: its agents' answers, from the run itself, held while any connection holds it (counted). */
 export class RunStatusEntry {
   readonly answers = new Map<string, RunAgentAnswer>();
+  /** Where each local agent keeps its memory: an agent that goes offline reads its open failure there (autobyteus-83). */
+  private readonly memoryDirs = new Map<string, string | null>();
   readonly listeners = new Set<Listener>();
   holders = 0;
   readonly ready: Promise<void>;
@@ -142,11 +156,13 @@ export class RunStatusEntry {
    */
   get state(): RunState {
     const lastActivityAt = this.lastActivity === null ? null : new Date(this.lastActivity).toISOString();
-    if (this.answer !== "ok") return Object.freeze({ answer: this.answer, node: this.unreachableNode, status: null, backgroundTasksRunning: 0, lastActivityAt });
+    if (this.answer !== "ok") return Object.freeze({ answer: this.answer, node: this.unreachableNode, status: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt });
     const answers = this.ref.kind === "agent" ? [this.answers.get(this.ref.runId) ?? OFFLINE] : [...this.answers.values()];
     const status = this.ref.kind === "agent" ? answers[0]!.status : foldTeamAggregateStatus(answers.map((agent) => agent.status), "live");
     const backgroundTasksRunning = answers.reduce((sum, agent) => sum + agent.backgroundTasksRunning, 0);
-    return Object.freeze({ answer: this.answer, node: this.unreachableNode, status, backgroundTasksRunning, lastActivityAt });
+    // Liveness stays in `status`; an agent that is not live with its failure open is told apart (SR-008).
+    const lastTurnFailed = answers.some((agent) => agent.status === "offline" && agent.lastTurnFailed);
+    return Object.freeze({ answer: this.answer, node: this.unreachableNode, status, backgroundTasksRunning, lastTurnFailed, lastActivityAt });
   }
 
   /** One of its own agents had an event (C-8): told when it is the first in its minute; an earlier time never is. */
@@ -193,21 +209,23 @@ export class RunStatusEntry {
     const state = this.state;
     const told = this.told;
     if (!again && told && told.answer === state.answer && told.node === state.node && told.status === state.status
-      && told.backgroundTasksRunning === state.backgroundTasksRunning && told.lastActivityAt === state.lastActivityAt) return;
+      && told.backgroundTasksRunning === state.backgroundTasksRunning && told.lastTurnFailed === state.lastTurnFailed
+      && told.lastActivityAt === state.lastActivityAt) return;
     this.told = state;
     for (const listener of [...this.listeners]) listener.stateChanged(this.ref, state);
   }
 
   private set(agentRunId: string, answer: RunAgentAnswer): void {
     const current = this.answers.get(agentRunId);
-    if (this.closed || (current?.status === answer.status && current.backgroundTasksRunning === answer.backgroundTasksRunning)) return;
+    if (this.closed || (current?.status === answer.status && current.backgroundTasksRunning === answer.backgroundTasksRunning
+      && current.lastTurnFailed === answer.lastTurnFailed)) return;
     this.answers.set(agentRunId, answer);
     for (const listener of [...this.listeners]) listener.statusChanged(this.ref, agentRunId, answer);
     this.tellState();
   }
 
   private allOffline(): void {
-    for (const agentRunId of [...this.answers.keys()]) this.set(agentRunId, OFFLINE);
+    for (const agentRunId of [...this.answers.keys()]) this.set(agentRunId, offlineAnswerOf(this.memoryDirs.get(agentRunId)));
   }
 
   private async start(): Promise<void> {
@@ -222,7 +240,10 @@ export class RunStatusEntry {
    */
   private async startLocal(kind: RunStatusRunRef["kind"]): Promise<void> {
     const root: RootExecutionIdentity = { rootSubjectKind: kind, rootRunId: this.ref.runId } as RootExecutionIdentity;
-    for (const agent of await this.sources.agentsOf(root)) if (!this.answers.has(agent.agentRunId)) this.answers.set(agent.agentRunId, OFFLINE);
+    for (const agent of await this.sources.agentsOf(root)) {
+      this.memoryDirs.set(agent.agentRunId, agent.memoryDir);
+      if (!this.answers.has(agent.agentRunId)) this.answers.set(agent.agentRunId, offlineAnswerOf(agent.memoryDir));
+    }
     if (this.closed) return;
     // A run this node has no file of and no root for is not one of its runs (G-A2); its registration answers it later.
     if (this.answers.size === 0 && !this.sources.registrations.resolve(root)) this.answer = "not_found";
@@ -239,7 +260,7 @@ export class RunStatusEntry {
       }, () => { if (mine === generation) { observation = null; this.allOffline(); } });
       if (this.closed || mine !== generation) { opened?.close(); return; }
       observation = opened;
-      for (const live of access.runAgentStatuses(this.ref.runId)) this.set(live.agentRunId, answerOf(live.status, live.backgroundTasksRunning));
+      for (const live of access.runAgentStatuses(this.ref.runId)) this.set(live.agentRunId, answerOf(live.status, live.backgroundTasksRunning, live.lastTurnFailed));
     };
     this.releases.push(this.sources.registrations.onRegistrationChanged(root, (registered) => {
       if (registered && this.answer === "not_found") { this.answer = "ok"; this.tellState(); }
@@ -249,7 +270,8 @@ export class RunStatusEntry {
     if (this.sources.registrations.resolve(root)) await observe();
     if (kind !== "agent" || this.closed) return;
     const unfollow = await this.sources.followApplicationAgentRun(this.ref.runId, (status) =>
-      this.set(this.ref.runId, status ? answerOf(status.status, status.background_tasks_running) : OFFLINE));
+      this.set(this.ref.runId, status ? answerOf(status.status, status.background_tasks_running, status.last_turn_failed)
+        : offlineAnswerOf(this.memoryDirs.get(this.ref.runId))));
     if (unfollow) this.releases.push(unfollow);
     if (unfollow && this.closed) unfollow();
   }

@@ -1,0 +1,190 @@
+# Case: API-45 round 3 - the gated scripted family at the round-3 head (trimmed: per-file results, totals and the failed-test section)
+# Command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<tmp> TMPDIR=/tmp USER=root RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run <the files of the batch> --no-watch   (two batches)
+#   batch 1 (15 files): tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts runtime-switch-members-built-server.e2e.test.ts runtime-switch-members-extended-built-server.e2e.test.ts native-model-handover-built-server.e2e.test.ts agy-switch-back-built-server.e2e.test.ts stopped-run-edit-root-built-server.e2e.test.ts tests/e2e/model-routing/model-routing-delegation.e2e.test.ts tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts tests/e2e/agent/run-stream-early-command.e2e.test.ts tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts tests/e2e/projects/project-run-history.e2e.test.ts tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts
+#   batch 2 (6 files): tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts closed-task-input-fence.e2e.test.ts collaboration-contract-stories.e2e.test.ts delegated-copy-member-contact-host.e2e.test.ts own-stream-turns-read-once.e2e.test.ts tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts
+# Commit: product source 84c86ccc0f; worktree HEAD 6f7564f13e (documents on top)
+# Environment: ENV-1 (Linux aarch64 container, root, Node 22, env -i, own temp data roots; no credentials; scripted AGY CLI)
+# Date: 2026-12-11 (batch 1 21:40Z-22:10Z, batch 2 22:10Z-22:32Z)
+# Result: batch 1 `Test Files 4 failed | 11 passed (15)`, `Tests 8 failed | 57 passed | 7 skipped (72)`; batch 2 `Test Files 6 passed (6)`, `Tests 19 passed (19)`.
+#   The eight failures are exactly the eight tests that fail on the clean base `5fb7eccc55` (FU-016; round 2: API-45-agy-family-base.log): agy-switch-back SB-01 and SB-03, lost-session-renewal LS-02 and LS-05, runtime-switch-members-extended EX-01, EX-04, EX-05, agy-interrupt-resend "restarts a Team member interrupted on AGY ... (AC-006)", with the same "Timed out: ..." messages.
+#   MH-01 (native-model-handover, 6 tests) and RS-10 (runtime-switch-native, 10 tests), which round 2 rewrote, pass; stopped-run-edit-root, model-routing-delegation, peer-runtime-switch-two-server, project-run-history, standalone-unreadable-tree-containment pass.
+# Look for: the `✓ tests/e2e/...` per-file lines, the totals, and under "Failed Tests 8" only the eight names above; the full logs are API-45-agy-family-round3.full.log.gz
+# Note: the "ProjectError: Project '…' was not found" stderr lines belong to PRH-02 ("an unknown Project is refused"), a passing test that expects them.
+
+===== batch 1: per-file results =====
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts (5 tests | 3 failed) 391922ms
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts (5 tests | 2 failed) 262113ms
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts (3 tests | 2 failed) 251901ms
+ ❯ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests | 1 failed) 27548ms
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (9 tests) 396976ms
+ ✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 115484ms
+ ✓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (10 tests) 94162ms
+ ✓ tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts (1 test) 69285ms
+ ✓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 6 skipped) 28588ms
+ ✓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests) 20755ms
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests) 18320ms
+ ✓ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests) 19243ms
+ ✓ tests/e2e/agent/run-stream-early-command.e2e.test.ts (1 test) 16122ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 8830ms
+ ✓ tests/e2e/projects/project-run-history.e2e.test.ts (9 tests) 8209ms
+ ❯ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:246:7
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:261:85
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:371:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:271:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:275:5
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:278:101
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:488:19
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:542:5
+
+===== batch 1: totals =====
+ Test Files  4 failed | 11 passed (15)
+      Tests  8 failed | 57 passed | 7 skipped (72)
+   Start at  21:40:40
+   Duration  1768.91s (transform 12.73s, setup 1.07s, import 35.45s, tests 1729.46s, environment 1ms)
+
+===== batch 2: per-file results =====
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1257510ms
+ ✓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests) 25069ms
+ ✓ tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts (2 tests) 12608ms
+ ✓ tests/e2e/projects/closed-task-input-fence.e2e.test.ts (3 tests) 9346ms
+ ✓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test) 3133ms
+ ✓ tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts (2 tests) 2146ms
+
+===== batch 2: totals =====
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  22:10:11
+   Duration  1345.65s (transform 12.81s, setup 449ms, import 33.95s, tests 1309.81s, environment 0ms)
+
+===== batch 1: failed-test section =====
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts > AGY interrupt followed by a new message through the app WebSocket > restarts a Team member interrupted on AGY when it immediately receives new work (AC-006)
+AssertionError: [{"type":"CONNECTED","payload":{"session_id":"ad7caf67-6aec-4f87-9785-837351df28fb","root_team_run_id":"agy_interrupt_resend_team_fca3057e_10cb_4b3a_ad8_877856ac146c4044b140ff3d7c01d5b4"}},{"type":"TEAM_EXECUTION_VIEW_SNAPSHOT","payload":{"root_team_run_id":"agy_interrupt_resend_team_fca3057e_10cb_4b3a_ad8_877856ac146c4044b140ff3d7c01d5b4","base_change_sequence":0,"live_sequence_id":"6cd9438c-1ec8-438d-ad60-dbdfc66309c1","last_message_change_sequence":0,"execution_tree":{"created_at":"2026-12-11T21:56:05.609Z","archived_at":null,"application_binding":null,"handoffs":[],"root_team":{"address":"/","team_definition_id":"agy-interrupt-resend-team-fca3057e-10cb-4b3a-ad8e-183ec4b8bb89","team_definition_name":"agy-interrupt-resend-team-fca3057e-10cb-4b3a-ad8e-183ec4b8bb89","team_run_id":"agy_interrupt_resend_team_fca3057e_10cb_4b3a_ad8_877856ac146c4044b140ff3d7c01d5b4","coordinator_address":"/alpha","default_launch_configuration":{"runtime_kind":"antigravity_cli","llm_model_identifier":"gemini-3.8-flash-low","llm_config":null,"auto_execute_tools":true,"workspace_root_path":"/tmp/agy-interrupt-resend-e2e-5RXBWw/workspace"},"members":[{"kind":"configured_agent","address":"/a
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ until tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:229:53
+    227|         const deadline = Date.now() + ms;
+    228|         while (Date.now() < deadline && !predicate()) await wait(25);
+    229|         expect(predicate(), JSON.stringify(frames)).toBe(true);
+       |                                                     ^
+    230|       };
+    231|       const ofAlpha = (type: string) => frames.filter((f) => f.type ==…
+ ❯ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts:246:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry
+Error: Timed out: direct era 1: turn end
+ ❯ until tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:50:9
+     48|   const deadline = Date.now() + ms;
+     49|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     50|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     51| };
+     52| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:167:5
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:261:85
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts > switching back to Antigravity: Org member, delegated copy and Team member > SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era
+Error: Timed out: worker era 1: turn end
+ ❯ until tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:50:9
+     48|   const deadline = Date.now() + ms;
+     49|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     50|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     51| };
+     52| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:167:5
+ ❯ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts:371:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-02: a Team member is renewed through the Team root, and a later activation resumes the renewed session (AC-005)
+Error: Timed out: worker era 1: outcome
+ ❯ until tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:54:9
+     52|   const deadline = Date.now() + ms;
+     53|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     54|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     55| };
+     56| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ send tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:122:5
+ ❯ talk tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:128:21
+ ❯ memberRenewal tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:239:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:271:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts > a lost runtime session on the built server: standalone run and Team member > LS-05: the same on agy 1.5.22's answer, a refusal before init (autobyteus-718 AC-004)
+Error: Timed out: worker era 1: outcome
+ ❯ until tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:54:9
+     52|   const deadline = Date.now() + ms;
+     53|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     54|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     55| };
+     56| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ send tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:122:5
+ ❯ talk tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:128:21
+ ❯ memberRenewal tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:239:5
+ ❯ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts:275:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok target; I-7 on both archived segments
+Error: Timed out: direct antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:278:101
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-04: a configured Team's default runtime edit with its linked members, in one save: every member switches at its own first input, activated lead-first in one Team and worker-first in another
+Error: Timed out: lead antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ makeTeam tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:484:83
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:488:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts > agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets > EX-05: a Team member's saves before its first input: a second save keeps the first previous binding and session, and selecting the original runtime again undoes the switch (binding and session back, no pending, no marker or segment on the next message)
+Error: Timed out: worker antigravity turn: turn end
+ ❯ until tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:69:9
+     67|   const deadline = Date.now() + ms;
+     68|   while (Date.now() < deadline) { if (await check()) return; await wai…
+     69|   throw new Error(`Timed out: ${label}`);
+       |         ^
+     70| };
+     71| const findDir = (base: string, name: string, depth = 0): string | null…
+ ❯ talk tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:187:5
+ ❯ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts:542:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  4 failed | 11 passed (15)
+      Tests  8 failed | 57 passed | 7 skipped (72)
+   Start at  21:40:40
+   Duration  1768.91s (transform 12.73s, setup 1.07s, import 35.45s, tests 1729.46s, environment 1ms)
+

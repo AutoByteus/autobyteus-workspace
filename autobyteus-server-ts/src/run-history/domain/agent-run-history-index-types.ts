@@ -13,6 +13,8 @@ export interface RunHistoryItem {
   displayName: string | null;
   summary: string;
   status: AgentApiStatus;
+  /** The run's latest turn failed and the failure is still open; read only when `status` is `offline` (autobyteus-83). */
+  lastTurnFailed: boolean;
   isActive: boolean;
   shouldConnectStream: boolean;
   statusSource: string;

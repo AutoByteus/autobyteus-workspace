@@ -45,6 +45,14 @@ type AgentDefinitionLookup = {
   ): Promise<{ name?: string | null } | null>;
 };
 
+/** The Org container's history row, which a unit run of that Org is listed, archived and deleted with. */
+type OrgRowLookup = Readonly<{
+  getCatalogRow(orgRunId: string): Promise<{ archivedAt: string | null } | null>;
+}>;
+
+/** Whether a run exists to act on, and whether it was archived: its own row, or its Org's row for a unit of an Org container. */
+export type RunStanding = "absent" | "present" | "archived";
+
 const isPreparedIdentity = (metadata: AgentRunMetadata): boolean =>
   Boolean(metadata.preparedAt) && !metadata.startedAt;
 
@@ -63,6 +71,7 @@ export class AgentRunHistoryCatalogService {
   private readonly state: CatalogState;
   private readonly definitionNameCache = new Map<string, string>();
   private readonly adHocTasks?: Pick<ProjectTaskService, "deleteAdHocTasksDelegatedFrom">;
+  private readonly orgCatalog?: () => OrgRowLookup;
 
   constructor(
     private readonly memoryDir: string,
@@ -74,9 +83,12 @@ export class AgentRunHistoryCatalogService {
       agentRunManager?: AgentRunActivityLookup;
       collaborationRoots?: StandaloneRunCollaborationRoots;
       adHocTasks?: Pick<ProjectTaskService, "deleteAdHocTasksDelegatedFrom">; // default: the process Task service
+      /** The Org history, built after this catalog (so a function): a unit run of an Org container has no row of its own. */
+      orgCatalog?: () => OrgRowLookup;
     } = {},
   ) {
     this.adHocTasks = dependencies.adHocTasks;
+    this.orgCatalog = dependencies.orgCatalog;
     this.indexStore =
       dependencies.indexStore ?? new AgentRunHistoryIndexStore(memoryDir);
     this.metadataStore =
@@ -107,6 +119,17 @@ export class AgentRunHistoryCatalogService {
     await this.ensureInitialized();
     await this.readiness.awaitReady();
     return this.readiness.isAdmitted("agent", runId) ? this.state.rows.get(runId.trim()) ?? null : null;
+  }
+
+  /**
+   * The one answer to "this run exists and is not archived": its own row; a unit run of an Org container (no row of its
+   * own, `recordPreparedUnit`) has its Org's row; else absent. Reads only (it never enters the write queue).
+   */
+  async standingOf(runId: string): Promise<RunStanding> {
+    const own = await this.getCatalogRow(runId);
+    const containedIn = own ? null : (await this.metadataStore.readMetadata(runId.trim()))?.containedIn;
+    const row = own ?? (containedIn ? await this.orgCatalog?.().getCatalogRow(containedIn.orgRunId) : null);
+    return !row ? "absent" : row.archivedAt ? "archived" : "present";
   }
 
   async recordPreparedRun(input: {
@@ -207,12 +230,13 @@ export class AgentRunHistoryCatalogService {
   }): Promise<AgentRunModelConfigCommitResult> {
     return this.enqueueValue(async () => {
       const runId = input.runId.trim();
-      const row = this.state.rows.get(runId) ?? null;
+      // The same answer as `standingOf`, read inside this queue (it does not enter the queue again).
+      const standing = await this.standingOf(runId);
       return commitAgentRunRuntimeSwitch({
         metadataStore: this.metadataStore,
         runId,
-        cataloged: Boolean(row),
-        archived: Boolean(row?.archivedAt),
+        cataloged: standing !== "absent",
+        archived: standing === "archived",
         selection: input.selection,
         switchId: input.switchId,
         ...(input.launchSource ? { launchSource: input.launchSource } : {}),

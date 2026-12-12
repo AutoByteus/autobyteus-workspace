@@ -1,0 +1,36 @@
+# IMP-41 web-turn-failure-specs
+# command:  (cd autobyteus-web && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run components/conversation services/agentStreaming demo scripts/__tests__/mobileBuildChecks.spec.ts scripts/__tests__/demoImportBoundary.spec.ts --no-watch --maxWorkers=2)
+# commit:   ab42c4f080 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T09:07:39Z .. 2026-12-11T09:13:00Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-41-web-turn-failure-specs.full.log (1266 lines; not committed, excerpt below)
+
+ Test Files  56 passed (56)
+      Tests  543 passed (543)
+...
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/agentStreaming/handlers/__tests__/backgroundTaskHandler.spec.ts (2 tests) 5ms
+stdout | services/agentStreaming/handlers/__tests__/fileChangeHandler.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/agentStreaming/handlers/__tests__/fileChangeHandler.spec.ts (2 tests) 5ms
+ ✓ scripts/__tests__/demoImportBoundary.spec.ts (2 tests) 2283ms
+   ✓ the demo boundary > has no product file importing demo/  2279ms
+stderr | services/agentStreaming/protocol/__tests__/systemInstructionMessageParser.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 1015ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  998ms
+stdout | services/agentStreaming/protocol/__tests__/systemInstructionMessageParser.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/agentStreaming/protocol/__tests__/systemInstructionMessageParser.spec.ts (1 test) 4ms
+
+ Test Files  56 passed (56)
+      Tests  543 passed (543)
+   Start at  09:07:52
+   Duration  307.58s (transform 25.64s, setup 437.50s, collect 31.11s, tests 9.46s, environment 81.64s, prepare 35.44s)

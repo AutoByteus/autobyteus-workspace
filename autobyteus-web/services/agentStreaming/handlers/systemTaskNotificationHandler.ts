@@ -2,6 +2,7 @@ import type { AgentContext } from '~/types/agent/AgentContext';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
 import type { SystemTaskNotificationPayload } from '../protocol/messageTypes';
 import { findOrCreateAIMessage } from './segmentHandler';
+import { prefaceOf } from '~/utils/conversation/fullMessage';
 
 /** Whether the conversation already shows the notice with this id (its stored copy, or an earlier frame). */
 const showsNotice = (context: AgentContext, messageId: string): boolean =>
@@ -28,6 +29,7 @@ export function handleSystemTaskNotification(
     content: payload.content,
     messageId,
     turnId: typeof payload.turn_id === 'string' && payload.turn_id.trim() ? payload.turn_id : null,
+    ...prefaceOf(payload.preface),
   };
 
   aiMessage.segments.push(segment);

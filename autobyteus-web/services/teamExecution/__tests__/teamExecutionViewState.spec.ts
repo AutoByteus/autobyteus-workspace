@@ -61,7 +61,7 @@ const createStateFixture = (input: { rootActive?: boolean; executionTree?: TeamR
 const createState = () => createStateFixture().state;
 
 const status = (agent_run_id: string, member_address: string, value: AgentStatus) =>
-  ({ agent_run_id, member_address, status: value, background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null });
+  ({ agent_run_id, member_address, status: value, background_tasks_running: 0, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null });
 const snapshot = (input: { base?: number; root?: string; statuses?: ReturnType<typeof status>[] } = {}) => ({
   type: 'TEAM_EXECUTION_VIEW_SNAPSHOT' as const,
   payload: { root_team_run_id: input.root ?? 'root-team-1', base_change_sequence: input.base ?? 4, live_sequence_id: 'live-1',
@@ -155,7 +155,7 @@ describe('TeamExecutionViewState', () => {
     state.applySnapshot(snapshot());
     const base = state.getChangeSequence();
     const statusFrame = { type: 'AGENT_STATUS' as const, payload: { change_sequence: base + 1, agent_run_id: 'teacher-run', status: AgentStatus.Running,
-      background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } };
+      background_tasks_running: 0, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } };
     expect(state.applyMessage(statusFrame as never).effects).toEqual([{ kind: 'dispatch_agent', agentRunId: 'teacher-run', message: statusFrame }]);
     const input = state.applyMessage({ type: 'MEMBER_INPUT_MESSAGE', payload: { change_sequence: base + 2, recipient_agent_run_id: 'teacher-run',
       message_id: 'm1', dedupe_key: 'd1', content: 'hello', input_origin: 'user_message', received_at: '2026-12-01T10:00:00.000Z',

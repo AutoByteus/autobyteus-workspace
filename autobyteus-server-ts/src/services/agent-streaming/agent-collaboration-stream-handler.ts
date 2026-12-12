@@ -165,6 +165,11 @@ export class AgentCollaborationStreamHandler {
       if (message.payload.root_subject_kind !== "agent" || message.payload.root_run_id !== session.agentRunId) {
         throw new Error("Agent-root command root correlation mismatch.");
       }
+      if (message.type === "CONTINUE_TURN") {
+        // Continue is not offered on a run of another node (autobyteus-83 DEC-014), and a run of this node has its own stream.
+        session.egress.send(error("CONTINUE_TURN_NOT_AVAILABLE", `Continue is sent on AgentRun '${message.payload.target_agent_run_id}' own stream, and is not offered on a run of another node.`));
+        return;
+      }
       // The view takes commands for its peer rows only, through each one's handle (SR-066): a delegated run on this node
       // is reached by its own stream (rule 2), and the run's own agent by `/ws/agent/:runId`.
       const target = message.payload.target_agent_run_id;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AgentStatus } from '~/types/agent/AgentStatus';
-import { foldTeamAggregateStatus, resolveTeamStatus } from '../workspaceTeamAggregateStatus';
+import { displayedTeamStatus, foldTeamAggregateStatus, resolveTeamStatus } from '../workspaceTeamAggregateStatus';
 
 describe('foldTeamAggregateStatus', () => {
   it.each([
@@ -63,5 +63,24 @@ describe('resolveTeamStatus', () => {
     expect(resolveTeamStatus([AgentStatus.Offline, AgentStatus.Idle, AgentStatus.Running], true)).toBe(AgentStatus.Running);
     expect(resolveTeamStatus([AgentStatus.Offline, AgentStatus.Idle, AgentStatus.Error], true)).toBe(AgentStatus.Error);
     expect(resolveTeamStatus([AgentStatus.Offline, AgentStatus.Offline], true)).toBe(AgentStatus.Offline);
+  });
+});
+
+// autobyteus-83 SR-008: a Team row follows the Team rule over its members' shown statuses.
+describe('displayedTeamStatus', () => {
+  it('a Team that is idle or offline reads Error when a member is offline with its failure open', () => {
+    expect(displayedTeamStatus(AgentStatus.Offline, true)).toBe(AgentStatus.Error);
+    expect(displayedTeamStatus(AgentStatus.Idle, true)).toBe(AgentStatus.Error);
+  });
+
+  it('a busy Team stays running (busy ranks first), and a Team with an Error member already reads Error', () => {
+    expect(displayedTeamStatus(AgentStatus.Running, true)).toBe(AgentStatus.Running);
+    expect(displayedTeamStatus(AgentStatus.Error, true)).toBe(AgentStatus.Error);
+  });
+
+  it('with no failed member the Team shows its own status', () => {
+    for (const status of [AgentStatus.Offline, AgentStatus.Idle, AgentStatus.Running, AgentStatus.Error] as const) {
+      expect(displayedTeamStatus(status, false)).toBe(status);
+    }
   });
 });

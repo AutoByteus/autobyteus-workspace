@@ -3,6 +3,7 @@ import {
   type AgentApiStatus,
   type AgentStatusPayload,
 } from "../domain/agent-status-payload.js";
+import { turnFailedOf } from "../turn-failures/turn-failure-records.js";
 
 export type AgentRunCommandStatusOverlay = {
   runId: string;
@@ -65,6 +66,9 @@ export class AgentRunCommandStatusOverlayStore {
       status: input.status,
       // Before the run is active (initializing) or after it failed to start: no run activity yet.
       backgroundTasksRunning: 0,
+      // A live status repeats `status === "error"` (autobyteus-83 SR-006). This `error` is a command that failed to start
+      // (DEC-011: no turn, no card); no reader looks at the flag unless the status is `offline`.
+      lastTurnFailed: turnFailedOf(input.status, null),
       agentId: input.runId,
     });
     const overlay: AgentRunCommandStatusOverlay = {

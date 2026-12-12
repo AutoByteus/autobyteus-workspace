@@ -520,7 +520,10 @@ busy (running or initializing) > error > idle > offline
 A mounted Team counts its own members only. Direct Org Agents, sibling Teams,
 ancestors, and the Team container itself do not. Empty/unknown input is offline. The Org counts as alive only while its
 status authority is `live`; otherwise every Team row in it is offline (gray).
-The Org root row is not a Team and keeps its own dot. The Team status remains
+The Org root row is not a Team and keeps its own dot (Running or Stopped), except
+that it reads Error while one of its units is offline with its latest failure open
+and none is working (autobyteus-83; `agentOrgRunShowsError`). A Team's row reads
+Error the same way: when it is idle or offline and a member's failure is open. The Team status remains
 visible while the Team is collapsed and does not own polling, lifecycle, focus,
 readiness, or command authority. The rule owner is described in
 [Agent Execution Architecture](agent_execution_architecture.md).

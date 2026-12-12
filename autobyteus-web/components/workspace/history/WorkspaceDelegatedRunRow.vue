@@ -67,7 +67,7 @@
           v-if="row.memberKind === 'agent'"
           class="mr-1.5"
           data-test="workspace-transient-status-dot"
-          :status="row.currentStatus"
+          :status="displayedRunStatus(row.currentStatus, row.lastTurnFailed)"
           :background-tasks-running="backgroundTasksRunning"
         />
         <TeamAggregateStatusDot
@@ -187,6 +187,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import StatusDot from '~/components/workspace/common/StatusDot.vue';

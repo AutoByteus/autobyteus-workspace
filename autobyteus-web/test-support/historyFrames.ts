@@ -21,20 +21,41 @@ export const historyFrame = {
     ({ type: 'TURN_COMPLETED', payload: { turn_id: turnId, reason: null, occurred_at: at(ts) } }),
   user: (input: {
     turnId?: string | null; messageId: string; content: string; dedupeKey?: string | null; ts?: number;
-    files?: Array<{ uri: string; fileType: string; fileName?: string | null }>; senderPeerNode?: string | null;
+    files?: Array<{ uri: string; fileType: string; fileName?: string | null }>; senderPeerNode?: string | null; preface?: string;
   }): HistoryFrame => ({ type: 'USER_MESSAGE', payload: {
     turn_id: input.turnId ?? null, message_id: input.messageId, dedupe_key: input.dedupeKey ?? null, content: input.content,
     context_file_paths: (input.files ?? []).map((file) => ({ uri: file.uri, file_type: file.fileType, file_name: file.fileName ?? null })),
-    image_urls: [], sender_peer_node: input.senderPeerNode ?? null, occurred_at: at(input.ts),
+    image_urls: [], sender_peer_node: input.senderPeerNode ?? null, ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
   } }),
-  interAgent: (input: { turnId?: string | null; messageId: string; senderAgentId: string; content: string; ts?: number }): HistoryFrame =>
+  interAgent: (input: { turnId?: string | null; messageId: string; senderAgentId: string; content: string; ts?: number; preface?: string }): HistoryFrame =>
     ({ type: 'INTER_AGENT_MESSAGE', payload: {
       turn_id: input.turnId ?? null, message_id: input.messageId, sender_agent_id: input.senderAgentId, sender_agent_name: null,
-      recipient_role_name: '', content: input.content, message_type: 'agent_message', reference_files: [], occurred_at: at(input.ts),
+      recipient_role_name: '', content: input.content, message_type: 'agent_message', reference_files: [],
+      ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
     } }),
-  notice: (input: { turnId?: string | null; messageId: string; senderId: string; content: string; ts?: number }): HistoryFrame =>
+  notice: (input: { turnId?: string | null; messageId: string; senderId: string; content: string; ts?: number; preface?: string }): HistoryFrame =>
     ({ type: 'SYSTEM_TASK_NOTIFICATION', payload: {
-      sender_id: input.senderId, content: input.content, message_id: input.messageId, turn_id: input.turnId ?? null, occurred_at: at(input.ts),
+      sender_id: input.senderId, content: input.content, message_id: input.messageId, turn_id: input.turnId ?? null,
+      ...(input.preface ? { preface: input.preface } : {}), occurred_at: at(input.ts),
+    } }),
+  /** A turn that ended with an error and without an answer (autobyteus-83): the failure frame, before the error that ends the turn. */
+  turnFailed: (input: { turnId: string; code?: string; message?: string; errorKind?: 'usage_limit' | null; runtimeKind?: string; model?: string; ts?: number }): HistoryFrame => ({
+    type: 'TURN_FAILED', payload: {
+      turn_id: input.turnId, code: input.code ?? 'CODEX_USAGE_LIMIT', message: input.message ?? 'You have hit your usage limit.',
+      error_kind: input.errorKind === undefined ? 'usage_limit' : input.errorKind, runtime_kind: input.runtimeKind ?? 'codex_app_server',
+      llm_model_identifier: input.model ?? 'gpt-5.5', occurred_at: at(input.ts),
+    } }),
+  /** Claude's provider compaction boundary: the block of the turn so far ends here, and the rest of the turn opens a new block. */
+  providerCompaction: (input: { turnId: string; ts?: number }): HistoryFrame => ({
+    type: 'COMPACTION_STATUS', payload: {
+      kind: 'provider_compaction_boundary', provider: 'claude', status: 'compacting', turn_id: input.turnId,
+      source_surface: 'claude.status_compacting', boundary_key: `boundary-${input.turnId}`, provider_event_id: `operation-${input.turnId}`, occurred_at: at(input.ts),
+    } }),
+  /** An error frame: a turn's diagnostic or terminal error, or the runtime's. */
+  error: (input: { code?: string; message?: string; scope: 'turn' | 'runtime' | null; effect: 'diagnostic' | 'terminal' | null; turnId?: string | null; ts?: number }): HistoryFrame => ({
+    type: 'ERROR', payload: {
+      code: input.code ?? 'CODEX_USAGE_LIMIT', message: input.message ?? 'You have hit your usage limit.', error_scope: input.scope,
+      error_effect: input.effect, turn_id: input.turnId ?? null, occurred_at: at(input.ts),
     } }),
   /** One of the agent's stored rows: its text or reasoning, opened, written and closed. */
   segment: (input: { turnId: string; id: string; content: string; type?: 'text' | 'reasoning'; ts?: number }): HistoryFrame[] => {

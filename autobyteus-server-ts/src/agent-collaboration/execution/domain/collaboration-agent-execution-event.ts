@@ -10,11 +10,14 @@ import {
   cloneCollaborationMemberExecutionIdentity,
   type CollaborationMemberExecutionIdentity,
 } from "./root-execution-identity.js";
+import { flagOnFirstRead } from "../../../agent-execution/turn-failures/turn-failure-records.js";
 
 export type CollaborationAgentStatusDetails = Readonly<{
   status: AgentApiStatus;
   /** Background tasks the agent has running (autobyteus-448); 0 when it has none or its runtime cannot say. */
   backgroundTasksRunning: number;
+  /** The agent's latest turn failed and the failure is open (`AgentStatusPayload.last_turn_failed`, autobyteus-83). */
+  lastTurnFailed: boolean;
   trigger: string | null;
   errorMessage: string | null;
   recoverableBlock: CompactionRecoveryBlockDto | null;
@@ -38,15 +41,19 @@ export const createCollaborationAgentStatusSnapshot = (input: {
   status: unknown;
   /** Required: every producer says how many background tasks the agent has running. */
   backgroundTasksRunning: number;
+  /** Required: every producer says whether the agent's latest turn failed and its failure is open. A function is read on first use. */
+  lastTurnFailed: boolean | (() => boolean);
   trigger?: string | null;
   errorMessage?: string | null;
   recoverableBlock?: CompactionRecoveryBlockDto | null;
 }): CollaborationAgentStatusSnapshot => {
   const status = normalizeAgentApiStatus(input.status);
+  const lastTurnFailed = flagOnFirstRead(input.lastTurnFailed);
   return Object.freeze({
     execution: cloneCollaborationMemberExecutionIdentity(input.execution),
     details: Object.freeze({
       status, backgroundTasksRunning: backgroundTasksRunningOf(input.backgroundTasksRunning),
+      get lastTurnFailed() { return lastTurnFailed(); },
       recoverableBlock: input.recoverableBlock ?? null,
       trigger: input.trigger?.trim() || null,
       errorMessage: input.errorMessage?.trim() || null,

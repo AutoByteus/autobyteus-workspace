@@ -22,14 +22,14 @@ const memberDto = (agentRunId: string, leaving?: true): RunTreeRowDto => ({
 const delegatedRow = (leaving: boolean): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind: 'task_team_child', rowKey: 'team_member:study:reviewer', teamRunId: 'manager',
   memberAddress: '/reviewer', agentRunId: 'reviewer', teamRunIdForNode: null, memberKind: 'agent', displayName: 'reviewer',
-  currentStatus: AgentStatus.Running, delegatedBy: null, depth: 1, hasChildren: false, ...(leaving ? { leaving: true } : {}),
+  currentStatus: AgentStatus.Running, lastTurnFailed: false, delegatedBy: null, depth: 1, hasChildren: false, ...(leaving ? { leaving: true } : {}),
 });
 
 const stableRow = (leaving: boolean): RunHistoryStableExecutionRow => ({
   kind: 'stable_member', rowKey: 'agent:writer', teamRunId: 'eng', memberAddress: '/writer', agentRunId: 'writer', teamRunIdForNode: null,
   memberKind: 'agent', displayName: 'writer', depth: 0, hasChildren: false, ...(leaving ? { leaving: true } : {}),
   row: { teamRunId: 'eng', kind: 'agent', memberAddress: '/writer', displayName: 'writer', agentRunId: 'writer', workspaceRootPath: null,
-    summary: '', lastActivityAt: '2026-11-21T00:00:00.000Z', currentStatus: AgentStatus.Running, isActive: true, deleteLifecycle: 'READY', children: [] },
+    summary: '', lastActivityAt: '2026-11-21T00:00:00.000Z', currentStatus: AgentStatus.Running, lastTurnFailed: false, isActive: true, deleteLifecycle: 'READY', children: [] },
 });
 const avatars = {
   showTeamMemberAvatar: () => false, getTeamMemberAvatarUrl: () => '', getTeamMemberDisplayName: () => 'writer',
@@ -43,7 +43,7 @@ describe('a leaving member\'s run-tree row', () => {
     const rows = runTreeDisplayRows({ rows: [
       { key: 'team:eng', parentKey: null, depth: 0, kind: 'team', name: 'eng', address: null, openTarget: null, statusIds: ['eng'] },
       memberDto('lead'), memberDto('writer', true),
-    ], rootKey: 'team:eng', topRunId: 'eng', isExpanded: () => true, statusOf: () => null });
+    ], rootKey: 'team:eng', topRunId: 'eng', isExpanded: () => true, statusOf: () => null, turnFailedOf: () => false });
     expect(rows.map((display) => [display.row.agentRunId, display.row.leaving ?? false])).toEqual([['lead', false], ['writer', true]]);
   });
 

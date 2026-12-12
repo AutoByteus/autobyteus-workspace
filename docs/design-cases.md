@@ -670,3 +670,46 @@ Principle 14 (derived consumers) and Principle 19 (walk the design), applied to 
 - **The fix (SR-008):** readiness reads their sign-in through that reader, the way it reads Claude's.
 - **Why it mattered:** the design kept a promise (any runtime) that the check it widened could not keep for two runtimes.
 - **Notice it by:** a design that removes a filter in front of a check, or widens the values a check receives (here, every entry and every runtime). Walk the check's **whole sequence** for each newly reached value, not only the step you plan to change. Here that is the validator's steps for each `RuntimeKind`: registered, availability (including `signedOut`), catalog, credential. The first revision walked only the adapter's `switch`, and a signed-out Antigravity never reached it: availability stopped it first and reported "unavailable" (ARCH-REV-003 AR-006, fixed in SR-009). Look for `unsupported`, `default`, `throw` or early `continue` branches that were unreachable before. Check the answer against existing rules for the same subject elsewhere (here, the normal launch check: "a signed-out runtime is never unavailable").
+
+### Case 50: A Low-Level Reader Placed In The Module Of The Orchestrator That Uses It (autobyteus-83 SR-012, CRR-001 CR-002)
+
+Cited as Case 46 in autobyteus-83's records (renumbered by its delivery: autobyteus-779 and autobyteus-774 were merged first).
+
+Principle 11 (a module cycle; the misplaced piece). Same shape as Case 45.
+
+- **The design said:** `agent-execution/turn-failures/` holds the failure reader (`turnFailedOf`, read by `AgentRun` in `agent-execution/domain` and by status carriers in `agent-collaboration/execution`) and `FailedTurnContinuation`, which drives `LiveAgentRoots` in `agent-collaboration/execution/services`. The Dependency Rules allowed `turn-failures → domain` and `→ live-agent-roots`, and allowed both of those to import the reader. Four architecture review rounds passed it; the code review's depth-2 module graph found the two new pairs.
+- **The fix:**
+  - The reader's module becomes a leaf: it imports only domain constants and `autobyteus-ts`.
+  - The continuation moves beside the roots it drives.
+  - `AgentRun` takes its flag from its own lifecycle state instead of reading the traces.
+- **Why it mattered:** each module then needed the other to load and to read.
+- **Notice it by:** one module that holds both a plain reader many owners call and an orchestrator that calls those owners' modules. Check the Dependency Rules table for a module listed as both "imports X" and "imported by X".
+
+### Case 51: A Status Carrier Named Where The Value Is Computed, Not Where The Row Reads It (autobyteus-83 SR-013, CRR-003 CR-007)
+
+Cited as Case 47 in autobyteus-83's records (renumbered by its delivery: autobyteus-779 and autobyteus-774 were merged first).
+
+Principle 19 (walk each use case through the real consumer) and Principle 4 (the owner that already answers the question).
+
+- **The design said:** a stopped Org's unit rows get `last_turn_failed` from `org-view-composition.ts`, which does compute it for units that are not live. Five architecture review rounds and two code review rounds passed the carrier table.
+- **What the rows read:** the run tree holds only the Org run in the run-status feed. For a stopped Org the feed lists its agents through the delegation census, which says an Org container hosts no agent. So the feed answered `not_found`, and no row could show Error. The Org view composition feeds only a composed Org's own stream. Only the built-server API/E2E case (TFC-04b) found it.
+- **The fix (SR-013):** the feed lists a stopped Org's agents from the Org's own tree (`RunOwnAgentsReader.orgUnitAgentsOf`), the same ids the rows show and the live feed reports. The delegation census is unchanged.
+- **Why it mattered:** the user's first failed run was an Org unit (PRB-002). The design promised Error "everywhere the status shows, live or stopped", and it would not have shown where he looks first.
+- **Notice it by:** a carrier table row that names a composition or service. Trace from the renderer backwards: which subscription does this row hold, and which enumeration answers it when the run is stopped? Compare the live and stopped enumerations of the same run.
+
+### Case 52: A Command Delivered Through Another Feature's Lookup Whose Premise It Breaks (autobyteus-83 SR-014, CRR-004 CR-008)
+
+Cited as Case 48 in autobyteus-83's records (renumbered by its delivery: autobyteus-779 and autobyteus-774 were merged first).
+
+Principle 4 (reuse the owner that already does the work) and Principle 11 (one owner per responsibility).
+
+- **The design said (DS-007):** the user's Continue posts its notice and switches the model through `LiveAgentRoots`, the global lookup Model Routing uses (`placeOf`: which live root holds this agent). Model Routing's event always comes from a live run; the user's Continue targets stopped runs. Each stream handler therefore restored the run by hand first, shaped to what the lookup would then find.
+- **What happened:**
+  - A stopped Team member had not started yet, so the claim found no memory directory (CR-001).
+  - A stopped Org's container holds no unit agent, so the lookup found nothing (CR-006).
+  - The Team handler ended up with three copies of its restore chain.
+  - Unit tests faked the delivery, so each case showed only on the built server.
+- **The fix (SR-014):** admission and restore stay with the message path's owner for each root kind, which already worked for every kind. The continuation delivers through the root that restore returned, as a target bound to one agent. The global lookup stays Model Routing's.
+- **Why it mattered:** each new root kind, or each change to how one restores, would have needed another hand-written restore that matches someone else's lookup.
+- **It was visible in the spine:** DS-007 read "stream handler: same admission and restore as its SEND_MESSAGE → … → LiveAgentRoots.postNotice(agentRunId, notice)". The restore produces the root, and the arrow to the continuation carried only the agent id, so the next step looked the root up again. The overlap check asked whether "live root lookup" had one owner (it had), not whether the spine needed a lookup at all.
+- **Notice it by:** for each arrow of a spine, write what crosses it. A later step that recomputes or looks up what an earlier step already produced (a root, a memory directory) means two owners. A new command that reuses a service written for another caller is the other warning sign. Write down that service's premise (here, "the run is live") and check the new caller's cases against it. When the handler has to prepare state so that a second lookup finds what the handler already holds, deliver through what it holds.

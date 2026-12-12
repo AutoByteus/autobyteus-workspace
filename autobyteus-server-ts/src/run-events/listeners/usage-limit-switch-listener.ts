@@ -4,10 +4,12 @@ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-u
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+import { CONTINUE_TEXT } from "../../agent-execution/domain/continue-notice-text.js";
 import { resetTimeText } from "../../agent-execution/domain/runtime-switch.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
 import { presentAsNoticePostOptions } from "../../agent-execution/input/post-as-notice.js";
+import type { TurnFailureClaims } from "../../agent-execution/turn-failures/turn-failure-claims.js";
 import type { RunEvent, UsageLimitReachedData } from "../run-event-types.js";
 import type { ExhaustedModel } from "./runtime-exhaustion-view.js";
 
@@ -22,7 +24,7 @@ export type SwitchChoice =
   | Readonly<{ kind: "chosen"; launch: Launch; chosenBy: ChosenBy; reason: string; routerFailure: string | null }>
   | Readonly<{ kind: "no_fallback"; routerFailure: string | null }>;
 
-/** The switch action's request and outcome (`RunRuntimeSwitcher.switchAgentRuntime`, read structurally). */
+/** The switch action's request and outcome (`LiveAgentRoots.switchAgentRuntime`, read structurally). */
 export type SwitchAction = Readonly<{
   from: Launch;
   launch: Launch & Readonly<{ llmConfig: null }>;
@@ -31,16 +33,13 @@ export type SwitchAction = Readonly<{
   postOptions: AgentRunInputOptions;
 }>;
 export type SwitchActionOutcome = Readonly<{ kind: "switched" }> | Readonly<{ kind: "not_quiet" }> | Readonly<{ kind: "already_switched" }>
-  | Readonly<{ kind: "failed"; reason: string }>;
+  | Readonly<{ kind: "switched_not_posted"; reason: string }> | Readonly<{ kind: "failed"; reason: string }>;
 
 /** One C-2 line (`SwitchRecordLog.record`, read structurally). */
 export type HandledSwitch = Readonly<{
   at: string; agentRunId: string; agentDefinitionId: string; from: Launch; to: Launch | null; chosenBy: ChosenBy | null;
   reason: string | null; routerFailure: string | null; outcome: "switched" | "no_fallback" | "switch_failed";
 }>;
-
-/** R-10: the continue message, shown to the person as a notice; the hand-over preface combines into it. */
-export const CONTINUE_TEXT = "Continue the task where you left off.";
 
 /** A notice shown in the run's conversation (published by the run, so it is recorded with its turn). */
 export type ShownNotice = Readonly<{ text: string; messageId?: string; turnId?: string | null }>;
@@ -69,6 +68,10 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
  * nothing usable it shows one Error notice. Whether the run is already switched is the root's to say, from the run's own
  * state (R-12: no longer on the failed launch, or a switch pending): then nothing is recorded. A root that finds the agent
  * still in its turn is asked once more after the run's next idle status.
+ *
+ * One claim per failure (autobyteus-83 DEC-016): before it chooses, the listener claims the run's open failed turn, the same
+ * claim the user's Continue takes; a failure the user already continued is left alone, and a claim is kept only when the
+ * switch took (then the failure is continued); it is given back on every other end, so the user's Continue still works.
  */
 export class UsageLimitSwitchListener {
   constructor(private readonly dependencies: Readonly<{
@@ -77,6 +80,8 @@ export class UsageLimitSwitchListener {
     describeRun(agentRunId: string): Promise<SwitchSubject | null>;
     chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null; why: UsageLimitReachedData }>): Promise<SwitchChoice> }>;
     switcher: Readonly<{ switchAgentRuntime(agentRunId: string, action: SwitchAction): Promise<SwitchActionOutcome> }>;
+    /** The run's open failed turn's one claim, shared with the user's Continue (autobyteus-83 DEC-016). */
+    claims: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     /** Resolves true at the run's next idle status, false when it does not come in time. */
     nextIdle(agentRunId: string): Promise<boolean>;
     exhaustion: Readonly<{ exhaustedNow(): readonly ExhaustedModel[] }>;
@@ -96,11 +101,32 @@ export class UsageLimitSwitchListener {
   }
 
   private async switchRun(event: RunEvent<"usage_limit_reached">): Promise<void> {
+    const { agentRunId } = event;
+    const claim = await this.dependencies.claims.claimOpen(agentRunId);
+    if (claim.kind === "already_continued") {
+      console.info(`Usage limit switch: the failed turn of agent run '${agentRunId}' was already continued; nothing to switch.`);
+      return;
+    }
+    // `not_continuable`: no open failed turn is recorded for the run (nothing to claim): the switch goes on as it always did.
+    const turnId = claim.kind === "claimed" ? claim.turnId : null;
+    let switched = false;
+    try {
+      switched = await this.chooseAndSwitch(event);
+    } finally {
+      if (turnId !== null) {
+        if (switched) this.dependencies.claims.markContinued(agentRunId, turnId);
+        else this.dependencies.claims.release(agentRunId, turnId);
+      }
+    }
+  }
+
+  /** Chooses where the run's agent continues and has its root switch it; true when the switch took (the continue was posted). */
+  private async chooseAndSwitch(event: RunEvent<"usage_limit_reached">): Promise<boolean> {
     const { agentRunId, data: why } = event;
     const subject = await this.dependencies.describeRun(agentRunId);
     if (!subject) {
       console.info(`Usage limit switch: agent run '${agentRunId}' is no longer live; nothing to switch.`);
-      return;
+      return false;
     }
     const from: Launch = { runtimeKind: why.runtimeKind, llmModelIdentifier: why.llmModelIdentifier };
     const choice = await this.dependencies.chooser.choose({
@@ -112,7 +138,7 @@ export class UsageLimitSwitchListener {
       await this.dependencies.showNotice(agentRunId, { text: noFallbackText(this.dependencies.exhaustion.exhaustedNow()) })
         .catch((error: unknown) => console.warn(`Usage limit switch: the notice of agent run '${agentRunId}' could not be shown: ${String(error)}`));
       await this.record({ ...base, to: null, chosenBy: null, reason: null, outcome: "no_fallback" });
-      return;
+      return false;
     }
     const action = (): SwitchAction => {
       // R-10: an ordinary SYSTEM input (the hand-over preface combines into it on the same turn), presented as a notice:
@@ -141,12 +167,13 @@ export class UsageLimitSwitchListener {
     const target = `${choice.launch.runtimeKind} · ${choice.launch.llmModelIdentifier} (${choice.chosenBy})`;
     if (outcome.kind === "already_switched") {
       console.info(`Usage limit switch: agent run '${agentRunId}' is no longer on ${from.runtimeKind} · ${from.llmModelIdentifier}, or a switch is pending; nothing to switch.`);
-      return;
+      return false;
     }
     if (outcome.kind === "switched") console.info(`Usage limit switch: agent run '${agentRunId}' switched to ${target}.`);
-    else console.warn(`Usage limit switch: agent run '${agentRunId}' was not switched to ${target}: ${outcome.kind === "failed" ? outcome.reason : "it was not quiet"}.`);
+    else console.warn(`Usage limit switch: agent run '${agentRunId}' was not switched to ${target}: ${outcome.kind === "failed" || outcome.kind === "switched_not_posted" ? outcome.reason : "it was not quiet"}.`);
     await this.record({ ...base, to: choice.launch, chosenBy: choice.chosenBy, reason: choice.reason,
       outcome: outcome.kind === "switched" ? "switched" : "switch_failed" });
+    return outcome.kind === "switched";
   }
 
   private attempt(agentRunId: string, action: SwitchAction): Promise<SwitchActionOutcome> {

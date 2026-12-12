@@ -9,6 +9,7 @@ import type { AgentContext } from '~/types/agent/AgentContext';
 import type { InterAgentMessageSegment } from '~/types/segments';
 import type { InterAgentMessagePayload } from '../protocol/messageTypes';
 import { findOrCreateAIMessage } from './segmentHandler';
+import { prefaceOf } from '~/utils/conversation/fullMessage';
 
 /**
  * Handle INTER_AGENT_MESSAGE event.
@@ -29,12 +30,15 @@ export function handleInterAgentMessage(
       const changed = existing.senderAgentRunId !== payload.sender_agent_id
         || existing.recipientRoleName !== payload.recipient_role_name
         || existing.content !== payload.content
-        || existing.messageType !== payload.message_type;
+        || existing.messageType !== payload.message_type
+        || existing.preface !== prefaceOf(payload.preface).preface;
       if (!changed) return false;
       existing.senderAgentRunId = payload.sender_agent_id;
       existing.recipientRoleName = payload.recipient_role_name;
       existing.content = payload.content;
       existing.messageType = payload.message_type;
+      const { preface } = prefaceOf(payload.preface);
+      if (preface) existing.preface = preface; else delete existing.preface;
       return true;
     }
   }
@@ -48,6 +52,7 @@ export function handleInterAgentMessage(
     recipientRoleName: payload.recipient_role_name,
     content: payload.content,
     messageType: payload.message_type,
+    ...prefaceOf(payload.preface),
   };
   
   aiMessage.segments.push(segment);

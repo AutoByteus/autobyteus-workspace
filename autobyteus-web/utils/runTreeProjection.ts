@@ -20,6 +20,8 @@ export interface ProjectionRunItem {
   summary: string;
   lastActivityAt: string;
   currentStatus: AgentStatus;
+  /** The run's latest turn failed and the failure is open (autobyteus-83); read only while `currentStatus` is Offline. */
+  lastTurnFailed: boolean;
   lastKnownStatus: ProjectionRunKnownStatus;
   isActive: boolean;
   /** The run has task children brought in with `@` (a collaboration package). */
@@ -55,6 +57,7 @@ export interface LocalRunSnapshot {
   summary: string;
   lastActivityAt: string;
   currentStatus: AgentStatus;
+  lastTurnFailed: boolean;
   lastKnownStatus: ProjectionRunKnownStatus;
   isActive: boolean;
   source: Extract<RunTreeRowSource, 'draft' | 'local'>;
@@ -261,6 +264,7 @@ export const buildRunTreeProjection = (input: BuildRunTreeProjectionInput): RunT
           summary: resolveStoredTitleSummary(run.summary) ?? '',
           lastActivityAt: run.lastActivityAt,
           currentStatus: run.currentStatus,
+          lastTurnFailed: run.lastTurnFailed === true,
           lastKnownStatus: run.lastKnownStatus,
           isActive: run.isActive,
           hasCollaboration: run.hasCollaboration === true,
@@ -296,6 +300,7 @@ export const buildRunTreeProjection = (input: BuildRunTreeProjectionInput): RunT
       summary: localRun.summary,
       lastActivityAt: localRun.lastActivityAt,
       currentStatus: localRun.currentStatus,
+      lastTurnFailed: localRun.lastTurnFailed,
       lastKnownStatus: localRun.lastKnownStatus,
       isActive: localRun.isActive,
       source: localRun.source,

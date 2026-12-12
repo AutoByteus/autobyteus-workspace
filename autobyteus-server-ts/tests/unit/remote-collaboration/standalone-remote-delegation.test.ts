@@ -47,7 +47,7 @@ import { buildAgentRunMessageSenderContext } from "../../../src/agent-communicat
 import { projectAgentCollaborationView } from "../../../src/services/agent-streaming/agent-collaboration-view-projector.js";
 import { PeerRunNodes } from "../../../src/agent-collaboration/execution/remote/peer-run-nodes.js";
 import { testConnector, testSigner } from "../../helpers/peer-node-keys.js";
-import { UNUSED_AUTOMATIC_SWITCH } from "../../helpers/runtime-switch-fakes.js";
+import { UNUSED_IN_PLACE_SWITCH } from "../../helpers/runtime-switch-fakes.js";
 
 /**
  * The first end to end of slice 1 (design Change Sequence step 5), in one process: a standalone run on node A
@@ -89,7 +89,7 @@ const fakeRun = (runId: string): FakeRun => {
     listeners: new Set(),
     subscribeToEvents: (listener) => { run.listeners.add(listener); return () => run.listeners.delete(listener); },
     emit: (event) => run.listeners.forEach((listener) => listener(event)),
-    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }),
+    getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0, last_turn_failed: false }),
     interrupt: vi.fn(async () => ({ accepted: true })),
     isActive: () => run.active,
     // A reserved input is admitted only by its commit (a cancelled reservation delivers nothing).
@@ -203,7 +203,7 @@ const buildNode = async (input: Readonly<{
         return { run: run as never, metadata: metadata.get(runId)! };
       }),
       terminateRunAgent: vi.fn(async (runId: string) => { runOf(runId).active = false; return { outcome: "terminated" as const, runtimeKind: null }; }),
-      ...UNUSED_AUTOMATIC_SWITCH,
+      ...UNUSED_IN_PLACE_SWITCH,
       readMetadata: async (runId) => metadata.get(runId) ?? null,
     },
     rootDependencies: {
@@ -569,7 +569,7 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     await statusConnection.subscribe([{ kind: "agent", runId: "publisher_r1" }]);
     await settle();
     expect(runStatus.peerSummaryOf("publisher_r1")).toEqual({ nodeId: B_ID, runId: "publisher_r1", reachable: true,
-      title: "Publish the video draft.", statuses: [{ agentRunId: "publisher_r1", status: "idle", backgroundTasksRunning: 0 }],
+      title: "Publish the video draft.", statuses: [{ agentRunId: "publisher_r1", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false }],
       // SR-038: the run's launches, from B's own file.
       launches: [expect.objectContaining({ address: "/publisher", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "sonnet" })],
       // FU-003: an Agent run has no members to reconcile.

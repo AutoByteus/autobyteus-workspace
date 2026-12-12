@@ -1,0 +1,114 @@
+# IMP-69 mutation-checks
+# command:  (cd /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue && python3 /tmp/t83-mut6.py)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T20:35:27Z .. 2026-12-11T20:43:03Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-69-mutation-checks.full.log (127 lines; not committed, excerpt below)
+
+# commit 84c86ccc0f; product dirs clean before: True
+== M30: standingOf ignores a unit's containedIn (a unit has no standing: the refusal of CR-010 returns)
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  3 failed | 1 passed (4) | Tests  8 failed | 35 passed (43)
+     failing: TFC-04h: a stopped unit of a live-listed Org switches and its continue message is posted 25ms
+     failing: TFC-04k: a live unit is stopped quietly first, then switches the same way 10ms
+     failing: a unit run of an Org container has no row of its own: its standing is its Org's row 14ms
+     failing: an archived Org's unit is refused as any archived run is, and nothing is written or posted 9ms
+     failing: gives the agent history catalog the Org history it is built before: a unit run's standing is its Org's 17ms
+     failing: tests/unit/agent-execution/process-run-supervisor-ownership.test.ts > ProcessRunSupervisor ownership > gives the agent history catalog the Org history it is built before: a unit run's standing is its 
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > a unit run of an Org container has no row 
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the commit answers inside the catalog's wr
+== M31: standingOf reads an archived Org as present (an archived Org's unit would switch)
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 2 passed (4) | Tests  4 failed | 39 passed (43)
+     failing: a run with its own row has that row's standing, archived or not; an unknown run is absent 22ms
+     failing: a unit run of an Org container has no row of its own: its standing is its Org's row 50ms
+     failing: an archived Org's unit is refused as any archived run is, and nothing is written or posted 15ms
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > a run with its own row has that row's stan
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > a unit run of an Org container has no row 
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the runtime switch commit takes the same a
+     failing: tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts > an Org agent unit's runtime switch, through its root, the lifecycle's switch and the history catalog > an archived Org's unit is 
+     failing: the runtime switch commit takes the same answer: a unit of a listed Org commits, an archived or unlisted Org's does not 43ms
+== M32: the commit reads only the run's own row (cataloged/archived from state.rows, as before CR-010): the unit's commit is refused
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 2 passed (4) | Tests  4 failed | 39 passed (43)
+     failing: TFC-04h: a stopped unit of a live-listed Org switches and its continue message is posted 28ms
+     failing: TFC-04k: a live unit is stopped quietly first, then switches the same way 11ms
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the commit answers inside the catalog's wr
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the runtime switch commit takes the same a
+     failing: tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts > an Org agent unit's runtime switch, through its root, the lifecycle's switch and the history catalog > TFC-04h: a stopped unit of
+     failing: tests/unit/standalone-agent-run-root/org-unit-runtime-switch.test.ts > an Org agent unit's runtime switch, through its root, the lifecycle's switch and the history catalog > TFC-04k: a live unit is st
+     failing: the commit answers inside the catalog's write queue without entering it again, so a write queued before it does not deadlock it 32ms
+     failing: the runtime switch commit takes the same answer: a unit of a listed Org commits, an archived or unlisted Org's does not 16ms
+== M33: plan() no longer refuses an archived run
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 3 passed (4) | Tests  1 failed | 42 passed (43)
+     failing: its own refusals and texts: archived, not found, still running, a model that can't run 4ms
+     failing: tests/unit/agent-execution/standalone-in-place-runtime-switch.test.ts > StandaloneInPlaceRuntimeSwitch > its own refusals and texts: archived, not found, still running, a model that can't run
+== M34: the supervisor does not give the agent history catalog its Org history
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 3 passed (4) | Tests  1 failed | 42 passed (43)
+     failing: gives the agent history catalog the Org history it is built before: a unit run's standing is its Org's 17ms
+     failing: tests/unit/agent-execution/process-run-supervisor-ownership.test.ts > ProcessRunSupervisor ownership > gives the agent history catalog the Org history it is built before: a unit run's standing is its 
+== M35: standingOf enters the catalog's write queue (the commit, inside the queue, would wait for itself)
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 2 passed (4) | Tests  7 failed | 36 passed (43)
+     failing: TFC-04h: a stopped unit of a live-listed Org switches and its continue message is posted 5014ms
+     failing: TFC-04k: a live unit is stopped quietly first, then switches the same way 5005ms
+     failing: a settings save of another agent runtime records the new binding and the pending switch; the same run stays 5015ms
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the commit answers inside the catalog's wr
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > a run's standing (autobyteus-83 SR-015, CR-010) > the runtime switch commit takes the same a
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > an agent runtime switch (autobyteus-316) > a settings save of another agent runtime records 
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > an agent runtime switch (autobyteus-316) > the activation commit clears the pending switch i
+     failing: tests/unit/run-history/services/agent-run-history-catalog-service.test.ts > AgentRunHistoryCatalogService > an agent runtime switch (autobyteus-316) > without the flag the pending switch stays (an ord
+== M36: the phone no longer holds each shown run's own state
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 2 passed (3) | Tests  1 failed | 22 passed (23)
+     failing: composables/mobile/__tests__/useMobileRunTreeHolds.spec.ts > useMobileRunTree tree holds > holds every shown run's own state, folded or not, and releases a run that leaves the list
+     failing: useMobileRunTree tree holds > holds every shown run's own state, folded or not, and releases a run that leaves the list 14ms
+== M37: the phone's Org row ignores an open unit failure
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 2 passed (3) | Tests  2 failed | 21 passed (23)
+     failing: the Org row's state on the phone (DEC-021) > a live Org with a failed unit and another working reads Running; with the failed unit alone it reads Error 1ms
+     failing: the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline) 7ms
+     failing: utils/mobile/__tests__/mobileRunListRows.spec.ts > the Org row's state on the phone (DEC-021) > a live Org with a failed unit and another working reads Running; with the failed unit alone it reads Err
+     failing: utils/mobile/__tests__/mobileRunListRows.spec.ts > the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline)
+== M38: the desktop Org row ignores an open unit failure
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 2 passed (3) | Tests  2 failed | 21 passed (23)
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped
+     failing: the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle 11ms
+     failing: the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped 14ms
+== M39: the Org rule reads the Org run's state under the Team's key (the wrong run kind)
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 1 passed (3) | Tests  4 failed | 19 passed (23)
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped
+     failing: the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle 13ms
+...
+== M39: the Org rule reads the Org run's state under the Team's key (the wrong run kind)
+   file: components/workspace/history/workspaceHistoryTeamBranchStatus.ts
+   tests: composables/mobile/__tests__/useMobileRunTreeHolds.spec.ts utils/mobile/__tests__/mobileRunListRows.spec.ts components/runList/__tests__/RunListRow.org.spec.ts
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 1 passed (3) | Tests  4 failed | 19 passed (23)
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped
+     failing: the Org row's state dot (DEC-021) > a live Org keeps Running while a unit works, reads Error when only failed units remain, and Running when idle 13ms
+     failing: the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped 14ms
+     failing: the Org row's state on the phone (DEC-021) > a live Org with a failed unit and another working reads Running; with the failed unit alone it reads Error 1ms
+     failing: the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline) 6ms
+     failing: utils/mobile/__tests__/mobileRunListRows.spec.ts > the Org row's state on the phone (DEC-021) > a live Org with a failed unit and another working reads Running; with the failed unit alone it reads Err
+     failing: utils/mobile/__tests__/mobileRunListRows.spec.ts > the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline)
+
+== M40: the Org rule ignores the open failure flag (a stopped Org with a failed unit reads Stopped again)
+   file: components/workspace/history/workspaceHistoryTeamBranchStatus.ts
+   tests: composables/mobile/__tests__/useMobileRunTreeHolds.spec.ts utils/mobile/__tests__/mobileRunListRows.spec.ts components/runList/__tests__/RunListRow.org.spec.ts
+   control (unmutated): exit 0; Tests  23 passed (23)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed | 1 passed (3) | Tests  2 failed | 21 passed (23)
+     failing: components/runList/__tests__/RunListRow.org.spec.ts > the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped
+     failing: the Org row's state dot (DEC-021) > a stopped Org with a unit's open failure reads Error (a red dot, labelled "Error"); with none it reads Stopped 16ms
+     failing: the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline) 6ms
+     failing: utils/mobile/__tests__/mobileRunListRows.spec.ts > the Org row's state on the phone (DEC-021) > a stopped Org with a unit's open failure reads Error; with none it reads Stopped (offline)
+
+# product dirs clean after: True

@@ -5,10 +5,12 @@ import type { RunAgentStatus, RunStatusAnswer, RunStatusRunRef, RunStatusServerM
 /**
  * A run's own state (SR-086 G-A2 … G-A4): the node's answer, the peer node when it did not answer, the run's own status,
  * the background tasks its own agents have running (autobyteus-448: their sum, from its node), and its own agents'
- * latest activity as the node told it (autobyteus-688 C-8; `null` until told).
+ * latest activity as the node told it (autobyteus-688 C-8; `null` until told), and whether one of its own agents is
+ * offline with its latest failure open (`lastTurnFailed`, autobyteus-83 SR-008: a Team's or Org's row shows Error for it;
+ * `status` itself stays the liveness fold).
  */
 export type RunState = Readonly<{ answer: RunStatusAnswer; node: string | null; status: RunAgentStatus | null; backgroundTasksRunning: number;
-  lastActivityAt: string | null }>
+  lastTurnFailed: boolean; lastActivityAt: string | null }>
 import { RunStatusFeed } from '~/services/runStatus/runStatusFeed'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
@@ -28,6 +30,11 @@ export const useRunStatusStore = defineStore('runStatus', {
     statuses: {} as Record<string, RunAgentStatus>,
     /** Each agent's running background tasks, by its agent run ID (autobyteus-448); absent is 0. */
     backgroundTasks: {} as Record<string, number>,
+    /**
+     * Each agent's open failure, by its agent run ID (autobyteus-83): its latest turn failed and the failure is still open.
+     * Read only while its status is `offline` (a live agent's `error` is in its status); liveness never reads it.
+     */
+    turnFailed: {} as Record<string, boolean>,
     /** Per held run (`kind:runId`), how many times its rows changed. */
     treeRevision: {} as Record<string, number>,
     /** Per run (`kind:runId`), the agents its answers name. */
@@ -40,6 +47,8 @@ export const useRunStatusStore = defineStore('runStatus', {
   getters: {
     /** An agent's own status; `null` while its run's answer has not come. */
     statusOf: (state) => (agentRunId: string): RunAgentStatus | null => state.statuses[agentRunId] ?? null,
+    /** An agent's open failure (autobyteus-83); false while its run's answer has not come. */
+    lastTurnFailedOf: (state) => (agentRunId: string): boolean => state.turnFailed[agentRunId] ?? false,
     /** An agent's running background tasks (autobyteus-448); 0 while its run's answer has not come. */
     backgroundTasksOf: (state) => (agentRunId: string): number => state.backgroundTasks[agentRunId] ?? 0,
     /**
@@ -50,6 +59,15 @@ export const useRunStatusStore = defineStore('runStatus', {
       if (row.kind === 'team' || row.kind === 'peer_team') return state.runStates[runKeyOf({ kind: 'agent_team', runId: id })]?.backgroundTasksRunning ?? 0
       if (row.kind === 'org_team') return row.statusIds.reduce((sum, agentRunId) => sum + (state.backgroundTasks[agentRunId] ?? 0), 0)
       return state.backgroundTasks[id] ?? 0
+    },
+    /**
+     * A tree row's open failure, by the ID the row names (autobyteus-83), as its status: a Team run's own (its agents'), an
+     * Org's mounted team any of its agents', an agent its own. For display only; liveness never reads it.
+     */
+    treeRowLastTurnFailedOf: (state) => (row: Pick<RunTreeRowDto, 'kind' | 'statusIds'>, id: string): boolean => {
+      if (row.kind === 'team' || row.kind === 'peer_team') return state.runStates[runKeyOf({ kind: 'agent_team', runId: id })]?.lastTurnFailed ?? false
+      if (row.kind === 'org_team') return row.statusIds.some((agentRunId) => state.turnFailed[agentRunId] ?? false)
+      return state.turnFailed[id] ?? false
     },
     /** Whether the agent runs: any status but offline (not known yet counts as not running). */
     isLive: (state) => (agentRunId: string): boolean => (state.statuses[agentRunId] ?? 'offline') !== 'offline',
@@ -88,32 +106,35 @@ export const useRunStatusStore = defineStore('runStatus', {
       if (message.type === 'RUN_STATUS_SNAPSHOT') {
         const next = { ...this.statuses }
         const counts = { ...this.backgroundTasks }
+        const failed = { ...this.turnFailed }
         const agents = { ...this.runAgents }
         const states = { ...this.runStates }
         // SR-086 G-A1: the answer replaces each answered run's statuses; an agent no run names any more shows none.
         const answered = new Set(message.payload.runs.map(runKeyOf))
         const namedElsewhere = new Set(Object.entries(agents).flatMap(([key, ids]) => answered.has(key) ? [] : ids))
-        for (const key of answered) for (const agentRunId of agents[key] ?? []) if (!namedElsewhere.has(agentRunId)) { delete next[agentRunId]; delete counts[agentRunId] }
+        for (const key of answered) for (const agentRunId of agents[key] ?? []) if (!namedElsewhere.has(agentRunId)) { delete next[agentRunId]; delete counts[agentRunId]; delete failed[agentRunId] }
         for (const run of message.payload.runs) {
-          for (const agent of run.agents) { next[agent.agentRunId] = agent.status; counts[agent.agentRunId] = agent.backgroundTasksRunning }
+          for (const agent of run.agents) { next[agent.agentRunId] = agent.status; counts[agent.agentRunId] = agent.backgroundTasksRunning; failed[agent.agentRunId] = agent.lastTurnFailed }
           agents[runKeyOf(run)] = run.agents.map((agent) => agent.agentRunId)
           states[runKeyOf(run)] = Object.freeze({ answer: run.answer, node: run.node, status: run.status, backgroundTasksRunning: run.backgroundTasksRunning,
-            lastActivityAt: run.lastActivityAt })
+            lastTurnFailed: run.lastTurnFailed, lastActivityAt: run.lastActivityAt })
         }
         this.statuses = next
         this.backgroundTasks = counts
+        this.turnFailed = failed
         this.runAgents = agents
         this.runStates = states
         this.settleChecking(message.payload.runs.map((run) => run.runId))
         for (const run of message.payload.runs) tellRunActivity(run)
       } else if (message.type === 'RUN_STATE_CHANGED') {
-        const { answer, node, status, backgroundTasksRunning, lastActivityAt } = message.payload
-        this.runStates = { ...this.runStates, [runKeyOf(message.payload)]: Object.freeze({ answer, node, status, backgroundTasksRunning, lastActivityAt }) }
+        const { answer, node, status, backgroundTasksRunning, lastTurnFailed, lastActivityAt } = message.payload
+        this.runStates = { ...this.runStates, [runKeyOf(message.payload)]: Object.freeze({ answer, node, status, backgroundTasksRunning, lastTurnFailed, lastActivityAt }) }
         this.settleChecking([message.payload.runId])
         tellRunActivity(message.payload)
       } else if (message.type === 'RUN_STATUS_CHANGED') {
         this.statuses = { ...this.statuses, [message.payload.agentRunId]: message.payload.status }
         this.backgroundTasks = { ...this.backgroundTasks, [message.payload.agentRunId]: message.payload.backgroundTasksRunning }
+        this.turnFailed = { ...this.turnFailed, [message.payload.agentRunId]: message.payload.lastTurnFailed }
         const key = runKeyOf(message.payload), named = this.runAgents[key] ?? []
         if (!named.includes(message.payload.agentRunId)) this.runAgents = { ...this.runAgents, [key]: [...named, message.payload.agentRunId] }
       } else {

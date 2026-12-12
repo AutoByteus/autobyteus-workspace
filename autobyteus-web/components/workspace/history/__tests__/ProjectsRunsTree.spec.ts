@@ -29,7 +29,7 @@ const project = (projectId: string, name: string): Project => ({ projectId, name
 const snapshot = (projectId: string, runIds: string[]): ProjectRunsSnapshot => ({
   projectId,
   agentDefinitions: runIds.length ? [{ agentDefinitionId: 'pm', agentName: 'Project Task Manager', runs: runIds.map((runId) => ({
-    runId, summary: runId, createdAt: '2026-10-31T00:00:00.000Z', lastActivityAt: '2026-10-31T00:00:00.000Z', archivedAt: null, terminatedAt: null, status: AgentStatus.Offline,
+    runId, summary: runId, createdAt: '2026-10-31T00:00:00.000Z', lastActivityAt: '2026-10-31T00:00:00.000Z', archivedAt: null, terminatedAt: null, status: AgentStatus.Offline, lastTurnFailed: false,
     isActive: false, shouldConnectStream: false, statusSource: 'TEST', hasCollaboration: false,
   })) }] : [],
   teamDefinitions: [],

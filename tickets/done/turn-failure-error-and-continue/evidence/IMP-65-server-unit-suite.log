@@ -1,0 +1,87 @@
+# IMP-65 server-unit-suite
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --maxWorkers=2 --testTimeout=180000 --hookTimeout=180000 --no-watch)
+# commit:   84c86ccc0f (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T19:39:33Z .. 2026-12-11T20:23:07Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-65-server-unit-suite.full.log (17163 lines; not committed, excerpt below)
+
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+     × keeps the retired key inert in-session when its persisted file is read-only 10ms
+     × does not block population: other packages, admission and Teams stay available 27ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 16ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 12ms
+     × NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+test-owned exact retry receipt {"first":{"accepted":false,"code":"RUNTIME_COMMAND_FAILED","message":"Failed to terminate run for runtime 'codex_app_server': AggregateError: Codex exact thread cleanup failed."},"retry":{"accepted":true},"sameThread":"owned-thread-1","sameTurn":"owned-thread-1-turn","facts":[{"kind":"admitted"},{"kind":"forwarded","dispatchKind":"start_turn","turnId":"owned-thread-1-turn","acceptedAt":"2026-12-11T19:40:51.743Z"},{"kind":"turn_associated","turnId":"owned-thread-1-turn"},{"kind":"interrupted","turnId":"owned-thread-1-turn"}]}
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+     ✓ Docker hanging: the run ends within the bound as FAILED to retry  1012ms
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+EXTENSION_FAILED: other: status exploded
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  503ms
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+EPISODIC_CATALOG_PASS_FAILED { error: 'this.readiness.listDiagnostics is not a function' }
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+EPISODIC_CATALOG_PASS_FAILED { error: 'this.readiness.listDiagnostics is not a function' }
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps exited with 1.
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN).
+     × keeps the default hook timeout 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts > a file that does not import the in-process server helper > keeps the default hook timeout
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ Test Files  4 failed | 1222 passed | 5 skipped (1231)
+      Tests  6 failed | 10434 passed | 15 skipped (10455)
+...
+    "state": "joined",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+     91|     bindProcessRemoteCollaboration(services);
+     92|     try {
+     93|       await expect(new PrivateNetworkResolver().privateNetwork(context…
+       |                                                                                 ^
+     94|         machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", na…
+     95|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 1222 passed | 5 skipped (1231)
+      Tests  6 failed | 10434 passed | 15 skipped (10455)
+   Start at  19:39:36
+   Duration  2610.01s (transform 60.14s, setup 101.31s, import 1547.17s, tests 521.95s, environment 6.26s)

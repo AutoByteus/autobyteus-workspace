@@ -4,7 +4,7 @@
  * tree (the node's DS-11), so it never appears twice.
  */
 import type { ListCollaborationRootHistoryQuery, ListWorkspaceRunHistoryQuery } from '~/generated/graphql';
-import { DEMO_WORKSPACE_NAME, DEMO_WORKSPACE_ROOT, type DemoRun, type DemoWorld } from '../world/DemoWorld';
+import { DEMO_WORKSPACE_NAME, DEMO_WORKSPACE_ROOT, lastTurnFailedOf, type DemoRun, type DemoWorld } from '../world/DemoWorld';
 import { isLive, orgExecutionTree, teamExecutionTree } from '../world/projections';
 import type { DemoGraphqlHandlers } from './operations';
 
@@ -16,7 +16,7 @@ const newestFirst = (a: DemoRun, b: DemoRun) => b.lastActivityAt.localeCompare(a
 /** A stored run's status words, as the node's status projection reports them (live: ACTIVE_RUNTIME; else stored). */
 const statusFields = (world: DemoWorld, run: DemoRun) => {
   const live = isLive(world, run);
-  return { status: world.statusOf(run), isActive: live, shouldConnectStream: live, statusSource: live ? 'ACTIVE_RUNTIME' : 'HISTORICAL_METADATA' };
+  return { status: world.statusOf(run), lastTurnFailed: run.agents.some(lastTurnFailedOf), isActive: live, shouldConnectStream: live, statusSource: live ? 'ACTIVE_RUNTIME' : 'HISTORICAL_METADATA' };
 };
 
 const byDefinition = (runs: DemoRun[]): Map<string, DemoRun[]> => {
@@ -58,7 +58,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         application: null,
         members: run.agents.map((agent) => ({
           __typename: 'WorkspaceHistoryTeamRunMemberObject',
-          memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status,
+          memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status, lastTurnFailed: lastTurnFailedOf(agent),
           runtimeKind: agent.launch.runtimeKind, workspaceRootPath: agent.launch.workspaceRootPath,
         })),
       })),

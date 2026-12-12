@@ -21,6 +21,6 @@ export class AgentOrgAgentStatuses implements Pick<RunAgentAccess, "observeRunAg
   runAgentStatuses(orgRunId: string): readonly RunAgentStatusEntry[] {
     const run = this.orgs.getActive(orgRunId);
     return run ? run.getAgentStatusSnapshots().map((snapshot) => ({ agentRunId: snapshot.execution.agentRunId, status: snapshot.details.status,
-      backgroundTasksRunning: snapshot.details.backgroundTasksRunning })) : [];
+      backgroundTasksRunning: snapshot.details.backgroundTasksRunning, lastTurnFailed: snapshot.details.lastTurnFailed })) : [];
   }
 }

@@ -1,0 +1,1053 @@
+{
+ "_header": {
+  "case": "API-10 .. API-20 evidence written by the suite (run 20)",
+  "command": "cd autobyteus-server-ts && env -i PATH=\"$PATH\" HOME=<tmp dir> TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch",
+  "commit": "b370c5009d (product code == ab42c4f080; the new test file is uncommitted until this round's commit, which holds it)",
+  "environment": "Linux 6.12 aarch64 container (uid 0), Node 22, env -i with a temp HOME, built dist/app.js of this worktree per test on its own temp data root and loopback port, scripted Codex app server (tests/fixtures/codex-usage-limit-app-server.mjs), scripted LM Studio model (in the test), Model Routing off",
+  "date": "2026-12-11",
+  "look_for": "TFC-01 failed.error_kind usage_limit; TFC-02-run-status teamRow.lastTurnFailed true and offline; TFC-05 outcomes [already_continued, accepted]; TFC-06 winner continue / switch_and_continue; TFC-07 refused not_continuable; TFC-08 refusals switch_refused; TFC-10 agreement lists; TFC-04b rows shownFailed false and snapshots[0].answer not_found"
+ },
+ "evidence": {
+  "resetAt": "2026-12-11T13:48:00.000Z",
+  "TFC-01": {
+   "teamRunId": "turn_failure_team_459dfc_677c82aaaa20478b8703f867b8eb9f53",
+   "lead": "lead_f0068d_9032c2ae06914d33b2511d48200bc13d",
+   "failed": {
+    "turn_id": "fake-thread-65909-2-turn-2",
+    "code": "RUNTIME_ERROR",
+    "message": "You've hit your usage limit. Try again later.",
+    "error_kind": "usage_limit",
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-11T10:47:51.283Z"
+   },
+   "errored": {
+    "recoverableBlock": null,
+    "status": "error",
+    "background_tasks_running": 0,
+    "last_turn_failed": true,
+    "trigger": null,
+    "tool_name": null,
+    "error_message": null,
+    "error_details": null,
+    "change_sequence": 19,
+    "agent_run_id": "lead_f0068d_9032c2ae06914d33b2511d48200bc13d"
+   },
+   "continueTurn": "Continue the task where it was left off.",
+   "secondOutcome": {
+    "agent_run_id": "lead_f0068d_9032c2ae06914d33b2511d48200bc13d",
+    "turn_id": "fake-thread-65909-2-turn-2",
+    "outcome": "already_continued",
+    "reason": null
+   }
+  },
+  "TFC-02-run-status": {
+   "teamRow": {
+    "kind": "agent_team",
+    "runId": "turn_failure_team_19026d_e86ee9b9161e4ee0a1f9ee58d50810b6",
+    "answer": "ok",
+    "node": null,
+    "status": "offline",
+    "backgroundTasksRunning": 0,
+    "lastTurnFailed": true,
+    "lastActivityAt": null,
+    "agents": [
+     {
+      "agentRunId": "lead_ea3d19_ce1e208b7df94f3aa758655b07981527",
+      "status": "offline",
+      "backgroundTasksRunning": 0,
+      "lastTurnFailed": true
+     },
+     {
+      "agentRunId": "helper_7ae996_31dc5b8831924f0bbd101f3ec88efb71",
+      "status": "offline",
+      "backgroundTasksRunning": 0,
+      "lastTurnFailed": false
+     }
+    ]
+   }
+  },
+  "TFC-02": {
+   "teamRunId": "turn_failure_team_19026d_e86ee9b9161e4ee0a1f9ee58d50810b6",
+   "lead": "lead_ea3d19_ce1e208b7df94f3aa758655b07981527",
+   "helper": "helper_7ae996_31dc5b8831924f0bbd101f3ec88efb71",
+   "listedStopped": [
+    {
+     "agentRunId": "lead_ea3d19_ce1e208b7df94f3aa758655b07981527",
+     "memberAddress": "/lead",
+     "status": "offline",
+     "lastTurnFailed": true
+    },
+    {
+     "agentRunId": "helper_7ae996_31dc5b8831924f0bbd101f3ec88efb71",
+     "memberAddress": "/helper",
+     "status": "offline",
+     "lastTurnFailed": false
+    }
+   ],
+   "listedRestarted": [
+    {
+     "agentRunId": "lead_ea3d19_ce1e208b7df94f3aa758655b07981527",
+     "memberAddress": "/lead",
+     "status": "offline",
+     "lastTurnFailed": true
+    },
+    {
+     "agentRunId": "helper_7ae996_31dc5b8831924f0bbd101f3ec88efb71",
+     "memberAddress": "/helper",
+     "status": "offline",
+     "lastTurnFailed": false
+    }
+   ],
+   "continueTurn": "Continue the task where it was left off.",
+   "after": [
+    {
+     "agentRunId": "lead_ea3d19_ce1e208b7df94f3aa758655b07981527",
+     "memberAddress": "/lead",
+     "status": "idle",
+     "lastTurnFailed": false
+    },
+    {
+     "agentRunId": "helper_7ae996_31dc5b8831924f0bbd101f3ec88efb71",
+     "memberAddress": "/helper",
+     "status": "offline",
+     "lastTurnFailed": false
+    }
+   ]
+  },
+  "TFC-03": {
+   "teamRunId": "turn_failure_team_276e10_0a3f47f19f8043a59497b7d71e0d25ae",
+   "lead": "lead_5a841f_0e334916e7c843f7be061db723e4dcb2",
+   "picker": {
+    "checkedAt": "2026-12-11T10:48:07.280Z",
+    "agentRuntimes": [
+     {
+      "runtime": "codex_app_server",
+      "name": "Codex App Server",
+      "limits": [
+       {
+        "name": "5-hour",
+        "remainingPercent": 90,
+        "resetsAt": "2026-12-11T13:48:00.000Z"
+       },
+       {
+        "name": "Weekly",
+        "remainingPercent": 80,
+        "resetsAt": "2026-12-12T13:48:00.000Z"
+       }
+      ],
+      "models": [
+       {
+        "id": "gpt-e2e",
+        "name": "GPT E2E (default reasoning: medium)"
+       }
+      ]
+     },
+     {
+      "runtime": "autobyteus",
+      "name": "AutoByteus",
+      "providers": [
+       {
+        "provider": "LM Studio",
+        "limits": "not reported",
+        "models": [
+         {
+          "id": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+          "name": "turn-failure-fixture",
+          "contextTokens": 65536
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531"
+   },
+   "continueRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /tmp/turn-failure-e2e-HHjvI0/memory/agent_teams/turn_failure_team_276e10_0a3f47f19f8043a59497b7d71e0d25ae/lead_5a841f_0e334916e7c843f7be061db723e4dcb2/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read /tmp/turn-failure-e2e-HHjvI0/memory/agent_teams/turn_failure_team_276e10_0a3f47f19f8043a59497b7d71e0d25ae/lead_5a841f_0e334916e7c843f7be061db723e4dcb2/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-11 | 610 B, 6 lines\n  work_journal_active.md | 2026-12-11 | 513 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: \u2026\", \"Agent: \u2026\" or \"Command: \u2026 \u2192 ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off.",
+   "launch": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "workspaceRootPath": "/tmp/turn-failure-e2e-HHjvI0/workspace"
+   },
+   "marker": "Agent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (turn-failure-fixture:lmstudio@127.0.0.1:35531).",
+   "rows": [
+    [
+     "system_task_notification",
+     "system.runtime_handover",
+     "Agent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (turn-failure-fixture:lmstudio@127.0.0.1:35531)."
+    ],
+    [
+     "system_task_notification",
+     "system.failed_turn_continue",
+     "Continue the task where it was left off."
+    ]
+   ]
+  },
+  "TFC-04g": {
+   "workerTurn": {
+    "threadId": "fake-thread-66572-6",
+    "turnId": "fake-thread-66572-6-turn-7",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, I will say it myself.",
+    "mode": "ok"
+   }
+  },
+  "TFC-04c": {
+   "orgRunId": "turn_failure_org_696aba_778c5c01d33743ca84106753291f78a9",
+   "continued": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_696aba_778c5c01d33743ca84106753291f78a9",
+    "command_id": "e2e-6badd451-b8af-4693-aa85-276328ed01e6",
+    "target_agent_run_id": "worker_d5d906_f23839bfa50a4fa8b44c2665df9408d0",
+    "turn_id": "fake-thread-66572-8-turn-10",
+    "outcome": "accepted",
+    "reason": null
+   },
+   "switched": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_696aba_778c5c01d33743ca84106753291f78a9",
+    "command_id": "e2e-926e1fab-fba8-42e1-8626-71e0ca329ce2",
+    "target_agent_run_id": "reviewer_0583d2_882ddb8e4a7644aaad2b4bb88dc4f8ea",
+    "turn_id": "fake-thread-66572-7-turn-9",
+    "outcome": "accepted",
+    "reason": null
+   }
+  },
+  "TFC-04b": {
+   "rows": [
+    {
+     "key": "org_agent:turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0:worker_dd6fcf_05fcf32d6e33472cb5fd783c8ff936b1",
+     "kind": "org_agent",
+     "address": "/worker",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0",
+      "agentRunId": "worker_dd6fcf_05fcf32d6e33472cb5fd783c8ff936b1"
+     },
+     "statusIds": [
+      "worker_dd6fcf_05fcf32d6e33472cb5fd783c8ff936b1"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "org_team:turn_failure_squad_240fb5_55d925b7fbbb464192df3989e2cb1b75",
+     "kind": "org_team",
+     "address": "/squad",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0",
+      "agentRunId": "reviewer_54ea03_f928aeac2a33423ab555042a7d26fbad"
+     },
+     "statusIds": [
+      "reviewer_54ea03_f928aeac2a33423ab555042a7d26fbad",
+      "editor_3494f4_211622d54efe491fb623a46d33b60999"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "team_member:turn_failure_squad_240fb5_55d925b7fbbb464192df3989e2cb1b75:reviewer_54ea03_f928aeac2a33423ab555042a7d26fbad",
+     "kind": "team_member",
+     "address": "/squad/reviewer",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0",
+      "agentRunId": "reviewer_54ea03_f928aeac2a33423ab555042a7d26fbad"
+     },
+     "statusIds": [
+      "reviewer_54ea03_f928aeac2a33423ab555042a7d26fbad"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "team_member:turn_failure_squad_240fb5_55d925b7fbbb464192df3989e2cb1b75:editor_3494f4_211622d54efe491fb623a46d33b60999",
+     "kind": "team_member",
+     "address": "/squad/editor",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0",
+      "agentRunId": "editor_3494f4_211622d54efe491fb623a46d33b60999"
+     },
+     "statusIds": [
+      "editor_3494f4_211622d54efe491fb623a46d33b60999"
+     ],
+     "shownFailed": false
+    }
+   ],
+   "heldRuns": [
+    {
+     "kind": "agent_org",
+     "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0"
+    }
+   ],
+   "snapshots": [
+    {
+     "kind": "agent_org",
+     "runId": "turn_failure_org_058f7c_4aa42cdbed8446c0ab17b01762b4f2d0",
+     "answer": "not_found",
+     "node": null,
+     "status": null,
+     "backgroundTasksRunning": 0,
+     "lastTurnFailed": false,
+     "lastActivityAt": null,
+     "agents": []
+    }
+   ]
+  },
+  "TFC-05": {
+   "runId": "tfc_05_34c4e5_fb908762ee8747519f852a5963b46a2f",
+   "outcomes": [
+    "already_continued",
+    "accepted"
+   ],
+   "failures": [
+    "fake-thread-67409-1-turn-1",
+    "fake-thread-67409-1-turn-2"
+   ]
+  },
+  "TFC-06": [
+   {
+    "order": "continue-first",
+    "winner": "continue",
+    "plain": "accepted",
+    "switching": "already_continued"
+   },
+   {
+    "order": "switch-first",
+    "winner": "switch_and_continue",
+    "plain": "already_continued",
+    "switching": "accepted"
+   }
+  ],
+  "TFC-07": {
+   "runId": "tfc_07_1b8a0b_b3a1e126152242c08a89256347eb8307",
+   "failed": "fake-thread-67409-4-turn-7",
+   "refused": {
+    "agent_run_id": "tfc_07_1b8a0b_b3a1e126152242c08a89256347eb8307",
+    "turn_id": "fake-thread-67409-4-turn-7",
+    "outcome": "not_continuable",
+    "reason": null
+   }
+  },
+  "TFC-08": {
+   "runId": "tfc_08_cd5b07_2b6dcd71f29c4595baf04a598f012e96",
+   "refusals": [
+    {
+     "agent_run_id": "tfc_08_cd5b07_2b6dcd71f29c4595baf04a598f012e96",
+     "turn_id": "fake-thread-67409-5-turn-9",
+     "outcome": "switch_refused",
+     "reason": "no-such-model:e2e can't run now: its runtime does not offer it"
+    },
+    {
+     "agent_run_id": "tfc_08_cd5b07_2b6dcd71f29c4595baf04a598f012e96",
+     "turn_id": "fake-thread-67409-5-turn-9",
+     "outcome": "switch_refused",
+     "reason": "x can't run now: its runtime does not offer it"
+    }
+   ],
+   "accepted": {
+    "agent_run_id": "tfc_08_cd5b07_2b6dcd71f29c4595baf04a598f012e96",
+    "turn_id": "fake-thread-67409-5-turn-9",
+    "outcome": "accepted",
+    "reason": null
+   }
+  },
+  "TFC-09": {
+   "failures": [
+    {
+     "turn_id": "turn_0001",
+     "code": "LLM_PROVIDER_ERROR",
+     "message": "500 The upstream model server had an error (E2E)",
+     "error_kind": null,
+     "runtime_kind": "autobyteus",
+     "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+     "occurred_at": "2026-12-11T10:50:23.332Z"
+    },
+    {
+     "turn_id": "turn_0001",
+     "code": "LLM_PROVIDER_ERROR",
+     "message": "500 The upstream model server had an error (E2E)",
+     "error_kind": null,
+     "runtime_kind": "autobyteus",
+     "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+     "occurred_at": "2026-12-11T10:50:25.017Z"
+    }
+   ],
+   "continued": [
+    {
+     "tag": "TFC-09A",
+     "lastUser": "CASE:TFC-09A Read the notes.\n\nThe user's current message is:\n\nContinue the task where it was left off.",
+     "all": "## Agent Identity\n\n- Name: tfc-09a-6bc238\n- Description: tfc-09a (turn failure E2E)\n\n### Responsibilities and Boundaries\n\nAnswer briefly.\n\n## Working With Other Agents\n\nYou can delegate tasks to other agents and agent teams.\n\n- To delegate a task, use `delegate_task` with the address of an agent or agent team. This creates a new task agent (or task agent team) that works on your task, and you get back its run id. Your task description becomes the task agent's first message, together with your run id so it can reply; don't send it again with `send_message_to`.\n- Every delegation to an address creates a new task agent or task agent team, so you can delegate several tasks at the same time.\n- To talk with a task agent, use `send_message_to` with its run id. It talks back to you the same way. For a task agent team you get two run ids: talk with the team through its coordinator's run id (`target_team_coordinator_agent_run_id`).\n- Every message you receive, including a new task, gives its sender run id, and its sender address when that address reaches the sender. When you reply to it or report your task result, use `send_message_to` with `target_agent_run_id` set to the sender run id, or `recipient_address` set to the sender address (one of them, not both). Reply only when the message asks you something or you need something from the sender; a result or an answer needs no reply.\n- `list_available_agents`, if you have it, shows the agents and agent teams you can work with, with their addresses.\n- If the user mentions agents or agent teams, they are listed at the end of the user's message; follow that note.\n\nOn receiving a request, follow your own instructions and skills. Use `send_message_to` for a purpose: to follow up with a task agent, or to answer a question it asks you. Don't send acknowledgements, status chatter or promises to work.\n\n## Semantic Memory\n\nYour semantic memory is the folder `/tmp/turn-failure-e2e-HHjvI0/memory/semantic/tfc-09a-6bc238`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.\n\n## Global Semantic Memory\n\nThe global semantic memory of this node is the folder `/tmp/turn-failure-e2e-HHjvI0/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.\n\n## Working Environment\n\n- Agent workspace: `/tmp/turn-failure-e2e-HHjvI0/workspace`\n- Use skills from their skill package directories to work on tasks in the agent workspace.\n- A skill package directory contains the skill's instructions and bundled assets. It is not the agent workspace, and reading the skill does not change the agent workspace.\n- Resolve skill-package references from the skill package directory. Resolve task and project locations from the agent workspace unless an explicit target says otherwise.\n- Do not modify a skill package unless the task explicitly targets that skill package.\n- With no working-directory override, `pwd` returns the agent workspace. An explicit working directory changes only that command's location; it does not redefine the workspace.\n\n## Bash Operating Practice\n\n- Use Bash for workspace navigation, targeted search, repository and project commands, processes, network operations, and verification. Prefer deterministic, targeted commands over broad directory listings.\n- For file content, follow `File And Directory Practice` and prefer the exposed dedicated file tools. Use Bash for file inspection or modification when those tools are unavailable or cannot complete the operation after recovery.\n- Prefer non-interactive, small, composable, project-native commands.\n\n## File And Directory Practice\n\n- Locate files and directories by intent instead of broadly listing them. For content searches, use `rg -n \"term\" path`; for filename discovery, use `rg --files path | rg \"pattern\"`; use constrained `find path -maxdepth N ...` only when filesystem traversal or metadata is the goal.\n- When exposed, use `read_file` for file reading, `edit_file` for targeted regional changes to an existing file, and `write_file` for new files or deliberate whole-file replacement.\n- Before every targeted `edit_file` change, use `read_file` to read the relevant current content of the original file unless it was read recently and has not changed.\n- Build the regional `edit_file` patch from that latest content and preserve unrelated content. If the edit context fails or the file changed, use `read_file` again for the affected content, construct a new patch, and retry; do not blindly retry an unchanged patch.\n- Preserve unrelated content and existing changes. Verify important file changes with an appropriate read, diff, parser, test, or project-native check.\nCASE:TFC-09A Read the notes.\n\nThe user's current message is:\n\nContinue the task where it was left off.",
+     "toolResults": []
+    },
+    {
+     "tag": "TFC-09B",
+     "lastUser": "Continue the task where it was left off.",
+     "all": "## Agent Identity\n\n- Name: tfc-09b-683d49\n- Description: tfc-09b (turn failure E2E)\n\n### Responsibilities and Boundaries\n\nAnswer briefly.\n\n## Working With Other Agents\n\nYou can delegate tasks to other agents and agent teams.\n\n- To delegate a task, use `delegate_task` with the address of an agent or agent team. This creates a new task agent (or task agent team) that works on your task, and you get back its run id. Your task description becomes the task agent's first message, together with your run id so it can reply; don't send it again with `send_message_to`.\n- Every delegation to an address creates a new task agent or task agent team, so you can delegate several tasks at the same time.\n- To talk with a task agent, use `send_message_to` with its run id. It talks back to you the same way. For a task agent team you get two run ids: talk with the team through its coordinator's run id (`target_team_coordinator_agent_run_id`).\n- Every message you receive, including a new task, gives its sender run id, and its sender address when that address reaches the sender. When you reply to it or report your task result, use `send_message_to` with `target_agent_run_id` set to the sender run id, or `recipient_address` set to the sender address (one of them, not both). Reply only when the message asks you something or you need something from the sender; a result or an answer needs no reply.\n- `list_available_agents`, if you have it, shows the agents and agent teams you can work with, with their addresses.\n- If the user mentions agents or agent teams, they are listed at the end of the user's message; follow that note.\n\nOn receiving a request, follow your own instructions and skills. Use `send_message_to` for a purpose: to follow up with a task agent, or to answer a question it asks you. Don't send acknowledgements, status chatter or promises to work.\n\n## Semantic Memory\n\nYour semantic memory is the folder `/tmp/turn-failure-e2e-HHjvI0/memory/semantic/tfc-09b-683d49`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.\n\n## Global Semantic Memory\n\nThe global semantic memory of this node is the folder `/tmp/turn-failure-e2e-HHjvI0/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.\n\n## Working Environment\n\n- Agent workspace: `/tmp/turn-failure-e2e-HHjvI0/workspace`\n- Use skills from their skill package directories to work on tasks in the agent workspace.\n- A skill package directory contains the skill's instructions and bundled assets. It is not the agent workspace, and reading the skill does not change the agent workspace.\n- Resolve skill-package references from the skill package directory. Resolve task and project locations from the agent workspace unless an explicit target says otherwise.\n- Do not modify a skill package unless the task explicitly targets that skill package.\n- With no working-directory override, `pwd` returns the agent workspace. An explicit working directory changes only that command's location; it does not redefine the workspace.\n\n## Bash Operating Practice\n\n- Use Bash for workspace navigation, targeted search, repository and project commands, processes, network operations, and verification. Prefer deterministic, targeted commands over broad directory listings.\n- For file content, follow `File And Directory Practice` and prefer the exposed dedicated file tools. Use Bash for file inspection or modification when those tools are unavailable or cannot complete the operation after recovery.\n- Prefer non-interactive, small, composable, project-native commands.\n\n## File And Directory Practice\n\n- Locate files and directories by intent instead of broadly listing them. For content searches, use `rg -n \"term\" path`; for filename discovery, use `rg --files path | rg \"pattern\"`; use constrained `find path -maxdepth N ...` only when filesystem traversal or metadata is the goal.\n- When exposed, use `read_file` for file reading, `edit_file` for targeted regional changes to an existing file, and `write_file` for new files or deliberate whole-file replacement.\n- Before every targeted `edit_file` change, use `read_file` to read the relevant current content of the original file unless it was read recently and has not changed.\n- Build the regional `edit_file` patch from that latest content and preserve unrelated content. If the edit context fails or the file changed, use `read_file` again for the affected content, construct a new patch, and retry; do not blindly retry an unchanged patch.\n- Preserve unrelated content and existing changes. Verify important file changes with an appropriate read, diff, parser, test, or project-native check.\nCASE:TFC-09B Read the notes, then summarise.\n\n1: TFC09-SENTINEL-CONTENT\n\nContinue the task where it was left off.",
+     "toolResults": [
+      "1: TFC09-SENTINEL-CONTENT\n"
+     ]
+    }
+   ]
+  },
+  "TFC-10": [
+   {
+    "attempt": 1,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-1-turn-1",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-1-turn-2",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   },
+   {
+    "attempt": 2,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-2-turn-3",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-2-turn-4",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   },
+   {
+    "attempt": 3,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-3-turn-5",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-3-turn-6",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   },
+   {
+    "attempt": 4,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-4-turn-7",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-4-turn-8",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   },
+   {
+    "attempt": 5,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-5-turn-9",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-5-turn-10",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   },
+   {
+    "attempt": 6,
+    "failuresStored": [
+     {
+      "turn_id": "fake-thread-69311-6-turn-11",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     },
+     {
+      "turn_id": "fake-thread-69311-6-turn-12",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later."
+     }
+    ],
+    "statusesSince": [
+     [
+      "initializing",
+      false
+     ],
+     [
+      "running",
+      false
+     ],
+     [
+      "error",
+      true
+     ],
+     [
+      "offline",
+      true
+     ],
+     [
+      "offline",
+      true
+     ]
+    ],
+    "endingFlag": true,
+    "listedFlag": true,
+    "listedStatus": "offline"
+   }
+  ],
+  "TFC-11-frames": [
+   {
+    "type": "ERROR",
+    "payload": {
+     "code": "invalid_api_key",
+     "message": "401 Incorrect API key provided: sk-proj-TFC11masked****ABCD.",
+     "provider_status": 401,
+     "provider_code": "invalid_api_key",
+     "error_scope": "turn",
+     "error_effect": "diagnostic",
+     "turn_id": "turn_0001",
+     "occurred_at": "2026-12-11T10:50:59.776Z"
+    },
+    "sequence": 10
+   },
+   {
+    "type": "TURN_FAILED",
+    "payload": {
+     "turn_id": "turn_0001",
+     "code": "invalid_api_key",
+     "message": "401 Incorrect API key provided: sk-proj-TFC11masked****ABCD.",
+     "error_kind": null,
+     "runtime_kind": "autobyteus",
+     "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+     "occurred_at": "2026-12-11T10:50:59.777Z"
+    },
+    "sequence": 11
+   }
+  ],
+  "TFC-11": {
+   "card": {
+    "turn_id": "turn_0001",
+    "code": "invalid_api_key",
+    "message": "401 Incorrect API key provided: sk-proj-TFC11masked****ABCD.",
+    "error_kind": null,
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:35531",
+    "occurred_at": "2026-12-11T10:50:59.777Z"
+   },
+   "wireMessage": "401 Incorrect API key provided: sk-proj-TFC11masked****ABCD.",
+   "files": [
+    "raw_traces_active.jsonl",
+    "run_metadata.json",
+    "seen_skill_versions.json",
+    "seen_tool_names.json",
+    "working_context_snapshot.json",
+    "work_journal_active.md",
+    "work_journal_manifest.json"
+   ]
+  },
+  "TFC-12": {
+   "reading": {
+    "checkedAt": "2026-12-11T10:51:00.466Z",
+    "agentRuntimes": [
+     {
+      "runtime": "codex_app_server",
+      "name": "Codex App Server",
+      "limits": [
+       {
+        "name": "5-hour",
+        "remainingPercent": 0,
+        "resetsAt": "2026-12-11T13:48:00.000Z"
+       },
+       {
+        "name": "Weekly",
+        "remainingPercent": 80,
+        "resetsAt": "2026-12-12T13:48:00.000Z"
+       }
+      ],
+      "models": [
+       {
+        "id": "gpt-e2e",
+        "name": "GPT E2E (default reasoning: medium)",
+        "blocked": {
+         "until": "2026-12-11T13:48:00.000Z",
+         "by": "5-hour"
+        }
+       }
+      ]
+     },
+     {
+      "runtime": "autobyteus",
+      "name": "AutoByteus",
+      "providers": []
+     }
+    ]
+   },
+   "suggestion": null
+  },
+  "codexTurns": [
+   {
+    "threadId": "fake-thread-65909-1",
+    "turnId": "fake-thread-65909-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-01 Say hello.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-65909-2",
+    "turnId": "fake-thread-65909-2-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-01 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-65909-2",
+    "turnId": "fake-thread-65909-2-turn-3",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-65909-3",
+    "turnId": "fake-thread-65909-3-turn-4",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-02 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-65909-3",
+    "turnId": "fake-thread-65909-3-turn-1",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-66000-1",
+    "turnId": "fake-thread-66000-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-03 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66200-2",
+    "turnId": "fake-thread-66200-2-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04 Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66200-1",
+    "turnId": "fake-thread-66200-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04 Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66474-2",
+    "turnId": "fake-thread-66474-2-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04E Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66474-1",
+    "turnId": "fake-thread-66474-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04E Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-1",
+    "turnId": "fake-thread-66572-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04D Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-2",
+    "turnId": "fake-thread-66572-2-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04D Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-3",
+    "turnId": "fake-thread-66572-3-turn-3",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04F Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-4",
+    "turnId": "fake-thread-66572-4-turn-4",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04F Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-5",
+    "turnId": "fake-thread-66572-5-turn-5",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-6",
+    "turnId": "fake-thread-66572-6-turn-6",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-6",
+    "turnId": "fake-thread-66572-6-turn-7",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, I will say it myself.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-66572-5",
+    "turnId": "fake-thread-66572-5-turn-8",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Reviewer, I will say it myself.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-66572-7",
+    "turnId": "fake-thread-66572-7-turn-9",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04C Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-8",
+    "turnId": "fake-thread-66572-8-turn-10",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04C Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-8",
+    "turnId": "fake-thread-66572-8-turn-11",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-66572-9",
+    "turnId": "fake-thread-66572-9-turn-12",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04B Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-66572-10",
+    "turnId": "fake-thread-66572-10-turn-13",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04B Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-1",
+    "turnId": "fake-thread-67409-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-05 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-1",
+    "turnId": "fake-thread-67409-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-1",
+    "turnId": "fake-thread-67409-1-turn-3",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-67409-2",
+    "turnId": "fake-thread-67409-2-turn-4",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-06A Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-2",
+    "turnId": "fake-thread-67409-2-turn-5",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-67409-3",
+    "turnId": "fake-thread-67409-3-turn-6",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-06B Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-4",
+    "turnId": "fake-thread-67409-4-turn-7",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-07 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-67409-4",
+    "turnId": "fake-thread-67409-4-turn-8",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-07 I will do it by hand.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-67409-5",
+    "turnId": "fake-thread-67409-5-turn-9",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-08 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-1",
+    "turnId": "fake-thread-69311-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-1 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-1",
+    "turnId": "fake-thread-69311-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-1 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-2",
+    "turnId": "fake-thread-69311-2-turn-3",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-2 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-2",
+    "turnId": "fake-thread-69311-2-turn-4",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-2 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-3",
+    "turnId": "fake-thread-69311-3-turn-5",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-3 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-3",
+    "turnId": "fake-thread-69311-3-turn-6",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-3 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-4",
+    "turnId": "fake-thread-69311-4-turn-7",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-4 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-4",
+    "turnId": "fake-thread-69311-4-turn-8",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-4 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-5",
+    "turnId": "fake-thread-69311-5-turn-9",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-5 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-5",
+    "turnId": "fake-thread-69311-5-turn-10",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-5 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-6",
+    "turnId": "fake-thread-69311-6-turn-11",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-6 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-6",
+    "turnId": "fake-thread-69311-6-turn-12",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-10-6 again HOLD_LIMIT:4000",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-7",
+    "turnId": "fake-thread-69311-7-turn-13",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-12 Book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-69311-7",
+    "turnId": "fake-thread-69311-7-turn-14",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   }
+  ]
+ }
+}

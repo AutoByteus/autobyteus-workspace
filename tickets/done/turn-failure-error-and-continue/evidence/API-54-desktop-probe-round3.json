@@ -1,0 +1,131 @@
+{"_header":{"case":"API-54, API-54b (TF-D-01..TF-D-07)","commit":"e5e34eff72","environment":"as the log","date":"2026-12-11"}}
+{
+  "startedAt": "2026-12-11T21:22:34.905Z",
+  "result": "Pass",
+  "node": "v22.23.5",
+  "runId": "failing_coder_f89059506c154db389b6504bf5cf6b3f",
+  "cases": {
+    "TF-D-01": {
+      "result": "Pass",
+      "card": {
+        "turnId": "fake-thread-96282-1-turn-96282-1",
+        "open": "true",
+        "title": "Codex App Server usage limit reached",
+        "reset": "Resets at Dec 12, 12:23 AM",
+        "guidance": "Switch the model, or continue after the reset.",
+        "continueButton": true,
+        "runtimeMessage": "You've hit your usage limit. Try again later.",
+        "refusal": null
+      },
+      "headerStatus": "error",
+      "dotClass": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-red-500 mr-2"
+    },
+    "TF-D-02": {
+      "result": "Pass",
+      "cards": 1
+    },
+    "TF-D-03": {
+      "result": "Pass",
+      "turns": 2,
+      "headerStatus": "idle",
+      "failureRecords": 1,
+      "continueNotices": 1
+    },
+    "TF-D-04": {
+      "result": "Pass",
+      "afterRestart": [
+        {
+          "turnId": "fake-thread-96282-1-turn-96282-1",
+          "open": "false",
+          "title": "Codex App Server usage limit reached",
+          "reset": "Resets at Dec 12, 12:23 AM",
+          "guidance": "Switch the model, or continue after the reset.",
+          "continueButton": false,
+          "runtimeMessage": "You've hit your usage limit. Try again later.",
+          "refusal": null
+        },
+        {
+          "turnId": "fake-thread-96282-1-turn-96282-3",
+          "open": "true",
+          "title": "Codex App Server usage limit reached",
+          "reset": "Resets at Dec 12, 12:23 AM",
+          "guidance": "Switch the model, or continue after the reset.",
+          "continueButton": true,
+          "runtimeMessage": "You've hit your usage limit. Try again later.",
+          "refusal": null
+        }
+      ],
+      "headerStatus": "error"
+    },
+    "TF-D-05": {
+      "result": "Pass",
+      "colors": {
+        "card": {
+          "background": "rgb(51, 51, 51)",
+          "color": "rgb(252, 165, 165)"
+        },
+        "picker": {
+          "background": "rgb(26, 26, 26)",
+          "color": "rgb(230, 230, 230)"
+        }
+      }
+    },
+    "TF-D-06": {
+      "result": "Pass",
+      "fullMessageStart": "[System: runtime hand-over]",
+      "storedPreface": true,
+      "triggerBefore": "Gemini test Antigravity CLI",
+      "picked": "Gemini test Antigravity CLI",
+      "runtimesOffered": [
+        "antigravity_cli"
+      ],
+      "modelsOffered": [
+        "Gemini test"
+      ],
+      "headerStatus": "idle",
+      "launch": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low"
+      }
+    },
+    "TF-D-07": {
+      "result": "Pass",
+      "orgRunId": "failing_probe_org_dfef1211e74e43dbbba204473a424361",
+      "unitId": "org_worker_e953a4e8fcc341a7bbf821cb26b0ad65",
+      "live": {
+        "label": "Error",
+        "className": "mr-1.5 h-2 w-2 rounded-full bg-red-500"
+      },
+      "stopped": {
+        "label": "Error",
+        "className": "mr-1.5 h-2 w-2 rounded-full bg-red-500"
+      },
+      "after": {
+        "label": "Running"
+      }
+    }
+  },
+  "browserErrors": [],
+  "outage": {
+    "from": "2026-12-11T21:23:13.720Z",
+    "to": "2026-12-11T21:23:19.079Z"
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "firstTurnFailed": [
+    {
+      "turn_id": "fake-thread-96282-1-turn-96282-1",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later.",
+      "error_kind": "usage_limit",
+      "runtime_kind": "codex_app_server",
+      "llm_model_identifier": "gpt-e2e",
+      "occurred_at": "2026-12-11T21:22:41.831Z"
+    }
+  ],
+  "finishedAt": "2026-12-11T21:23:47.229Z"
+}

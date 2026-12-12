@@ -22,7 +22,7 @@ const roots = ['AGENT', 'AGENT_TEAM', 'AGENT_ORG'] as const
 const row = (overrides: Partial<RunHistoryDelegatedRunRow> = {}): RunHistoryDelegatedRunRow => ({
   kind: 'delegated_run', delegatedRunKind: 'task_agent', rowKey: 'agent:worker-run', teamRunId: 'root',
   memberAddress: '/writer', agentRunId: 'worker-run', teamRunIdForNode: null, memberKind: 'agent',
-  displayName: 'writer', currentStatus: AgentStatus.Running, delegatedBy: 'pm', depth: 0, hasChildren: false, ...overrides,
+  displayName: 'writer', currentStatus: AgentStatus.Running, lastTurnFailed: false, delegatedBy: 'pm', depth: 0, hasChildren: false, ...overrides,
 })
 const copies = [
   { kind: 'Agent', id: 'worker-run', reference: { agentRunId: 'worker-run' }, row: row() },

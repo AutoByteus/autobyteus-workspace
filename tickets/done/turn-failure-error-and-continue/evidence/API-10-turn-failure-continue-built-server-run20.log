@@ -1,0 +1,96 @@
+Case: API-10 .. API-20 (TFC-01..TFC-12), final whole-file run
+Command: cd autobyteus-server-ts && env -i PATH="$PATH" HOME=<tmp dir> TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch
+Commit tested: b370c5009d (product code == ab42c4f080; the new test file is uncommitted until this round's commit, which holds it)
+Environment: Linux 6.12 aarch64 container (uid 0), Node 22, env -i with a temp HOME, built dist/app.js of this worktree per test on its own temp data root and loopback port, scripted Codex app server (tests/fixtures/codex-usage-limit-app-server.mjs), scripted LM Studio model (in the test), Model Routing off
+Date: 2026-12-11
+Look for: "Tests  5 failed | 13 passed (18)"; ✓ lines for TFC-01, 02, 03, 04c, 04g, 05..12; × lines for TFC-04, 04e, 04d, 04f, 04b (the stopped-Org cases, API-13 / API-13b)
+================================================================================
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+Database reset successful
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts (18 tests | 5 failed) 197461ms
+     ✓ TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card  4134ms
+     ✓ TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013)  6826ms
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)  7259ms
+     × TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue 6827ms
+     × TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue 7733ms
+     × TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue 2439ms
+     × TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue 3327ms
+     ✓ TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out  2214ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  3071ms
+     × TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart 6452ms
+     ✓ TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again  1987ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  95338ms
+     ✓ TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays  883ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  2824ms
+     ✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)  10571ms
+     ✓ TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt  27233ms
+     ✓ TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files  370ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  1625ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_872ce2_5a56fb152d394d7e9a9acbb50048bcfa","command_id":"e2e-f8a71c32-839a-4a1e-8e7d-b5594bc54f97","target_agent_run_id":"worker_4b21dc_5e8db705c55840b993c982f5ec49e94e","turn_id":"fake-thread-66200-1-turn-2","outcome":"not_accepted","reason":null}: expected 'not_accepted' to be 'accepted' // Object.is equality
+Expected: "accepted"
+Received: "not_accepted"
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:574:60
+    572|       if (action === "continue") {
+    573|         const accepted = await ask(surface, view, memberId, failed.tur…
+    574|         expect(accepted.outcome, JSON.stringify(accepted)).toBe("accep…
+       |                                                            ^
+    575|         const turn = await until(async () => (await continueTurnsOnCod…
+    576|         expect(turn.text, "the failed request is not sent again").not.…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_8666ad_d9d0056af46f41bb9a4da96f4f4cdafb","command_id":"e2e-ccf248f2-e281-4700-9b0c-12649878d469","target_agent_run_id":"reviewer_03621c_4cf5bd58ef634c95a282822cae029afd","turn_id":"fake-thread-66474-2-turn-1","outcome":"switch_refused","reason":"no live run on this node holds the agent"}: expected 'switch_refused' to be 'accepted' // Object.is equality
+Expected: "accepted"
+Received: "switch_refused"
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:582:60
+    580|         const { runtimes, pick } = await pickerReading(made.reviewerDe…
+    581|         const accepted = await ask(surface, view, memberId, failed.tur…
+    582|         expect(accepted.outcome, JSON.stringify(accepted)).toBe("accep…
+       |                                                            ^
+    583|         const request = await until(() => model.requests.find((entry) …
+    584|         expect(request.lastUser).toMatch(/^\[System: runtime hand-over…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_870ba5_3dede02b5fdc4368936322b87c3e838b","command_id":"e2e-9d0355cc-985d-42fc-922a-0f512d965d0d","target_agent_run_id":"worker_b55c8b_3ce2b53a41b64d68888689c237a198a4","turn_id":"fake-thread-66572-2-turn-2","outcome":"not_accepted","reason":null}: expected 'not_accepted' to be 'accepted' // Object.is equality
+Expected: "accepted"
+Received: "not_accepted"
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:574:60
+    572|       if (action === "continue") {
+    573|         const accepted = await ask(surface, view, memberId, failed.tur…
+    574|         expect(accepted.outcome, JSON.stringify(accepted)).toBe("accep…
+       |                                                            ^
+    575|         const turn = await until(async () => (await continueTurnsOnCod…
+    576|         expect(turn.text, "the failed request is not sent again").not.…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue
+AssertionError: {"root_subject_kind":"agent_org","root_run_id":"turn_failure_org_0913be_183852dc80bb4ab980ec4dcc373bc092","command_id":"e2e-6787e151-505e-4e12-bff1-ab037f3944a8","target_agent_run_id":"reviewer_d3e871_7ca6e53804444d3cb214d35986521076","turn_id":"fake-thread-66572-3-turn-3","outcome":"switch_refused","reason":"no live run on this node holds the agent"}: expected 'switch_refused' to be 'accepted' // Object.is equality
+Expected: "accepted"
+Received: "switch_refused"
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:582:60
+    580|         const { runtimes, pick } = await pickerReading(made.reviewerDe…
+    581|         const accepted = await ask(surface, view, memberId, failed.tur…
+    582|         expect(accepted.outcome, JSON.stringify(accepted)).toBe("accep…
+       |                                                            ^
+    583|         const request = await until(() => model.requests.find((entry) …
+    584|         expect(request.lastUser).toMatch(/^\[System: runtime hand-over…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL  tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart
+AssertionError: the direct agent's row reads Error, the Org stopped and the server restarted: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts:643:115
+    641|     expect(workerRow, "the direct agent has a row in the Org's tree").…
+    642|     expect(squadRow, "the Team unit has a row in the Org's tree").toBe…
+    643|     expect(rowFailed(workerRow!), "the direct agent's row reads Error,…
+       |                                                                                                                   ^
+    644|     expect(rowFailed(squadRow!), "the Team unit's row reads Error thro…
+    645|     expect([turnFailed.get(reviewer), turnFailed.get(editor)], "the me…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+ Test Files  1 failed (1)
+      Tests  5 failed | 13 passed (18)
+   Start at  10:47:43
+   Duration  198.64s (transform 367ms, setup 186ms, import 344ms, tests 197.46s, environment 0ms)
+exit=1

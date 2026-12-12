@@ -74,6 +74,7 @@ const status = (member_address, agent_run_id) => ({
   agent_run_id,
   status: "idle",
   background_tasks_running: 0,
+  last_turn_failed: false,
   trigger: null,
   tool_name: null,
   error_message: null,

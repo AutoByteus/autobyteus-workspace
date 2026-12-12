@@ -48,7 +48,11 @@ const withWorkPacket = (agent: DemoAgent, entries: Entry[]): Entry[] => {
   return first!.kind === 'message' && first!.role === 'user' ? [packet, ...rest] : [packet, ...entries];
 };
 
-const initialEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => withWorkPacket(agent, sampleEntries(world, agent));
+const initialEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => {
+  const entries = withWorkPacket(agent, sampleEntries(world, agent));
+  // An agent whose latest turn failed (autobyteus-83): the failure is the turn's last row, as the node's history replays it.
+  return agent.failure ? [...entries, { kind: 'turn_failure', content: agent.failure.message, ts: Math.floor(Date.parse(agent.lastActivityAt) / 1000) }] : entries;
+};
 
 const sampleEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => {
   if (agent.run.startedInDemo) return [];

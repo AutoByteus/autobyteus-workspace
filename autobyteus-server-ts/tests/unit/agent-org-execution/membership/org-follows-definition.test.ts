@@ -208,6 +208,8 @@ describe("REQ-009: the Org follows its Org definition (AC-008)", () => {
         live: (unit: AgentOrgUnit) => unit.runId === "pdp_team_1" && pdp.live ? pdpView : null,
         stored: async (unit: AgentOrgUnit) => unit.kind === "agent" ? { kind: "agent", metadata: { ...concierge(), runId: unit.runId, address: unit.address } }
           : { kind: "agent_team", tree: unit.runId === "pdp_team_1" ? pdpTree() : setTree() },
+        // No run directory: these cases read no failed turn (autobyteus-83).
+        memoryDirOf: (unit, agentRunId) => `/no-such-run-directory/${unit.runId}/${agentRunId}`,
         onLivenessChanged: () => () => undefined,
       },
       roots: { team: async () => null, agent: async () => null },

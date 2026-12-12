@@ -21,6 +21,7 @@ export const ListWorkspaceRunHistory = gql`
           archivedAt
           terminatedAt
           status
+          lastTurnFailed
           isActive
           shouldConnectStream
           statusSource
@@ -57,6 +58,7 @@ export const ListWorkspaceRunHistory = gql`
             displayName
             agentRunId
             status
+            lastTurnFailed
             runtimeKind
             workspaceRootPath
           }
@@ -88,6 +90,7 @@ export const GetWorkspaceRunHistory = gql`
           archivedAt
           terminatedAt
           status
+          lastTurnFailed
           isActive
           shouldConnectStream
           statusSource
@@ -124,6 +127,7 @@ export const GetWorkspaceRunHistory = gql`
             displayName
             agentRunId
             status
+            lastTurnFailed
             runtimeKind
             workspaceRootPath
           }

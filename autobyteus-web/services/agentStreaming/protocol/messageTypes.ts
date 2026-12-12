@@ -32,6 +32,8 @@ export type ServerMessageType =
   | 'TURN_STARTED'
   | 'TURN_COMPLETED'
   | 'TURN_INTERRUPTED'
+  | 'TURN_FAILED'
+  | 'CONTINUE_TURN_RESULT'
   | 'SEGMENT_START'
   | 'SEGMENT_CONTENT'
   | 'SEGMENT_END'
@@ -117,10 +119,30 @@ export interface AgentStatusPayload {
   status: 'offline' | 'initializing' | 'idle' | 'running' | 'error';
   /** Background tasks the agent has running (autobyteus-448). */
   background_tasks_running: number;
+  /** The agent's latest turn failed and the failure is open (autobyteus-83); read only while `status` is `offline`. */
+  last_turn_failed: boolean;
   trigger?: string | null;
   tool_name?: string | null;
   error_message?: string | null;
   error_details?: string | null;
+}
+
+/** A turn ended with an error and without an answer (autobyteus-83): one per failed turn, before the event that ends it. */
+export interface TurnFailedPayload extends ServerTimed {
+  turn_id: string;
+  code: string;
+  message: string;
+  error_kind: 'usage_limit' | null;
+  runtime_kind: string;
+  llm_model_identifier: string;
+}
+
+/** The answer to this client's `CONTINUE_TURN` (autobyteus-83); `reason` only for a refused switch. */
+export interface ContinueTurnResultPayload {
+  agent_run_id: string;
+  turn_id: string;
+  outcome: 'accepted' | 'already_continued' | 'not_continuable' | 'already_switched' | 'switch_refused' | 'not_accepted' | 'switched_not_continued';
+  reason: string | null;
 }
 
 export interface ToolApprovalRequestedPayload extends ServerTimed {
@@ -225,6 +247,8 @@ export interface InterAgentMessagePayload extends ServerTimed {
   content: string;
   message_type: string;
   reference_files?: string[];
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -241,6 +265,8 @@ export interface UserMessageRowPayload extends ServerTimed {
   context_file_paths: Array<{ uri: string; file_type: string; file_name: string | null }>;
   image_urls: string[];
   sender_peer_node: string | null;
+  /** The platform text the agent read in front of this message (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface SystemTaskNotificationPayload extends ServerTimed {
@@ -250,6 +276,8 @@ export interface SystemTaskNotificationPayload extends ServerTimed {
   message_id: string | null;
   /** The turn the notice is a row of; absent for one of no turn (a runtime switch's marker, a restart notice). */
   turn_id?: string | null;
+  /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
+  preface?: string;
 }
 
 export interface ArtifactPersistedPayload {
@@ -304,6 +332,8 @@ export type ServerMessage =
   | { type: 'SEGMENT_START'; payload: SegmentStartPayload }
   | { type: 'SEGMENT_CONTENT'; payload: SegmentContentPayload }
   | { type: 'SEGMENT_END'; payload: SegmentEndPayload }
+  | { type: 'TURN_FAILED'; payload: TurnFailedPayload }
+  | { type: 'CONTINUE_TURN_RESULT'; payload: ContinueTurnResultPayload }
   | { type: 'AGENT_STATUS'; payload: AgentStatusPayload }
   | { type: 'AGENT_COMMAND_ACK'; payload: AgentCommandAckPayload }
   | { type: 'COMPACTION_STATUS'; payload: CompactionStatusPayload }
@@ -333,6 +363,7 @@ export type ServerMessage =
 
 export type ClientMessageType =
   | 'SEND_MESSAGE'
+  | 'CONTINUE_TURN'
   | 'INTERRUPT_GENERATION'
   | 'APPROVE_TOOL'
   | 'DENY_TOOL';
@@ -361,6 +392,17 @@ export type SendMessageClientMessage = {
   payload: SendMessagePayload;
 };
 
+/** The user's Continue on the run's failed turn, with the model to switch to first when one was picked (autobyteus-83). */
+export interface ContinueTurnPayload {
+  turn_id: string;
+  switch_to: { runtime_kind: string; llm_model_identifier: string } | null;
+}
+
+export type ContinueTurnClientMessage = {
+  type: 'CONTINUE_TURN';
+  payload: ContinueTurnPayload;
+};
+
 export type AgentInterruptGenerationClientMessage = {
   type: 'INTERRUPT_GENERATION';
   payload: AgentInterruptGenerationPayload;
@@ -378,6 +420,7 @@ export type DenyToolClientMessage = {
 
 export type ClientMessage =
   | SendMessageClientMessage
+  | ContinueTurnClientMessage
   | AgentInterruptGenerationClientMessage
   | ApproveToolClientMessage
   | DenyToolClientMessage;

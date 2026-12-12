@@ -9,6 +9,12 @@ import type { TaskExecutionResource, TaskExecutionResourceFile } from "../domain
  */
 export type TaskWorkerStatusResolver = (execution: TaskExecutionReference) => TaskRootStatus | null;
 /**
+ * Whether the worker's latest turn failed and its failure is still open, read from its root agent's folder
+ * (composition-bound, autobyteus-83): the agent run itself, or a team's coordinator (the ingress agent). It never wakes
+ * anything.
+ */
+export type TaskWorkerFailureResolver = (execution: TaskExecutionReference, ingressAgentRunId: string) => boolean;
+/**
  * Where a run's row is listed (SR-080, composition-bound): the top of its tree, and for an Org's unit run its Org
  * (`listedTopRunOf`, autobyteus-696).
  */
@@ -40,6 +46,19 @@ export const rootWorkerStatus = (entry: TaskExecutionResource, resolve: TaskWork
   return entry.start === "starting" && status === "offline" ? "initializing" : status;
 };
 
+/**
+ * Whether the worker's failed turn is open (autobyteus-83): only an open Task whose worker is `offline` has one (a closed
+ * Task reads `false`, DEC-018; so does a start that failed and a peer's run, whose node says it). A live worker's `error`
+ * is in its `status`.
+ */
+export const rootWorkerFailure = (entry: TaskExecutionResource, status: TaskRootStatus, resolve: TaskWorkerFailureResolver): boolean => {
+  if (status !== "offline" || entry.closedAt !== null || entry.start === "failed" || entry.nodeId !== undefined) return false;
+  const ingress = "agentRunId" in entry.execution ? entry.execution.agentRunId : entry.teamCoordinatorAgentRunId;
+  if (!ingress) return false;
+  try { return resolve(entry.execution, ingress); }
+  catch (error) { console.warn("TASK_ROOT_FAILURE_UNAVAILABLE", error); return false; }
+};
+
 /** Where the worker opens (G-F1): its agent run, or its team run at the coordinator recorded when it started; a peer's on its node. */
 const openTargetOfEntry = (entry: TaskExecutionResource): TaskRootView["openTarget"] => {
   const node = entry.nodeId !== undefined ? { nodeId: entry.nodeId } : {};
@@ -55,10 +74,11 @@ const openTargetOfEntry = (entry: TaskExecutionResource): TaskRootView["openTarg
   return { runKind: "agent_team", runId: entry.execution.teamRunId, agentRunId: entry.teamCoordinatorAgentRunId, ...node };
 };
 
-export const buildTaskRootView = async (entry: TaskExecutionResource, resolve: TaskWorkerStatusResolver, topOf: TaskTopRunResolver,
-  nameOf: TaskDisplayNameResolver): Promise<TaskRootView> => {
+export const buildTaskRootView = async (entry: TaskExecutionResource, resolve: TaskWorkerStatusResolver, failureOf: TaskWorkerFailureResolver,
+  topOf: TaskTopRunResolver, nameOf: TaskDisplayNameResolver): Promise<TaskRootView> => {
   const team = "teamRunId" in entry.execution;
   const top = await topOf(entry.execution);
+  const status = rootWorkerStatus(entry, resolve);
   return {
     kind: team ? "team" : "agent",
     recipientAddress: entry.recipientAddress ?? null,
@@ -71,6 +91,7 @@ export const buildTaskRootView = async (entry: TaskExecutionResource, resolve: T
     start: entry.start,
     startError: entry.startError ? { code: entry.startError.code, message: entry.startError.message } : null,
     closed: entry.closedAt !== null,
-    status: rootWorkerStatus(entry, resolve),
+    status,
+    lastTurnFailed: rootWorkerFailure(entry, status, failureOf),
   };
 };

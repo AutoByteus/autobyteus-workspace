@@ -1,5 +1,6 @@
 import type { RunHistoryWorkspaceGroup, AgentOrgRunHistoryItem } from '~/stores/runHistoryTypes'
 import type { TaskRootStatus, TaskRootView } from '~/types/project'
+import { displayedRunStatus } from '~/utils/runStatusDisplay'
 
 /** What a root line shows: the worker's own status (DEC-006), or the one Task-specific state. */
 export type TaskRootState = TaskRootStatus | 'failed'
@@ -32,12 +33,13 @@ export interface TaskRootPresentation {
 
 /**
  * The one root-line rule (AR-002): `failed` → Couldn't start; closed → Offline (muted); otherwise
- * the worker's own status (Initializing while starting). Openable only when started, not closed,
+ * the worker's own status as it is shown (Initializing while starting; Error for a not-live worker whose latest turn failed,
+ * autobyteus-83). Openable only when started, not closed,
  * and the run whose view lists its row (its tree's top, SR-080) is in the left panel; otherwise no chevron and not focusable.
  */
 export const presentTaskRoot = (root: TaskRootView, topListed: boolean): TaskRootPresentation => ({
   name: root.displayName,
-  state: root.start === 'failed' ? 'failed' : root.closed ? 'offline' : root.status,
+  state: root.start === 'failed' ? 'failed' : root.closed ? 'offline' : displayedRunStatus(root.status, root.lastTurnFailed) as TaskRootState,
   muted: root.closed,
   openable: root.start === 'started' && !root.closed && topListed,
   error: root.start === 'failed' ? root.startError?.message ?? null : null,

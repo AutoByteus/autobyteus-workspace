@@ -86,3 +86,11 @@
 
 /* tool cards span the column and are at least 44 px tall to tap */
 .phone-conversation .conv-feed .my-2 > .rounded-lg > .select-none { min-height: 44px; }
+
+/* autobyteus-83: the failed-turn card on the phone. Its two buttons share the row and are real touch targets (44 px); the
+   picker's buttons, its model trigger and the model sheet's rows are 44 px too (the product's model menu is a bottom sheet here). */
+.phone-conversation .conv-feed .turn-failure-card { margin: 0.6em 0; padding: 0.8em 0.9em; }
+.phone-conversation .conv-feed .turn-failure-card .tf-actions .tf-btn { flex: 1 1 0; }
+.phone-conversation .conv-feed .turn-failure-card .tf-btn { min-height: 44px; font-size: 0.9em; }
+.phone-conversation .turn-failure-card [data-test="chat-model-menu"] [data-row],
+.phone-conversation .turn-failure-card [data-test="chat-model-trigger"] { min-height: 44px; }

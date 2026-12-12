@@ -204,3 +204,57 @@ describe('ChatModelMenu runtime name (autobyteus-320, AC-003)', () => {
     expect(trigger.attributes('title')).toBe(`Model One · ${name}`)
   })
 })
+
+describe('ChatModelMenu with another source and a suggestion (autobyteus-83: the failed-turn picker)', () => {
+  const only = (llmModelIdentifier: string) => ({ ...model(llmModelIdentifier), runtimeKind: 'codex_app_server', providerName: 'Codex' })
+  const catalog = {
+    runtimes: ref([{ runtimeKind: 'codex_app_server', label: 'Codex App Server', enabled: true, reason: null }]),
+    enabledRuntimeKinds: ref(['codex_app_server']),
+    ensureAvailability: vi.fn(async () => undefined),
+    ensureCatalog: vi.fn(),
+    refreshCatalog: vi.fn(),
+    refreshModelList: vi.fn(),
+    catalogRefreshing: () => false,
+    catalogRefreshFailed: () => false,
+    catalogState: () => 'ready',
+    modelGroups: () => [{ providerName: 'Codex', models: [only('gpt-a'), only('gpt-b')] }],
+    modelCount: () => 2,
+    isSearching: () => false,
+    search: () => [],
+  }
+  const mountPicker = (suggested: ReturnType<typeof only> | null) => {
+    wrapper = mount(ChatModelMenu, {
+      props: { runtimeKind: '', llmModelIdentifier: '', modelLabel: '', catalog: catalog as never, suggested, drillIn: true },
+      attachTo: document.body,
+    })
+    return wrapper
+  }
+
+  it('lists the given source\'s runtimes in place of the chat\'s own, and picks a model it lists', async () => {
+    const menu = mountPicker(null)
+    await open(menu, 604)
+    expect(menu.findAll('[data-test^="chat-runtime-"]').map((row) => row.attributes('data-test'))).toEqual(['chat-runtime-codex_app_server'])
+    await menu.get('[data-test="chat-runtime-codex_app_server"]').trigger('click')
+    await flushPromises()
+    expect(menu.findAll('[role="menuitemradio"]')).toHaveLength(2)
+    await menu.findAll('[role="menuitemradio"]')[1]!.trigger('click')
+    expect(menu.emitted('select')).toEqual([[{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-b' }]])
+  })
+
+  it('a suggestion is listed first under "Suggested", before the runtimes, and picking it selects it', async () => {
+    const menu = mountPicker(only('gpt-b'))
+    await open(menu, 604)
+    const suggested = menu.get('[data-test="chat-model-suggested"]')
+    expect(suggested.attributes('aria-label')).toBe('Suggested: gpt-b')
+    const items = menu.get('[data-test="chat-model-menu"]').text()
+    expect(items.indexOf('Suggested')).toBeLessThan(items.indexOf('Runtimes'))
+    await suggested.trigger('click')
+    expect(menu.emitted('select')).toEqual([[{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-b' }]])
+  })
+
+  it('with no suggestion there is no Suggested section', async () => {
+    const menu = mountPicker(null)
+    await open(menu, 604)
+    expect(menu.find('[data-test="chat-model-suggested"]').exists()).toBe(false)
+  })
+})

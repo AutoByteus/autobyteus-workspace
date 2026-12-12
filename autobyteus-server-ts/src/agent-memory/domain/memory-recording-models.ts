@@ -9,7 +9,8 @@ export type RuntimeMemoryTraceType =
   | "tool_call"
   | "tool_result"
   | "provider_compaction_boundary"
-  | "system_task_notification";
+  | "system_task_notification"
+  | "turn_failure";
 
 type RuntimeMemoryTraceInputBase = {
   turnId: string;
@@ -72,6 +73,8 @@ type RuntimeMemoryUserTraceInput = Omit<RuntimeMemoryNonToolTraceInput, "traceTy
   dedupeKey?: string;
   /** The peer node whose owner wrote the input (autobyteus-677 S-5); absent for this node's person. */
   peerOwnerNode?: string | null;
+  /** The platform notice the runtime read in front of this input, shown with it (autobyteus-83 REQ-011); absent for none. */
+  preface?: string | null;
 };
 
 /**
@@ -83,6 +86,8 @@ export type RuntimeMemorySystemTaskNotificationTraceInput = RuntimeMemoryTraceIn
   senderId: string;
   /** The notice's one id (autobyteus-526), the same as on its published notice; absent when it has none. */
   messageId?: string;
+  /** The platform notice the runtime read in front of this notice's text (an input presented as a notice, autobyteus-83 REQ-011). */
+  preface?: string | null;
   media?: never;
   toolName?: never;
   toolCallId?: never;
@@ -92,7 +97,27 @@ export type RuntimeMemorySystemTaskNotificationTraceInput = RuntimeMemoryTraceIn
   correlationId?: string;
 };
 
+/**
+ * A failed turn (autobyteus-83 SR-009): a record of the run's raw traces, written once the turn's own records are written.
+ * `content` is the error message as the wire carries it; a later record of the same turn carries the classification.
+ */
+export type RuntimeMemoryTurnFailureTraceInput = RuntimeMemoryTraceInputBase & {
+  traceType: "turn_failure";
+  errorCode: string;
+  errorKind: string | null;
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  media?: never;
+  toolName?: never;
+  toolCallId?: never;
+  toolArgs?: never;
+  toolResult?: never;
+  toolError?: never;
+  correlationId?: never;
+};
+
 export type RuntimeMemoryTraceInput =
+  | RuntimeMemoryTurnFailureTraceInput
   | RuntimeMemorySystemTaskNotificationTraceInput
   | RuntimeMemoryUserTraceInput
   | RuntimeMemoryNonToolTraceInput

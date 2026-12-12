@@ -132,11 +132,36 @@ test("live token event carries one model call's TPS or null", () => {
 });
 
 test("autobyteus-448: AGENT_STATUS carries the required running background task count, a non-negative integer", () => {
-  const payload = { recoverableBlock: null, status: "idle", background_tasks_running: 2, trigger: null, tool_name: null, error_message: null, error_details: null };
+  const payload = { recoverableBlock: null, status: "idle", background_tasks_running: 2, last_turn_failed: false, trigger: null, tool_name: null, error_message: null, error_details: null };
   assert.equal(agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload }).payload.background_tasks_running, 2);
   const { background_tasks_running: _count, ...withoutCount } = payload;
   assert.throws(() => agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload: withoutCount }));
   for (const bad of [-1, 1.5, "1", null]) {
     assert.throws(() => agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload: { ...payload, background_tasks_running: bad } }));
   }
+});
+
+test("autobyteus-83: AGENT_STATUS carries the required open-failure flag beside the status, a boolean", () => {
+  const payload = { recoverableBlock: null, status: "offline", background_tasks_running: 0, last_turn_failed: true, trigger: null, tool_name: null, error_message: null, error_details: null };
+  const parsed = agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload }).payload;
+  // `status` is not changed by the flag: offline stays offline (not live).
+  assert.equal(parsed.status, "offline");
+  assert.equal(parsed.last_turn_failed, true);
+  const { last_turn_failed: _flag, ...withoutFlag } = payload;
+  assert.throws(() => agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload: withoutFlag }));
+  for (const bad of ["true", 1, null]) {
+    assert.throws(() => agentPresentationMessageSchema.parse({ type: "AGENT_STATUS", payload: { ...payload, last_turn_failed: bad } }));
+  }
+});
+
+test("autobyteus-83: TURN_FAILED is a timed message with the failure's facts; error_kind is usage_limit or null", () => {
+  const payload = { turn_id: "turn-1", code: "CODEX_USAGE_LIMIT", message: "You have hit your usage limit.", error_kind: "usage_limit",
+    runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5", occurred_at: "2026-12-10T10:00:00.000Z" };
+  assert.equal(agentPresentationMessageSchema.parse({ type: "TURN_FAILED", payload }).payload.error_kind, "usage_limit");
+  assert.equal(agentPresentationMessageSchema.parse({ type: "TURN_FAILED", payload: { ...payload, error_kind: null } }).payload.error_kind, null);
+  for (const key of ["turn_id", "code", "runtime_kind", "llm_model_identifier", "occurred_at"]) {
+    const { [key]: _omitted, ...incomplete } = payload;
+    assert.throws(() => agentPresentationMessageSchema.parse({ type: "TURN_FAILED", payload: incomplete }), key);
+  }
+  assert.throws(() => agentPresentationMessageSchema.parse({ type: "TURN_FAILED", payload: { ...payload, error_kind: "rate_limit" } }));
 });

@@ -1,0 +1,32 @@
+[
+ {
+  "size": "iphone-440x956",
+  "findings": [],
+  "errors": [],
+  "log": [
+   {
+    "where": "Switch model height",
+    "height": 44
+   },
+   {
+    "where": "picker trigger",
+    "triggerText": "demo/sample-model"
+   },
+   {
+    "where": "Codex models offered",
+    "codexModels": [
+     "Sample Codex mini",
+     "Sample Codex fast"
+    ]
+   },
+   {
+    "where": "refused switch",
+    "refusalText": "Couldn’t switch: Sample Codex fast is not available on this node right now. Nothing changed."
+   },
+   {
+    "where": "full message",
+    "fullText": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /demo/memory/work_journal/:\n- work_journal_000001.md (4 KB, closed)\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off."
+   }
+  ]
+ }
+]

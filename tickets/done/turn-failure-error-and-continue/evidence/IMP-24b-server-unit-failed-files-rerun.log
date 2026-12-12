@@ -1,0 +1,47 @@
+# IMP-24b server-unit-failed-files-rerun
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/api/rest/user-file-routes.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/config/app-config.test.ts tests/unit/private-network/private-network-resolver.test.ts tests/architecture tests/unit/secret-management/test-vault-module-graph.test.ts --no-watch --maxWorkers=1 --testTimeout=180000 --hookTimeout=180000)
+# commit:   aa64de5dba (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T07:42:31Z .. 2026-12-11T07:45:36Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-24b-server-unit-failed-files-rerun.full.log (1106 lines; not committed, excerpt below)
+
+     × keeps the retired key inert in-session when its persisted file is read-only 12ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 11ms
+     × NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+     × does not block population: other packages, admission and Teams stay available 19ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ Test Files  3 failed | 19 passed (22)
+      Tests  5 failed | 164 passed (169)
+...
+    "state": "joined",
+    "vpn": {
+      "inUse": null,
+      "previous": null,
+-     "state": "notRouted",
++     "state": "container",
+      "vpns": [],
+    },
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+     91|     bindProcessRemoteCollaboration(services);
+     92|     try {
+     93|       await expect(new PrivateNetworkResolver().privateNetwork(context…
+       |                                                                                 ^
+     94|         machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", na…
+     95|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 19 passed (22)
+      Tests  5 failed | 164 passed (169)
+   Start at  07:42:32
+   Duration  184.04s (transform 12.22s, setup 2.11s, import 36.16s, tests 135.53s, environment 2ms)

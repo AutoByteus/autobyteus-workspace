@@ -1,0 +1,138 @@
+# Case: API-10..API-20, API-12b, API-13, API-13f, API-13g, API-13h, API-13i, API-44 (TFC-01..TFC-14, TFC-16..TFC-18; TFC-15 gated off)
+# Command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<tmp> TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 RUN_TURN_FAILURE_CONTINUE_LIVE_CLAUDE=1 AUTOBYTEUS_TEST_VAULT=<the test vault> TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch
+# Commit: 6f7564f13e (product source 84c86ccc0f); the test file's round-3 edits (TFC-16..18, TFC-13 catalog read) uncommitted at run time, committed with this evidence
+# Environment: Linux aarch64 container, root, Node 22, built server dist/app.js per node on test-owned data roots; scripted Codex (tests/fixtures/codex-usage-limit-app-server.mjs), scripted LM Studio model; TFC-14 a real Claude Agent SDK run (key read by the node from the test vault; none printed or stored)
+# Date: 2026-12-11
+# Result: Tests 27 passed | 1 skipped (28), 178 s. The skipped test is TFC-15 (needs RUN_TURN_FAILURE_CONTINUE_LARGE_TEAM=1; reused from round 2)
+# Note: the vitest output as printed, with the Prisma migration listing the test database setup prints
+
+2026-12-11T21:33:44Z
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts (28 tests | 1 skipped) 177484ms
+     ✓ TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card  4134ms
+     ✓ TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013)  6829ms
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)  7222ms
+     ✓ TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011)  6688ms
+     ✓ TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue  7764ms
+     ✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue  7874ms
+     ✓ TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue  2510ms
+     ✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue  3244ms
+     ✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue  3225ms
+     ✓ TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue  2538ms
+     ✓ TFC-04k an Org running, a direct agent unit: Switch and continue  3262ms
+     ✓ TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out  2265ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  3130ms
+     ✓ TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart  6649ms
+     ✓ TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded)  6601ms
+     ✓ TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded  1666ms
+     ✓ TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org)  4948ms
+     ✓ TFC-18 a live Org with one unit working and another failed: the Org's own entry in the feed reads running (busy before error) while the failure is open on the failed unit; when the working unit fails too it reads error (DEC-021, the fold the Org row shows)  13986ms
+     ✓ TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again  2026ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  5206ms
+     ✓ TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays  902ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  2916ms
+     ✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)  12818ms
+     ✓ TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt  27428ms
+     ✓ TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files  383ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  1692ms
+     ✓ TFC-14 a real Claude run: the first turn fails (not signed in), one card and Error; after a restart signed in, Continue is accepted once and the real model answers the kept input  10510ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed | 1 skipped (28)
+   Start at  21:33:46
+   Duration  178.76s (transform 378ms, setup 207ms, import 350ms, tests 177.48s, environment 0ms)
+
+exit=0

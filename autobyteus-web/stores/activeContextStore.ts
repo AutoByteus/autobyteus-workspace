@@ -25,6 +25,10 @@ import { teamWorkspaceContextViewOf } from '~/services/teamExecution/teamWorkspa
 import { useDelegatedRunsStore } from './delegatedRunsStore';
 import { runInterrupt } from '~/services/runInterrupt/runInterrupt';
 import { targetDisplayName } from '~/utils/workspace/targetDisplayName';
+import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
+import { continueFailedTurn } from '~/services/runContinuation/continueFailedTurn';
+import type { TurnFailureSegment } from '~/types/segments';
+import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
 
 /**
  * @store useActiveContextStore
@@ -73,6 +77,8 @@ export const useActiveContextStore = defineStore('activeContext', () => {
           decideTool: async (invocationId: string, approved: boolean, reason: string | null) => {
             await agentRunStore.postToolExecutionApproval(context.state.runId, invocationId, approved, reason);
           },
+          continueTurn: (turnId: string, switchTo: ContinueTurnSwitchTo | null) =>
+            agentRunStore.continueTurn(context.state.runId, turnId, switchTo),
         }),
         browse: Object.freeze({ kind: 'run', runId: context.state.runId }),
       });
@@ -119,6 +125,9 @@ export const useActiveContextStore = defineStore('activeContext', () => {
               // The decision names the member whose view shows the card (autobyteus-688 C-6).
               await agentTeamRunStore.postToolExecutionApproval(invocationId, approved, reason, target ?? { agentRunId: context.state.runId });
             },
+            continueTurn: (turnId: string, switchTo: ContinueTurnSwitchTo | null) => agentTeamRunStore.continueMemberTurn({
+              teamRunId: team.view.getRootTeamRunId(), agentRunId: context.state.runId,
+            }, turnId, switchTo),
           }),
         });
     }
@@ -213,6 +222,25 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     clearContextFilePathsForContext(activeAgentContext.value);
   };
 
+  /** The user's Continue on a failed turn's card of the shown run, through the run's own stream (autobyteus-83). */
+  const continueFailedTurnOf = (card: TurnFailureSegment, switchTo: ContinueTurnSwitchTo | null): Promise<void> => {
+    const target = activeWorkspaceTarget.value;
+    const port = target?.access === 'live' ? target.interaction : target?.access === 'continuable' ? target.continuation : null;
+    return continueFailedTurn(card, switchTo, port ? (turnId, picked) => port.continueTurn(turnId, picked) : null);
+  };
+
+  const { applicationOwnerOfRun } = useApplicationRunOwner();
+  /**
+   * Whether the shown run takes a Continue on its failed turn (autobyteus-83): it is the run the card belongs to, it is not
+   * read-only, not a run of another node (DEC-014) and not an installed application's run.
+   */
+  const canContinueFailedTurn = (runId: string): boolean => {
+    const target = activeWorkspaceTarget.value;
+    if (!target || target.context.state.runId !== runId) return false;
+    if (target.access === 'read_only' || target.browse.kind === 'peerRun') return false;
+    return !applicationOwnerOfRun('team' in target ? target.team.rootRunId : runId);
+  };
+
   const postToolExecutionApproval = async (
     invocationId: string,
     isApproved: boolean,
@@ -300,6 +328,8 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     clearContextFilePathsForContext,
     clearContextFilePaths,
     postToolExecutionApproval,
+    continueFailedTurnOf,
+    canContinueFailedTurn,
     send,
     interruptGeneration,
   };

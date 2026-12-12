@@ -27,6 +27,7 @@ export class LocalMemoryRunViewProjectionProvider implements RunHistoryProvider 
     const { memoryService, localRunId } = this.resolveMemorySource(input);
     const snapshot = memoryService.getChatRawTraceSnapshot(localRunId);
     return readHistoryByTurns({
+      // A failed turn is a `turn_failure` record of the traces: the replay places its card at the end of its turn (autobyteus-83).
       replay: buildHistoricalReplayEvents(snapshot.rawTraces),
       subject: input.subject,
       generation: { device: snapshot.device, inode: snapshot.inode, manifestGeneration: snapshot.manifestGeneration },

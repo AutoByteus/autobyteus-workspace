@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { collaboratorMentionsDtoSchema } from "@autobyteus/agent-presentation-contracts";
+import { collaboratorMentionsDtoSchema, continueTurnResultPayloadSchema, continueTurnSwitchToSchema } from "@autobyteus/agent-presentation-contracts";
 import { nonEmptyStringSchema } from "./schema-helpers.js";
 
 export const teamConnectedPayloadSchema = z.object({
@@ -26,6 +26,16 @@ export const teamInterruptClientPayloadSchema = z.object({
   command_id: nonEmptyStringSchema,
   agent_run_id: nonEmptyStringSchema,
 }).strict();
+
+/** The user's Continue on one member's failed turn, with the model to switch to first when the user picked one (autobyteus-83). */
+export const teamContinueTurnClientPayloadSchema = z.object({
+  agent_run_id: nonEmptyStringSchema,
+  turn_id: nonEmptyStringSchema,
+  switch_to: continueTurnSwitchToSchema.nullable(),
+}).strict();
+
+/** The answer to a `CONTINUE_TURN`, to the client that sent it. */
+export const teamContinueTurnResultPayloadSchema = continueTurnResultPayloadSchema;
 
 export const teamToolApprovalClientPayloadSchema = z.object({
   invocation_id: nonEmptyStringSchema,

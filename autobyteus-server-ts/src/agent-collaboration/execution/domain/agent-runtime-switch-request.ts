@@ -4,14 +4,17 @@ import type { RuntimeSwitchCause } from "../../../run-history/store/agent-run-me
 import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 
 /**
- * An automatic runtime switch of one agent of a live run (autobyteus-646 R-1): the launch it continues on, why (stored
- * with its pending switch, R-7), and the continue message posted to it as a system input (C-5).
+ * An in-place runtime switch of one agent of a live run (autobyteus-646 R-1; autobyteus-83): the launch it continues on,
+ * why (stored with its pending switch, R-7), and the continue message posted to it as a system input (C-5). It is
+ * automatic when it carries a cause (Model Routing's choice) and a person's when it carries none (the card's "Switch
+ * and continue").
  */
 export type AgentRuntimeSwitchRequest = Readonly<{
   /** The launch that failed (the event's runtime and model): the root acts only while the agent is still on it (R-12). */
   from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
   launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
-  cause: RuntimeSwitchCause;
+  /** Why Model Routing switched; `null` for a person's switch (its marker reads "Model changed …", its launch source is `settings`). */
+  cause: RuntimeSwitchCause | null;
   notice: AgentInputUserMessage;
   /** Passed to the post unchanged: the observer that publishes the continue notice once forwarded (R-10). */
   postOptions?: AgentRunInputOptions;
@@ -27,4 +30,12 @@ export type AgentRuntimeSwitchOutcome =
   | Readonly<{ kind: "not_quiet" }>
   /** R-12: the agent is no longer on the failed launch, or a switch is already pending; nothing changed. */
   | Readonly<{ kind: "already_switched" }>
+  /**
+   * The switch was committed (the agent is stopped on its new launch with its pending switch) but the continue message was
+   * not taken: the run's next input applies the switch (a person's "Continue" again; autobyteus-83 DEC-017).
+   */
+  | Readonly<{ kind: "switched_not_posted"; reason: string }>
   | Readonly<{ kind: "failed"; reason: string }>;
+
+/** How a notice post to one agent of a live root ended (autobyteus-83): taken by the agent's run, or not, with the node's words. */
+export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;

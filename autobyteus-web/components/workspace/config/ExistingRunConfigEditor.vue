@@ -32,6 +32,7 @@
       :subject="settingsSubject"
       :show-group="showGroup"
       :subject-active="subjectActive"
+      :subject-failed="subjectFailed"
       :copies-hint="view.kind === 'agent' && settingsSubject.origin !== 'delegated' && delegatedRows.length > 0"
       :delegated-locked-models-for="delegatedLockedModelsFor"
       :delegated-notice="delegatedNotice"
@@ -93,6 +94,10 @@ import { runtimeChanged } from '~/services/runConfigEditing/existingAgentModelCo
 import { buildSavedRunMemberTree, findRunMember, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import { resolveSettingsSubject } from '~/utils/runSettings/settingsSubject'
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner'
+import { useActiveContextStore } from '~/stores/activeContextStore'
+import { useRunStatusStore } from '~/stores/runStatusStore'
+import { AgentStatus } from '~/types/agent/AgentStatus'
+import { displayedRunStatus } from '~/utils/runStatusDisplay'
 import {
   existingRunChoiceLabelInput,
   getModelSelectionOptionDescription,
@@ -294,6 +299,19 @@ const settingsSubject = computed(() => resolveSettingsSubject({
 /** The switch (DEC-002): another focus starts at that agent's own settings. */
 const showGroup = ref(false)
 watch(focusedAgentRunId, () => { showGroup.value = false })
+/**
+ * The shown agent's status is Error (autobyteus-83): the badge's error state comes from the status the run shows. The
+ * agent whose context is open reads its context; another (a delegated row) reads the run status feed. Liveness (the badge's
+ * active/stopped part, the stop icon) keeps reading the raw status.
+ */
+const subjectFailed = computed(() => {
+  const id = focusedAgentRunId.value
+  if (!id) return false
+  const context = useActiveContextStore().activeAgentContext
+  if (context && context.state.runId === id) return displayedRunStatus(context.state.currentStatus, context.state.lastTurnFailed) === AgentStatus.Error
+  const feed = useRunStatusStore()
+  return displayedRunStatus(feed.statusOf(id), feed.lastTurnFailedOf(id)) === AgentStatus.Error
+})
 const subjectActive = computed(() => {
   const subject = settingsSubject.value
   if (subject.origin !== 'delegated') return Boolean(draft.value?.isActive)

@@ -50,6 +50,7 @@ const runSettingsMessages = {
   'runSettings.locked.fixedAria': '{{setting}}: {{value}}. Fixed for this run',
   'runSettings.status.active': 'Running',
   'runSettings.status.stopped': 'Stopped',
+  'runSettings.status.error': 'Error',
   'runSettings.existing.readOnlyNote': "This run's settings can't be changed.",
   'runSettings.existing.refreshNote': 'Saved settings need a refresh before you can change them.',
   'runSettings.existing.runtimeChangeHint': 'An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message.',

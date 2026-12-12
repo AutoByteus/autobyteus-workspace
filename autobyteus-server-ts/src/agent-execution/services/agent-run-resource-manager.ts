@@ -2,6 +2,7 @@ import type { RunPassRevocation } from "../../credential-proxy/run-pass-revocati
 import type { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import type { AgentRun } from "../domain/agent-run.js";
 import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
+import { openTurnFailureOf } from "../turn-failures/turn-failure-records.js";
 import type { WorkJournalRunUpdater } from "../../agent-work-journal/services/work-journal-run-updater.js";
 import type { RunFileChangeService } from "../../services/run-file-changes/run-file-change-service.js";
 import type { AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
@@ -55,6 +56,7 @@ export class AgentRunResourceManager {
 
   constructor(private readonly dependencies: {
     runFileChangeService: Pick<RunFileChangeService, "attachToRun">;
+    /** Records the run's traces, its failed turns included (autobyteus-83 SR-009). */
     memoryRecorder: Pick<AgentRunMemoryRecorder, "attachToRun" | "whenPersisted">;
     /** The process's agent stream sequences (SR-087): one per active run, from its activation to its release. */
     streamSequences: Pick<AgentStreamSequences, "attachToRun">;
@@ -86,8 +88,14 @@ export class AgentRunResourceManager {
       record.fileChanges = this.dependencies.runFileChangeService.attachToRun(run);
       record.artifactRelay = profile.artifactRelay?.attachToRun(run) ?? null;
       record.memoryRecorder = this.dependencies.memoryRecorder.attachToRun(run);
-      // After the memory recorder (listeners run in subscription order): at a turn's TURN_COMPLETED the recorder has
-      // enqueued the turn's last records, so the sequence's `whenPersisted` covers them (SR-087).
+      // A run restored with its failure open reads `error` until its next turn starts (autobyteus-83 DS-005): the open
+      // failure is read from its traces.
+      const memoryDir = run.config.memoryDir?.trim();
+      const openFailure = memoryDir ? openTurnFailureOf(memoryDir) : null;
+      if (openFailure) run.restoreOpenTurnFailure(openFailure.turnId);
+      // After the recorder (listeners run in subscription order): at a turn's end it has enqueued the turn's last
+      // records, a failed turn's record included (`TURN_FAILED` comes before the event that ends the turn), so the
+      // sequence's `whenPersisted` covers them (SR-087).
       record.streamSequence = this.dependencies.streamSequences.attachToRun(run, this.dependencies.memoryRecorder);
       // After the memory recorder: run listeners are called in subscription order, so the recorder
       // has enqueued a turn's last records (e.g. a segment flushed on TURN_COMPLETED) before the

@@ -1,0 +1,10 @@
+# IMP-35c user-file-routes on the clean base (the flaky test of IMP-35 / IMP-35b)
+# command:  git worktree add --detach /tmp/t83-base 5fb7eccc55 (node_modules linked from this worktree); (cd /tmp/t83-base/autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit/api/rest/user-file-routes.test.ts --no-watch --maxWorkers=1)  three runs
+# commit:   5fb7eccc55 (origin/personal, no branch change); the worktree was removed afterwards
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user; load average about 3.8 from other agents
+# date:     2026-12-11
+# result:   the test is flaky on the base too: it checks that a same-size rewrite within one second gets a new ETag (an mtime and ctime timing assertion)
+run 1: Tests 1 failed | 23 passed (24): F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+run 2: Tests 1 failed | 23 passed (24): F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+run 3: Tests 24 passed (24)
+# on this branch (IMP-35b and two more runs): 8, 4 and 3 of the 24 failed, a different subset each time, all of them "a same-size, same-mtime rewrite gets a new ETag"; `git diff 5fb7eccc55 HEAD -- autobyteus-server-ts/src/api/rest autobyteus-server-ts/tests/unit/api/rest/user-file-routes.test.ts` is empty

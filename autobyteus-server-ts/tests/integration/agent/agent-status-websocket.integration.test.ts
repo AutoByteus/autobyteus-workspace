@@ -1,4 +1,4 @@
-import { NO_APPLICATION_RUN_VISIBILITY } from "../../helpers/run-routing-fakes.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../helpers/run-routing-fakes.js";
 import { AgentRunCommandCoordinator } from "../../../src/agent-execution/services/agent-run-command-coordinator.js";
 import fastify from "fastify";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
@@ -217,7 +217,7 @@ const openAgentApp = async (run: AgentRun) => {
     statusProjectionService,
     null,
     stream.sequences,
-    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY);
+    stream.readWindow, undefined, NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
   const app = fastify();
   await app.register(websocket);
   await registerAgentWebsocket(
@@ -601,6 +601,7 @@ describe("Agent status WebSocket contract integration", () => {
       expect(run.getStatusSnapshot()).toEqual({
         status: "running",
         background_tasks_running: 0,
+        last_turn_failed: false,
         agent_id: run.runId,
         recoverableBlock: null,
       });
@@ -669,16 +670,22 @@ describe("Agent status WebSocket contract integration", () => {
         }),
       ]);
 
-      await waitForMessageCount(connection.messages, 7);
+      await waitForMessageCount(connection.messages, 8);
       const trace = connection.messages.slice(2);
+      // The turn's one failure (autobyteus-83) comes before the error that ends the turn, never for the diagnostic.
       expect(trace.map((message) => message.type)).toEqual([
         "AGENT_STATUS",
         "TURN_STARTED",
         "ERROR",
+        "TURN_FAILED",
         "ERROR",
         "AGENT_STATUS",
       ]);
-      expect(trace[3]).toEqual({
+      expect(trace[3]).toMatchObject({
+        type: "TURN_FAILED",
+        payload: { turn_id: "turn-error", code: "LLM_PROVIDER_ERROR", message: "terminal turn failure", error_kind: null },
+      });
+      expect(trace[4]).toEqual({
         type: "ERROR",
         // A frame of the run's own stream carries its number (SR-087).
         sequence: expect.any(Number),
@@ -696,13 +703,15 @@ describe("Agent status WebSocket contract integration", () => {
           occurred_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
         },
       });
-      expect(JSON.stringify(trace[3])).not.toContain("raw-provider-secret");
-      expectStatusOnlyPayload(trace[4]!, "error");
+      expect(JSON.stringify(trace[4])).not.toContain("raw-provider-secret");
+      expectStatusOnlyPayload(trace[5]!, "error");
+      // A live agent repeats `status === "error"` as the open failure (autobyteus-83).
+      expect(trace[5]!.payload.last_turn_failed).toBe(true);
       expect(run.getStatusSnapshot().status).toBe("error");
 
       await run.terminate();
-      await waitForMessageCount(connection.messages, 8);
-      expectStatusOnlyPayload(connection.messages[7]!, "offline");
+      await waitForMessageCount(connection.messages, 9);
+      expectStatusOnlyPayload(connection.messages[8]!, "offline");
     } finally {
       connection.socket.close();
       await harness.app.close();

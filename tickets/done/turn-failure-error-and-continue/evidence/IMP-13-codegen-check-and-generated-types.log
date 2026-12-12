@@ -1,0 +1,44 @@
+# IMP-13 codegen-check-and-generated-types
+# command:  (cd /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue && env -u NODE_ENV pnpm -C autobyteus-web codegen:check && cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/architecture/web-generated-graphql-current.test.ts --no-watch)
+# commit:   664679f5fc (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T05:12:32Z .. 2026-12-11T05:14:55Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-13-codegen-check-and-generated-types.full.log (166 lines; not committed, excerpt below)
+
+> autobyteus@1.5.16-beta.3 codegen:check /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+> node ./scripts/codegen-local.mjs --check
+[STARTED] Generate to /tmp/codegen-local-c4MpVQ/graphql.ts
+[SUCCESS] Generate to /tmp/codegen-local-c4MpVQ/graphql.ts
+autobyteus-web/generated/graphql.ts is current.
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 12596ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  12569ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+...
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:61327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 12596ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  12569ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:14:25
+   Duration  29.62s (transform 10.39s, setup 308ms, import 15.45s, tests 12.60s, environment 0ms)

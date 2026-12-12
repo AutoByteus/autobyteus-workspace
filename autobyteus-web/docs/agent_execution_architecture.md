@@ -2214,6 +2214,15 @@ for that evidence-free case.
 - Reports only an Activity mutation. It does not create conversation content,
   Event Monitor work, run-history activity, or lifecycle/status effects.
 
+#### `turnFailureHandler.ts`
+
+- `handleTurnFailed` folds `TURN_FAILED` into one `turn_failure` segment per turn
+  (and removes the turn's diagnostic `error` rows with the same code);
+  `failureCardShowsError` keeps the terminal `ERROR` from adding a second row;
+  `handleContinueTurnResult` folds this client's `CONTINUE_TURN_RESULT` into the
+  same card. The card, its Continue and Switch model, and the Error status rule
+  are described in [A Failed Turn: The Card, Continue And Switch Model](#a-failed-turn-the-card-continue-and-switch-model).
+
 ### Sidecar Store Pattern
 
 A key architectural pattern is the **Sidecar Store Pattern** for runtime data. Instead of keeping all state in a monolithic `AgentContext` (which is optimized for Chat UI), distinct data streams are routed to dedicated stores:
@@ -2386,6 +2395,82 @@ unchanged web-boundary guard runs before `pnpm test:native-input-history`.
 
 ---
 
+## A Failed Turn: The Card, Continue And Switch Model
+
+A turn that ends with an error and without an answer is one **failure card** at
+its turn (`TurnFailureSegment.vue`, segment type `turn_failure`), live and after
+a reload alike. The server stores the failure with the run and sends it as
+`TURN_FAILED { turn_id, code, message, error_kind, runtime_kind,
+llm_model_identifier, occurred_at }`
+([server protocol](../../autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md),
+[run events](../../autobyteus-server-ts/docs/modules/run_events.md#a-failed-turn-the-failure-the-card-continue-autobyteus-83)).
+
+- **One card per turn** (`services/agentStreaming/handlers/turnFailureHandler.ts`,
+  `handleTurnFailed`). The same turn again is the failure classified later (a
+  usage limit found afterwards): it updates its card and keeps what the user
+  already did with it. The turn's diagnostic `error` rows with the failure's code
+  are the card's own text and are removed. `failureCardShowsError` makes the
+  terminal `ERROR` that ends the turn add no row when the card already shows it
+  (Codex sends three). A usage-limit card shows the runtime's name, the reset time
+  (read from the node's runtimes when the card is shown; it is not stored with the
+  failure) and the provider's message behind "Show the message".
+- **Continue and Switch model sit on the latest failed turn's card only.** An
+  older card keeps its text. The card is open while its message is the
+  conversation's last, this continue was not taken yet (here or on another screen),
+  and the shown run takes a Continue: it is the run the card belongs to, not
+  read-only, not a run of another node, not an installed application's run
+  (`activeContextStore.canContinueFailedTurn`).
+- **One click is one command** (`services/runContinuation/continueFailedTurn.ts`).
+  The card is pending while the command is in flight; the command goes through
+  the run's own stream (`CONTINUE_TURN { turn_id, switch_to? }` on the agent, Team
+  and Org streams) and the answer `CONTINUE_TURN_RESULT { turn_id, outcome,
+  reason? }` is folded into the same card (`handleContinueTurnResult`):
+  `accepted` ends the pending state and takes the buttons away; `already_continued`
+  and `not_continuable` take them away with their line; every other outcome
+  (`already_switched`, `switch_refused`, `not_accepted`, `switched_not_continued`)
+  is one line on the card and the buttons stay, so a refused switch keeps its form.
+  A command that cannot be sent ends the pending state at once with the "nothing
+  changed" line. The node decides the claim: two screens clicking at the same time
+  get one `accepted` and one `already_continued`.
+- **Switch model** opens `TurnFailureSwitchPicker.vue` under the buttons: the
+  product's `ChatModelMenu` (the same control as Settings' Model row) filled from
+  the node's reading of what can run now (`services/runContinuation/nodeReadingCatalog.ts`,
+  `nodeRuntimeReading.ts`); only models that can run now are listed, the node's
+  suggestion (`fallbackSuggestionReading.ts`, the `fallbackLaunchSuggestion` query)
+  is listed first and preselected, and the one action is "Switch and continue". The
+  picker closes with the buttons or on Cancel.
+- **The hand-over preface** (REQ-011). When a row's input carried a platform
+  preface (the text a runtime hand-over puts in front of the user's message), the
+  row keeps it beside its text (`preface` on the user message, the notice and the
+  agent message) and offers "Show the full message", collapsed, through one
+  component (`FullMessageToggle.vue`, `utils/conversation/fullMessage.ts`). The
+  combined text is never stored; an old record has no preface and shows no toggle.
+
+### A failed run reads Error, not Offline
+
+The run's status word comes from the same two facts everywhere
+(`utils/runStatusDisplay.ts`, `displayedRunStatus`): the run reads **Error** when
+its status is `error`, or when it is `offline` and its latest turn failed with the
+failure still open (`last_turn_failed`, which the server sends beside `status`
+wherever a status goes to a client, such as `/ws/run-status`). Everything else
+shows its own status. This is for display only: liveness (is the run running, can
+it be stopped, does it take input) keeps reading the raw `status`, where `offline`
+always means not live.
+
+- A Team reads Error exactly when a member's last turn failed and the Team's own
+  status is idle or offline (`displayedTeamStatus`, `utils/workspaceTeamAggregateStatus.ts`;
+  Error ranks above idle and offline and below running). An Org's row reads Error
+  (red dot, "Error") when one of its units is offline with its failure open and none
+  is working, live or stopped; a working unit keeps it Running, and otherwise it shows
+  Running or Stopped as before (`agentOrgRunShowsError`,
+  `components/workspace/history/workspaceHistoryTeamBranchStatus.ts`); it has no
+  background-work presentation of its own. The desktop run list and the phone's run
+  list (`utils/mobile/mobileRunListRows.ts`) read the same helpers.
+- A newer turn clears the flag (Continue starts one, so does a typed message); a
+  closed Task's worker stays offline (see [Projects](./projects.md)).
+
+---
+
 ## Error Event Nuance (Tool vs System)
 
 The backend can emit:
@@ -2397,6 +2482,11 @@ The backend can emit:
   evidence; an unclassified error has no lifecycle authority.
 - Explicit turn-scoped lifecycle events (`TURN_STARTED`, `TURN_COMPLETED`,
   `TURN_INTERRUPTED`) for one accepted user turn.
+- `TURN_FAILED` (autobyteus-83) for a turn that ended with an error and without
+  an answer. It is stored with the run (a `turn_failure` raw-trace record), so the
+  live stream and a reload fold the same frame into the same card; see
+  [A Failed Turn: The Card, Continue And Switch Model](#a-failed-turn-the-card-continue-and-switch-model).
+  The terminal `ERROR` that follows it adds no row of its own.
 
 `AGENT_STATUS` is run-scoped or exact team-member state.
 `TEAM_RUN_LIFECYCLE` is only the root team active/inactive fact.

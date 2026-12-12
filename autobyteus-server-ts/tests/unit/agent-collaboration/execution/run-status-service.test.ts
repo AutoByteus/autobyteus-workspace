@@ -1,22 +1,30 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RunStatusServerMessage } from "@autobyteus/collaboration-stream-contracts";
 import { RunStatusService, type RunStatusSources } from "../../../../src/agent-collaboration/execution/run-status-service.js";
 import type { RootExecutionIdentity } from "../../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 /**
  * autobyteus-461 SR-082, SR-083 (FU-026, AC-017): each run's statuses by run ID, from the run itself; one connection serves
  * many runs; a subscription is exact; an answer and a peer observation are held while subscribed, by count.
  */
 type Presentation = (agentRunId: string, message: { type: string; payload: unknown }) => void;
-const frame = (status: string, backgroundTasksRunning = 0) => ({ type: "AGENT_STATUS", payload: { status, background_tasks_running: backgroundTasksRunning } });
+const frame = (status: string, backgroundTasksRunning = 0, lastTurnFailed = false) => ({ type: "AGENT_STATUS",
+  payload: { status, background_tasks_running: backgroundTasksRunning, last_turn_failed: lastTurnFailed } });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const changes = (sent: readonly RunStatusServerMessage[]) => sent.filter((message) => message.type === "RUN_STATUS_CHANGED");
 const states = (sent: readonly RunStatusServerMessage[]) => sent.filter((message) => message.type === "RUN_STATE_CHANGED");
-const ok = (status: string, backgroundTasksRunning = 0, lastActivityAt: string | null = null) => ({ answer: "ok", node: null, status, backgroundTasksRunning, lastActivityAt });
+const ok = (status: string, backgroundTasksRunning = 0, lastActivityAt: string | null = null, lastTurnFailed = false) =>
+  ({ answer: "ok", node: null, status, backgroundTasksRunning, lastTurnFailed, lastActivityAt });
 
 const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Record<string, Record<string, string>>; peer?: string[];
-  summary?: (runId: string) => unknown; applicationRuns?: string[] }> = {}) => {
+  summary?: (runId: string) => unknown; applicationRuns?: string[];
+  /** Where each agent keeps its memory (autobyteus-83): an offline agent's open failure is read there. */
+  memoryDirs?: Record<string, string> }> = {}) => {
   /** The followed application agent runs' listeners (autobyteus-80 UC-020), by run ID. */
   const applicationListeners = new Map<string, (status: Readonly<Record<string, unknown>> | null) => void>();
   const listeners = new Map<string, Presentation>();
@@ -30,7 +38,7 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   });
   const access = {
     observeRunAgents: observe,
-    runAgentStatuses: (runId: string) => Object.entries(live.get(runId) ?? {}).map(([agentRunId, status]) => ({ agentRunId, status, backgroundTasksRunning: 0 })),
+    runAgentStatuses: (runId: string) => Object.entries(live.get(runId) ?? {}).map(([agentRunId, status]) => ({ agentRunId, status, backgroundTasksRunning: 0, lastTurnFailed: false })),
   };
   const peerClose = vi.fn();
   type PeerObserver = { onFrame(agentRunId: string, message: unknown): void; onEnd(): void };
@@ -64,7 +72,7 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
         return () => set.delete(listener);
       },
     },
-    agentsOf: async (run) => (input.agents?.[run.rootRunId] ?? [run.rootRunId]).map((agentRunId) => ({ agentRunId })),
+    agentsOf: async (run) => (input.agents?.[run.rootRunId] ?? [run.rootRunId]).map((agentRunId) => ({ agentRunId, memoryDir: input.memoryDirs?.[agentRunId] ?? null })),
     peerRunOf: (id) => {
       if (!input.peer?.includes(id)) return null;
       if (!peerObserves.has(id)) peerObserves.set(id, observeOf(id));
@@ -95,12 +103,12 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const h = harness({ applicationRuns: ["app-run"] });
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent", runId: "app-run" }]);
-    h.applicationListeners.get("app-run")!({ status: "running", background_tasks_running: 1 });
-    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "app-run", agentRunId: "app-run", status: "running", backgroundTasksRunning: 1 } });
+    h.applicationListeners.get("app-run")!({ status: "running", background_tasks_running: 1, last_turn_failed: false });
+    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "app-run", agentRunId: "app-run", status: "running", backgroundTasksRunning: 1, lastTurnFailed: false } });
     expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent", runId: "app-run", ...ok("running", 1) } });
     // It stops: offline. The last holder leaves: the run is no longer followed.
     h.applicationListeners.get("app-run")!(null);
-    expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "app-run", status: "offline", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "app-run", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false } });
     connection.close();
     expect(h.applicationListeners.size).toBe(0);
   });
@@ -110,19 +118,19 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent", runId: "copy" }, { kind: "agent_team", runId: "team" }]);
     expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [
-      { kind: "agent", runId: "copy", ...ok("idle"), agents: [{ agentRunId: "copy", status: "idle", backgroundTasksRunning: 0 }] },
-      { kind: "agent_team", runId: "team", ...ok("offline"), agents: [{ agentRunId: "lead", status: "offline", backgroundTasksRunning: 0 }, { agentRunId: "mate", status: "offline", backgroundTasksRunning: 0 }] },
+      { kind: "agent", runId: "copy", ...ok("idle"), agents: [{ agentRunId: "copy", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false }] },
+      { kind: "agent_team", runId: "team", ...ok("offline"), agents: [{ agentRunId: "lead", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false }, { agentRunId: "mate", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false }] },
     ] } }]);
     h.listeners.get("copy")!("copy", frame("running"));
-    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "copy", agentRunId: "copy", status: "running", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "copy", agentRunId: "copy", status: "running", backgroundTasksRunning: 0, lastTurnFailed: false } });
     expect(sent.at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent", runId: "copy", ...ok("running") } });
     // The team starts later: its own root is observed then; it stops: its agents read offline.
     h.live.set("team", { lead: "idle" });
     h.register("team", true);
     await flush();
-    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent_team", runId: "team", agentRunId: "lead", status: "idle", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent_team", runId: "team", agentRunId: "lead", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false } });
     h.register("team", false);
-    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "lead", status: "offline", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "lead", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false } });
   });
 
   it("a run's end sets its agents offline; a status the run's delegator would show is never read (no delegator here at all)", async () => {
@@ -130,7 +138,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent", runId: "copy" }]);
     h.ended.get("copy")!();
-    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "copy", status: "offline", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "copy", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false } });
   });
 
   it("a subscription is exact: a change before the synchronous step is in the snapshot, one after it follows it, none is lost or repeated", async () => {
@@ -143,8 +151,8 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     await subscribing;
     h.listeners.get("copy")!("copy", frame("idle")); // after it
     expect(second.sent).toEqual([
-      { type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "copy", ...ok("running"), agents: [{ agentRunId: "copy", status: "running", backgroundTasksRunning: 0 }] }] } },
-      { type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "copy", agentRunId: "copy", status: "idle", backgroundTasksRunning: 0 } },
+      { type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "copy", ...ok("running"), agents: [{ agentRunId: "copy", status: "running", backgroundTasksRunning: 0, lastTurnFailed: false }] }] } },
+      { type: "RUN_STATUS_CHANGED", payload: { kind: "agent", runId: "copy", agentRunId: "copy", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false } },
       { type: "RUN_STATE_CHANGED", payload: { kind: "agent", runId: "copy", ...ok("idle") } },
     ]);
     // One root observation serves both.
@@ -159,7 +167,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     expect(h.peer.observe).toHaveBeenCalledTimes(1);
     h.peer.observer()!.onFrame("peer-team-lead", frame("running"));
     h.peer.observer()!.onFrame("someone-else", frame("running")); // not one of the run's own agents: dropped
-    expect(changes(b.sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent_team", runId: "peer-team", agentRunId: "peer-team-lead", status: "running", backgroundTasksRunning: 0 } });
+    expect(changes(b.sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED", payload: { kind: "agent_team", runId: "peer-team", agentRunId: "peer-team-lead", status: "running", backgroundTasksRunning: 0, lastTurnFailed: false } });
     expect(a.sent.filter((message) => message.type === "RUN_STATUS_CHANGED")).toHaveLength(1);
     a.connection.close();
     expect(h.peer.close).not.toHaveBeenCalled();
@@ -175,7 +183,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     expect(h.peerSummary).toHaveBeenCalledTimes(1);
     h.peer.observer()!.onFrame("peer-team-lead", frame("running"));
     h.peer.observer()!.onEnd();
-    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "peer-team-lead", status: "offline", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "peer-team-lead", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false } });
     expect(h.peerSummary).toHaveBeenCalledTimes(2);
     // Never observed again from there (a node that keeps refusing would loop).
     await flush();
@@ -185,7 +193,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     expect(h.peer.observe).toHaveBeenCalledTimes(2);
     expect(h.peerSummary).toHaveBeenCalledTimes(3);
     h.peer.observer()!.onFrame("peer-team-lead", frame("idle"));
-    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "peer-team-lead", status: "idle", backgroundTasksRunning: 0 } });
+    expect(changes(sent).at(-1)).toMatchObject({ type: "RUN_STATUS_CHANGED", payload: { agentRunId: "peer-team-lead", status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false } });
     // A live observation is not opened twice.
     h.service.retryPeers(["peer-team"]);
     expect(h.peer.observe).toHaveBeenCalledTimes(2);
@@ -288,13 +296,65 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const h = harness({ agents: { org: ["planner"] } });
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent_org", runId: "org" }]);
-    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent_org", runId: "org", ...ok("offline"), agents: [{ agentRunId: "planner", status: "offline", backgroundTasksRunning: 0 }] }] } }]);
+    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent_org", runId: "org", ...ok("offline"), agents: [{ agentRunId: "planner", status: "offline", backgroundTasksRunning: 0, lastTurnFailed: false }] }] } }]);
     h.service.treeChanged({ rootSubjectKind: "agent_org", rootRunId: "org" } as RootExecutionIdentity);
     h.service.treeChanged({ rootSubjectKind: "agent", rootRunId: "other" } as RootExecutionIdentity);
     expect(sent.slice(1)).toEqual([{ type: "RUN_TREE_CHANGED", payload: { kind: "agent_org", runId: "org" } }]);
     connection.close();
     h.service.treeChanged({ rootSubjectKind: "agent_org", rootRunId: "org" } as RootExecutionIdentity);
     expect(sent).toHaveLength(2);
+  });
+
+  describe("an offline agent's open failure (autobyteus-83)", () => {
+    const failureIn = (dir: string) => new RunTraceFixture("run-status-failure-traces-", dir).user("turn-1").failure("turn-1");
+    let dirs: string[] = [];
+    const runDir = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "run-status-failure-")); dirs.push(dir); return dir; };
+    afterEach(() => { for (const dir of dirs) fs.rmSync(dir, { recursive: true, force: true }); dirs = []; });
+
+    it("a stopped run reads offline with its failure open from its folder; its Team state carries it; liveness is untouched", async () => {
+      const failed = runDir();
+      failureIn(failed);
+      const h = harness({ agents: { team: ["lead", "mate"] }, memoryDirs: { lead: failed, mate: runDir() } });
+      const { sent, connection } = h.client();
+      await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+      expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", ...ok("offline", 0, null, true),
+        agents: [{ agentRunId: "lead", status: "offline", lastTurnFailed: true }, { agentRunId: "mate", status: "offline", lastTurnFailed: false }] }] } });
+    });
+
+    it("a member that stops with its failure open tells it again; a live agent's error is in its status, never the state's flag", async () => {
+      const failed = runDir();
+      failureIn(failed);
+      const h = harness({ agents: { team: ["lead", "mate"] }, live: { team: { lead: "idle", mate: "idle" } }, memoryDirs: { lead: failed, mate: runDir() } });
+      const { sent, connection } = h.client();
+      await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+      expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", ...ok("idle") }] } });
+
+      // The member's own live frame: error with the flag repeated. The run's state has no offline failed agent.
+      h.listeners.get("team")!("lead", frame("error", 0, true));
+      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("error") } });
+
+      // The root stops: every agent reads offline again, and the failed one's folder says its failure is open.
+      h.register("team", false);
+      expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "mate", status: "offline", lastTurnFailed: false } });
+      expect(changes(sent).filter((message) => (message.payload as { agentRunId: string }).agentRunId === "lead").at(-1))
+        .toMatchObject({ payload: { status: "offline", lastTurnFailed: true } });
+      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("offline", 0, null, true) } });
+    });
+
+    it("a change of only the flag is told: an offline agent's failure cleared by its root's own frame", async () => {
+      const failed = runDir();
+      failureIn(failed);
+      const h = harness({ agents: { team: ["lead"] }, memoryDirs: { lead: failed } });
+      const { sent, connection } = h.client();
+      await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+      expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", ...ok("offline", 0, null, true) }] } });
+      h.live.set("team", {});
+      h.register("team", true);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      h.listeners.get("team")!("lead", frame("offline", 0, false));
+      expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "lead", status: "offline", lastTurnFailed: false } });
+      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("offline", 0, null, false) } });
+    });
   });
 
   it("SR-086 G-A4: a team's and an org's own status is computed by their root's node from their own agents by the one team rule, never by a client", async () => {
@@ -319,7 +379,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
     h.listeners.get("team")!("mate", frame("idle", 2)); // a member idle with two background tasks: only the count changes
     expect(changes(sent).at(-1)).toEqual({ type: "RUN_STATUS_CHANGED",
-      payload: { kind: "agent_team", runId: "team", agentRunId: "mate", status: "idle", backgroundTasksRunning: 2 } });
+      payload: { kind: "agent_team", runId: "team", agentRunId: "mate", status: "idle", backgroundTasksRunning: 2, lastTurnFailed: false } });
     expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("idle", 2) } });
     h.listeners.get("team")!("lead", frame("running", 1));
     expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("running", 3) } });
@@ -335,7 +395,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const h = harness({ agents: { gone: [] } });
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent", runId: "gone" }]);
-    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "gone", answer: "not_found", node: null, status: null, backgroundTasksRunning: 0, lastActivityAt: null, agents: [] }] } }]);
+    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "gone", answer: "not_found", node: null, status: null, backgroundTasksRunning: 0, lastTurnFailed: false, lastActivityAt: null, agents: [] }] } }]);
     h.live.set("gone", { gone: "idle" });
     h.register("gone", true);
     await flush();

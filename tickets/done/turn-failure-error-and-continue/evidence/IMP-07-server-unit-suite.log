@@ -1,0 +1,50 @@
+# IMP-07 server-unit-suite
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --maxWorkers=2 --no-watch)
+# commit:   aec61ee5c5 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T04:57:58Z .. 2026-12-11T05:37:08Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-07-server-unit-suite.full.log (17242 lines; not committed, excerpt below)
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > allows no import between production code and migration code, nor between migration folders
+ FAIL  tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > reaches every frozen file from a migration folder
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+ FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/secret-management/test-vault-module-graph.test.ts > test-vault module graph > keeps one owner of the vault format: no crypto, key-file or provider-key naming left in the server
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  8 failed | 1214 passed | 5 skipped (1227)
+      Tests  12 failed | 10360 passed | 15 skipped (10387)
+   Duration  2349.06s (transform 47.15s, setup 89.48s, import 1413.30s, tests 448.83s, environment 4.72s)
+...
+     65|
+     66|   it('keeps one owner of the vault format: no crypto, key-file or prov…
+       |   ^
+     67|     const graph = moduleGraph(path.join(serverSource, 'server-runtime.…
+     68|     const serverSecretFiles = relative(graph.files).filter((file) => f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796965107000-1796965107194.242-3…' not to be '"25-1796965107000-1796965107194.242-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-file-routes.test.ts:143:32
+    141|       const inPlace = rewrite((body) => fs.writeFileSync(filePath, bod…
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  8 failed | 1214 passed | 5 skipped (1227)
+      Tests  12 failed | 10360 passed | 15 skipped (10387)
+   Start at  04:57:58
+   Duration  2349.06s (transform 47.15s, setup 89.48s, import 1413.30s, tests 448.83s, environment 4.72s)

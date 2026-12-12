@@ -197,7 +197,7 @@ export class MemoryManager {
   }
 
   /** `senderId`: the sender AgentRun of an agent-to-agent delivery (null for user input). Returns the trace id. */
-  ingestUserMessage(llmUserMessage: LLMUserMessage, turnId: string, sourceEvent: string, fileAttachments: readonly ContextFileReference[], senderId: string | null = null, identity: Pick<RawTraceItemOptions, 'messageId' | 'dedupeKey' | 'peerOwnerNode'> = {}): string {
+  ingestUserMessage(llmUserMessage: LLMUserMessage, turnId: string, sourceEvent: string, fileAttachments: readonly ContextFileReference[], senderId: string | null = null, identity: Pick<RawTraceItemOptions, 'messageId' | 'dedupeKey' | 'peerOwnerNode' | 'preface'> = {}): string {
     const trace = buildNativeUserMessageTrace(llmUserMessage, {
       turnId, seq: this.nextSeq(turnId), sourceEvent, fileAttachments, senderId, ...identity,
     });

@@ -1,4 +1,4 @@
-import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../../helpers/run-routing-fakes.js";
 import { describe, expect, it, vi } from "vitest";
 import { isAgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { buildReplayTurnGroupId } from "../../../../src/run-history/projection/historical-replay-event-identity.js";
@@ -29,7 +29,7 @@ const memberWindow = async () => ({ earlier: null, replay: [
 
 const harness = (input: { found?: boolean; activeRun?: Record<string, unknown> | null } = {}) => {
   const members: AgentStreamMembers = { locate: vi.fn(async (root, agentRunId) => input.found === false ? null : {
-    readWindow: memberWindow, offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0 },
+    readWindow: memberWindow, offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0, last_turn_failed: false },
     host: { kind: "team" as const, teamRunId: root.runId } }) };
   const statusProjection = { getRunStatusProjection: vi.fn(async () => { throw new Error("a member's status is read at its location"); }) };
   const listeners = new Set<(event: unknown) => void>();
@@ -44,7 +44,7 @@ const harness = (input: { found?: boolean; activeRun?: Record<string, unknown> |
     listener(activeRun ? sequence : null); return () => undefined; } };
   const commandCoordinator = { postUserMessage: vi.fn() };
   const handler = new AgentStreamHandler(new AgentSessionManager(), { getAgentRun: () => activeRun } as never, undefined,
-    commandCoordinator as never, statusProjection as never, null, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY);
+    commandCoordinator as never, statusProjection as never, null, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
   const connection = { send: vi.fn(), close: vi.fn() };
   return { handler, connection, members, commandCoordinator, statusProjection };
 };
@@ -129,9 +129,9 @@ describe("a Team member's stream follows the member through its Team (F-API-3, D
     const sequences = { of: () => published ? sequence : null, follow: (_id: string, listener: (value: AgentStreamSequence | null) => void) => {
       listener(null); return () => undefined; } };
     const members: AgentStreamMembers = { locate: vi.fn(async (root, agentRunId) => ({ readWindow: memberWindow,
-      offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0 }, host: { kind: "team" as const, teamRunId: root.runId } })) };
+      offlineStatus: { status: "offline", agent_id: agentRunId, background_tasks_running: 0, last_turn_failed: false }, host: { kind: "team" as const, teamRunId: root.runId } })) };
     const handler = new AgentStreamHandler(new AgentSessionManager(), { getAgentRun: () => published } as never, undefined,
-      { postUserMessage: vi.fn() } as never, {} as never, follow as never, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY);
+      { postUserMessage: vi.fn() } as never, {} as never, follow as never, sequences as never, vi.fn(), members, NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN);
     const connection = { send: vi.fn(), close: vi.fn() };
     /** One of the Team root's events for the member, as its root publishes it. */
     const rootEvent = (eventType: string, details: Record<string, unknown> = {}, agentRunId = MEMBER) => [...rootListeners].forEach((listener) => listener({

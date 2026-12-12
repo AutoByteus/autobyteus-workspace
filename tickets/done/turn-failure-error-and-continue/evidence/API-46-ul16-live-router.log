@@ -1,0 +1,16 @@
+Case: API-46 (UL-16 live Model Router)
+Command: see API-46-ul16-live-router.json header
+Commit tested: b370c5009d (product code == ab42c4f080)
+Environment: as the JSON header
+Date: 2026-12-11
+Look for: "✓ UL-16 live router (W2)" and "Tests  1 passed | 15 skipped (16)"
+================================================================================
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts
+Database reset successful
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (16 tests | 15 skipped) 21032ms
+     ✓ UL-16 live router (W2): a Model Router on Claude Agent SDK answers a switch request from its instructions, with submit_runtime_switch, within the budget  12952ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  10:57:24
+   Duration  22.29s (transform 358ms, setup 236ms, import 312ms, tests 21.03s, environment 0ms)
+exit=0

@@ -21,7 +21,7 @@ import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
 import {
-  createTeamInterruptMessage,
+  createTeamContinueTurnMessage, createTeamInterruptMessage,
   createTeamSendMessage,
   createTeamToolDecisionMessage,
 } from './teamClientMessageFactory';
@@ -35,6 +35,7 @@ import { showFocusedTeamMember } from '~/services/teamExecution/teamMemberStream
 import { createRandomId } from '~/utils/randomId';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { TeamSendAdmissions } from './teamSendAdmission';
+import { switchToWire, type ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
 export type TeamStreamSyncPhase =
   | 'disconnected'
@@ -164,6 +165,16 @@ export class TeamStreamingService {
 
   denyTool(invocationId: string, target: ToolApprovalTarget, reason?: string): void {
     this.sendToolDecision('DENY_TOOL', invocationId, target, reason);
+  }
+
+  /**
+   * The user's Continue on a member's failed turn, with the model to switch to first when one was picked (autobyteus-83).
+   * Its answer is a `CONTINUE_TURN_RESULT` the member's card takes; this only sends, and throws when the stream cannot.
+   */
+  continueTurn(target: Readonly<{ agentRunId: string }>, turnId: string, switchTo: ContinueTurnSwitchTo | null): void {
+    if (!this.isReady) throw new Error(`The Team stream is ${this.phase}.`);
+    const agentRunId = this.requireCurrentAgentRun(target.agentRunId);
+    this.wsClient.send(serializeTeamStreamClientMessage(createTeamContinueTurnMessage({ agentRunId, turnId, switchTo: switchToWire(switchTo) })));
   }
 
   /** Stops a member's generation; resolves with the Stop's outcome (`not_sent` while the stream is not ready). */

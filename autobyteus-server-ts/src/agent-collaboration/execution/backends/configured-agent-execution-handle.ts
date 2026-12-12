@@ -49,6 +49,7 @@ import type { ConfiguredAgentActivationOperation } from "./configured-agent-acti
 import { ConfiguredAgentActivationPlanner } from "./configured-agent-activation-planner.js";
 import { beginMemberSessionRenewal } from "./configured-agent-session-renewal.js";
 import { ConfiguredAgentStatusOverlay } from "./configured-agent-status-overlay.js";
+import { turnFailedOf } from "../../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** Root-neutral owner of one configured or task AgentRun's provider/local mechanics. */
 export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionControl {
@@ -123,9 +124,20 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   hasOpenExecutionWork(): boolean {
     return ["initializing", "running", "error"].includes(this.getStatusSnapshot().details.status);
   }
+  /** This member's memory directory: where its raw traces, its failed turns (`turn_failure` records) among them, are kept. */
+  private memoryDir(): string {
+    return (this.options.memoryLocator ?? new AgentRunMemoryLocator())
+      .getMemoryDir(this.options.memoryPlacement, this.identity.agentRunId);
+  }
   getStatusSnapshot(): CollaborationAgentStatusSnapshot {
-    // A member without a run is offline: no background tasks running.
-    return this.overlay.get(() => this.agentRun?.getStatusSnapshot() ?? { status: "offline", background_tasks_running: 0 });
+    const memoryDir = () => this.memoryDir();
+    // A member without a run is offline: no background tasks running; its latest failure may still be open in its file
+    // (`status` stays `offline`: it is liveness, autobyteus-83).
+    return this.overlay.get(() => this.agentRun?.getStatusSnapshot() ?? {
+      status: "offline", background_tasks_running: 0,
+      // A getter: `hasOpenExecutionWork` and the running-agents recorder read `status` only, every few seconds.
+      get last_turn_failed() { return turnFailedOf("offline", memoryDir()); },
+    });
   }
   getInputStateSnapshots() {
     return this.agentRun?.isActive()
@@ -430,8 +442,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       llmModelIdentifier: execution.llmModelIdentifier,
       autoExecuteTools: execution.autoExecuteTools,
       workspaceId,
-      memoryDir: (this.options.memoryLocator ?? new AgentRunMemoryLocator())
-        .getMemoryDir(this.options.memoryPlacement, this.identity.agentRunId),
+      memoryDir: this.memoryDir(),
       llmConfig: execution.llmConfig as Record<string, unknown> | null,
       runtimeKind: execution.runtimeKind,
       memberExecutionContext: this.options.memberExecutionContext,

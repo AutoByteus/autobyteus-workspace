@@ -1,0 +1,138 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes';
+
+const runtimes = vi.hoisted(() => vi.fn());
+const suggestion = vi.hoisted(() => vi.fn());
+vi.mock('~/services/runContinuation/nodeRuntimeReading', () => ({ readNodeRuntimes: runtimes }));
+vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
+
+import TurnFailureSwitchPicker from '../TurnFailureSwitchPicker.vue';
+
+const FAILED = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' };
+const REPORT: AvailableAgentRuntimesReport = {
+  checkedAt: 'x',
+  agentRuntimes: [
+    { runtime: 'codex_app_server', name: 'Codex App Server', limits: 'not reported', models: [{ id: 'gpt-5.5', name: 'GPT 5.5' }, { id: 'gpt-5.4', name: 'GPT 5.4' }] },
+    { runtime: 'claude_agent_sdk', name: 'Claude Agent SDK', limits: 'not reported', models: [{ id: 'sonnet', name: 'Sonnet' }] },
+  ],
+};
+const mountPicker = (submitting = false) => mount(TurnFailureSwitchPicker, {
+  props: { agentDefinitionId: 'agent-def-1', failed: FAILED, submitting },
+  attachTo: document.body,
+});
+
+beforeEach(() => {
+  runtimes.mockReset();
+  suggestion.mockReset();
+  runtimes.mockResolvedValue(REPORT);
+  suggestion.mockResolvedValue({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+});
+
+describe('TurnFailureSwitchPicker (autobyteus-83 REQ-009, REQ-010, UI spec UXJ-003/004)', () => {
+  it('reads the node\'s runtimes fresh and its suggestion for the agent and the failed launch; says so while it looks', async () => {
+    const wrapper = mountPicker();
+    expect(wrapper.get('[data-testid="turn-failure-picker-loading"]').text()).toBe('Looking for models that can run now…');
+    await flushPromises();
+    expect(runtimes).toHaveBeenCalledExactlyOnceWith({ force: true });
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith('agent-def-1', FAILED);
+    expect(wrapper.find('[data-testid="turn-failure-picker-loading"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('shows the Model row with the suggestion preselected and the "Suggested" pill; Switch and continue is ready', async () => {
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-model-row"]').text()).toContain('Model');
+    // Claude Agent SDK models are named by their identifier (the product's label policy).
+    expect(wrapper.get('[data-test="chat-model-trigger"]').text()).toContain('sonnet');
+    expect(wrapper.get('[data-testid="turn-failure-suggested-chip"]').text()).toBe('Suggested');
+    expect(wrapper.get('[data-testid="turn-failure-picker-explain"]').text()).toBe('Switches this run to the model you pick, then continues the failed turn.');
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('Switch and continue sends the preselected model once; Cancel closes without sending', async () => {
+    const wrapper = mountPicker();
+    await flushPromises();
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(wrapper.emitted('submit')).toEqual([[{ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' }]]);
+    await wrapper.get('[data-testid="turn-failure-picker-cancel"]').trigger('click');
+    expect(wrapper.emitted('cancel')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('with no suggestion the trigger asks to choose a model and Switch and continue stays disabled until a pick', async () => {
+    suggestion.mockResolvedValue(null);
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.get('[data-test="chat-model-trigger"]').text()).toMatch(/^Choose/);
+    expect(wrapper.find('[data-testid="turn-failure-suggested-chip"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('a suggestion that is not among the models that can run now is not preselected (never the failed or a blocked model)', async () => {
+    suggestion.mockResolvedValue(FAILED);
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.get('[data-test="chat-model-trigger"]').text()).toMatch(/^Choose/);
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('a pick from the menu is what Switch and continue sends; the pill shows only on the suggested model', async () => {
+    const wrapper = mountPicker();
+    await flushPromises();
+    await wrapper.get('[data-test="chat-model-trigger"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-test="chat-runtime-codex_app_server"]').trigger('click');
+    await flushPromises();
+    const rows = wrapper.findAll('[role="menuitemradio"]');
+    expect(rows).toHaveLength(1);
+    await rows[0]!.trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-suggested-chip"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(wrapper.emitted('submit')).toEqual([[{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.4' }]]);
+    wrapper.unmount();
+  });
+
+  it('nothing can run now: the empty text in place of the Model row, and Switch and continue is disabled', async () => {
+    runtimes.mockResolvedValue({ checkedAt: 'x', agentRuntimes: [{ ...REPORT.agentRuntimes[0]!, models: [{ id: 'gpt-5.5', name: 'GPT 5.5' }] }] });
+    suggestion.mockResolvedValue(null);
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-picker-empty"]').text()).toBe('No other model can run now; continue after the reset.');
+    expect(wrapper.find('[data-testid="turn-failure-model-row"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="turn-failure-picker-submit"]').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('a node that cannot answer is the empty state too (nothing is offered that is not known to run)', async () => {
+    runtimes.mockResolvedValue(null);
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="turn-failure-picker-empty"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('while the switch is sent: "Switching…", busy, and neither button can be used', async () => {
+    const wrapper = mountPicker(true);
+    await flushPromises();
+    const submit = wrapper.get('[data-testid="turn-failure-picker-submit"]');
+    expect(submit.text()).toBe('Switching…');
+    expect(submit.attributes('aria-busy')).toBe('true');
+    expect(submit.attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-testid="turn-failure-picker-cancel"]').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('is a group named "Switch model and continue"', async () => {
+    const wrapper = mountPicker();
+    await flushPromises();
+    expect(wrapper.get('[data-testid="turn-failure-picker"]').attributes('role')).toBe('group');
+    expect(wrapper.get('[data-testid="turn-failure-picker"]').attributes('aria-label')).toBe('Switch model and continue');
+    wrapper.unmount();
+  });
+});

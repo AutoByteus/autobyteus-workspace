@@ -203,6 +203,7 @@ export const buildRunHistoryTreeNodes = (params: {
     };
     state: {
       currentStatus: AgentStatus;
+      lastTurnFailed: boolean;
       conversation: Conversation;
       pendingMessages: readonly UserMessage[];
     };
@@ -237,6 +238,7 @@ export const buildRunHistoryTreeNodes = (params: {
           ...run,
           lastActivityAt: run.createdAt,
           currentStatus,
+          lastTurnFailed: run.lastTurnFailed === true,
           lastKnownStatus,
         };
       }),
@@ -276,6 +278,7 @@ export const buildRunHistoryTreeNodes = (params: {
         conversation.createdAt ||
         new Date().toISOString(),
       currentStatus,
+      lastTurnFailed: context.state.lastTurnFailed === true,
       lastKnownStatus,
       isActive,
       source: runId.startsWith(DRAFT_RUN_ID_PREFIX) ? 'draft' : 'local',

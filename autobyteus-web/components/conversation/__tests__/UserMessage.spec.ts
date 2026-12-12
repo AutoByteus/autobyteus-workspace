@@ -203,6 +203,19 @@ describe('UserMessage', () => {
     expect(wrapper.text()).toContain('Just text');
   });
 
+  // autobyteus-83 REQ-011: the next message typed after a Settings switch carried the hand-over; the row shows what was typed.
+  it('shows the message as typed, with the hand-over it carried under "Show the full message"; a message without one has no toggle', () => {
+    const HANDOVER = '[Platform notice — runtime changed]\n\nYour earlier work is in the journals.';
+    const mountMessage = (preface?: string) => mount(UserMessage, {
+      props: { message: { type: 'user', text: 'Carry on.', timestamp: new Date(), contextFilePaths: [], ...(preface ? { preface } : {}) } },
+      global: { mocks: { $t: (key: string) => key } },
+    });
+    const withPreface = mountMessage(HANDOVER);
+    expect(withPreface.text()).toContain('Carry on.');
+    expect(withPreface.get('[data-testid="full-message-text"]').text()).toBe(`${HANDOVER}\n\nCarry on.`);
+    expect(mountMessage().find('[data-testid="full-message"]').exists()).toBe(false);
+  });
+
   it('shapes a message with a very long unbroken run cheaply, and leaves prose as it is (autobyteus-358 DS-007)', () => {
     const token = 'QmFzZTY0'.repeat(200);
     const long = mount(UserMessage, { props: { message: { type: 'user', text: `Decode ${token}`, timestamp: new Date() } as any },

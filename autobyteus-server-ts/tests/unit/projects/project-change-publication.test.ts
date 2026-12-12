@@ -37,7 +37,7 @@ describe("Projects change publication (Publication Contract, services)", () => {
     const service = new ProjectTaskService({ ...NO_RUN_SIDE_TASK_PORTS, store, adHocTasks: new AdHocTaskStore(adHocLayout), contextStore: new ProjectTaskContextStore(layout),
       requestRelease: (releases = trackReleases()).request,
       taskExecutionResources: resources,
-      changes: publisher, workerStatus: () => liveStatus });
+      changes: publisher, workerStatus: () => liveStatus, workerFailure: () => false });
     records = createRunTaskRecords(resources, publisher);
     publisher.bind({
       readProject: (projectId) => projects.getProject(projectId),
@@ -106,7 +106,7 @@ describe("Projects change publication (Publication Contract, services)", () => {
     records.statusChanged(worker);
     liveStatus = "running";
     await publisher.idle();
-    expect(emitted).toEqual([{ type: "task_worker_status", scope: { kind: "project", projectId }, taskId, status: "running" }]);
+    expect(emitted).toEqual([{ type: "task_worker_status", scope: { kind: "project", projectId }, taskId, status: "running", lastTurnFailed: false }]);
   });
 
   it("status changes are published only for a Task's root (its latest assignment), never for helpers or older roots", async () => {
@@ -119,7 +119,7 @@ describe("Projects change publication (Publication Contract, services)", () => {
     expect(emitted).toEqual([]);
     records.statusChanged({ agentRunId: "first" });
     await publisher.idle();
-    expect(emitted).toEqual([{ type: "task_worker_status", scope: { kind: "no_project" }, taskId, status: "idle" }]);
+    expect(emitted).toEqual([{ type: "task_worker_status", scope: { kind: "no_project" }, taskId, status: "idle", lastTurnFailed: false }]);
   });
 
   it("Temp tasks: creation, DONE and deletion with their chat are published in the no-project scope (AC-019..021)", async () => {

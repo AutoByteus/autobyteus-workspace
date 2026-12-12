@@ -1,0 +1,45 @@
+# IMP-21 mobile-demo-default-probes
+# command:  (cd autobyteus-web && env -u NODE_ENV pnpm test:e2e:mobile-demo)
+# commit:   47653034fd (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T06:10:23Z .. 2026-12-11T06:32:36Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-21-mobile-demo-default-probes.full.log (379 lines; not committed, excerpt below)
+
+> autobyteus@1.5.16-beta.3 test:e2e:mobile-demo /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-web
+> node tests/e2e/mobile-demo-crawl-probe.mjs && node tests/e2e/mobile-demo-sheets-probe.mjs && node tests/e2e/mobile-demo-upload-probe.mjs && node tests/e2e/mobile-demo-final-probe.mjs
+mobile-demo-crawl iphone-440x956: 18 findings, 0 errors
+mobile-demo-crawl ipad-portrait-820x1180: 18 findings, 0 errors
+mobile-demo-crawl ipad-landscape-1180x820: 11 findings, 0 errors
+ "findings": [
+ "errors": []
+ "findings": [
+ "errors": []
+ "findings": [
+ "errors": []
+...
+    "k_manager_a069f2b0\". When you finish, or need something you can't get yourself, tell that agent using send_message_to wi"
+   ]
+  },
+  {
+   "where": "run 1:support team",
+   "words": [
+    "can't"
+   ],
+   "context": [
+    "k_manager_a069f2b0\". When you finish, or need something you can't get yourself, tell that agent using send_message_to wi"
+   ]
+  },
+  {
+   "where": "run 2:triage lead",
+   "words": [
+    "can't"
+   ],
+   "context": [
+    "k_manager_a069f2b0\". When you finish, or need something you can't get yourself, tell that agent using send_message_to wi"
+   ]
+  }
+ ],
+ "errors": []
+}
+ ELIFECYCLE  Command failed with exit code 1.

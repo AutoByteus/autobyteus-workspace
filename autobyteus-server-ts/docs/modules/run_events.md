@@ -70,7 +70,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
   - It is read by delegation's launch check (`launch-preferences/launch-fallback-ports.ts`), only while Model Routing is on for that delegation, and by the fallback candidates.
 - `src/run-events/listeners/usage-limit-switch-listener.ts`: `UsageLimitSwitchListener` (DS-003).
   - It reads the Model Routing switch at each event (it may have been turned off since the event), and skips a run that is no longer live.
-  - It chooses (`FallbackChooser`), then has the run's root switch it (`RunRuntimeSwitcher`, `agent-collaboration/execution/services/run-runtime-switcher.ts`), with the failed launch as `from`.
+  - It chooses (`FallbackChooser`), then has the run's root switch it (`LiveAgentRoots`, `agent-collaboration/execution/services/live-agent-roots.ts`), with the failed launch as `from`.
   - A root that finds the agent still in its turn is asked once more after the run's next idle status.
   - Every outcome is recorded (C-2), except `already_switched`.
   - With nothing usable (R-17 makes that the only no-fallback case), the run stays in Error and shows one notice from `system.usage_limit` (R-18): "Usage limits reached: Codex App Server until Nov 27, 09:00 UTC. No other runtime can run now. Choose one in the run's Settings to continue." Every exhausted runtime is named, with "for about an hour" when its reset is unknown.
@@ -81,7 +81,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
 The automatic switch is its own operation, never the person's Settings Save; its checks and texts are its own.
 
 - **Agent root:** `StandaloneAgentRunRoot.switchAgentRuntime`, in its gate. In order:
-  1. `StandaloneAutomaticRuntimeSwitch.check` (agent-execution/services) decides. `already_switched` when the run is no longer on the failed launch or a switch is pending (R-12, the run's own state, so it holds across a restart). A refusal for an archived run, a missing record or a model that can't run.
+  1. `StandaloneInPlaceRuntimeSwitch.check` (agent-execution/services) decides. `already_switched` when the run is no longer on the failed launch or a switch is pending (R-12, the run's own state, so it holds across a restart). A refusal for an archived run, a missing record or a model that can't run.
   2. The quiet stop.
   3. The commit (`commitRunRuntimeSwitch` with the pending switch and its cause), in the run's transition lane.
   4. The root sets its own inherited launch from the committed metadata (R-15). The launch records who chose it as its source (R-19: `model_router`, `agent_history` or `node_fallback`; a person's Save records `settings`).
@@ -98,19 +98,71 @@ The automatic switch is its own operation, never the person's Settings Save; its
 ## What the person and the agent see
 
 - **The marker row** is rendered from the pending switch's stored `cause`: "Codex App Server usage limit reached (resets Nov 27, 09:00 UTC) — switched to Claude Agent SDK (opus). Chosen by the Model Router: <reason>." The history version ends "Chosen from this agent's history.", the node fallback's "Chosen by the node." (R-7, R-17).
-- **The continue notice** (R-9, R-10): "Continue the task where you left off."
+- **The continue notice** (R-9, R-10): "Continue the task where it was left off." (autobyteus-83: one sentence, shared with the person's Continue,
+  `agent-execution/domain/continue-notice-text.ts`).
   - It is an ordinary SYSTEM input, so the hand-over preface combines into it on the same turn.
   - It is tagged `present_as_notice` (autobyteus-ts), so memory records it as a notice from `system.usage_limit`, never as a user message.
   - The run publishes that notice once it is forwarded, through `presentAsNoticePostOptions`
     (`agent-execution/input/post-as-notice.ts`), the one "show the notice once forwarded" of every input presented as a notice
     (a delegation's work packet uses it too, autobyteus-677), with the input's own `message_id` and the turn it went into.
   - The failed input is not sent again; the hand-over's work journal carries it.
-- An error is a live row only, as for every run. After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
+- A turn that ends in an error with no answer is one failure that stays (autobyteus-83, below). After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
+
+## A failed turn: the failure, the card, Continue (autobyteus-83)
+
+A turn that ends with an error and without an answer is one **failure**. It is stored, shown as one card at that turn live and
+after a reload, and the person can continue it.
+
+- **One failure per turn.** `LifecycleStatusEventTransformer` publishes `TURN_FAILED` (`agent-execution/events/processors/lifecycle-status/agent-turn-failures.ts`)
+  before the `ERROR` that ends the turn (Codex sends three errors for one turn: the turn's one failure, then the errors). It carries the runtime's
+  message (redacted as for `ERROR`), the code, `error_kind` (`usage_limit` or null; a limit classified later updates the same failure), and the
+  runtime and model the turn ran on. `status` is unchanged by it: a live agent in `error` is as before.
+- **A record of the run's raw traces** (SR-009..SR-011). A failed turn is a `turn_failure` raw trace (`autobyteus-ts/memory/turn-failure-trace.ts`):
+  the message, the code, `error_kind`, and the runtime and model the turn ran on, with the event's time. It is written only by
+  `AgentRunMemoryRecorder`, in the run's own queue: for Codex and Claude the accumulator first writes the turn's segments and then the record
+  (`ExternalRuntimeMemoryWriter.appendTurnFailure`, the one place the shape is built); for a native run a failure-only listener appends it to the
+  native file after the records the native runtime wrote. A later classification (`usage_limit`) appends a second record for the same turn; a reader
+  takes the latest. Nothing is stored beside the traces: there is no `turn_failures.jsonl`, no separate recorder or store.
+- **Facts by turn id, read from the end.** `turn-failure-records.ts` is the one reader and holds no state. Through `RunMemoryFileStore`'s backward
+  scans only (the active file, then the complete archive segments newest to oldest, no size cap) it answers: the *latest turn* is the turn of the last
+  record that is not a `turn_failure`, a runtime-switch marker (turn id `runtime_switch`) or a `system_instruction`; the *open failure* is that turn's
+  latest `turn_failure`; a failed turn is *continued* when the turn after it has a continue sender's notice (`system.failed_turn_continue` or
+  `system.usage_limit`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
+  turn's fields only; it never reopens it. History folds the records by turn id and replays one `TURN_FAILED` in the failed turn's group, so a live
+  view and a reloaded one show the same card (`turn-failure-replay-placement.ts`).
+- **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a
+  client (`turnFailedOf(status, memoryDir)`): a live agent answers it with `status === "error"` (restored at attach from the traces after a restart), a not-live agent's carrier reads its traces, lazily
+  (`flagOnFirstRead`: the running-agents recorder and the liveness readers ask for `status` only). A run's own status payload (`AgentRun`, in `agent-execution/domain`)
+  reads no file: its lifecycle state holds the open failure (declared by the failure, cleared by a newer turn, restored at attach), so `last_turn_failed` is that on `offline`
+  and `status === "error"` otherwise (`agent-execution/domain` does not import the reader). **`status` itself is never changed: `offline` means
+  not live, everywhere.** The clients show Error where `status` is `offline` and `last_turn_failed` is true. A stopped Org's rows read it from the run status
+  feed, whose offline list of an Org run is its tree's agents (`RunOwnAgentsReader.orgUnitAgentsOf`: a direct agent in its own unit run, a Team unit's members in
+  the Team run, each with the folder that unit run's listing gives; `compositions/run-status-agents.ts`). The delegation census lists none for an Org container
+  (its units' agents belong to their own runs), so the feed does not take its list from there.
+- **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
+  before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
+- **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`).
+  **One owner of "admit and restore an input to agent X" per root kind: the message path's own.** Each stream's handler admits the Continue and restores the root as
+  it does for `SEND_MESSAGE` (the agent stream: `inputRefusal`, then the manager's `resolveRoot`, which restores a stopped run without readying its agent;
+  the Team stream: `admitForInput`, the one fence-restore-view admission a message with `@` mentions and a Continue each pass once; the Org stream: the Org,
+  then `LiveAgentOrgContainer.unitRootOf(agentRunId, { restore: true })`, the one owner of the unit's root that a command, an `@` mention and a Continue all
+  take). The root it got is bound to the agent by the one per-kind translation (`compositions/live-agent-root-of.ts`, `agentInputTargetOf`, which shares its
+  post and switch with Model Routing's `liveAgentRootOf`) as an `AgentInputTarget` (`{agentRunId, memoryDir, postNotice, switchAgentRuntime}`) the handler
+  passes to `continueTurn({ target, turnId, switchTo })`; the handlers receive that binder (`compositions/failed-turn-continuation-composition.ts`) and import
+  nothing from `compositions`. **Delivery uses the root the restore returned, not a second lookup of a live root:** `LiveAgentRoots` (which finds an agent only in
+  a live root, by `placeOf`) stays Model Routing's alone. The continuation claims the failure (naming the folder the target carries: a Team member or Org
+  unit that has not started has no recorder yet; a standalone run's and an Org agent unit's folder is the run's stored one, a Team member's the root's
+  placement) and posts one SYSTEM continue notice (`sender_id` `system.failed_turn_continue`, shown as "Continued after an error") through the target; with a
+  picked model it has the target's root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a
+  `CONTINUE_TURN_RESULT` to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`,
+  `switch_refused`, `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
+- **Native keeps the input.** When a native LLM call fails, the turn's accepted input stays in the working context (its text; its media is dropped,
+  because the runtime cannot tell a refused image from a usage limit), so Continue has something to continue from.
 
 ## Tests
 
 - `tests/unit/run-events/`: hub and log retention, exhaustion view, detector, switch listener.
-- `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts`.
+- `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-in-place-runtime-switch.test.ts`.
 - `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/agent-stream-sequence.test.ts` (AR-012).
 - Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-01 … UL-15, `RUN_USAGE_LIMIT_SWITCH_E2E=1`; Model Routing on with no router set, off in UL-07/UL-13, the router answering in UL-03 and timing out in UL-14; the node's `.env` keeps a stored `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED=false` for every case, listed as a custom setting in UL-15; UL-16, a live Claude router answering a real switch request, also needs `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and `AUTOBYTEUS_TEST_VAULT`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (ULP-01, `RUN_USAGE_LIMIT_PEER_E2E=1`).
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).

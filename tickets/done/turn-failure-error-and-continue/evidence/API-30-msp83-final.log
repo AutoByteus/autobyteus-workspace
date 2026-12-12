@@ -1,0 +1,19 @@
+# Case: API-30..API-33 (MSP-83-1..6), final run (stdout)
+# Command: see API-30-msp83-final.json
+# Commit: 5ada810fc6
+# Date: 2026-12-11
+
+[mobile-shell] MSP-83-1 …
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 …
+[mobile-shell] MSP-83-2 Fail: the Team's own row, collapsed, reads Error while a member's failure is open (SR-008 walk 1, VIS-016, UXJ-001); everything else in this case held
+[mobile-shell] MSP-83-3 …
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 …
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 …
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 …
+[mobile-shell] MSP-83-6 Pass
+mobile-shell probe: Fail
+exit=1

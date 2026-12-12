@@ -420,6 +420,18 @@ rewritten). Whole-file replacements of the active log, archive segments, the
 manifest and the snapshots go through `replaceFileDurably` (temp write, file
 sync, rename, folder sync). Individual appends are not synced.
 
+The same rule has a backward scan (`scanJsonlRecordsFromEnd`, exposed by `RunMemoryFileStore` as
+`scanActiveRawTracesFromEnd` and `scanCompleteArchiveSegmentFromEnd`): read-only, in 64 KiB chunks from the end,
+visiting complete records last first until the visitor stops it; a line split across a chunk edge is joined before
+it is parsed, a damaged end is skipped as `readLastJsonlRecord` does, and damage before it ends the scan. A reader that
+needs only a file's newest facts (the server's failed-turn reader) uses it instead of reading the whole file.
+
+A failed turn is a raw trace of type `turn_failure` (`src/memory/turn-failure-trace.ts`; autobyteus-83): the error
+message as content, plus `error_code`, `error_kind`, `runtime_kind` and `llm_model_identifier` that only this trace
+type carries. The server's memory recorder writes it after the turn's own records, and a later usage-limit
+classification appends a second record of the same turn. The native request builder never reads it: a working-context
+message comes from inputs and answers, not from raw trace types.
+
 Provider-native assistant-turn metadata (`provider_native_assistant_turn`, for
 example Anthropic's ordered text/thinking/redacted-thinking/`tool_use` blocks)
 remains private working context. Memory stores it as an opaque provider-tagged
@@ -613,6 +625,10 @@ validates it; a message stored before `notice_id` reads `noticeId: null`). The c
   notice's one id, the same as on its published notice; autobyteus-526), then the `user` trace with
   `original_content` (attachments unchanged). A notice-only input
   (`original_content: null`) writes only the system trace.
+- **Shown preface** (autobyteus-83 REQ-011). When the preface has `recordAsNotice: false` (the notice is not its own row; today
+  the runtime hand-over) and the input has content, the notice text is kept on the input's own trace as the optional `preface`
+  (`RawTraceItem.preface`, serialized as `preface`, only on `user` and `system_task_notification` traces; a trace without it reads
+  as before): `prefaceShownWithInput` is the one rule for the native and the external-runtime writers. Nothing is migrated.
 - **Turn linkage.** Both trace IDs are recorded on the `AgentTurn`
   (`recordInputRawTraceIds`). `llm-phase` passes them to
   `LLMRequestAssembler.prepareRequest` as explicit `rawTraceIds`. They are not

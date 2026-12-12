@@ -96,13 +96,42 @@ describe.each(Object.values(HISTORIES).map((build) => [build().name, build] as c
     const scrolled = opened.scrolled.rows;
     // A history longer than its window is read in pages; one that fits has none.
     expect(opened.pageCount > 0).toBe(opened.hadEarlier);
-    expect(opened.hadEarlier).toBe(name !== 'H-mixed' && name !== 'H-queued');
+    expect(opened.hadEarlier).toBe(name !== 'H-mixed' && name !== 'H-queued' && name !== 'H-failed');
     expect(show(scrolled.slice(scrolled.length - opened.view.rows.length))).toEqual(show(opened.view.rows));
     // And it holds the whole history: every input, tool call and notice of the history, once each, in its order.
     expect(scrolled.filter((row) => row[0] === 'user' || row[0] === 'inter_agent').map((row) => row[2]))
       .toEqual(inputTexts(history));
     expect(scrolled.filter((row) => row[0] === 'tool').map((row) => row[3]!.split(':')[0])).toEqual(toolCalls(history));
     expect(scrolled.filter((row) => row[0] === 'notice').map((row) => row[2])).toEqual(noticeTexts(history));
+  });
+});
+
+describe('failed turns (H-failed, autobyteus-83)', () => {
+  // The three failures of the history, each at its own turn: turn-2 and turn-5 end at once after their output, turn-4 holds a
+  // provider compaction before its last text.
+  const FAILED_TURNS = ['turn-2', 'turn-4', 'turn-5'];
+
+  it('every way of opening shows each failure once, as one card at its turn, after that turn\'s output and before the next input', async () => {
+    const history = HISTORIES.hFailed();
+    const views = [
+      ['E2 stopped run opened', (await openStoppedRun(history, setClock)).view.rows],
+      ['E6 scrolled to the beginning', (await openStoppedRun(history, setClock)).scrolled.rows],
+      ['E1 live from the start', (await followAgentStream(history, 0, setClock)).rows],
+      ['E3 opened mid-turn, before the first failure', (await followAgentStream(history, history.cuts.midTurn, setClock)).rows],
+      ['E4 Team member opened at a boundary', (await openRootMember(history, 'agent_team', history.cuts.boundary, setClock)).rows],
+    ] as const;
+    for (const [title, rows] of views) {
+      setActivePinia(createPinia());
+      expect(rows.filter((row) => row[0] === 'failure').map((row) => row[4]), `${title}: the cards`).toEqual(FAILED_TURNS);
+      expect(rows.filter((row) => row[0] === 'error'), `${title}: a failure shows no error row of its own`).toEqual([]);
+      for (const turn of FAILED_TURNS) {
+        const own = rows.map((row, index) => [row, index] as const).filter(([row]) => row[4] === turn && row[0] !== 'failure');
+        const card = rows.findIndex((row) => row[0] === 'failure' && row[4] === turn);
+        // Everything the turn did comes before its card; the next row after the card is the next turn's input (or the end).
+        expect(own.every(([, index]) => index < card), `${title}: ${turn}'s output precedes its card`).toBe(true);
+        expect(['user', undefined], `${title}: ${turn}'s card is followed by the next input`).toContain(rows[card + 1]?.[0]);
+      }
+    }
   });
 });
 

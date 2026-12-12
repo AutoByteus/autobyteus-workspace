@@ -1,0 +1,38 @@
+# IMP-11 web-nuxt-suite
+# command:  (cd autobyteus-web && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp NUXT_TEST=true node_modules/.bin/vitest run --maxWorkers=2 --no-watch)
+# commit:   aec61ee5c5 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T04:57:58Z .. 2026-12-11T05:49:51Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-11-web-nuxt-suite.full.log (52669 lines; not committed, excerpt below)
+
+ FAIL  tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts [ tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts ]
+ Test Files  1 failed | 878 passed | 1 skipped (880)
+      Tests  6975 passed | 3 skipped (6978)
+   Duration  3106.79s (transform 53.35s, setup 4472.30s, collect 185.55s, tests 109.97s, environment 852.59s, prepare 385.02s)
+...
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts [ tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts ]
+Error: Failed to resolve import "autobyteus-ts/agent/sender-type.js" from "../autobyteus-server-ts/src/agent-execution/input/agent-run-compaction-recovery.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue/autobyteus-server-ts/src/agent-execution/input/agent-run-compaction-recovery.ts:1:27
+  1  |  import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+     |                              ^
+  2  |  const same = (a, b) => a?.operationId === b?.operationId && a?.failureEpoch === b?.failureEpoch;
+  3  |  export class AgentRunCompactionRecovery {
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 878 passed | 1 skipped (880)
+      Tests  6975 passed | 3 skipped (6978)
+   Start at  04:58:04
+   Duration  3106.79s (transform 53.35s, setup 4472.30s, collect 185.55s, tests 109.97s, environment 852.59s, prepare 385.02s)

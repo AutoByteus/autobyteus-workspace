@@ -45,7 +45,7 @@ export interface TeamAgentExecutionLocation {
  * A frame the Team's view folds into a member's context (autobyteus-688 C-6): its status, or an error the Team's stream
  * answered for it. Its conversation is its own stream's.
  */
-export type TeamAgentStreamMessage = Extract<TeamStreamServerMessage, { type: 'AGENT_STATUS' | 'ERROR' }>;
+export type TeamAgentStreamMessage = Extract<TeamStreamServerMessage, { type: 'AGENT_STATUS' | 'ERROR' | 'CONTINUE_TURN_RESULT' }>;
 
 export type TeamExecutionEffect =
   | Readonly<{ kind: 'dispatch_agent'; agentRunId: string; message: TeamAgentStreamMessage }>

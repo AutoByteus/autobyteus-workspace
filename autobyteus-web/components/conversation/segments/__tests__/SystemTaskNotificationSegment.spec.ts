@@ -243,7 +243,7 @@ describe('SystemTaskNotificationSegment', () => {
       ['skill', 'system.skill_update_notifier', notice('[Platform notice — skill updated]', 'Your skill package `x` has been updated.'), 'skillUpdated'],
       ['tools', 'system.tool_list_update_notifier', notice('[Platform notice — tools updated]', 'Your tools changed. Now available: search.'), 'toolsUpdated'],
       ['runtime change', 'system.runtime_handover', 'Agent runtime changed from A to B.', 'runtimeChanged'],
-      ['usage-limit continue notice (autobyteus-646)', 'system.usage_limit', 'Continue the task where you left off.', 'runtimeChanged'],
+      ['usage-limit continue notice (autobyteus-646)', 'system.usage_limit', 'Continue the task where it was left off.', 'runtimeChanged'],
       ['background tasks', 'system.background_task_notifier', notice('[Platform notice — background tasks finished]', 'build (completed, 3s)'), 'backgroundTasksFinished'],
       ['background tasks, replayed', 'system', notice('[Platform notice — background tasks finished]', 'build (completed, 3s)'), 'backgroundTasksFinished'],
       ['task notice', 'system_task_runner', 'You have a new task.\n\nTask ID: task_0001', 'platformNotice'],
@@ -289,3 +289,22 @@ describe('SystemTaskNotificationSegment', () => {
   });
 });
 
+
+describe('SystemTaskNotificationSegment: Show the full message (autobyteus-83 REQ-011)', () => {
+  const HANDOVER = '[Platform notice — runtime changed]\n\nYour earlier work is in the journals.';
+  const mountWith = (preface?: string) => mount(SystemTaskNotificationSegment, { props: { segment: {
+    type: 'system_task_notification', senderId: 'system.failed_turn_continue', content: 'Continue the task where it was left off.',
+    messageId: 'n1', ...(preface ? { preface } : {}) } } });
+
+  it('offers the preface, a blank line, then the notice\'s text, under the unchanged row', () => {
+    const wrapper = mountWith(HANDOVER);
+    expect(wrapper.get('[data-testid="system-task-notification-body"]').text()).toBe('Continue the task where it was left off.');
+    expect(wrapper.get('[data-testid="full-message-toggle"]').text()).toBe('Show the full message');
+    expect(wrapper.get('[data-testid="full-message-text"]').text())
+      .toBe(`${HANDOVER}\n\nContinue the task where it was left off.`);
+  });
+
+  it('offers nothing on a notice without a preface (a plain Continue)', () => {
+    expect(mountWith().find('[data-testid="full-message"]').exists()).toBe(false);
+  });
+});

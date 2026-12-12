@@ -260,6 +260,22 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   snapshots, file changes, context files and its Work Journal
   ([Collaboration Model § 3](autobyteus-server-ts/docs/design/collaboration_model.md)).
   It is not a global knowledge base.
+- **Failed turn** (autobyteus-83): a turn that ended with an error and without
+  an answer. It is one failure (the runtime's message, whether it is a usage
+  limit, the runtime and model it ran on), kept as a `turn_failure` record in the
+  run's own raw traces, shown as one card at the turn, live and after a reload.
+  The run's **Error** status shows for it while the failure is open, also on a
+  stopped run (`last_turn_failed` beside `status`; `status: offline` still means
+  not live). **Continue** on the card posts the notice "Continue the task where
+  it was left off." (shown as "Continued after an error") and starts a new turn;
+  "Switch model" switches the run's model first. One failure has one continue.
+- **Shown preface** (autobyteus-83): the runtime hand-over text an agent read in
+  front of an input, kept on that input's row (`preface`, live, stored and
+  replayed) when the hand-over has no row of its own. The row shows only what was
+  typed (or the notice sentence); "Show the full message" opens the preface, a
+  blank line, then the row's text. Rows that can carry it: the continue row after
+  a switch, Model Routing's continue row, the person's message after a Settings
+  switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
   the reusable knowledge it learns, `<memory>/semantic/<definition folder
   name>/` on the node (the URI-encoded agent definition ID, or, for an ID too

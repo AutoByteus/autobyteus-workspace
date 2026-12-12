@@ -36,6 +36,19 @@ export const createTeamInterruptMessage = (input: {
   payload: Object.freeze({ command_id: input.commandId, agent_run_id: runId(input.agentRunId) }),
 });
 
+export const createTeamContinueTurnMessage = (input: {
+  agentRunId: string;
+  turnId: string;
+  switchTo: { runtime_kind: string; llm_model_identifier: string } | null;
+}): TeamStreamClientMessage => Object.freeze({
+  type: 'CONTINUE_TURN',
+  payload: Object.freeze({
+    agent_run_id: runId(input.agentRunId),
+    turn_id: input.turnId,
+    switch_to: input.switchTo ? Object.freeze({ ...input.switchTo }) : null,
+  }),
+});
+
 export const createTeamToolDecisionMessage = (input: {
   decision: 'APPROVE_TOOL' | 'DENY_TOOL';
   invocationId: string;

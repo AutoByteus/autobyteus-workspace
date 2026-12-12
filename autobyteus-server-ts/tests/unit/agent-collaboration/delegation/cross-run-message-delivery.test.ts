@@ -68,7 +68,7 @@ const harness = async () => {
   const peerNotices = { changed: vi.fn(async (_peerRun: unknown): Promise<{ confirmed: true } | { confirmed: false; code: string; message: string }> => ({ confirmed: true })) };
   const delivery = new CrossRunMessageDelivery({ tree: () => tree, tasks: () => tasks, senderRoot: (r) => senderRoot(r) as never, senderAddress: async () => null, runFiles, restorability,
     receiverRoot: async (r) => { restored(r); await beforeReceive.hook(); return receiverRoot(r); },
-    runningAgents: { rootOf: (agentRunId) => { const root = running.get(agentRunId); return root ? { root, status: { agentRunId, status: "idle", backgroundTasksRunning: 0 } } : null; } },
+    runningAgents: { rootOf: (agentRunId) => { const root = running.get(agentRunId); return root ? { root, status: { agentRunId, status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false } } : null; } },
     activeReceiverRoot: (r) => receiverRoot(r), peerNotices });
   const send = (from: RootExecutionIdentity, sender: string, target: string) => delivery.route({ sender: agent(from, sender), senderDisplayName: sender,
     targetAgentRunId: target, content: "hello", messageType: "agent_message", referenceFiles: [] });

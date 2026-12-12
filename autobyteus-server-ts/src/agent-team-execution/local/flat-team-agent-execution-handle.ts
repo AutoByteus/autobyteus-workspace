@@ -13,7 +13,7 @@ import type {
   RetainedAgentExecutionControl,
 } from "../../agent-collaboration/execution/domain/configured-agent-execution.js";
 import type { AgentRunMemoryPlacement } from "../../agent-memory/domain/agent-run-memory-placement.js";
-import type { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
+import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
 import { platformBindingChangeExecution } from "../../agent-collaboration/execution/domain/collaboration-agent-platform-binding.js";
 import {
   createCollaborationMemberExecutionIdentity,
@@ -21,11 +21,12 @@ import {
   type CollaborationMemberExecutionIdentity,
 } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { PreparedLocalExecutionTermination } from "../../agent-collaboration/execution/domain/prepared-local-execution-termination.js";
-import { createTeamAgentStatusSnapshot } from "../domain/team-agent-status.js";
+import { createTeamAgentStatusDetails, createTeamAgentStatusSnapshot } from "../domain/team-agent-status.js";
 import type { TeamRunAgentNode } from "../domain/team-run-config.js";
 import type { TeamRunContext } from "../domain/team-run-context.js";
 import type { FlatAgentExecutionContext, ConfiguredMemberActivationMode, FlatTeamExecutionContext } from "../local/flat-team-execution-context.js";
 import type { FlatTeamExecutionCallbacks } from "./flat-team-execution-callbacks.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 
 /** Root-neutral local adapter for one Agent execution inside a concrete TeamRun. */
 export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionControl {
@@ -58,11 +59,18 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
   getInputStateSnapshots() { return this.handle?.getInputStateSnapshots() ?? []; }
   getLeafAgentStatusSnapshots() {
     const status = this.handle?.getStatusSnapshot();
+    // The open-failure flag is read when a client path asks for it (a not-live member's is a file read); the liveness
+    // readers of these snapshots ask for `status` only. Fields are named, not spread: a spread would read the flag now.
     return [createTeamAgentStatusSnapshot({
       execution: this.identity(),
-      details: status ? { ...status.details, toolName: null, errorDetails: null } : {
-        status: "offline", backgroundTasksRunning: 0, trigger: null, toolName: null, errorMessage: null, errorDetails: null, recoverableBlock: null,
-      },
+      details: createTeamAgentStatusDetails(status ? {
+        status: status.details.status, backgroundTasksRunning: status.details.backgroundTasksRunning,
+        lastTurnFailed: () => status.details.lastTurnFailed, trigger: status.details.trigger,
+        errorMessage: status.details.errorMessage, recoverableBlock: status.details.recoverableBlock,
+      } : {
+        // No execution yet: offline (liveness); its latest failure may still be open in its file (autobyteus-83).
+        status: "offline", backgroundTasksRunning: 0, lastTurnFailed: () => turnFailedOf("offline", this.memoryDir()),
+      }),
     })];
   }
   async getOrCreateAgentRun(): Promise<AgentRun> { return (await this.getHandle()).getOrCreateAgentRun(); }
@@ -216,6 +224,11 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     });
     this.handle = handle;
     return handle;
+  }
+
+  /** This member's memory directory: where its traces and its failed turns are kept. */
+  private memoryDir(): string {
+    return (this.options.memoryLocator ?? new AgentRunMemoryLocator()).getMemoryDir(this.options.memoryPlacement, this.context.agentRunId);
   }
 
   private identity(): CollaborationMemberExecutionIdentity {

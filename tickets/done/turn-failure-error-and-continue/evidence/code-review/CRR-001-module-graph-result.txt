@@ -1,0 +1,21 @@
+b1.json files 2318 edges 747
+h1.json files 2331 edges 749
+#### depth 1
+== two-way pairs base 82 head 82
+== NEW two-way pairs
+== REMOVED two-way pairs
+== SCC sizes base [ 88 ] head [ 88 ]
+== modules entering a cycle
+== modules leaving a cycle
+b2.json files 2318 edges 1899
+h2.json files 2331 edges 1921
+#### depth 2
+== two-way pairs base 114 head 116
+== NEW two-way pairs
+agent-collaboration/execution <-> agent-execution/turn-failures
+agent-execution/domain <-> agent-execution/turn-failures
+== REMOVED two-way pairs
+== SCC sizes base [ 240 ] head [ 241 ]
+== modules entering a cycle
+agent-execution/turn-failures
+== modules leaving a cycle

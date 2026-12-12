@@ -241,6 +241,7 @@ vi.mock("autobyteus-ts/tools/file/workspace-path-utils.js", () => ({
 
 import { startStandaloneApplicationHost } from "../../../src/standalone-application-host/start-standalone-application-host.js";
 import { CustomLlmProviderStore } from "../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
+import { AgentRunMemoryRecorder } from "../../../src/agent-memory/services/agent-run-memory-recorder.js";
 
 const status = (
   migrationId: string,
@@ -346,6 +347,8 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     });
     expect(mocks.createProcessRunSupervisor).toHaveBeenCalledWith({
       memoryDir: "/tmp/standalone-lifecycle/memory",
+      // The host records its application runs' traces, their failed turns among them, with its own memory recorder (autobyteus-83).
+      memoryRecorder: expect.any(AgentRunMemoryRecorder),
       contextFilePathEnvironment: {
         appDataDir: "/tmp/standalone-lifecycle",
         baseUrl: "http://localhost:8000",

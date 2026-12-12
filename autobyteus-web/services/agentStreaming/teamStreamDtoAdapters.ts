@@ -37,7 +37,9 @@ export const toAgentProjectionMessage = (message: TeamAgentProjectionMessage, ag
   const exactAgentRunId = agentRunId.trim();
   if (!exactAgentRunId) throw new Error('Team Agent projection requires the exact AgentRun ID.');
   switch (message.type) {
-    case 'AGENT_STATUS': return { type: message.type, payload: { status: message.payload.status, background_tasks_running: message.payload.background_tasks_running, trigger: message.payload.trigger, tool_name: message.payload.tool_name, error_message: message.payload.error_message, error_details: message.payload.error_details, recoverableBlock: message.payload.recoverableBlock } };
+    // The answer to this client's Continue on the member's failed turn (autobyteus-83): its card takes it.
+    case 'CONTINUE_TURN_RESULT': return { type: message.type, payload: { ...message.payload } };
+    case 'AGENT_STATUS': return { type: message.type, payload: { status: message.payload.status, background_tasks_running: message.payload.background_tasks_running, last_turn_failed: message.payload.last_turn_failed, trigger: message.payload.trigger, tool_name: message.payload.tool_name, error_message: message.payload.error_message, error_details: message.payload.error_details, recoverableBlock: message.payload.recoverableBlock } };
     case 'ERROR': {
       const common = {
         code: message.payload.code,

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { RuntimeKind } from '../../autobyteus-server-ts/src/runtime-management/runtime-kind-enum';
-import { AgentRunEventType, type AgentRunEvent } from '../../autobyteus-server-ts/src/agent-execution/domain/agent-run-event';
+import { AgentRunEventType } from '../../autobyteus-server-ts/src/agent-execution/domain/agent-run-event';
 import { ExternalRuntimeMemoryWriter } from '../../autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer';
 import { RuntimeMemoryEventAccumulator } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator';
 import { RuntimeSwitchRecorder } from '../../autobyteus-server-ts/src/agent-memory/services/runtime-switch-recorder';
@@ -61,6 +61,7 @@ const segmentRow = (segment: AIResponseSegment, turn: string | null): Row | null
     case 'system_task_notification': return ['notice', segment.senderId ?? null, segment.content.trim(), null, turn];
     case 'inter_agent_message': return ['inter_agent', segment.senderAgentRunId ?? null, segment.content.trim(), null, turn];
     case 'error': return ['error', null, segment.message, null, turn];
+    case 'turn_failure': return ['failure', null, `${segment.code}: ${segment.message}`, null, segment.turnId];
     case 'media': return ['media', null, segment.urls.join(','), null, turn];
     default: return null;
   }
@@ -107,6 +108,12 @@ export class SyntheticNode {
     return node;
   }
 
+  /**
+   * What the stream sequence waits for at a turn's end: everything the memory recorder was asked to write. The node's recorder
+   * writes each event when it is recorded (a failed turn's `turn_failure` record included, autobyteus-83), so nothing is pending.
+   */
+  whenPersisted = (): Promise<void> => Promise.resolve();
+
   /** The run's resources at an activation (start or runtime switch): the recorder reads the file's tool lifecycle. */
   private activate(): void {
     this.writer = new ExternalRuntimeMemoryWriter({ memoryDir: this.memoryDir });
@@ -116,7 +123,10 @@ export class SyntheticNode {
 
   /** Records one step as the node does: the memory recorder sees every event before any stream (it subscribes first). */
   record(step: HistoryStep): void {
-    if (step.kind === 'event') { this.accumulator.recordRunEvent(step.event); return; }
+    if (step.kind === 'event') {
+      this.accumulator.recordRunEvent(step.event);
+      return;
+    }
     // The input's forwarded fact: its user trace comes from its row event, which follows its turn's start (C-3).
     if (step.kind === 'input') return;
     const side = (llmModelIdentifier: string, runtimeKind: RuntimeKind) => ({ runtimeKind, llmModelIdentifier }) as never;
@@ -134,8 +144,12 @@ export class SyntheticNode {
       platformRunId: null, metadata };
   }
 
-  private read = (page: HistoryPageAt | null): Promise<HistoryRead> => new LocalMemoryRunViewProjectionProvider('/unused')
-    .readHistory({ source: this.source(), subject: { agentRunId: this.runId, root: null }, page });
+  /** The stored read: the failure lines are written first, as the node confirms a turn only after they are (`whenPersisted`). */
+  private read = async (page: HistoryPageAt | null): Promise<HistoryRead> => {
+    await this.whenPersisted();
+    return new LocalMemoryRunViewProjectionProvider('/unused')
+      .readHistory({ source: this.source(), subject: { agentRunId: this.runId, root: null }, page });
+  };
 
   /** The stored window as replay events, as the node serves it to the agent stream snapshot (autobyteus-688 C-1, C-5). */
   readWindow = async (): Promise<HistoryRead> => this.read(null);
@@ -148,7 +162,11 @@ export class SyntheticNode {
 
   storedTurnIds(): ReadonlySet<string> { return readStoredTurnIds(this.memoryDir); }
 
-  async dispose(): Promise<void> { await fs.rm(this.root, { recursive: true, force: true }); }
+  /** The run's own writes are done before its folder goes (the failure lines queue behind the events). */
+  async dispose(): Promise<void> {
+    await this.whenPersisted();
+    await fs.rm(this.root, { recursive: true, force: true });
+  }
 }
 
 /** Sets the node's clock: every stamp the node writes (trace `ts`, `occurredAt`) is the step's time. */
@@ -185,7 +203,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
     const activate = () => {
       sequence?.dispose();
       sequence = new AgentStreamSequence(history.runId, { storedTurnIds: () => node.storedTurnIds(),
-        whenPersisted: async () => undefined, map: (event) => mapper.map(event) });
+        whenPersisted: node.whenPersisted, map: (event) => mapper.map(event) });
       sequence.recordPredating();
     };
     let windowAtOpen: HistoryRead | undefined;

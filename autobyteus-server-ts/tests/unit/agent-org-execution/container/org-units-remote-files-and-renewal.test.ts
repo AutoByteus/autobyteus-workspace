@@ -28,9 +28,10 @@ import { configuredRootFixture } from "../../../fixtures/configured-root-first-w
 import {
   FRESH_SESSION, HANDOVER_NOTICE_START, LOST_SESSION, lostSessionClaudeFactory, providerFactoriesWith, seedEarlierWork,
 } from "../../../helpers/session-renewal-wiring.js";
-import { UNUSED_AUTOMATIC_SWITCH } from "../../../helpers/runtime-switch-fakes.js";
+import { UNUSED_IN_PLACE_SWITCH } from "../../../helpers/runtime-switch-fakes.js";
 import { stubAgentToolMcpSessionAuthorities } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { NO_APPLICATION_HOST } from "../../../helpers/run-routing-fakes.js";
+import { AgentRunMemoryRecorder } from "../../../../src/agent-memory/services/agent-run-memory-recorder.js";
 
 vi.mock("../../../../src/run-history/services/root-run-package-readiness-index.js", () => ({
   RootRunPackageReadinessIndex: class { assertAdmitted = async () => undefined; },
@@ -99,7 +100,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
       containedIn: { orgRunId: "org_1", address: "/concierge" }, address: "/concierge" } as AgentRunMetadata;
     const inputs: string[] = [];
     // The unit's agent runs (a provider stand-in): a reserved input is admitted by its commit.
-    const run = { runId, isActive: () => true, config: { memoryDir: metadata.memoryDir }, getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }),
+    const run = { runId, isActive: () => true, config: { memoryDir: metadata.memoryDir }, getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0, last_turn_failed: false }),
       reserveUserMessage: vi.fn(async (message: { content: string }) => ({ reserved: true as const, reservation: { agentRunId: runId, cancel: vi.fn(),
         commit: vi.fn(() => { inputs.push(message.content); return { release: vi.fn() }; }) } })),
       postUserMessage: vi.fn(async () => ({ accepted: true as const })), publishEvent: vi.fn(async () => undefined) };
@@ -108,7 +109,7 @@ describe("SR-016 (587): a file from another node to an Org unit lands in the rec
       definitions: { getAgentDefinitionById: async () => new AgentDefinition({ id: "concierge", name: "Concierge", description: "d", instructions: "x", ownershipScope: "shared" }) },
       orgInstruction: async () => null,
       agentServices: { getActiveRun: () => run as never, activateRunAgent: vi.fn(async () => ({ run: run as never, metadata })),
-        terminateRunAgent: vi.fn(async () => ({ outcome: "terminated" as const, runtimeKind: null })), readMetadata: async () => metadata, ...UNUSED_AUTOMATIC_SWITCH },
+        terminateRunAgent: vi.fn(async () => ({ outcome: "terminated" as const, runtimeKind: null })), readMetadata: async () => metadata, ...UNUSED_IN_PLACE_SWITCH },
       rootDependencies: { taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(), remoteChannel: () => null, receivedFiles: received },
     });
     const root = (await manager.resolveRoot(runId))!;
@@ -138,6 +139,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
     const teamChangeNotices = new TeamChangeNoticeSource();
     return createProcessRunSupervisor({
       memoryDir: path.join(root, "memory"),
+      memoryRecorder: new AgentRunMemoryRecorder(),
       contextFilePathEnvironment: { appDataDir: root, baseUrl: "http://localhost:8000" },
       agentDefinitionService: { getAgentDefinitionById: EXISTING_AGENT_DEFINITIONS.getAgentDefinitionById, getDefinitionById: vi.fn(async () => null) } as never,
       agentTeamDefinitionService: { getDefinitionById: vi.fn(async () => null) } as never,

@@ -13,7 +13,7 @@ const task = (taskId: string, status: ProjectTaskView["status"]): ProjectTaskVie
 
 /** A publisher over controllable state; flushes run when `run()` is called (deterministic `setImmediate`). */
 const fixture = () => {
-  const state = { tasks: new Map<string, ProjectTaskView>(), projects: new Map<string, ProjectView>(), status: "idle" as TaskRootStatus | null };
+  const state = { tasks: new Map<string, ProjectTaskView>(), projects: new Map<string, ProjectView>(), status: "idle" as TaskRootStatus | null, lastTurnFailed: false };
   const queued: Array<() => void> = [];
   const emitted: ProjectChangeMessage[] = [];
   const reads = { task: 0, project: 0, status: 0 };
@@ -24,7 +24,7 @@ const fixture = () => {
       const value = state.tasks.get(location.taskId);
       return value ? { kind: "project" as const, projectId: value.projectId, task: value } : null;
     }),
-    readWorkerStatus: vi.fn(() => { reads.status++; return state.status; }),
+    readWorkerStatus: vi.fn(() => { reads.status++; return state.status ? { status: state.status, lastTurnFailed: state.lastTurnFailed } : null; }),
   };
   const publisher = new ProjectChangePublisher((flush) => { queued.push(flush); });
   publisher.bind(readers, (message) => emitted.push(message));
@@ -87,12 +87,21 @@ describe("ProjectChangePublisher (Publication Contract)", () => {
     expect(f.emitted.at(-1)).toEqual({ type: "project_removed", projectId: "p9" });
   });
 
+  it("a status-only mark carries whether the worker's failure is open (autobyteus-83)", async () => {
+    const f = fixture();
+    f.state.status = "offline";
+    f.state.lastTurnFailed = true;
+    f.publisher.workerStatusChanged({ projectId: null, taskId: "t1" });
+    await f.run();
+    expect(f.emitted).toEqual([{ type: "task_worker_status", scope: { kind: "no_project" }, taskId: "t1", status: "offline", lastTurnFailed: true }]);
+  });
+
   it("a status-only mark emits task_worker_status without reading the Task; no root means nothing", async () => {
     const f = fixture();
     f.state.status = "running";
     f.publisher.workerStatusChanged({ projectId: null, taskId: "t1" });
     await f.run();
-    expect(f.emitted).toEqual([{ type: "task_worker_status", scope: { kind: "no_project" }, taskId: "t1", status: "running" }]);
+    expect(f.emitted).toEqual([{ type: "task_worker_status", scope: { kind: "no_project" }, taskId: "t1", status: "running", lastTurnFailed: false }]);
     expect(f.reads.task).toBe(0);
     f.state.status = null;
     f.publisher.workerStatusChanged({ projectId: null, taskId: "t2" });

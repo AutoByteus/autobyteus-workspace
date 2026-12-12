@@ -12,6 +12,7 @@ import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agen
 import { DEMO_ORIGIN } from '../demoIdentity';
 import { openDemoStream } from '../streams';
 import { createDemoWorld, type DemoAgent, type DemoRun, type DemoWorld } from '../world/DemoWorld';
+import { DEMO_HANDOVER_PREFACE } from '../world/content/runs';
 import { addressOf } from '../world/projections';
 
 type Opened = { sent: string[]; send: (message: unknown) => void };
@@ -50,6 +51,110 @@ describe('the demo streams', () => {
     expect(all.length).toBeGreaterThan(runs.length * 10);
     for (const raw of all) expect(() => parseAgentStreamMessage(raw)).not.toThrow();
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  // autobyteus-83: a stopped run whose latest turn failed reads Error beside `offline`, replays its failure, and its Continue works.
+  it('/ws/agent: a failed, stopped run replays its failure; its Continue takes it once and plays a turn without a message of the person\'s', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const parsed = () => stream.sent.map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(parsed().find((frame) => frame.type === 'AGENT_STATUS')!.payload).toMatchObject({ status: 'offline', last_turn_failed: true });
+    const snapshot = parsed().find((frame) => frame.type === 'AGENT_STREAM_SNAPSHOT')!.payload as { frames: Array<{ type: string }> };
+    expect(snapshot.frames.map((frame) => frame.type).filter((type) => type === 'TURN_FAILED' || type === 'ERROR')).toEqual(['TURN_FAILED', 'ERROR']);
+
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: null } });
+    playOut();
+    const after = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(after.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toEqual({ agent_run_id: run.runId, turn_id: 'turn-1', outcome: 'accepted', reason: null });
+    const plainNotice = after.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue');
+    expect(plainNotice).toBeDefined();
+    // A plain Continue (no switch) carries no hand-over: no preface (REQ-011).
+    expect(plainNotice!.payload).not.toHaveProperty('preface');
+    expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
+    expect(after.filter((frame) => frame.type === 'AGENT_STATUS').every((frame) => frame.payload.last_turn_failed === false)).toBe(true);
+    expect(after.some((frame) => frame.type === 'TURN_COMPLETED')).toBe(true);
+
+    // One continue per failure: a second click finds nothing to continue.
+    const beforeSecond = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: null } });
+    expect(parsed().slice(-(stream.sent.length - beforeSecond))[0]!.payload).toMatchObject({ outcome: 'not_continuable' });
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  // autobyteus-83: Switch and continue: the agent's launch changes, the marker row comes before the continue notice.
+  it('/ws/agent: a Continue with switch_to changes the launch, writes the switch marker before the continue notice, and takes the failure once', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'claude_agent_sdk', llm_model_identifier: 'demo/sample-claude-model' } } });
+    playOut();
+    const after = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(after.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toMatchObject({ outcome: 'accepted' });
+    const notices = after.filter((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION').map((frame) => [frame.payload.sender_id, frame.payload.content]);
+    expect(notices).toEqual([
+      ['system.runtime_handover', 'Agent runtime changed from Codex App Server (demo/sample-codex-model) to Claude Agent SDK (demo/sample-claude-model).'],
+      ['system.failed_turn_continue', 'Continue the task where it was left off.'],
+    ]);
+    expect(run.coordinator.launch).toMatchObject({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'demo/sample-claude-model' });
+    // After a switch the continue row carries the hand-over the agent read in front of it, live and in the stored history (REQ-011).
+    const continued = after.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')!;
+    expect(continued.payload.preface).toBe(DEMO_HANDOVER_PREFACE);
+    const reopened = open(world, `/ws/agent/${run.runId}`);
+    const snapshot = reopened.sent.map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .find((frame) => frame.type === 'AGENT_STREAM_SNAPSHOT')!.payload as { frames: Array<{ type: string; payload: Record<string, unknown> }> };
+    expect(snapshot.frames.find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.failed_turn_continue')!.payload.preface)
+      .toBe(DEMO_HANDOVER_PREFACE);
+    expect(after.some((frame) => frame.type === 'USER_MESSAGE')).toBe(false);
+  });
+
+  it('/ws/agent: a switch within one runtime says the model changed', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-mini' } } });
+    playOut();
+    const marker = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .find((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION' && frame.payload.sender_id === 'system.runtime_handover');
+    expect(marker!.payload.content).toBe('Model changed from demo/sample-codex-model to demo/sample-codex-mini.');
+  });
+
+  it('/ws/agent: a switch to the model the node does not offer is refused in its words, and nothing changes (TR-008)', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const run = world.allRuns().find((item) => item.key === 'codex-1')!;
+    const stream = open(world, `/ws/agent/${run.runId}`);
+    const before = stream.sent.length;
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-fast' } } });
+    playOut();
+    const frames = stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> });
+    expect(frames.find((frame) => frame.type === 'CONTINUE_TURN_RESULT')!.payload).toMatchObject({ outcome: 'switch_refused', reason: 'Sample Codex fast is not available on this node right now.' });
+    expect(frames.some((frame) => frame.type === 'SYSTEM_TASK_NOTIFICATION')).toBe(false);
+    // the failure stays open: a second pick continues
+    stream.send({ type: 'CONTINUE_TURN', payload: { turn_id: 'turn-1', switch_to: { runtime_kind: 'codex_app_server', llm_model_identifier: 'demo/sample-codex-mini' } } });
+    playOut();
+    expect(stream.sent.slice(before).map((raw) => parseAgentStreamMessage(raw) as { type: string; payload: Record<string, unknown> })
+      .filter((frame) => frame.type === 'CONTINUE_TURN_RESULT').map((frame) => frame.payload.outcome)).toEqual(['switch_refused', 'accepted']);
+  });
+
+  it('the default demo has no failed turn: no run reads Error and no history holds a failure', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'));
+    const stream = open(world, `/ws/agent/${world.allRuns().find((item) => item.key === 'codex-1')!.runId}`);
+    expect(stream.sent.join('')).not.toContain('last_turn_failed":true');
+    expect(stream.sent.join('')).not.toContain('TURN_FAILED');
+  });
+
+  it('/ws/run-status: a Team whose member failed and stopped carries the flag on the member and on the run, status still offline', () => {
+    const world = createDemoWorld(new Date('2026-11-19T12:00:00Z'), { failedTurns: true });
+    const team = world.allRuns().find((item) => item.key === 'support-team-1')!;
+    const status = open(world, '/ws/run-status');
+    status.send({ type: 'SUBSCRIBE', payload: { runs: [{ kind: 'agent_team', runId: team.runId }] } });
+    const snapshot = status.sent.map((raw) => JSON.parse(raw)).find((frame) => frame.type === 'RUN_STATUS_SNAPSHOT');
+    const run = snapshot.payload.runs[0];
+    expect(run).toMatchObject({ status: 'offline', lastTurnFailed: true });
+    expect(run.agents.map((agent: { agentRunId: string; status: string; lastTurnFailed: boolean }) => [agent.status, agent.lastTurnFailed])).toEqual([['offline', true], ['offline', false]]);
   });
 
   // autobyteus-738 D-4: a Team's or Org's member on its own stream, named with its root (688 C-6), as the node serves it.

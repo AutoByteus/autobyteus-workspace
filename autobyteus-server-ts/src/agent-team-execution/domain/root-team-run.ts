@@ -2,8 +2,7 @@ import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-m
 import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
 import type { ClosedTaskFence } from "../../agent-collaboration/execution/task/closed-task-fence.js";
-import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
-import { acceptWorkPacketIfAllowed } from "../../agent-collaboration/execution/task/task-delegation.js";
+import { acceptWorkPacketIfAllowed, localPlacement } from "../../agent-collaboration/execution/task/task-delegation.js";
 import { teamMentionViewerOf } from "../container/contained-team-mention-viewer.js";
 import { ASSIGNER_ONLY_REACTIVATION_MESSAGE, type RunTaskRecords } from "../../agent-collaboration/execution/task/task-execution-resource-port.js";
 import { runOwnTaskOf } from "../../agent-collaboration/delegation/run-own-task.js";
@@ -17,7 +16,8 @@ import type { TeamCommunicationMessagesSnapshot } from "../../services/team-comm
 import type { InterAgentMessageDeliveryIntent } from "./inter-agent-message-delivery.js";
 import type { TeamAgentStatusSnapshot } from "./team-agent-status.js";
 import { teamLeafAgentStatusSnapshots } from "./team-leaf-agent-statuses.js";
-import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+import { memberMemoryDirOf } from "./team-member-memory-dirs.js";
+import { createTeamRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TeamMemberExecutionCommand } from "./team-member-execution-command.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "./team-run-event.js";
 import type { TeamRunExecutionTreeSnapshot } from "./team-run-execution-tree.js";
@@ -26,11 +26,9 @@ import type { TeamRun } from "./team-run.js";
 import { TeamExecutionIndex } from "../services/team-execution-index.js";
 import type { TeamRunPersistenceCoordinator } from "../services/team-run-persistence-coordinator.js";
 import { TeamRunResolver } from "../services/team-run-resolver.js";
-import type { RootLivePosition, RootSnapshotConnection, RunEventObserver } from "../services/team-run-event-publisher.js";
-import { TeamRunEventPublisher } from "../services/team-run-event-publisher.js";
+import { TeamRunEventPublisher, type RootLivePosition, type RootSnapshotConnection, type RunEventObserver } from "../services/team-run-event-publisher.js";
 import { TeamRunMessageDelivery, type ExactTeamAgentMessageInput } from "../services/team-run-message-delivery.js";
 import { TeamRunCollaborators } from "../services/team-run-collaborators.js";
-import { localPlacement } from "../../agent-collaboration/execution/task/task-delegation.js";
 import type { DelegationSource } from "../../agent-collaboration/execution/task/member-task-capability.js";
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
 import type { CollaboratorRootPort } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
@@ -229,7 +227,7 @@ export class RootTeamRun {
   }
   /** Live leaves plus `offline` for every tree agent without a live execution (shut-down children). */
   getLeafAgentStatusSnapshots(): readonly TeamAgentStatusSnapshot[] {
-    return teamLeafAgentStatusSnapshots(this.teamRunId, this.options.rootRun.getLeafAgentStatusSnapshots(), this.index);
+    return teamLeafAgentStatusSnapshots(this.teamRunId, this.options.rootRun.getLeafAgentStatusSnapshots(), this.index, this.options.memoryLocator);
   }
   getExecutionTreeSnapshot(): TeamRunExecutionTreeSnapshot { return this.tree; }
   getInputStateSnapshots() { return this.options.rootRun.getInputStateSnapshots(); }
@@ -502,6 +500,9 @@ export class RootTeamRun {
   private assertAdmitting(): void {
     if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`);
   }
+
+  /** Where a current member keeps its memory, and so its failed turns (autobyteus-83). */
+  memberMemoryDirOf(agentRunId: string): string | null { return memberMemoryDirOf(this.index, this.options.memoryLocator, agentRunId); }
 
   /** A member's own folder (its memory; autobyteus-587: where files from another node land), by its team's placement. */
   private async memberFolderOf(agentRunId: string): Promise<string> {

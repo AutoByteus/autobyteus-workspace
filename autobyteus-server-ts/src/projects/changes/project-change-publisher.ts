@@ -1,4 +1,4 @@
-import type { ProjectView, TaskLocation, TaskRootStatus } from "../domain/models.js";
+import type { ProjectView, TaskLocation, TaskRootLiveStatus } from "../domain/models.js";
 import {
   projectTaskWire, projectWire, taskScopeOf, taskWithoutProjectWire,
   type ProjectChangeMessage, type TaskChangeView,
@@ -19,8 +19,8 @@ export interface ProjectChangeReaders {
   readProject(projectId: string): Promise<ProjectView | null>;
   /** null when the Task no longer exists. */
   readTask(location: TaskLocation): Promise<TaskChangeView | null>;
-  /** The Task root's live status; null when the Task has no root. */
-  readWorkerStatus(location: TaskLocation): TaskRootStatus | null;
+  /** The Task root's live status and whether its worker's failure is open; null when the Task has no root. */
+  readWorkerStatus(location: TaskLocation): TaskRootLiveStatus | null;
 }
 
 type MarkKind = "view" | "status" | "removed";
@@ -128,8 +128,8 @@ export class ProjectChangePublisher implements ProjectChangeMarks {
         : { type: "task_upserted", scope: { kind: "no_project" }, task: taskWithoutProjectWire(view.task) });
       return;
     }
-    const status = readers.readWorkerStatus(subject.location);
-    if (status) this.emit({ type: "task_worker_status", scope, taskId, status });
+    const live = readers.readWorkerStatus(subject.location);
+    if (live) this.emit({ type: "task_worker_status", scope, taskId, status: live.status, lastTurnFailed: live.lastTurnFailed });
   }
 
   private notifyIdle(): void {

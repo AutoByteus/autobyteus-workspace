@@ -1,0 +1,56 @@
+{"_header":{"case":"API-48 (TFC-15)","commit":"5ada810fc6","environment":"as API-48-large-team-read.log","date":"2026-12-11"}}
+{
+  "TFC-15": {
+    "members": 24,
+    "traceMbPerMember": 8,
+    "totalMbGrown": 192,
+    "small": {
+      "label": "short traces",
+      "listWithFlag": {
+        "reads": 15,
+        "min": 6,
+        "p50": 8,
+        "p95": 11,
+        "max": 11
+      },
+      "listStatusOnly": {
+        "reads": 15,
+        "min": 5,
+        "p50": 5,
+        "p95": 11,
+        "max": 11
+      },
+      "runStatusSnapshot": {
+        "reads": 15,
+        "min": 152,
+        "p50": 154,
+        "p95": 185,
+        "max": 185
+      }
+    },
+    "large": {
+      "label": "8 MB traces per member",
+      "listWithFlag": {
+        "reads": 15,
+        "min": 7,
+        "p50": 11,
+        "p95": 21,
+        "max": 21
+      },
+      "listStatusOnly": {
+        "reads": 15,
+        "min": 6,
+        "p50": 7,
+        "p95": 14,
+        "max": 14
+      },
+      "runStatusSnapshot": {
+        "reads": 15,
+        "min": 152,
+        "p50": 155,
+        "p95": 167,
+        "max": 167
+      }
+    }
+  }
+}

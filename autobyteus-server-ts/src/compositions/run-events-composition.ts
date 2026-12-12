@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getActiveCollaborationRootDirectory } from "../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import { RunRuntimeSwitcher } from "../agent-collaboration/execution/services/run-runtime-switcher.js";
+import { LiveAgentRoots } from "../agent-collaboration/execution/services/live-agent-roots.js";
 import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
 import { configureModelBlockedReading } from "../agent-execution/backends/shared/late-usage-limit-classification.js";
 import { AgentRunEventType } from "../agent-execution/domain/agent-run-event.js";
@@ -27,6 +27,8 @@ import { TeamRunExecutionTreeStore } from "../run-history/store/team-run-executi
 import { TeamRunHistoryIndexStore } from "../run-history/store/team-run-history-index-store.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
+import { liveAgentRootOf } from "./live-agent-root-of.js";
+import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 
 /** How long a switch waits for a run still in its turn to become idle before it is recorded as failed. */
 const NEXT_IDLE_WAIT_MS = 2 * 60 * 1000;
@@ -105,6 +107,8 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
 
   const startSwitching = (wiring: Readonly<{
     appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver;
+    /** The one claim per failed turn, shared with the user's Continue (autobyteus-83 DEC-016). */
+    turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     agentDefinitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
   }>): FallbackChooser => {
     const switchRecords = new SwitchRecordLog({ dir: switchRecordLogDir(wiring.appDataDir) });
@@ -114,11 +118,11 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       router: { requestSwitch: (request) => findModelRouting()?.router.requestSwitch(request)
         ?? Promise.resolve({ kind: "failed" as const, reason: "Model Routing is not available on this server" }) },
     });
-    const switcher = new RunRuntimeSwitcher({
+    const switcher = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
         const resolved = wiring.rootResolver.resolveActive(root);
-        return resolved && resolved.kind !== "agent_org" ? resolved.root : null;
+        return resolved ? liveAgentRootOf(resolved) : null;
       },
     });
     const listener = new UsageLimitSwitchListener({
@@ -133,6 +137,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       chooser,
       switcher: { switchAgentRuntime: (agentRunId, action) => switcher.switchAgentRuntime(agentRunId,
         { ...action, launch: { ...action.launch, runtimeKind: action.launch.runtimeKind as RuntimeKind } }) },
+      claims: wiring.turnFailures,
       nextIdle,
       exhaustion,
       showNotice: (agentRunId, notice) => publishRunNotice(agentRunId, { senderId: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text,
@@ -142,8 +147,8 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     unsubscribeSwitching = hub.subscribe("usage_limit_reached", (event) => listener.handle(event));
     // R-2, R-17: delegation's layers after an exhausted skip (this agent's history, then the node fallback). The resolver
     // asks only after an exhausted skip, which happens only while Model Routing is on for that delegation (autobyteus-675).
-    historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback) => {
-      const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback);
+    historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback, exclude) => {
+      const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback, exclude);
       return chosen && chosen.chosenBy !== "model_router" ? { ...chosen.launch, chosenBy: chosen.chosenBy } : null;
     } });
     return chooser;

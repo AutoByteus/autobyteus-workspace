@@ -138,3 +138,15 @@ describe('InterAgentMessageSegment', () => {
     expect(readable.text()).not.toContain('7f3a');
   });
 });
+
+describe('InterAgentMessageSegment: Show the full message (autobyteus-83 REQ-011)', () => {
+  const HANDOVER = '[Platform notice — runtime changed]\n\nYour earlier work is in the journals.';
+  const segment = { type: 'inter_agent_message' as const, senderAgentRunId: 'professor_Professor_6151', recipientRoleName: 'Student',
+    messageType: 'task_assignment', content: 'Please review.' };
+
+  it('offers the preface then the message when the input carried one, and nothing otherwise', () => {
+    const withPreface = mount(InterAgentMessageSegment, { props: { segment: { ...segment, preface: HANDOVER } } });
+    expect(withPreface.get('[data-testid="full-message-text"]').text()).toBe(`${HANDOVER}\n\nPlease review.`);
+    expect(mount(InterAgentMessageSegment, { props: { segment } }).find('[data-testid="full-message"]').exists()).toBe(false);
+  });
+});

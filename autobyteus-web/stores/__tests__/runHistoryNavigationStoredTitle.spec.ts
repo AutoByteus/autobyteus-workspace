@@ -15,7 +15,7 @@ const projectionWithHistoryRun = (summary: string) => buildRunHistoryNavigationP
         runId: 'run-a',
         summary,
         createdAt: '2026-07-01T10:00:00.000Z', lastActivityAt: '2026-07-01T10:00:00.000Z',
-        status: AgentStatus.Idle,
+        status: AgentStatus.Idle, lastTurnFailed: false,
         isActive: true,
       }],
     }],

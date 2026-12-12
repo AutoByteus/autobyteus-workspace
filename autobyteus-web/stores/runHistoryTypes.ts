@@ -23,6 +23,8 @@ export interface RunHistoryItem {
   archivedAt?: string | null;
   terminatedAt?: string | null;
   status: AgentStatus;
+  /** The run's latest turn failed and the failure is open (autobyteus-83); read only while `status` is Offline. */
+  lastTurnFailed: boolean;
   isActive: boolean;
   shouldConnectStream?: boolean;
   statusSource?: string;
@@ -116,6 +118,8 @@ export interface TeamRunMemberHistoryItem {
   displayName: string;
   agentRunId: string;
   status: AgentStatus;
+  /** The member's latest turn failed and the failure is open (autobyteus-83); read only while `status` is Offline. */
+  lastTurnFailed: boolean;
   runtimeKind?: AgentRuntimeKind | null;
   runtimeReference?: {
     runtimeKind: string;
@@ -183,6 +187,8 @@ export interface TeamMemberTreeRow {
   summary: string;
   lastActivityAt: string;
   currentStatus: AgentStatus | null;
+  /** The member's latest turn failed and the failure is open (autobyteus-83); read only while `currentStatus` is Offline. */
+  lastTurnFailed: boolean;
   isActive: boolean;
   deleteLifecycle: TeamRunDeleteLifecycle;
   children: TeamMemberTreeRow[];
@@ -236,6 +242,8 @@ export interface RunHistoryDelegatedRunRow extends RunHistoryTeamExecutionRowBas
   openTarget?: RowOpenTarget | null;
   delegatedRunKind: 'task_agent' | 'task_team' | 'task_team_child';
   currentStatus: AgentStatus | string | null;
+  /** The row's agent latest turn failed and the failure is open (autobyteus-83); read only while `currentStatus` is Offline. */
+  lastTurnFailed: boolean;
   /** Display name of the AgentRun that started a delegated child row; null otherwise. */
   delegatedBy: string | null;
   /**

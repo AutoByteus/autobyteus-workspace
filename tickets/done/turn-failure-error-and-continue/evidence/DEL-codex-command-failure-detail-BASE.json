@@ -1,0 +1,334 @@
+{
+  "startedAt": "2026-12-12T01:10:02.094Z",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "fixturePath": "/tmp/del83/base-wt/autobyteus-web/tests/e2e/fixtures/codex-command-failure-detail.page.vue",
+  "installedPagePath": "/tmp/del83/base-wt/autobyteus-web/pages/__codex-command-failure-detail-probe.vue",
+  "routePath": "/__codex-command-failure-detail-probe",
+  "diagnostic": {
+    "length": 348978,
+    "lines": 1915
+  },
+  "scenarios": {
+    "AE2E-SCN-001": {
+      "result": "Pass",
+      "description": "Large failed center status is compact, red, contextual, diagnostic-free in DOM/accessibility text, and overflow-safe at desktop and narrow widths.",
+      "details": {
+        "centerText": "Center event monitor\n\nEvent before failure\n\nrun_bash\n· /bin/bash -lc 'rg evidence | head -1400; printf CODEX_FAILURE_STDERR_MARKER >&2; exit 23'\n\nEvent after failure remains reachable",
+        "centerAccessibility": "- article:\n  - heading \"Center event monitor\" [level=2]\n  - paragraph: Event before failure\n  - button \"run_bash · /bin/bash -lc 'rg evidence | head -1400; printf CODEX_FAILURE_STDERR_MARKER >&2; exit 23'\"\n  - paragraph: Event after failure remains reachable",
+        "desktopRowBox": {
+          "x": 371,
+          "y": 278,
+          "width": 404.5,
+          "height": 38
+        },
+        "narrowRowBox": {
+          "x": 82,
+          "y": 452,
+          "width": 276,
+          "height": 38
+        },
+        "viewport": {
+          "clientWidth": 390,
+          "scrollWidth": 390
+        },
+        "desktopScreenshot": "/tmp/del83/evidence/codex-command-failure-detail-probe-BASE/desktop-collapsed-progressive-disclosure.png",
+        "narrowScreenshot": "/tmp/del83/evidence/codex-command-failure-detail-probe-BASE/narrow-collapsed-progressive-disclosure.png"
+      }
+    },
+    "AE2E-SCN-002": {
+      "result": "Pass",
+      "description": "Click, Enter, and Space navigate each standalone/team live/replay center row to the exact Activity item without auto-opening Error.",
+      "details": [
+        {
+          "mode": "standalone-live",
+          "interaction": "click",
+          "snapshot": {
+            "mode": "standalone-live",
+            "ready": true,
+            "activeRunId": "browser-standalone-command-failure",
+            "activeTab": "progress",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "standalone-replay",
+          "interaction": "Enter",
+          "snapshot": {
+            "mode": "standalone-replay",
+            "ready": true,
+            "activeRunId": "browser-standalone-command-failure",
+            "activeTab": "progress",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "team-live",
+          "interaction": "Space",
+          "snapshot": {
+            "mode": "team-live",
+            "ready": true,
+            "activeRunId": "browser-team-member-command-failure",
+            "activeTab": "progress",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "team-replay",
+          "interaction": "click",
+          "snapshot": {
+            "mode": "team-replay",
+            "ready": true,
+            "activeRunId": "browser-team-member-command-failure",
+            "activeTab": "progress",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        }
+      ]
+    },
+    "AE2E-SCN-003": {
+      "result": "Pass",
+      "description": "Direct view and explicit highlight keep Activity outer details available while Error stays collapsed across standalone/team and live/replay store paths.",
+      "details": [
+        {
+          "mode": "standalone-live",
+          "accessibility": "- article:\n  - heading \"Activity panel\" [level=2]\n  - paragraph: Activity before failure\n  - text: \"run_bash #exec-c Failed Arguments Logs (1) Error\"\n  - paragraph: Activity after failure remains reachable",
+          "snapshot": {
+            "mode": "standalone-live",
+            "ready": true,
+            "activeRunId": "browser-standalone-command-failure",
+            "activeTab": "terminal",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "standalone-replay",
+          "accessibility": "- article:\n  - heading \"Activity panel\" [level=2]\n  - paragraph: Activity before failure\n  - text: \"run_bash #exec-c Failed Arguments Logs (1) Error\"\n  - paragraph: Activity after failure remains reachable",
+          "snapshot": {
+            "mode": "standalone-replay",
+            "ready": true,
+            "activeRunId": "browser-standalone-command-failure",
+            "activeTab": "terminal",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "team-live",
+          "accessibility": "- article:\n  - heading \"Activity panel\" [level=2]\n  - paragraph: Activity before failure\n  - text: \"run_bash #exec-c Failed Arguments Logs (1) Error\"\n  - paragraph: Activity after failure remains reachable",
+          "snapshot": {
+            "mode": "team-live",
+            "ready": true,
+            "activeRunId": "browser-team-member-command-failure",
+            "activeTab": "terminal",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        },
+        {
+          "mode": "team-replay",
+          "accessibility": "- article:\n  - heading \"Activity panel\" [level=2]\n  - paragraph: Activity before failure\n  - text: \"run_bash #exec-c Failed Arguments Logs (1) Error\"\n  - paragraph: Activity after failure remains reachable",
+          "snapshot": {
+            "mode": "team-replay",
+            "ready": true,
+            "activeRunId": "browser-team-member-command-failure",
+            "activeTab": "terminal",
+            "highlightedId": "exec-command-failure-browser",
+            "diagnosticLength": 348978,
+            "diagnosticLines": 1915,
+            "activityErrorLength": 348978,
+            "activityErrorLines": 1915,
+            "activityErrorMatches": true,
+            "activityStatus": "error",
+            "activityInvocationId": "exec-command-failure-browser"
+          }
+        }
+      ]
+    },
+    "AE2E-SCN-004": {
+      "result": "Pass",
+      "description": "Explicit Activity disclosure preserves the exact large multiline diagnostic through expand, collapse, and reopen in every context.",
+      "details": {
+        "observations": [
+          {
+            "mode": "standalone-live",
+            "length": 348978,
+            "lines": 1915
+          },
+          {
+            "mode": "standalone-replay",
+            "length": 348978,
+            "lines": 1915
+          },
+          {
+            "mode": "team-live",
+            "length": 348978,
+            "lines": 1915
+          },
+          {
+            "mode": "team-replay",
+            "length": 348978,
+            "lines": 1915
+          }
+        ],
+        "expandedScreenshot": "/tmp/del83/evidence/codex-command-failure-detail-probe-BASE/desktop-expanded-activity-detail.png"
+      }
+    }
+  },
+  "browserEvents": [
+    {
+      "type": "console:debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "console:debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Initializing server config"
+    },
+    {
+      "type": "console:log",
+      "text": "serverStore: Not in Electron environment. Skipping server initialization."
+    },
+    {
+      "type": "console:info",
+      "text": "<Suspense> is an experimental feature and its API will likely change."
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "type": "console:error",
+      "text": "WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+    }
+  ],
+  "failures": [
+    {
+      "id": "HARNESS",
+      "message": "Browser errors: [{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"}]\n+ actual - expected\n\n+ [\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   }\n+ ]\n- []\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Browser errors: [{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"},{\"type\":\"console:error\",\"text\":\"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\"}]\n+ actual - expected\n\n+ [\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listWorkspaceRunHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22listCollaborationRootHistory%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: 'An error occurred! For more details, see the full error text at https://go.apollo.dev/c/err#%7B%22version%22%3A%223.14.0%22%2C%22message%22%3A13%2C%22args%22%3A%5B%22agentOrgDefinitions%22%2C%22%7B%5Cn%20%20%5C%22providerModelCatalogSnapshots%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22agentTeamDefinitions%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaces%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspaceInfos%5C%22%3A%20%5B%5D%2C%5Cn%20%20%5C%22workspacesWithMetadata%5C%22%3A%20%5B%5D%5Cn%7D%22%5D%7D',\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   },\n+   {\n+     text: \"WebSocket connection to 'ws://127.0.0.1:65534/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED\",\n+     type: 'console:error'\n+   }\n+ ]\n- []\n\n    at file:///tmp/del83/base-wt/autobyteus-web/tests/e2e/codex-command-failure-detail-probe.mjs:365:10"
+    }
+  ],
+  "cleanup": {
+    "context": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 38771,
+      "sigtermTarget": "process-group",
+      "exitedAfterSigterm": true,
+      "exitCode": null,
+      "signalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "fixture": "removed"
+  },
+  "port": 38069,
+  "baseUrl": "http://127.0.0.1:38069",
+  "browserVersion": "156.0.8078.129",
+  "result": "Fail",
+  "finishedAt": "2026-12-12T01:10:19.822Z",
+  "artifacts": {
+    "evidencePath": "/tmp/del83/evidence/codex-command-failure-detail-probe-BASE/evidence.json",
+    "nuxtLogPath": "/tmp/del83/evidence/codex-command-failure-detail-probe-BASE/nuxt.log"
+  }
+}

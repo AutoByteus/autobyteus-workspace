@@ -1,0 +1,44 @@
+# IMP-18 (design 'implementer's dependency check' rerun at the final commit: origin/personal f527ea0a18 vs branch, autobyteus-server-ts/src module graph)
+# Command: node IMP-18-module-graph-compare.cjs <git archive of origin/personal src> autobyteus-server-ts/src depth1 | depth2   (compare script runs IMP-04-module-graph.cjs on each tree)
+# Commit: 98fc5966b5 (HEAD; product source of aec61ee5c5 is unchanged since)
+# Environment: Linux (uid 0, container), node v22.23.5
+# Date: 2026-12-11T05:22Z
+# Check ID: IMP-18
+# Look for: depth1 "NEW two-way pairs: []" (82 pairs before and after); depth2 lists two new pairs, both between the NEW folder agent-execution/turn-failures and folders of the modules agent-execution and agent-collaboration (as in IMP-04; the preface and picker work added none)
+
+depth1: files base 2318 branch 2332; module edges base 747 branch 749; two-way pairs base 82 branch 82
+NEW two-way pairs: []
+removed two-way pairs: []
+new module edges (2):
+   api/websocket -> agent-execution    e.g. api/websocket/index.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+   remote-collaboration -> config    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts
+
+depth2: files base 2318 branch 2332; module edges base 1899 branch 1923; two-way pairs base 114 branch 116
+NEW two-way pairs: ["agent-collaboration/execution <-> agent-execution/turn-failures","agent-execution/domain <-> agent-execution/turn-failures"]
+removed two-way pairs: []
+new module edges (24):
+   agent-collaboration/execution -> agent-execution/turn-failures    e.g. agent-collaboration/execution/backends/configured-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/domain -> agent-execution/turn-failures    e.g. agent-execution/domain/agent-run.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/events -> agent-execution/turn-failures    e.g. agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/runtime -> agent-execution/turn-failures    e.g. agent-execution/runtime/process-run-supervisor-input.ts -> agent-execution/turn-failures/turn-failure-store.ts
+   agent-execution/services -> agent-execution/turn-failures    e.g. agent-execution/services/agent-run-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-execution/turn-failures -> agent-execution/domain    e.g. agent-execution/turn-failures/continue-notice.ts -> agent-execution/domain/continue-notice-text.ts
+   agent-execution/turn-failures -> agent-execution/input    e.g. agent-execution/turn-failures/continue-notice.ts -> agent-execution/input/agent-run-input-contract.ts
+   agent-execution/turn-failures -> agent-collaboration/execution    e.g. agent-execution/turn-failures/failed-turn-continuation.ts -> agent-collaboration/execution/services/live-agent-roots.ts
+   agent-execution/turn-failures -> runtime-management    e.g. agent-execution/turn-failures/failed-turn-continuation.ts -> runtime-management/runtime-kind-enum.ts
+   agent-org-execution/container -> agent-execution/turn-failures    e.g. agent-org-execution/container/org-view-composition.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/domain -> agent-execution/turn-failures    e.g. agent-team-execution/domain/team-agent-status.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/local -> agent-execution/turn-failures    e.g. agent-team-execution/local/flat-team-agent-execution-handle.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   agent-team-execution/services -> agent-execution/turn-failures    e.g. agent-team-execution/services/member-command-status-overlay-store.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   api/websocket -> agent-execution/turn-failures    e.g. api/websocket/index.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+   compositions -> agent-execution/turn-failures    e.g. compositions/build-studio-server.ts -> agent-execution/turn-failures/turn-failure-store.ts
+   compositions -> agent-execution/input    e.g. compositions/live-agent-root-of.ts -> agent-execution/input/post-as-notice.ts
+   remote-collaboration/inbound -> config    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> config/app-config-provider.ts
+   remote-collaboration/inbound -> agent-memory/services    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> agent-memory/services/agent-memory-location-service.ts
+   remote-collaboration/inbound -> agent-execution/turn-failures    e.g. remote-collaboration/inbound/remote-run-view-provider.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   run-events/listeners -> agent-execution/turn-failures    e.g. run-events/listeners/usage-limit-switch-listener.ts -> agent-execution/turn-failures/turn-failure-store.ts
+   run-history/projection -> agent-execution/turn-failures    e.g. run-history/projection/providers/local-memory-run-view-projection-provider.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   run-history/services -> agent-execution/turn-failures    e.g. run-history/services/team-run-history-service.ts -> agent-execution/turn-failures/turn-failure-records.ts
+   services/agent-streaming -> agent-execution/turn-failures    e.g. services/agent-streaming/agent-org-stream-handler.ts -> agent-execution/turn-failures/failed-turn-continuation.ts
+   standalone-application-host -> agent-execution/turn-failures    e.g. standalone-application-host/start-standalone-application-host.ts -> agent-execution/turn-failures/turn-failure-store.ts
+

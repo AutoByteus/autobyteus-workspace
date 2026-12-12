@@ -53,6 +53,7 @@ export const getRecentEventMonitorSegmentStableIdentity = (segment: AIResponseSe
   if (streamIdentity) return `stream:${JSON.stringify([streamIdentity.turnId, streamIdentity.id])}`;
   if (isEventMonitorToolSegment(segment) && segment.invocationId) return `tool:${segment.invocationId}`;
   if (segment.type === 'inter_agent_message' && segment.messageId) return `inter-agent:${segment.messageId}`;
+  if (segment.type === 'turn_failure') return `turn-failure:${segment.turnId}`;
   return null;
 };
 

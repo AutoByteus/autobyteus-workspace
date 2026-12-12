@@ -14,6 +14,7 @@ export const TaskRootFields = gql`
     startError { code message }
     closed
     status
+    lastTurnFailed
   }
 `
 

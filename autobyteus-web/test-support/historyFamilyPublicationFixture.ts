@@ -4,7 +4,7 @@ export const historyWorkspaceFixture = (active = false): RunHistoryWorkspaceGrou
   workspaceRootPath: '/fixture', workspaceName: 'Fixture Workspace',
   agentDefinitions: [{ agentDefinitionId: 'agent-definition', agentName: 'History Agent', runs: [{
     runId: 'agent-history', summary: 'Agent conversation', createdAt: '2026-09-03T00:00:00.000Z', lastActivityAt: '2026-09-03T00:00:00.000Z',
-    status: active ? AgentStatus.Running : AgentStatus.Offline, isActive: active,
+    status: active ? AgentStatus.Running : AgentStatus.Offline, lastTurnFailed: false, isActive: active,
   }] }], teamDefinitions: [],
 });
 export const buildAgentOrgHistoryRow = (input: {

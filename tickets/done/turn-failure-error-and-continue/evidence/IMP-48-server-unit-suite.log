@@ -1,0 +1,114 @@
+# IMP-48 server-unit-suite
+# command:  (cd autobyteus-server-ts && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --maxWorkers=2 --testTimeout=180000 --hookTimeout=180000 --no-watch)
+# commit:   2ea5768bcb (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T11:56:25Z .. 2026-12-11T12:17:29Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-48-server-unit-suite.full.log (17156 lines; not committed, excerpt below)
+
+ ❯ tests/unit/config/app-config.test.ts (45 tests | 1 failed) 106ms
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 36ms
+ ❯ tests/unit/private-network/private-network-resolver.test.ts (6 tests | 2 failed) 28ms
+test-owned exact retry receipt {"first":{"accepted":false,"code":"RUNTIME_COMMAND_FAILED","message":"Failed to terminate run for runtime 'codex_app_server': AggregateError: Codex exact thread cleanup failed."},"retry":{"accepted":true},"sameThread":"owned-thread-1","sameTurn":"owned-thread-1-turn","facts":[{"kind":"admitted"},{"kind":"forwarded","dispatchKind":"start_turn","turnId":"owned-thread-1-turn","acceptedAt":"2026-12-11T11:57:07.693Z"},{"kind":"turn_associated","turnId":"owned-thread-1-turn"},{"kind":"interrupted","turnId":"owned-thread-1-turn"}]}
+stderr | tests/unit/agent-execution/backends/codex/codex-input-terminal-release.test.ts > REQ-007/009/013 exact Codex input outcome before Task-owned release > settles the actual native failed outcome, not idle or teardown
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: synthetic reject'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: blocked'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: post response exhausted'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: first'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: second'
+     ✓ classifies an empty catalog and a failed handshake without provider output  3177ms
+     ✓ reports failed stop while the same test-owned child stays alive, then proves same-child exit/IO on retry  14063ms
+20261130_message_sender_marks: 1 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+20261130_message_sender_marks: 2 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: first'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: first'
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: hold first'
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_summary_attempt_failed {
+compaction_failed {
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: held'
+Available agent runtimes: AutoByteus providers could not be listed (failed).
+stderr | tests/unit/agent-execution/agent-run.test.ts > AgentRun last_turn_failed (autobyteus-83 SR-012) > a failure the lifecycle declared is open until a newer turn starts, and then the flag is gone
+[AgentRun] failed to publish runtime events for run 'agent-run-1': Error: TURN_STARTED has no valid turn origin (origin: null).
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+EXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+EXTENSION_FAILED: other: status exploded
+...
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1796990622000-1796990622425.067-3…' not to be '"25-1796990622000-1796990622425.067-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-file-routes.test.ts:143:32
+    141|       const inPlace = rewrite((body) => fs.writeFileSync(filePath, bod…
+    142|       const afterInPlace = await etagNow();
+    143|       expect(afterInPlace).not.toBe(original);
+       |                                ^
+    144|       const stale = await app.inject({ method: "GET", url: urlFor(file…
+    145|       expect(stale.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  5 failed | 1220 passed | 5 skipped (1230)
+      Tests  8 failed | 10421 passed | 15 skipped (10444)
+   Start at  11:56:26
+   Duration  1263.52s (transform 35.28s, setup 59.51s, import 704.65s, tests 302.68s, environment 1.70s)

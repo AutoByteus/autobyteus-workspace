@@ -81,6 +81,7 @@ const rows = computed(() => runTreeDisplayRows({
   statusOf: (row, id) => row.kind === 'team' || row.kind === 'peer_team'
     ? runStatus.runStateOf({ kind: 'agent_team', runId: id })?.status ?? null
     : runStatus.statusOf(id),
+  turnFailedOf: runStatus.treeRowLastTurnFailedOf,
 }))
 // Task workers show their current Task's summary; it locates the Task in Projects.
 const { taskOf, locate } = useTaskWorkerTasks(() => rows.value.map((display) => display.row))

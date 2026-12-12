@@ -1,0 +1,40 @@
+# IMP-05 autobyteus-ts-build-and-unit
+# command:  (cd autobyteus-ts && node_modules/.bin/tsc -p tsconfig.build.json --noEmit && env -i PATH=$PATH HOME=$(mktemp -d) TMPDIR=/tmp node_modules/.bin/vitest run tests/unit --no-watch --maxWorkers=2)
+# commit:   aec61ee5c5 (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T05:01:01Z .. 2026-12-11T05:03:37Z
+# exit:     1
+# full log: /tmp/t83-full/IMP-05-autobyteus-ts-build-and-unit.full.log (2661 lines; not committed, excerpt below)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before foreground execution starts
+ FAIL  tests/unit/tools/terminal/run-bash.test.ts > runBash > rejects an existing inaccessible absolute cwd before background spawning starts
+ Test Files  1 failed | 325 passed (326)
+      Tests  2 failed | 2343 passed (2345)
+   Duration  146.93s (transform 6.18s, setup 11.61s, import 105.55s, tests 33.61s, environment 24ms)
+...
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "effectiveCwd": "/tmp/run-bash-test-Vuotc1",
++   "outputFile": "/tmp/autobyteus-background-tasks/8c7ed448-9326-4369-b1d6-07b461ccc626/call-1796965272204-40606.log",
++   "pid": 40616,
++   "status": "running",
+  }
+
+ ❯ tests/unit/tools/terminal/run-bash.test.ts:200:89
+    198|     fs.chmodSync(inaccessibleRoot, 0o600);
+    199|     try {
+    200|       await expect(runBash(context, 'echo should-not-start', inaccessi…
+       |                                                                                         ^
+    201|         .rejects.toThrow(`Working directory '${fs.realpathSync(inacces…
+    202|       expect(startSpy).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 325 passed (326)
+      Tests  2 failed | 2343 passed (2345)
+   Start at  05:01:10
+   Duration  146.93s (transform 6.18s, setup 11.61s, import 105.55s, tests 33.61s, environment 24ms)

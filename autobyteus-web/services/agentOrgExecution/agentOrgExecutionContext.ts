@@ -32,6 +32,7 @@ import { participantMessagesView } from '~/services/collaborationMessages/partic
 import { treeAgentIdentity } from '~/utils/runTree/runTreeAgents'
 import { delegatedRunMessagesKey, type DelegatedRunSubject } from '~/services/delegatedRuns/delegatedRunSubjects'
 import type { ParticipantMessagesKey } from '~/services/collaborationMessages/collaborationParticipantMessages'
+import type { ContinueTurnResultPayload } from '~/services/agentStreaming/protocol/messageTypes'
 
 export type AgentOrgSyncPhase = 'hydrating' | 'live' | 'historical' | 'reopen_required' | 'closed'
 export type AgentOrgEventApplication = 'applied'
@@ -87,6 +88,7 @@ export class AgentOrgExecutionContext {
       }
       this.contexts.get(status.agent_run_id)!.state.currentStatus = status.status as AgentStatus
       this.contexts.get(status.agent_run_id)!.state.backgroundTasksRunning = status.background_tasks_running
+      this.contexts.get(status.agent_run_id)!.state.lastTurnFailed = status.last_turn_failed
       this.contexts.get(status.agent_run_id)!.state.recoverableBlock = status.recoverableBlock
     }
     for (const entry of input.view.agent_input_states) {
@@ -167,6 +169,7 @@ export class AgentOrgExecutionContext {
       old.config = entry.context.config
       old.state.currentStatus = entry.context.state.currentStatus
       old.state.backgroundTasksRunning = entry.context.state.backgroundTasksRunning
+      old.state.lastTurnFailed = entry.context.state.lastTurnFailed
       old.state.recoverableBlock = entry.context.state.recoverableBlock
       this.contexts.set(entry.agentRunId, old)
     }
@@ -247,6 +250,18 @@ export class AgentOrgExecutionContext {
     }
     applyLiveAgentFrame(toAgentPresentationProjectionMessage(entry.message, entry.agent_run_id), {
       kind: 'agent_org_member', context, orgRunId: this.orgRunId, agentRunId: entry.agent_run_id, memberAddress: entry.member_address,
+    })
+  }
+
+  /** The answer to this client's Continue on an agent's failed turn: its card takes it (autobyteus-83). */
+  applyContinueTurnResult(result: Readonly<{ target_agent_run_id: string; turn_id: string; outcome: ContinueTurnResultPayload['outcome']; reason: string | null }>): void {
+    const context = this.contexts.get(result.target_agent_run_id)
+    if (!context) throw new Error(`AgentOrg Continue answer names an agent '${result.target_agent_run_id}' that is not in the context.`)
+    applyLiveAgentFrame({ type: 'CONTINUE_TURN_RESULT', payload: {
+      agent_run_id: result.target_agent_run_id, turn_id: result.turn_id, outcome: result.outcome, reason: result.reason,
+    } }, {
+      kind: 'agent_org_member', context, orgRunId: this.orgRunId, agentRunId: result.target_agent_run_id,
+      memberAddress: this.index.addressOf(result.target_agent_run_id)!,
     })
   }
 

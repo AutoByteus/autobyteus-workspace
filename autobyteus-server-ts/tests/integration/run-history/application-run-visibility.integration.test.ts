@@ -116,6 +116,8 @@ describe("application run visibility (autobyteus-732, DS-007, SR-008)", () => {
       statusProjectionService: {
         getCatalogListStatusProjection: (runId: string) => ({
           runId, status: "offline", isActive: false, shouldConnectStream: false, statusSource: "HISTORICAL_METADATA",
+          // a stored run's status carries whether its latest failure is still open (autobyteus-83)
+          statusPayload: { status: "offline", last_turn_failed: false },
         }),
       } as never,
       agentRunManager: {} as never,

@@ -6,6 +6,10 @@ import { createAgentRootExecutionIdentity, createCollaborationMemberExecutionIde
 import { StandaloneRunAgentAccess } from "../../../src/standalone-agent-run-root/services/standalone-run-agent-access.js";
 import { TeamRunAgentAccess, teamMemberPresentationOf } from "../../../src/agent-team-execution/services/team-run-agent-access.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { RunTraceFixture } from "../../helpers/turn-failure-fakes.js";
 
 /** autobyteus-278 AR-401: each root kind's own source of a peer-started run's output, commands and readiness. */
 
@@ -110,14 +114,16 @@ describe("StandaloneRunAgentAccess (a remote Agent)", () => {
   });
 });
 
-const teamRoot = (members: string[]) => {
+/** `memberDirs`: where members keep their memory (autobyteus-83); a member with none has no folder to read. */
+const teamRoot = (members: string[], memberDirs: Record<string, string> = {}) => {
   const listeners = new Set<(event: TeamRunEvent) => void>();
   return {
     listeners,
     isActive: () => true,
+    memberMemoryDirOf: (agentRunId: string) => memberDirs[agentRunId] ?? null,
     getExecutionTreeSnapshot: () => ({ rootTeam: { members: members.map((agentRunId) => ({ address: `/team/${agentRunId}`, agentRunId })) } }),
     subscribeToEvents: (listener: (event: TeamRunEvent) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
-    getLeafAgentStatusSnapshots: () => ["lead-run", "copy-run"].map((agentRunId) => ({ execution: { agentRunId }, details: { status: "running" } })),
+    getLeafAgentStatusSnapshots: () => ["lead-run", "copy-run"].map((agentRunId) => ({ execution: { agentRunId }, details: { status: "running", lastTurnFailed: false } })),
     executeAgentCommand: vi.fn(async () => ({ accepted: true })),
     emit: (event: TeamRunEvent) => listeners.forEach((listener) => listener(event)),
   };
@@ -128,11 +134,14 @@ const memberEvent = (agentRunId: string, payload: unknown): TeamRunEvent => ({
   payload,
 } as never);
 const agentEvent = (agentRunId: string): TeamRunEvent => memberEvent(agentRunId, { eventType: "AGENT_STATUS", statusHint: "running", occurredAt: 1795452909697,
-  details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0 }) });
+  details: createTeamAgentStatusDetails({ status: "running", backgroundTasksRunning: 0, lastTurnFailed: false }) });
 
 describe("TeamRunAgentAccess (a remote Team)", () => {
   it("sends its members' output only, and follows the root across a quiet shutdown (each member then offline, CR-461-061) and a restore", async () => {
-    let managed: ReturnType<typeof teamRoot> | null = teamRoot(["lead-run", "writer-run"]);
+    // `lead-run` failed its turn before the quiet shutdown and was not continued: its folder says so (autobyteus-83).
+    const leadFolder = fs.mkdtempSync(path.join(os.tmpdir(), "remote-team-access-"));
+    new RunTraceFixture("remote-team-access-traces-", leadFolder).user("turn-1").failure("turn-1", { errorKind: null });
+    let managed: ReturnType<typeof teamRoot> | null = teamRoot(["lead-run", "writer-run"], { "lead-run": leadFolder, "writer-run": path.join(leadFolder, "no-such-member") });
     const lifecycle = new Set<(snapshot: { isActive: boolean; ending: string | null }) => void>();
     const access = new TeamRunAgentAccess({
       getManagedTeamRun: () => managed as never,
@@ -141,9 +150,12 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
       terminateTeamRun: vi.fn(async () => true),
     });
     const frames: string[] = [];
+    const offlineFailureOpen: Record<string, unknown> = {};
     const onEnded = vi.fn();
-    const observation = await access.observeRunAgents("team-run", (agentRunId, message) =>
-      frames.push(message.type === "AGENT_STATUS" ? `${agentRunId}:${(message.payload as { status: string }).status}` : agentRunId), onEnded);
+    const observation = await access.observeRunAgents("team-run", (agentRunId, message) => {
+      if (message.type === "AGENT_STATUS" && message.payload.status === "offline") offlineFailureOpen[agentRunId] = message.payload.last_turn_failed;
+      frames.push(message.type === "AGENT_STATUS" ? `${agentRunId}:${(message.payload as { status: string }).status}` : agentRunId);
+    }, onEnded);
     managed!.emit(agentEvent("lead-run"));
     managed!.emit(agentEvent("copy-run"));
     const first = managed!;
@@ -155,7 +167,9 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
     managed.emit(agentEvent("writer-run"));
     // The quiet shutdown reports each member offline (a member whose start failed has no runtime to report it).
     expect(frames).toEqual(["lead-run:running", "lead-run:offline", "writer-run:offline", "writer-run:running"]);
-    expect(access.runAgentStatuses("team-run")).toEqual([{ agentRunId: "lead-run", status: "running" }]);
+    // ... and says whether the member's failure is still open in its folder (autobyteus-83).
+    expect(offlineFailureOpen).toEqual({ "lead-run": true, "writer-run": false });
+    expect(access.runAgentStatuses("team-run")).toEqual([{ agentRunId: "lead-run", status: "running", lastTurnFailed: false }]);
     expect(onEnded).not.toHaveBeenCalled();
     observation.close();
     expect(lifecycle.size).toBe(0);

@@ -38,7 +38,8 @@ export const remoteRunSummariesOf = (answer: Readonly<Record<string, unknown>>):
       const parsed = remoteAgentStatusSchema.safeParse(status?.status);
       const count = status?.backgroundTasksRunning;
       return status && nonEmpty(status.agentRunId) && parsed.success && typeof count === "number" && Number.isSafeInteger(count) && count >= 0
-        ? Object.freeze({ agentRunId: status.agentRunId, status: parsed.data, backgroundTasksRunning: count }) : null;
+        && typeof status.lastTurnFailed === "boolean"
+        ? Object.freeze({ agentRunId: status.agentRunId, status: parsed.data, backgroundTasksRunning: count, lastTurnFailed: status.lastTurnFailed }) : null;
     });
     if (statuses.some((status) => status === null)) return null;
     const launches = run.launches === undefined ? Object.freeze([]) : remoteAgentLaunchesOf(run.launches);

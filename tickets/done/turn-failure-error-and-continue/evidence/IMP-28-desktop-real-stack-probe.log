@@ -1,0 +1,23 @@
+# IMP-28 desktop-real-stack-probe
+# command:  (cd autobyteus-web && env -u NODE_ENV node tests/e2e/turn-failure-desktop-probe.mjs --output-dir=/tmp/t83-probes3/desktop)
+# commit:   bdb19d4a0b (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11T07:50:41Z .. 2026-12-11T07:52:02Z
+# exit:     0
+# full log: /tmp/t83-full/IMP-28-desktop-real-stack-probe.full.log (7 lines; not committed, excerpt below)
+
+TF-D-01: Pass
+TF-D-02: Pass
+TF-D-03: Pass
+TF-D-04: Pass
+TF-D-05: Pass
+TF-D-06: Pass
+turn-failure desktop probe: Pass
+...
+TF-D-01: Pass
+TF-D-02: Pass
+TF-D-03: Pass
+TF-D-04: Pass
+TF-D-05: Pass
+TF-D-06: Pass
+turn-failure desktop probe: Pass

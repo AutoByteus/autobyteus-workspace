@@ -188,4 +188,30 @@ describe('the bounded read-only reads', () => {
     expect(seen.slice(2)).toEqual(['r1', 'r2', 'r3']);
     expect(fs.readFileSync(store.getRawTracesPath()).equals(before)).toBe(true);
   });
+  it('scanActiveRawTracesFromEnd visits the complete records last first, stops when told to, skips a damaged end and never writes', () => {
+    const store = new RunMemoryFileStore(runDir());
+    seed(store, 'r1', 'r2', 'r3');
+    fs.appendFileSync(store.getRawTracesPath(), '{"id":"cut"');
+    const before = fs.readFileSync(store.getRawTracesPath());
+    const seen: string[] = [];
+    store.scanActiveRawTracesFromEnd((record) => { seen.push(String(record.id)); return record.id !== 'r2'; });
+    expect(seen).toEqual(['r3', 'r2']);
+    store.scanActiveRawTracesFromEnd((record) => { seen.push(String(record.id)); return true; });
+    expect(seen.slice(2)).toEqual(['r3', 'r2', 'r1']);
+    expect(fs.readFileSync(store.getRawTracesPath()).equals(before)).toBe(true);
+  });
+
+  it('scanCompleteArchiveSegmentFromEnd reads one complete segment last first, and nothing for a name that is not one', () => {
+    const store = new RunMemoryFileStore(runDir());
+    seed(store, 'r1', 'r2');
+    const watermark = store.readLastActiveRawTraceId();
+    store.rotateActiveRawTracesForRuntimeSwitch({ boundary: boundary(), marker: marker(), throughTraceId: watermark });
+    const [segment] = store.listCompleteRawTraceArchiveSegments();
+    const seen: string[] = [];
+    store.scanCompleteArchiveSegmentFromEnd(segment!.file_name, (record) => { seen.push(String(record.id)); return true; });
+    expect(seen).toEqual(['r2', 'r1']);
+    store.scanCompleteArchiveSegmentFromEnd('raw_traces_archive_missing.jsonl', (record) => { seen.push(String(record.id)); return true; });
+    store.scanCompleteArchiveSegmentFromEnd('../raw_traces_active.jsonl', (record) => { seen.push(String(record.id)); return true; });
+    expect(seen).toEqual(['r2', 'r1']);
+  });
 });

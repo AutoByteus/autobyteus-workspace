@@ -18,6 +18,13 @@ type MemoryTraceEventBase = {
   senderId?: string | null;
   /** A `user` trace's peer owner node (autobyteus-677 S-5): another node's owner wrote it. */
   peerOwnerNode?: string;
+  /** A `user` or notice trace's shown preface (autobyteus-83 REQ-011): the platform notice read in front of this input. */
+  preface?: string;
+  /** A `turn_failure` trace's failure (autobyteus-83 SR-009); `errorKind` is null for a failure of no kind. */
+  errorCode?: string;
+  errorKind?: string | null;
+  runtimeKind?: string;
+  llmModelIdentifier?: string;
   ts: number;
 };
 

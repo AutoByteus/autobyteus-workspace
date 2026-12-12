@@ -57,6 +57,8 @@ export interface TaskRootView {
    */
   openTarget: { runKind: 'agent' | 'agent_team'; runId: string; agentRunId: string; nodeId?: string | null } | null
   start: 'starting' | 'started' | 'failed'
+  /** The worker's latest turn failed and the failure is open (autobyteus-83); read only while `status` is `offline`. */
+  lastTurnFailed: boolean
   startError: { code: string; message: string } | null
   closed: boolean
   status: TaskRootStatus

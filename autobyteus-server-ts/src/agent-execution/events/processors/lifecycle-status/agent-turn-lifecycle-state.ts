@@ -7,6 +7,7 @@ import type { AgentRunErrorEvidence } from "../../../domain/agent-run-error-evid
 import { resolveAgentRunEventTurnId } from "../../../domain/agent-run-event-turn-id.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../domain/agent-runtime-lifecycle-snapshot.js";
 import type { AgentApiStatus } from "../../../domain/agent-status-payload.js";
+import { AgentTurnFailures } from "./agent-turn-failures.js";
 import { AgentTurnLedger } from "./agent-turn-ledger.js";
 
 export type AgentActiveTurn =
@@ -37,8 +38,26 @@ const ACTIVITY_EVENT_TYPES = new Set<AgentRunEventType>([
   AgentRunEventType.TOOL_LOG,
 ]);
 
+/** As many ended turns as the failure rules remember (`agent-turn-failures.ts`). */
+const REMEMBERED_ENDED_TURNS = 32;
+
 export class AgentTurnLifecycleState {
   private readonly turns = new AgentTurnLedger();
+  /** The rule "this turn failed" (autobyteus-83): decided from the events this state observes. */
+  readonly failures = new AgentTurnFailures();
+  /**
+   * The turn whose failure is open (autobyteus-83 REQ-004): the run's latest turn failed and no newer turn has started.
+   * While it is open, a run that is live reads `error`, whatever ended the failed turn after it (a native turn ends
+   * with a completed event). A new turn clears it; so does nothing else.
+   */
+  private openFailureTurnId: string | null = null;
+  /**
+   * The turns the stream said completed or were interrupted, and the turn a runtime snapshot's error retired: the first
+   * is not a failure when an error arrives after it, the second is the turn a failure belongs to when the snapshot was
+   * ahead of the queued error events (a runtime's snapshot already reads `error` when its first error is processed).
+   */
+  private readonly endedTurns = new Set<string>();
+  private retiredByRuntimeErrorTurnId: string | null = null;
   private anonymousTurnActive = false;
   lastStatus: AgentApiStatus = "idle";
   recoverableBlock: CompactionRecoveryBlockDto | null = null;
@@ -123,6 +142,7 @@ export class AgentTurnLifecycleState {
     }
     if (snapshot.phase === "error") {
       this.pendingCommand = null;
+      this.retiredByRuntimeErrorTurnId = this.turns.activeTurnId ?? this.retiredByRuntimeErrorTurnId;
       this.retireAndClearActiveTurn();
       this.lastStatus = "error";
       return;
@@ -143,8 +163,7 @@ export class AgentTurnLifecycleState {
 
     if (snapshot.currentTurn.kind === "ANONYMOUS") {
       this.pendingCommand = null;
-      this.anonymousTurnActive = true;
-      this.lastStatus = "running";
+      this.startAnonymousTurn();
       return;
     }
 
@@ -181,8 +200,7 @@ export class AgentTurnLifecycleState {
       if (turnId) {
         this.openIdentifiedTurn(turnId);
       } else if (this.activeTurn.kind === "NONE") {
-        this.anonymousTurnActive = true;
-        this.lastStatus = "running";
+        this.startAnonymousTurn();
       }
       return;
     }
@@ -217,8 +235,7 @@ export class AgentTurnLifecycleState {
     if (turnId && !this.turns.hasEnded(turnId)) {
       this.openIdentifiedTurn(turnId);
     } else if (!turnId) {
-      this.anonymousTurnActive = true;
-      this.lastStatus = "running";
+      this.startAnonymousTurn();
     }
   }
 
@@ -263,8 +280,7 @@ export class AgentTurnLifecycleState {
         this.lastStatus = "running";
       } else if (this.pendingCommand?.acceptedWithoutTurnId) {
         this.pendingCommand = null;
-        this.anonymousTurnActive = true;
-        this.lastStatus = "running";
+        this.startAnonymousTurn();
       }
       return;
     }
@@ -287,7 +303,41 @@ export class AgentTurnLifecycleState {
     if (this.pendingCommand) {
       return "initializing";
     }
+    // An open failure shows Error on a run that is live; a run that is not live stays `offline` (liveness is `status`).
+    if (this.openFailureTurnId !== null && this.lastStatus !== "offline") return "error";
     return this.lastStatus;
+  }
+
+  /** The failed turn whose failure is open, or null (autobyteus-83). */
+  get openTurnFailureId(): string | null {
+    return this.openFailureTurnId;
+  }
+
+  /** A turn failed (the lifecycle's own decision, `AgentTurnFailures`): its failure is open until a newer turn starts. */
+  declareTurnFailure(turnId: string): void {
+    this.openFailureTurnId = turnId;
+  }
+
+  /**
+   * A run restored with its latest failure still open (autobyteus-83, DS-005): it reads `error`, as before the restart,
+   * until its next turn starts. Set at attach, before the run takes input.
+   */
+  restoreOpenTurnFailure(turnId: string): void {
+    this.openFailureTurnId = turnId;
+  }
+
+  /** Whether the stream said the turn completed or was interrupted: an error after that is not its failure. */
+  hasTurnCompleted(turnId: string): boolean {
+    return this.endedTurns.has(turnId);
+  }
+
+  /**
+   * The turn a failure that carries no turn id belongs to (a runtime-global error, the native error answer): the active
+   * identified turn, else the turn a runtime snapshot's error just retired.
+   */
+  get failableTurnId(): string | null {
+    const active = this.activeTurn;
+    return active.kind === "IDENTIFIED" ? active.turnId : this.retiredByRuntimeErrorTurnId;
   }
 
   /** The identified turn (stream- or snapshot-named), an anonymous turn, or none. */
@@ -309,6 +359,19 @@ export class AgentTurnLifecycleState {
     this.turns.observeStreamStart(turnId);
     this.anonymousTurnActive = false;
     this.lastStatus = "running";
+    this.turnStartedAfterFailure();
+  }
+
+  /** A turn started: the run's latest failure is no longer open, and no earlier turn is the one a failure belongs to. */
+  private turnStartedAfterFailure(): void {
+    this.openFailureTurnId = null;
+    this.retiredByRuntimeErrorTurnId = null;
+  }
+
+  private startAnonymousTurn(): void {
+    this.anonymousTurnActive = true;
+    this.lastStatus = "running";
+    this.turnStartedAfterFailure();
   }
 
   /** Runtime-snapshot evidence: names the turn only while the stream holds none. */
@@ -316,6 +379,7 @@ export class AgentTurnLifecycleState {
     if (this.turns.observeRuntimeSnapshotTurn(turnId)) {
       this.anonymousTurnActive = false;
       this.lastStatus = "running";
+      this.turnStartedAfterFailure();
     }
   }
 
@@ -330,10 +394,16 @@ export class AgentTurnLifecycleState {
     }
     const wasActive = this.turns.activeTurnId === turnId;
     this.turns.end(turnId);
+    this.rememberEnded(turnId);
     if (wasActive) {
       this.pendingCommand = null;
       this.lastStatus = "idle";
     }
+  }
+
+  private rememberEnded(turnId: string): void {
+    this.endedTurns.add(turnId);
+    if (this.endedTurns.size > REMEMBERED_ENDED_TURNS) this.endedTurns.delete(this.endedTurns.values().next().value as string);
   }
 
   private retireAndClearActiveTurn(): void {

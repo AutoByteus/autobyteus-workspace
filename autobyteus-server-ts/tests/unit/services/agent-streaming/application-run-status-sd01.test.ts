@@ -3,6 +3,7 @@ import { AgentRunEventType } from "../../../../src/agent-execution/domain/agent-
 import { ApplicationRunVisibility } from "../../../../src/run-history/services/application-run-visibility.js";
 import { AgentSessionManager } from "../../../../src/services/agent-streaming/agent-session-manager.js";
 import { AgentStreamHandler } from "../../../../src/services/agent-streaming/agent-stream-handler.js";
+import { NO_CONTINUE_TURN } from "../../../helpers/run-routing-fakes.js";
 import { ServerMessageType } from "../../../../src/services/agent-streaming/models.js";
 import {
   LEAD_RADAR,
@@ -32,7 +33,7 @@ const studioRunView = (studio: ReturnType<typeof runMachinery>) => {
   const handler = new AgentStreamHandler(new AgentSessionManager(),
     { getAgentRun: (id: string) => studio.manager.getActiveRun(id), recordRunActivity: async () => undefined } as never,
     undefined, coordinator as never, { getRunStatusProjection: async () => stored } as never, null,
-    studio.sequences, async () => ({ replay: [], earlier: null }), undefined, owners);
+    studio.sequences, async () => ({ replay: [], earlier: null }), undefined, owners, NO_CONTINUE_TURN);
   const connection = { send: vi.fn(), close: vi.fn() };
   const wire = () => connection.send.mock.calls.map(([raw]) => JSON.parse(raw as string));
   return { handler, connection, wire, coordinator };

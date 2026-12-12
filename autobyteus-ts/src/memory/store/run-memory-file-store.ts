@@ -21,6 +21,7 @@ import {
   jsonlLogEndsCleanly,
   readLastJsonlRecord,
   repairJsonlDamagedEnd,
+  scanJsonlRecordsFromEnd,
   scanJsonlRecordsFromStart,
   serializeJsonlRecords,
 } from './jsonl-log-file.js';
@@ -259,6 +260,23 @@ export class RunMemoryFileStore {
    */
   scanActiveRawTraces(visit: (record: Record<string, unknown>) => boolean): void {
     scanJsonlRecordsFromStart(this.getRawTracesPath(), visit);
+  }
+
+  /**
+   * The mirror of `scanActiveRawTraces`: the active raw-trace file's complete records last first, in chunks from its end,
+   * until `visit` returns false. Read-only, and a damaged end is skipped, not cut.
+   */
+  scanActiveRawTracesFromEnd(visit: (record: Record<string, unknown>) => boolean): void {
+    scanJsonlRecordsFromEnd(this.getRawTracesPath(), visit);
+  }
+
+  /**
+   * One complete archive segment's records last first until `visit` returns false (read-only). A name that is not a complete
+   * segment of the manifest visits nothing; the order of segments is `listCompleteRawTraceArchiveSegments`'s.
+   */
+  scanCompleteArchiveSegmentFromEnd(fileName: string, visit: (record: Record<string, unknown>) => boolean): void {
+    const segmentPath = this.archiveManager.getCompleteSegmentPathByFileName(fileName);
+    if (segmentPath) scanJsonlRecordsFromEnd(segmentPath, visit);
   }
 
   /**

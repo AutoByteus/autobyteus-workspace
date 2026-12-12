@@ -1,0 +1,244 @@
+{
+ "_header": {
+  "case": "API-13 / API-13b evidence written by the suite (run 21, TFC-04 cases)",
+  "command": "cd autobyteus-server-ts && env -i PATH=\"$PATH\" HOME=<tmp dir> TMPDIR=/tmp USER=root RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch -t \"TFC-04\"",
+  "commit": "b370c5009d (product code == ab42c4f080; the new test file is uncommitted until this round's commit, which holds it)",
+  "environment": "Linux 6.12 aarch64 container (uid 0), Node 22, env -i with a temp HOME, built dist/app.js of this worktree per test on its own temp data root and loopback port, scripted Codex app server (tests/fixtures/codex-usage-limit-app-server.mjs), scripted LM Studio model (in the test), Model Routing off",
+  "date": "2026-12-11",
+  "look_for": "TFC-04b.snapshots[0]: answer not_found, agents [], lastTurnFailed false; TFC-04b.rows[*].shownFailed false and openTarget.runKind agent_org for every row; TFC-04c continued/switched outcomes accepted; TFC-04g typed message accepted"
+ },
+ "evidence": {
+  "resetAt": "2026-12-11T13:55:00.000Z",
+  "TFC-04g": {
+   "workerTurn": {
+    "threadId": "fake-thread-71547-1",
+    "turnId": "fake-thread-71547-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, I will say it myself.",
+    "mode": "ok"
+   }
+  },
+  "TFC-04c": {
+   "orgRunId": "turn_failure_org_b687d9_75ab7ee6c2f24373ab89493e4a370f5c",
+   "continued": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_b687d9_75ab7ee6c2f24373ab89493e4a370f5c",
+    "command_id": "e2e-e4e9b350-2ed5-4ecc-89bd-d7548f577fe7",
+    "target_agent_run_id": "worker_a082b0_63c6fd77f4fe43a795b15819df6bf369",
+    "turn_id": "fake-thread-71729-1-turn-4",
+    "outcome": "accepted",
+    "reason": null
+   },
+   "switched": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_b687d9_75ab7ee6c2f24373ab89493e4a370f5c",
+    "command_id": "e2e-0d4d2769-8f46-4bcc-8d41-7430e393dfdc",
+    "target_agent_run_id": "reviewer_7a7dad_7f8c4cc7405244c7a93941c35163cb41",
+    "turn_id": "fake-thread-71729-2-turn-3",
+    "outcome": "accepted",
+    "reason": null
+   }
+  },
+  "TFC-04b": {
+   "rows": [
+    {
+     "key": "org_agent:turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47:worker_b7a4b6_9baf8768a5b544b387eedd1fe7a581cc",
+     "kind": "org_agent",
+     "address": "/worker",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47",
+      "agentRunId": "worker_b7a4b6_9baf8768a5b544b387eedd1fe7a581cc"
+     },
+     "statusIds": [
+      "worker_b7a4b6_9baf8768a5b544b387eedd1fe7a581cc"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "org_team:turn_failure_squad_7f1eb1_921ec1839a88444f825e9ba6f25dcedb",
+     "kind": "org_team",
+     "address": "/squad",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47",
+      "agentRunId": "reviewer_d892ee_d31c72287e2d4910abb0c4903a04c1b8"
+     },
+     "statusIds": [
+      "reviewer_d892ee_d31c72287e2d4910abb0c4903a04c1b8",
+      "editor_bc2343_da8ff18e3d7042e7bf6acdb7ddc1d2f2"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "team_member:turn_failure_squad_7f1eb1_921ec1839a88444f825e9ba6f25dcedb:reviewer_d892ee_d31c72287e2d4910abb0c4903a04c1b8",
+     "kind": "team_member",
+     "address": "/squad/reviewer",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47",
+      "agentRunId": "reviewer_d892ee_d31c72287e2d4910abb0c4903a04c1b8"
+     },
+     "statusIds": [
+      "reviewer_d892ee_d31c72287e2d4910abb0c4903a04c1b8"
+     ],
+     "shownFailed": false
+    },
+    {
+     "key": "team_member:turn_failure_squad_7f1eb1_921ec1839a88444f825e9ba6f25dcedb:editor_bc2343_da8ff18e3d7042e7bf6acdb7ddc1d2f2",
+     "kind": "team_member",
+     "address": "/squad/editor",
+     "openTarget": {
+      "runKind": "agent_org",
+      "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47",
+      "agentRunId": "editor_bc2343_da8ff18e3d7042e7bf6acdb7ddc1d2f2"
+     },
+     "statusIds": [
+      "editor_bc2343_da8ff18e3d7042e7bf6acdb7ddc1d2f2"
+     ],
+     "shownFailed": false
+    }
+   ],
+   "heldRuns": [
+    {
+     "kind": "agent_org",
+     "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47"
+    }
+   ],
+   "snapshots": [
+    {
+     "kind": "agent_org",
+     "runId": "turn_failure_org_4810ed_e2fcfec42a9f471e8868c705ea0a0b47",
+     "answer": "not_found",
+     "node": null,
+     "status": null,
+     "backgroundTasksRunning": 0,
+     "lastTurnFailed": false,
+     "lastActivityAt": null,
+     "agents": []
+    }
+   ]
+  },
+  "codexTurns": [
+   {
+    "threadId": "fake-thread-70789-2",
+    "turnId": "fake-thread-70789-2-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04 Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-70789-1",
+    "turnId": "fake-thread-70789-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04 Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-70912-1",
+    "turnId": "fake-thread-70912-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04E Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-70912-2",
+    "turnId": "fake-thread-70912-2-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04E Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71278-1",
+    "turnId": "fake-thread-71278-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04D Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71278-2",
+    "turnId": "fake-thread-71278-2-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04D Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71295-2",
+    "turnId": "fake-thread-71295-2-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04F Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71295-1",
+    "turnId": "fake-thread-71295-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04F Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71547-2",
+    "turnId": "fake-thread-71547-2-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71547-1",
+    "turnId": "fake-thread-71547-1-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71547-1",
+    "turnId": "fake-thread-71547-1-turn-1",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Worker, I will say it myself.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-71547-2",
+    "turnId": "fake-thread-71547-2-turn-2",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04G Reviewer, I will say it myself.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-71729-2",
+    "turnId": "fake-thread-71729-2-turn-3",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04C Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71729-1",
+    "turnId": "fake-thread-71729-1-turn-4",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04C Worker, book the flight.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71729-1",
+    "turnId": "fake-thread-71729-1-turn-5",
+    "model": "gpt-e2e",
+    "text": "Continue the task where it was left off.",
+    "mode": "ok"
+   },
+   {
+    "threadId": "fake-thread-71729-3",
+    "turnId": "fake-thread-71729-3-turn-6",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04B Reviewer, check the contract.",
+    "mode": "limit"
+   },
+   {
+    "threadId": "fake-thread-71729-4",
+    "turnId": "fake-thread-71729-4-turn-7",
+    "model": "gpt-e2e",
+    "text": "CASE:TFC-04B Worker, book the flight.",
+    "mode": "limit"
+   }
+  ]
+ }
+}

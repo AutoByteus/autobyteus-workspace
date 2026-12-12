@@ -19,6 +19,8 @@ import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execu
 import { runDisplayNameOf } from "../../agent-collaboration/delegation/collaboration-tree.js";
 import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
 import { RunLastActivityReader } from "./run-last-activity-reader.js";
+import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
+import { TeamExecutionIndex } from "../../agent-team-execution/services/team-execution-index.js";
 
 export interface DeleteStoredTeamRunResult { success: boolean; message: string }
 export interface ArchiveStoredTeamRunResult { success: boolean; message: string }
@@ -184,6 +186,7 @@ export class TeamRunHistoryService {
     displayName: string | null,
   ): Omit<TeamRunHistoryItem, "application"> {
     const members = collectConfiguredAgents(tree.rootTeam.members);
+    const index = new TeamExecutionIndex(tree);
     return {
       teamRunId: row.teamRunId,
       displayName,
@@ -202,6 +205,9 @@ export class TeamRunHistoryService {
         displayName: getAgentTeamAddressBasename(member.address) ?? member.address,
         agentRunId: member.agentRunId,
         status: statusFor(member.agentRunId, projection.memberStatusSnapshots),
+        // A live member answers with its status; one that is not live reads its latest failure from its own folder.
+        lastTurnFailed: projection.memberStatusSnapshots.find((snapshot) => snapshot.agentRunId === member.agentRunId)?.lastTurnFailed
+          ?? turnFailedOf("offline", this.layout.getAgentRunMemoryDirPath(index.getMemoryPlacementForAgent(member.agentRunId), member.agentRunId)),
         runtimeKind: member.launchConfiguration.runtimeKind as RuntimeKind,
         platformAgentRunId: member.platformAgentRunId,
         agentDefinitionId: member.agentDefinitionId,

@@ -1,0 +1,139 @@
+# IMP-55 mutation-checks
+# command:  python3 IMP-55-mutation-script.py  (for each rule a control run of the unmutated code, then the rule broken in the committed file, the tests run, the file restored by git checkout)
+# commit:   2ea5768bcb (branch codex/turn-failure-error-and-continue)
+# env:      Linux 6.12.54-linuxkit, node v22.23.5, container root user, NODE_ENV unset for the run, no provider keys
+# date:     2026-12-11
+# exit:     0
+# note:     the script's 'tree clean' lines print False because the ticket documents were being edited (tracked, uncommitted) while it ran; no product file was modified before or after (git status of autobyteus-server-ts, autobyteus-web, autobyteus-ts is empty, checked after the run)
+
+# commit 2ea5768bcb; tree clean before: False
+
+== M16: the Org's Continue asks for the unit root without restoring it (a stopped Org's unit is refused, CR-006)
+   file: src/services/agent-streaming/agent-org-stream-handler.ts
+   tests: tests/unit/services/agent-streaming/agent-org-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  39 passed (39)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  8 failed | 31 passed (39)
+     failing: Continue on a stopped Team unit's member: the Team unit's root is restored once, the member's notice is its root's post_message command 3ms
+     failing: Continue on a stopped agent unit: the unit's own root is restored once, the notice is posted through it, a second click is already continued 4ms
+     failing: Switch and continue on a stopped Team unit's member: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 3ms
+     failing: Switch and continue on a stopped agent unit: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 3ms
+     failing: a Team unit root that holds no placement for the agent is not continuable: nothing is posted and the failure is not claimed 3ms
+     failing: a unit root that cannot be restored is not continuable: nothing is posted and the failure is not claimed 4ms
+     failing: an agent no unit of the Org holds is not continuable: nothing is posted and the failure is not claimed 3ms
+     failing: continues the agent's failed turn through the unit root the Org restored, answering the client that asked with the outcome 9ms
+
+== M17: the feed's offline list of an Org comes from the delegation census again (its rows never read Error, CR-007)
+   file: src/compositions/run-status-agents.ts
+   tests: tests/unit/compositions/run-status-agents.test.ts
+   control (unmutated): exit 0; Tests  3 passed (3)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  2 failed | 1 passed (3)
+     failing: a stopped Org lists its units' agents, each with its unit run's folder, without asking the delegation census 30ms
+     failing: tests/unit/compositions/run-status-agents.test.ts > createRunStatusAgentsOf (SR-013) > a stopped Org lists its units' agents, each with its unit run's folder, without asking the delegation census
+     failing: tests/unit/compositions/run-status-agents.test.ts > createRunStatusAgentsOf (SR-013) > through the status service: a stopped Org whose unit's latest turn failed reads offline with the flag on that uni
+     failing: through the status service: a stopped Org whose unit's latest turn failed reads offline with the flag on that unit's agent and on the Org 18ms
+
+== M18: the Team's Continue reaches only a live run (no admission and restore as a message has, CR-008)
+   file: src/services/agent-streaming/agent-team-stream-handler.ts
+   tests: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  4 failed | 39 passed (43)
+     failing: Continue restores the team, posts the continue notice to the member through the restored root, once 10ms
+     failing: Switch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice 5ms
+     failing: a stopped team is restored like a message to it: the view goes live, then the continue 2ms
+     failing: an input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time 3ms
+     failing: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > CONTINUE_TURN (autobyteus-83 DS-007) > a stopped member that has not started, throu
+     failing: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > CONTINUE_TURN (autobyteus-83 DS-007) > a stopped member that has not started, throu
+     failing: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > CONTINUE_TURN (autobyteus-83 DS-007) > a stopped team is restored like a message to
+     failing: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > DS-15: the user's input to a member of a delegated team run whose Task is closed > 
+
+== M19: an agent root binds any agent it is asked for, not only its own (the binder checks no holder)
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts
+   control (unmutated): exit 0; Tests  14 passed (14)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed | 1 passed (2) | Tests  1 failed | 13 passed (14)
+     failing: an agent root binds no other agent, and none whose run has no stored folder 4ms
+     failing: tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > an agent root binds no other agent, and none whose run has no stored folder
+
+== M20: a Team member is bound to the standalone folder, not the one its root places it in
+   file: src/compositions/live-agent-root-of.ts
+   tests: tests/unit/compositions/live-agent-root-of.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  57 passed (57)
+   mutated: exit 1 (CAUGHT); Test Files  3 failed (3) | Tests  9 failed | 48 passed (57)
+     failing: Continue restores the team, posts the continue notice to the member through the restored root, once 6ms
+     failing: Switch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice 7ms
+     failing: a Team root binds the member it places, in the member's own folder, and posts it a `post_message` command 5ms
+     failing: a continuation that throws is still answered: nothing changed, try again 2ms
+     failing: a stopped team is restored like a message to it: the view goes live, then the continue 3ms
+     failing: an Org agent unit's root is bound to the stored folder; a Team root's member to the root's placement 7ms
+     failing: an input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time 2ms
+     failing: continues the member's failed turn in its own folder and answers the client with the outcome 8ms
+
+== M21: a message with mentions is admitted a second time by the member command (one admission per input is gone)
+   file: src/services/agent-streaming/agent-team-stream-handler.ts
+   tests: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  43 passed (43)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 42 passed (43)
+     failing: an input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time 8ms
+     failing: tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > DS-15: the user's input to a member of a delegated team run whose Task is closed > 
+
+== M22: the unit root's restore flag is ignored (the Org never restores a stopped unit, for a message, a mention or a Continue)
+   file: src/agent-org-execution/container/live-agent-org-container.ts
+   tests: tests/unit/agent-org-execution/container/live-agent-org-container-unit-root.test.ts tests/unit/services/agent-streaming/agent-org-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  44 passed (44)
+   mutated: exit 1 (CAUGHT); Test Files  2 failed (2) | Tests  9 failed | 35 passed (44)
+     failing: Continue on a stopped Team unit's member: the Team unit's root is restored once, the member's notice is its root's post_message command 3ms
+     failing: Continue on a stopped agent unit: the unit's own root is restored once, the notice is posted through it, a second click is already continued 11ms
+     failing: Switch and continue on a stopped Team unit's member: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 3ms
+     failing: Switch and continue on a stopped agent unit: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 4ms
+     failing: `restore` is the caller's: a stopped unit is restored when asked, and is none when not 4ms
+     failing: a Team unit root that holds no placement for the agent is not continuable: nothing is posted and the failure is not claimed 3ms
+     failing: a unit root that cannot be restored is not continuable: nothing is posted and the failure is not claimed 4ms
+     failing: an `@` mention from a focused agent asks the unit's root, restored; an agent not in the Org is refused 2ms
+
+== M23: an interrupt or an approval restores a stopped unit as a message does (every command restores)
+   file: src/agent-org-execution/container/live-agent-org-container.ts
+   tests: tests/unit/agent-org-execution/container/live-agent-org-container-unit-root.test.ts
+   control (unmutated): exit 0; Tests  5 passed (5)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  1 failed | 4 passed (5)
+     failing: a message restores the unit it goes to; an interrupt or an approval does not, and finds no root of a stopped unit 5ms
+     failing: tests/unit/agent-org-execution/container/live-agent-org-container-unit-root.test.ts > LiveAgentOrgContainer.unitRootOf > a message restores the unit it goes to; an interrupt or an approval does not, a
+
+== M24: the claim reads the recorder's folder, not the one its target names (a not-started member or unit is not continuable)
+   file: src/agent-execution/turn-failures/turn-failure-claims.ts
+   tests: tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/services/agent-streaming/continue-turn-command.test.ts tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts tests/unit/services/agent-streaming/agent-org-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  116 passed (116)
+   mutated: exit 1 (CAUGHT); Test Files  5 failed (5) | Tests  23 failed | 93 passed (116)
+     failing: Continue on a stopped Team unit's member: the Team unit's root is restored once, the member's notice is its root's post_message command 4ms
+     failing: Continue on a stopped agent unit: the unit's own root is restored once, the notice is posted through it, a second click is already continued 12ms
+     failing: Continue posts the continue notice to the restored root's agent, in its own folder; a second click is already continued 7ms
+     failing: Continue posts the notice, and an accepted post marks the failure continued 8ms
+     failing: Continue restores the team, posts the continue notice to the member through the restored root, once 14ms
+     failing: Switch and continue on a stopped Team unit's member: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 3ms
+     failing: Switch and continue on a stopped agent unit: the restored root switches the agent with the failed turn's launch as `from`, then posts the notice 3ms
+     failing: Switch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice 6ms
+
+== M25: a standalone run's folder is the layout's default path, not the run's stored one
+   file: src/compositions/failed-turn-continuation-composition.ts
+   tests: tests/unit/compositions/failed-turn-continuation-composition.test.ts
+   control (unmutated): exit 0; Tests  3 passed (3)
+   mutated: exit 1 (CAUGHT); Test Files  1 failed (1) | Tests  2 failed | 1 passed (3)
+     failing: a run with no stored location, or one no root holds, is not continuable and nothing is claimed 6ms
+     failing: a standalone run's agent is bound to its stored folder, through the root the manager resolved (not ready yet) 18ms
+     failing: tests/unit/compositions/failed-turn-continuation-composition.test.ts > composeFailedTurnContinuation > a run with no stored location, or one no root holds, is not continuable and nothing is claimed
+     failing: tests/unit/compositions/failed-turn-continuation-composition.test.ts > composeFailedTurnContinuation > a standalone run's agent is bound to its stored folder, through the root the manager resolved (no
+
+== M26: the continuation does not deliver the notice through its target (the post is skipped)
+   file: src/agent-collaboration/execution/services/failed-turn-continuation.ts
+   tests: tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/services/agent-streaming/continue-turn-command.test.ts tests/unit/services/agent-streaming/agent-org-stream-handler.test.ts
+   control (unmutated): exit 0; Tests  60 passed (60)
+   mutated: exit 1 (CAUGHT); Test Files  3 failed (3) | Tests  8 failed | 52 passed (60)
+     failing: Continue on a stopped Team unit's member: the Team unit's root is restored once, the member's notice is its root's post_message command 4ms
+     failing: Continue on a stopped agent unit: the unit's own root is restored once, the notice is posted through it, a second click is already continued 11ms
+     failing: Continue posts the continue notice to the restored root's agent, in its own folder; a second click is already continued 6ms
+     failing: Continue posts the notice, and an accepted post marks the failure continued 8ms
+     failing: a notice the agent did not take gives the claim back: nothing changed, and Continue works again 3ms
+     failing: a post that throws gives the claim back and lets the error through 2ms
+     failing: a second click answers already_continued and posts nothing more 1ms
+     failing: tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts > FailedTurnContinuation > Continue posts the notice, and an accepted post marks the failure continued
+
+# tree clean after: False
