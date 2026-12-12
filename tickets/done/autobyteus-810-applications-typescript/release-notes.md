@@ -15,7 +15,7 @@
 
 ## For app developers
 
-- Application SDK 0.3.0 (published after this beta) carries these changes. It is a new minor version because the handler types changed: a handler's input and result are now typed by the definition, and code that used the old, unused type parameters must drop them. Existing applications build and run unchanged: nothing runs or is validated differently, no contract version changes, and an untyped handler still compiles. The devkit refuses an AutoByteus older than 1.5.16-beta.6. To type-check an existing project, copy the starter's four `tsconfig` files and its `typecheck` and `test` scripts.
+- Application SDK 0.3.0 (the four `@autobyteus/application-*` packages on npm, published with this release) carries these changes. It is a new minor version because the handler types changed: a handler's input and result are now typed by the definition, and code that used the old, unused type parameters must drop them. Existing applications build and run unchanged: nothing runs or is validated differently, no contract version changes, and an untyped handler still compiles. The devkit refuses an AutoByteus older than 1.5.16-beta.6. To type-check an existing project, copy the starter's four `tsconfig` files and its `typecheck` and `test` scripts.
 - The `reason` of `COMPUTER_REMOVED` gains `computer_engine_stopped` (see the Computer Engine entry of this release); the SDK lists it.
 
 ## Not changed

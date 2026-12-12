@@ -1,0 +1,39 @@
+start Sat Dec 12 18:38:56 CET 2026
+
+> autobyteus-workspace@ application-sdk:verify-packed /Users/normy/autobyteus_org/autobyteus-worktrees/finalize-autobyteus-810
+> node scripts/application-sdk/verify-packed-packages.mjs --registry
+
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: typecheck and test
+[verify-packed] npm: a type error fails build
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: typecheck and test
+[verify-packed] pnpm 10.28.2: a type error fails build
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] pnpm 11.29.1: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.1: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.1: installing the starter
+[verify-packed] pnpm 11.29.1: typecheck and test
+[verify-packed] pnpm 11.29.1: a type error fails build
+[verify-packed] pnpm 11.29.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] pnpm 12.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.29.0: installing the starter
+[verify-packed] pnpm 12.29.0: typecheck and test
+[verify-packed] pnpm 12.29.0: a type error fails build
+[verify-packed] pnpm 12.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: release
+[verify-packed] the registry packages at 0.3.0 install, create a starter, typecheck, test, pack, validate and release
+verify-packed exit=0 Sat Dec 12 18:39:39 CET 2026

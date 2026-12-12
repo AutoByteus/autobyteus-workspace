@@ -1,0 +1,48 @@
+# DEL-04 Application SDK 0.3.0: verify runs, tag run, npm registry vs tarball integrity, provenance
+# Look for: four runs success on the SHAs named, four packages at 0.3.0, registry dist.integrity == sha512 of the tarball == the tag run's 'npm notice integrity' (first and last characters shown in the log), provenance predicate slsa.dev/provenance/v1
+
+48999429520	Application SDK Release	push	codex/autobyteus-810-applications-typescript	96256b7912	completed	success	attempt 1	2026-12-12T16:44:52Z	2026-12-12T16:48:40Z
+49000069802	Application SDK Release	push	personal	cd5720b8f0	completed	success	attempt 1	2026-12-12T16:51:02Z	2026-12-12T16:54:51Z
+49000271892	Application SDK Release	push	release/application-sdk-0.3.0	642b1b1e07	completed	success	attempt 1	2026-12-12T16:53:00Z	2026-12-12T16:57:12Z
+49004057287	Application SDK Release	push	application-sdk-v0.3.0	42535307a3	completed	success	attempt 1	2026-12-12T17:29:30Z	2026-12-12T17:33:44Z
+
+tag run 49004057287 jobs:
+Verify the four packages	success
+Publish to npm	success
+
+tag: tag -> 42535307a381f1bfef7e35e14bc9446e36a1376e
+
+per package: registry dist.integrity | sha512 of tarball | dist-tags | provenance
+application-sdk-contracts: registry=sha512-iOR3xjmc7Kv02A/RVjU2e8oJ9sIhYN5B6MlO7OVFMJJbcHj81rhXtLEJs6g/LMmwxfwoewcR5PwY7nMHjhwtiA==
+application-sdk-contracts: tarball =sha512-iOR3xjmc7Kv02A/RVjU2e8oJ9sIhYN5B6MlO7OVFMJJbcHj81rhXtLEJs6g/LMmwxfwoewcR5PwY7nMHjhwtiA==  [EQUAL]
+application-sdk-contracts: dist-tags {"latest":"0.3.0"}
+application-sdk-contracts: attestations https://slsa.dev/provenance/v1
+application-frontend-sdk: registry=sha512-8R+TcVY4k9doqrIItSBvGsZUOXndvDBJ3qP2tdBkEoY0zDb/tdpQPryT0ygz6N6qSPNxsIrUp9QPMu1s5XiiaA==
+application-frontend-sdk: tarball =sha512-8R+TcVY4k9doqrIItSBvGsZUOXndvDBJ3qP2tdBkEoY0zDb/tdpQPryT0ygz6N6qSPNxsIrUp9QPMu1s5XiiaA==  [EQUAL]
+application-frontend-sdk: dist-tags {"latest":"0.3.0"}
+application-frontend-sdk: attestations https://slsa.dev/provenance/v1
+application-backend-sdk: registry=sha512-Y6p3JUR3y5us22sEvPgHeTsG4IISrdjP17JEC2R9TehnkQb14kplnFITut+7BCl5MCdxNUsp85k4zyuF4yRVGQ==
+application-backend-sdk: tarball =sha512-Y6p3JUR3y5us22sEvPgHeTsG4IISrdjP17JEC2R9TehnkQb14kplnFITut+7BCl5MCdxNUsp85k4zyuF4yRVGQ==  [EQUAL]
+application-backend-sdk: dist-tags {"latest":"0.3.0"}
+application-backend-sdk: attestations https://slsa.dev/provenance/v1
+application-devkit: registry=sha512-1pdOxQLt23P5J1F3HmXJM5bkIY7fNmchg61Gb6Kxi4DzN4xBN91spSFRu8VzpflOia/y7h+GZnGrixg1dl780A==
+application-devkit: tarball =sha512-1pdOxQLt23P5J1F3HmXJM5bkIY7fNmchg61Gb6Kxi4DzN4xBN91spSFRu8VzpflOia/y7h+GZnGrixg1dl780A==  [EQUAL]
+application-devkit: dist-tags {"latest":"0.3.0"}
+application-devkit: attestations https://slsa.dev/provenance/v1
+
+tag-run integrity lines (publish step; the log masks the middle):
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:27.6367139Z npm notice integrity: sha512-iOR3xjmc7Kv02[...]PwY7nMHjhwtiA==
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:29.1995837Z npm notice publish Provenance statement published to transparency log: https://s
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:31.5884651Z npm notice integrity: sha512-8R+TcVY4k9doq[...]9QPMu1s5XiiaA==
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:33.1887789Z npm notice publish Provenance statement published to transparency log: https://s
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:35.3152949Z npm notice integrity: sha512-Y6p3JUR3y5us2[...]5k4zyuF4yRVGQ==
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:37.0681682Z npm notice publish Provenance statement published to transparency log: https://s
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:39.3812539Z npm notice integrity: sha512-1pdOxQLt23P5J[...]nGrixg1dl780A==
+Publish to npm	Publish the four packages in dependency order	2026-12-12T17:33:40.8812408Z npm notice publish Provenance statement published to transparency log: https://s
+
+comparison with the tag run's own integrity lines (the log masks the middle, so the first 14 and last 14 characters are compared):
+contracts  run: sha512-iOR3xjmc7Kv02[...]PwY7nMHjhwtiA==   registry: same first and last characters  -> match
+frontend   run: sha512-8R+TcVY4k9doq[...]9QPMu1s5XiiaA==   registry: same first and last characters  -> match
+backend    run: sha512-Y6p3JUR3y5us2[...]5k4zyuF4yRVGQ==   registry: same first and last characters  -> match
+devkit     run: sha512-1pdOxQLt23P5J[...]nGrixg1dl780A==   registry: same first and last characters  -> match
+(the tarballs were saved in scratch for the sha512 column above; scratch is removed at cleanup)
