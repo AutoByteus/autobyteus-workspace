@@ -195,3 +195,25 @@ The current code and `implementation-handoff.md` are the authority. This record 
 - Local validation and result (handoff IMP-31..IMP-39): the failure reproduced (exit 1, 4 pairs); SDK tests 15/14/43 with type tests; server typecheck 860 = baseline; server architecture, conversation, platform and route tests 258/258; `check:module-cycles --ticket` and strict exit 0; devkit 116/116; verify-packed; Lead Radar `01b4d07` from the packed tarballs (subpath resolves to `dist/agent-chat/index.js`, typecheck, 256 tests, build); web typecheck 85 = baseline, licensing, hygiene.
 - Next recipient or routing: Code Review (Large/High), the recipient `get_handoff_rules` returns; then API/E2E reruns only where the files meet (the panel's entry import, the conversation read), and delivery reruns the strict check on the integrated commit.
 - Remaining limitations or risks: one review item differs from the design's table: `application-agent-communication/domain` joins the server folder group at depths 2 and 3 (240 → 241, 273 → 274) through the pre-existing chain of FU-010. No pair; recorded as FU-011 with its cycle path.
+
+### IR-006 — Local Fix: the chat panel settles from the stored page on any connection close
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md` CRR-010, the failure-origin review of API-REV-005 F-7 (delivery DR-003; `evidence/api-e2e/logs/API-07-r5-delay.log:46-52`).
+- Triggering finding IDs: CR-010 (High).
+- Classification: `Local Fix` (implementation, frontend SDK chat panel). Classification stays Large/High. No design or requirement change: DS-F4 (`design-spec.md:528-534`) states the behavior.
+- Prior authoritative result: IR-005 (CRR-008 Pass). The panel stayed Working when its connection never became ready (a refused attach, `ESTABLISHMENT_FAILED`) or closed for a reason other than `BINDING_ENDED`, and never read the stored `TURN_FAILURE`. Present since the panel was written (`cf6643c5eb`, IR-001).
+- Current authoritative result: AutoByteus `5520d355c8` on `codex/autobyteus-789-api-e2e`.
+- Related solution revision IDs: SR-013 (unchanged).
+- Related architecture-review revision IDs: ARCH-REV-005.
+- Related code-review revision IDs: CRR-008, CRR-010 (CR-009, Low, Lead Radar, still open).
+- Related API/E2E revision IDs: API-REV-005 (F-7).
+- Related delivery revision IDs: DR-003.
+- Why this implementation revision is recorded: the code review's Local Fix.
+- Approved behavior or requirement IDs affected: UC-005 / DS-F4 (the panel settles every turn from the stored history), restored for refused attaches and dropped connections.
+- Implementation delta:
+  - `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts`, `connect`'s `onClose`: every close of the current connection runs `settle(true)` (one read of the newest page; with no connection it takes the page's `working` and ends the turn). `BINDING_ENDED` keeps its own steps before that read. No reconnect, resend or timer. `defaultSend`'s connect failure still gives the send's error box.
+  - `tests/agent-chat-controller.test.mjs` (new): three controller tests (custom send + refused attach; close after READY with `TRANSPORT_FAILED`; the default send's error box). `tests/agent-chat-fake-dom.mjs` (new): the minimal DOM the panel's view needs under `node --test`. `package.json`: the new test file in `test`.
+- Changed files or areas: the four files above.
+- Local validation and result (handoff IMP-40..IMP-43): the new tests 1 and 2 failed on the unfixed panel, 3 passed; with the fix the frontend SDK suite passes 46/46 with the type tests; `check:module-cycles --ticket` exit 0, no finding (run from a clean temporary worktree: this one keeps the devkit's `.tmp-tests`); Lead Radar `2bab84a` on the packed fixed SDK: typecheck, 256 tests, build.
+- Next recipient or routing: Code Review (Large/High), source review; then API/E2E (UI-789-02, the UI-789-01 five-error round, `api-07-dr003.sh`), then the test-code review.
+- Remaining limitations or risks: the SDK stays 0.4.0 on the branch; the fix ships as a patch (0.4.1) through the release step, and Lead Radar depends on it before its v1.2.0 tag (delivery, on the founder's word). The catch-up read can race the native failure record (Known Risks 6): Working still ends, the line shows at the next read. A transport drop while the stored turn is still working leaves the panel Working until the next read (send, reload): no reconnect, as CR-010 bounds the fix.
