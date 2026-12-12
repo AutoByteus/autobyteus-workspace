@@ -24,6 +24,8 @@ export const runDelegatedLaunchCases = async ({
     };
     const list = page.locator(`${sel('mobile-run-conversation')} [data-test="delegated-launches"]`);
     const rows = list.locator('li');
+    const toggle = list.getByRole('button');
+    const glyph = toggle.locator('svg path');
     const check = async stage => {
       await waitFor(`both launch rows ${stage}`, async () => await rows.count() === 2 && await rows.last().isVisible(), 60_000);
       const lines = (await rows.allTextContents()).map(text => text.replace(/\s+/g, ' ').trim());
@@ -31,6 +33,7 @@ export const runDelegatedLaunchCases = async ({
       assert(shown('reviewer', 'Agent default') && shown('editor', 'Chosen by copy_planner'), stage, lines);
       await list.scrollIntoViewIfNeeded();
       assert(await list.evaluate(el => el.scrollWidth <= el.clientWidth), 'launches fit the phone');
+      await glyph.waitFor({ state: 'visible' });
       await shot(page, `MSP-778-1-${stage}`);
       return lines;
     };
@@ -45,11 +48,16 @@ export const runDelegatedLaunchCases = async ({
     const launches = calls.at(-1).toolResult.output.launches;
     assert(launches.length === 2 && launches.some(row => row.name === 'editor' && row.chooser === 'copy_planner'),
       'recorded the skill choice', launches);
-    await list.getByRole('button').tap();
+    const expandedPath = await glyph.getAttribute('d');
+    assert(expandedPath, 'visible expanded chevron');
+    await toggle.tap();
     await rows.first().waitFor({ state: 'hidden' });
+    await waitFor('different visible chevron when folded', async () =>
+      await glyph.isVisible() && await glyph.getAttribute('d') !== expandedPath);
     // Fresh document: the previous live run and folded component cannot supply the receipt.
     await open();
     const reopened = await check('reopened');
+    assert(await glyph.getAttribute('d') === expandedPath, 'expanded chevron restored');
     return { runId: created.runId, tools, launches, live, reopened };
   });
 };
