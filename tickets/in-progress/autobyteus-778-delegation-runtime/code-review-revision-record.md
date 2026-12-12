@@ -14,6 +14,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-006 | code-review-report.md | Implementation Review, round 6 / IR-004 Local Fix | Fail (CRR-005) | Pass (10.0) | CR-006 (resolved) |
 | CRR-007 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-003 API-F03 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-007 |
 | CRR-008 | code-review-report.md | Implementation Review, round 8 / IR-005 Local Fix | Fail (CRR-007) | Pass (10.0) | CR-007 (resolved) |
+| CRR-009 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-004 API-F04 | Pass | Pre-existing unrelated → FU-005; review stays Pass (10.0) | none |
 
 ## Revision Entries
 
@@ -227,3 +228,28 @@ CR-001..CR-006 stay resolved (API-F02 rerun passes per API-REV-003).
 - Material score or classification changes: category 1 8 → 10; overall 9.8 → 10. Large / High unchanged.
 - Recommended recipient: API/E2E; informational to `/implementation_engineer`
 - Remaining risks or uncertainty: the fresh unsigned package and the packaged desktop and whole phone live/reopen (DEC-011) are still with API/E2E.
+
+### CRR-009 — Failure-origin review of API-F04 (phone MSP-28 attachment thumbnail)
+
+- Canonical review report updated: `code-review-report.md` (failure context, round 9 section, latest result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 9
+- Review scope: API-08/08R/08T/08T2-r4 evidence; branch diff of the draft file route, finalization, pending-message and attachment-model files and of every changed web/server product file
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; API-F04 (MSP-28; MSP-83-5 harness fix cbddc6aef7)
+- Relevant solution revision IDs: SR-007, DEC-011 (amended)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-008)
+- Current authoritative result: failure origin = pre-existing problem unrelated to this change; follow-up FU-005. The implementation review stays `Pass`.
+- What changed in the review result and why: every file on MSP-28's failing path is unchanged from base. None of the ticket's changed product files touches the composer, attachment or pending-send paths. The trace places the race wholly in that unchanged code. No in-scope AC depends on it: the AC-008 phone and desktop checks passed.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+CR-001..CR-007 stay resolved.
+
+- New or remaining finding IDs: none (FU-005 is a follow-up, already urgent and sent)
+- Material score or classification changes: none; Large / High unchanged.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no base run of MSP-28; the origin rests on the unchanged code path and the trace.
