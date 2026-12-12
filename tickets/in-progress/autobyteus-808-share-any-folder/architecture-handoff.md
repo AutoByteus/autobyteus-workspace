@@ -54,3 +54,21 @@ Each finding and what changed (design-spec.md):
 - AR-004: the `shared-folders.ts → computer-manager.ts` row is replaced by a Forbidden row. `onRemoved`'s contract is owned by `shared-folders.ts`, and C-B is reworded.
 - AR-005: DEC-038. The access menu and the Remove dialog name the kept computers that use the folder and say what resets; texts are under Guidance, in en and zh-CN. REQ-020 is kept as approved.
 - Implementation notes 1–3 are taken into the design: DS-005 enqueues the stop and awaits it outside the tail; SharedFolders serializes its mutations; Delete accepts "not found".
+
+## Round 3: SR-025 (update-failure recovery; after ARCH-REV-002 Pass)
+
+Trigger: the Linux team's architecture review of the shared contract found AR27-005 and AR27-006 (Design Impact). I confirmed both in 808's own code (`computer-engine/server/index.mjs` at `d2bf61e`, `extension-package-installer.ts` `swapIn`, `extension-manager.ts` `install`). They are 808's, not the Linux build's. The founder's word: nothing goes to the Linux side before 808 merges.
+
+What changed (design-spec.md; decision DEC-043 in requirements-doc.md; SR-025 in solution-revision-record.md):
+- C-D, a persisted-data contract change: **the stamp never certifies a program that may already have been replaced.** Before the in-place update's first replacement, it rewrites the stamp with those programs set to `"replacing"`. That value is valid and equals no pin, so the old and new package both read "not set up" and `start` refuses. Every stamp write is atomic (temp file + rename), so a kept machine is never taken for a fresh one. The next `install` keeps the machine and converges. A failure before the marker (a download) leaves the installed version working.
+- C-J: core's `swapIn` restores `package.old` when the publish rename fails. If the restore fails too, the item is `notInstalled` and Install converges with the kept machine. A failure to remove `package.old` after a good publish is returned as `leftover`, logged, and is not an Update failure. Install clears `updateFailure`. The steps' title and step 3 no longer promise that the installed version works; `EngineUpdateSteps` drops its `installed` prop (en and zh-CN texts in Guidance).
+- DS-015, the file mapping (`extension-package-installer.ts` added), Change Scope and walk rows. The status/start before a retry, the retry after a failed guest step, a torn stamp write, a refused publish, a refused publish plus restore, and a leftover are walked.
+- SR-019's size bound for `index.mjs` is raised to 600 effective lines for the marker and the atomic write.
+
+Requirements: REQ-026 and AC-027 stay as approved (nothing deleted; steps shown). DEC-043 corrects my DEC-042 promise, which the code could not keep. No renewed approval; the founder is informed.
+
+Classification: unchanged, Large / High (a persisted-data contract and the core extension lifecycle) → `/architecture_reviewer`.
+
+What to review: whether the marker rule closes AR27-005 for every crash point (host rename, VM start, guest script, stamp write), whether `swapIn`'s restore and leftover outcomes close AR27-006 without new partial states, and whether the texts are true in both outcomes.
+
+State of the rest: implementation and CRR-006 (`4c529d47c2`) are on SR-024. API/E2E defers real-VM and failed-update runs until the SR-025 build passes code review. After the Pass: `/implementation_engineer` builds it (package, core, web), code review, then API/E2E on one committed tree.

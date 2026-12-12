@@ -13,3 +13,6 @@ The final package-side contracts the Linux build takes are in design-spec.md:
 - Code review CR-6 (extensions `d2bf61e`): `start` on a VM that is already running with other folders stops it and starts it again with the new list, so the list a start is given is always the list the VM has.
 - AC-012 is the Linux build's own acceptance gate (DEC-041): AC-001, AC-003, AC-004, AC-005 and AC-010 on Linux against this C-2, before that build releases.
 - AC-012 (the Linux PTM run): AC-001, AC-003, AC-004, AC-005 and AC-010 on Linux against this C-2. A refusal of `/host/r` or `/host/w` mount points, or a different in-place Docker swap under QEMU, is a Design Impact for the 808 Solution Designer.
+
+## Added at SR-025 (send at 808's merge, not before: the founder's word)
+- AR27-005 and AR27-006 are taken into 808 (DEC-043). The stamp rule (design-spec C-D) is part of the shared package: `"replacing"` before the first replacement, atomic stamp writes. Core's `swapIn` restore and leftover warning, and Install clearing `updateFailure`, are in core. The Linux build takes them as merged; no Linux core fork is needed.
