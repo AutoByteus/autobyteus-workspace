@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 7, CRR-007, API-F03); round 6 was `Implementation Review` (CRR-006, targeted on CR-006); round 5 was `API/E2E Failure-Origin Review` (CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 8, CRR-008, targeted on CR-007); round 7 was `API/E2E Failure-Origin Review` (CRR-007, API-F03); round 6 was `Implementation Review` (CRR-006, targeted on CR-006); round 5 was `API/E2E Failure-Origin Review` (CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-007, with the 8678c1a861 clarification (REQ-008 existing-run wording)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design: A1–A24, E*, P1/P2)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) through the 8678c1a861 clarifications
@@ -16,8 +16,9 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-007`
-- Current Review Round: 7 (failure-origin)
+- Current Code Review Revision ID: `CRR-008`
+- Current Review Round: 8
+- Round 8 scope: `Targeted Delta Review` — f2549f7b7b → 0c4216d01b, only `autobyteus-web/assets/icons/phone-icon-bundle.json` (IR-005; evidence 6ec63dfd5c IMP-31..34, handoff 0cc1b0a5ff).
 - Round 7 failure context: API-REV-003 Fail, API-F03. The whole web suite (`pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2`, API-05NR-r3: 7034 passed, 2 assertions failed at `scripts/__tests__/buildIconBundle.spec.ts:19,34`) and `pnpm -C autobyteus-web icons:check` (API-05IC-r3: exit 1) both fail. Probe API-05IX-r3: removing the one missing entry makes the generated bundle byte-equal to the committed one. Product 528da999bf; tests through f6831b5a41; evidence 7e176f8956.
 - Round 6 scope: `Targeted Delta Review` — a0f40cf609 → 528da999bf, only `autobyteus-server-ts/typecheck-baseline.json` (IR-004; evidence f0b3ce4b49 IMP-27..29, handoff 37a5e41c1c). Nothing else outside `tickets/` changed since b1b62956c6.
 - Round 5 failure context: API-REV-002 Fail, API-F02 (API-10B/10C). This is a scoped server typecheck baseline comparison (TS 5.9.3; the project's `compareWithBaseline` over the 14 touched test files that have baseline entries, inputs taken from git). Base a8d348cd22: no difference. Reviewed head 20b453b631: 0 added, 0 higher, 5 lower (12 fewer diagnostics). Evidence `evidence/API-10C-r2.log`, `evidence/API-10B-r2.log`. Product 89bbac4d37; tests ac3cf237fb; reports 407c633a5a. Not a full package typecheck.
@@ -27,7 +28,7 @@
 - Scope evidence: every changed file belongs to CR-001..CR-004 (three source-rule call sites + the domain helper; checker + validator owner; error class; four test files) plus the delegate-text vocabulary/SHA correction found by CR-002's grep. No spine, shared interface or data shape changed; the one new export (`explainSettingErrors`) sits in the existing settings-validation owner over an existing module edge.
 - Trigger: implementation handoff IR-002 (Large / High, unchanged)
 - Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 7
+- Latest Authoritative Round: 8
 
 ## Routing Classification Review
 
@@ -172,7 +173,7 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 8 | CR-007 (round 7; CR-003, CR-005 resolved) |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-003, CR-005, CR-007 resolved) |
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | — (CR-001 resolved) |
@@ -184,7 +185,7 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 | 10 | Cleanup Completeness | 10 | — (CR-004 resolved) |
 | 11 | Tests And API/E2E Readiness | 10 | — (CR-002, CR-006 resolved) |
 
-Round 7 (failure-origin, only the affected category rescored): 9.8 / 10; category 1 at 8 (CR-007, Medium) is below the bar. Round 6: 10 / 10. Round 5 (failure-origin): 9.8 with category 11 at 8 (CR-006). Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
+Round 8: 10 / 10, every category 10, no open finding. Round 7 (failure-origin): 9.8 with category 1 at 8 (CR-007). Round 6: 10 / 10. Round 5 (failure-origin): 9.8 with category 11 at 8 (CR-006). Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
 
 ## Findings
 
@@ -252,6 +253,7 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 - Review gap (minor): I reviewed `DelegatedLaunchList.vue` without checking new icon names against the bundle. The rule is in the web docs and the plugin, but not in TESTING.md or DESIGN.md. Suggestion for TESTING.md's owner: name `icons:check` as the check for a change that adds an icon name.
 - Required action: run `pnpm -C autobyteus-web icons:build`. Review the asset diff: it should add only `heroicons:chevron-up`. Then `pnpm -C autobyteus-web icons:check` and `scripts/__tests__/buildIconBundle.spec.ts` must pass. Don't hand-edit the bundle and don't swap the icon to dodge the check, unless the implementer prefers an already-bundled pair (for example `chevron-up-20-solid` / `chevron-down-20-solid`, as `MobileActivityDetail.vue` uses); in that case regenerate the bundle anyway so it stays exact.
 - Classification: `Local Fix` — implementation.
+- Round 8: **Resolved** (0c4216d01b). I compared the parsed bundle before and after myself (every collection's icons, aliases and other keys): one addition, `heroicons:chevron-up`; nothing removed or changed. It was generated by `icons:build`. IMP-32 `icons:check` exit 0 and IMP-33 `buildIconBundle.spec.ts` + `ToolCallIndicator.spec.ts` 25/25 ran at 0c4216d01b. IMP-34 rendered the card through the real local-icons plugin: up/down icons visible, no network requests or errors.
 
 ## Follow-ups
 
@@ -260,10 +262,11 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 
 ## Classification
 
-Round 7 (API-F03): `Local Fix` — implementation, for CR-007. Failure origin: implementation defect (icon bundle not regenerated), with a minor review gap. Round 6: `Pass` — CR-006 resolved, no open finding. Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
+Round 8: `Pass` — CR-007 resolved, no open finding. Round 7 (API-F03): `Local Fix` — implementation, for CR-007. Failure origin: implementation defect (icon bundle not regenerated), with a minor review gap. Round 6: `Pass` — CR-006 resolved, no open finding. Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
 
 ## Recommended Recipient
 
+- Round 8: API/E2E (primary pass rule: icon verification, then the DEC-011 fresh unsigned package and packaged desktop and phone live/reopen), informational note to `/implementation_engineer`.
 - Round 7: `/implementation_engineer`. After the fix: targeted review of CR-007 (asset diff + icons:check + spec), then API/E2E for icon verification, the fresh unsigned package and packaged desktop and whole phone live/reopen (DEC-011).
 - Round 6: API/E2E (primary pass rule: rerun API-10B/10C, continue DEC-011 as amended at a0f40cf609), informational note to `/implementation_engineer`.
 - Round 5: `/implementation_engineer`. After the baseline update: targeted source review of CR-006 (baseline diff + full typecheck log), then API/E2E reruns API-10B/10C and the DEC-011 gates.
@@ -280,11 +283,11 @@ Round 7 (API-F03): `Local Fix` — implementation, for CR-007. Failure origin: i
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 7, CRR-007, failure-origin for API-F03 → CR-007). Round 6 (CRR-006) passed CR-006
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass` (round 8, CRR-008; CR-007 resolved). Round 7 (CRR-007) failure-origin result was a Local Fix
+- Review Entry Point: `Implementation Review` (targeted)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.8/10; category 1 = 8 (CR-007), all others 10. Round 6: 10; round 5: 9.8; round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
+- Score: 10/10, every category 10. Round 7: 9.8; round 6: 10; round 5: 9.8; round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
 - Failure Origin (round 7, API-F03): implementation defect: new icon name not in the local bundle (CR-007), with a minor review gap. Round 5 (API-F02): implementation gate/packaging defect: baseline not shrunk after lower counts (CR-006), with a minor review gap. Round 3 (API-F01): CR-005, fixed in round 4
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: API/E2E; informational note to `/implementation_engineer`
 - Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card match the design and requirements; the result list, the card and Settings now share one source rule; settings refusals name the failing field.

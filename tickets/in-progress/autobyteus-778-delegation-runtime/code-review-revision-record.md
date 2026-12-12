@@ -13,6 +13,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-005 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-002 API-F02 | Pass | Fail — Local Fix (implementation), category 11 at 8 | CR-006 |
 | CRR-006 | code-review-report.md | Implementation Review, round 6 / IR-004 Local Fix | Fail (CRR-005) | Pass (10.0) | CR-006 (resolved) |
 | CRR-007 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-003 API-F03 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-007 |
+| CRR-008 | code-review-report.md | Implementation Review, round 8 / IR-005 Local Fix | Fail (CRR-007) | Pass (10.0) | CR-007 (resolved) |
 
 ## Revision Entries
 
@@ -199,3 +200,30 @@ CR-001..CR-006 stay resolved (API-F02 rerun passes per API-REV-003).
 - Material score or classification changes: category 1 10 → 8; overall 10 → 9.8. Large / High unchanged.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the fresh unsigned package and the packaged desktop and whole phone live/reopen are still pending under DEC-011.
+
+### CRR-008 — Targeted review of IR-005 (CR-007 icon bundle)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 8
+- Review scope: `Targeted Delta Review`, f2549f7b7b → 0c4216d01b (`phone-icon-bundle.json` only); evidence 6ec63dfd5c (IMP-31..34), handoff 0cc1b0a5ff
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-007 / API-F03
+- Relevant solution revision IDs: SR-007, DEC-011 (amended)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` — Local Fix (CRR-007)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: my own parsed comparison of the bundle shows exactly one added icon (`heroicons:chevron-up`) and no other change. `icons:check` and the bundle and card specs pass at this code; the real-plugin render shows both icons. Nothing rerun beyond the JSON comparison.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-007 | Resolved | bundle 0c4216d01b (+ `heroicons:chevron-up` only); IMP-32 exit 0; IMP-33 25/25; IMP-34 render |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 8 → 10; overall 9.8 → 10. Large / High unchanged.
+- Recommended recipient: API/E2E; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: the fresh unsigned package and the packaged desktop and whole phone live/reopen (DEC-011) are still with API/E2E.
