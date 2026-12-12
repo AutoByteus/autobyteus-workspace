@@ -1,6 +1,6 @@
 # Investigation — autobyteus-98 / module-dependency-analysis
 ## Investigation meta
-Git /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis on codex/module-dependency-analysis; fetched origin/personal a8d348cd22fc932225b11786ef79da0436d18fee, target origin/personal. Resumed the branch after interrupted worktree creation (git worktree add on existing branch). Draft, discovery, no previous package.
+Git /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis on codex/module-dependency-analysis; fetched origin/personal a8d348cd22fc932225b11786ef79da0436d18fee, target origin/personal. Resumed the branch after interrupted worktree creation (git worktree add on existing branch). SR-002, analysis; no earlier package at bootstrap.
 Authorities read 2026-12-12: solution-designer SKILL, references/{requirements-engineering,ticket-scope,finding-the-cause,project-documents,handoff}.md; root and server/web AGENTS.md; DESIGN.md and TESTING.md.
 ## Request
 get_project_task project_f34a9537-07d7-449a-b78f-16368f1aa619 autobyteus-98 incl. comment; assigned 2026-12-12, additional question at 11:44 UTC about earlier work. See 83 FU-005/009. Only analyze tracked code. No access to running nodes (including 8001), credentials or user data.
@@ -15,3 +15,6 @@ get_project_task project_f34a9537-07d7-449a-b78f-16368f1aa619 autobyteus-98 incl
 Sources and reports only. No UI, runtime, application data, service, privacy, migration or deployment changes. User asks for proposals only; structural impact of any later check depends on adoption. Unknowns: alias handling, mixed causes, graph granularity. No proposed user-facing experience.
 ## Supplements
 Task context and 83 evidence above: historic evidence only, not normative. No Product artifacts.
+
+## Expanded input (Task comment 3 on reread, UC-005)
+Origin/personal re-fetched a8d348cd22 unchanged. Read 83 follow-ups FU-008,010,011; 80 FU-004,006,008; earlier rows supplied in full in Task. Recounted all 14 named files with awk 'NF{n++}END{print n,NR,FILENAME}' (non-blank including comments, total). See structural register for paths and owner checks. Review skill code-reviewer/SKILL.md:269 excludes tests from >500 source threshold. Some claims reflect raw line counts rather than this measure. One allegation (duplicate application ownership) needs separating different questions. 16 retains unrelated test health and dead code.
