@@ -1,6 +1,6 @@
 # Module dependency analysis — autobyteus-98
 ## Document status
-Approved SR-002 (requirements only, extends SR-001), module-dependency-analysis, requested by /project_task_manager; Solution Designer, 2026-12-12. I approved this exact SR-002 analysis-only baseline within the direction; see my conversation message "I’ve added the architecture follow-ups" after reading Task comment 3. No behavior-defining supplements. Does NOT approve installing a gate, rule edits or breaking cycles.
+Current SR-003 design. Approved SR-002 (requirements only, extends SR-001), module-dependency-analysis, requested by /project_task_manager; Solution Designer, 2026-12-12. I approved this exact SR-002 analysis-only baseline within the direction; see my conversation message "I’ve added the architecture follow-ups" after reading Task comment 3. No behavior-defining supplements. Does NOT approve installing a gate, rule edits or breaking cycles.
 ## Problem and desired outcome
 Contributors cannot tell which existing module cycles a proposed change affects, or where to start removing them. The founder wants systematic evidence, an ownership proposal and ranked work; reviewers need a repeatable comparison. Build on tickets 80/752/83 rather than replacing local checks.
 ## Use cases
