@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4 (IR-003, full re-audit of the delta) | Fail (CRR-003) | Pass | CR-003..CR-006 (resolved) |
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review (API-REV-002, F-6 only) | Pass (CRR-004) | Fail (Local Fix) | CR-008 |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (IR-004: CR-008 fix + SR-012 base merge) | Fail (CRR-005) | Pass (one Low) | CR-008 (resolved), CR-009 (Low) |
+| CRR-007 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-003 Pass (cumulative, 27 durable paths) | Pass (CRR-006) | Pass | none (CR-009 Low carried from source review) |
 
 ## Revision Entries
 
@@ -177,3 +178,29 @@ None.
 - Material score or classification changes: category 1 7 → 10; category 8 10 → 9.5
 - Recommended recipient: `/api_e2e_engineer` (informational note to `/implementation_engineer`)
 - Remaining risks or uncertainty: model adherence on native is shown only by the API-10n rerun. Release notes must tell contract-6 projects to declare "7". The SDK version bump belongs to the release step.
+
+### CRR-007 — Proportional test-code review after API-REV-003 Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new; the source review stays in `code-review-report.md`)
+- Review entry point and round: Successful API/E2E test-code review, round 1 (cumulative over API/E2E rounds 1–3)
+- Review scope: the 27 durable test paths API/E2E added or changed. AutoByteus commits `7bc072f712`, `e573930f8a`, `99b2ee8482`, `2f53131bcc`, `3be7e2db06`, `8449f8823e`, `927801d105`, `aeb6f88677`, `d2cf0d95c4`; Lead Radar `b984dd5`, `f8313b9`, `9ba0f15`, `01b4d07`. No rerun.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-003, Pass 96%)
+- Relevant solution revision IDs: `SR-012` (context; DEC-017, DEC-018, DEC-019)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: `IR-004`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass with one Low (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why: the tests check the approved behavior through real triggers. They wait with bounded, labelled waits for what the product writes, and their fixed sleeps are absence checks. Two baseline fixes are labelled (devkit signed-out host and PTY; MSP-83-5), and MSP-83-5 now holds the phones' real frames to force the race. UI-789-01 got stricter. Two non-blocking timing observations are recorded (CONV-08 12 s wait; MSP-789-1 focus read after 400 ms).
+- Supported product scenario / material-premise basis changes: none.
+- New or remaining finding IDs: none from this review. CR-009 (Low) is carried from the source review.
+- Material score or classification changes: none (no scorecard for this entry point)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - AC-002 real Tavily is open (DEC-009/015/016).
+  - FU-005 packing must be fixed before the 1.2.0 release.
+  - The API-17 ERROR docs sync is due in `application_communication_model.md`.
+  - Release notes must cover contract 6 → 7.
+  - The SDK 0.4.0 bump is made at release.
+  - The branch workflow and the published consumer are not yet confirmed.
