@@ -1,0 +1,391 @@
+# API-06 — real dev session: node <starter>/node_modules/@autobyteus/application-devkit/dist/cli.js dev --autobyteus <clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open (driver scripts/api-06-dev-journey.mjs)
+# Env ENV-3: AutoByteus.app 1.5.16-beta.5 built by API-02 from b3dd5ccecd (engine and worker run by its Electron binary in Node mode); starter ENV-2 with the API-06 probe app; env -i PATH HOME=/private/tmp/ab810-api/home-dev TMPDIR USER LANG; headless Chromium 145 (Playwright 1.58.2); 2026-12-12 16:36
+# API-06 dev terminal (stdout [out] / stderr [err]) of: autobyteus-app dev --autobyteus /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open
+# project /private/tmp/ab810-api/starter/ts-journey; 2026-12-12T15:36:21.069Z
+    0.4s [out] [typecheck] 4:36:08 PM - Starting compilation in watch mode...
+    0.7s [out] Using AutoByteus 1.5.16-beta.5 at /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+    1.0s [out] [typecheck] 4:36:09 PM - Found 0 errors. Watching for file changes.
+    3.0s [out] AgentFactory (Singleton) initialized.
+    3.3s [out] Platform detection: Windows=false
+    3.3s [out] App root directory: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+    3.3s [out] App data directory: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+    3.3s [out] Config file path: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+    3.3s [out] Loading environment from: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+    3.3s [out] ◇ injected env (0) from .autobyteus/dev/data/.env // tip: ⌘ override existing { override: true }
+    3.3s [out] Environment variables loaded successfully
+    3.3s [out] Server public base URL configured to: http://127.0.0.1:43124
+    3.3s [out] === Starting logging configuration ===
+    3.3s [out] Logging config file is ignored in Node.js: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/logging_config.ini
+    3.3s [out] ============================================================
+    3.3s [out] SERVER PUBLIC URL: http://127.0.0.1:43124
+    3.3s [out] APP ROOT DIRECTORY: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+    3.3s [out] APP DATA DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+    3.3s [out] DB DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db
+    3.3s [out] LOGS DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/logs
+    3.3s [out] DOWNLOAD DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/download
+    3.3s [out] MEMORY DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/memory
+    3.3s [out] ============================================================
+    3.3s [out] Running Prisma migrations...
+    3.3s [out] Using Prisma engine overrides from bundled: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+    3.5s [out] Prisma schema loaded from prisma/schema.prisma
+    3.5s [out] Datasource "db": SQLite database "production.db" at "file:/private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db/production.db"
+    3.6s [out] SQLite database production.db created at file:/private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db/production.db
+    3.6s [out] 27 migrations found in prisma/migrations
+    3.6s [out] Applying migration `20260203074245_init`
+    3.6s [out] Applying migration `20260208094000_add_external_channel_tables`
+    3.6s [out] Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+    3.6s [out] Applying migration `20260209213000_remove_agent_conversation_tables`
+    3.6s [out] Applying migration `20260210101500_add_agent_avatar`
+    3.6s [out] Applying migration `20260210192000_add_agent_team_avatar`
+    3.6s [out] Applying migration `20260211214500_add_sync_columns_and_tombstones`
+    3.6s [out] Applying migration `20260212070000_remove_workflow_definition`
+    3.6s [out] Applying migration `20260309103000_add_channel_binding_launch_preset`
+    3.6s [out] Applying migration `20260310153000_add_channel_binding_team_definition_id`
+    3.6s [out] Applying migration `20260331102000_remove_channel_bindings_table`
+    3.6s [out] Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+    3.6s [out] Applying migration `20260517090000_add_app_data_migration_records`
+    3.6s [out] Applying migration `20260624090000_add_token_usage_ledger_events`
+    3.6s [out] Applying migration `20260625193000_token_usage_component_pricing_explainability`
+    3.7s [out] Applying migration `20260629120000_add_token_usage_display_fields`
+    3.7s [out] Applying migration `20260702093000_token_usage_execution_address`
+    3.7s [out] Applying migration `20260726090000_add_secret_vault`
+    3.7s [out] Applying migration `20260730090000_add_token_usage_provider_name`
+    3.7s [out] Applying migration `20260801090000_token_usage_member_display_name`
+    3.7s [out] Applying migration `20260814090000_team_run_execution_tree_v1`
+    3.7s [out] Applying migration `20260819090000_add_token_usage_run_records`
+    3.7s [out] Applying migration `20260820090000_redesign_app_data_migration_summary`
+    3.7s [out] Applying migration `20260822090000_add_token_usage_analytics`
+    3.7s [out] Applying migration `20260923130000_add_claude_sdk_usage_state`
+    3.7s [out] Applying migration `20260924120000_remove_external_channel_tables`
+    3.7s [out] Applying migration `20261009120000_token_meter_context_readings`
+    3.7s [out] The following migration(s) have been applied:
+    3.7s [out] migrations/
+    3.7s [out]   └─ 20260203074245_init/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260208094000_add_external_channel_tables/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260209174500_add_channel_message_receipt_turn_id/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260209213000_remove_agent_conversation_tables/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260210101500_add_agent_avatar/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260210192000_add_agent_team_avatar/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260211214500_add_sync_columns_and_tombstones/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260212070000_remove_workflow_definition/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260309103000_add_channel_binding_launch_preset/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260310153000_add_channel_binding_team_definition_id/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260331102000_remove_channel_bindings_table/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260517090000_add_app_data_migration_records/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260624090000_add_token_usage_ledger_events/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260625193000_token_usage_component_pricing_explainability/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260629120000_add_token_usage_display_fields/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260702093000_token_usage_execution_address/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260726090000_add_secret_vault/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260730090000_add_token_usage_provider_name/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260801090000_token_usage_member_display_name/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260814090000_team_run_execution_tree_v1/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260819090000_add_token_usage_run_records/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260820090000_redesign_app_data_migration_summary/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260822090000_add_token_usage_analytics/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260923130000_add_claude_sdk_usage_state/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20260924120000_remove_external_channel_tables/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]   └─ 20261009120000_token_meter_context_readings/
+    3.7s [out]     └─ migration.sql
+    3.7s [out]       
+    3.7s [out] All migrations have been successfully applied.
+    3.7s [out] Database migrations completed successfully.
+    3.7s [out] prisma:info Starting a sqlite pool with 21 connections.
+    3.8s [out] [2026-12-12T15:36:11.928Z] [INFO] [secret-management.vault] Secret vault: application database
+    4.0s [out] 20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+    4.1s [out] AgentRunManager initialized.
+    4.1s [out] Loading workspace packages to trigger registration...
+    4.1s [out] Successfully loaded workspace packages.
+    4.1s [out] Creating temp workspace at: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace
+    4.1s [out] Created metadata-only FileSystemWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace.
+    4.1s [out] Initialized TempWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace with fixed ID 'temp_ws_default'
+    4.1s [out] Temp workspace created and cached with ID: temp_ws_default
+    4.1s [out] Registering agent customization processors...
+    4.1s [out] Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+    4.1s [out] Registered input processor 'WorkspacePathSanitizationProcessor'.
+    4.1s [out] Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+    4.1s [out] Registered input processor 'UserInputContextBuildingProcessor'.
+    4.1s [out] LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+    4.1s [out] Registered LLM response processor 'MediaUrlTransformerProcessor'.
+    4.1s [out] Agent customization processor registration complete.
+    4.1s [out] Successfully registered tool definition: 'read_file'
+    4.1s [out] Successfully registered tool definition: 'write_file'
+    4.1s [out] Successfully registered tool definition: 'edit_file'
+    4.1s [out] Successfully registered tool definition: 'run_bash'
+    4.1s [out] Successfully registered tool definition: 'search_web'
+    4.1s [out] Successfully registered tool definition: 'download_media'
+    4.1s [out] Successfully registered tool definition: 'read_url'
+    4.1s [out] Registered required tool unit: Core Tools
+    4.1s [out] Successfully registered tool definition: 'get_project_task'
+    4.1s [out] Successfully registered tool definition: 'list_projects'
+    4.1s [out] Successfully registered tool definition: 'list_project_tasks'
+    4.1s [out] Successfully registered tool definition: 'search_project_tasks'
+    4.1s [out] Successfully registered tool definition: 'create_project'
+    4.1s [out] Successfully registered tool definition: 'update_project'
+    4.1s [out] Successfully registered tool definition: 'create_task'
+    4.1s [out] Successfully registered tool definition: 'update_task'
+    4.1s [out] Successfully registered tool definition: 'delegate_task'
+    4.1s [out] Successfully registered tool definition: 'generate_image'
+    4.1s [out] Successfully registered tool definition: 'edit_image'
+    4.1s [out] Successfully registered tool definition: 'generate_speech'
+    4.1s [out] Successfully registered tool definition: 'generate_video'
+    4.1s [out] Registered required tool unit: Project Task Tools
+    4.1s [out] Registered required tool unit: Task Delegation Tools
+    4.1s [out] Registered required tool unit: Media Tools
+    4.1s [out] Successfully registered tool definition: 'create_computer'
+    4.1s [out] Successfully registered tool definition: 'run_in_computer'
+    4.1s [out] Successfully registered tool definition: 'destroy_computer'
+    4.1s [out] Registered required tool unit: Computer Tools
+    4.1s [out] Successfully registered tool definition: 'list_available_agents'
+    4.1s [out] Successfully registered tool definition: 'list_peer_nodes'
+    4.1s [out] Successfully registered tool definition: 'list_running_agents'
+    4.1s [out] Registered required tool unit: Agent Discovery Tools
+    4.1s [out] Successfully registered tool definition: 'send_message_to'
+    4.1s [out] Successfully registered tool definition: 'get_handoff_rules'
+    4.1s [out] Registered required tool unit: Agent Communication Tools
+    4.1s [out] Successfully registered tool definition: 'list_available_agent_runtimes'
+    4.1s [out] Successfully registered tool definition: 'submit_launch_choices'
+    4.1s [out] Successfully registered tool definition: 'submit_runtime_switch'
+    4.1s [out] Registered required tool unit: Agent Runtime Tools
+    4.1s [out] Successfully registered tool definition: 'publish_artifacts'
+    4.1s [out] Registered required tool unit: Browser Tools
+    4.1s [out] Registered required tool unit: Published Artifact Tools
+    4.1s [out] Successfully registered tool definition: 'search_memory'
+    4.1s [out] Registered required tool unit: Memory Tools
+    4.1s [err] Overwriting existing tool definition for name: 'search_web'
+    4.1s [out] Successfully registered tool definition: 'search_web'
+    4.1s [out] Registered required tool unit: Search Tools
+    4.2s [out] {"level":30,"time":1797089772324,"pid":44944,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:49372"}
+    4.2s [out] {"level":30,"time":1797089772325,"pid":44944,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:43124"}
+    4.2s [out] Standalone application ready: http://127.0.0.1:43124
+    7.3s [err] Application backend request invokeApplicationCommand failed:
+    7.3s [err] Error: Price service refused 11 x widget for key <redacted-secret>
+    7.3s [err]     at priceFor (/private/tmp/ab810-api/starter/ts-journey/src/backend/pricing.ts:6:11)
+    7.3s [err]     at quote (/private/tmp/ab810-api/starter/ts-journey/src/backend/index.ts:18:23)
+    7.3s [err]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    7.3s [err]     at async Interface.<anonymous> (file:///private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:78:42)
+    7.3s [out] {"level":50,"time":1797089775478,"pid":44944,"hostname":"MacBookPro","reqId":"req-7","method":"POST","url":"/_autobyteus/backend/commands/quote","statusCode":500,"elapsedMs":8.559041999999863,"msg":"http request completed"}
+    8.0s [out] Application source changed: src/frontend/app.ts
+    8.2s [out] Using AutoByteus 1.5.16-beta.5 at /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+    8.2s [out] [typecheck] 4:36:16 PM - File change detected. Starting incremental compilation...
+    8.5s [out] [typecheck] src/frontend/app.ts(56,7): error TS2322: Type 'string' is not assignable to type 'number'.
+    8.5s [out] [typecheck] 4:36:16 PM - Found 1 error. Watching for file changes.
+    9.1s [out] AgentFactory (Singleton) initialized.
+    9.3s [out] Platform detection: Windows=false
+    9.3s [out] App root directory: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+    9.3s [out] App data directory: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+    9.3s [out] Config file path: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+    9.3s [out] Loading environment from: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+    9.3s [out] ◇ injected env (0) from .autobyteus/dev/data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+    9.3s [out] Environment variables loaded successfully
+    9.3s [out] Server public base URL configured to: http://127.0.0.1:43124
+    9.3s [out] === Starting logging configuration ===
+    9.3s [out] Logging config file is ignored in Node.js: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/logging_config.ini
+    9.3s [out] ============================================================
+    9.3s [out] SERVER PUBLIC URL: http://127.0.0.1:43124
+    9.3s [out] APP ROOT DIRECTORY: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+    9.3s [out] APP DATA DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+    9.3s [out] DB DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db
+    9.3s [out] LOGS DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/logs
+    9.3s [out] DOWNLOAD DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/download
+    9.3s [out] MEMORY DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/memory
+    9.3s [out] ============================================================
+    9.3s [out] Running Prisma migrations...
+    9.3s [out] Using Prisma engine overrides from bundled: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+    9.5s [out] Prisma schema loaded from prisma/schema.prisma
+    9.5s [out] Datasource "db": SQLite database "production.db" at "file:/private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db/production.db"
+    9.5s [out] 27 migrations found in prisma/migrations
+    9.5s [out] No pending migrations to apply.
+    9.6s [out] Database migrations completed successfully.
+    9.6s [out] prisma:info Starting a sqlite pool with 21 connections.
+    9.6s [out] [2026-12-12T15:36:17.738Z] [INFO] [secret-management.vault] Secret vault: application database
+    9.6s [out] AgentRunManager initialized.
+    9.6s [out] Loading workspace packages to trigger registration...
+    9.6s [out] Successfully loaded workspace packages.
+    9.6s [out] Creating temp workspace at: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace
+    9.6s [out] Created metadata-only FileSystemWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace.
+    9.6s [out] Initialized TempWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace with fixed ID 'temp_ws_default'
+    9.6s [out] Temp workspace created and cached with ID: temp_ws_default
+    9.6s [out] Registering agent customization processors...
+    9.6s [out] Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+    9.6s [out] Registered input processor 'WorkspacePathSanitizationProcessor'.
+    9.6s [out] Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+    9.6s [out] Registered input processor 'UserInputContextBuildingProcessor'.
+    9.6s [out] LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+    9.6s [out] Registered LLM response processor 'MediaUrlTransformerProcessor'.
+    9.6s [out] Agent customization processor registration complete.
+    9.6s [out] Successfully registered tool definition: 'read_file'
+    9.6s [out] Successfully registered tool definition: 'write_file'
+    9.6s [out] Successfully registered tool definition: 'edit_file'
+    9.6s [out] Successfully registered tool definition: 'run_bash'
+    9.6s [out] Successfully registered tool definition: 'search_web'
+    9.6s [out] Successfully registered tool definition: 'download_media'
+    9.6s [out] Successfully registered tool definition: 'read_url'
+    9.6s [out] Registered required tool unit: Core Tools
+    9.6s [out] Successfully registered tool definition: 'get_project_task'
+    9.6s [out] Successfully registered tool definition: 'list_projects'
+    9.6s [out] Successfully registered tool definition: 'list_project_tasks'
+    9.6s [out] Successfully registered tool definition: 'search_project_tasks'
+    9.6s [out] Successfully registered tool definition: 'create_project'
+    9.6s [out] Successfully registered tool definition: 'update_project'
+    9.6s [out] Successfully registered tool definition: 'create_task'
+    9.6s [out] Successfully registered tool definition: 'update_task'
+    9.6s [out] Successfully registered tool definition: 'delegate_task'
+    9.6s [out] Successfully registered tool definition: 'generate_image'
+    9.6s [out] Successfully registered tool definition: 'edit_image'
+    9.6s [out] Successfully registered tool definition: 'generate_speech'
+    9.6s [out] Successfully registered tool definition: 'generate_video'
+    9.6s [out] Registered required tool unit: Project Task Tools
+    9.6s [out] Registered required tool unit: Task Delegation Tools
+    9.6s [out] Registered required tool unit: Media Tools
+    9.6s [out] Successfully registered tool definition: 'create_computer'
+    9.6s [out] Successfully registered tool definition: 'run_in_computer'
+    9.6s [out] Successfully registered tool definition: 'destroy_computer'
+    9.6s [out] Registered required tool unit: Computer Tools
+    9.6s [out] Successfully registered tool definition: 'list_available_agents'
+    9.6s [out] Successfully registered tool definition: 'list_peer_nodes'
+    9.6s [out] Successfully registered tool definition: 'list_running_agents'
+    9.6s [out] Registered required tool unit: Agent Discovery Tools
+    9.6s [out] Successfully registered tool definition: 'send_message_to'
+    9.6s [out] Successfully registered tool definition: 'get_handoff_rules'
+    9.6s [out] Registered required tool unit: Agent Communication Tools
+    9.6s [out] Successfully registered tool definition: 'list_available_agent_runtimes'
+    9.6s [out] Successfully registered tool definition: 'submit_launch_choices'
+    9.6s [out] Successfully registered tool definition: 'submit_runtime_switch'
+    9.6s [out] Registered required tool unit: Agent Runtime Tools
+    9.6s [out] Successfully registered tool definition: 'publish_artifacts'
+    9.6s [out] Registered required tool unit: Browser Tools
+    9.6s [out] Registered required tool unit: Published Artifact Tools
+    9.6s [out] Successfully registered tool definition: 'search_memory'
+    9.6s [out] Registered required tool unit: Memory Tools
+    9.6s [err] Overwriting existing tool definition for name: 'search_web'
+    9.6s [out] Successfully registered tool definition: 'search_web'
+    9.6s [out] Registered required tool unit: Search Tools
+    9.7s [out] {"level":30,"time":1797089777820,"pid":45880,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:49390"}
+    9.7s [out] {"level":30,"time":1797089777820,"pid":45880,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:43124"}
+    9.7s [out] Standalone application ready: http://127.0.0.1:43124
+   10.0s [out] Application source changed: src/frontend/app.ts
+   10.2s [out] Using AutoByteus 1.5.16-beta.5 at /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+   10.2s [out] [typecheck] 4:36:18 PM - File change detected. Starting incremental compilation...
+   10.4s [out] [typecheck] 4:36:18 PM - Found 0 errors. Watching for file changes.
+   11.1s [out] AgentFactory (Singleton) initialized.
+   11.3s [out] Platform detection: Windows=false
+   11.3s [out] App root directory: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+   11.3s [out] App data directory: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+   11.3s [out] Config file path: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+   11.3s [out] Loading environment from: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/.env
+   11.3s [out] ◇ injected env (0) from .autobyteus/dev/data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+   11.3s [out] Environment variables loaded successfully
+   11.3s [out] Server public base URL configured to: http://127.0.0.1:43124
+   11.3s [out] === Starting logging configuration ===
+   11.3s [out] Logging config file is ignored in Node.js: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/logging_config.ini
+   11.3s [out] ============================================================
+   11.3s [out] SERVER PUBLIC URL: http://127.0.0.1:43124
+   11.3s [out] APP ROOT DIRECTORY: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server
+   11.3s [out] APP DATA DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data
+   11.3s [out] DB DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db
+   11.3s [out] LOGS DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/logs
+   11.3s [out] DOWNLOAD DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/download
+   11.3s [out] MEMORY DIRECTORY: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/memory
+   11.3s [out] ============================================================
+   11.3s [out] Running Prisma migrations...
+   11.3s [out] Using Prisma engine overrides from bundled: /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+   11.5s [out] Prisma schema loaded from prisma/schema.prisma
+   11.5s [out] Datasource "db": SQLite database "production.db" at "file:/private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/db/production.db"
+   11.5s [out] 27 migrations found in prisma/migrations
+   11.5s [out] No pending migrations to apply.
+   11.5s [out] Database migrations completed successfully.
+   11.6s [out] prisma:info Starting a sqlite pool with 21 connections.
+   11.6s [out] [2026-12-12T15:36:19.728Z] [INFO] [secret-management.vault] Secret vault: application database
+   11.6s [out] AgentRunManager initialized.
+   11.6s [out] Loading workspace packages to trigger registration...
+   11.6s [out] Successfully loaded workspace packages.
+   11.6s [out] Creating temp workspace at: /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace
+   11.6s [out] Created metadata-only FileSystemWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace.
+   11.6s [out] Initialized TempWorkspace at /private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/temp_workspace with fixed ID 'temp_ws_default'
+   11.6s [out] Temp workspace created and cached with ID: temp_ws_default
+   11.6s [out] Registering agent customization processors...
+   11.6s [out] Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+   11.6s [out] Registered input processor 'WorkspacePathSanitizationProcessor'.
+   11.6s [out] Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+   11.6s [out] Registered input processor 'UserInputContextBuildingProcessor'.
+   11.6s [out] LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+   11.6s [out] Registered LLM response processor 'MediaUrlTransformerProcessor'.
+   11.6s [out] Agent customization processor registration complete.
+   11.6s [out] Successfully registered tool definition: 'read_file'
+   11.6s [out] Successfully registered tool definition: 'write_file'
+   11.6s [out] Successfully registered tool definition: 'edit_file'
+   11.6s [out] Successfully registered tool definition: 'run_bash'
+   11.6s [out] Successfully registered tool definition: 'search_web'
+   11.6s [out] Successfully registered tool definition: 'download_media'
+   11.6s [out] Successfully registered tool definition: 'read_url'
+   11.6s [out] Registered required tool unit: Core Tools
+   11.6s [out] Successfully registered tool definition: 'get_project_task'
+   11.6s [out] Successfully registered tool definition: 'list_projects'
+   11.6s [out] Successfully registered tool definition: 'list_project_tasks'
+   11.6s [out] Successfully registered tool definition: 'search_project_tasks'
+   11.6s [out] Successfully registered tool definition: 'create_project'
+   11.6s [out] Successfully registered tool definition: 'update_project'
+   11.6s [out] Successfully registered tool definition: 'create_task'
+   11.6s [out] Successfully registered tool definition: 'update_task'
+   11.6s [out] Successfully registered tool definition: 'delegate_task'
+   11.6s [out] Successfully registered tool definition: 'generate_image'
+   11.6s [out] Successfully registered tool definition: 'edit_image'
+   11.6s [out] Successfully registered tool definition: 'generate_speech'
+   11.6s [out] Successfully registered tool definition: 'generate_video'
+   11.6s [out] Registered required tool unit: Project Task Tools
+   11.6s [out] Registered required tool unit: Task Delegation Tools
+   11.6s [out] Registered required tool unit: Media Tools
+   11.6s [out] Successfully registered tool definition: 'create_computer'
+   11.6s [out] Successfully registered tool definition: 'run_in_computer'
+   11.6s [out] Successfully registered tool definition: 'destroy_computer'
+   11.6s [out] Registered required tool unit: Computer Tools
+   11.6s [out] Successfully registered tool definition: 'list_available_agents'
+   11.6s [out] Successfully registered tool definition: 'list_peer_nodes'
+   11.6s [out] Successfully registered tool definition: 'list_running_agents'
+   11.6s [out] Registered required tool unit: Agent Discovery Tools
+   11.6s [out] Successfully registered tool definition: 'send_message_to'
+   11.6s [out] Successfully registered tool definition: 'get_handoff_rules'
+   11.6s [out] Registered required tool unit: Agent Communication Tools
+   11.6s [out] Successfully registered tool definition: 'list_available_agent_runtimes'
+   11.6s [out] Successfully registered tool definition: 'submit_launch_choices'
+   11.6s [out] Successfully registered tool definition: 'submit_runtime_switch'
+   11.6s [out] Registered required tool unit: Agent Runtime Tools
+   11.6s [out] Successfully registered tool definition: 'publish_artifacts'
+   11.6s [out] Registered required tool unit: Browser Tools
+   11.6s [out] Registered required tool unit: Published Artifact Tools
+   11.6s [out] Successfully registered tool definition: 'search_memory'
+   11.6s [out] Registered required tool unit: Memory Tools
+   11.6s [err] Overwriting existing tool definition for name: 'search_web'
+   11.6s [out] Successfully registered tool definition: 'search_web'
+   11.6s [out] Registered required tool unit: Search Tools
+   11.6s [out] {"level":30,"time":1797089779803,"pid":46508,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:49399"}
+   11.6s [out] {"level":30,"time":1797089779803,"pid":46508,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:43124"}
+   11.6s [out] Standalone application ready: http://127.0.0.1:43124

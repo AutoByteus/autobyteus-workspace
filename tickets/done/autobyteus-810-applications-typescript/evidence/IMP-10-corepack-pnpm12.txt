@@ -1,0 +1,17 @@
+# IMP-10 — corepack cannot start pnpm 12 (why verify-packed installs the newer pnpm lines with npm)
+# Steps: `node scripts/application-sdk/verify-packed-packages.mjs` at the round's start (corepack path), then
+#   `corepack pnpm@latest --version` with corepack 0.34.0 (Node's) and 0.37.0 (npm-installed into a scratch folder)
+# Environment: macOS (Darwin 25.5.0), Node 22.23.1; pnpm latest = 12.29.0
+# Date: 2026-12-12; commit: 4ca6d0c8f1 (before the verify-packed change in df06fa4152)
+# Output copied from the terminal (/tmp/ab810-impl-verify-packed.log, scratch corepack removed afterwards).
+
+[verify-packed] packing the four packages at 0.2.0
+verify-packed: Could not run pnpm@latest through corepack (install corepack, or pass --installed-pnpm-only):
+corepack pnpm@latest --version failed (exit 1) in /var/folders/.../abx-verify-packed-JBLTlU:
+Error: Cannot find module '/Users/normy/.cache/node/corepack/v1/pnpm/12.29.0/bin/pnpm.cjs'
+
+The pnpm 12.29.0 package has bin/pnpm.mjs, bin/pnpx.mjs and a native `pnpm` launcher; no bin/pnpm.cjs.
+corepack 0.37.0 (newest): the same "Cannot find module .../12.29.0/bin/pnpm.cjs".
+`npx --yes pnpm@latest --version` -> 12.29.0; `npx --yes pnpm@11 --version` -> 11.29.1 (npm runs both).
+The release workflow's verify job runs `pnpm application-sdk:verify-packed --keep ...`
+(.github/workflows/release-application-sdk.yml:107), so its `latest` run would fail the same way.

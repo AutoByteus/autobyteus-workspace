@@ -1,0 +1,38 @@
+# API-10 round 4 — the release workflows' pre-build checks on a fresh depth-1 clone of the tip f5827dd1c do (contains the fix df3d9a19ff); macOS Darwin 25.5.0 arm64, Python 3.9.6; env -i PATH HOME=<scratch> TMPDIR; 2026-12-12
+# Look for: 'hygiene exit 0'; 'Licensing is consistent.' and 'check_licensing exit 0'; the licensing tests 'OK' / 'unittest exit 0' with the two new starter-0.2.0 / other-fixture cases 'ok'
+
+== f5827dd1c docs(autobyteus-810): code review CRR-007 of IR-004 (Pass: CR-003 resolved)
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117705
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9689
+check_licensing exit 0
+$ python3 -m unittest scripts/tests/test_check_licensing.py -v
+test_allowlisted_files_are_not_flagged (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_apache_component_missing_from_licensing_doc_fails (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_binary_file_is_skipped (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_consistent_tree_passes (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_devkit_starter_0_2_0_fixture_manifest_is_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_devkit_template_manifest_is_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_missing_apache_license_fails (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_other_devkit_fixture_manifest_is_checked (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_stray_claim_in_agpl_file_fails (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_ticket_paths_are_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_untracked_file_is_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_wrong_agpl_license_text_fails (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_wrong_and_missing_manifest_license_fail (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_current_repository_is_consistent (scripts.tests.test_check_licensing.RealTreeTest) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.209s
+
+OK
+unittest exit 0
+== the fixture is unchanged since the commit that added it (run in the worktree; a depth-1 clone has no history):
+$ git diff --stat d14dccaa02 HEAD -- autobyteus-application-devkit/tests/fixtures/starter-0.2.0/
+(no output: unchanged)

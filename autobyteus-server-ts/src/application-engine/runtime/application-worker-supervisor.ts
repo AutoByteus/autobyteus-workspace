@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import type { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
 type WorkerExitListener = (event: {
@@ -46,6 +47,8 @@ export class ApplicationWorkerSupervisor {
     cwd: string;
     stdoutLogPath: string;
     stderrLogPath: string;
+    /** Where the worker's stderr is also written (the standalone host's own stderr), or `null`: the log file only. */
+    stderrEcho: Writable | null;
     env?: Record<string, string>;
   }): ChildProcessWithoutNullStreams {
     if (this.process) {
@@ -70,6 +73,9 @@ export class ApplicationWorkerSupervisor {
     const stderrStream = fs.createWriteStream(input.stderrLogPath, { flags: "a" });
     child.stdout.pipe(stdoutStream);
     child.stderr.pipe(stderrStream);
+    if (input.stderrEcho) {
+      child.stderr.pipe(input.stderrEcho, { end: false });
+    }
     child.on("close", (code, signal) => {
       const expected = this.expectedExitProcess === child;
       if (expected) {

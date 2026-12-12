@@ -1,6 +1,6 @@
 {
   "name": "@autobyteus/application-frontend-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs && tsc -p tsconfig.type-tests.json --noEmit"
+    "test": "pnpm --filter \"@autobyteus/application-frontend-sdk...\" run build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs && tsc -p tsconfig.type-tests.json --noEmit"
   },
   "dependencies": {
     "@autobyteus/application-sdk-contracts": "workspace:*",

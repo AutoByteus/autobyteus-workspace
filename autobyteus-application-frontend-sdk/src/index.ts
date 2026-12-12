@@ -20,6 +20,7 @@ export type {
 } from "./application-agent-connection.js";
 
 export type {
+  ApplicationBackendClient,
   ApplicationClient,
   ApplicationClientOptions,
 } from "./application-client.js";
@@ -63,4 +64,6 @@ export type {
   ApplicationAgentConversationReadOptions,
   ApplicationAgentTargetErrorCode,
   ApplicationAgentToolOutcome,
+  ApplicationBackendCalls,
+  JsonSerialized,
 } from "@autobyteus/application-sdk-contracts";

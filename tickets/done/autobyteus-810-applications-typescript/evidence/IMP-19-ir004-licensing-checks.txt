@@ -1,0 +1,20 @@
+# IMP-19 — IR-004 (CR-003): the release workflows' pre-build checks and the licensing script's tests
+# Commands: python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; python3 -m unittest scripts/tests/test_check_licensing.py -v (filtered to the devkit cases and the summary)
+# Commit: df3d9a19ff (worktree); macOS (Darwin 25.5.0) arm64, Python 3.9.6, Node 22.23.1; 2026-12-12
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9689
+== rc=0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 117703
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+== rc=0
+## python3 -m unittest scripts/tests/test_check_licensing.py -v
+test_devkit_starter_0_2_0_fixture_manifest_is_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_devkit_template_manifest_is_ignored (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+test_other_devkit_fixture_manifest_is_checked (scripts.tests.test_check_licensing.CheckLicensingTest) ... ok
+Ran 14 tests in 3.486s
+OK
+== rc=0

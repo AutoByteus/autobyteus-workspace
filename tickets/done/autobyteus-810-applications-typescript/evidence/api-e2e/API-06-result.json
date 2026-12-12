@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:43124",
+  "processes": [
+    "44625 11477 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-1797088537040-cg1e6r.sh 2>/dev/null || true && \\builtin shopt -u extglob failglob 2>/dev/null || true && { \\builtin unalias -- 'which'; \\builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \\builtin unalias -- 'unsetenv'; \\builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'P=/Users/normy/autob",
+    "44940 44625 node scripts/api-06-dev-journey.mjs /private/tmp/ab810-api/starter/ts-journey /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app /private/tmp/ab810-api/ev-api06",
+    "44941 44940 /Users/normy/.hermes/node/bin/node /private/tmp/ab810-api/starter/ts-journey/node_modules/@autobyteus/application-devkit/dist/cli.js dev --autobyteus /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app --no-open",
+    "44942 44941 /Users/normy/.hermes/node/bin/node /private/tmp/ab810-api/starter/ts-journey/node_modules/typescript/bin/tsc -b tsconfig.json --watch --preserveWatchOutput",
+    "44943 44941 /private/tmp/ab810-api/starter/ts-journey/node_modules/@esbuild/darwin-arm64/bin/esbuild --service=0.27.7 --ping",
+    "44944 44941 /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/ab810-api/starter/ts-journey/node_modules/@autobyteus/application-devkit/dist/engine/autobyteus-engine-runner.js --kind installation",
+    "45720 1 /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/prisma@5.22.0/node_modules/prisma/build/child {\"product\":\"prisma\",\"version\":\"5.22.0\",\"cli_install_type\":\"local\",\"information\":\"\",\"local_timestamp\":\"2026-12"
+  ],
+  "setSecret": {
+    "code": 0,
+    "out": "priceServiceKey  secret  Set\n"
+  },
+  "pageEcho": "Backend checked at 2026-12-12T15:36:15.265Z; echo: Hello from bundle-app__7374616e64616c6f6e65__74732d6a6f75726e6579",
+  "pageAnswer": "error: Price service refused 11 x widget for key <redacted-secret>",
+  "terminalStack": [
+    "[err] Application backend request invokeApplicationCommand failed:",
+    "[err] Error: Price service refused 11 x widget for key <redacted-secret>",
+    "[err]     at priceFor (/private/tmp/ab810-api/starter/ts-journey/src/backend/pricing.ts:6:11)",
+    "[err]     at quote (/private/tmp/ab810-api/starter/ts-journey/src/backend/index.ts:18:23)",
+    "[err]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+    "[err]     at async Interface.<anonymous> (file:///private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:78:42)",
+    "[out] {\"level\":50,\"time\":1797089775478,\"pid\":44944,\"hostname\":\"MacBookPro\",\"reqId\":\"req-7\",\"method\":\"POST\",\"url\":\"/_autobyteus/backend/commands/quote\",\"statusCode\":500,\"elapsedMs\":8.559041999999863,\"msg\":\"http request completed\"}"
+  ],
+  "workerLogs": [
+    "/private/tmp/ab810-api/starter/ts-journey/.autobyteus/dev/data/applications/ts-journey/logs/worker.stderr.log"
+  ],
+  "pageAfterTypeErrorReload": "page rendered (#quote-big present) from the rebuilt package",
+  "pageErrors": [
+    "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "devExit": {
+    "code": 0,
+    "signal": null
+  },
+  "leftoverProcesses": [
+    "44625 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-1797088537040-cg1e6r.sh 2>/dev/null || true && \\builtin shopt -u extglob failglob 2>/dev/null || true && { \\builtin unalias -- 'which'; \\builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \\builtin unalias -- 'unset",
+    "44940 node scripts/api-06-dev-journey.mjs /private/tmp/ab810-api/starter/ts-journey /private/tmp/ab810-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app /private/tmp/ab810-api/ev-api06"
+  ],
+  "secretScan": {
+    "terminal": false,
+    "workerLog": false,
+    "pageAnswer": false,
+    "filesUnderDotAutobyteus": [],
+    "redactionMarkerInTerminal": true,
+    "redactionMarkerInWorkerLog": true
+  },
+  "findings": []
+}

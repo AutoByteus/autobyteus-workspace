@@ -1,0 +1,26 @@
+# API-08 enter computer-desk (scripted codex signed in, so the slot is ready) and read the page (step-open-app.mjs / step-brief.mjs)
+# Commit b3dd5ccecd (fresh clone), built AutoByteus.app 1.5.16-beta.5, isolated instance iso-51175-bf99 (data root /private/tmp/ab810-api/instance), 2026-12-12
+# Look for: the app text rendered inside its frame; see API-08-open-computer-desk.png
+
+{
+  "ok": true,
+  "out": {
+    "hash": "#/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661623831302d617069253246636c6f6e652532466170706c69636174696f6e73253246636f6d70757465722d6465736b25324664697374253246696d706f727461626c652d7061636b616765__636f6d70757465722d6465736b?view=app",
+    "entryReason": null,
+    "frameUrl": "http://127.0.0.1:51176/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661623831302d617069253246636c",
+    "text": "ASK THE AGENT Send COMPUTERS Refresh No computers yet. Ask the agent to use one. EVENTS THE BACKEND RECEIVED None yet. SCREEN View Control Choose a ready computer to see its screen.",
+    "clickResult": null,
+    "errorsSoFar": [
+      "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  },
+  "errors": [
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}

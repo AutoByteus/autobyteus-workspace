@@ -1,0 +1,60 @@
+# IMP-01 — fresh-clone proof, excerpt (full log: IMP-01-fresh-clone-proof.log)
+# Commit: df06fa4152; macOS (Darwin 25.5.0), Node 22.23.1, pnpm 10.28.2; 2026-12-12
+1:== clone df06fa4152fb11a009d47252c3ec806a6557a9ea
+2:== rc=0
+4:== pnpm install --frozen-lockfile
+6:Lockfile is up to date, resolution step is skipped
+36:== rc=0
+37:hoisted vite: ../vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite
+38:== contracts test
+139:# tests 15
+141:# pass 15
+142:# fail 0
+147:== rc=0
+148:== backend sdk test
+162: Test Files  3 passed (3)
+163:      Tests  14 passed (14)
+167:== rc=0
+168:== frontend sdk test
+386:# tests 34
+388:# pass 34
+389:# fail 0
+394:== rc=0
+395:== devkit test
+1111:# tests 116
+1113:# pass 116
+1114:# fail 0
+1119:== rc=0
+1120:== server typecheck
+1155:[typecheck] production errors: 0; test-file errors: 860 in 278 files (baseline 860 in 278 files)
+1156:[typecheck] PASS
+1157:== rc=0
+1158:== web typecheck
+1221:[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+1222:[typecheck] PASS
+1223:== rc=0
+1224:== pnpm install --frozen-lockfile --offline
+1226:Lockfile is up to date, resolution step is skipped
+1240:== rc=0
+1241:== brief-studio typecheck
+1246:Type check passed.
+1247:== rc=0
+1248:== brief-studio test
+1257: Test Files  1 passed (1)
+1258:      Tests  1 passed (1)
+1262:== rc=0
+1263:== socratic-math-teacher typecheck
+1268:Type check passed.
+1269:== rc=0
+1270:== socratic-math-teacher test
+1279: Test Files  4 passed (4)
+1280:      Tests  27 passed (27)
+1284:== rc=0
+1285:== computer-desk typecheck
+1290:Type check passed.
+1291:== rc=0
+1292:== computer-desk test
+1301: Test Files  1 passed (1)
+1302:      Tests  3 passed (3)
+1306:== rc=0
+1307:== ALL PASSED

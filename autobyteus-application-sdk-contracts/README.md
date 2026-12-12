@@ -66,6 +66,13 @@ New external custom applications should start with `@autobyteus/application-devk
 - `ApplicationRouteRequest` / `ApplicationRouteResponse`
 - `ApplicationGraphqlRequest`
 
+### TypeScript types (autobyteus-810)
+
+Types only; nothing here checks a value at run time.
+
+- `ApplicationDeclaredManifest` and the mappings from an `application.json`'s declarations to types: `ApplicationDeclaredAgentToolInputs<M>` (each tool's input from its `inputSchema`), `ApplicationDeclaredConfigurationValues<M>` and `ApplicationDeclaredSecretKey<M>`. The handler context and handler types take the declared manifest as `M`; without it (`undefined`, the default) they are the untyped types above. The backend SDK supplies `M` from the generated `.autobyteus/types/application-declarations.d.ts`.
+- `ApplicationBackendCalls`, `ApplicationBackendCallArgs<H>`, `ApplicationBackendCallResult<H>` and `JsonSerialized<T>`: a page's typed calls to its backend, read from the backend definition's type (used by the frontend SDK's `ApplicationClient<D>`).
+
 ### Iframe / bootstrap contract
 
 - `APPLICATION_IFRAME_CHANNEL`

@@ -7,7 +7,12 @@ const HELP = `Usage: autobyteus-app <command> [options]
 
 Commands:
   create <dir> --id <local-id> --name <name>   Create a starter custom app project
-  pack [--project-root <path>] [--out <path>]  Build dist/importable-package
+  typecheck [--project-root <path>]            Type-check the project (tsc -b over its tsconfig.json)
+  pack [--project-root <path>] [--out <path>] [--source-maps]
+                                               Type-check (with a tsconfig.json), then build
+                                               dist/importable-package; --source-maps adds inline maps
+  release [--project-root <path>]              Type-check and write dist/<app-id>-<version>.tar.gz, the package
+                                               file to share, and print its listing entry; publishes nothing
   validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]
                                                Validate a generated package root
   dev [--host standalone|studio] [--autobyteus <path>] [options]
@@ -17,11 +22,13 @@ Commands:
   config <list|set|set-secret|clear> [--autobyteus <path>] [options]
                                                Configure a standalone app (start data dir, or --dev)
 
+dev also type-checks in the background (it never blocks a reload) and builds with inline source maps.
+
 validate (standalone check), dev (standalone), start and config run the engine of an AutoByteus
 installation. The devkit finds it from --autobyteus <path>, then the AUTOBYTEUS_INSTALLATION
 environment variable, then the standard desktop install location. <path> is an installed
 AutoByteus app, an extracted Linux AppImage folder (squashfs-root), or a built
-autobyteus-server-ts folder. pack and validate --target package need no installation.
+autobyteus-server-ts folder. typecheck, pack, release and validate --target package need no installation.
 `;
 
 // `lookup` is where the installation lookup looks after --autobyteus and AUTOBYTEUS_INSTALLATION;
@@ -40,9 +47,17 @@ export const runCli = async (
       const { runCreateCommand } = await import('./commands/create.js');
       await runCreateCommand(args);
       return;
+    case 'typecheck':
+      const { runTypecheckCommand } = await import('./commands/typecheck.js');
+      await runTypecheckCommand(args);
+      return;
     case 'pack':
       const { runPackCommand } = await import('./commands/pack.js');
       await runPackCommand(args);
+      return;
+    case 'release':
+      const { runReleaseCommand } = await import('./commands/release.js');
+      await runReleaseCommand(args);
       return;
     case 'validate':
       const { runValidateCommand } = await import('./commands/validate.js');

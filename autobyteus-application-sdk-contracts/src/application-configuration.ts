@@ -5,6 +5,12 @@
  * except the one write-only `SET_SECRET` change and the host-to-worker resolve result.
  */
 
+import type {
+  ApplicationDeclaredConfigurationValues,
+  ApplicationDeclaredSecretKey,
+  ApplicationDeclaresConfiguration,
+} from "./application-declared-types.js";
+
 export const APPLICATION_CONFIGURATION_REDACTION_MARKER = "<redacted-secret>" as const;
 
 export const APPLICATION_CONFIGURATION_FIELD_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
@@ -132,10 +138,16 @@ export type ApplicationConfigurationSaveRequest = Readonly<{
   changes: readonly ApplicationConfigurationChange[];
 }>;
 
-/** What the backend sees: non-secret effective values (null = no valid value) and each secret's state. */
-export type ApplicationConfigurationSnapshot = Readonly<{
-  values: Readonly<Record<string, ApplicationConfigurationValue | null>>;
-  secrets: Readonly<Record<string, ApplicationConfigurationSecretState>>;
+/**
+ * What the backend sees: non-secret effective values (null = no valid value) and each secret's state. `M` is the
+ * application's declared manifest (autobyteus-810): with it, values and secret keys are typed by field; the default
+ * (`undefined`) keeps them untyped.
+ */
+export type ApplicationConfigurationSnapshot<M = undefined> = Readonly<{
+  values: ApplicationDeclaresConfiguration<M> extends true
+    ? ApplicationDeclaredConfigurationValues<M>
+    : Readonly<Record<string, ApplicationConfigurationValue | null>>;
+  secrets: Readonly<Record<ApplicationDeclaredSecretKey<M>, ApplicationConfigurationSecretState>>;
 }>;
 
 /** A resolved secret: renders as the redaction marker everywhere except an explicit `reveal()`. */
@@ -145,9 +157,9 @@ export interface ApplicationSecret {
   toJSON(): string;
 }
 
-export type ApplicationConfiguration = {
-  read: () => Promise<ApplicationConfigurationSnapshot>;
-  resolveSecret: (key: string) => Promise<ApplicationSecret>;
+export type ApplicationConfiguration<M = undefined> = {
+  read: () => Promise<ApplicationConfigurationSnapshot<M>>;
+  resolveSecret: (key: ApplicationDeclaredSecretKey<M>) => Promise<ApplicationSecret>;
 };
 
 export const APPLICATION_CONFIGURATION_ERROR_CODES = [
