@@ -1,0 +1,21 @@
+# API/E2E Test Progress — autobyteus-789
+
+| Time | Case | Event | Note |
+| --- | --- | --- | --- |
+| 2026-12-12 13:27 | setup | Completed | worktree build Pass (logs/setup-build.log) |
+| 2026-12-12 13:28 | API-04 | Started | gated fixture suites red/green |
+| 2026-12-12 13:29 | API-04 | Completed | Pass (3 gated files red with '6', green with '7') |
+| 2026-12-12 13:37 | API-06 | Started | Lead Radar real-node suite tests/e2e/lead-radar.e2e.test.ts (rewritten + API-789-01..09) |
+| 2026-12-12 13:46 | API-06 | Completed | Fail: 22/24 first run; API-789-07 test script fixed (pass on rerun); API-17 fails deterministically: first turn ending before the watch subscribes is never shut down (logs/API-06-*.log, logs/API-17-worker-log-excerpt.txt, logs/PROBE-first-turn-race.log) |
+| 2026-12-12 13:46 | API-08 | Started | search-deletion.e2e.test.ts (rewritten + API-789-10) |
+| 2026-12-12 13:50 | API-08 | Completed | 6/7; API-80-02 fails: same first-turn race (search never finishes) |
+| 2026-12-12 13:50 | API-07 | Started | lead-radar.ui.e2e.test.ts (rewritten + UI-789-01) |
+| 2026-12-12 14:15 | API-07 | Completed | Pass 8/8 after test-side fixes: harness credential through the Nuxt dev proxy (sockets were refused NODE_CREDENTIAL_REQUIRED), API-33 rewritten for the current setup page, pills scoped to #detail, UI-789-01 holds Tavily's answer so the running step shows; temporary LR_DEBUG_WS diagnostic removed (logs/API-07-lead-radar-ui.log, screenshots/API-07/) |
+| 2026-12-12 14:16 | API-11a | Started | stale phone cases on the rebuilt phone bundle: MSP-07,13,59-74,781-1..8 |
+| 2026-12-12 14:25 | API-11a | Completed | 24/26 on first run: MSP-07,13,59-74,781-1,2,5,6,7,8 pass; MSP-781-3 stale (filled the removed inline greeting input; MSP-781-4 failed only because it builds on it): rewritten to the sheet row (toggle, input, Done, the row's value; the key row's value, lock and no tap); MSP-781-3,4 pass (logs/API-11a-*.log, screenshots/API-11a/) |
+| 2026-12-12 14:26 | API-05 | Started | new server E2E tests/e2e/applications/application-agent-conversation.e2e.test.ts |
+| 2026-12-12 14:40 | API-05 | Completed | Fail 5/7 after test-side fixes (app lookup by local ID; one-shot FAIL_TURN/HOLD markers because the native runtime carries a failed turn's message into the next; CONV-03 moved last and follows the designed FAILED → idle shutdown → reopen path; CONV-06 70 turns, re-reads on expiry like the panel). Product: CONV-06 every earlier page answers 409 HISTORY_PAGE_EXPIRED (mapper.toCursor puts the replay turnGroupId into beforeTurnId; readHistoryByTurns wraps it again, anchor never found); CONV-03 the app stream carries no ERROR for a native failed turn (TURN_STARTED, TURN_COMPLETED only; projector unchanged since base) (logs/API-05-application-agent-conversation.log) |
+| 2026-12-12 14:39 | API-09 | Started | upgrade-from-1.1.0.e2e.test.ts: base node a8d348cd22 + published lead-radar-1.1.0.tar.gz → this node + 1.2.0 |
+| 2026-12-12 14:42 | API-09 | Completed | Fail (AC-011, design escalation trigger): base node + published 1.1.0 → this node + 1.2.0: old search reads as before (request = target, order, drafts), conversation reads back with the 1.1.0 first message, the chat reopens the same run with its memory, call_tool rank_leads resolves and re-ranks; but the reopened run keeps the 1.1.0 system prompt (no 1.2.0 instructions). Also: the macOS-packed 1.2.0 file is refused by Install from a file (AppleDouble ._ entries; RELEASE.md's tar -tzf check hides them); API-09 used the same package packed with COPYFILE_DISABLE=1 (logs/API-09-*.log) |
+| 2026-12-12 14:42 | API-10 | Started | live Codex (package default), Tavily stand-in, sentence request + 3 chat messages |
+| 2026-12-12 14:45 | API-10 | Completed | Pass (live Codex, Tavily stand-in): sentence request → done, 6 dated/undated leads, 4 first drafts (one per lead ≥5); chat: newest first → rank_leads; shorter rewrite → rewrite_drafts (pending again, disclosure kept); find 2 more → 6 month-window searches, honest 'no new posts'; second run: oldest first, undated last → rank_leads changed the order; key not in output (logs/API-10-live-codex*.log). AC-011 on Codex not run (waits for the redesign of the restore, API-09) |

@@ -1,0 +1,284 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:67186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE debug [vite] connecting...
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080737099[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080737109[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE debug [vite] connected.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE log serverStore: Initializing server config
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE log serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE info <Suspense> is an experimental feature and its API will likely change.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080737957[39m ws://127.0.0.1:52486/ws/agent-package-definitions
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080737959[39m ws://127.0.0.1:52486/ws/agent-package-definitions {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080737967[39m ws://127.0.0.1:52486/ws/update-notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080738016[39m ws://127.0.0.1:52486/ws/update-notifications {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080738422[39m ws://127.0.0.1:52486/ws/applications/running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080738428[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[],"stoppedApplicationIds":[],"nodeInstanceId":"1ec3d28b-64c7-4db1-b1c1-940ee2d9fc62"}}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739143[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739228[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS close [33m1797080739239[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS close [33m1797080739239[39m ws://127.0.0.1:52486/ws/agent-package-definitions
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS close [33m1797080739239[39m ws://127.0.0.1:52486/ws/update-notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS close [33m1797080739239[39m ws://127.0.0.1:52486/ws/applications/running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE debug [vite] connecting...
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080739362[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739380[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE debug [vite] connected.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE log serverStore: Initializing server config
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE log serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+CONSOLE info <Suspense> is an experimental feature and its API will likely change.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080739658[39m ws://127.0.0.1:52486/ws/agent-package-definitions
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739660[39m ws://127.0.0.1:52486/ws/agent-package-definitions {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080739668[39m ws://127.0.0.1:52486/ws/update-notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739678[39m ws://127.0.0.1:52486/ws/update-notifications {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS open [33m1797080739703[39m ws://127.0.0.1:52486/ws/applications/running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+WS <- [33m1797080739705[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE error Failed to fetch runtime availabilities: Error: Failed to fetch
+    at http://127.0.0.1:52486/_nuxt/stores/runtimeAvailabilityStore.ts:94:30
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS close [33m1797080739743[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS close [33m1797080739743[39m ws://127.0.0.1:52486/ws/agent-package-definitions
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS close [33m1797080739743[39m ws://127.0.0.1:52486/ws/update-notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS close [33m1797080739743[39m ws://127.0.0.1:52486/ws/applications/running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE debug [vite] connecting...
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080739788[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080739819[39m ws://127.0.0.1:52486/_nuxt/?token=RTvGyrq7_j2D {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE debug [vite] connected.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE log serverStore: Initializing server config
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE log serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info <Suspense> is an experimental feature and its API will likely change.
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080740048[39m ws://127.0.0.1:52486/ws/agent-package-definitions
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740050[39m ws://127.0.0.1:52486/ws/agent-package-definitions {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080740054[39m ws://127.0.0.1:52486/ws/update-notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740060[39m ws://127.0.0.1:52486/ws/update-notifications {"type":"connected"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080740099[39m ws://127.0.0.1:52486/ws/applications/running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740102[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info [ApplicationSurface] committed launch descriptor applicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d7
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info [ApplicationIframeHost] iframe loaded applicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d72616461722d
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info [ApplicationIframeHost] received ready event applicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d72616
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info [ApplicationSurface] accepted ready event applicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d72616461
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+CONSOLE info [ApplicationIframeHost] posted bootstrap payload applicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d7
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080740175[39m ws://127.0.0.1:52486/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d72616461722d6532652d326e747a514825324672656c656173652d657874726163746564__6c6561642d7261646172/<token>/backend/notifications
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740178[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"connected","applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d70253
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740344[39m ws://127.0.0.1:52486/ws/applications/running {"type":"RUNNING_APPLICATIONS","payload":{"applications":[{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740403[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS open [33m1797080740431[39m ws://127.0.0.1:52486/ws/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d702532466170693738392532466c72253246746d702532466c6561642d72616461722d6532652d326e747a514825324672656c656173652d657874726163746564__6c6561642d7261646172/<token>/agent-communication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740435[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"READY","address":{"bindingId":"1692996c-1d9b-4870-a0cb-83458f0903ce","memberAddress":null}}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740567[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":1,"observedAt":"2026-12-12T13:05:40.566Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740607[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":2,"observedAt":"2026-12-12T13:05:40.607Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740965[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":3,"observedAt":"2026-12-12T13:05:40.962Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740973[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080740995[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":4,"observedAt":"2026-12-12T13:05:40.992Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741326[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":5,"observedAt":"2026-12-12T13:05:41.325Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741335[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741349[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":6,"observedAt":"2026-12-12T13:05:41.348Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741376[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":7,"observedAt":"2026-12-12T13:05:41.375Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741381[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741394[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":8,"observedAt":"2026-12-12T13:05:41.393Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741422[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":9,"observedAt":"2026-12-12T13:05:41.421Z","applicationId":"bundle
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741430[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741442[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":10,"observedAt":"2026-12-12T13:05:41.441Z","applicationId":"bundl
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741470[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":11,"observedAt":"2026-12-12T13:05:41.469Z","applicationId":"bundl
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741474[39m 63746564__6c6561642d7261646172/<token>/backend/notifications {"type":"notification","notification":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246617069373839253246
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+WS <- [33m1797080741490[39m munication/1692996c-1d9b-4870-a0cb-83458f0903ce/targets/root {"protocol":"autobyteus.application-agent-communication.v1","type":"EVENT","event":{"sequence":12,"observedAt":"2026-12-12T13:05:41.489Z","applicationId":"bundl
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend
+E2E working folder kept: /private/tmp/api789/lr/tmp/lead-radar-e2e-2ntzQH
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts (8 tests | 1 failed | 6 skipped) 22396ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work  2836ms
+   × Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 1770ms
+     → no progress card once done: expected 1 to be +0 // Object.is equality
+   ↓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do
+   ↓ Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting
+   ↓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+   ↓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+   ↓ Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+   ↓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved
+AssertionError: no progress card once done: expected 1 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:301:89
+    299|     finishGate.release();
+    300|     await app().locator(".pill-success", { hasText: "Done" }).first().…
+    301|     expect(await app().locator(".progress-head").count(), "no progress…
+       |                                                                                         ^
+    302|     await shot("API-34-04-done.png");
+    303| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 6 skipped (8)
+   Start at  14:05:24
+   Duration  22.63s (transform 77ms, setup 0ms, collect 90ms, tests 22.40s, environment 0ms, prepare 39ms)
+

@@ -1,0 +1,36 @@
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-api-e2e
+
+(node:91796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2","settingsState":"read-only"}
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 6375 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:54155/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend
+E2E working folder kept: /private/tmp/api789/lr/tmp/lead-radar-e2e-dYVS55
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts (8 tests) 45101ms
+   ✓ Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work  3765ms
+   ✓ Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved  2979ms
+   ✓ Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do  1684ms
+   ✓ Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting  1854ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first  4872ms
+   ✓ Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted  4324ms
+   ✓ Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop  5440ms
+   ✓ Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none  581ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  14:13:16
+   Duration  45.38s (transform 87ms, setup 0ms, collect 105ms, tests 45.10s, environment 0ms, prepare 44ms)
+
