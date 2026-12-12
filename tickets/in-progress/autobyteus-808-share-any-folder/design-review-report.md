@@ -6,16 +6,16 @@ Paths: `S/` = `autobyteus-server-ts/src/` in the worktree `/Users/normy/autobyte
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved SR-016; SR-017 clarifications)
 - Upstream Investigation Notes: `investigation-notes.md` (A-01…A-16)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-025)
-- Reviewed Design Spec: `design-spec.md` (SR-025, branch `codex/autobyteus-808-share-any-folder` @ `dd98ab1d03`)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-027)
+- Reviewed Design Spec: `design-spec.md` (SR-027, branch `codex/autobyteus-808-share-any-folder` @ `efa4fc5d82`)
 - Supplemental Task Artifacts Reviewed: `shared-folders-flow.md`, `architecture-handoff.md`, the Product Team's `ui-ux-spec.md` (`autobyteus-web-design/tickets/done/shared-folders-808/`, searched for the rebuild texts)
-- Relevant Solution Revision IDs: SR-025 (update-failure recovery, DEC-043; from the Linux review's AR27-005/006), SR-018 (answers ARCH-REV-001; DEC-038), SR-017 (design), SR-016 (approved requirements)
+- Relevant Solution Revision IDs: SR-027 (extension contract version 4 for the Computer Engine role, DEC-045, from delivery DR-003), SR-025 (update-failure recovery, DEC-043; from the Linux review's AR27-005/006), SR-018 (answers ARCH-REV-001; DEC-038), SR-017 (design), SR-016 (approved requirements)
 - Architecture Review Revision Record: `architecture-review-revision-record.md` (same folder)
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: SR-025 (Architecture Design Complete, Large / High): update-failure recovery from the Linux team's review of the shared contract (AR27-005, AR27-006), confirmed in 808's code. Earlier: SR-018 answered ARCH-REV-001.
-- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 10)
-- Latest Authoritative Round: ARCH-REV-003 (only the SR-025 delta re-reviewed; every other verdict carried from ARCH-REV-002)
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: SR-027 (Architecture Design Complete, Large / High), from delivery DR-003 (Blocked, Design Impact): released apps v1.5.16-beta.6…8 support contract `[1, 2, 3]` and would install a version-3 engine that refuses every start. Earlier: SR-025 (round 3), SR-018 (round 2).
+- Prior Review Round Reviewed: ARCH-REV-003 (Pass, 10)
+- Latest Authoritative Round: ARCH-REV-004 (only the SR-027 delta re-reviewed; every other verdict carried from ARCH-REV-002/003)
 - Current-State Evidence Basis: code at `a8d348cd22`, opened at the cited lines: `computer-manager.ts` (create l.107-170, `engineStopping` l.302-313, `sweepAtStart` l.327-341, `claimRemoval` l.432-440, `removeClaimed` l.449-478, `updateStarting` l.508-516, `serialized` l.523), `computer-engine.ts` (epoch, `startsPending`, `ensureRunning`, `whenRunning`, `release`, `removeLeftovers` l.20-117), `computer-docker.ts` (`run -d`, no restart policy, l.68), `extension-manager.ts` (`remove` with `removedListeners` after a successful Remove). Module reachability with a TypeScript import parser (`ts.preProcessFile` BFS, type-only imports included; `/tmp/ar808/reachdir.cjs`), not a line search; madge was not run because the Mac's load was above the agreed limit.
 
 ## Routing Classification Review
@@ -25,6 +25,25 @@ Paths: `S/` = `autobyteus-server-ts/src/` in the worktree `/Users/normy/autobyte
 - Classification rationale reviewed: three repositories; a security boundary (what the VM and computers read), new and reshaped stores, a growing lifecycle state machine with concurrency, a node-access change, a package contract shared with the Linux build.
 - Independent Architecture Review required by the classification: `Yes`
 - Classification evidence or correction required: none. The design's approval state is `Pending (the architecture review)` under the founder's standing rule, which is this review's role, not a routing inconsistency.
+
+## Round 4: SR-027 Delta Review (ARCH-REV-004)
+
+The change: the `computer-engine` role moves to extension contract version 4 (core's supported list and the role's minimum, the package's `contractVersion`, the packer's check, the fixtures and docs). No `mountPoint` fallback. The stamp and the data decisions are unchanged: no engine package was ever published.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| The premise correction | Pass | DR-003's evidence (`evidence/delivery/published-host.log`, from `check-published-host.mjs`): beta.6 (`1ae91b85c9`), beta.7 (`441b6f8666`) and beta.8 (`5e81330a61`) find the version-3 package available (`unavailableReason: null`), send four `{path, writable}` folders, and the package refuses the start. At tag `v1.5.16-beta.6`, `extension-description.ts:15, 29` has `[1, 2, 3]` and `"computer-engine": 3`. SR-017's "contract v3 unreleased" was checked on the engine side only; this is the error DR-003 found, now corrected in the design's basis and its data-continuity note. |
+| Rule 9, second exception | Pass | DESIGN.md l.106-117: "`contractVersion` changes only for a change an older AutoByteus cannot handle, and an AutoByteus shows an extension that needs a newer contract as 'Needs a newer AutoByteus'". A start without `mountPoint` is exactly that change, and the extension contract is not a clean-cut area (it is frozen across versions), so a new version, not a change in place, is the rule. |
+| Released apps refuse before Install | Pass | at `v1.5.16-beta.6`, `extension-availability.ts:23`: `if (!isSupportedContractVersion(entry.contractVersion)) return "newerAutoByteus"` comes first, from the catalog entry, before any role or install. So a version-4 entry is "Needs a newer AutoByteus" on beta.6…8, and nothing is installed. The proof re-runs the delivery check on all three tags. |
+| Why version 4, not the alternatives | Pass, reasons hold | a derived `mountPoint` would mount the released apps' broad roots (`/Users`, `/Volumes`, `/private`), against AC-004/AC-005 and REQ-003; an app-first release does not help, because installed apps read the same signed catalog. |
+| A version-3 description naming `computer-engine` | Pass | the existing rule `provides = role && contractVersion >= ROLE_CONTRACT_VERSION[role]` (`extension-description.ts:94`) gives it no role, as a version-2 one gets today; no such package was published (no catalog entry, no `computer-engine-*` tag), so this touches developer and test packages of 770 only. Such a package gets no `ctx.shortDir` (given by role) and no computer starts on it; Remove still deletes `shortDir` without regard to role (770 note 4), so a developer's old VM is not left behind. |
+| What else in 808 an older AutoByteus could not handle | Pass | checked the rest of 808's package-facing changes: the stamp (package-internal), the in-place update (package and core-internal `swapIn`), `ctx.shortDir` (version 3, already shipped), the page's `{resize}` message (an optional message; an older host ignores it). Only `mountPoint` needs the boundary. |
+| Ownership and dependencies | Pass | the version rule stays in `extension-description.ts` (its one owner); the packer mirrors the catalog-side check in the other repository as it already does for version 2/3 fields (`scripts/lib/extension-package.mjs:20-29`); no new edge. |
+| Proof set | Pass | released apps: the delivery check re-run on the three tags, `newerAutoByteus` each; this app: durable core tests (version 4 provides the role; version 3 naming `computer-engine` provides none; version 5 is `newerAutoByteus`), package tests (description 4; the packer refuses `computer-engine` at 3), and the real-VM start's mounts (AC-004/005) on the final pair; Linux: declares 4 for the same C-2, told at merge (its AC-012 gates the Linux build). |
+| Fixtures | Pass, with note 8 | the design lists the server fixtures; a search found version-3 engine fixtures in `extension-availability.test.ts`, `extension-manager.test.ts` and `tests/e2e/computers/helpers/test-engine.ts` (the design also lists `runtime-handover-notice-builder.test.ts`). The web's `contractVersion` uses are the application contract, unrelated. |
+
+Implementation note (not a finding):
+8. Find every engine fixture by search (`computer-engine` together with `contractVersion`), not only the listed files, in core, the package and the packer's tests; and change the packer's check (`extension-package.mjs:29`, `>= 3`) to `>= 4` together with the package's `extension.json`, so the repository's own pack check stays green.
 
 ## Round 3: SR-025 Delta Review (ARCH-REV-003)
 
@@ -317,7 +336,7 @@ Derived consumers listed with a decision each: `Pass` (Change Scope list). Vocab
 
 ## Review Decision
 
-`Pass` (ARCH-REV-003, SR-025; ARCH-REV-002 passed SR-018). The round-1 sections below are kept as written; where they say `Fail` or `Needs Correction` for AR-001…AR-005, read "resolved in SR-018" (section above).
+`Pass` (ARCH-REV-004, SR-027; ARCH-REV-003 passed SR-025, ARCH-REV-002 SR-018). The round-1 sections below are kept as written; where they say `Fail` or `Needs Correction` for AR-001…AR-005, read "resolved in SR-018" (section above).
 
 ## Findings
 
@@ -360,7 +379,7 @@ Implementation Engineer (primary); Solution Designer (informational)
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-003, SR-025). Under the founder's standing rule this Pass is his design approval.
+- Review Decision: `Pass` (ARCH-REV-004, SR-027). Under the founder's standing rule this Pass is his design approval.
 - Material-Premise Gate: `Pass` (unchanged).
-- Score: overall 10/10; no category below 10 (SR-025 delta scored in its section; other categories carried from ARCH-REV-002).
-- Notes: AR27-005 and AR27-006 closed for every crash point and `swapIn` outcome; texts true in both outcomes. Implementation notes 4–5 (round 2) and 6–7 (round 3) apply.
+- Score: overall 10/10; no category below 10 (SR-027 delta scored in its section; other categories carried from ARCH-REV-002/003).
+- Notes: version 4 is the boundary DESIGN.md rule 9's second exception requires; released apps refuse it before Install; a version-3 engine description provides no role. Implementation notes 4–8 apply.

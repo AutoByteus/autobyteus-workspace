@@ -70,3 +70,23 @@ None open.
 - Score change and the resolved or new findings behind it: 10 → 10
 - Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
 - Remaining risks or uncertainty: implementation notes 6 (marker before the first `placeProgram` or VM start) and 7 (a double publish failure shows Install without the failure line); the real-VM runs wait for the SR-025 build.
+
+### ARCH-REV-004 — Round 4: SR-027, extension contract version 4
+
+- Canonical design review report: `tickets/in-progress/autobyteus-808-share-any-folder/design-review-report.md` (section "Round 4: SR-027 Delta Review")
+- Review round and trigger: round 4; SR-027 @ `efa4fc5d82` (Architecture Design Complete, Large / High), from delivery DR-003 (released apps v1.5.16-beta.6…8 support contract `[1, 2, 3]` and would install a version-3 engine that refuses every start)
+- Triggering role, report path, and finding IDs: Delivery Engineer through the Solution Designer; `release-deployment-report.md`, `evidence/delivery/published-host.log`
+- Relevant solution revision IDs: SR-027 (DEC-045)
+- Prior authoritative decision: Pass (ARCH-REV-003)
+- Current authoritative decision: Pass
+- What changed in the review result: checked at tag `v1.5.16-beta.6` that an unsupported `contractVersion` is refused as `newerAutoByteus` first (`extension-availability.ts:23`) and that the role rule gives a below-minimum description no role (`extension-description.ts:94`); version 4 is the change DESIGN.md rule 9's second exception requires; no other 808 change needs the boundary; the proof set covers released apps, this app and the Linux build. My rounds 1–3 accepted SR-017's "contract v3 unreleased" without checking the released apps either.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material classification changes: none
+- Score change and the resolved or new findings behind it: 10 → 10
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty: implementation note 8 (find every engine fixture by search; the packer's check to `>= 4`); the delivery check re-run on the three tags and the real-VM mounts on the final pair are the proof.
