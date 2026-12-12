@@ -14,6 +14,7 @@
 - Bootstrap blocker: none
 - Current solution revision ID: SR-001
 - Authorities read: `references/requirements-engineering.md` (2026-12-12); SKILL.md (2026-12-12)
+- Authorities read for architecture (2026-12-12): `references/design-principles.md` (in full); the project's `DESIGN.md` (in full); `references/design-examples.md` Example 12 and Case Studies 1–12; `templates/design-spec-template.md`; `autobyteus-server-ts/docs/design/node_access_model.md` §1–3; `data_migration_guideline.md` §2; `GLOSSARY.md` "Computers"; `docs/modules/extensions.md`, `computers.md`
 - Investigation status: requirements investigation done; architecture investigation not started
 
 ## Initial Request And Clarifications
@@ -96,13 +97,38 @@ Conclusion: with Lima, a change to the VM's folders needs an engine restart on b
   - `/net` is absent on this one;
   - `/home` is a symlink here, but could be an autofs mount point on others.
 
+## Architecture Investigation (SR-017, 2026-12-12)
+
+Code read at `a8d348cd22` (the worktree's base) unless stated. "Read" = read in the source; "Run" = executed.
+
+| ID | Source | Observation | How established |
+| --- | --- | --- | --- |
+| A-01 | `src/computers/computer-folders.ts:32-95` | `resolveGivenFolder` refuses by `realpath` and home-relative first segment (`PROTECTED_HOME_ENTRIES`), appData, test vault; `SHARED_FOLDER_ROOTS` darwin `/Users`, `/Volumes`, `/private`; `engineHostFolders` = roots ro + computers folder rw; `HostFolder = {path, writable}` | Read |
+| A-02 | `probes/design/identity-check.mjs` | `~` vs `/System/Volumes/Data~` and `~/.ssh` vs `/System/Volumes/Data~/.ssh`: same (dev, ino), `realpath` differs; `/private/tmp` vs `/tmp`: both equal. `realpath` keeps macOS's second name; (dev, ino) catches it | Run (read-only, this Mac) |
+| A-03 | `computer-records-store.ts:13-27, 63`; `computer-folders.ts:84-88` | `computers.json` lives in `<appData>/computers`, the folder the VM writes; record `{computerId,image,workspaceFolder,screenPort,node,createdAt,lastUsedAt,createdByRunId,state}` | Read |
+| A-04 | `computer-manager.ts:142, 278-294, 302-313, 327-341, 475`; `computer-engine.ts:104-113` | limit counts all records; idle, engine-stopping and start sweeps remove every computer; the engine stops when the last record goes; each engine start removes every container labelled with this host | Read |
+| A-05 | `computer-pairing.ts:57-133` | the setup code is read over `docker exec` from the node's local control socket, exchanged at `127.0.0.1:<port>`; the owner credential stays in memory; pairing `relation:"own"`, `computer:true` | Read |
+| A-06 | web `composables/useAddWithAccessCode.ts`, `utils/accessCode.ts:26`, `electron/nodeAccess/nodeConnectService.ts`, `nodeCredentialStore.ts`; `stores/nodeListStore.ts:236, 291` | add-by-code makes a desktop entry and stores the owner credential (safeStorage); `openNode`, `changeAddress` exist; the reader accepts `127.0.0.1:port` | Read |
+| A-07 | web `electron/server/backendPortAvailability.ts` | the embedded node's port is fixed; a conflict is an error, not a new port | Read |
+| A-08 | `remote-collaboration/settings/peer-directory.ts:153` | `changeAddress(nodeId, address)` | Read |
+| A-09 | `extensions/services/extension-manager.ts:152, 191, 419, 447, 520-533`; `extension-stopping-listeners.ts:7-8` | `unload(id)` from remove, setEnabled, install again, update; the notice is `{id, provides}` with no reason | Read |
+| A-10 | `autobyteus-extensions@ac4ed3d computer-engine/server/index.mjs:69, 166-193, 262-268, 405-459, 485-507` | status text; `start` rewrites `lima.yaml` (`location`, `writable`); `isSetUp` compares all four pins; `setUp` deletes the VM | Read |
+| A-11 | `evidence/mac-p2/walk.log` | named home volume, `docker start` 0.2 s, rebuild with volumes 1.8 s, forced node stop safe, in-place Lima and Docker update | Run (earlier, P-2) |
+| A-12 | `run-history/services/agent-run-history-catalog-service.ts:118` | `getCatalogRow(runId)` → `agentName`, `summary` | Read |
+| A-13 | `application-computers/studio-application-computer-service.ts:28-32`; `application-platform/runtime/build-application-platform-runtime.ts:95-110`; `application-storage/stores/application-global-platform-state-store.ts:44-55`; `compositions/studio-application-services.ts:39`; `standalone-application-host/start-standalone-application-host.ts:286` | an application's run = a row in the run lookup (members included); the lookup needs only the global state store, which opens the database per call and prepares its schema lazily, so it can be built before the computers | Read |
+| A-14 | `api/security/node-route-permissions.ts:78-97` | owner actions include exactly `/rest/computers`; new routes need rows | Read |
+| A-15 | `autobyteus-application-sdk-contracts/src/application-computers.ts:22`; `application-computer-event-relay.ts:13` | six removal reasons reach applications | Read |
+| A-16 | `credential-proxy/provider-relays/provider-relay-settings.ts`; `computer-manager.ts:370-378` | a computer's node gets the relay offer in its environment at container creation | Read |
+
 ## Supplement Inventory
 
 | Artifact | Purpose | Owner | Related | Status | Approval |
 | --- | --- | --- | --- | --- | --- |
 | `evidence/linux-p2b/*` | The Linux measurement of option A; the Linux designer's handoff | Linux Solution Designer (autobyteus-27) | REQ-001, REQ-003, REQ-004 | received | evidence |
-| `product-design-brief.md` → Product Team UI mock | Shared folders experience | Product Team (team run `product_team_a4f1434e1f7349959760eac70bde9fac`, coordinator `product_ui_ux_designer_155e8b453cf34cd9881eb6e8302c538d`) | REQ-007…REQ-011 | requested 2026-12-12 | the founder |
+| `product-design-brief.md` → Product Team UI mock | Shared folders experience | Product Team (team run `product_team_a4f1434e1f7349959760eac70bde9fac`, coordinator `product_ui_ux_designer_155e8b453cf34cd9881eb6e8302c538d`) | REQ-007…REQ-011 | approved `0ef290c6` (2026-12-12); Product ticket closed and merged (`personal` `cf2251e8`); spec and screenshots at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/shared-folders-808/` | Solution Designer under the founder's delegation (SR-016) |
 | Linux freshness measurement (ASM-001) | REQ-010 on 9p | Linux Solution Designer (`solution_designer_3a220ce1701e4564aa6f792827b2ecbc`, ryan-ai-linux) | REQ-010 | requested 2026-12-12 | evidence |
+| `probes/design/identity-check.mjs` | REQ-002 by (dev, ino) | Solution Designer | REQ-002, AC-002 | run 2026-12-12 (read-only) | evidence |
+| `design-spec.md` | the architecture design | Solution Designer | all | SR-017, for architecture review | the reviewer's Pass (founder's rule) |
 
 ## Product Design Request Context
 
