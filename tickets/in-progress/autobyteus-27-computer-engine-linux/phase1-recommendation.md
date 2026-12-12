@@ -41,6 +41,8 @@ Other facts: core is OS-independent apart from the roots. The extension card alr
 
 ## 3a. Additions after the Mac PTM's review (2026-12-12)
 
+> Superseded for the step texts by `design-spec.md` § The host check's steps (SR-007): the full table, including the ssh package per family, the too-old-QEMU text and the joining rule.
+
 **1. What each distribution's card shows (DEC-001, DEC-002).** The package reads `/etc/os-release` (`ID`, `ID_LIKE`) and names one command:
 
 | Family (`ID` / `ID_LIKE`) | x86_64 | arm64 | Source |

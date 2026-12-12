@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after Phase 1 read-only probes (P-2 items 1–3, 7, 8) | N/A | N/A | Ready for Approval | UC-001…UC-006, REQ-001…REQ-007, AC-001…AC-009, DEC-001…DEC-007 | Recommendation sent to the PTM; waits for DEC-001, DEC-004, DEC-006, DEC-007 |
 | SR-003 | Mixed | Lima system-path finding; founder FR-1/FR-2 moved to the Mac | P-2b run 1 | Approved (linux-x64) | Approved (engine); folders waiting for the Mac | DEC-004, DEC-008, REQ-005, AC-007 | handoff to the Mac via the PTM |
 | SR-002 | Mixed | Founder go-ahead; Mac PTM review | Mac PTM 1–5 | Ready for Approval | Approved (linux-x64) | DEC-001, DEC-004, DEC-006, DEC-007, DEC-008, REQ-005 | P-2b next |
+| SR-007 | Design | ARCH-REV-001 Fail (Design Impact) | AR27-001, AR27-002 | Design Ready | Design Ready (revised) | REQ-002, AC-006, UC-002; AC-002/003/007 verification | design-spec revised; back to review |
 | SR-006 | Design | 808's planned C-2 form; one package version | PTM 2026-12-12 | Design Ready | Design Ready | UC-004 (VM side) | design-spec revised; reviewer told |
 | SR-005 | Design (evidence) | 808's freshness question (REQ-010) | P-2c | Approved (engine) | Approved; DEC-009 added | DEC-009, REQ-005 | design spec Ready |
 | SR-004 | Requirements | 808 first (founder); folder rules out of 27 | PTM 2026-12-12 | Approved (engine) | Approved (linux-x64), scope narrowed | UC-004, REQ-004, REQ-005, AC-007, DEC-004, DEC-008 | design spec next |
@@ -86,3 +87,20 @@
   - the package's one exported `mountPointOf(folder)` checks and returns it, called in `vmYaml`.
 - Affected: `design-spec.md` (status, Data Contract, overlap check, Ownership Map, Reuse, Risks, walk UC-004). `extension.json` stays 1.0.0.
 - Next action: the architecture reviewer gets the revised design spec.
+
+### SR-007 — ARCH-REV-001 findings
+
+- Phase: Design. Classification: Design Impact (the architecture reviewer, ARCH-REV-001, `design-review-report.md`). No intended behavior changed: REQ-002 already names the items and the one-line rule.
+- AR27-001 (Medium): the host check's full step table in `design-spec.md` § The host check's steps:
+  - the fixed order of facts;
+  - the family rule (RHEL-like systems are `other`);
+  - packages per family, including ssh (`openssh-client`, `openssh-clients`, `openssh`);
+  - the text for a too-old QEMU (found and minimum versions, what to do);
+  - the joining rule (one `run:` line at most);
+  - six exact example texts;
+  - test 3 rewritten to assert them;
+  - the version probe bounded to 1 s (the reviewer's residual risk about the status budget);
+  - "in /usr/bin" in the QEMU item (the reviewer's residual risk about `TOOL_PATH`).
+- AR27-002 (Low): `computer-engine-live.e2e.test.ts` inventoried line by line, split into 808's rewrite and this ticket's Linux values. The suite also has macOS-only probes the review did not list, now named: Lima's cache folder, `virtualMachineCount`, `serialv.log`, `vmType`, `findmnt -t`, `ownedByMacUser`. The Linux R-F folder is created by the suite under `os.tmpdir()`; no personal path.
+- Residual risk "Mac delta 2": already verified. The pinned Mac CLI archive (`d014808f…`) holds only `docker/docker`, checked with `tar -tzvf` on 2026-12-12.
+- Next action: the architecture reviewer re-reviews.

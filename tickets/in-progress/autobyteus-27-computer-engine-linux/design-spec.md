@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-006 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version)
+- Current solution revision ID: SR-007 (SR-004's scope; SR-005 adds DEC-009, the 9p cache, from P-2c; SR-006 takes 808's planned C-2 form and the one package version; SR-007 answers ARCH-REV-001: the host check's full step table (AR27-001) and the live-suite lines split between 808 and this ticket (AR27-002))
 - Approved requirements baseline: `requirements-doc.md` SR-004, approved for linux-x64 by the founder 2026-12-12 (SR-002); scope narrowed by the founder's own decision that autobyteus-808 merges first (SR-004). linux-arm64 (AC-008) waits for DEC-006.
 - Behavior-defining supplements: none. Evidence supplements: `evidence/P-2/readonly-probes.md`, `evidence/P-2b/summary.md`, `evidence/P-2c/` (9p freshness), `folder-sharing-handoff-to-mac.md`.
 - User approval of the design: `Not required` (no new behavior; the founder's decisions DEC-001, DEC-007 are recorded). The shared description text changes for the Mac too (Mac delta list, below): the PTM brings it to the Mac PTM.
@@ -138,6 +138,61 @@ The package gets a build per platform (`darwin-arm64` unchanged, `linux-x64` new
 
 - DS-004, attached at DS-001 `install`, DS-002 `start`, and `status`: `hostCheck(host) → open /dev/kvm (absent | denied | ok) → find qemu-system-<arch>, qemu-img (and on arm64 the UEFI file) on TOOL_PATH → qemu version ≥ 6.2 → find ssh → osFamily(/etc/os-release) → one reason line`. Matters because it is the only guard against Lima's silent emulation and the only place the step text is written.
 
+### The host check's steps (DS-004; AR27-001)
+
+`hostCheck` owns every text below; the package exports the table as `HOST_STEPS` (it replaces the narrower `QEMU_STEP`). The texts are English, as all of the part's messages are (770 `TEXT`).
+
+**Facts, in a fixed order** (from the host probe):
+1. KVM: `absent` (no `/dev/kvm`), `denied` (`/dev/kvm` cannot be opened read-write), or `ok`.
+2. QEMU: `missing` (`qemu-system-x86_64` or `qemu-img` not found on `TOOL_PATH`, the PATH `limactl` gets, `index.mjs:57, 259`), `old` (`qemu-system-x86_64 --version` below 6.2), or `ok`.
+   - The version is read with a 1 s bound, so `status` stays inside core's 5 s (`server-part-host.ts:9`).
+   - A version that cannot be read counts as `ok`: Lima then fails at boot with its own message.
+3. ssh: `missing` (no `ssh` on `TOOL_PATH`) or `ok`.
+
+**Family**, from `/etc/os-release`:
+- `debian`: `ID` or `ID_LIKE` contains `debian` or `ubuntu` (Debian, Ubuntu, Mint, Pop!_OS…).
+- `fedora`: `ID` is `fedora`. RHEL-like systems ship QEMU as `qemu-kvm`, outside `TOOL_PATH`, so they get `other`.
+- `arch`: `ID` or `ID_LIKE` contains `arch` (Arch, Manjaro, EndeavourOS).
+- `other`: anything else, or no file.
+
+**Packages per family** (x86_64; the arm64 row comes with DEC-006):
+
+| Family | Install command | For QEMU `missing` | For ssh `missing` |
+| --- | --- | --- | --- |
+| debian | `sudo apt install --no-install-recommends <packages>` | `qemu-system-x86 qemu-utils` | `openssh-client` |
+| fedora | `sudo dnf install <packages>` | `qemu-system-x86-core qemu-img` | `openssh-clients` |
+| arch | `sudo pacman -S <packages>` | `qemu-base` | `openssh` |
+| other | none: the phrase "Install <names> with your distribution's packages" | QEMU (qemu-system-x86_64 and qemu-img) | the OpenSSH client |
+
+**What it needs** (sentence 1: "The Computer Engine needs <items joined by ', ' and a final ' and '>."):
+
+| Fact | Item |
+| --- | --- |
+| KVM `absent` | hardware virtualization (/dev/kvm is missing) |
+| KVM `denied` | access to /dev/kvm |
+| QEMU `missing` | QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) |
+| QEMU `old` | QEMU 6.2 or newer (this computer has <found>) |
+| ssh `missing` | the OpenSSH client (ssh) |
+
+**What to do** (sentence 2). The parts below are kept in this order and joined with "; then ":
+- a. KVM `absent`: "Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings". No command can add it, and KVM `denied` cannot be known then.
+- b. QEMU `old`: "update to a release of your distribution with QEMU 6.2 or newer (for example Ubuntu 22.04, Debian 12 or Fedora 36)". No package command of that release helps.
+- c. Packages: one install command of the family with every missing package, QEMU's first and then ssh's. For `other` it is the install phrase instead.
+- d. KVM `denied`: `sudo usermod -aG kvm $USER`.
+
+The commands (c for a known family, and d) form a single "run: <c> && <d>" part. That makes one administrator line at most (REQ-002); a and b are the steps that no command can take.
+
+Sentence 2 is the first part capitalised, then the rest. When d is present, ", then log out and back in" follows. The sentence ends with ", and Install again."
+
+**Examples** (the exact texts test 3 asserts):
+
+1. Ubuntu with no QEMU: "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils, and Install again."
+2. A Debian server with no QEMU, no ssh and no seat ACL: "The Computer Engine needs access to /dev/kvm, QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils openssh-client && sudo usermod -aG kvm $USER, then log out and back in, and Install again."
+3. Ubuntu 20.04 (QEMU 4.2.1) with no seat ACL: "The Computer Engine needs access to /dev/kvm and QEMU 6.2 or newer (this computer has 4.2.1). Update to a release of your distribution with QEMU 6.2 or newer (for example Ubuntu 22.04, Debian 12 or Fedora 36); then run: sudo usermod -aG kvm $USER, then log out and back in, and Install again."
+4. Fedora with virtualization off and no QEMU: "The Computer Engine needs hardware virtualization (/dev/kvm is missing) and QEMU (qemu-system-x86_64 and qemu-img in /usr/bin). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings; then run: sudo dnf install qemu-system-x86-core qemu-img, and Install again."
+5. Another distribution with no QEMU and no ssh: "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Install QEMU (qemu-system-x86_64 and qemu-img) and the OpenSSH client with your distribution's packages, and Install again."
+6. Arch with only ssh missing: "The Computer Engine needs the OpenSSH client (ssh). Run: sudo pacman -S openssh, and Install again."
+
 ## Spine Narratives (Mandatory)
 
 | Spine ID | Short Narrative | Main Domain Subject Nodes | Governing Owner | Key Off-Spine Concerns |
@@ -166,7 +221,8 @@ buildFor(platform) (planned)
 
 hostCheck (planned; linux builds only)
 - Decides: what is missing on this host and the one line naming the step (DEC-002), per arch and distribution family
-- Reads: the injected host probe { openKvm, findProgram, qemuVersion, osRelease } (default: the real host)
+- Reads: the injected host probe { openKvm, findProgram, qemuVersion (1 s bound), osRelease } (default: the real host)
+- Holds: HOST_STEPS (families, packages, items, parts; § The host check's steps)
 - Used by: install (before anything), status (when the VM is not running), actions.start (before a boot)
 - Does not own: whether the engine is running (vmState)
 
@@ -307,9 +363,27 @@ Core (`autobyteus-workspace`, branch of this ticket, rebased onto 808):
 
 | Path | Kind | Change | Responsibility |
 | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts` | File | Modify | gate: supported = `darwin-arm64` or `linux-x64` (`:103-104`); `:336` other platform = one not supported (e.g. `win32-x64`); `:477` platform in the supported set; the R-F folder on Linux a test folder under `/home/ryan-ai/hdd_drive/ab27/…`-style test root (the suite's own folder, not `/Volumes`) |
-| `…/plain-computer-live.e2e.test.ts`, `computer-live`, `computer-desktop-live`, `remove-docker-desktop-computers-live`, `sandboxes-migration-live`, `tests/e2e/applications/application-computers-live.e2e.test.ts` | File | Modify | `process.platform === "darwin"` → darwin or linux; gate comments |
-| `…/helpers/test-engine-host.mjs` | File | Modify | header: Linux socket limit 108, usage example for Linux |
+| `autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts` | File | Modify | the lines below, split between 808 and this ticket (AR27-002) |
+| `…/plain-computer-live.e2e.test.ts` `:48`, `computer-live` `:90`, `computer-desktop-live` `:67`, `remove-docker-desktop-computers-live` `:45`, `sandboxes-migration-live` `:37`, `tests/e2e/applications/application-computers-live.e2e.test.ts` `:80` | File | Modify | the gate `process.platform === "darwin"` becomes darwin or linux; the gate comments say "on macOS or Linux" |
+| `…/helpers/test-engine-host.mjs` | File | Modify (this ticket's part) | header: the socket limit per OS (104 macOS, 108 Linux); a Linux usage line next to the macOS one. 808 owns its `--share-ro` arguments and the `mountPoint` it sends, because C-2 changes there |
+
+`computer-engine-live.e2e.test.ts`, line by line. **808 rewrites** what follows from the folder layout on both OS; **this ticket adds** the Linux values, on top of 808's version after the rebase:
+
+| Lines (at `a8d348cd22`) | What it is | 808 (layout, both OS) | This ticket (Linux) |
+| --- | --- | --- | --- |
+| `:21`, `:594`, `:624-626` | CEL-03: "mounts exactly the shared-folder roots"; the probe `ls /Users /Volumes /private`; the expected VM mounts | rewrites them to its layout: every top-level folder at `/host<path>` read-only minus the never-list, the computers folder writable at `/host<path>`; the probe of host folders in the container | nothing beyond 808's version: on Linux the same expectations hold with Linux's top-level folders, which the suite lists from `/` as 808's rule does |
+| `:49-55` | the gate's header: "on macOS", "Apple silicon", "PINS", "65 bytes (a clone under /private/tmp)" | — | "on macOS (Apple silicon) or Linux x86_64"; "the package's pinned files" instead of `PINS`; the data root's limit per OS: 65 bytes on macOS, 69 on Linux (the socket limits 104 and 108 minus the same 39 bytes); example clone roots `/private/tmp` (macOS) and a short folder of the tester's choice (Linux) |
+| `:19`, `:558`, `:796`, `:868` | nothing in the node's `~/.lima` or `~/Library/Caches/lima` | — | Lima's cache folder per OS: `Library/Caches/lima` on macOS, `.cache/lima` on Linux |
+| `:103-104`, `:297` | gates `ON_MAC`, `arm64` | — | a supported set `{darwin-arm64, linux-x64}` from `process.platform`/`process.arch`; CEL-01 runs on macOS and Linux |
+| `:336` | another platform for the refusal case | — | one outside the supported set, `win32-x64`, on every OS |
+| `:404-405` | `virtualMachineCount`: `com.apple.Virtualization.VirtualMachine` processes | — | on Linux, `qemu-system-x86_64` processes whose command line names this node's machine folder |
+| `:407-410` | machine logs `serialv.log` | — | Linux: `serial.log` (QEMU's console) |
+| `:477` | `expect(platform).toBe("darwin-arm64")` | — | the platform is in the supported set |
+| `:479-484`, `:500` | R-F: a 16 MB HFS+ disk image under `/Volumes` (`hdiutil`), detached afterwards | 808 may change how the folder is given, not where it lives | Linux: the suite creates its R-F folder under its own test root, `fs.mkdtempSync(path.join(os.tmpdir(), "cel-rf-"))`, with no fixed or personal path. The evidence records whether it is on another file system than the data root (`stat().dev`); on this machine `/tmp` is tmpfs and the data root is on the HDD. The suite removes it by its exact path in `afterAll` |
+| `:568` | data root ≤ 65 bytes | — | the limit per OS (65 / 69) |
+| `:570` | listed `vmType: "vz"` | — | the platform's type: `vz` / `qemu` |
+| `:585` | `findmnt -t virtiofs` | — | the platform's mount type: `virtiofs` / `9p` |
+| `:616`, `:636` | evidence key `ownedByMacUser` | — | renamed `ownedByNodeUser` (same check, both OS) |
 | `autobyteus-server-ts/docs/modules/computers.md` | File | Modify | the engine on Linux: QEMU/KVM need and the step, 9p |
 | `autobyteus-server-ts/docs/modules/extensions.md` (§ Computer Engine) | File | Modify | offered on Apple silicon Macs and Linux x86_64; QEMU (Linux) vs vz (Mac); "no administrator password" only for the Mac |
 | `autobyteus-server-ts/src/**` | — | Keep | no change |
@@ -318,7 +392,13 @@ New package tests (scripted host, no VM):
 
 1. `BUILDS` keys equal `extension.json` `platforms`; each pin https + SHA-256.
 2. linux-x64 install: the VM description says `vmType: qemu`, `arch: x86_64`, `legacyBIOS: true`, `mountType: 9p`, and after a start every mount has `9p: { cache: "mmap" }`; three distinct files downloaded; `docker/docker` unpacked alone; stamp has four names.
-3. Host check, each refusing before `ctx.dir/downloads` exists: no `/dev/kvm` (firmware text); `/dev/kvm` denied (`sudo usermod -aG kvm $USER`, then log out and in); no QEMU on Debian/Ubuntu, Fedora, Arch, other (each `QEMU_STEP` line); QEMU 6.1 (too old); no `ssh`; QEMU and KVM both missing → one line joining both commands.
+3. Host check, each refusing before `ctx.dir/downloads` exists, with the exact texts of § The host check's steps:
+   - examples 1–6;
+   - KVM `denied` alone;
+   - QEMU 6.1 alone (`old`), and 6.2.0 accepted;
+   - a version that cannot be read is accepted;
+   - the family from `os-release`: Mint (`ID_LIKE=ubuntu`) → debian, Manjaro (`ID_LIKE=arch`) → arch, CentOS (`ID_LIKE="rhel fedora"`) → other, no file → other;
+   - the version probe is called with its 1 s bound.
 4. `status`: stopped VM + check fails → `ready: false` with the step; running VM → `Running` regardless.
 5. `start`: stopped VM + check fails → rejects with the step, `limactl start` never called; running VM → endpoint without a check.
 6. Socket limit: linux 108, darwin 104 (today's test parameterized).
@@ -360,7 +440,7 @@ New package tests (scripted host, no VM):
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
 | platform values | `const b = buildFor(ctx.platform); vmYaml(ctx, b, folders)` | `if (ctx.platform.startsWith('linux')) … else …` in install/start/vmYaml | one table, no scattered branches |
-| step text | `QEMU (qemu-system-x86_64, qemu-img) and access to /dev/kvm are missing. Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils && sudo usermod -aG kvm $USER, then log out and in, and Install again.` | three separate errors, or "QEMU missing" with no command | REQ-002: one line, one step |
+| step text | example 2 of § The host check's steps (one line: what it needs, then one `run:` with every package and the group step) | three separate errors, or "QEMU missing" with no command | REQ-002: one line, one step |
 
 The build shape:
 
