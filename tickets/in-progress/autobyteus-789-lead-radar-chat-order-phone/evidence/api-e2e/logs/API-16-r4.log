@@ -1,0 +1,73 @@
+API-16 bash scripts/api-16-r4.sh; pack local SDK outputs, fresh LR clone, installed export and bundle. | IR-005 4718ef655c | AB b62fe26077 + Lead Radar 01b4d07 | macOS arm64 node v22.23.1 Sat Dec 12 21:17:24 CET 2026
+API-16 Sat Dec 12 21:17:25 CET 2026 macOS arm64 AB b62fe26077 LR 01b4d07
++ pnpm install --store-dir /Users/normy/Library/pnpm/store --frozen-lockfile --offline --child-concurrency=1
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] ok: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.3s using pnpm v10.28.2
+9b6c3590bd4b0b9ac5a2edb1ef8dce37056c9268aa0b034e6379899c3e6a9a0f  /private/tmp/api789/sdk/packed/autobyteus-application-backend-sdk-0.3.0.tgz
+776bc6eea2d88b1c3190267085d06a3b652cefe112a473d4deea8776c4595065  /private/tmp/api789/sdk/packed/autobyteus-application-devkit-0.3.0.tgz
+0f058300d1e2f95a23f7d28fd50815cfda21e7b3c0a63bc5ae8c21d03626b4be  /private/tmp/api789/sdk/packed/autobyteus-application-frontend-sdk-0.3.0.tgz
+a460cf965a939185839ae19c6ecd62c3fae9d431d682b27598c626ea27d44617  /private/tmp/api789/sdk/packed/autobyteus-application-sdk-contracts-0.3.0.tgz
+@autobyteus/application-backend-sdk file:.local-sdk/autobyteus-application-backend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-backend-sdk-0.3.0.tgz
+@autobyteus/application-frontend-sdk file:.local-sdk/autobyteus-application-frontend-sdk-0.2.0.tgz -> file:.local-sdk/autobyteus-application-frontend-sdk-0.3.0.tgz
+@autobyteus/application-devkit file:.local-sdk/autobyteus-application-devkit-0.2.0.tgz -> file:.local-sdk/autobyteus-application-devkit-0.3.0.tgz
+@autobyteus/application-sdk-contracts file:.local-sdk/autobyteus-application-sdk-contracts-0.2.0.tgz -> file:.local-sdk/autobyteus-application-sdk-contracts-0.3.0.tgz
++ npm install --package-lock-only --include=dev --no-audit --no-fund
+
+up to date in 6s
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
++ npm ci --include=dev --no-audit --no-fund
+
+added 69 packages in 2s
+sdk-contracts 0.3.0
+frontend-sdk 0.3.0
+backend-sdk 0.3.0
+devkit 0.3.0
++ npm run build
+
+> @autobyteus/lead-radar@1.2.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/api789/lr-fresh/dist/importable-package
+Generated application root at /private/tmp/api789/lr-fresh/dist/importable-package/applications/lead-radar
++ npm run validate -- --target package
+
+> @autobyteus/lead-radar@1.2.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /private/tmp/api789/lr-fresh/dist/importable-package
++ npm run package:release
+
+> @autobyteus/lead-radar@1.2.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.2.0.tar.gz
+sha256 228ae1b39f7a9f8bd20299d163a484c4c0f95560272891c865a1c3b76cfdcc77
++ bash scripts/check_secrets.sh
+No secret-like value in 116 files.
+lead-radar-1.2.0.tar.gz: OK
+./applications/lead-radar/agents/lead-radar/agent.md
+API-16 OK Sat Dec 12 21:17:38 CET 2026
+Packed SDK public import: @autobyteus/application-frontend-sdk/agent-chat {"import":"./dist/agent-chat/index.js","types":"./dist/agent-chat/index.d.ts"} function flat entries absent
+app.ts import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
+search-chat.ts import type { AgentChatConversation, AgentChatStep } from "@autobyteus/application-frontend-sdk/agent-chat";
+Bundled panel (abc-panel) in: [ 'app.js' ]
+rc=0 Sat Dec 12 21:17:38 CET 2026
+Recorded SHA-256 for LR release consumed by UI-789-01:
+228ae1b39f7a9f8bd20299d163a484c4c0f95560272891c865a1c3b76cfdcc77  /private/tmp/api789/lr-fresh/release/lead-radar-1.2.0.tar.gz

@@ -1,0 +1,148 @@
+API-05 scripts/server-e2e-file.sh tests/e2e/applications/application-agent-conversation.e2e.test.ts --reporter=verbose | IR-005 4718ef655c | AB ba4cc73c1b + Lead Radar 01b4d07 | macOS arm64 node v22.23.1 Sat Dec 12 21:15:13 CET 2026
+[server-e2e] Sat Dec 12 21:15:13 CET 2026 commit ba4cc73c1b tests/e2e/applications/application-agent-conversation.e2e.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:10278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error 1366ms
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-02: the conversation reads the same for the owner and a paired phone; another application, an unknown binding and a wrong page token are refused 42ms
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED 1147ms
+stdout | tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory
+CONV-05 journal: [{"family":"RUN_STARTED","reason":null},{"family":"RUN_TERMINATED","reason":"idle_shutdown"}]
+
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory 226ms
+stdout | tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 expiries: []
+
+stdout | tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 pages: [ 53, 100 ]
+
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused 4766ms
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory 2656ms
+stdout | tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it
+CONV-08 turn events after the call: ["TURN_STARTED","TURN_COMPLETED"] | model requests after the call: 2
+
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it 12664ms
+stdout | tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run
+CONV-03 events: ["TURN_STARTED","ERROR","TURN_STARTED","ERROR","TURN_STARTED","ERROR"] reads at the ERROR: [{"turn":"c03a","failuresInRead":1,"expected":1},{"turn":"c03b","failuresInRead":2,"expected":2},{"turn":"c03c","failuresInRead":3,"expected":3}]
+
+ × tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run 2403ms
+   → database is locked
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/applications/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run
+Error: database is locked
+ ❯ journal tests/e2e/applications/application-agent-conversation.e2e.test.ts:170:27
+    168|       const db = new DatabaseSync(database, { readOnly: true });
+    169|       try {
+    170|         const tables = db.prepare("select name from sqlite_master wher…
+       |                           ^
+    171|         if (tables.length === 0) continue;
+    172|         const rows = db.prepare("select family, payload_json, binding_…
+ ❯ tests/e2e/applications/application-agent-conversation.e2e.test.ts:515:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_SQLITE_ERROR', errcode: 5, errstr: 'database is locked' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:15:14
+   Duration  29.43s (transform 121ms, setup 133ms, import 34ms, tests 28.76s, environment 0ms)
+
+[server-e2e] exit 1 Sat Dec 12 21:15:43 CET 2026
+rc=1 Sat Dec 12 21:15:43 CET 2026

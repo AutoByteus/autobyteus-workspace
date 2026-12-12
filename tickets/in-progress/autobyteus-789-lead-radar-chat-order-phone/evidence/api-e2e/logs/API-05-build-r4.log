@@ -1,0 +1,12 @@
+API-05 pnpm -C autobyteus-server-ts run build:full after IMP-33 shared prerequisites; clean server dist only. | IR-005 4718ef655c | AB ba4cc73c1b + Lead Radar 01b4d07 | macOS arm64 node v22.23.1 Sat Dec 12 21:14:49 CET 2026
+
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:9569) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+repaired history module present
+rc=0 Sat Dec 12 21:15:08 CET 2026
