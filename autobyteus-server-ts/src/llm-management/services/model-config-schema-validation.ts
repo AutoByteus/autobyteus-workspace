@@ -125,6 +125,26 @@ const validateValue = (
   }
 };
 
+/** Explain a rejected selection from the public setting constraints. Not a substitute for full schema validation. */
+export const explainSettingErrors = (
+  settings: Readonly<ReturnType<typeof modelSettingsView>>,
+  values: Readonly<Record<string, unknown>>,
+): RunModelConfigFieldError[] => {
+  const errors: RunModelConfigFieldError[] = [];
+  for (const [name, value] of Object.entries(values)) {
+    const field = settings.find(setting => setting.name === name);
+    if (!field) {
+      errors.push({ path: name, message: "Setting is not supported by this model." });
+      continue;
+    }
+    validateValue(value, {
+      type: field.type === "any" ? undefined : field.type,
+      enum: field.values, minimum: field.minimum, maximum: field.maximum,
+    }, name, errors);
+  }
+  return errors;
+};
+
 /**
  * Validates a model config against the selected model's current schema and returns the canonical config.
  * Top-level keys the schema does not declare (for example a setting a model no longer offers, kept in saved

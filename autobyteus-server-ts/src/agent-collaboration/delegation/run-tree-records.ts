@@ -1,5 +1,5 @@
 import type { CollaborationLaunchConfigurationSourceDto } from "@autobyteus/collaboration-stream-contracts";
-import type { LaunchConfigurationSource } from "../domain/launch-configuration-source.js";
+import { effectiveMemberLaunchSource, type LaunchConfigurationSource } from "../domain/launch-configuration-source.js";
 import type { RemoteAgentLaunch } from "../../run-history/domain/run-execution-tree-shared-records.js";
 import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
 import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadata-store.js";
@@ -98,7 +98,7 @@ export const localChildRecord = async (child: DelegatedChild, memoryDir: string,
     members: Object.freeze(own.members.map((member) => {
       const recorded = nodes.find((node) => node.agentRunId === member.agentRunId);
       return Object.freeze({ ...member,
-        launch: recorded ? launchRecordOf(recorded.launchConfiguration, recorded.launchSource ?? team.defaultLaunchSource, Boolean(recorded.launchSource)) : null });
+        launch: recorded ? launchRecordOf(recorded.launchConfiguration, effectiveMemberLaunchSource(recorded, team), Boolean(recorded.launchSource)) : null });
     })),
   });
 };

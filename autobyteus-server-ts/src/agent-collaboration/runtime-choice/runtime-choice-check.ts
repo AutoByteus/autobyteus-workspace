@@ -1,4 +1,5 @@
 import type { AvailableModel, NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import { explainSettingErrors } from "../../llm-management/services/model-config-schema-validation.js";
 import { blockedDetail, LaunchModelCheckError, type LaunchUsabilityCheck, type LaunchUsabilityContext } from "../../launch-preferences/launch-usability-check.js";
 import { RuntimeChoiceError } from "./runtime-choice.js";
 import type { MatchedRequest } from "./runtime-choice-matching.js";
@@ -79,9 +80,15 @@ export class RuntimeChoiceCheck {
         const verdict = verdicts[index]!;
         if (verdict.usable !== true) {
           if (verdict.usable === false && verdict.reason === "model_settings_invalid") {
-            const names = Object.keys(request.settings ?? {});
-            const path = names.length === 1 ? "." + names[0] : "";
-            errors.add(`${field}.settings${path}: ${verdict.detail} Allowed for ${model.id}: ${settingsGuide(model)}.`);
+            const guide = `Allowed for ${model.id}: ${settingsGuide(model)}.`;
+            const issues = model.settings ? explainSettingErrors(model.settings, request.settings ?? {}) : [];
+            if (issues.length) {
+              for (const { path, message } of issues) errors.add(`${field}.settings.${path}: ${message} ${guide}`);
+            } else {
+              // The public view doesn't include every constraint (e.g. nested schemas).
+              const paths = Object.keys(request.settings ?? {}).map(key => `${field}.settings.${key}`);
+              errors.add(`${paths.join(", ") || field + ".settings"}: ${verdict.detail} ${guide}`);
+            }
           } else {
             const detail = verdict.usable === false ? verdict.detail : "Give both runtime and model.";
             errors.add(`${field}.model: ${detail} ${alternatives}`);

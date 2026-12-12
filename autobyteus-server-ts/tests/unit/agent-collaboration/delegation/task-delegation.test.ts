@@ -170,6 +170,22 @@ describe("TaskDelegation.toNewRun", () => {
     expect(h.deliverWorkPacket).not.toHaveBeenCalled();
   });
 
+  it("reports a non-following member's configured origin from the team when there is no own source", async () => {
+    const h = harness();
+    const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/product_team", description: "Design." }, {
+      ...teamPlacement,
+      source: {
+        ...teamPlacement.source,
+        defaultLaunchSource: { origin: "configured", fallbacks: [] },
+        members: [{ ...teamPlacement.source.members[0]!, followsTeam: false,
+          launchConfiguration: { ...launch, llmModelIdentifier: "opus" } }],
+      },
+    });
+    expect(toDelegateTaskResult(outcome)).toMatchObject({
+      delegated: true, launches: [{ name: "designer", model: "opus", chosen_by: "configured" }],
+    });
+  });
+
   it("returns the team's chosen launch and chooser for a follower on the wire", async () => {
     const h = harness();
     const outcome = await h.delegate(M, M.rootRunId, { recipient_address: "/product_team", description: "Design." }, {

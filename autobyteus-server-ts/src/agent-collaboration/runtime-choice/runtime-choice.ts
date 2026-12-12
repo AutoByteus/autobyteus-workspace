@@ -12,7 +12,7 @@ export type RuntimeChoice = Readonly<{
 }>;
 
 export class RuntimeChoiceError extends Error {
-  constructor(readonly problems: readonly string[]) {
+  constructor(problems: readonly string[]) {
     super(["Not started: runtime_model can't be used. Correct it and delegate again:",
       ...problems.map(problem => "- " + problem), "Nothing was started, assigned or sent."].join("\n"));
   }

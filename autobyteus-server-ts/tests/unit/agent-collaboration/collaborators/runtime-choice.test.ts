@@ -24,6 +24,7 @@ it("matches named > whole > no choice; rejects repeated, unknown and non-team na
   expect(() => match([own], { ...team, kind: "agent" })).toThrow(/only to a team/);
 });
 const opus = { model_identifier: "opus", config_schema: { properties: {
+  budget: { type: "integer", minimum: 1, maximum: 10 },
   effort: { type: "string", enum: ["low", "high"], default: "low" },
 } } } as unknown as ModelInfo;
 const make = (reader: ChosenRuntimesReader = { read: async () => [{
@@ -54,6 +55,15 @@ it("checks once per context, allows 0% without a live block, and never carries a
   expect([...result.launches.values()].map(item => item.launch.llmConfig)).toEqual([null, null, null]);
   expect((await run({ ...whole, settings: { effort: "high" } })).launches.size).toBe(3);
 });
+it("names the invalid fields in a multi-setting choice, not a valid sibling", async () => {
+  const { run } = make();
+  const singleFailure = run({ ...whole, settings: { budget: 2, effort: "ultra" } });
+  await expect(singleFailure).rejects.toThrow(/members\[worker\]\.settings\.effort:.*low, high/);
+  await expect(singleFailure).rejects.not.toThrow(/settings\.budget:/);
+  await expect(run({ ...whole, settings: { budget: 12, effort: "ultra" } }))
+    .rejects.toThrow(/settings\.budget:[\s\S]*settings\.effort:/);
+});
+
 it("refuses Claude default even if restorable, signed out, unknown runtime and invalid or dropped settings", async () => {
   const { run } = make();
   await expect(run({ ...whole, model: "default" })).rejects.toThrow(/default.*Usable models: opus/);

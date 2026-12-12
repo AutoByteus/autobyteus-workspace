@@ -2,6 +2,7 @@ import type { CatalogTaskSource, CollaboratorAdmission } from "../../agent-colla
 import {
   CollaboratorAddError, CollaboratorNoDefaultLaunchError, CollaboratorRouterFailedError, type DelegatedRunRouterState,
 } from "../../agent-collaboration/collaborators/collaborator-errors.js";
+import { effectiveMemberLaunchSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type { RemoteAgentLaunch } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
 import { decisionRecordsOf, type DelegationWork } from "../../model-routing/domain/model-routing-types.js";
@@ -29,7 +30,7 @@ const launchesOf = (address: string, source: TaskExecutionSource): readonly Remo
     source: source.launchSource ?? { origin: "agent_default" as const, fallbacks: [] } })]
   : source.members.map((member) => Object.freeze({ address: member.address, runtimeKind: member.launchConfiguration.runtimeKind,
     llmModelIdentifier: member.launchConfiguration.llmModelIdentifier,
-    source: member.launchSource ?? source.defaultLaunchSource ?? { origin: "agent_default" as const, fallbacks: [] } })));
+    source: effectiveMemberLaunchSource(member, source) ?? { origin: "agent_default" as const, fallbacks: [] } })));
 
 /**
  * B's side of `delegate_task` with `node` (DS-001). The target is resolved exactly as a local catalog copy is,

@@ -60,6 +60,12 @@ export type LaunchConfigurationSource =
       taskKind: string;
     }>;
 
+/** Provenance is independent of followsTeam: a configured member can have its own values but no own source. */
+export const effectiveMemberLaunchSource = (
+  member: { readonly launchSource?: LaunchConfigurationSource },
+  team: { readonly defaultLaunchSource?: LaunchConfigurationSource },
+): LaunchConfigurationSource | undefined => member.launchSource ?? team.defaultLaunchSource;
+
 export const LAUNCH_CONFIGURATION_ORIGINS: readonly LaunchConfigurationOrigin[] = [
   "agent_default", "team_default", "model_router", "agent_history", "node_fallback", "inherited", "configured", "settings", "delegator",
 ];
