@@ -20,9 +20,9 @@ Continues `tickets/done/autobyteus-781-applications-on-phone/delivery-revision-r
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
 - Integration and post-integration verification: `origin/personal` `89fd40aa70` merged (`5e4b69376c`), no conflicts, no overlapping file; static rerun group passes (`evidence/delivery/RR-1-ios-static-checks.log`)
-- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient`, no user check; finalization state in the report
-- Terminal return to the Solution Designer: pending (sent after the merge and cleanup; recorded in ticket 781's `delivery-revision-record.md`)
-- Terminal return message/reference: pending
+- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient`, no user check; finalization state: merge `41cfee8c5f` on `origin/personal` (see the report's Repository Finalization)
+- Terminal return to the Solution Designer: `Sent` after this record commit (one terminal for ticket 781, recorded in its `delivery-revision-record.md`)
+- Terminal return message/reference: message to `/solution_designer` naming the records commit
 - Why this baseline or delivery revision was recorded: the fix closes the iOS gap of DR-001's partial release
 - Next recipient/action: terminal return for ticket 781 to `solution_designer` after merge and cleanup; the next beta (the founder's word, through the PM) carries the fix to the TestFlight
 - Remaining blockers, rollback concerns, or untested scope: the runner's own iOS run (next tag); see `handoff-summary.md` › Accepted Risks And Not Tested

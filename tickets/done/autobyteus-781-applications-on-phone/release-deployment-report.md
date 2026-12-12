@@ -151,9 +151,9 @@ Requested by the founder (`release-instructions.md`, SR-015/SR-016): after the t
 
 - Scratch folder `/tmp/del781` (mode data, the downloaded installer, helper artifacts, logs): removed at the end of this delivery.
 - Throwaway branch, runs and artifacts of the Windows check: deleted (above).
-- Finalize worktree and branch `finalize/autobyteus-781-applications-on-phone`: removed after the records commit is pushed.
-- Ticket worktree `autobyteus-781-applications-on-phone` and local branch `codex/autobyteus-781-applications-on-phone` (remote branch exists with the same commits): kept until the iOS fix routed inside ticket 781 no longer needs them; see Final Status.
-- API/E2E's own worktrees (`autobyteus-781-api-e2e`, `autobyteus-781-ios-smoke`, `autobyteus-781-ios-smoke-fix`) are theirs and were left.
+- Finalize worktree `finalize-autobyteus-781` and its branches: removed after the last records commit is pushed.
+- Ticket worktrees `autobyteus-781-applications-on-phone` and `autobyteus-781-ios-smoke-fix` and their local branches (`codex/autobyteus-781-applications-on-phone`, `codex/autobyteus-781-ios-smoke-fix`): removed after the iOS fix (DR-002) was merged; the remote branches of the same names stay as the record.
+- API/E2E's own worktrees (`autobyteus-781-api-e2e` on `codex/autobyteus-781-api-e2e`, `autobyteus-781-ios-smoke` on `codex/autobyteus-781-ios-smoke-fix-api-e2e`) are theirs; their commits are in the merged branches; left in place.
 
 ## Release Notes Summary
 
@@ -181,12 +181,12 @@ The project rule files are the founder's; nothing below was changed. Each is a p
 
 ## Final Status
 
-- Verification complete (from the evidence, or the user's check where needed): `Yes` (evidence `Sufficient`; no user check; Windows start check of the published installer passed)
-- Repository finalization complete: `Yes` (merge `ae1be23c77`, release commit `7a2d6fab58`, tag `v1.5.16-beta.5`, all on `origin/personal`; the records commit follows this report and is pushed to `personal` by the record step of this delivery)
-- Applicable release/deployment/rollout complete or not required: `No` — **partial**: Desktop, Android and Server Docker succeeded; the iOS TestFlight build of this ticket was not made (run 48892893115, ours)
-- Applicable safe cleanup complete or not required: `Yes` for this beta's own cleanup (throwaway Windows-check branch, runs and artifacts deleted; scratch removed; finalize worktree removed after the push); the ticket worktree and local ticket branch stay until the iOS fix is delivered
-- Unresolved blocker: the iOS app has no TestFlight build carrying this ticket until a tag after the iOS smoke fix. The PM chose route (1): the fix runs inside ticket 781 (`autobyteus-781-ios-smoke-fix`, API/E2E `API-REV` Pass at 96% on `codex/autobyteus-781-ios-smoke-fix`, commit `f15db82cf5`, received 2026-12-12); it is delivered in the next round (`DR-002`) and carried by the next tag. No new tag was made from this delivery for it, and `v1.5.16-beta.5` stays as published.
-- Successful terminal package eligible for return: `No` (not until the iOS fix is merged, its tag has released, and the iOS workflow succeeds; or the PM and the Solution Designer decide to close this ticket as a partial release)
-- Terminal package sent to the Solution Designer: `No`
-- Terminal message/reference: pending (see `delivery-revision-record.md`, DR-001 and DR-002)
-- User's own checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, branch `personal`): fast-forwarded to `ae1be23c77` after the merge push and to the release commit `7a2d6fab58` after the tag push (0 local commits, no collision with its uncommitted entries; never stashed, reset or committed there); fast-forwarded again to the records commit after its push (the hash is in the message to the PM and the Solution Designer).
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (evidence `Sufficient`, no user check; Windows start check of the published installer passed; the iOS fix `autobyteus-781-ios-smoke-fix` verified the same way)
+- Repository finalization complete: `Yes` (feature merge `ae1be23c77`, release commit `7a2d6fab58`, tag `v1.5.16-beta.5`; iOS smoke fix merge `41cfee8c5f` (DR-002, `tickets/done/autobyteus-781-ios-smoke-fix/`); both on `origin/personal`)
+- Applicable release/deployment/rollout complete or not required: `Partial, accepted` — `v1.5.16-beta.5` is published: Desktop (macOS ×2, Linux ×2, Windows), Android APK and the Server Docker image with the signed server packages succeeded; the iOS TestFlight build was not made (run 48892893115, ours: the iOS smoke script). The fix is merged into `personal` and is not tagged: the PM decided (2026-12-12) that a second beta is a new release needing the founder's word (DEC-019 covered beta.5 only). The TestFlight build of this feature comes with the next beta the founder asks for, which also carries autobyteus-770 T-1 and its one-way app-data migration (`remove-docker-desktop-computers`), so it has its own gates (migration order, "no way back" notes, upgrade test); the PM tells delivery then. The phone's Applications screens are served by the node, so a phone app on the TestFlight build it already has shows them once its node is updated (beta.5's notes say so).
+- Applicable safe cleanup complete or not required: `Yes` (Windows-check branch, runs and artifacts deleted; finalize worktree, ticket worktrees and local branches removed; scratch removed; API/E2E's own two worktrees and the remote ticket branches left in place and named in the terminal message)
+- Unresolved blocker: `None` for the terminal return. Open for the founder: no iOS TestFlight build carries the feature until the next beta.
+- Successful terminal package eligible for return: `Yes` (the PM, 2026-12-12: "after DR-002 is merged and cleaned up, send the terminal result now, recording the partial release honestly")
+- Terminal package sent to the Solution Designer: sent after the records commit (the message names its hash)
+- Terminal message/reference: `delivery-revision-record.md` (DR-001, DR-002)
+- User's own checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, branch `personal`): fast-forwarded after each push (`ae1be23c77`, `7a2d6fab58`, `89fd40aa70`, then `41cfee8c5f` and the records commit); 0 local commits, no collision with its 48 uncommitted entries; never stashed, reset or committed there.

@@ -78,7 +78,10 @@ Verified from the evidence (`handoff-summary.md` › Verification): `Sufficient`
 
 ## Repository Finalization
 
-Pending: filled in after the merge and push. Checks run on the ticket branch before its commit are recorded below after they run.
+- Ticket branch `codex/autobyteus-781-ios-smoke-fix`: last commit `c07d987132` (docs sync, handoff summary, delivery report, archive move to `tickets/done/`), pushed to `refs/heads/codex/autobyteus-781-ios-smoke-fix` (new remote branch).
+- Finalization target: `personal` (RELEASE.md). Finalize worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/finalize-autobyteus-781`, branch `finalize/autobyteus-781-ios-smoke-fix` created off `origin/personal` `5e0b99b8a3` (one more autobyteus-770 records commit since the integration refresh: ticket files only, no source, so no rerun); `git merge --no-ff` of the ticket tip gave `41cfee8c5f`; pushed `5e0b99b8a3..41cfee8c5f` to `personal` (re-fetched just before: unchanged).
+- Checks before the push (on the merge): Secret Gate `scripts/check_secrets.sh origin/personal..HEAD` PASS (8 commits); `python3 scripts/check_repository_artifact_hygiene.py` exit 0; `python3 scripts/check_licensing.py` `Licensing is consistent.` (9571 files). The merge's own diff against `origin/personal` outside `tickets/`: `autobyteus-ios/scripts/ios-simulator-smoke.sh`, `autobyteus-ios/README.md`, `autobyteus-web/docs/applications.md`, `docs/ios_mobile_access.md`.
+- Records commit after the merge (this report's Final Status): see below.
 
 ## Release / Publication / Deployment
 
@@ -86,7 +89,10 @@ Not required (no tag, by the PM's decision). Windows start check, Docker, deskto
 
 ## Post-Finalization Cleanup
 
-Pending.
+- Finalize worktree `finalize-autobyteus-781` and its branches (`finalize/autobyteus-781-ios-smoke-fix`, `finalize/autobyteus-781-applications-on-phone`): removed after the records commit is pushed.
+- Ticket worktrees `autobyteus-781-ios-smoke-fix` (branch `codex/autobyteus-781-ios-smoke-fix`) and `autobyteus-781-applications-on-phone` (branch `codex/autobyteus-781-applications-on-phone`): removed with their local branches after the merge (both merged into `personal`). Their remote branches stay as the record.
+- API/E2E's worktrees (`autobyteus-781-api-e2e`, branch `codex/autobyteus-781-api-e2e`; `autobyteus-781-ios-smoke`, branch `codex/autobyteus-781-ios-smoke-fix-api-e2e`) are theirs: their commits are in the merged branches; left in place.
+- Scratch `/tmp/del781` removed.
 
 ## Release Notes Summary
 
@@ -108,3 +114,15 @@ Revert the merge on `personal`: the script returns to the literal list (and the 
 The project rule files are the founder's; nothing was changed. Same proposals as the beta.5 report of ticket 781 (`tickets/done/autobyteus-781-applications-on-phone/release-deployment-report.md` › Proposed Guide Fixes), item 2 in particular:
 
 - **`TESTING.md` (iOS part):** a UI test class that skips without its gate must be run once through `autobyteus-ios/scripts/ios-simulator-smoke.sh`, the script the release workflow runs, before review: its own `-only-testing` command does not show that the smoke exits 2 on a skipped test. With this fix the smoke leaves out every class ending in `RealNodeUITests`, so the sentence can state that rule and that a gated class not named that way fails the smoke.
+
+## Final Status
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes`
+- Repository finalization complete: `Yes` (merge `41cfee8c5f` on `origin/personal`; the records commit follows and is pushed to `personal`)
+- Applicable release/deployment/rollout complete or not required: `Not required` (no tag, by the PM's decision; the next beta needs the founder's word)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (one terminal message for ticket 781, with this round and `DR-001`; the PM told delivery not to hold it for a tag)
+- Terminal package sent to the Solution Designer: sent after this commit (the message names the commit)
+- Terminal message/reference: `delivery-revision-record.md` of ticket 781 (`tickets/done/autobyteus-781-applications-on-phone/`), DR-002
+- User's own checkout: fast-forwarded to the records commit after its push (the hash is in the message to the Solution Designer and the PM); never stashed, reset or committed there.

@@ -2,7 +2,7 @@
 
 ## State
 
-**Delivered into `personal` (see `release-deployment-report.md` › Repository Finalization for the merge and push state). Not tagged and not released**: the PM decided on 2026-12-12 that a second beta is a new release that needs the founder's word (DEC-019 covered `v1.5.16-beta.5` only). The TestFlight build of the phone's Applications feature comes with the next beta the founder asks for.
+**Merged into `personal` at `41cfee8c5f` and pushed (`release-deployment-report.md` › Repository Finalization). Not tagged and not released**: the PM decided on 2026-12-12 that a second beta is a new release that needs the founder's word (DEC-019 covered `v1.5.16-beta.5` only). The TestFlight build of the phone's Applications feature comes with the next beta the founder asks for.
 
 - `task_size` Small, `architectural_risk` Low, route `Direct Low-Risk` (no architecture review, no code review; API/E2E `API-REV-001` Pass at 96%).
 - Ticket branch `codex/autobyteus-781-ios-smoke-fix`, base `7a2d6fab58`, with `origin/personal` `89fd40aa70` merged in (`5e4b69376c`). Folder archived at `tickets/done/autobyteus-781-ios-smoke-fix/`; `tickets/in-progress/` paths in earlier records were true when written.
