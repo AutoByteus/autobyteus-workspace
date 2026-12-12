@@ -10,7 +10,7 @@
 | --- | --- |
 | **AutoByteus-Shared** | One folder in the user's home, `~/AutoByteus-Shared`. It exists once the Computer Engine is installed. Anything in it can reach computers, with no restart. |
 | **Shared folders** | The list in the Computer Engine's card (Settings → Extensions): AutoByteus-Shared (one row; the folders inside it are not listed), then the other folders the user added. |
-| **Can read / Can read and change** | The access a listed folder gives computers. "Can read" is the default. Everything inside the folder has the same access (the founder: "the parent folder and all the subfolders are inherited"). |
+| **Read / Read, write** | The access a listed folder gives computers. "Read" is the default. Everything inside the folder has the same access (the founder: "the parent folder and all the subfolders are inherited"). |
 | **Restart the Computer Engine** | Stop and start its virtual machine. Every running computer closes; their workspace files stay. |
 
 ## How the system behaves (facts the flow rests on)
@@ -39,7 +39,7 @@
 1. **Open** on AutoByteus-Shared → Finder/Files; the user makes folders or puts files in it. There is no "New shared folder" button (the founder: "What's the difference?"; DEC-028).
 2. A folder the user makes inside AutoByteus-Shared with Finder/Files, at any depth, is usable at once: the agent names it ("Use my folder Invoices"; core looks on the disk when asked) or gives its path. Nothing inside AutoByteus-Shared is listed; **Open** shows it in Finder/Files.
 3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
-4. AutoByteus-Shared has one access, "Can read" by default, switchable to **Can read and change**. Everything inside it has that access. A change applies to computers created from then on.
+4. AutoByteus-Shared has one access, "Read" by default, switchable to **Read, write**. Everything inside it has that access. A change applies to computers created from then on.
 5. **It works at once, also while computers are running.** Running computers keep what they had.
 6. To stop sharing something inside AutoByteus-Shared, the user moves it out, or deletes it, in Finder/Files. AutoByteus-Shared's ⋯ says so.
 
@@ -48,14 +48,14 @@
 1. **Add folder** → the system folder picker (its New Folder button makes a new one anywhere) → the folder is checked:
    - a refused place (the home folder itself, `~/.ssh` and other credential folders, `~/Library`, the AutoByteus data, system places) → a message with the reason, and nothing is added;
    - more than 10 added folders → refused (people add one or two; the Mac engine starts with up to 18 shares, 22 fail).
-2. The folder is listed with its own name (or a name the user gives when that one is used or invalid), "Can read".
+2. The folder is listed with its own name (or a name the user gives when that one is used or invalid), "Read".
 3. **When it becomes usable:**
    - **No computer running** (the usual case when setting things up): usable at once. The engine is stopped, and its next start takes the folder.
    - **Computers running:** the row shows **"Waiting for the Computer Engine to restart"**, with two buttons:
      - **Restart now** asks first: "This closes 2 agents' computers: (the agent and conversation of each). Pages open in them and their logins are lost; the files in their workspaces stay. Your kept computers stop and keep everything." **Restart** / **Cancel**. (About 20 s.)
      - **Later**: the folder becomes usable by itself once no computer runs: when the agents finish with theirs, after 30 minutes unused, or when the user stops or closes them in the Computers list.
-4. Changing its access ("Can read and change") or removing it from the list waits for a restart in the same way. A removal takes effect for agents at once: no new computer can get the folder. The engine forgets it at its next start.
-5. "Can read and change" is allowed only in the home or on another disk. It is never allowed in a hidden folder, `~/Applications`, or a program or system folder, which are refused with the reason.
+4. Changing its access ("Read, write") or removing it from the list waits for a restart in the same way. A removal takes effect for agents at once: no new computer can get the folder. The engine forgets it at its next start.
+5. "Read, write" is allowed only in the home or on another disk. It is never allowed in a hidden folder, `~/Applications`, or a program or system folder, which are refused with the reason.
 
 ### 4. The agent
 
@@ -137,7 +137,7 @@
 - Folders at `/host<path>`, including a path with a space, an `/opt` folder and a folder on another disk: all work.
 - Live changes: every kind of change shows in a running computer within 0.6 s.
 - Read-only: the VM's own root cannot write it, also after remounting.
-- "Can read and change": works, and files belong to the user.
+- "Read, write": works, and files belong to the user.
 - A new folder inside the always-shared folder: usable by a new computer at once, with no restart, while another computer runs untouched.
 - 100 MB read: 0.1 s.
 - A removed folder: gone at the next start.
