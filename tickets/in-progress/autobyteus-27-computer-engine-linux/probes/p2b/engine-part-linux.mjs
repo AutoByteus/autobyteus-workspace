@@ -98,7 +98,8 @@ export const limactl = (ctx, args, timeoutMs = 600_000) => run(layout(ctx).limac
 const vmYaml = (ctx, hostFolders) => {
   const l = layout(ctx);
   const memoryGiB = Math.max(4, Math.floor(os.totalmem() / 2 ** 30 / 2));
-  const mounts = hostFolders.map((f) => `- location: ${JSON.stringify(f.path)}\n  writable: ${f.writable}`).join("\n");
+  // Every host folder at /host<path> in the VM (Lima refuses /home, /tmp, /usr … as mount points, validate.go:186).
+  const mounts = hostFolders.map((f) => `- location: ${JSON.stringify(f.path)}\n  mountPoint: ${JSON.stringify(`/host${f.path}`)}\n  writable: ${f.writable}`).join("\n");
   return `vmType: qemu
 os: Linux
 arch: x86_64

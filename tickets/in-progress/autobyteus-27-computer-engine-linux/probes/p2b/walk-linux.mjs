@@ -19,7 +19,17 @@ const sharedHdd = `${ROOT}/shared-hdd`; // on the HDD mount below /home (another
 const sharedTmp = "/tmp/ab27-p2b-shared"; // tmpfs
 const userHome = `${ROOT}/user-home`;
 const NODE = "node_p2b";
-const ROOTS = ["/home", "/mnt", "/media", "/srv", "/tmp"];
+// "Share any folder" layout (proposal for the Mac team): every top-level host folder read-only at /host/<dir>, except
+// what must never reach the VM (/proc holds the user's process environments) and what the user cannot read.
+const EXCLUDED = new Set(["/proc", "/sys", "/dev", "/run", "/boot", "/lost+found", "/root", "/cdrom"]);
+const HOST = "/host";
+const ROOTS = [];
+for (const e of await fs.readdir("/", { withFileTypes: true })) {
+  const p = `/${e.name}`;
+  if (!e.isDirectory() || EXCLUDED.has(p)) continue;
+  try { await fs.access(p, fs.constants?.R_OK ?? 4); await fs.readdir(p); ROOTS.push(p); } catch { /* unreadable */ }
+}
+const inVm = (p) => `${HOST}${p}`;
 const hostFolders = [...ROOTS.map((p) => ({ path: p, writable: false })), { path: computers, writable: true }];
 const results = { started: new Date().toISOString(), host: { uid: process.getuid(), cpus: os.cpus().length, memGiB: Math.round(os.totalmem() / 2 ** 30) }, steps: [] };
 const log = (step, outcome, detail = {}) => {
@@ -73,15 +83,18 @@ try {
   // AC-003 in the VM: only the roots (9p, read-only) and the computers folder (9p, read-write).
   const mounts = (await vm("grep ' 9p ' /proc/mounts")).stdout.trim().split("\n");
   const mountOf = (p) => mounts.find((m) => m.split(" ")[1] === p) ?? null;
-  const rootsRo = ROOTS.every((p) => mountOf(p)?.split(" ")[3].split(",").includes("ro"));
-  const computersRw = mountOf(computers)?.split(" ")[3].split(",").includes("rw");
-  log("AC-003 VM mounts: the five roots 9p ro, the computers folder 9p rw, nothing else", rootsRo && computersRw && mounts.length === ROOTS.length + 1 ? "pass" : "fail", { mounts });
-  const vmRootWrite = await vmRoot(`touch ${ROOT}/vm-root-write 2>&1; echo rc=$?; mount -o remount,rw /home 2>&1; touch ${ROOT}/vm-root-write2 2>&1; echo rc2=$?`);
+  const rootsRo = ROOTS.every((p) => mountOf(inVm(p))?.split(" ")[3].split(",").includes("ro"));
+  const computersRw = mountOf(inVm(computers))?.split(" ")[3].split(",").includes("rw");
+  log("AC-003 VM mounts: every exported top-level folder 9p ro, the computers folder 9p rw, nothing else", rootsRo && computersRw && mounts.length === ROOTS.length + 1 ? "pass" : "fail", { mounts });
+  const vmRootWrite = await vmRoot(`touch ${inVm(ROOT)}/vm-root-write 2>&1; echo rc=$?; mount -o remount,rw ${inVm("/home")} 2>&1; touch ${inVm(ROOT)}/vm-root-write2 2>&1; echo rc2=$?`);
   const leaked = await Promise.all([`${ROOT}/vm-root-write`, `${ROOT}/vm-root-write2`].map((f) => fs.stat(f).then(() => f, () => null)));
   log("the VM's root cannot write into a root, even after remount rw (QEMU readonly=on)", leaked.every((f) => f === null) ? "pass" : "fail", { out: vmRootWrite.stdout.trim(), leaked });
+  const hostList = (await vm("ls /host")).stdout.trim().split("\n");
+  const secretsInVm = (await vm("ls /host/proc /host/run /host/sys /host/dev 2>&1 | head -4")).stdout.trim();
+  log("the VM sees no /proc, /sys, /dev, /run of the host", hostList.every((d) => !EXCLUDED.has(`/${d}`)) ? "pass" : "fail", { hostList, secretsInVm });
   const profileHost = await sha("/home/ryan-ai/.profile").catch(() => null);
-  const profileVm = (await vm("sha256sum /home/ryan-ai/.profile | cut -d' ' -f1")).stdout.trim();
-  const hddVm = (await vm(`cat ${sharedHdd}/note.txt`)).stdout.trim();
+  const profileVm = (await vm("sha256sum /host/home/ryan-ai/.profile | cut -d' ' -f1")).stdout.trim();
+  const hddVm = (await vm(`cat ${inVm(sharedHdd)}/note.txt`)).stdout.trim();
   log("files read through /home: on the SSD file system and on the HDD mount below it", profileVm === profileHost && hddVm === "shared-hdd" ? "pass" : "fail", { ssdFileMatches: profileVm === profileHost, hdd: hddVm });
 
   // A host loopback service, reached from a container as host.docker.internal.
@@ -90,9 +103,9 @@ try {
   const screenPort = await freePort();
   const runArgs = ["run", "-d", "--name", "autobyteus-cmp_p2b", "--label", "autobyteus.computer=cmp_p2b", "--label", `autobyteus.computer.host=${NODE}`,
     "-p", `127.0.0.1:${screenPort}:8080`, "--memory", "6g", "--cpus", "4",
-    "--mount", `type=bind,src=${workspace},dst=/home/autobyteus/workspace`,
-    "--mount", `type=bind,src=${sharedHdd},dst=/home/autobyteus/shared/inputs,readonly`,
-    "--mount", `type=bind,src=${sharedTmp},dst=/home/autobyteus/shared/scratch,readonly`,
+    "--mount", `type=bind,src=${inVm(workspace)},dst=/home/autobyteus/workspace`,
+    "--mount", `type=bind,src=${inVm(sharedHdd)},dst=/home/autobyteus/shared/inputs,readonly`,
+    "--mount", `type=bind,src=${inVm(sharedTmp)},dst=/home/autobyteus/shared/scratch,readonly`,
     "busybox:1.37", "httpd", "-f", "-p", "8080", "-h", "/home/autobyteus/workspace"];
   const started = await timed(() => docker(runArgs));
   log("docker run: labels, 127.0.0.1 port, limits, workspace rw, shared ro", started.value.code === 0 ? "pass" : "fail", { seconds: started.ms / 1000, stderr: started.value.stderr.slice(0, 300) });

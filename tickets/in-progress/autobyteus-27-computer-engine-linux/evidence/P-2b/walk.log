@@ -1,0 +1,39 @@
+PASS socket path length (Linux limit 108) {"bytes":63}
+INFO prerequisites {"status":{"ready":false,"message":"Stopped: starts when an agent creates a computer"}}
+  progress: Checking lima-2.3.1-Linux-x86_64.tar.gz
+  progress: Checking ubuntu-26.04-server-cloudimg-amd64-20261129.img
+  progress: Checking docker-29.10.2-linux-x86_64.tgz
+  progress: Creating the virtual machine
+  progress: Installing Docker in the virtual machine
+PASS UC-001 install (pins checked, VM created, Docker provisioned offline, VM stopped) {"seconds":190.728}
+INFO status after install {"ready":true,"message":"Stopped: starts when an agent creates a computer"}
+INFO disk after install {"du":["1,1G\t/home/ryan-ai/hdd_drive/ab27/p2b/ce","1,1G\t/home/ryan-ai/hdd_drive/ab27/p2b/vm"]}
+PASS start (cold, from stopped) {"seconds":20.193,"answer":{"dockerCommand":"/home/ryan-ai/hdd_drive/ab27/p2b/ce/docker/docker","dockerHost":"unix:///home/ryan-ai/hdd_drive/ab27/p2b/vm/c/sock/docker.sock","dockerConfig":"/home/ryan-ai/hdd_drive/ab27/p2b/ce/docker-config"}}
+PASS start while running answers at once {"seconds":0.028}
+PASS Docker answers with only DOCKER_HOST/DOCKER_CONFIG {"version":"29.10.2 linux"}
+PASS pull ignores the user's ~/.docker (credsStore desktop) {"seconds":6.474,"stderr":""}
+PASS AC-003 VM mounts: every exported top-level folder 9p ro, the computers folder 9p rw, nothing else {"mounts":["lima-c4f3cbe78184ed7e /host/etc 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-f934209cb5523c25 /host/media 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-0a675ce89139b0c7 /host/mnt 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-7f5999e28dcf1688 /host/opt 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-d8d5bb5f888f3e8c /host/snap 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-df98df01dd744303 /host/srv 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-028a33d6243ff63c /host/tmp 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-f57b84f86a2f0194 /host/usr 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-874cb9c2671b6241 /host/var 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-354c6e1636b75032 /host/home/ryan-ai/hdd_drive/ab27/p2b/computers 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio 0 0"]}
+PASS the VM's root cannot write into a root, even after remount rw (QEMU readonly=on) {"out":"touch: cannot touch '/host/home/ryan-ai/hdd_drive/ab27/p2b/vm-root-write': Read-only file system\nrc=1\ntouch: cannot touch '/host/home/ryan-ai/hdd_drive/ab27/p2b/vm-root-write2': Read-only file system\nrc2=1","leaked":[null,null]}
+PASS the VM sees no /proc, /sys, /dev, /run of the host {"hostList":["etc","home","media","mnt","opt","snap","srv","tmp","usr","var"],"secretsInVm":"ls: cannot access '/host/proc': No such file or directory\nls: cannot access '/host/run': No such file or directory\nls: cannot access '/host/sys': No such file or directory\nls: cannot access '/host/dev': No such file or directory"}
+PASS files read through /home: on the SSD file system and on the HDD mount below it {"ssdFileMatches":true,"hdd":"shared-hdd"}
+PASS docker run: labels, 127.0.0.1 port, limits, workspace rw, shared ro {"seconds":3.201,"stderr":""}
+PASS published 127.0.0.1 port reaches the host's loopback {"got":"screen-port-ok"}
+PASS AC-003 container mounts: workspace rw, shared folders ro, no root {"cmounts":["lima-354c6e1636b75032 /home/autobyteus/workspace 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio 0 0","lima-02e2aba2f34b2a73 /home/autobyteus/shared/inputs 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0","lima-028a33d6243ff63c /home/autobyteus/shared/scratch 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0"],"hostView":"autobyteus\nls: /mnt: No such file or directory\nls: /media: No such file or directory\nls: /srv: No such file or directory\nls: /home/ryan-ai: No such file or directory"}
+PASS ownedByNodeUser: a file the container's root writes belongs to the node's user {"containerUid":"0","fileUid":1000,"nodeUid":1000}
+INFO a non-root container user (uid 1000) writes into the workspace {"out":"rc=0","fileUid":1000}
+INFO a non-root container user (uid 1234) writes into the workspace {"out":"rc=1","fileUid":null}
+PASS shared folder is read-only {"stderr":"touch: /home/autobyteus/shared/inputs/x: Read-only file system"}
+PASS shared folders readable (HDD below /home, tmpfs /tmp) {"got":"shared-hdd\nshared-tmp"}
+PASS host.docker.internal reaches a service on the host's 127.0.0.1 {"got":"host-ok"}
+PASS --memory 6g and --cpus 4 enforced {"cgroup":["6442450944","400000 100000"]}
+PASS docker cp (package import) {"stderr":""}
+PASS ps by label lists the computer {"got":"cmp_p2b"}
+INFO VM memory and CPU while one computer runs {"top":"1574308 143 qemu-system-x86"}
+PASS stop: VM, QEMU and limactl processes gone {"seconds":14.631,"left":""}
+PASS warm start {"seconds":22.51}
+INFO leftover container after an engine stop {"got":"autobyteus-cmp_p2b exited"}
+PASS engine-start sweep removes it {}
+PASS node-stop budget (server part stop ≤ 5 s) {"seconds":3.069}
+PASS no process left after the node stop {"left":""}
+INFO disk used by the engine before Remove {"du":["1,1G\t/home/ryan-ai/hdd_drive/ab27/p2b/ce","1,2G\t/home/ryan-ai/hdd_drive/ab27/p2b/vm"]}
+PASS Remove leaves nothing of Lima outside ctx.dir / shortDir {"strays":[null,null]}
