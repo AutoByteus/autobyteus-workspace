@@ -99,7 +99,12 @@
    - when a step cannot be done automatically, the card shows the steps;
    - **Remove** asks first and names the kept computers that go with it.
 10. **The restart for a new folder** closes only the agents' temporary computers. Kept computers stop and come back Stopped.
-11. **Windows (Task autobyteus-792, designed now, built after this ticket):** AutoByteus cannot run on Windows itself, so on Windows the first computer, With AutoByteus inside, is made for the user right after the engine is installed ("Setting up your AutoByteus computer…"), and the app opens it. More computers, of either kind, come from the same New computer. Please design this first start with the rest, so nothing is designed twice.
+11. **Windows (Task autobyteus-792 DEC-004, the founder's decision; designed now, built after this ticket):**
+    - AutoByteus cannot run on Windows itself. At the app's first start, the app installs and configures the Computer Engine by itself (on Windows it is not optional), and the engine creates the user's computer With AutoByteus inside; the app connects to it ("Setting up your AutoByteus…", with progress).
+    - If Windows needs a permission or one restart to turn on its built-in Linux, the first-start screen says so plainly and continues after it.
+    - In Settings → Extensions → Computer Engine, that computer is in the Computers list as **Your AutoByteus**: Open shows its screen; no Delete, and no Stop while the app uses it (it holds the user's agents and data); it updates with the app.
+    - More computers, of either kind, come from the same New computer.
+    - Please design this first start and the "Your AutoByteus" row with the rest, so nothing is designed twice.
 
 ### 6. Other states
 
