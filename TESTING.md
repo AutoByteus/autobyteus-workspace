@@ -175,6 +175,14 @@ test, not its whole suite. A second full run of a suite proves nothing the first
 GraphQL operations or `autobyteus-web/generated/` changed on either side;
 `pnpm check:contract-dist` when a contract package changed on either side.
 
+On clean commits run `pnpm check:module-cycles --ticket` during implementation,
+review and API/E2E before integration (unique merge base with `origin/personal`;
+ticket evidence only). After each base refresh and at delivery require
+`pnpm check:module-cycles` against the current fetched `origin/personal` on the
+integrated commit. Record mode, target, base, HEAD and warning dispositions.
+A nonzero exit blocks acceptance; `--base` is diagnostic only. Review tool changes
+independently.
+
 **Whole suites run once per ticket**, on the ticket's own change before it goes to
 delivery, by what the ticket changed, plus the whole suites a row of
 [Choosing the path](#choosing-the-path) requires. Run them one after another, in the
