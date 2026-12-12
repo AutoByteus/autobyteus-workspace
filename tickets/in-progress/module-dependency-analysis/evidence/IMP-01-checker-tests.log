@@ -1,0 +1,101 @@
+# check IMP-01-checker-tests: the checker's own tests (89 tests, real temporary Git repositories, no product checkout)
+# command: node --test scripts/module-cycles/*.test.mjs
+# commit: 10898b3806 (product HEAD = Round 1; gate commit 1498f18f65; origin/personal = a8d348cd22)
+# environment: linux (root), node v22.23.5, pnpm via corepack; no network, no fetch; date 2026-12-12T13:47Z
+
+ok 1 - parseArguments: one mode at most, and nothing unknown
+ok 2 - contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge
+ok 3 - ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence
+ok 4 - --base compares an ancestor; a same-commit replay is complete and says nothing new
+ok 5 - a change that removes a pair is listed as removed and exits 0; the report is deterministic
+ok 6 - review findings do not change the exit; a computed import is a site without its expression text
+ok 7 - a candidate cannot allow itself: files that look like an allowance or a baseline change nothing
+ok 8 - it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens
+ok 9 - uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not
+ok 10 - an unmerged path refuses the run with its name
+ok 11 - refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base
+ok 12 - coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, syntax error
+ok 13 - the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr
+ok 14 - the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2
+ok 15 - the same revision: no difference and exit 0
+ok 16 - a smaller revision: removed pairs are listed, never credited, and the exit is 0
+ok 17 - a new reciprocal pair fails at every depth where it exists, with a witness for each direction
+ok 18 - an exchanged pair keeps every total equal and still fails; the old one is only listed as removed
+ok 19 - a returning pair is a new pair: the base is the only reference, not history
+ok 20 - a renamed folder carrying the same pair is a new pair
+ok 21 - a new pair inside an existing cyclic group fails and also reports the group finding
+ok 22 - a zero-pair revision with one-way imports only is exit 0
+ok 23 - a pair made only of type-only imports is still a pair
+ok 24 - a three-way loop with no reciprocal pair does not fail, and the new group is a finding
+ok 25 - an enlarged group of the same size as a removed one is judged by membership, not size
+ok 26 - a merge of two groups is one finding that names both prior sizes
+ok 27 - a new edge inside a group whose membership is unchanged is a finding with its witness
+ok 28 - a type-only direction that now carries a value import is a finding, not a failure
+ok 29 - a direction that was already a value direction is not a flip
+ok 30 - computed sites and tracked assets are findings by identity and multiplicity, not by line
+ok 31 - removed computed sites and assets are not findings
+ok 32 - package directions: an added and a removed direction are listed with counts and a witness
+ok 33 - an inventory change is a finding: a scope added or removed between the two revisions
+ok 34 - a blocker and warnings together: the exit is 1 and the findings are still reported
+ok 35 - the witness prefers an occurrence the change introduced over an older one that sorts earlier
+ok 36 - the comparison is deterministic: the same inputs give the same JSON
+ok 37 - strongly connected components: only groups of more than one node, by member
+ok 38 - strongly connected components: a long chain closed by one edge is one group and does not recurse
+ok 39 - folder views: every depth projects the same files, short paths stay short and the scope folder is "."
+ok 40 - a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth
+ok 41 - edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only
+ok 42 - the same folder names in two scopes are two identities
+ok 43 - the file view without type-only imports keeps dynamic imports and drops type imports
+ok 44 - witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them
+ok 45 - package graph: bare package names and cross-scope imports are package directions, never self edges
+ok 46 - computed sites and assets keep multiplicity and drop line offsets from their identity
+ok 47 - a scope with no edge is still counted, and every occurrence is kept for witnesses
+ok 48 - openRepository: a folder outside any work tree is a diagnostic
+ok 49 - strict: the fetched target must be contained in HEAD, and it is the base
+ok 50 - strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do
+ok 51 - a missing fetched target is a diagnostic that names the fetch, and the check never fetches
+ok 52 - ticket: the single merge base of the target and HEAD is the base
+ok 53 - ticket: several merge bases are refused, and the diagnostic names the remedy
+ok 54 - ticket: unrelated histories are refused
+ok 55 - a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained
+ok 56 - base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+ok 57 - a ref that looks like a Git option is a name, never an option
+ok 58 - dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not
+ok 59 - dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input
+ok 60 - readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive
+ok 61 - readTree: a symlink and its mode are visible to the caller, which decides
+ok 62 - readBlobs: batches, duplicates, empty and binary blobs, and a missing object
+ok 63 - the parsers are the ones autobyteus-web declares
+ok 64 - a missing parser package is a diagnostic that names the remedy, not a crash
+ok 65 - static imports: a type-only declaration or only inline type bindings are T; everything else is V
+ok 66 - re-exports follow the same rule; a plain export has no module
+ok 67 - import-equals, import types, require and literal dynamic imports
+ok 68 - computed targets are review sites with a stable identity, and the expression text is never kept
+ok 69 - comments and strings that look like imports are not imports
+ok 70 - line numbers are those of the statement start, and tsx files parse
+ok 71 - a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template
+ok 72 - a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path
+ok 73 - the reader parses a blob once per script family and hands the same result to every revision
+ok 74 - resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line
+ok 75 - path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not
+ok 76 - path policy: manifests, and the check inputs that include them, tracked assets and sources
+ok 77 - the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest
+ok 78 - the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope
+ok 79 - the root package.json is the runner and owns no scope; ignored manifests and tests do not count
+ok 80 - a manifest no reviewed rule classifies stops the check instead of being skipped
+ok 81 - bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file
+ok 82 - a source symlink or submodule in a scope stops the check
+ok 83 - a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner
+ok 84 - a new package with a reviewed layout becomes a scope without a rule change
+ok 85 - resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes
+ok 86 - resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error
+ok 87 - resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error
+ok 88 - resolver: the web aliases apply to the web scope only
+ok 89 - resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external
+# tests 89
+# suites 0
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 2469.296335

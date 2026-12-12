@@ -1,0 +1,48 @@
+# check IMP-03d-gate-refusals: exit 2 refusals of the real gate command on the real worktree
+# commit: 10898b3806 (Round 1; gate commit 1498f18f65); origin/personal = a8d348cd22; date 2026-12-12T13:49Z; no product file is modified (an untracked probe file is created and removed)
+
+$ echo "export {};" > autobyteus-ts/src/zz-module-cycles-probe.ts  # an untracked new source file
+$ pnpm check:module-cycles --base HEAD
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-ts/src/zz-module-cycles-probe.ts; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2
+
+$ rm autobyteus-ts/src/zz-module-cycles-probe.ts
+
+$ # build output is not an input: the SDK dist the typecheck just built sits untracked in the worktree
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+
+$ pnpm check:module-cycles --ticket --base HEAD
+module-cycles: cannot compare (exit 2): the options are mutually exclusive and each is given once: --ticket --base HEAD
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2
+
+$ pnpm check:module-cycles --base HEAD --fix
+module-cycles: cannot compare (exit 2): unknown argument '--fix'; usage: check:module-cycles [--ticket | --base <commit-ish>]
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2
+
+$ pnpm check:module-cycles --base no-such-ref
+module-cycles: cannot compare (exit 2): the revision 'no-such-ref' does not name a commit in this repository; fix the --base argument
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2
+
+# --- after the integration prerequisites built the application packages (date 2026-12-12T14:21Z): untracked build output with asset files sits in the worktree
+$ git status --short | grep -v "^?? tickets"
+?? applications/brief-studio/dist/
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-devkit/dist/
+?? autobyteus-application-frontend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+$ find applications/brief-studio/dist -type f | extension counts
+      5 sql;      5 json;      4 md;      4 js;      1 svg;      1 mjs;      1 html;      1 css;
+$ pnpm check:module-cycles --base HEAD
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0  (build output is never an input, so the fresh build does not make the tree look dirty)

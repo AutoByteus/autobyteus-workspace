@@ -1,0 +1,61 @@
+# check IMP-04d-round1-reintroduction: reverting Round 1 in an isolated clone makes the same two pairs come back, and the gate fails with their witnesses
+# environment: a --shared clone of the worktree at 10898b3806 in /tmp (no product worktree modified), `git revert` of the Round 1 commit as the candidate, the tool run from the ticket worktree with cwd in the clone; date 2026-12-12T13:50Z
+# command: (cd <clone> && node <worktree>/scripts/module-cycles/check.mjs --base HEAD~1)
+# commit: clone HEAD = revert of 10898b3806 on top of it; base HEAD~1 = 10898b3806 (Round 1)
+# look for: "NEW autobyteus-server-ts/src depth 1: agent-collaboration <-> application-orchestration", "... application-orchestration <-> services", "result: 2 new reciprocal folder pair(s) (exit 1)"
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     explicit (diagnostic only)
+target:    HEAD~1 = 10898b3806e46f59444386035b0dc2948b8b6d63
+base:      10898b3806e46f59444386035b0dc2948b8b6d63
+candidate: 13f6d09e8c5f545d067e1800af9fdb462d71fca5 (HEAD)
+tool:      scripts/module-cycles 5318051ab9288d6f; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4676 source files in 17 scopes (base), 4676 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/0/0; depth 2 9/11/0; depth 3 9/11/0
+  applications/computer-desk/src: files 3; depth 1 2/0/0; depth 2 2/0/0; depth 3 2/0/0
+  applications/socratic-math-teacher: files 25; depth 1 2/0/0; depth 2 8/9/0; depth 3 8/9/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 3; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 41; depth 1 10/26/2; depth 2 10/26/2; depth 3 10/26/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/0/0; depth 2 2/0/0; depth 3 2/0/0
+  autobyteus-application-frontend-sdk/src: files 23; depth 1 2/2/1; depth 2 2/2/1; depth 3 2/2/1
+  autobyteus-application-sdk-contracts/src: files 16; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2339; depth 1 83/667/77 -> 83/670/79; depth 2 304/1914/114 -> 304/1917/114; depth 3 395/2453/134 -> 395/2456/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1587; depth 1 21/73/12; depth 2 165/948/73; depth 3 207/1188/82
+  total pairs: depth 1 95 -> 97; depth 2 232; depth 3 266
+  package directions: 23
+
+new reciprocal folder pairs: 2
+  NEW autobyteus-server-ts/src depth 1: agent-collaboration <-> application-orchestration
+    agent-collaboration -> application-orchestration  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:5 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    application-orchestration -> agent-collaboration  T/V/D 0/3/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-launch-service.ts:15 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+  NEW autobyteus-server-ts/src depth 1: application-orchestration <-> services
+    application-orchestration -> services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-published-artifact-relay-service.ts:13 -> autobyteus-server-ts/src/services/published-artifacts/published-artifact-types.ts (T)
+    services -> application-orchestration  T/V/D 1/0/0  autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts:1 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration -> application-orchestration  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:5 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: agent-tools -> application-orchestration  T/V/D 1/0/0  autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:3 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: services -> application-orchestration  T/V/D 1/0/0  autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts:1 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 240 members; prior groups [240]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/execution -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:5 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: agent-tools/mcp -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:3 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: services/published-artifacts -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts:1 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 273 members; prior groups [273]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/execution/backends -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:5 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: agent-tools/mcp -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:3 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+    new edge inside the group: services/published-artifacts -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts:1 -> autobyteus-server-ts/src/application-orchestration/domain/models.ts (T)
+
+result: 2 new reciprocal folder pair(s) (exit 1)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+# exit 1

@@ -1,0 +1,32 @@
+# check IMP-07-web-guards: the web guards the design names
+# commands: pnpm -C autobyteus-web guard:web-boundary ; guard:localization-boundary ; audit:localization-literals
+# commit: 10898b3806 (Round 1); environment: linux (root), node v22.23.5; date 2026-12-12T13:52Z
+# look for: exit 0 for each command
+
+$ pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.16-beta.5 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0
+
+$ pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.16-beta.5 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0
+
+$ pnpm -C autobyteus-web audit:localization-literals
+> autobyteus@1.5.16-beta.5 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:27497) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0
+

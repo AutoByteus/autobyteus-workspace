@@ -1,0 +1,11 @@
+# check IMP-05-emit-parity: the emitted JavaScript of the three changed files before and after Round 1
+# command: node tickets/in-progress/module-dependency-analysis/evidence/emit-parity.mjs HEAD^ HEAD
+# commit: 10898b3806 (Round 1); date 2026-12-12T13:49Z
+
+compiler 5.9.3; options from autobyteus-server-ts/tsconfig.build.json: module NodeNext, target ES2022, verbatimModuleSyntax false, importsNotUsedAsValues default
+before HEAD^ = 1498f18f65; after HEAD = 10898b3806
+IDENTICAL  configured-agent-execution-handle.ts: emit 25928 chars (2dfe49c007dc) before, 25928 chars (2dfe49c007dc) after; source changed: true
+IDENTICAL  agent-tool-mcp-session.ts: emit 2255 chars (49b05f654288) before, 2255 chars (49b05f654288) after; source changed: true
+IDENTICAL  published-artifact-publisher.ts: emit 77 chars (d43aa81f5bc8) before, 77 chars (d43aa81f5bc8) after; source changed: true
+3 of 3 emits identical
+# exit 0
