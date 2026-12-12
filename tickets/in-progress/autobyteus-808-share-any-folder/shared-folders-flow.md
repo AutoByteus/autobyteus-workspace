@@ -1,7 +1,7 @@
 # The Shared folders and Computers flow, step by step (autobyteus-808)
 
-- Owner: Solution Designer. Status: Draft. It waits for the Mac measurement (P-1) and then the founder's review, and only after that goes to the Product Team.
-- Basis: requirements SR-003 and the founder's words (DEC-004, DEC-018); the code facts below.
+- Owner: Solution Designer. Status: Settled for UI design (2026-12-12), after the Mac measurements P-1, P-1b and P-2. The founder asked for it to go to the Product designer so he can see the UI; his approval comes with the mock.
+- Basis: requirements SR-008 and the founder's words (FR-1…FR-6, DEC-004, DEC-018, DEC-019, DEC-022); the code facts and measurements below.
 - Purpose: one settled logical flow, so the UI is designed once, on facts.
 
 ## Words used everywhere
@@ -21,6 +21,7 @@
 | A computer is removed when its agent destroys it, after 30 minutes without use, or when the node restarts. **The user cannot close a computer in the app today.** | `COMPUTER_LIMITS.idleMinutes = 30`; `computer-manager.ts` header; `ComputersPanel.vue` has no close action |
 | The VM's folders are fixed while it runs, on both OS | Lima code (vz `attachFolderMounts` before start); QEMU 9p has no hot-add; Linux P-2b/P-2c |
 | A computer's folders are fixed when it starts | Docker bind mounts |
+| A computer you keep keeps its logins, browser settings and files through a sudden quit, an engine restart, a change of its folders and an engine update; the browser is back in under 2 s | Mac P-2 |
 | A core panel inside an extension's card already exists (Voice Input's microphone) | `ExtensionsManager.vue:44` |
 | Extensions are managed in the desktop app only | Product Team's baseline |
 | The desktop app can open a folder and show a folder picker | `electronApplication.ts:331-339, 366` |
@@ -51,8 +52,8 @@
 3. **When it becomes usable:**
    - **No computer running** (the usual case when setting things up): usable at once. The engine is stopped, and its next start takes the folder.
    - **Computers running:** the row shows **"Waiting for the Computer Engine to restart"**, with two buttons:
-     - **Restart now** asks first: "This closes 2 computers: (the agent and conversation of each). Pages open in them and their logins are lost; the files in their workspaces stay." **Restart** / **Cancel**.
-     - **Later**: the folder becomes usable by itself after the last computer closes, which happens when the agents finish with them or after 30 minutes unused.
+     - **Restart now** asks first: "This closes 2 agents' computers: (the agent and conversation of each). Pages open in them and their logins are lost; the files in their workspaces stay. Your kept computers stop and keep everything." **Restart** / **Cancel**. (About 20 s.)
+     - **Later**: the folder becomes usable by itself once no computer runs: when the agents finish with theirs, after 30 minutes unused, or when the user stops or closes them in the Computers list.
 4. Changing its access ("Can read and change") or removing it from the list waits for a restart in the same way. A removal takes effect for agents at once: no new computer can get the folder. The engine forgets it at its next start.
 5. "Can read and change" is allowed only in the home or on another disk. It is never allowed in a hidden folder, `~/Applications`, or a program or system folder, which are refused with the reason.
 
@@ -63,35 +64,44 @@
 3. A listed folder still waiting for a restart gets an answer the agent can pass on: "the user added it; it is usable after the Computer Engine restarts (Restart now in the Computer Engine's settings, or when the running computers close)".
 4. An agent never adds folders and never changes access.
 
-### 7. Computers you manage (FR-6)
+### 5. Computers you manage (FR-6)
 
 1. **The Computers list** is on the Computer Engine's page, beside Shared folders. It shows every computer of this node:
-   - **yours (kept):** a name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with Open and Start or Stop;
-   - **agents' (temporary):** which agent and conversation made it, with Open, **Keep** (it becomes yours) and **Close**.
+   - **yours (kept):** its name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
+   - **agents' (temporary):** which agent and conversation made it, with **Open**, **Keep** (it becomes yours) and **Close**.
+   - With no computer yet: a short line on what a computer is, and **New computer**.
 2. **New computer:**
-   - the user gives a name, chooses Plain or With AutoByteus inside, and ticks folders from the Shared folders list (each with its access);
-   - it starts and opens;
-   - at most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
-3. **Kept means kept:**
-   - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits, and comes back Stopped, with its logins, files and setup;
-   - it starts again when the user opens it or an agent uses it;
-   - quitting AutoByteus while kept computers run takes up to 15 s longer, so they stop safely.
-4. **Changing its folders or name:** applied at its next start, keeping its logins and files.
-5. **Delete** (asked first): the computer goes; its workspace folder on the Mac stays.
-6. **Agents:**
+   - the user gives a name and chooses the kind:
+     - **Plain**: a Linux desktop with a browser, for agents to browse and work in;
+     - **With AutoByteus inside**: a separate AutoByteus with its own agents and data, in its own computer.
+   - The default kind is **Plain** on Mac and Linux, where AutoByteus already runs on the computer itself.
+   - The user ticks folders from the Shared folders list (each with its access).
+   - It starts and opens. The first computer ever also downloads the desktop (about 1.2 GB, about 2 minutes); the screen says so with progress. Later computers start in seconds.
+   - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
+3. **Open** shows the computer's screen in a window the user can type and click in (the same screen viewer as the Computers tab of a conversation).
+4. **Kept means kept:**
+   - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits (no extra wait when quitting), and comes back **Stopped**, with its logins, browser settings and files;
+   - it starts again when the user presses Start or Open, or when an agent uses it (in about a second; the browser is ready in under 2 s).
+5. **Edit (folders or name):**
+   - a new name applies at once;
+   - new folders or a changed access apply at its next start. If it is running, the dialog offers **Restart it now** or **At its next start**;
+   - the confirm line says what stays and what doesn't: "Its files, logins and browser settings stay. Programs you installed into its system are reset." (The computer is rebuilt from its image with its home kept; measured.)
+6. **Delete** (asked first, naming what goes: its logins, browser settings and programs): the computer goes; its workspace folder on the Mac stays.
+7. **Agents:**
    - "Use my computer Research": the agent lists the computers it may use, starts "Research" if it is stopped, and works in it;
    - agents in the user's own conversations may use kept computers. Applications' agents may not;
    - no agent deletes, renames or changes a kept computer.
-7. **With AutoByteus inside:** after AutoByteus updates, the computer's next start runs the new version, with its data kept.
-8. **Updates:**
+8. **With AutoByteus inside:** after AutoByteus updates, the computer's next start runs the new version, with its data, agents and logins kept (the way AutoByteus's Docker nodes are upgraded today).
+9. **Updates of the Computer Engine:**
    - the card shows "Update available" with the new version and what it changes, as extensions already do;
-   - the user decides when;
-   - updating keeps the engine and every kept computer (a new Lima: only the program is replaced; a new Docker: replaced inside and restarted; a new Ubuntu: only for new installs);
+   - the user decides when, with **Update**; it asks first: "Running computers stop; agents' temporary computers close. Your kept computers stay." It takes under a minute (measured: about 12 s to stop, under 1 s to replace the programs, 8 s to start, 3 s to update Docker inside);
+   - updating keeps the engine and every kept computer;
    - when a step cannot be done automatically, the card shows the steps;
    - **Remove** asks first and names the kept computers that go with it.
-9. **The restart for a new folder** now closes only the agents' temporary computers. Kept computers stop and come back Stopped.
+10. **The restart for a new folder** closes only the agents' temporary computers. Kept computers stop and come back Stopped.
+11. **Windows (Task autobyteus-792, designed now, built after this ticket):** AutoByteus cannot run on Windows itself, so on Windows the first computer, With AutoByteus inside, is made for the user right after the engine is installed ("Setting up your AutoByteus computer…"), and the app opens it. More computers, of either kind, come from the same New computer. Please design this first start with the rest, so nothing is designed twice.
 
-### 8. Other states
+### 6. Other states
 
 | State | What the user sees |
 | --- | --- |
@@ -100,7 +110,7 @@
 | The app on another device, or in a web browser | No list, since extensions are managed in the desktop app. Agents still use the list kept on the node. |
 | The Computer Engine is turned off or removed | No list; the list is kept on the node for when it comes back. |
 
-### 9. What the engine's own page says ("How it works")
+### 7. What the engine's own page says ("How it works")
 
 - Today it says: "It sees only the folders computers may share (/Users, /Volumes and /private, read-only) and the node's computers folder."
 - Instead: "It sees only your AutoByteus-Shared folder, the folders you add to Shared folders, and each computer's own workspace. A computer sees only the folders an agent gave it, with the access you chose."
@@ -110,7 +120,7 @@
 - Mac (P-1, P-1b): stop with 2 computers running 12.1 s; start 7.2–8.3 s. A "Restart now" is therefore about 20 s, plus starting the computers the agents create again.
 - Linux (HDD): stop 14.6 s, start 20–22 s.
 
-## Measured on the Mac (P-1, P-1b, 2026-12-12)
+## Measured on the Mac (P-1, P-1b, P-2, 2026-12-12)
 
 - Folders at `/host<path>`, including a path with a space, an `/opt` folder and a folder on another disk: all work.
 - Live changes: every kind of change shows in a running computer within 0.6 s.
@@ -122,3 +132,7 @@
 - A new folder: there at the next start.
 - **An access change on the same mount point applies one start late** (as on Linux). So the engine gives a folder a new mount point when its access changes, and it applies at the next start.
 - Up to 18 shares start; 22 do not (hence 10 added folders).
+- Computers you keep (P-2): a sudden quit right after writing a file kept the file; after the engine started again, the computer started in 0.2 s and the browser was back in 1.8 s with its profile.
+- Changing a kept computer's folders (a rebuild, home kept): the browser starts with the same profile in 1.8 s; programs installed into its system are gone.
+- An engine update in place (Lima 2.3.0 → 2.3.1, Docker 29.10.1 → 29.10.2): the virtual machine, the kept computers and the desktop download kept; everything back in seconds.
+- The desktop takes 4.7 GB inside the engine, once, shared by every computer; each kept computer adds only what it stores.
