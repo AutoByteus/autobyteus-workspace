@@ -1,0 +1,22 @@
+{"case":"agent choice","picks":{"researcher":"codex_app_server/gpt-5.5 (whole)"}}
+{"case":"agent with swaps","refused":["swaps and members apply only to a team; for an agent give runtime and model."]}
+{"case":"team whole","picks":{"solution_designer":"codex_app_server/gpt-5.5 (whole)","implementation_engineer":"codex_app_server/gpt-5.5 (whole)","code_reviewer":"codex_app_server/gpt-5.5 (whole)","api_e2e_engineer":"codex_app_server/gpt-5.5 (whole)"}}
+{"case":"team swap only","picks":{"solution_designer":"codex_app_server/gpt-5.5 (swap from claude_agent_sdk)","code_reviewer":"codex_app_server/gpt-5.5 (swap from claude_agent_sdk)"}}
+{"case":"team all three","picks":{"solution_designer":"codex_app_server/gpt-5.5 (swap from claude_agent_sdk)","implementation_engineer":"autobyteus/kimi-k3 (whole)","code_reviewer":"claude_agent_sdk/claude-opus-5-5 (member)","api_e2e_engineer":"autobyteus/kimi-k3 (whole)"}}
+{"case":"unknown member","refused":["members: \"designer\" is not a member of software_engineering_team (members: solution_designer, implementation_engineer, code_reviewer, api_e2e_engineer)."]}
+{"case":"member twice","refused":["members: \"code_reviewer\" is named twice."]}
+{"case":"swap matches nobody","refused":["swaps: no member of software_engineering_team is configured on grok_build, so the swap from grok_build applies to nobody."]}
+{"case":"two swaps same from","refused":["swaps: two swaps from claude_agent_sdk."]}
+{"case":"model without runtime","refused":["runtime_choice: runtime and model go together: give both or neither.","runtime_choice: runtime_choice names nothing: give runtime and model, swaps or members."]}
+{"case":"empty choice","refused":["runtime_choice: runtime_choice names nothing: give runtime and model, swaps or members."]}
+{"case":"unknown field","refused":["runtime_choice: Unrecognized key: \"thinking\""]}
+{"case":"member without model","refused":["members.0.model: Invalid input: expected string, received undefined"]}
+{"case":"settings valid","ok":true,"config":{"effort":"max"}}
+{"case":"settings omitted (model defaults)","ok":true,"config":null}
+{"case":"settings bad value","ok":false,"detail":"llmConfig.effort: Value is not one of the supported options."}
+{"case":"settings unknown key (validator alone would drop it)","ok":false,"detail":"thinking: not a setting of claude-opus-5-5 (its settings: effort)."}
+{"case":"validator alone on unknown key","kind":"valid","config":{"effort":"high"}}
+{"case":"settings for a model without settings","ok":false,"detail":"effort: not a setting of plain-model (its settings: none)."}
+{"case":"settings view","settings":[{"name":"effort","type":"string","values":["low","medium","high","xhigh","max"],"default":"high"}]}
+(node:50360) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -63,3 +63,66 @@ Use supported addresses and real sources, not guesses from defaults or later Set
 - Runtime handover: this run moved from Codex App Server to the Claude Agent SDK at 14:15 UTC; the new runtime read the whole journal (work_journal_000002.md), the Task again (unchanged, 7 comments), requirements-engineering.md and the reflections lessons (L15, L19, L20 apply: decide technical mechanisms within the direction, keep the tool simple, no finer control than asked).
 - E12 **Read** `autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts`: origins `agent_default | team_default | model_router | agent_history | node_fallback | inherited | configured | settings`; a delegator's choice needs a new origin. `agent-tools/task-delegation/task-delegation-tool-parameter-schemas.ts`: seven flat parameters today, no nested object yet.
 - Old DEC-001..004 decided by the Solution Designer within the direction (requirements doc DEC-001..004); peers moved to FU-002.
+
+## SR-004 — architecture investigation (2026-12-12)
+Read gate: design-principles.md, the worktree's DESIGN.md (rules 7, 9, 13 apply), the design-examples contents. All entries below were established by reading the code, except A16, which was run. Paths are under `autobyteus-server-ts/src/` unless prefixed.
+
+- **A1** `agent-tools/task-delegation/task-delegation-tool-service.ts:20-31`, `task-delegation-tool-input-parsers.ts:54-74`:
+  - The parser picks the subject by its keys; zod strict.
+  - A `node` call goes to `RemoteDelegation`; run-ID calls go to `toExistingRun`.
+- **A2** `agent-collaboration/execution/task/task-delegation.ts` (516 lines):
+  - `toNewRun` catches only COLLABORATION_TARGET_NOT_FOUND around `resolvePlacement` (else `delegatorCatalog.placementAt`).
+  - `prepareWork` (475-503) refuses any `SpawnTaskInput` key outside its allowed list, so the choice must travel beside `spawn`.
+  - The delegator's name rule is already `getAgentTeamAddressBasename(sender.memberAddress)` (509).
+- **A3** `collaborators/catalog-delegation.ts:89-127`:
+  - The in-run placement comes first.
+  - A catalog `CollaboratorAddError` becomes COLLABORATION_TARGET_NOT_FOUND.
+  - Other errors pass through.
+- **A4** `collaborators/collaborator-launch-resolver.ts` (403 lines), `collaborator-admission.ts:128-166`:
+  - The layer order, with the `checkConfigured` batch, `planSlot`, one router request for uncovered slots, `teamLevel`.
+  - Followers of the team default have no own source.
+  - There are six `resolvePlacement` and `catalogTaskSource` call sites across the team, standalone and org roots, the delegator catalog and the peer receiver (found with `rg "resolveDelegationPlacement\(|catalogTaskSource\(|resolvePlacement\("`).
+- **A5** `agent-collaboration/domain/launch-configuration-source.ts`, `run-history/store/launch-configuration-source-schema.ts:21-45`:
+  - The store parser validates origins against `LAUNCH_CONFIGURATION_ORIGINS`.
+  - The `model_router` variant requires extra keys. A new variant with `chooser` fits the same pattern.
+- **A6** `autobyteus-collaboration-stream-contracts/src/launch-source-dtos.ts`; `agent-collaboration/delegation/run-tree-records.ts:50-56`:
+  - The zod DTO union is a workspace package used by the server and the web.
+  - The web shows a follower with its team's source (`autobyteus-web/utils/runSettings/delegatedLaunchRows.ts` `factsOf`, "ownNotes false").
+- **A7** `model-routing/domain/model-routing-types.ts:43-48,109`, `model-routing/stores/routing-decision-log.ts:12`:
+  - `RoutingCoveredAgent.source` and `DecisionLaunchSource` are closed sets.
+- **A8** `agent-team-execution/task-delegation/task-delegation-result-contract.ts`, `agent-tools/task-delegation/task-delegation-tool-serialization.ts`:
+  - The strict result union; `launch_notes` is optional.
+  - Peer starts return `launches` (`RemoteAgentLaunch`), which the root reduces to notes.
+- **A9** `autobyteus-web/utils/toolCardPresentation.ts` (134), `utils/computerToolResult.ts`, `components/conversation/ToolCallIndicator.vue` (218):
+  - A card `action` driven by the result.
+  - Results are parsed across native, MCP `structuredContent` and history JSON text.
+- **A10** `launch-preferences/launch-usability-check.ts`:
+  - `check({candidates, context, inherited, facts, exhaustion})` returns verdicts with the canonical launch.
+  - The facts (sign-in, blocked) apply only when given; today they are given only when routing is on.
+- **A11** `available-agent-runtimes/available-agent-runtimes-service.ts:110-236`:
+  - `toAvailableModel` maps id, name and context only.
+  - `readRuntime(kind)` covers external runtimes only and returns the entry without the signed-out set.
+  - AutoByteus is read privately.
+- **A12** `llm-management/services/model-config-schema-validation.ts:35-55,121-143`:
+  - `normalizeSchema` is private.
+  - The canonical config drops undeclared keys on purpose (saved runs).
+  - Model schemas are JSON Schema with `enum`, `default`, `minimum` and `maximum` (`autobyteus-ts/src/utils/parameter-schema.ts:132-175`; `ModelInfo.config_schema` = `toJsonSchemaDict()`, `autobyteus-ts/src/llm/models.ts:213`).
+- **A13** `agent-tools/model-routing/submit-launch-choices-contract.ts`, `model-routing/services/model-routing-sessions.ts:126-174`:
+  - A precedent for an array-of-object tool input (also `computer-tool-contract.ts:42`, `publish-artifacts-tool.ts:113`, `project-task-tool-contract.ts:37`).
+  - Per-entry refusal lines.
+- **A14** `agent-tools/agent-discovery/list-available-agents-contract.ts`, `collaborators/collaborator-candidate-policy.ts:113-139`:
+  - `listEligible` is the one owner of the list.
+  - It is bound per root through `MemberCollaborationContext.listAvailableAgents` (`agent-team-execution/services/team-root-materializer.ts:114`, `standalone-agent-run-root/services/standalone-run-agent-context-builder.ts:68`).
+- **A15** `collaborators/collaborator-entry-builder.ts:23-37,110-137`:
+  - A team plan member has `address` (the absolute path in the team), `name` (the agent definition name, which can repeat within a team), `agentDefault`; the plan has `teamDefault`.
+- **A16** **Run**:
+  - Command: `env -i PATH="$PATH" node --experimental-transform-types tickets/in-progress/autobyteus-778-delegation-runtime/evidence/contract-prototype.mjs`, from the worktree root.
+  - It used the real `validateModelConfigSchema`, zod 4.3.6 from the main checkout's install, and a Claude-shaped settings schema. No keys, no node, read-only.
+  - All 20 cases behaved as intended: parse refusals, member > swap > whole matching, unmatched/duplicate refusals, strict settings.
+  - The validator alone keeps `{effort:"high"}` and silently drops `thinking`, which confirms P2 and the need for the key comparison.
+  - The log is `evidence/contract-prototype.log`.
+  - The first run failed because the `.js` → `.ts` resolve hook also rewrote zod's own imports; the hook was then limited to repository sources.
+- **Unknowns left to implementation:**
+  - whether both MCP clients accept a free-form `settings` object inside nested arrays (an escalation trigger in the design);
+  - the delegation latency added by the per-runtime facts read.
+- **Supplement inventory addition:** `evidence/contract-prototype.mjs` and `.log`, by the Solution Designer. Contract evidence for REQ-002..004; not behavior-defining.
