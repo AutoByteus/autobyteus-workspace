@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 3, CRR-003) for API-F01; rounds 1–2 were `Implementation Review`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-007, with the 8678c1a861 clarification (REQ-008 existing-run wording)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design: A1–A24, E*, P1/P2)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) through the 8678c1a861 clarifications
@@ -16,13 +16,14 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3 (failure-origin)
+- Round 3 failure context: API-REV-001 Fail, case API-08W (`autobyteus-web` `ToolCallIndicator.spec.ts:274`, "shows the AGY delegation receipt …": expected three launch rows, got zero); evidence `evidence/API-08W.log`, `evidence/API-08S.log`; API report `api-e2e-execution-coverage-report.md` (API-F01). Product unchanged at d954513e5a; tests f5b0a8853d; report 1af67f589d.
 - Review Scope: round 2 `Targeted Delta Review` — fc9e88a1e3 → d954513e5a (13 files, +77/−15; evidence f29d520ce5, handoff 9882231ed5). Round 1 was `Full Review` a8d348cd22 → 2504a5f503.
 - Scope evidence: every changed file belongs to CR-001..CR-004 (three source-rule call sites + the domain helper; checker + validator owner; error class; four test files) plus the delegate-text vocabulary/SHA correction found by CR-002's grep. No spine, shared interface or data shape changed; the one new export (`explainSettingErrors`) sits in the existing settings-validation owner over an existing module edge.
 - Trigger: implementation handoff IR-002 (Large / High, unchanged)
 - Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 2
+- Latest Authoritative Round: 3
 
 ## Routing Classification Review
 
@@ -167,7 +168,7 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-003 resolved) |
+| 1 | Runtime Correctness And Behavioral Fidelity | 8 | CR-005 (round 3; CR-003 resolved) |
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | — (CR-001 resolved) |
@@ -179,7 +180,7 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 | 10 | Cleanup Completeness | 10 | — (CR-004 resolved) |
 | 11 | Tests And API/E2E Readiness | 10 | — (CR-002 resolved) |
 
-Overall (round 2): 10 / 10. Every category at or above 9.2; no open finding. Round 1 was 9.5 with categories 4 and 11 at 8.
+Round 3 (failure-origin, only the affected category rescored): 9.8 / 10; category 1 at 8 (CR-005, Medium) is below the bar. Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
 
 ## Findings
 
@@ -217,18 +218,28 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 - Classification: `Local Fix` — implementation.
 - Round 2: **Resolved.** `constructor(problems: readonly string[])`.
 
+### CR-005 — Medium — category 1 — an Antigravity (AGY) delegator's successful `delegate_task` result shows no launches on the card (round 3, API-F01)
+
+- Protects: UC-009 / UC-013, REQ-009 ("the conversation shows REQ-008's launches at the `delegate_task` call itself"), AC-008, DS-007. REQ-009 does not limit the delegator's runtime, and AGY is a supported runtime for agents that delegate through Agent Tools MCP.
+- Scenario (independent of the test): an agent running on `antigravity_cli` calls `delegate_task` and starts a new run. The AGY converter emits a successful tool result as `{ provider_state: "DONE", output: <receipt> }` (`agy-stream-event-converter.ts:258-265`, at base). API-08S captured exactly that shape from a real scoped MCP call, both live and from stored history.
+- Path: `toolLifecycleParsers.ts:185` and `toolLifecycleHandler.ts:391` keep `payload.result` as is → `toolCardPresentation.ts:123` → `delegatedLaunchesOfResult` → `toolResultRecord` (`utils/toolResultRecord.ts:13-24`). That function knows a JSON string, `structuredContent`, `content[]` text and a bare record, but not the AGY wrapper. It returns the wrapper itself, which has no `delegated: true`, so `delegationToolResult.ts:23` returns null and the card shows no launch list.
+- Test validity: the failing case mounts the converter's real shape. Its controls hold: the bare receipt renders three rows, and the wrapped old result without `launches` renders none. The test is valid; the cause is in the product.
+- Why I missed it in rounds 1–2 (review gap): I traced DS-007 through the three result shapes the design lists ("native / MCP / history text") and did not check every delegator runtime's success shape against `toolResultRecord`. The AGY wrapper was already in the AGY backend at base, so a source trace could reasonably have caught it.
+- Required action: teach the single result-shape owner, `toolResultRecord`, to unwrap a successful provider wrapper (`provider_state === "DONE"` with `output`) and run `output` through the same rules (record, JSON text, `structuredContent`, `content[]`). Do not put a second shape reader in `delegationToolResult.ts`. Leave the parser's rules as they are: no launches inferred for old, failed or unrelated results. Keep the existing `computerToolResult` tests green: the same owner serves `computerIdOfCreateResult`, which also benefits (FU-004). Proportionate: a few lines and the failing spec plus a unit case for the wrapper; no server change.
+- Classification: `Local Fix` — implementation. Not a Design Impact: DS-007 already names `toolResultRecord` as the owner of result shapes; the design's list of shapes simply missed AGY's.
+
 ## Follow-ups
 
-- Follow-ups this review added: None (rounds 1 and 2).
+- Follow-ups this review added: FU-004 (round 3) — before this ticket, the AGY wrapper also hid `computerId` from `create_computer` cards on AGY runs (autobyteus-739); the CR-005 fix in `toolResultRecord` is expected to resolve it.
 - Note for the design record (not a finding, C-5): the design's Dependency Rules table does not list `runtime-choice-matching.ts → collaborators/collaborator-entry-builder.ts` (type-only `CollaboratorDefinitionPlan`), which its own `choiceTargetOfPlan(plan)` placement implies.
 
 ## Classification
 
-Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
+Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
 
 ## Recommended Recipient
 
-- Round 2: API/E2E (primary pass rule), then an informational note to `/implementation_engineer`. (Round 1: `/implementation_engineer`.)
+- Round 3: `/implementation_engineer` (failure-origin: implementation defect). After the fix: targeted source review of CR-005, then API/E2E reruns API-08W and continues under DEC-011. (Round 2: API/E2E; round 1: `/implementation_engineer`.)
 
 ## Residual Risks
 
@@ -240,11 +251,11 @@ Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for 
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2, CRR-002)
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail` (round 3, CRR-003, failure-origin for API-F01); round 2 (CRR-002) passed
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; every category 10 (CR-001..CR-004 resolved). Round 1: 9.5 (cat. 1 = 9.5, 4 = 8, 10 = 9.5, 11 = 8).
-- Failure Origin: N/A
-- Recommended Recipient: API/E2E (per handoff rules); informational note to `/implementation_engineer`
+- Score: 9.8/10; category 1 = 8 (CR-005), all others 10. Round 2: 10/10; round 1: 9.5.
+- Failure Origin: implementation defect (`toolResultRecord` does not unwrap AGY's success wrapper), plus an earlier review gap (CR-005)
+- Recommended Recipient: `/implementation_engineer`
 - Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card match the design and requirements; the result list, the card and Settings now share one source rule; settings refusals name the failing field.

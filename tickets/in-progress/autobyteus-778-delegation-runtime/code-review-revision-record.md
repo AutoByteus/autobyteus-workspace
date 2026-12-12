@@ -8,6 +8,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | code-review-report.md | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (9.5; categories 4 and 11 at 8) | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | code-review-report.md | Implementation Review, round 2 / IR-002 Local Fix | Fail | Pass (10.0) | CR-001, CR-002, CR-003, CR-004 (all resolved) |
+| CRR-003 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-001 API-F01 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-005 |
 
 ## Revision Entries
 
@@ -65,3 +66,28 @@ None.
 - Material score or classification changes: categories 1, 4, 10, 11 → 10; overall 9.5 → 10. Large / High unchanged.
 - Recommended recipient: API/E2E (primary pass rule); informational to `/implementation_engineer`
 - Remaining risks or uncertainty: full package typechecks and the full server unit/integration suites still not run; the two-server e2e was compared statically only; real MCP client binaries and first-turn arguments still to be shown by API/E2E.
+
+### CRR-003 — Failure-origin review of API-F01 (AGY delegation card shows no launches)
+
+- Canonical review report updated: `code-review-report.md` (failure context, CR-005, follow-up FU-004, latest result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: the failing case API-08W and its path: AGY converter → web lifecycle parser and handler → `toolCardPresentation` → `delegationToolResult` → `toolResultRecord`. No full re-audit.
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; API-F01 / API-08W (API-08S as supporting evidence)
+- Relevant solution revision IDs: SR-007, DEC-011
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Pass` (CRR-002)
+- Current authoritative result: `Fail` — Local Fix (implementation)
+- What changed in the review result and why: the test is valid. It mounts the AGY converter's real success wrapper, seen live and from stored history in API-08S. The web's shared result parser does not unwrap that wrapper, so REQ-009/AC-008 fail for AGY delegators. It is an earlier review gap: rounds 1–2 traced only the three result shapes the design lists. I ran nothing: the cause is clear from the code and the API-08W log, and host load was 84.
+- Supported product scenario / material-premise basis changes: none; an AGY delegator is covered by REQ-009 as written.
+
+#### Prior Finding Resolution
+
+CR-001..CR-004 stay resolved (product unchanged since d954513e5a).
+
+- New or remaining finding IDs: CR-005 (Medium, cat. 1); follow-up FU-004
+- Material score or classification changes: category 1 10 → 8; overall 10 → 9.8. Large / High unchanged.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: DEC-011 heavy gates are still pending regardless of this fix.
