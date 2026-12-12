@@ -67,8 +67,8 @@
 ### 5. Computers you manage (FR-6)
 
 1. **The Computers list** is on the Computer Engine's page, beside Shared folders. It shows every computer of this node:
-   - **yours (kept):** its name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
-   - **agents' (temporary):** which agent and conversation made it, with **Open** (look in, or step in, for example to log in for the agent) and **Close** (asked first). No Keep: a computer that stays is made with New computer.
+   - one list, no group headings (the founder: "why there's something like yours, what is that?"). A **kept** computer shows its name, its kind (Plain, or With AutoByteus inside), its folders, and Running or Stopped, with **Open**, **Start** or **Stop**, and a menu with **Edit** and **Delete**;
+   - an **agent's temporary** computer shows its agent's name ("Research Assistant's computer") with a small **Temporary** tag, its conversation, with **Open** (look in, or step in, for example to log in for the agent) and **Close** (asked first). No Keep: a computer that stays is made with New computer.
    - With no computer yet: a short line on what a computer is, and **New computer**.
 2. **New computer:**
    - the user gives a name and chooses the kind:
@@ -82,7 +82,7 @@
      - after an AutoByteus update, a computer with AutoByteus inside downloads the new release at its next start (up to about 1.1 GB), with the same progress.
      - Later computers of a kind start in seconds.
    - At most 4 kept computers. With 4 computers already running, it is created stopped, and the user is told why.
-3. **Open** takes the user to the conversation view's right-side **Computers** tab, with that computer selected; no overlay. The Computers tab shows two groups: **This conversation** (its agents' computers, as today) and **Yours** (the kept computers), each with its screen. With no conversation open, the tab shows Yours. A stopped kept computer is shown at the same size as a running one, its screen area black ("off") with **Stopped** and a **Start** button in the middle; Start turns it on in place (the founder: "if it's a stopped … just use a black … show it as a stop"). (The founder: "in the right side of tabs, we already have computers. Why can't we show it there?"; DEC-027.)
+3. **Open** takes the user to the conversation view's right-side **Computers** tab, with that computer selected; no overlay. The Computers tab shows one list, no headings: the user's kept computers and this conversation's agents' computers (with their Temporary tag). With no conversation open, it shows the kept computers. A stopped kept computer is shown at the same size as a running one, its screen area black ("off") with **Stopped** and a **Start** button in the middle; Start turns it on in place (the founder: "if it's a stopped … just use a black … show it as a stop"). (The founder: "in the right side of tabs, we already have computers. Why can't we show it there?"; DEC-027.)
 4. **Kept means kept:**
    - it stops when unused for 30 minutes, when the engine restarts, or when AutoByteus quits (no extra wait when quitting), and comes back **Stopped**, with its logins, browser settings and files;
    - it starts again when the user presses Start or Open, or when an agent uses it (in about a second; the browser is ready in under 2 s).
