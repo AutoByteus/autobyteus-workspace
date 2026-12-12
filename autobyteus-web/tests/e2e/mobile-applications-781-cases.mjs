@@ -57,6 +57,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
+import { MOBILE_APPLICATIONS_789_CASE_IDS, runMobileApplications789Cases } from './mobile-applications-789-cases.mjs';
 
 const require = createRequire(import.meta.url);
 const NodeWebSocket = require('ws');
@@ -169,7 +170,7 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
 export const runMobileApplications781Cases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, sleep, waitFor, assert, redact } = probe;
   const ids = ['MSP-781-1', 'MSP-781-2', 'MSP-781-3', 'MSP-781-4', 'MSP-781-5', 'MSP-781-6', 'MSP-781-8', 'MSP-781-7'];
-  if (probe.selected && !ids.some(id => probe.selected.has(id))) return;
+  if (probe.selected && ![...ids, ...MOBILE_APPLICATIONS_789_CASE_IDS].some(id => probe.selected.has(id))) return;
   const t0 = Date.now();
   const log = [];
   const note = (event, details = {}) => { log.push({ t: Date.now() - t0, event, ...details }); };
@@ -629,6 +630,11 @@ export const runMobileApplications781Cases = async (probe) => {
       assert(linkSettings === 0, 'DEC-006 the phone never reads link settings', facts);
       return facts;
     });
+
+    // autobyteus-789: phone Configure on this stack (`mobile-applications-789-cases.mjs`), before the iPad split and the removal.
+    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout,
+      importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
+      setCase: (id) => { currentCase = id; } });
 
     await runCase('MSP-781-8', async () => {
       currentCase = 'MSP-781-8';

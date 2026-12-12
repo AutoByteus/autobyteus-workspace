@@ -5,7 +5,7 @@
  * stream, the page's conversation read (owner and paired phone), its pages, a failed turn, the idle shutdown, the
  * page's Stop, reopen with the run's memory, the refusals (another application's binding, an unknown one, a wrong page
  * token), and a restart of the node followed by reopen. The application is the configuration probe's single agent on
- * the native runtime (`buildConfigurationProbePackage({ agent: true })`) with its tool `search_with_key`; only inference
+ * the native runtime (`buildConfigurationProbePackage({ agent: true })`) with its tool `search_with_key` (and `run_bash`); only inference
  * is scripted: an OpenAI-compatible endpoint announced as an LM Studio host.
  *
  *   CONV-01 tool events: TOOL_STARTED {invocationId, toolName, arguments} then TOOL_FINISHED {outcome, error}, failed
@@ -13,7 +13,8 @@
  *   CONV-02 the conversation read: entries in order (USER_MESSAGE, AGENT_TEXT, TOOL_CALL), the same for the owner and a
  *           paired phone (REQ-006 deviation 1); refusals: another application's page (QR-002), an unknown binding, a
  *           wrong page token
- *   CONV-03 (run last) a turn the model fails: TURN_FAILURE in the read after ERROR; the binding FAILED (RUN_FAILED), read
+ *   CONV-03 (run last) a turn the model fails ends with one ERROR and no TURN_COMPLETED (contract 7 "Turn ends"); a read at
+ *           that ERROR already holds its TURN_FAILURE (Known Risk 6, three times); the binding FAILED (RUN_FAILED), read
  *           as ended; an idle shutdown ends it, reopen continues the run (Lead Radar's path after a failed chat turn)
  *   CONV-04 the page's Stop (interrupt) ends the current turn, the binding stays ATTACHED; shutDownIfIdle while a turn
  *           runs answers shutDown false
@@ -22,6 +23,10 @@
  *   CONV-06 paging: a long conversation (70 turns, more than one page of 100 rows) reads in pages back to its start, without gaps or repeats; a cursor that is not
  *           one is refused
  *   CONV-07 a restart of the node: the ended conversation reads back; reopen attaches it and it continues with its memory
+ *   CONV-08 a turn that leaves a background task running (`run_bash` with `run_in_background`): shutDownIfIdle at its end
+ *           leaves the run (false, still ATTACHED); once the task has ended, shutDownIfIdle stops it (idle_shutdown). Known
+ *           Risk 1: whether a turn follows the task's end is printed, not asserted (on the native runtime an
+ *           application-bound run got none, on this ticket and on its base; the Solution Designer decides)
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -45,13 +50,13 @@ const NATIVE_KEY = "conv789-native";
 const OTHER_APPLICATION_ID = "conversation-probe-other";
 const NOT_AVAILABLE = "The application agent target is not available.";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (value: T) => boolean, timeoutMs = 90_000): Promise<T> => {
+const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (value: T) => boolean, timeoutMs = 90_000, everyMs = 200): Promise<T> => {
   const deadline = Date.now() + timeoutMs;
   let last: T | undefined;
   while (Date.now() < deadline) {
     last = await read();
     if (accept(last)) return last;
-    await sleep(200);
+    await sleep(everyMs);
   }
   throw new Error(`Timed out waiting for ${label}; last: ${JSON.stringify(last)?.slice(0, 1500)}`);
 };
@@ -243,7 +248,7 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
       fs.writeFileSync(path.join(dist, "entry.mjs"), WRAPPER);
       const soloConfig = path.join(built.applicationRoot, "agents", "probe-solo", "agent-config.json");
       const config = JSON.parse(fs.readFileSync(soloConfig, "utf8"));
-      config.toolNames = ["search_with_key"];
+      config.toolNames = ["search_with_key", "run_bash"];
       fs.writeFileSync(soloConfig, JSON.stringify(config));
       await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }`, { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
       // The import answers with every package; each probe here has its own application ID.
@@ -449,24 +454,57 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
     ]);
   }, 420_000);
 
-  it("CONV-03: a turn the model refuses shows as TURN_FAILURE in the read; the binding is FAILED, an idle shutdown ends it, and reopen continues the run", async () => {
-    // Last in this file: a failed turn leaves the binding FAILED (RUN_FAILED), which the read calls ended (not ATTACHED).
-    // Lead Radar's path follows: at the turn's end it shuts the run down idle; the next message reopens it.
+  it("CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it", async () => {
     const before = (await events()).length;
-    await q("sendProbeInput", { bindingId, text: "FAIL_TURN#c03 please" });
-    await waitUntil("the failed turn's end", async () => (await events()).slice(before), (fresh) => fresh.some((event) => event.type === "TURN_COMPLETED"), 120_000);
-    const page = await waitUntil("TURN_FAILURE in the read", async () => (await conversation()).body, (body) => (body.entries as Json[]).some((entry) => entry.kind === "TURN_FAILURE"), 60_000);
-    const entries = page.entries as Json[];
-    const failure = entries.find((entry) => entry.kind === "TURN_FAILURE")!;
-    const asked = entries.findIndex((entry) => entry.kind === "USER_MESSAGE" && entry.text === "FAIL_TURN#c03 please");
-    expect(asked).toBeGreaterThan(-1);
-    expect(entries.indexOf(failure)).toBeGreaterThan(asked);
-    expect(failure.message).toBe("400 The scripted model refuses this turn.");
+    const sentBefore = requests.length;
+    await say('NATIVE_CALL:{"name":"run_bash","arguments":{"command":"sleep 4; echo conv08-done","run_in_background":true}}');
+    // Lead Radar's turn end: at once, while the task runs.
+    const atTurnEnd = await q("idleProbe", { bindingId });
+    expect(atTurnEnd, "a running background task keeps the run").toEqual({ shutDown: false, status: "ATTACHED" });
+    // After the task's end (4 s; the platform's notice settles within a few seconds on a standalone run, BGT-01).
+    await sleep(12_000);
+    const fresh = (await events()).slice(before).map((event) => event.type).filter((type) => type.startsWith("TURN_") || type === "ERROR");
+    // Known Risk 1, recorded, not asserted (its intended behavior is the Solution Designer's decision): whether a turn
+    // followed the task's end on this application-bound native run.
+    console.log("CONV-08 turn events after the call:", JSON.stringify(fresh), "| model requests after the call:", requests.length - sentBefore);
+    // The next check after the task's end finds the run quiet and stops it.
+    expect(await q("idleProbe", { bindingId })).toEqual({ shutDown: true, status: "TERMINATED" });
+    const ended = await waitUntil("RUN_TERMINATED in the journal", () => { try { return journal(); } catch { return []; } }, (rows) => rows.at(-1)?.family === "RUN_TERMINATED", 30_000);
+    expect(ended.at(-1)).toEqual({ family: "RUN_TERMINATED", reason: "idle_shutdown" });
+    // Reopen for the next case, as the next message would.
+    expect(await pagePost("reopen")).toEqual({ status: 200, body: { status: "ATTACHED" } });
+    await q("watchProbe", { bindingId });
+  }, 300_000);
+
+  it("CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run", async () => {
+    // Last in this file: a failed turn leaves the binding FAILED (RUN_FAILED), which the read calls ended (not ATTACHED).
+    // Contract 7 "Turn ends" (SR-009): every turn has exactly one end, and a failed turn's is ERROR.
+    // Known Risk 6: a page settles at the live ERROR and reads the newest page at once; the turn's TURN_FAILURE must be
+    // there. Three failed turns, each read the moment its ERROR reaches the application.
+    const before = (await events()).length;
+    const immediate: Array<{ turn: string; failuresInRead: number; expected: number }> = [];
+    for (const [index, marker] of ["c03a", "c03b", "c03c"].entries()) {
+      const errorsBefore = (await events()).filter((event) => event.type === "ERROR").length;
+      await q("sendProbeInput", { bindingId, text: `FAIL_TURN#${marker} please` });
+      await waitUntil(`the ERROR of ${marker}`, async () => (await events()).filter((event) => event.type === "ERROR").length, (count) => count > errorsBefore, 120_000, 5);
+      const read = (await conversation()).body;
+      immediate.push({ turn: marker, failuresInRead: (read.entries as Json[]).filter((entry) => entry.kind === "TURN_FAILURE").length, expected: index + 1 });
+    }
+    await sleep(2_000);
     const fresh = (await events()).slice(before).map((event) => event.type);
-    // The design (AR-003, contract 7): a failed turn sends ERROR, then the event that ends the turn. Soft: the rest of the
-    // path below is proven either way.
-    expect.soft(fresh.indexOf("ERROR"), `the app's stream for the failed turn: ${JSON.stringify(fresh)}`).toBeGreaterThan(-1);
-    expect.soft(fresh.indexOf("ERROR")).toBeLessThan(fresh.indexOf("TURN_COMPLETED"));
+    console.log("CONV-03 events:", JSON.stringify(fresh), "reads at the ERROR:", JSON.stringify(immediate));
+    expect(fresh, "each failed turn: TURN_STARTED, then its one end ERROR").toEqual(["TURN_STARTED", "ERROR", "TURN_STARTED", "ERROR", "TURN_STARTED", "ERROR"]);
+    expect(immediate.filter((sample) => sample.failuresInRead < sample.expected), "a read at the ERROR that lacks its TURN_FAILURE").toEqual([]);
+    const errorEvent = (await events()).slice(before).find((event) => event.type === "ERROR")!;
+    expect(errorEvent.message).toBe("400 The scripted model refuses this turn.");
+
+    const page = (await conversation()).body;
+    const entries = page.entries as Json[];
+    const failures = entries.filter((entry) => entry.kind === "TURN_FAILURE");
+    expect(failures.map((entry) => entry.message)).toEqual(Array(3).fill("400 The scripted model refuses this turn."));
+    const asked = entries.findIndex((entry) => entry.kind === "USER_MESSAGE" && entry.text === "FAIL_TURN#c03a please");
+    expect(asked).toBeGreaterThan(-1);
+    expect(entries.indexOf(failures[0]!)).toBeGreaterThan(asked);
     expect((await q("getProbe", { bindingId })).status).toBe("FAILED");
     expect(journal().at(-1)?.family).toBe("RUN_FAILED");
     expect(page).toMatchObject({ working: false, ended: true });
@@ -484,6 +522,5 @@ describeIf("An application's agent conversation on a built node (autobyteus-789)
     expect(((await conversation()).body.entries as Json[]).slice(-2).map((entry) => [entry.kind, entry.text])).toEqual([
       ["USER_MESSAGE", "FOURTH after the failure"], ["AGENT_TEXT", expect.stringMatching(/^REPLY:/)],
     ]);
-    console.log("CONV-03 failure entry:", JSON.stringify(failure).slice(0, 400), "events:", JSON.stringify(fresh));
-  }, 240_000);
+  }, 300_000);
 });
