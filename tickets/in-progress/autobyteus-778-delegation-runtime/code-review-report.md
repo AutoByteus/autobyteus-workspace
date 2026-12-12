@@ -12,16 +12,17 @@
 - Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md) (committed version; the reviewer's two unstaged edits excluded)
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
 - Relevant Architecture Review Revision IDs: ARCH-REV-004 Pass (ARCH-REV-001..003 history)
-- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md) (c24b0cd400)
+- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md) (round 1: c24b0cd400; round 2: 9882231ed5)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review` — base `origin/personal` a8d348cd22 → product/tests 2504a5f503 (HEAD c24b0cd400 differs only under `tickets/`)
-- Trigger: implementation handoff IR-001 (Large / High)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: round 2 `Targeted Delta Review` — fc9e88a1e3 → d954513e5a (13 files, +77/−15; evidence f29d520ce5, handoff 9882231ed5). Round 1 was `Full Review` a8d348cd22 → 2504a5f503.
+- Scope evidence: every changed file belongs to CR-001..CR-004 (three source-rule call sites + the domain helper; checker + validator owner; error class; four test files) plus the delegate-text vocabulary/SHA correction found by CR-002's grep. No spine, shared interface or data shape changed; the one new export (`explainSettingErrors`) sits in the existing settings-validation owner over an existing module edge.
+- Trigger: implementation handoff IR-002 (Large / High, unchanged)
+- Prior Review Round Reviewed: 1 (CRR-001)
+- Latest Authoritative Round: 2
 
 ## Routing Classification Review
 
@@ -34,6 +35,7 @@
 ## Review Scope
 
 - Changed implementation and behavior reviewed: the whole server, contracts and web diff of 2504a5f503 against a8d348cd22 (117 files; source read in full for every changed `src` file): `runtime_model` parser and schema, `RuntimeChoice*` module (matching, check, records), resolver / admission / placement (catalog + in-run), routing-draft invariant, process composition and reader, the four root bindings and the org facade, `TaskDelegation` split, launch list and result contract/serialization, the two read tools (native + MCP), `readOne` + `modelSettingsView`, store parser + DTO (src + dist), web card, Settings source label, catalogs, glossary and docs.
+- Round 2: the 13-file delta above, the three other projections of a member's effective source (`git grep defaultLaunchSource -- src`), `validateValue` and `modelSettingsView`, and the recorded checks IMP-17..22.
 - Explicit exclusions: untracked `autobyteus-application-*/dist/` (prebuild output); the architecture reviewer's two unstaged edits to `design-review-report.md` / `architecture-review-revision-record.md`. Reviewed from the commits (`git show`/`git diff`), not the working tree.
 
 ## Use Cases And Behavior Basis
@@ -53,8 +55,8 @@
 | UC-004 | Confirmed | parser → `toNewRun` adds chooser (`task-delegation.ts:233`) → placement; catalog: `resolve(…, choice)` → `matchRuntimeChoice` → `RuntimeChoiceCheck.check` → `planSlot` `chosen` → `chosenAgent`; in-run: `chooseOnSnapshot` (`collaborator-admission.ts:126`). Canonical launch from `LaunchUsabilityCheck` (no earlier settings carried). |
 | UC-005 | Confirmed | whole choice matched for the team key and every member (`runtime-choice-matching.ts` `matchRuntimeChoice`); followers via `chosenMember` (`followsTeam: true`), team level via `chosenTeamLevel` (default + `delegator` source). |
 | UC-007 | Confirmed | named > whole > configured; unknown/twice refused with member list; `checkConfigured` skips chosen keys; no router, no exhaustion, no draft (`modelRoutingOn` false). |
-| UC-008 | Confirmed | parser structural refusals (`task-delegation-tool-input-parsers.ts` `RuntimeModelSchema` + `choiceIssue`), matcher/checker `RuntimeChoiceError`, caught around `resolvePlacement` and `delegatorCatalog.placementAt` (`task-delegation.ts:236-246`) before starter, Task link or files. Missing service / failed read refuse loudly. See CR-003 for the settings field naming. |
-| UC-009 | Confirmed (with CR-001) | `delegatedLaunchList.local/ofPeer` → `toDelegateTaskResult` → web `delegatedLaunchesOfResult` → `toolCardPresentation.launches` → `DelegatedLaunchList.vue`. Source of a non-following configured-team member differs from Settings (CR-001). |
+| UC-008 | Confirmed | parser structural refusals (`task-delegation-tool-input-parsers.ts` `RuntimeModelSchema` + `choiceIssue`), matcher/checker `RuntimeChoiceError`, caught around `resolvePlacement` and `delegatorCatalog.placementAt` (`task-delegation.ts:236-246`) before starter, Task link or files. Missing service / failed read refuse loudly. Round 2: an invalid setting is named per key (CR-003 resolved). |
+| UC-009 | Confirmed (CR-001 resolved in round 2) | `delegatedLaunchList.local/ofPeer` → `toDelegateTaskResult` → web `delegatedLaunchesOfResult` → `toolCardPresentation.launches` → `DelegatedLaunchList.vue`. Round 2: entry source from `effectiveMemberLaunchSource(member, source)` (`launch-configuration-source.ts:64`), the same helper Settings (`run-tree-records.ts:101`) and the peer side (`remote-delegation-receiver.ts:33`) now call. |
 | UC-010 | Confirmed | parser refuses `runtime_model` + `node` before anything; peer success maps `started.launches` (`task-delegation.ts:203`). |
 | UC-011 | Confirmed | parser refuses `runtime_model` + run ID; `toExistingRun` unchanged (no `launches`). |
 | UC-012 | Confirmed | chosen launch is the stored record (starter unchanged); store parser reads `delegator` + `chooser` (`launch-configuration-source-schema.ts`). |
@@ -83,6 +85,9 @@ DEC-010 walk (routing on, choice given): catalog — `resolve` never calls `open
 | C-7 | Team-level stand-in labels a delegator-chosen coordinator as `agent_default` | DS-002 | Member-only choice, no team default, no inherited launch | Only a `defaults_only` base (peer starts, `choice` always null) has no inherited launch | `node-catalog-port.ts:16`; resolver `teamLevel` | Reject | — | Not reachable with a choice |
 | C-8 | Empty / null `runtime_model` refused | UC-003 | Client sending null for absent fields | Base parser already refuses `node: null` the same way | parser `PeerNodeSchema` | Reject | — | Consistent with today's strictness |
 | C-9 | Router `reason` blank would fail the strict result schema | REQ-008 | Router answers a blank reason | `submit_launch_choices` requires `reason` | `submit-launch-choices-contract.ts:24` | Reject | — | Not reachable |
+| C-10 (r2) | CR-003's else branch names every requested key (valid siblings too) when the public settings view finds no issue | SC-3, AC-005 | A setting rejected for a constraint the public view omits (pattern, nested schema) | Refusal still names the fields and lists allowed values; never weaker than round 1 | `runtime-choice-check.ts:88-91`; `explainSettingErrors` checks a subset of the same schema's constraints, so it cannot flag a value the validator accepts | Reject | — | Proportionate fallback for a known gap in the public view |
+| C-11 (r2) | `routing-decision-draft.ts:39` keeps `launchSource ?? defaultLaunchSource` inline instead of the new helper | Principle 10 | — | Same rule, same result; routing-only draft | present at base (line 37) | Reject | — | Pre-existing and agrees; no disagreement left |
+| C-12 (r2) | `DELEGATE_TASK_LLM_DESCRIPTION` runtime_model line reworded ("run id", "each model's exact id, not its display name") | REQ-006 tool texts | — | Meaning kept; satisfies the existing agent-vocabulary test (AC-007 wording rule) | design/requirements do not pin this line's exact text; SHA pin updated | Reject | — | Not a defect |
 
 ## Structural / Design Checks
 
@@ -97,10 +102,10 @@ DEC-010 walk (routing on, choice given): catalog — `resolve` never calls `open
 | Data-flow spine preserved | 3 | Pass | DS-001..007 as designed: choice is a required argument through every root (`resolvePlacement(…, choice)`), applied after `placementInFolder`, catalog through the resolver; DS-004 at the outcome; DS-007 at the card. | — |
 | Off-spine concern clarity | 3 | Pass | Facts reader off the resolver (port), refusal wording in `RuntimeChoiceError`, labels in catalogs. | — |
 | Task design health | 4 | Pass | `task-delegation.ts` 498 → 459 nonempty via `new-run-work.ts`; resolver 398 (< 480). | — |
-| Ownership boundary / one owner per fact | 4 | **Fail** | "A team member's effective source" now has three rules: Settings (`run-tree-records.ts:101`), peer launches (`remote-delegation-receiver.ts:32`) and the new result list (`delegated-launch-list.ts:24`), and the new one disagrees. | CR-001 |
+| Ownership boundary / one owner per fact | 4 | Pass (round 2) | Round 1 Fail (CR-001). Now one domain rule `effectiveMemberLaunchSource` (`domain/launch-configuration-source.ts`) used by the result list, Settings rows and the peer launch answer. `routing-decision-draft.ts:39` keeps the same expression inline; it predates this ticket (base line 37) and agrees, so no finding. | — |
 | Capability reuse | 4 | Pass | `LaunchUsabilityCheck`, `findAvailableAgentRuntimesService`, in-run lookup extracted and reused, catalog plan reused. | — |
 | Repeated coordination | 4 | Pass | One matcher, one checker, one record builder for both paths; Model Routing participation decided only in the resolver. | — |
-| No unjustified duplication | 4 | Fail | see CR-001 | CR-001 |
+| No unjustified duplication | 4 | Pass (round 2) | CR-001 resolved | — |
 | Empty indirection | 4 | Pass | Facade methods (`chooseOnSnapshot`, `catalogChoiceTarget`) bind the root port as the existing facades do; `ChosenRuntimesReader` is a port at the I/O/composition boundary. | — |
 | Authoritative Boundary Rule | 4 | Pass | Roots call admission only; no root reaches the resolver or entry builder. | — |
 | Dependency graph | 5 | Pass | Import-parser comparison (TypeScript `preProcessFile`, type-only included) of `git archive` base vs 2504a5f503 `autobyteus-server-ts/src`: new top-level module edges exactly `agent-collaboration → available-agent-runtimes` and `agent-execution → available-agent-runtimes` (the design's two, A24); module SCC sizes base [76, 2] = head [76, 2]. Subfolder level: `runtime-choice` enters the existing 205-folder SCC (→ 206) through planned edges plus the type-only `runtime-choice-matching.ts:2 → collaborators/collaborator-entry-builder` (C-5, not a defect). `runtime-choice` imports nothing from `execution/**` or `model-routing/**`. `tests/architecture` 17 files pass. | — |
@@ -113,8 +118,8 @@ DEC-010 walk (routing on, choice given): catalog — `resolve` never calls `open
 | Patch-on-patch | 9 | Pass | IMP-15 corrections are fixture updates, not layered fixes. | — |
 | Test scenarios clear | 11 | Pass | `runtime-choice.test.ts`, admission/resolver DEC-010 cases, parser field-path cases, MCP schema integration, web specs. | — |
 | Fixtures/helpers coherent | 11 | Pass | harness signature updates only. | — |
-| No stale tests | 11 | **Fail** | `peer-discovery-tools.test.ts:82` expects params `["node"]` (now `["team","node"]`) and :85 the old description; `remote-delegation-two-server.e2e.test.ts:183/3547` pins the old description. | CR-002 |
-| API/E2E readiness | 11 | Fail | unit suite red until CR-002; full package typechecks still owed (handoff). | CR-002 |
+| No stale tests | 11 | Pass (round 2) — round 1 Fail: | `peer-discovery-tools.test.ts:82` expects params `["node"]` (now `["team","node"]`) and :85 the old description; `remote-delegation-two-server.e2e.test.ts:183/3547` pins the old description. Round 2: both pins match the declared text (IMP-22 exact comparison); the parameter order is `["team","node"]` with `team` optional asserted; the wider grep also found the delegate-text vocabulary rule ("run ID" → "run id") and SHA, corrected without relaxing the rule (`agent-team-collaboration-llm-contract.test.ts`). | — |
+| API/E2E readiness | 11 | Pass (round 2) | IMP-17 reproduces the five red cases at the fix; IMP-18 54/54, IMP-19 `tests/unit/agent-tools` 434/434, IMP-20 116/116, IMP-21 57/57 at d954513e5a; IMP-22 type diagnostics of the changed server files within baseline. Full package typechecks and the full server suite still not run (load); the two-server e2e pin compared statically, not executed. | — |
 
 ## Source File Size And Structure Audit
 
@@ -130,6 +135,8 @@ Counting method: non-empty lines (`grep -cv '^\s*$'`) of `git show <rev>:<path>`
 | agent-team-execution/services/team-run-message-delivery.ts | 293 | 296 | Pass | 81 | Pass | Pass | — | — |
 | agent-collaboration/collaborators/collaborator-admission.ts | 226 | 262 | Pass | 45 | Pass | Pass | — | — |
 | runtime-choice/{runtime-choice,matching,check,chosen-launch-records}.ts | new | 19 / 63 / 115 / 17 (raw lines) | Pass | new | Pass | Pass | — | — |
+| Round 2: llm-management/services/model-config-schema-validation.ts | 148 | 167 | Pass | 20 | Pass | Pass (owner of `validateValue`/`modelSettingsView`) | — | — |
+| Round 2: runtime-choice-check.ts / launch-configuration-source.ts / remote-delegation-receiver.ts / run-tree-records.ts / delegated-launch-list.ts | 108 / 67 / 99 / 117 / — | 115 / 72 / 100 / 117 / ±0 | Pass | < 15 | Pass | Pass | — | — |
 | other changed source files | — | < 400 | Pass | < 60 | Pass | Pass | — | — |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -138,19 +145,19 @@ Counting method: non-empty lines (`grep -cv '^\s*$'`) of `git show <rev>:<path>`
 | --- | --- | --- |
 | No backward-compatibility mechanisms | Pass | Old records read by the current parser; no version branches. |
 | No legacy old-behavior retention | Pass | `resultRecord` moved, in-run closures moved; `resolveContainedDelegationPlacement` folded into `inRunPlacementAt` with the same refusals and order. |
-| Dead code removed in touched files | Fail | CR-004 |
+| Dead code removed in touched files | Pass (round 2) | CR-004 resolved: `problems` is a constructor parameter only. |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
 | Item / Path | Type | Evidence | Why | Action |
 | --- | --- | --- | --- | --- |
-| `RuntimeChoiceError.problems` (`runtime-choice/runtime-choice.ts:15`) | DeadCode | `git grep -nE '\.problems\b' 2504a5f503 -- autobyteus-server-ts` → 0 hits | public field only its constructor fills | Make it a plain constructor parameter |
+| `RuntimeChoiceError.problems` (`runtime-choice/runtime-choice.ts:15`) | DeadCode | `git grep -nE '\.problems\b' 2504a5f503 -- autobyteus-server-ts` → 0 hits | public field only its constructor fills | Done in round 2 (d954513e5a) |
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes` (done in this change)
 - Why: REQ-010; docs and glossary updated (agent_tools, agent_tools_mcp_server, agent_runtimes, model_routing, remote_collaboration, collaboration_model, GLOSSARY).
-- Files or areas likely affected after the fixes: `docs/modules/agent_tools.md` "the delegated run's Settings shows the source" becomes true for configured teams only with CR-001; no other doc change expected.
+- Round 2: with CR-001 fixed, `docs/modules/agent_tools.md` "the delegated run's Settings shows the source" holds for configured teams too; no doc change needed.
 
 ## Additional Material Premise Validation
 
@@ -160,21 +167,23 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 9.5 | CR-003 |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-003 resolved) |
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
-| 4 | Ownership Clarity And Boundary Encapsulation | 8 | CR-001 |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | — (CR-001 resolved) |
 | 5 | Dependency Graph And Direction | 10 | — |
 | 6 | API / Interface / Query / Command Clarity | 10 | — |
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 9.5 | CR-004 |
-| 11 | Tests And API/E2E Readiness | 8 | CR-002 |
+| 10 | Cleanup Completeness | 10 | — (CR-004 resolved) |
+| 11 | Tests And API/E2E Readiness | 10 | — (CR-002 resolved) |
 
-Overall: 9.5 / 10 (average). Below the bar: categories 4 and 11 (Medium).
+Overall (round 2): 10 / 10. Every category at or above 9.2; no open finding. Round 1 was 9.5 with categories 4 and 11 at 8.
 
 ## Findings
+
+All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its ID and gets a Round 2 line.
 
 ### CR-001 — Medium — category 4 — the result list derives a member's launch source by its own rule, unlike Settings and the peer side
 
@@ -182,6 +191,7 @@ Overall: 9.5 / 10 (average). Below the bar: categories 4 and 11 (Medium).
 - Problem: `delegated-launch-list.ts:24` uses `member.launchSource ?? (member.followsTeam ? source.defaultLaunchSource : undefined)`. The existing owners of the same fact use `member.launchSource ?? team.defaultLaunchSource`: Settings rows (`run-tree-records.ts:101`) and the peer's launch answer (`remote-delegation-receiver.ts:32`). A configured in-run team placement records non-following members without their own source (`collaborator-source-projector.ts:43-48`), so delegating to such a team (with or without a member-only choice) returns `chosen_by: "not_recorded"` and the card shows "Source not recorded" for those members, while the started run's Settings shows "As configured in this run". A mixed configured team is the ticket's own motivating case.
 - Required action: derive the entry's source with the same rule as Settings (`launchSource ?? defaultLaunchSource`), preferably from one shared helper the run-tree records and the list both use, so the result, the card and Settings cannot disagree. Add a case for a configured team with a non-following member. Proportionate: a one-line rule plus one test.
 - Classification: `Local Fix` — implementation.
+- Round 2: **Resolved.** `effectiveMemberLaunchSource(member, team) = member.launchSource ?? team.defaultLaunchSource` in `domain/launch-configuration-source.ts`, used by `delegated-launch-list.ts:24`, `run-tree-records.ts:101` and `remote-delegation-receiver.ts:33` (the peer keeps its own `agent_default` stand-in after it, as before). The stored record's own documentation already named this rule (`run-history/domain/run-execution-tree-shared-records.ts:39`, present at base), so the helper restores the documented owner rather than adding a new one. Regression: `task-delegation.test.ts` "reports a non-following member's configured origin from the team when there is no own source" → `chosen_by: "configured"`; red at IMP-17, green at IMP-18. A whole choice still reaches every member as a follower and a named choice carries its own `delegator` source, so the shared rule gives the right chooser in every choice case.
 
 ### CR-002 — Medium — category 11 — stale tests pin the old `list_available_agents` description and parameters
 
@@ -189,6 +199,7 @@ Overall: 9.5 / 10 (average). Below the bar: categories 4 and 11 (Medium).
 - Problem: `tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts:82` expects parameters `["node"]` and `:85` the old description; reproduced at 2504a5f503: `pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts tests/architecture` → 1 failed, 91 passed (18 files; the 17 architecture files pass). `tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts:183` (`TEXT_261.listAgents`) is asserted at `:3547` and will fail the same way. The handoff's checks did not include these files.
 - Required action: update both pins to the new wording (and `team` before `node` in the parameter list); add an assertion that `team` is optional. Before handing back, run the server unit suite (or at least `tests/unit/agent-tools`) and grep the tests for the other changed texts (`DELEGATE_TASK_LLM_DESCRIPTION` lines, the runtime-list description).
 - Classification: `Local Fix` — implementation.
+- Round 2: **Resolved.** `peer-discovery-tools.test.ts` expects `["team","node"]`, `team` and `node` optional and the new description; `TEXT_261.listAgents` in the two-server e2e equals the declared text (IMP-22 exact comparison; e2e not executed). The wider grep found the delegate-text SHA and an uppercase "ID" the vocabulary test forbids; the text was corrected and the SHA updated, the rule unchanged. `tests/unit/agent-tools` 434/434 (IMP-19).
 
 ### CR-003 — Low — category 1 — an invalid setting is not named when more than one setting was given
 
@@ -196,6 +207,7 @@ Overall: 9.5 / 10 (average). Below the bar: categories 4 and 11 (Medium).
 - Problem: `runtime-choice-check.ts:83` adds `.settings.<key>` only when the request had exactly one setting; otherwise the line is `…settings: Its model settings are invalid: Value is not one of the supported options. Allowed for …`, because `LaunchUsabilityCheck` joins only the error messages (`launch-usability-check.ts:78`) and the validator's message carries no key (`model-config-schema-validation.ts:92`). The allowed values of every setting are listed, so the delegator can still correct it, hence Low.
 - Required action: name the failing setting(s), e.g. compare each requested key's value against the model's `settings` view (already in the facts) or validate per key, so the line reads `members[x].settings.effort: 'ultra' is not allowed …` as in the design's refusal example.
 - Classification: `Local Fix` — implementation.
+- Round 2: **Resolved.** On `model_settings_invalid`, `explainSettingErrors(model.settings, request.settings)` (new, in the validation owner, reusing `validateValue` over the public view's type/enum/min/max) yields one line per failing key: `members[worker].settings.effort: Value is not one of the supported options. Allowed for …`. A valid sibling is not named; an unknown key alongside an invalid one is named "not supported". No extra usability call. If the view finds nothing (constraints it omits), every requested key is named (C-10). Regression in `runtime-choice.test.ts` (one invalid of two; two invalid).
 
 ### CR-004 — Low — category 10 — unused public field `RuntimeChoiceError.problems`
 
@@ -203,34 +215,36 @@ Overall: 9.5 / 10 (average). Below the bar: categories 4 and 11 (Medium).
 - Problem: `runtime-choice.ts:15` declares `readonly problems`; nothing in src or tests reads it.
 - Required action: make it a plain constructor parameter.
 - Classification: `Local Fix` — implementation.
+- Round 2: **Resolved.** `constructor(problems: readonly string[])`.
 
 ## Follow-ups
 
-- Follow-ups this review added: None.
+- Follow-ups this review added: None (rounds 1 and 2).
 - Note for the design record (not a finding, C-5): the design's Dependency Rules table does not list `runtime-choice-matching.ts → collaborators/collaborator-entry-builder.ts` (type-only `CollaboratorDefinitionPlan`), which its own `choiceTargetOfPlan(plan)` placement implies.
 
 ## Classification
 
-`Local Fix` (implementation) for CR-001..CR-004. No Design Impact or Requirement Gap.
+Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (source-review Local Fix rule). After the fix: source review again (targeted: CR-001..004 plus the changed files), then API/E2E.
+- Round 2: API/E2E (primary pass rule), then an informational note to `/implementation_engineer`. (Round 1: `/implementation_engineer`.)
 
 ## Residual Risks
 
-- Full server and web package typechecks and the full server unit/integration suites were not run by implementation (machine load) and are still required; my own run was limited to the one discovery file and `tests/architecture`.
+- Full server and web package typechecks and the full server unit/integration suites were still not run (host load 28 at IR-002; 23 at this review, so I reran nothing: IMP-17..22 cover the delta at d954513e5a). API/E2E should run them.
+- The two-server e2e (`TEXT_261.listAgents`) was compared statically only; API/E2E executes it.
 - Real MCP clients (Codex/Claude binaries) and first-turn launch arguments are proven only by scripted SDK sessions and unit fixtures; AC-002/003/004 need API/E2E's scripted runtime evidence.
 - The standalone application host refuses every `runtime_model` (no runtime report), as designed.
 - `process-run-supervisor.ts` and `root-team-run.ts` sit at exactly 500 non-empty lines.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (round 2, CRR-002)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10; category 1 = 9.5 (CR-003), category 4 = 8 (CR-001), category 10 = 9.5 (CR-004), category 11 = 8 (CR-002); all others 10.
+- Score: overall 10/10; every category 10 (CR-001..CR-004 resolved). Round 1: 9.5 (cat. 1 = 9.5, 4 = 8, 10 = 9.5, 11 = 8).
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card otherwise match the design and requirements.
+- Recommended Recipient: API/E2E (per handoff rules); informational note to `/implementation_engineer`
+- Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card match the design and requirements; the result list, the card and Settings now share one source rule; settings refusals name the failing field.
