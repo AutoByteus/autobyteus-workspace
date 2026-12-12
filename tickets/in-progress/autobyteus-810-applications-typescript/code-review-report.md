@@ -6,25 +6,32 @@
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-006: UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
-- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-006; steps 0–8)
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (SR-007; steps 0–8). Round 2 read the SR-007
+  revision as it stands uncommitted in the worktree (Solution Designer's document): A-19, the Data Contract row for
+  `ApplicationDeclaredConfigurationValues`, the derived-consumer, UC-003, DS-002 and UC-008 validation rows
 - Supplemental Task Artifacts Reviewed As Context: [typescript-for-applications-report.md](typescript-for-applications-report.md), [follow-ups.md](follow-ups.md)
-- Relevant Solution Revision IDs: `SR-006`
+- Relevant Solution Revision IDs: `SR-006` (round 1), `SR-007` (round 2)
 - Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md)
 - Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Relevant Architecture Review Revision IDs: `ARCH-REV-002` (Pass)
+- Relevant Architecture Review Revision IDs: `ARCH-REV-002` (Pass, round 1), `ARCH-REV-003` (Pass on SR-007, round 2)
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001` (round 1), `IR-002` (round 2)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Trigger: implementation handoff IR-001 (initial round)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: `1` (`CRR-001`)
-- Reviewed tree: code commits `7042a9ea91..df06fa4152` against base `a8d348cd22` (origin/personal). Read with
-  `git show df06fa4152:<path>` / `git diff a8d348cd22 df06fa4152`; the worktree had no uncommitted tracked changes
-  (only untracked `dist/` build outputs).
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review`
+- Review scope evidence: the rework commit `1fe7795f0f` changes 7 files (+38/−14), all within CR-001's and CR-002's
+  files and behavior: the one type alias and its comment, the README line, the declared type test, the guide's three
+  passages, the one condition in each `dev` session, and the AC-003 test. No spine, owner, module edge or shared data
+  shape other than CR-001's own type changes; no fix layered on another fix. Round 1's evidence for every other check
+  is carried forward.
+- Trigger: implementation handoff IR-002 (rework for CRR-001)
+- Prior Review Round Reviewed: `1` (`CRR-001`, Fail: CR-001, CR-002)
+- Latest Authoritative Round: `2` (`CRR-002`)
+- Reviewed tree: round 1, code commits `7042a9ea91..df06fa4152` against base `a8d348cd22` (origin/personal); round 2,
+  `git show 1fe7795f0f` (rework) on top of them, read at `1fe7795f0f`. The worktree's uncommitted tracked changes are
+  the Solution Designer's and architecture reviewer's documents only (no source).
 
 ## Routing Classification Review
 
@@ -50,14 +57,20 @@
   package READMEs, GLOSSARY, server module docs, against the code.
 - Explicit exclusions: `pnpm-lock.yaml` beyond the importer entries; the conversions' line-by-line DOM logic (unchanged
   behavior, covered by the moved app tests: Brief Studio 1, Socratic 27, IMP-01).
+- Round 2: the full `1fe7795f0f` diff, plus the code it relies on: the writer's compare-before-write
+  (`application-declarations-writer.ts:54`), the watcher's ignore of `.autobyteus/` (`application-project-watch.ts:23`,
+  so deleting the declarations in the AC-003 test triggers no rebuild), and every reader of the declared values
+  (`git grep`: only `application-configuration.ts:148` in source; no example app or the starter reads
+  `configuration.read()` values, so widening the type breaks no in-repository code).
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: Yes (SR-006). UC-011 (release) is delivery's step 9, not this round.
 - Design spec's use cases and production paths verified against the implementation: Yes, every DS-* spine and Data
-  Contract row traced to code (table below); one Data Contract row is contradicted by the host (CR-001).
-- Design review report and round confirmed: ARCH-REV-002 Pass.
-- Behavior-basis status: `Confirmed` (the requirements basis); one design data-contract premise is wrong (CR-001).
+  Contract row traced to code (table below). Round 1 found one Data Contract row contradicted by the host (CR-001);
+  SR-007 corrected the row (A-19) and the code now follows it.
+- Design review report and round confirmed: ARCH-REV-002 Pass (round 1); ARCH-REV-003 Pass on SR-007 (round 2).
+- Behavior-basis status: `Confirmed`.
 - Changed or newly discovered behavior: none.
 - Remaining material ambiguity: none.
 
@@ -65,12 +78,12 @@
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | `typecheck.ts:8-11` → `runProjectTypeCheck` (`project-type-check.ts:34-45`: tsconfig rule, project `tsc`, declarations, `tsc -b`, `Type check failed.`); `pack.ts:10` checks before `packApplicationProject`; starter's four tsconfigs. Devkit test: errors in page, backend (`document`), shared, both commands, no `dist` | — |
 | UC-002 | Confirmed | contracts `ApplicationQueryHandler`/`CommandHandler` as methods; backend SDK `defineApplication` → `DefinedApplication<D>` (`index.ts:46-60`); frontend `ApplicationBackendClient<D>` with `ApplicationBackendCallArgs`/`Result` (`application-client.ts`); type test (typo, wrong field, missing input, `Date`→`string`) | — |
-| UC-003 | Confirmed, with CR-002 | `startProjectTypeCheckWatch` at `standalone-development-session.ts:88`, `studio-development-session.ts:30`; closed at `:40` / `:47,50`; `[typecheck]` prefix; reload path untouched. AC-003 test | CR-002: the dev declarations refresh can be skipped |
+| UC-003 | Confirmed | `startProjectTypeCheckWatch` at `standalone-development-session.ts:88`, `studio-development-session.ts:30`; closed at `:40` / `:47,50`; `[typecheck]` prefix; reload path untouched. Round 2: every watched change refreshes the declarations while the watch runs (`if (typeCheckWatch)`, `1fe7795f0f` standalone `:96`, Studio `:40`), before the rebuild; the writer writes only on a difference (`application-declarations-writer.ts:54`). AC-003 test, extended with a page save that restores deleted declarations | — (CR-002 resolved) |
 | UC-004 | Confirmed | `application-worker-entry.ts:36` (source maps), `:161-162` (stack to redacted stderr, then message-only answer); supervisor `:76-77` echo; launcher `:136`; standalone `:311` `process.stderr`; Studio `:59` `null`; atomic pack `sourceMaps: true`; `pack` default `false` | — |
 | UC-005 | Confirmed | three apps on the starter layout, `typecheck`/`test` scripts, TS frontends, Computer Desk typed calls, five tests moved, baseline −5 | — |
 | UC-006 | Confirmed | `load-application-devkit-config.ts:37` (both → error), `:49` `.ts` via `importTypeScriptConfigModule` (temp `.mjs` in root, removed in `finally`); watcher watches both candidates | — |
 | UC-007 | Confirmed | untyped defaults (`M = undefined`); no tsconfig → `pack` skips the check; `starter-0.2.0` fixture test | — |
-| UC-008 | Confirmed, with CR-001 | writer (`application-declarations-writer.ts`), `ApplicationDeclarations` (`backend-sdk index.ts:9`), contracts mapping types, `NoUndeclaredAgentTools` (`:38`) | CR-001: values of fields with a `default` typed non-null; the host gives `null` |
+| UC-008 | Confirmed | writer (`application-declarations-writer.ts`), `ApplicationDeclarations` (`backend-sdk index.ts:9`), contracts mapping types, `NoUndeclaredAgentTools` (`:38`). Round 2: every declared non-secret value is `DeclaredFieldValue<F> \| null` (`application-declared-types.ts:74` at `1fe7795f0f`, comment `:66-71`), as the host's `readForBackend` gives and SR-007's Data Contract row states | — (CR-001 resolved) |
 | UC-009 | Confirmed | backend SDK `testing.ts` (named missing-part error, `then`/symbols ignored); starter `index.test.ts` with only `storage` | — |
 | UC-010 | Confirmed | `release.ts:15-23`: version → type check → pack without maps → `writePackageFile` (`.partial`, ≤100 MiB, files/folders only, rename, sha256) → `buildListingEntry` | — |
 | UC-011 | Not this round | delivery step 9 | — |
@@ -93,18 +106,20 @@
 | C-05 | Stderr echo `pipe` adds listeners on `process.stderr` per worker | UC-004 | Worker restarts in a long `start` | `pipe` removes its listeners on unpipe at the worker's end | Node `Readable.pipe` cleanup | Reject | — | No accumulation |
 | C-06 | Studio `dev`: inline-map source paths are relative to the bundle's location | UC-004, DEC-008 | Studio dev | Studio's worker log shows the `.ts` basename and line; standalone loads the package in place (`start-standalone-application-host.ts:175`), staging is a sibling of the package root, so paths resolve there | code | Reject | — | AC-004 holds; DEC-008 is log-only |
 | C-07 | `.ts` config temp file in the project root during `dev` | UC-006 | every rebuild | not a watched path (watcher watches named paths and source dirs; tsc includes name the config explicitly) | `application-project-watch.ts:35-48` | Reject | — | No loop |
+| C-08 (round 2) | Declarations refresh now runs on every `dev` change: extra work, or a write that re-triggers `tsc --watch` or the watcher | UC-003, DS-002 | every save under `dev` | one read of `application.json` and of the current file; a write only when the content differs (`application-declarations-writer.ts:54`); `.autobyteus/` is ignored by the watcher (`application-project-watch.ts:23`), so no rebuild loop | code | Reject | — | No consequence |
+| C-09 (round 2) | The AC-003 test and guard IMP-15(a) exercise only the standalone session; the Studio session has the same change | UC-003 | Studio `dev` | the Studio condition is the same one line (`studio-development-session.ts:40`), before `buildAndReload` | code | Reject | — | The shared behavior is proven once; a second end-to-end run adds nothing the code does not show |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | All spines traced (table above). CR-002: dev's declarations refresh can be skipped | CR-002 |
+| Runtime correctness | 1 | Pass | All spines traced (table above). Round 2: CR-002 resolved, dev refreshes the declarations on every watched change (both sessions); IMP-14 (devkit 116/116 with the extended AC-003) and IMP-15(a) (the old condition times out on the page-save step) | — |
 | Implementation matches behavior-defining supplements | 1 | Pass | G1–G9 map to D-1..D-9, all present | — |
-| Data contract followed | 2 | Fail | Listing entry, package file, declarations file, stack report, `createTestHandlerContext` message match the contract. The design's settings row "default → non-null" contradicts the host's `readForBackend` (CR-001) | CR-001 |
+| Data contract followed | 2 | Pass | Listing entry, package file, declarations file, stack report, `createTestHandlerContext` message match the contract. Round 2: CR-001 resolved; settings values `\| null` for every field, matching SR-007's row and the host; README, guide (null check in the example, the `read()` note, the TypeScript section) and comment agree; IMP-13 (contracts 15/15, backend SDK 14 + both type programs, three apps' typecheck, server 0 production errors) and IMP-15(b) (the old branch leaves two `@ts-expect-error` unused) | — |
 | Persisted-data transition | 2 | Pass | `Not Affected`; nothing stored changes | — |
 | Reusable owned structures | 2 | Pass | `ApplicationBackendCalls`, `JsonSerialized`, mapping types in contracts; one tsconfig layout per project (by design) | — |
 | Shared-structure tightness | 2 | Pass | `ApplicationDeclarations.manifest` = `agentTools` + `configurationFields` only; listing entry frozen fields only | — |
-| Data-flow spine preserved | 3 | Pass | DS-001/008 check in commands, never in `package/`; DS-002 attached at create, `runProjectTypeCheck`, watch start, application.json change; DS-005 at the worker catch; DS-006 at config load | — |
+| Data-flow spine preserved | 3 | Pass | DS-001/008 check in commands, never in `package/`; DS-002 attached at create, `runProjectTypeCheck`, watch start, every watched `dev` change (SR-007); DS-005 at the worker catch; DS-006 at config load | — |
 | Off-spine concern clarity | 3 | Pass | TypeScript resolution, TS config bundling, archive writing, redaction, `JsonSerialized` each serve one owner | — |
 | Task design health preserved | 4 | Pass | generics removed (A-13), one config resolver (A-04) | — |
 | Ownership boundary preservation | 4 | Pass | One writer of `.autobyteus/types` (writer); one "type check when tsconfig" rule (`projectHasTypeCheck`, imported by the watch); the worker entry is the only stack writer; the host compositions decide the echo | — |
@@ -121,7 +136,7 @@
 | Flat-vs-over-split | 7 | Pass | — | — |
 | Naming | 8 | Pass | "application declarations", "package file", "listing entry" one meaning each; GLOSSARY updated | — |
 | Patch-on-patch complexity | 9 | Pass | — | — |
-| Test scenarios and assertions | 11 | Pass | AC-001/003/007/008/009/010/011 tests assert the requirement; the stack-report test asserts `pricing.ts:4` and no `entry.mjs` line; QR-002 case. The declared type test's "a default: never null" (`declared-definition.type-test.ts:48`) asserts CR-001's wrong rule and changes with it | (with CR-001) |
+| Test scenarios and assertions | 11 | Pass | AC-001/003/007/008/009/010/011 tests assert the requirement; the stack-report test asserts `pricing.ts:4` and no `entry.mjs` line; QR-002 case. Round 2: the declared type test asserts a `number` and a `multiChoice` with a default may be `null` (`@ts-expect-error` on a non-null assignment), and AC-003 deletes the declarations, saves a page file and waits for them to come back; both fail on the old code (IMP-15) | — |
 | Test fixtures/helpers | 11 | Pass | `starter-toolchain.mjs`, `starter-0.2.0` fixture, stack-report fixture with its build script | — |
 | No stale or duplicated tests | 11 | Pass | five server copies moved, baseline −5 | — |
 | API/E2E readiness | 11 | Pass | see Residual Risks for what API/E2E must run | — |
@@ -142,6 +157,7 @@ Counting method: lines that are not blank and do not start with `//`, `*` or `/*
 | `autobyteus-application-sdk-contracts/src/application-configuration.ts` | 336 | 343 | Pass | Pass | Pass | Pass | — | — |
 | `scripts/application-sdk/verify-packed-packages.mjs` | 282 | 319 | Pass | Pass | Pass | Pass | — | — |
 | every other changed source file | — | ≤ 325 | Pass | Pass | Pass | Pass | — | — |
+| Round 2 (`1fe7795f0f`): `application-declared-types.ts`, both `dev` sessions | — | net −1, +2, +2 lines (comments) | Pass | Pass | Pass | Pass | — | — |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -161,8 +177,9 @@ None.
 - Why: verify-packed no longer uses corepack and now runs `typecheck`, `test`, a type-error `build` and `release`;
   CR-001 changes a documented typing rule.
 - Files or areas likely affected:
-  - `autobyteus-application-backend-sdk/README.md:89` ("a field with a `default` is never `null`") and the comment at
-    `autobyteus-application-sdk-contracts/src/application-declared-types.ts:68`: part of CR-001's fix.
+  - `autobyteus-application-backend-sdk/README.md:88-90`, the contracts comment and the guide
+    (`docs/custom-application-development.md:132`, `:468`, `:478-480`): updated in round 2 with CR-001's fix; they agree
+    with the code and the host.
   - `TESTING.md:52` (SDK row: "through corepack; `--installed-pnpm-only` skips them when corepack … is missing"),
     `TESTING.md:254` ("the latest pnpm through corepack"), `TESTING.md:767` (Rule 13: "give corepack an empty
     `COREPACK_HOME`"), `TESTING.md:53` (in-repository applications: add the apps' `typecheck` and `test`): owner API/E2E.
@@ -180,8 +197,8 @@ source maps: API/E2E's isolated engine run) are `Confirmed` as recorded.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-002 (High) |
-| 2 | Data Contract And Data-Model Tightness | 8 | CR-001 (Medium) |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-002 resolved in round 2) |
+| 2 | Data Contract And Data-Model Tightness | 10 | — (CR-001 resolved in round 2) |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
 | 5 | Dependency Graph And Direction | 10 | — |
@@ -192,11 +209,21 @@ source maps: API/E2E's isolated engine run) are `Confirmed` as recorded.
 | 10 | Cleanup Completeness | 10 | — |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 9.5 / 10 (summary only). Pass bar 9.2 in every category: not met (categories 1 and 2).
+Overall: 10 / 10 (summary only). Pass bar 9.2 in every category: met. Round 1 was 9.5 (category 1 = 7, category 2 = 8);
+both scores rise only because CR-001 and CR-002 are resolved, verified in `1fe7795f0f`.
 
 ## Findings
 
-### CR-001 — Medium, category 2 — declared settings with a `default` are typed never `null`; the host gives `null`
+No open findings. Round 1's findings, kept for their IDs:
+
+### Prior finding resolution (round 2)
+
+| Finding | Round 1 | Round 2 status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Medium, Design Impact | Resolved | SR-007 (A-19, Data Contract row, UC-008 validation row; ARCH-REV-003 Pass). Code at `1fe7795f0f`: `application-declared-types.ts:74` `DeclaredFieldValue<F> \| null`, the `default → never` branch removed; comment `:68-70` gives the host's reason; README `:88-90`; type test asserts nullability for a `number` and a `multiChoice` with a default and keeps `?? []` usage compiling; guide example `values.draftTone ?? "friendly"` (`:468`) and the `read()` note (`:478-480`). Host unchanged, as the Scope Guardrail requires. IMP-13 Pass; IMP-15(b): the old branch fails the type program |
+| CR-002 | High, Local Fix | Resolved | `standalone-development-session.ts:96`, `studio-development-session.ts:40`: `if (typeCheckWatch)` before the rebuild, with a comment naming the watcher's coalescing; no tsconfig → no watch → no write, as before. `writeApplicationDeclarations` stays the one writer. AC-003 extended (delete, page save, declarations back); IMP-14 116/116; IMP-15(a): the old condition times out |
+
+### CR-001 — Medium, category 2 — declared settings with a `default` are typed never `null`; the host gives `null` (Resolved, round 2)
 
 - Protects: UC-008, REQ-011, AC-009 (values typed from the declarations); the host's configuration contract. Gate: C-01 / SC-001.
 - Problem: `ApplicationDeclaredConfigurationValues` types a field with a `default` as never `null`
@@ -218,7 +245,7 @@ Overall: 9.5 / 10 (summary only). Pass bar 9.2 in every category: not met (categ
   default instead, that changes host behavior and the guide and needs its own decision.
 - Classification: `Design Impact` (the reviewed data-contract row is wrong) → Solution Designer.
 
-### CR-002 — High, category 1 — `dev` can skip the declarations refresh after an `application.json` edit
+### CR-002 — High, category 1 — `dev` can skip the declarations refresh after an `application.json` edit (Resolved, round 2)
 
 - Protects: UC-003 / REQ-005 and UC-008 in `dev` (design walk "application.json edited in dev: declarations rewritten,
   watch rechecks"; DS-002 attached at the watcher's `application.json` change). Gate: C-02 / SC-002.
@@ -239,16 +266,16 @@ Overall: 9.5 / 10 (summary only). Pass bar 9.2 in every category: not met (categ
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-004 and FU-005 (implementation) read correctly as outside this ticket.
+- Follow-ups this review added: None (rounds 1 and 2). FU-004 and FU-005 (implementation) read correctly as outside
+  this ticket.
 
 ## Classification
 
-- `Design Impact` (CR-001), with an implementation `Local Fix` (CR-002) for the same rework round.
+- Round 2: `Pass` (no classification). Round 1 was `Design Impact` (CR-001) with an implementation `Local Fix` (CR-002).
 
 ## Recommended Recipient
 
-- `/solution_designer` (Design Impact). The revised package then goes to implementation, which also fixes CR-002, and
-  returns through code review and API/E2E.
+- API/E2E (primary pass rule); implementation informed.
 
 ## Residual Risks
 
@@ -262,15 +289,22 @@ Overall: 9.5 / 10 (summary only). Pass bar 9.2 in every category: not met (categ
   AutoByteus (API/E2E).
 - AC-011's install of the `release` output through a running AutoByteus, and the examples rendered in AutoByteus:
   API/E2E.
+- Round 2: verify-packed (IMP-02) was not rerun on `1fe7795f0f`. The rework changes a contracts type alias that ships
+  in the packed `.d.ts`, but the starter declares no settings, so the packed run exercises no changed path; the
+  reason recorded in the handoff holds. API/E2E reruns it with its suite on the final tree.
+- The SR-007 and ARCH-REV-003 documents and `docs/design-cases.md` are still uncommitted in the worktree (their
+  owners'); delivery needs them committed.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
+- Review Scope: `Targeted Delta Review` (round 2, `CRR-002`)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10; category 1 = 7 (CR-002), category 2 = 8 (CR-001); all others 10.
-- Recommended Recipient: `/solution_designer`
-- Notes: the rest of the change is sound: spines, owners and the dependency graph match the design (no new cycle,
-  every new edge planned), checks reuse recorded evidence IMP-01/02/04/07/12 on `df06fa4152`, which no later commit
-  changed.
+- Score: overall 10/10; every category 10. No open findings; no `Low` findings.
+- Recommended Recipient: API/E2E
+- Notes: CR-001 and CR-002 are resolved as round 1 required, within their own files; the rest of round 1's evidence
+  (spines, owners, dependency graph with no new cycle and every new edge planned, sizes) is unaffected and carried
+  forward. Checks reused: IMP-13, IMP-14, IMP-15 on `1fe7795f0f`; IMP-01/02/04/07/12 on `df06fa4152`, which the rework
+  does not touch beyond the reasons above.

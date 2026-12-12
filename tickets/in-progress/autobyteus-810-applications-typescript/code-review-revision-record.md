@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, round 1 (IR-001) | N/A | Fail (Design Impact + Local Fix) | CR-001, CR-002 |
+| CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review, round 2 (IR-002, on SR-007) | Fail | Pass | CR-001, CR-002 (both resolved) |
 
 ## Revision Entries
 
@@ -38,3 +39,39 @@ None.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: the 789 rebase; `test:engine-config` blocked on this machine; server
   `tests/e2e/applications` not run on this tree; R-007 (Electron source maps); AC-011 install (all API/E2E or later).
+
+### CRR-002 — Re-review of IR-002 (rework for CRR-001)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md)
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. The rework commit `1fe7795f0f` (7 files, +38/−14) stays within CR-001's and
+  CR-002's files and behavior; no spine, owner, module edge or other shared shape changed. Round 1's evidence for
+  every other check is carried forward.
+- Triggering role, report path, and finding or case IDs: implementation engineer,
+  [implementation-handoff.md](implementation-handoff.md), IR-002 (CR-001, CR-002)
+- Relevant solution revision IDs: `SR-007` (requirements `SR-006`)
+- Relevant architecture-review revision IDs: `ARCH-REV-003` (Pass)
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `CRR-001` Fail, 9.5/10 (category 1 = 7, category 2 = 8)
+- Current authoritative result: `Pass`; 10/10, every category 10; no open findings, no `Low` findings.
+- What changed in the review result and why: both findings verified resolved in the code at `1fe7795f0f`, against
+  SR-007's corrected Data Contract row (A-19) and DS-002 attachment; guards IMP-15(a)/(b) show both new checks fail on
+  the old code. CRR-001's entry and finding IDs are unchanged.
+- Supported product scenario / material-premise basis changes: none (SC-001, SC-002 stand). New candidates C-08
+  (refresh cost / loop) and C-09 (Studio session not run end to end) rejected.
+
+#### Prior Finding Resolution
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| CR-001 | Resolved | `application-declared-types.ts:74` (`DeclaredFieldValue<F> \| null`), comment `:66-71`; backend SDK README `:88-90`; declared type test (a `number` and a `multiChoice` with a default may be `null`); guide `:132`, `:468`, `:478-480`; host unchanged; IMP-13, IMP-15(b) |
+| CR-002 | Resolved | `standalone-development-session.ts:96`, `studio-development-session.ts:40` (`if (typeCheckWatch)`); writer compares before writing (`application-declarations-writer.ts:54`); `.autobyteus/` not watched (`application-project-watch.ts:23`); AC-003 extended; IMP-14, IMP-15(a) |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: categories 1 and 2 from 7 and 8 to 10 (their findings resolved); Fail → Pass.
+- Recommended recipient: API/E2E (primary pass rule); implementation informed.
+- Remaining risks or uncertainty: the 789 rebase; `test:engine-config` (IMP-08) blocked on this machine; server
+  `tests/e2e/applications` not run on this tree; R-007 (Electron source maps); AC-011 install; verify-packed rerun on
+  the final tree (all API/E2E or later). SR-007/ARCH-REV-003 documents still uncommitted (their owners').
