@@ -11,6 +11,7 @@ The latest [code-review-report.md](code-review-report.md) is authoritative for t
 | CRR-003 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-001 API-F01 | Pass | Fail — Local Fix (implementation), category 1 at 8 | CR-005 |
 | CRR-004 | code-review-report.md | Implementation Review, round 4 / IR-003 Local Fix | Fail (CRR-003) | Pass (10.0) | CR-005 (resolved) |
 | CRR-005 | code-review-report.md | API/E2E Failure-Origin Review / API-REV-002 API-F02 | Pass | Fail — Local Fix (implementation), category 11 at 8 | CR-006 |
+| CRR-006 | code-review-report.md | Implementation Review, round 6 / IR-004 Local Fix | Fail (CRR-005) | Pass (10.0) | CR-006 (resolved) |
 
 ## Revision Entries
 
@@ -145,3 +146,30 @@ CR-001..CR-005 stay resolved (API-08W-r2 passes on 89bbac4d37).
 - Material score or classification changes: category 11 10 → 8; overall 10 → 9.8. Large / High unchanged.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the full update needs a whole-package typecheck, which DEC-011's load rule governs; other files may move too in the full run.
+
+### CRR-006 — Targeted review of IR-004 (CR-006 baseline shrink)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review`, a0f40cf609 → 528da999bf (`typecheck-baseline.json` only); evidence f0b3ce4b49 (IMP-27..29), handoff 37a5e41c1c
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md`; CR-006 / API-F02
+- Relevant solution revision IDs: SR-007, DEC-011 (amended a0f40cf609)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: `Fail` — Local Fix (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the generated baseline shrinks exactly the five reported files, with nothing added or raised. The full server typecheck at 528da999bf passes (production 0; 857 in 280 files equal to the baseline; exit 0). Nothing rerun.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-006 | Resolved | `typecheck-baseline.json` 528da999bf; IMP-28 updater; IMP-29 full gate PASS |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 11 8 → 10; overall 9.8 → 10. Large / High unchanged.
+- Recommended recipient: API/E2E; informational to `/implementation_engineer`
+- Remaining risks or uncertainty: API-10B/10C rerun and the remaining DEC-011 heavy gates (web typecheck, full suites, two-node run, packaged desktop and phone, fresh build) are still with API/E2E.

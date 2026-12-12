@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 5, CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 6, CRR-006, targeted on CR-006); round 5 was `API/E2E Failure-Origin Review` (CRR-005, API-F02); round 4 was `Implementation Review` (CRR-004, targeted on CR-005); round 3 was `API/E2E Failure-Origin Review` (CRR-003, API-F01); rounds 1–2 `Implementation Review`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) at SR-007, with the 8678c1a861 clarification (REQ-008 existing-run wording)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as cited by the design: A1–A24, E*, P1/P2)
 - Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) through the 8678c1a861 clarifications
@@ -16,8 +16,9 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5 (failure-origin)
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6
+- Round 6 scope: `Targeted Delta Review` — a0f40cf609 → 528da999bf, only `autobyteus-server-ts/typecheck-baseline.json` (IR-004; evidence f0b3ce4b49 IMP-27..29, handoff 37a5e41c1c). Nothing else outside `tickets/` changed since b1b62956c6.
 - Round 5 failure context: API-REV-002 Fail, API-F02 (API-10B/10C). This is a scoped server typecheck baseline comparison (TS 5.9.3; the project's `compareWithBaseline` over the 14 touched test files that have baseline entries, inputs taken from git). Base a8d348cd22: no difference. Reviewed head 20b453b631: 0 added, 0 higher, 5 lower (12 fewer diagnostics). Evidence `evidence/API-10C-r2.log`, `evidence/API-10B-r2.log`. Product 89bbac4d37; tests ac3cf237fb; reports 407c633a5a. Not a full package typecheck.
 - Round 4 scope: `Targeted Delta Review` — 23f3cd52d6 → 89bbac4d37 (`autobyteus-web/utils/toolResultRecord.ts` and two utils specs; evidence ba51fafad0 IMP-23..26, handoff bb0aa5322f, IR-003). Only CR-005's owner changed; no server, delegation parser, status gate or API test change.
 - Round 3 failure context: API-REV-001 Fail, case API-08W (`autobyteus-web` `ToolCallIndicator.spec.ts:274`, "shows the AGY delegation receipt …": expected three launch rows, got zero); evidence `evidence/API-08W.log`, `evidence/API-08S.log`; API report `api-e2e-execution-coverage-report.md` (API-F01). Product unchanged at d954513e5a; tests f5b0a8853d; report 1af67f589d.
@@ -25,7 +26,7 @@
 - Scope evidence: every changed file belongs to CR-001..CR-004 (three source-rule call sites + the domain helper; checker + validator owner; error class; four test files) plus the delegate-text vocabulary/SHA correction found by CR-002's grep. No spine, shared interface or data shape changed; the one new export (`explainSettingErrors`) sits in the existing settings-validation owner over an existing module edge.
 - Trigger: implementation handoff IR-002 (Large / High, unchanged)
 - Prior Review Round Reviewed: 1 (CRR-001)
-- Latest Authoritative Round: 5
+- Latest Authoritative Round: 6
 
 ## Routing Classification Review
 
@@ -180,9 +181,9 @@ None new or reclassified. The design's AR-001..AR-012 decisions hold in the code
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
 | 10 | Cleanup Completeness | 10 | — (CR-004 resolved) |
-| 11 | Tests And API/E2E Readiness | 8 | CR-006 (round 5; CR-002 resolved) |
+| 11 | Tests And API/E2E Readiness | 10 | — (CR-002, CR-006 resolved) |
 
-Round 5 (failure-origin, only the affected category rescored): 9.8 / 10; category 11 at 8 (CR-006, Medium) is below the bar. Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
+Round 6: 10 / 10, every category 10, no open finding. Round 5 (failure-origin): 9.8 with category 11 at 8 (CR-006). Round 4: 10 / 10. Round 3 (failure-origin): 9.8 with category 1 at 8 (CR-005). Round 2 was 10 / 10; round 1 was 9.5 with categories 4 and 11 at 8.
 
 ## Findings
 
@@ -239,6 +240,7 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 - Why I missed it in rounds 1–4 (minor review gap): I accepted "within type baseline" as the type evidence and listed the full typecheck only as a residual risk. I didn't notice that "within" is not the gate's pass condition.
 - Required action: when TESTING.md's load rule allows (DEC-011), run `pnpm -C autobyteus-server-ts typecheck:update-baseline` on the whole package. Commit the shrunk `typecheck-baseline.json`, then run `pnpm -C autobyteus-server-ts typecheck` to PASS. Don't hand-edit counts from the scoped run: the full run is the authority, and other files may move too. The update refuses growth, so any new or higher error has to be fixed, not absorbed.
 - Classification: `Local Fix` — implementation (gate and packaging).
+- Round 6: **Resolved** (528da999bf). The baseline diff is exactly the five reported files, generated by `typecheck:update-baseline`: three entries removed (1, 5, 1 → 0) and two lowered (4 → 1, 3 → 1). Nothing was added or raised, and no other file changed. Totals went from 869 in 283 files to 857 in 280. IMP-29 ran the full `pnpm -C autobyteus-server-ts typecheck` at 528da999bf: production errors 0, test-file errors 857 in 280 files equal to the baseline, `[typecheck] PASS`, exit 0. I ran nothing: the full gate log is at this exact code.
 
 ## Follow-ups
 
@@ -247,10 +249,11 @@ All four round-1 findings are resolved in round 2 (d954513e5a); each keeps its I
 
 ## Classification
 
-Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
+Round 6: `Pass` — CR-006 resolved, no open finding. Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: an implementation packaging/gate defect, with a minor gap in my review of the evidence. Round 4: `Pass` — CR-005 resolved, no open finding. Round 3 (API-F01): `Local Fix` — implementation, for CR-005; failure origin: implementation defect, with an earlier review gap. Round 2: `Pass` — no open finding. (Round 1: `Local Fix` (implementation) for CR-001..CR-004.) No Design Impact or Requirement Gap; Large / High unchanged.
 
 ## Recommended Recipient
 
+- Round 6: API/E2E (primary pass rule: rerun API-10B/10C, continue DEC-011 as amended at a0f40cf609), informational note to `/implementation_engineer`.
 - Round 5: `/implementation_engineer`. After the baseline update: targeted source review of CR-006 (baseline diff + full typecheck log), then API/E2E reruns API-10B/10C and the DEC-011 gates.
 - Round 4: API/E2E (primary pass rule: rerun API-08W, then the DEC-011 heavy checks), informational note to `/implementation_engineer`.
 - Round 3: `/implementation_engineer` (failure-origin: implementation defect). After the fix: targeted source review of CR-005, then API/E2E reruns API-08W and continues under DEC-011. (Round 2: API/E2E; round 1: `/implementation_engineer`.)
@@ -265,11 +268,11 @@ Round 5 (API-F02): `Local Fix` — implementation, for CR-006. Failure origin: a
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 5, CRR-005, failure-origin for API-F02 → CR-006). Round 4 (CRR-004) passed CR-005
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass` (round 6, CRR-006; CR-006 resolved). Round 5 (CRR-005) failure-origin result was a Local Fix
+- Review Entry Point: `Implementation Review` (targeted)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.8/10; category 11 = 8 (CR-006), all others 10. Round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
+- Score: 10/10, every category 10. Round 5: 9.8; round 4: 10; round 3: 9.8; round 2: 10; round 1: 9.5.
 - Failure Origin (round 5, API-F02): implementation gate/packaging defect: baseline not shrunk after lower counts (CR-006), with a minor review gap. Round 3 (API-F01): CR-005, fixed in round 4
-- Recommended Recipient: `/implementation_engineer`
+- Recommended Recipient: API/E2E; informational note to `/implementation_engineer`
 - Notes: the parser, both placement paths, DEC-010 routing bypass, strict facts/settings check, peer and existing-run results, discovery reads, persistence/DTO and the card match the design and requirements; the result list, the card and Settings now share one source rule; settings refusals name the failing field.
