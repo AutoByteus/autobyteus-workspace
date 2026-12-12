@@ -1,0 +1,48 @@
+{
+  "started": "2026-12-12T04:24:12.312Z",
+  "host": {
+    "uid": 1000,
+    "cpus": 8,
+    "memGiB": 30
+  },
+  "steps": [
+    {
+      "step": "socket path length (Linux limit 108)",
+      "outcome": "pass",
+      "bytes": 63
+    },
+    {
+      "step": "prerequisites",
+      "outcome": "info",
+      "status": {
+        "ready": false,
+        "message": "Stopped: starts when an agent creates a computer"
+      }
+    },
+    {
+      "step": "UC-001 install (pins checked, VM created, Docker provisioned offline, VM stopped)",
+      "outcome": "pass",
+      "seconds": 190.811
+    },
+    {
+      "step": "status after install",
+      "outcome": "info",
+      "ready": true,
+      "message": "Stopped: starts when an agent creates a computer"
+    },
+    {
+      "step": "disk after install",
+      "outcome": "info",
+      "du": [
+        "1,1G\t/home/ryan-ai/hdd_drive/ab27/p2b/ce",
+        "1,2G\t/home/ryan-ai/hdd_drive/ab27/p2b/vm"
+      ]
+    },
+    {
+      "step": "walk aborted",
+      "outcome": "fail",
+      "error": "Error: time=\"2026-12-12T05:27:23+01:00\" level=error msg=\"Instance \\\"c\\\" has configuration errors\" error=\"field `mounts[0].mountPoint` must not be a system path such as /etc or /usr\\nfield `mounts[4].mountPoint` must not be a system path such as /etc or /usr\" | time=\"2026-12-12T05:27:23+01:00\" level=fatal msg=\"instance \\\"c\\\" has configuration errors: field `mounts[0].mountPoint` must not be a system path such as /etc or /usr\\nfield `mounts[4].mountPoint` must not be a system path such as /etc or /usr\"\n    at Object.start (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/engine-part-linux.mjs:224:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async timed (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/walk-linux.mjs:29:67)\n    at async file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/p2b/walk-linux.mjs:63:18"
+    }
+  ],
+  "finished": "2026-12-12T04:27:23.215Z"
+}

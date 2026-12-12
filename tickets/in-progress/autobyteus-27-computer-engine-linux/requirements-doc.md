@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-002); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-003
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -148,6 +148,8 @@ Blocking findings cite a REQ/AC/UC here; new behavior is a Requirement Gap needi
 | ASM-003 | Lima's port forwarding and host loopback work under QEMU as under vz | REQ-001 | P-2b | Open |
 
 ## Decisions
+
+**SR-003 (2026-12-12):** the founder added "share any folder" (FR-1) and "create a folder and share it" as the main use case (FR-2), then moved both to the Mac team ("we do the task on the mac computer … they already worked on the computer feature"); see `folder-sharing-handoff-to-mac.md`. P-2b run 1 measured that Lima refuses `/home` and `/tmp` as mount points, so DEC-004's roots cannot stand as written; the folder mechanism (and with it DEC-004, DEC-008, REQ-005, AC-007) now waits for the Mac team's decision. This ticket keeps the Linux engine build.
 
 | ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
