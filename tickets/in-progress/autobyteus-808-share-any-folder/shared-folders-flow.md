@@ -32,20 +32,20 @@
 
 1. The user installs the Computer Engine in Settings → Extensions (as today).
 2. Once it is installed, the card shows **Shared folders**. From the first time the list is shown, or at the engine's first start, whichever comes first, core makes sure `~/AutoByteus-Shared` exists. If the folder is missing it creates it, empty; if it exists, its files are kept.
-3. The list shows AutoByteus-Shared at the top with **Open**, and below it a short hint: put files here, or make a folder with New shared folder, then tell your agent "Use my folder …".
+3. The list shows AutoByteus-Shared at the top with **Open**, and below it a short hint: put files or folders here, then tell your agent "Use my folder …".
 
 ### 2. The everyday way: AutoByteus-Shared (no restart, ever)
 
-1. **New shared folder** → the user types a name (for example "Invoices") → `~/AutoByteus-Shared/Invoices` is created and opened in Finder/Files. It is not listed (the founder: no subfolders in the list); it has AutoByteus-Shared's access.
+1. **Open** on AutoByteus-Shared → Finder/Files; the user makes folders or puts files in it. There is no "New shared folder" button (the founder: "What's the difference?"; DEC-028).
 2. A folder the user makes inside AutoByteus-Shared with Finder/Files, at any depth, is usable at once: the agent names it ("Use my folder Invoices"; core looks on the disk when asked) or gives its path. Nothing inside AutoByteus-Shared is listed; **Open** shows it in Finder/Files.
 3. Files dropped directly into AutoByteus-Shared are reachable as the whole folder.
 4. AutoByteus-Shared has one access, "Can read" by default, switchable to **Can read and change**. Everything inside it has that access. A change applies to computers created from then on.
 5. **It works at once, also while computers are running.** Running computers keep what they had.
 6. To stop sharing something inside AutoByteus-Shared, the user moves it out, or deletes it, in Finder/Files. AutoByteus-Shared's ⋯ says so.
 
-### 3. Any other folder: Add a folder you already have (one restart)
+### 3. Any other folder: Add folder (one restart)
 
-1. **Add a folder you already have** → the system folder picker → the folder is checked:
+1. **Add folder** → the system folder picker (its New Folder button makes a new one anywhere) → the folder is checked:
    - a refused place (the home folder itself, `~/.ssh` and other credential folders, `~/Library`, the AutoByteus data, system places) → a message with the reason, and nothing is added;
    - more than 10 added folders → refused (people add one or two; the Mac engine starts with up to 18 shares, 22 fail).
 2. The folder is listed with its own name (or a name the user gives when that one is used or invalid), "Can read".
