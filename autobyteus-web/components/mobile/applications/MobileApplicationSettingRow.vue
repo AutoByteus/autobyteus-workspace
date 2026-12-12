@@ -1,64 +1,93 @@
 <template>
-  <!-- autobyteus-781 (UIS-005, VIS-017, VIS-019): one of the application's settings in Configure, an h-14 row with the
-       label on the left and the value on the right. A key shows only its state, with a lock (DEC-017); every other setting
-       is edited here. -->
-  <div class="flex min-h-[3.5rem] items-center gap-3 border-b border-slate-100" :data-testid="`mobile-application-setting-${field.key}`">
-    <label :for="inputId" class="w-24 flex-shrink-0 text-[0.9375rem] leading-5 text-slate-500">{{ field.label }}</label>
-    <template v-if="field.kind === 'secret'">
-      <span :id="inputId" class="min-w-0 flex-1 text-right text-[0.9375rem] leading-5" :class="keyState === 'Saved' ? 'text-slate-600' : 'font-medium text-amber-700'" :data-testid="`mobile-application-key-state-${field.key}`">{{ keyState }}</span>
-      <Icon icon="heroicons:lock-closed-20-solid" class="h-4 w-4 flex-shrink-0 text-slate-300" role="img" aria-label="Changed on your computer" />
+  <!-- autobyteus-781 (UIS-005, DEC-017), autobyteus-789 (DC-P01..P04, REQ-013..017): one of the application's settings in
+       Configure, for every application. Every kind is the same row (MobileSettingRowShell) with the field's description
+       under it and the node's refusal there: text and number open a sheet with a field, a choice the choice sheet, a
+       multi-choice the check-box sheet; on/off is a switch; a key shows only its state, with a lock (DEC-017). -->
+  <MobileTextSheet
+    v-if="draft.kind === 'text' || draft.kind === 'number'"
+    :model-value="draft.value"
+    :kind="draft.kind"
+    :label="field.label"
+    :help="help"
+    :error="error"
+    :min="field.kind === 'number' ? field.min ?? null : null"
+    :max="field.kind === 'number' ? field.max ?? null : null"
+    :max-length="field.kind === 'text' ? field.maxLength : undefined"
+    :disabled="disabled"
+    :test-id="testId"
+    @update:model-value="emit('update:draft', { kind: draft.kind, value: $event })"
+  />
+  <MobileChoiceSheet
+    v-else-if="draft.kind === 'choice' && field.kind === 'choice'"
+    :model-value="draft.value"
+    :label="field.label"
+    :items="field.options.map((option) => ({ id: option.value, label: option.label }))"
+    :help="help"
+    :error="error"
+    :disabled="disabled"
+    :test-id="testId"
+    @update:model-value="emit('update:draft', { kind: 'choice', value: $event })"
+  />
+  <MobileMultiChoiceSheet
+    v-else-if="draft.kind === 'multiChoice' && field.kind === 'multiChoice'"
+    :model-value="draft.value"
+    :label="field.label"
+    :options="field.options"
+    :help="help"
+    :error="error"
+    :disabled="disabled"
+    :test-id="testId"
+    @update:model-value="emit('update:draft', { kind: 'multiChoice', value: $event })"
+  />
+  <MobileSettingRowShell
+    v-else-if="draft.kind === 'boolean'"
+    kind="switch"
+    :label="field.label"
+    :checked="draft.value === true"
+    :help="help"
+    :error="error"
+    :disabled="disabled"
+    :test-id="testId"
+    @toggle="emit('update:draft', { kind: 'boolean', value: $event })"
+  />
+  <MobileSettingRowShell
+    v-else
+    kind="static"
+    :label="field.label"
+    :value="keyState"
+    :value-tone="keyState === 'Saved' ? 'text-slate-600' : 'font-medium text-amber-700'"
+    :help="help"
+    :error="error"
+    :test-id="testId"
+  >
+    <template #trailing>
+      <Icon icon="heroicons:lock-closed-20-solid" class="h-5 w-5 flex-shrink-0 text-slate-300" role="img" aria-label="Changed on your computer" />
     </template>
-    <input
-      v-else-if="draft.kind === 'text'"
-      :id="inputId"
-      :value="draft.value"
-      type="text"
-      :class="INPUT"
-      placeholder="Enter"
-      :disabled="disabled"
-      @input="emit('update:draft', { kind: 'text', value: valueOf($event) })"
-    >
-    <input
-      v-else-if="draft.kind === 'number'"
-      :id="inputId"
-      :value="draft.value"
-      type="text"
-      inputmode="numeric"
-      :class="INPUT"
-      placeholder="Enter"
-      :disabled="disabled"
-      @input="onNumberInput"
-    >
-    <span v-else-if="draft.kind === 'boolean'" class="flex min-w-0 flex-1 justify-end">
-      <input :id="inputId" :checked="draft.value === true" type="checkbox" class="h-6 w-6 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500" :disabled="disabled" @change="emit('update:draft', { kind: 'boolean', value: ($event.target as HTMLInputElement).checked })">
-    </span>
-    <select v-else-if="draft.kind === 'choice' && field.kind === 'choice'" :id="inputId" :value="draft.value" :class="INPUT" :disabled="disabled" @change="emit('update:draft', { kind: 'choice', value: valueOf($event) })">
-      <option value="">Choose</option>
-      <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-    </select>
-    <select v-else-if="draft.kind === 'multiChoice' && field.kind === 'multiChoice'" :id="inputId" multiple :class="INPUT" :disabled="disabled" @change="onMultiChoice">
-      <option v-for="option in field.options" :key="option.value" :value="option.value" :selected="draft.value.includes(option.value)">{{ option.label }}</option>
-    </select>
-  </div>
+  </MobileSettingRowShell>
 </template>
 
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { computed } from 'vue';
 import type { ApplicationConfigurationFieldDeclaration, ApplicationConfigurationFieldState } from '@autobyteus/application-sdk-contracts';
+import MobileSettingRowShell from '~/components/mobile/MobileSettingRowShell.vue';
+import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
+import MobileMultiChoiceSheet from '~/components/mobile/newRun/MobileMultiChoiceSheet.vue';
+import MobileTextSheet from '~/components/mobile/newRun/MobileTextSheet.vue';
 import type { ApplicationConfigurationDraft } from '~/composables/useApplicationConfiguration';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   field: ApplicationConfigurationFieldDeclaration;
   state: ApplicationConfigurationFieldState | null;
   draft: ApplicationConfigurationDraft;
   disabled: boolean;
-}>();
+  /** The node's reason when Save refused this setting. */
+  error?: string;
+}>(), { error: '' });
 const emit = defineEmits<{ (event: 'update:draft', value: ApplicationConfigurationDraft): void }>();
 
-const INPUT = 'h-11 min-w-0 flex-1 truncate rounded-lg border-0 bg-transparent px-2 text-right text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-blue-700 focus:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500';
-const inputId = computed(() => `mobile-app-setting-${props.field.key}`);
-const valueOf = (event: Event): string => (event.target as HTMLInputElement | HTMLSelectElement).value;
+const testId = computed(() => `mobile-application-setting-${props.field.key}`);
+const help = computed(() => props.field.description ?? '');
 
 /** The desktop's words for a key: shown only (DEC-017). */
 const keyState = computed(() => {
@@ -66,16 +95,4 @@ const keyState = computed(() => {
   if (state === 'UNAVAILABLE') return 'Can’t be saved right now';
   return state === 'SET' ? 'Saved' : 'Not set';
 });
-
-/** A number setting takes digits only (the node checks the rest). */
-const onNumberInput = (event: Event): void => {
-  const input = event.target as HTMLInputElement;
-  const digits = input.value.replace(/[^\d]/g, '');
-  if (digits !== input.value) input.value = digits;
-  emit('update:draft', { kind: 'number', value: digits });
-};
-const onMultiChoice = (event: Event): void => {
-  const options = Array.from((event.target as HTMLSelectElement).selectedOptions).map((option) => option.value);
-  emit('update:draft', { kind: 'multiChoice', value: options });
-};
 </script>

@@ -35,7 +35,7 @@
           @update:llm-config="updateLlmConfig"
         />
         <div class="flex h-14 items-center gap-3 border-b border-slate-100" data-testid="mobile-launch-run-options-card">
-          <span id="mobile-run-auto-approve-label" class="flex-1 text-[0.9375rem] text-slate-500">Auto approve tools</span>
+          <span id="mobile-run-auto-approve-label" class="flex-1 text-[0.9375rem] leading-5 text-slate-700">Auto approve tools</span>
           <!-- The 56×32 track inside a 44px-tall hit area (QR-001). -->
           <button
             type="button"
