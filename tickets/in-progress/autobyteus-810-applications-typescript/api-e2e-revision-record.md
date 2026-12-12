@@ -10,6 +10,7 @@ The latest [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md
 | API-REV-001 | Code Reviewer, code-review-report CRR-002 Pass, round 1 | SR-007, ARCH-REV-003, IR-002, CRR-002 | N/A | Pass / 96% |
 | API-REV-002 | Code Reviewer, code-review-report CRR-004 Pass, round 2 | SR-008, ARCH-REV-004, IR-003, CRR-004 | Pass / 96% | Pass / 96% |
 | API-REV-003 | Delivery Engineer, release-deployment-report / delivery-revision-record DR-001, round 3 | DR-001 | Pass / 96% | Fail (API-10) |
+| API-REV-004 | Code Reviewer, code-review-report CRR-007 Pass of IR-004, round 4 | CRR-006, CR-003, IR-004, CRR-007 | Fail (API-10) | Pass / 96% |
 
 ## Revision Entries
 
@@ -95,3 +96,29 @@ None (API-10 is new; FU-006's resolution is in API-REV-002).
 - Recommended owner: implementation engineer (`Local Fix`), after the code reviewer's failure-origin review.
 - Remaining risks, blocked evidence, or untested scope: the release path stays blocked until the fix; then API/E2E reruns
   API-10, the devkit `test`, and `scripts/tests/test_check_licensing.py` if the script changes.
+
+### API-REV-004 — API-10 rerun on the fixed commit (CR-003)
+
+- Triggering role, report path, and round: `/code_reviewer`, [code-review-report.md](code-review-report.md) CRR-007 Pass; API/E2E round 4.
+- Triggering finding or case IDs: CR-003 (from CRR-006 of API-10), fixed by `df3d9a19ff`.
+- Related revision IDs: CRR-006, IR-004, CRR-007.
+- Why recorded: a completed round 4 result.
+- Coverage decisions or durable test paths changed: none by API/E2E; the implementation added two cases to
+  `scripts/tests/test_check_licensing.py` (reviewed in CRR-007).
+- Cases: API-10 rerun on a fresh clone of `f5827dd1cb`; API-R09 added (reuses IMP-19, IMP-20 on `df3d9a19ff`).
+- Commands, environment, fixture, or broader-validation delta: depth-1 fetch of the tip; the two checks and the licensing
+  unittest under `env -i`; the fixture-unchanged diff in the worktree.
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| API-10 round 3: `check_licensing.py` exit 1 on the starter-0.2.0 fixture `package.json` | Local Fix, implementation (CR-003) | fixed by `df3d9a19ff`: the fixture's folder in `MANIFEST_EXCLUDES`; the fixture unchanged | API-10 (round 4), API-R09 |
+
+- Canonical artifacts and sections updated: investigation (meta), report (Round, Cases, AC proof, result), progress log.
+- Prior result and confidence: `Fail` (API-10)
+- Current result and confidence: `Pass`, 96%
+- New or remaining failure IDs: none.
+- Recommended owner: —
+- Remaining risks, blocked evidence, or untested scope: unchanged from API-REV-002 (API-09 Step 0 after the 789 rebase;
+  AC-006 and AC-012 are delivery's; desktop source maps proven on macOS arm64 only).

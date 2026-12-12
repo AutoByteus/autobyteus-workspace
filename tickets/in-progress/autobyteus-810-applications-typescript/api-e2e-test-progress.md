@@ -30,3 +30,5 @@
 | 2026-12-12 17:18 | API-03L | Completed | Pass | Linux arm64 container: test:engine-config 33/33; before-Enter case alone 3/3 |
 | 2026-12-12 17:19 | — | Cleanup | Done | round 2: container removed (--rm), /private/tmp/ab810-api2 removed; monitors stopped |
 | 2026-12-12 17:30 | API-10 | Completed | Fail | fresh tip 0f47bbb266: check_licensing exit 1 (starter-0.2.0 fixture package.json, license missing); base a8d348cd22 exit 0; hygiene exit 0 on both |
+| 2026-12-12 17:39 | API-10 | Started | | round 4 rerun on a fresh clone of the tip (fix df3d9a19ff) |
+| 2026-12-12 17:42 | API-10 | Completed | Pass | fresh clone of f5827dd1cb: hygiene 0, licensing 0, test_check_licensing 14 OK; fixture unchanged |

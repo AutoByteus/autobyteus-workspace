@@ -18,9 +18,9 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Delivery Revision Record: N/A (first API/E2E round)
 - API/E2E Revision Record: [api-e2e-revision-record.md](api-e2e-revision-record.md)
-- Current API/E2E Revision ID: `API-REV-003`
-- Current Investigation Round: 3
-- Trigger: round 3, delivery DR-001: the pre-tag licensing check fails on the branch tip `0f47bbb266`; round 2, code review CRR-004 Pass of IR-003 (SR-008: REQ-015 / AC-013, D-10, test-only `e0dd1a4823`); round 1, CRR-002 Pass
+- Current API/E2E Revision ID: `API-REV-004`
+- Current Investigation Round: 4
+- Trigger: round 4, CRR-007 Pass of IR-004 (CR-003 fix `df3d9a19ff`, option (b)): rerun API-10 fresh, reuse IMP-19/IMP-20 (API-R09); round 3, delivery DR-001: the pre-tag licensing check fails on the branch tip `0f47bbb266`; round 2, code review CRR-004 Pass of IR-003 (SR-008: REQ-015 / AC-013, D-10, test-only `e0dd1a4823`); round 1, CRR-002 Pass
 - Prior Investigation Reviewed: round 1 (this file, API-REV-001)
 - Latest Authoritative Investigation: this file
 
