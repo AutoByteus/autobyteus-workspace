@@ -83,7 +83,12 @@
    - agents in the user's own conversations may use kept computers. Applications' agents may not;
    - no agent deletes, renames or changes a kept computer.
 7. **With AutoByteus inside:** after AutoByteus updates, the computer's next start runs the new version, with its data kept.
-8. **An engine Update that changes its parts (a new Lima, Ubuntu or Docker), or Remove,** deletes the engine's virtual machine, and with it every kept computer (DEC-022, for the founder). Recommended: the app warns first and names the kept computers that would be lost; their workspace folders stay. Carrying them over comes later.
+8. **Updates:**
+   - the card shows "Update available" with the new version and what it changes, as extensions already do;
+   - the user decides when;
+   - updating keeps the engine and every kept computer (a new Lima: only the program is replaced; a new Docker: replaced inside and restarted; a new Ubuntu: only for new installs);
+   - when a step cannot be done automatically, the card shows the steps;
+   - **Remove** asks first and names the kept computers that go with it.
 9. **The restart for a new folder** now closes only the agents' temporary computers. Kept computers stop and come back Stopped.
 
 ### 8. Other states

@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Draft` → `Ready for Approval` once the founder has read the flow. Needs the founder: DEC-018, DEC-004's flow, DEC-012's details, DEC-016, DEC-022 (kept computers and an engine Update).
+- Status: `Draft` → `Ready for Approval` once the founder has read the flow. Needs the founder: DEC-018, DEC-004's flow, DEC-012's details, DEC-016.
 - Current solution revision ID: `SR-006`
 - Package identifier: `autobyteus-808-share-any-folder`
 - Request / ticket: Project Task autobyteus-808 (project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
@@ -151,12 +151,13 @@ As the template.
 | REQ-016 | Up to 10 added folders besides `~/AutoByteus-Shared`. The 11th is refused with a plain message. | UC-003 | Must | Each added folder is one device of the VM. People add one or two (the founder: "no human being will just bother … to put 50"). | Mac P-1b: 18 shares start (8.2 s); 22 do not start (vz). 10 added + AutoByteus-Shared + the computers folder = 12, safely under 18. | DEC-017 |
 | REQ-018 | The Computer Engine's page lists every computer of this node with its kind, owner, folders and state, and offers Open, Start/Stop (kept) and Close (temporary). | UC-015 | Must | FR-6; also lets the user close computers instead of waiting for "Later" | `listComputers` exists | DEC-019 |
 | REQ-019 | "New computer" creates a kept computer: name (1–40 characters, unique), kind (Plain / With AutoByteus inside), folders from the Shared folders list. | UC-016 | Must | FR-6 | today's create path (`computer-manager.ts:107`) | DEC-019 |
-| REQ-020 | A kept computer keeps its logins, files and setup when it stops, when the engine stops or restarts, when AutoByteus quits or restarts, when its folders change and when AutoByteus is updated. It goes only when the user deletes it, or as DEC-022 decides for an engine Update that changes the engine's pinned parts, or Remove. | UC-017, UC-020, UC-022 | Must | FR-6 "kept until the user deletes it" | Linux PTM: Docker data is on the VM's persistent disk; containers come back Exited at the next start. A change of binds needs the container recreated (fact a). | DEC-020, DEC-022 |
+| REQ-020 | A kept computer keeps its logins, files and setup when it stops, when the engine stops or restarts, when AutoByteus quits or restarts, when its folders change and when AutoByteus is updated. It goes only when the user deletes it, or when the user removes the Computer Engine (asked first, naming the kept computers). An engine Update keeps it (REQ-026). | UC-017, UC-020, UC-022 | Must | FR-6 "kept until the user deletes it" | Linux PTM: Docker data is on the VM's persistent disk; containers come back Exited at the next start. A change of binds needs the container recreated (fact a). | DEC-020, DEC-022 |
 | REQ-021 | Limits: at most 4 computers running at a time (as today, 6 GB / 4 CPUs each); at most 4 kept computers. A running kept computer unused for 30 minutes is stopped, not deleted. | UC-016, UC-017 | Must | memory; today's limit and idle time | `COMPUTER_LIMITS` | DEC-020 |
 | REQ-022 | Agents: a new tool lists the computers the agent may use (its own temporary ones and the user's kept ones), and `run_in_computer` and the desktop tools accept a kept computer by name. Agents of the user's own conversations may use kept computers. Applications' agents may not. No agent deletes, renames or changes a kept computer. | UC-018 | Must | FR-6 | today `requireOwned` limits a run to its own computers | DEC-021 |
 | REQ-023 | "Keep" turns a temporary computer into a kept one, without restarting it. | UC-019 | Should | FR-6 | — | DEC-019 |
 | REQ-024 | Quitting or restarting AutoByteus stops running kept computers safely before the engine stops. Quitting may take up to 15 s longer while kept computers run. Today the engine is stopped by force after 3 s (fact b). | UC-017 | Must | kept state must not be damaged | Linux: graceful stop ≈ 15 s; Docker's shutdown wait is 1 s | DEC-023 |
 | REQ-025 | A kept computer with AutoByteus inside runs this node's release; after AutoByteus updates, its next start uses the new release and keeps its data. | UC-022 | Must | DESIGN rule 9 | — | DEC-020 |
+| REQ-026 | The Computer Engine updates in place, only when the user chooses. The card already shows "Update available" with the new version (today's extension catalog), and says what the update changes. Updating keeps the virtual machine, its kept computers and its images. A new Lima replaces only the program on the computer. A new Docker is replaced inside the VM and restarted. A new Ubuntu applies only to new installs: an existing engine keeps its system. When a step cannot be done automatically, the card shows the user what to do, step by step. | UC-017 | Must | The founder: "it's up to the user whether they want to update … you provide functionality to detect the new versions … I don't know if it can be done automatically. That's best. But if it cannot … put the instruction on the extension UI itself." | The card's update detection exists (`ExtensionCard.vue:17-39`). The in-place update is unmeasured: to measure on a real VM, old pins → new pins, with a kept computer. | DEC-022 | Kept computers and an engine Update | Founder: "kept until the user deletes it" | Today's package deletes and recreates the VM when a pinned part changes (Linux PTM, fact c): a choice made in 770 when computers were temporary, not a necessity. The founder (2026-12-12): "Really? The engine has to be rebuilt? Why?"; then: "it's up to the user whether they want to just update or not … provide functionality to detect the new versions … if it can be done automatically. That's best. But if it cannot … put the instruction on the extension UI itself." | Update in place, on the user's choice (REQ-026); never delete the VM in an Update; Remove asks first. Updating the Linux system inside the engine (security updates) is follow-up FU-808-03. | Founder | Decided |
 
 ## Acceptance Criteria
 
@@ -188,7 +189,7 @@ As the template.
 | AC-024 | REQ-023 | UC-019 | An agent's temporary computer, then "Keep" | It stays after the conversation ends and after 30 minutes unused, and after an engine restart | — | server tests; Mac run |
 | AC-025 | REQ-024 | UC-017 | "Research" running; quit AutoByteus | Its container stopped normally before the VM; at the next start its files and login are intact | — | real VM, Mac |
 | AC-026 | REQ-025 | UC-022 | A kept computer with AutoByteus inside; the node's release changes | At its next start its node reports the new release; its agents and data are there | — | server tests; Mac run with two local images |
-| AC-027 | REQ-020 | UC-017 | An engine Update that changes a pinned part, and Remove | As DEC-022 decides: the user is told first which kept computers are lost (or they are carried over) | — | server and UI tests |
+| AC-027 | REQ-020, REQ-026 | UC-017 | A kept computer with a login and a file; the user updates the engine from a test package with older Lima and Docker pins to the current ones. Separately, Remove. | After the Update: the same VM, the computer starts with its login and file, and Lima and Docker report the new versions. Remove asks first, naming the kept computer. | An update step that cannot run automatically → the card shows the steps; nothing is deleted | real VM, Mac; package tests |
 
 Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the install, on the final package) with the founder's word, before any merge into personal.
 
@@ -293,6 +294,7 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 | REQ-023 | UC-019 | AC-024 |
 | REQ-024 | UC-017 | AC-025 |
 | REQ-025 | UC-022 | AC-026 |
+| REQ-026 | UC-017 | AC-027 |
 
 ## Architecture Phase Input
 
@@ -305,7 +307,7 @@ Release gate (PM condition 5): the Mac rerun on this Mac (CEL-03, CMP, the insta
 - Kept computers (facts from the Linux PTM, package ac4ed3d, P-2b/P-2c; both OS):
   - (a) bind mounts are fixed when a container is created; a changed folder (new mount point, or removed) leaves an empty directory at the old path, so `docker start` would show an empty folder. A change to a kept computer's folders means recreating its container, with its state kept outside the container's own layer. The computers folder's place in the VM must stay stable.
   - (b) the node's stop is usually a forced VM stop (3 s graceful, then `limactl stop --force`, within core's 5 s), so kept computers would rely on crash recovery (DEC-023).
-  - (c) the VM's disk is deleted by: Install after an unfinished install, an Update whose pins differ, a failed set-up, and Remove. Off, and an Update with the same pins, keep it (DEC-022).
+  - (c) the VM's disk is deleted today by: Install after an unfinished install, an Update whose pins differ, a failed set-up, and Remove. Off, and an Update with the same pins, keep it. DEC-022: an Update must no longer delete it (REQ-026). This is a package change, on both OS.
   - (d) the VM's memory and CPUs are recomputed at each start; per-container limits stay.
   - The removals are core's: `sweepAtStart`, `removeLeftovers` and the idle sweep must spare kept computers; containers come back Exited and core starts them; a kept computer's node peer must survive the start sweep.
 - "Restart now" = stop and start through the existing engine queue, with the computers' removal (reason as at any engine stop).
