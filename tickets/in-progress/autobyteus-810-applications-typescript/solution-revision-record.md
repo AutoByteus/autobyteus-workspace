@@ -10,6 +10,8 @@
 | SR-004 | Design (+ evidence; DEC-008, DEC-009 within direction) | Architecture design after SR-003 approval | A-01..A-16, P1..P7 | Approved (requirements); design N/A | Requirements Approved; design Ready | UC-001..UC-010 (design); UC-004 (DEC-008), UC-005 (DEC-009) | `design-spec.md` Ready; Large / High; to architecture review |
 | SR-005 | Design (review revision) | Architecture review ARCH-REV-001 (Fail, Design Impact) | AR-001..AR-004 | Design Ready (SR-004) | Design Ready (SR-005) | UC-001, UC-004, UC-005, UC-008, UC-009 (design only) | Examples' clean-start type check decided; derived consumers, edges, required echo, spine attachments fixed; back to architecture review |
 | SR-006 | Requirements (+ design delivery step) | The founder: "this tickets were need to do releases" | N/A | Approved (SR-003) | Approved (SR-006) | UC-011, REQ-014, AC-012, DEC-005, DEC-010 | Releases in scope: AutoByteus release, then npm publication of the four packages |
+| SR-007 | Design (code-review revision) | Code review CRR-001 (Fail: CR-001 Design Impact, CR-002 Local Fix) | CR-001, CR-002 | Design Ready (SR-006) | Design Ready (SR-007) | UC-008 (settings nullability), UC-003 (declarations in `dev`) | Declared settings values `\| null`; declarations refreshed on every `dev` change; Case 24 extended; back to architecture review |
+| SR-008 | Requirements + design (test-only addition) | Urgent follow-up FU-006 (API/E2E, API-03); the requester's request to fix it here | FU-006 | Approved SR-006 / Design Ready (SR-007) | Approved SR-008 / Design Ready (SR-008) | — (test harness); REQ-015, AC-013 | Engine-config terminal test driver: an empty `send` writes nothing (D-10, DEC-011, A-20); to architecture review |
 
 ## Revision Entries
 
@@ -111,3 +113,35 @@
 - Classification: unchanged, Large / High
 - Handoff: the implementation engineer, which holds the package, is told the requirements basis is now SR-006, so its handoff carries it to delivery. The Task gets a comment for the PM
 - Next action: implementation (after 789's SDK merge), then delivery with step 9
+
+### SR-007 — Design revision for code review CRR-001
+
+- Phase and classification: Design, `Design Impact` (CR-001) plus a design-specified behavior behind the Local Fix (CR-002); no requirement change
+- Trigger: `code-review-report.md` CRR-001 (IR-001, commits 7042a9ea91..df06fa4152): Fail
+- Prior status: design `Ready` (SR-006) → current: design `Ready` (SR-007)
+- Changes:
+  - CR-001: SR-004 typed a declared setting with a `default` as non-null, from the declaration's shape. The host's `readForBackend` answers `null` for any saved value that no longer satisfies the declaration, default or not (A-19, verified at `application-configuration-service.ts:147, 262-272`). Every declared non-secret value is now typed `<type> | null`. The contracts comment, the backend SDK README and the declared type test follow, and the guide shows the null check. The host is unchanged (Scope Guardrail). Making the host fall back to the default was rejected here: it changes host behavior and the guide, and would need its own decision. AC-009 still holds (undeclared key and wrong type are errors).
+  - CR-002: the design itself said "rewrite the declarations on an `application.json` change". The watcher keeps only the latest pending path, so that change can be missed. The declarations are now refreshed on every watched change; the writer writes only when the content differs.
+  - `docs/design-cases.md` Case 24 extended with this ticket (a type that promises a value derived from the declaration, not from the code that produces the value).
+- Intended behavior changed: No (AC-009's checks unchanged; nullability now matches the documented host behavior)
+- Classification: unchanged, Large / High
+- Handoff: `/architecture_reviewer` (Architecture Design Complete, Large / High)
+- Next action: architecture review of SR-007, then implementation rework (CR-001 per design, CR-002 local fix) and code review again
+
+- Review result (informational, recorded 2026-12-12): ARCH-REV-003 **Pass** on SR-007 (with SR-006's UC-011 and step 9), 10/10, no open findings. The reviewer handed off to `/implementation_engineer` for IR-001's rework. The Solution Designer does not forward it again.
+
+### SR-008 — FU-006 taken into the ticket (test-only)
+
+- Phase and classification: Requirements and design, a test-only scope addition within the request's direction; no product behavior changes
+- Trigger: API/E2E's urgent follow-up FU-006 (`evidence/api-e2e/API-03-engine-config.log`: the case "a bare Escape key before Enter: the line still ends there" fails 3/3 alone on macOS arm64, and the same on base `a8d348cd22`), sent to `/project_task_manager` on 2026-12-12. The PM answered: "FIX IT INSIDE autobyteus-810 as a small, test-only item if you agree it adds no product risk (note it in the delivery record as outside the approved requirements, no change to the product code)"; FU-001..FU-008 otherwise become one bundle ticket when 810 leaves the team
+- Prior status: requirements `Approved` (SR-006), design `Ready` (SR-007) → current: requirements `Approved` (SR-008), design `Ready` (SR-008)
+- Investigation: A-20. The PTY driver (`application-config-terminal.test.mjs:71`) writes every step's `send`, also `''`. That case's last step waits for the saved line, which the command prints just before it exits; the empty write then hits a terminal whose child has exited. A probe on this host (`/tmp/ab810-fu006`, macOS 26.5.2 arm64) shows `os.write` of `b''` and of `b'x'` both raise errno 5 after the child exits
+- Changes: REQ-015, AC-013, DEC-011 (requirements: in scope as test-only, the remaining follow-ups listed out of scope); D-10, A-20, a change-inventory row, a sequence note and a Design Walk row (design)
+- Decision: skip the write when the step has no `hex` and an empty `send`. Rejected: ignoring EIO on every step write, which would hide a command that exits before reading input a case types
+- Intended behavior changed: No product behavior. The requirements gain a test-harness requirement at the requester's request; the Solution Designer approves it within the direction (DEC-011)
+- Delivery note: the delivery record lists D-10 as a test-only change outside the product requirements (PM's request)
+- Classification: cumulative package unchanged, Large / High; the SR-008 delta alone is Small / Low (one test file)
+- Handoff: `/architecture_reviewer` (configured route for a revised Large / High package); then implementation, code review, API/E2E rerun of API-03 and delivery
+- Next action: architecture review of SR-008
+
+- Review result (informational, recorded 2026-12-12): ARCH-REV-004 **Pass** on SR-008, 10/10, no open findings (A-20 reproduced by the reviewer; the step at test line 290 is the only empty `send` without `hex`). The reviewer handed off to `/implementation_engineer`; the Solution Designer does not forward it again.

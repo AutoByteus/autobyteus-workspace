@@ -2,13 +2,14 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (requirements: the releases are in scope, REQ-014 / UC-011 / AC-012; the design adds only the delivery step 9. SR-005 passed architecture review ARCH-REV-002; SR-004 was the first design)
+- Current solution revision ID: `SR-008` (test-only addition: FU-006, the engine-config terminal test driver, D-10, at the requester's request. SR-007 was the design revision after code review CRR-001: CR-001, settings values are `| null`; CR-002, declarations refreshed on every `dev` change. SR-006: releases in scope; SR-005 passed ARCH-REV-002; SR-004 was the first design)
 - Approved requirements baseline: SR-006 (UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012; SR-006 by the founder: "this tickets were need to do releases"), approved by the founder in this conversation on 2026-12-12 ([requirements-doc.md](requirements-doc.md), Document Status). SR-004 adds DEC-008 and DEC-009, two solution details within that direction that the Solution Designer decided. Neither changes approved intent.
 - Behavior-defining supplements: [typescript-for-applications-report.md](typescript-for-applications-report.md) (SR-001, the basis of DEC-001).
 - User approval of the design: `Not required`. Neither the Task nor the founder asked to approve the design. The AutoByteus release and the npm publication are part of this ticket (founder, SR-006; DEC-010); the release kind (beta or stable) is the founder's choice at verification (RELEASE.md § Release Decision).
-- Design status: `Ready` (SR-005, revised for ARCH-REV-001)
-- Canonical investigation notes: [investigation-notes.md](investigation-notes.md) (E-01..E-14 report evidence; A-01..A-18 architecture evidence; P1..P7 prototypes)
+- Design status: `Ready` (SR-008; SR-007 revised for CRR-001)
+- Canonical investigation notes: [investigation-notes.md](investigation-notes.md) (E-01..E-14 report evidence; A-01..A-20 architecture evidence; P1..P7 prototypes)
 - Architecture review basis: [design-review-report.md](design-review-report.md) ARCH-REV-001 (Fail, Design Impact: AR-001 Medium; AR-002, AR-003, AR-004 Low). Each is resolved in this revision; see the Design Walk rows marked SR-005
+- Latest architecture review: ARCH-REV-003 **Pass** on SR-007 (and SR-006's UC-011 and delivery step 9), 10/10, no open findings ([design-review-report.md](design-review-report.md)). ARCH-REV-002 passed SR-005. ARCH-REV-004 **Pass** on SR-008 (test-only D-10), 10/10, no open findings.
 - Authorities read on 2026-12-12: `references/design-principles.md` (in full); repository `DESIGN.md` (in full; rules 9, 11, 12 and 13 apply here); `AGENTS.md`; `TESTING.md` (rules 1, 2 and 13, and the SDK and in-repository application rows); `references/design-examples.md` (section headings checked; no example is close to a developer-toolchain change, so none is used).
 - Conflicts between the project's design principles and the general ones: none.
 
@@ -76,6 +77,8 @@ The canonical log is in [investigation-notes.md](investigation-notes.md) under A
 | A-15 base | `git log origin/personal` @ `a8d348cd22` (2026-12-12) | autobyteus-789 is not merged yet | Implementation starts after 789's SDK merge (DEC-005) | Timing |
 | A-17 example apps on a fresh clone | `TESTING.md:53` (in-repository applications); `autobyteus-server-ts/scripts/integration-test-prerequisites.mjs:36-53` | The `autobyteus-app` bin links only after the devkit is built and `pnpm install --frozen-lockfile --offline` runs again. The integration prerequisites pack Brief Studio with `node <devkit>/dist/cli.js pack`, after building the server (with contracts and backend SDK), the frontend SDK and the devkit | The examples keep the starter's `autobyteus-app` scripts; their gate's precondition is TESTING.md's order (AR-001). The integration prerequisites now type-check Brief Studio when they pack (AR-002) | — |
 | A-18 server programs and builders | server tests `brief-agent-tool.test.ts:6`, `brief-artifact-startup-catchup.test.ts:11` compile `applications/brief-studio/backend-src/index.ts` → `agent-tools/get-brief-context.ts` as production code (`scripts/typecheck.mjs` `isTestFile`); launcher/runtime builder constructed in `tests/integration/application-backend/application-engine-test-runtime.ts:25`, `tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts:25`, `tests/unit/application-orchestration/application-run-control-service.test.ts:245`, `tests/unit/application-platform/application-platform-runtime-isolation.test.ts:105,254` | The server program has no `.autobyteus/types`; five test builders construct the wiring this change extends | Untyped-resolution invariant for example backend code (AR-002); required `workerStderrEcho` in every builder (AR-003) | — |
+| A-19 what the backend reads for a setting (code review CRR-001, CR-001) | `autobyteus-server-ts/src/application-platform/configuration/application-configuration-service.ts:141-150` (`readForBackend`: `values[key] = state.issue ? null : state.value`), `:256-285` (`valueState`: a saved value is returned with its issue, and the default is used only when nothing is saved); `docs/custom-application-development.md:476`; contracts `application-configuration.ts:140-142` ("null = no valid value") | A field with a `default` is still `null` when its saved value no longer satisfies the declaration (an app update changed a `choice`'s options or a `number`'s limits). SR-004's "default → non-null" followed the declaration's shape, not this reader. P6's `const max: number = values.maxLeads` asserted the wrong type | Every declared non-secret value is typed `<its type> \| null` (D-3) | — |
+| A-20 PTY write after exit (FU-006) | devkit `tests/application-config-terminal.test.mjs:71`, `:287-291`; probe `/tmp/ab810-fu006` | On macOS any write to the pseudo-terminal after its child exited raises EIO. The bare-Escape-before-Enter case's last step is a wait with `send: ''`, written after the command exited | An empty `send` writes nothing (D-10) | — |
 | A-16 bundle manifest | `ts-probe/dist/.../backend/bundle.json` | `sdkCompatibility.backendDefinitionContractVersion` and `frontendSdkContractVersion` are written by the devkit | `requires` is read from the packed manifest and bundle, as the listing repository checks (A-08) | — |
 
 ## Intended Change
@@ -104,6 +107,7 @@ The design decisions, with the report's gap numbers:
 | D-7 | `@autobyteus/application-backend-sdk/testing` with `createTestHandlerContext`; starter `test` script with an example test | G8 | REQ-012 |
 | D-8 | `release`: `x.y.z` version from `package.json`, type check, pack without maps, C-2 package file, sha256, printed listing entry | G9 | REQ-013 |
 | D-9 | The example apps' frontend tests move from the server into the apps | — | REQ-007 (DEC-009) |
+| D-10 | Test-only (SR-008): the engine-config terminal test driver writes a step's input only when it has some (`hex`, or a non-empty `send`); an empty `send` is a wait. The driver's doc comment says so. A non-empty write after the command exited still fails the run, as today | FU-006 | REQ-015 (DEC-011) |
 
 ## Change Scope (Mandatory)
 
@@ -112,7 +116,7 @@ The design decisions, with the report's gap numbers:
   - Areas: the contracts' handler, context, configuration and new call and declared-type types; the backend SDK (declarations, `defineApplication`, `./testing`); the frontend SDK (typed client generics); the devkit (type-check area, config loading, source maps, `typecheck`, `pack`, `dev`, `release`, `create`); the server worker (source maps, stack reporting, stderr echo wiring); the starter template; the three example apps; verify-packed; the architecture test; docs.
 - Derived consumers (Principle 14):
   - *Config file name*: the loader, the watcher, the messages in `standalone-development-session.ts:49` and `commands/start.ts:30`, and the architecture test (A-10). All of them read it through the one resolver, or accept both names in the test.
-  - *`application.json` `agentTools` / `configurationFields`*: the generated declarations file is a derived view. It is regenerated at `create`, `typecheck`, `pack`, `release`, `dev` start and on every `application.json` change during `dev`. Writing it is the only owner.
+  - *`application.json` `agentTools` / `configurationFields`*: the generated declarations file is a derived view. It is regenerated at `create`, `typecheck`, `pack`, `release`, `dev` start and on every watched change during `dev`, whatever the changed path (the watcher keeps only the latest pending path, `application-project-watch.ts:81-82`, so an `application.json` save can reach the session as another path; the writer writes only when the content differs, so refreshing on every change costs one file read). Writing it is the only owner.
   - *`ApplicationClient`*: `computer-screen.ts` and 789's agent-chat entry must accept a typed client (type test).
   - *Handler types*: the server's backend host keeps the untyped defaults (no change).
   - *Server type baseline*: the five moved tests leave `typecheck-baseline.json`.
@@ -126,7 +130,8 @@ The design decisions, with the report's gap numbers:
   - The Studio host's terminal: Studio-hosted `dev` reports stacks in the worker log (DEC-008).
   - The size of the frontend bundle (FU-001) and the whole-engine restart in `dev` (FU-002).
   - The remaining server tests that import example *backend* code (`socratic-lesson-target-address`, the brief agent-tool tests). They already import `.ts` and do not change.
-- Follow-ups: FU-001 and FU-002 (already sent to the PM on 2026-12-12). Nothing new.
+- Test-only (SR-008, D-10): the devkit's `tests/application-config-terminal.test.mjs` PTY driver. No product file, no other test file.
+- Follow-ups: FU-001 and FU-002 (already sent to the PM on 2026-12-12). Nothing new. Later rows are in [follow-ups.md](follow-ups.md); FU-006 was taken into this ticket (SR-008).
 
 ## Terminology
 
@@ -141,7 +146,7 @@ The design decisions, with the report's gap numbers:
 | --- | --- | --- | --- | --- |
 | UC-001 | New | `autobyteus-app create` copies the template (no tsconfig). `pnpm build` → `runPackCommand` → `packApplicationProject` (no check; E-02). `npx tsc` prints help (E-01) | `create` → materialize (with the tsconfig layout) → declarations writer (DS-009). `pnpm typecheck` → `runTypecheckCommand` → `runProjectTypeCheck` (refreshes the declarations, then `tsc -b`). `pnpm build` → `runPackCommand` → `runProjectTypeCheck` when `tsconfig.json` exists → `packApplicationProject` | DS-009, DS-001, DS-002 |
 | UC-002 | New | Handler typed `(input: unknown)` only (E-04). Page `backend.query(string, unknown): Promise<unknown>` (E-05) | Handler declares its input; `defineApplication` keeps it. Page: `startApplication<typeof backend>` → `ApplicationClient<D>` typed calls. Runtime unchanged | DS-003 (type level) |
-| UC-003 | Changed | `dev` → watch → atomic pack → engine restart; no type errors (E-09) | Same reload path, plus a `tsc -b --watch` child started with the session that prints type errors, never blocks the reload, and stops with the session. `application.json` change → declarations rewritten → watch rechecks | DS-004 |
+| UC-003 | Changed | `dev` → watch → atomic pack → engine restart; no type errors (E-09) | Same reload path, plus a `tsc -b --watch` child started with the session that prints type errors, never blocks the reload, and stops with the session. every watched change → declarations refreshed (written only when different) → watch rechecks | DS-004 |
 | UC-004 | Changed | Handler throws → worker catch → `respondError(message)`. No stack anywhere (E-07, E-08) | `dev` packs with inline source maps. The worker enables source maps at start; on a request error it writes the method and stack to stderr (redacted), still answering message-only. The supervisor appends to the worker log and, in the standalone host, echoes to the host's stderr, which is the `dev`/`start` terminal. Studio host (Studio `dev` and Studio-installed apps): worker log only (DEC-008). `start` runs the same standalone host, so it echoes too (its package has maps only when packed with `--source-maps`) | DS-004, DS-005 |
 | UC-005 | Changed | Brief Studio and Socratic frontends are JS, backend-only tsconfig. Computer Desk casts. Guide has no TS section | Examples on the starter's tsconfig layout with `typecheck` and `test`. Frontends TS, typed calls in Computer Desk, the app's own frontend tests moved into the app. Guide gets TypeScript and Release sections | DS-001, DS-007 |
 | UC-006 | New | Loader imports only `autobyteus-app.config.mjs` (E-10) | The config-file resolver finds `.ts` or `.mjs` (both: error naming both). A `.ts` file is bundled by esbuild to a temporary `.mjs` in the project root, imported, then removed | DS-006 |
@@ -193,6 +198,7 @@ The design decisions, with the report's gap numbers:
 | --- | --- | --- | --- | --- | --- |
 | Public SDK types | npm `.d.ts` of contracts and both SDKs → the developer's compiler | `ApplicationQueryHandler`, `ApplicationCommandHandler` | `(input: unknown, context) => unknown \| Promise<unknown>`, declared as a method (bivariant), so a handler may declare a narrower input | contracts | `defineApplication`, server backend host (untyped) |
 | | | `ApplicationHandlerContext<M>`, `ApplicationConfiguration<M>`, `ApplicationAgentToolHandlerMap<M>`, `ApplicationBackendDefinition<M>` | `M` = declared manifest shape. The default `undefined` gives exactly today's types | contracts | backend SDK (resolves `M`), server (default) |
+| | | `ApplicationDeclaredConfigurationValues<M>` | By declared key: `text` → `string`, `number` → `number`, `boolean` → `boolean`, `choice` → union of option values, `multiChoice` → array of them; **every value `\| null`**, with or without a `default`. `null` = no valid value: not set and no default, or a saved value that no longer satisfies the declaration (the host's `readForBackend`, A-19). Secrets are not in `values` | contracts | the developer's handlers |
 | | | `ApplicationDeclarations` (interface) | Empty. Augmented by the generated file with `{ manifest: <literal> }` | backend SDK | backend SDK resolution |
 | | | `ApplicationClient<D>`, `ApplicationBackendClient<D>`, `startApplication<D>`, `ApplicationBootstrappedContext<D>` | `D extends ApplicationBackendCalls` (`{ queries?, commands? }`). Names are `keyof`, input is the handler's first parameter (optional when it accepts `undefined`), result is `JsonSerialized<Awaited<R>>`. The default is today's `string` / `unknown` | frontend SDK (types), contracts (`JsonSerialized`, `ApplicationBackendCalls`) | the developer's page |
 | | | `createTestHandlerContext(parts)` (`./testing`) | Returns a context with only `parts` plus `requestContext: { applicationId: 'test-application' }`. Any other member throws `context.<key> is not part of this test context: pass it to createTestHandlerContext({ <key>: … }).` | backend SDK | the developer's tests |
@@ -226,6 +232,7 @@ The design decisions, with the report's gap numbers:
     }
     ```
   - Empty `agentTools`, no `configurationFields`: `manifest: {"agentTools":[]}`. Tool map `{}`, settings fall back to untyped.
+  - A `choice` field `region` with options `eu`, `us` and `default: "eu"`: `values.region` is `"eu" | "us" | null`. After an app update removes `us`, a saved `us` is read as `null`, so `values.region.toUpperCase()` is a type error and `values.region?.toUpperCase() ?? "EU"` is the form the guide shows.
   - Printed entry for the starter at `0.1.0`:
     ```json
     { "id": "<publisher>/my-app", "name": "My App", "description": "…", "publisher": "<publisher>",
@@ -241,7 +248,7 @@ The design decisions, with the report's gap numbers:
 | --- | --- | --- | --- | --- |
 | UC-002 | Handler declares input; page calls typed; typo, wrong field or missing input refused | `typeof backend` | — | Yes (P1, P6) |
 | UC-002 | Untyped handler or untyped client | defaults | — | Yes (P1 untyped default) |
-| UC-008 | Tool input typed (required, optional, enum, array). Undeclared tool handler refused. Settings typed (default → non-null, choice → union, multiChoice, secret keys) | declarations file | — | Yes (P2, P6) |
+| UC-008 | Tool input typed (required, optional, enum, array). Undeclared tool handler refused. Settings typed by key (choice → union, multiChoice → array of option values, secret keys); every non-secret value `\| null`, also with a `default` (A-19) | declarations file | — | Yes (P2, P6; SR-007 corrects the nullability) |
 | UC-008 | Declarations missing | — | — | Yes: untyped (P6 negative run) |
 | UC-009 | Test builds a partial context; missing part fails by name | `./testing` | — | Yes (P5) |
 | UC-010 | Archive unpacks under the server rule; sha matches | pack output | package file | Yes (P7) |
@@ -260,7 +267,7 @@ The design decisions, with the report's gap numbers:
 | Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary End-to-End | UC-001, UC-005, UC-007 | - | `autobyteus-app typecheck` / `pack` | type check result; package root | devkit commands | The type gate the founder asked for |
-| DS-002 | Bounded Local | UC-001, UC-003, UC-008, UC-010 | DS-009 at `writeApplicationDeclarations`; DS-001 and DS-008 at `runProjectTypeCheck`; DS-004 at `startProjectTypeCheckWatch` and at the watcher's `application.json` change | `application.json` | `.autobyteus/types/application-declarations.d.ts` | declarations writer | One writer for derived data |
+| DS-002 | Bounded Local | UC-001, UC-003, UC-008, UC-010 | DS-009 at `writeApplicationDeclarations`; DS-001 and DS-008 at `runProjectTypeCheck`; DS-004 at `startProjectTypeCheckWatch` and at every watched change | `application.json` | `.autobyteus/types/application-declarations.d.ts` | declarations writer | One writer for derived data |
 | DS-003 | Primary End-to-End (type level) | UC-002 | - | page `backend.query(name, input)` | handler's typed input / JSON-typed result | frontend SDK types ← contracts | End-to-end typing without runtime change |
 | DS-004 | Primary End-to-End | UC-003, UC-004 | - | `autobyteus-app dev` | reloaded app + type errors in terminal | dev session | The dev loop |
 | DS-005 | Return-Event | UC-004 | The worker entry's request catch, in whichever host runs the worker: DS-004 at `engine host` (standalone `dev`), the `start` command's engine host (`runStartCommand -> startEngineHost`, standalone), and Studio's application engine (Studio `dev`, Studio-installed apps) | handler throws | stack in terminal and worker log | worker entry, supervisor | Errors point at `.ts` |
@@ -285,7 +292,7 @@ The design decisions, with the report's gap numbers:
 - DS-001 typecheck: `CLI typecheck -> runTypecheckCommand -> runProjectTypeCheck -> [writeApplicationDeclarations] -> project's tsc -b`
 - DS-001 pack: `CLI pack -> runPackCommand -> runProjectTypeCheck (only when tsconfig.json exists; declarations, then tsc -b) -> packApplicationProject({ sourceMaps: --source-maps }) -> builders -> validate`
 - DS-003: `page: startApplication<typeof backend>(…) -> ApplicationBootstrappedContext<D>.applicationClient.backend.query<K>(name, input) -> (runtime, unchanged) transport -> host -> worker -> handler(input: Declared)`
-- DS-004: `CLI dev -> run{Standalone,Studio}DevelopmentSession -> startProjectTypeCheckWatch ([writeApplicationDeclarations], then tsc -b --watch) -> packApplicationProjectAtomically({ sourceMaps: true }) -> engine host -> watch: on change -> [application.json: writeApplicationDeclarations] -> repack -> restart`
+- DS-004: `CLI dev -> run{Standalone,Studio}DevelopmentSession -> startProjectTypeCheckWatch ([writeApplicationDeclarations], then tsc -b --watch) -> packApplicationProjectAtomically({ sourceMaps: true }) -> engine host -> watch: on any change -> writeApplicationDeclarations (writes only when different) -> repack -> restart`
 - `start` (passing through, the host side of UC-004): `CLI start -> runStartCommand -> startEngineHost (standalone host, workerStderrEcho = process.stderr) -> worker`
 - DS-007: `test (run by the developer's vitest) -> createTestHandlerContext({ storage }) -> handler(input, context) -> result | "context.<key> is not part of this test context"`
 - DS-008: `CLI release -> runReleaseCommand -> readReleaseVersion(package.json) -> runProjectTypeCheck (when tsconfig.json; declarations, then tsc -b) -> packApplicationProject({ sourceMaps: false }) -> writePackageFile(packageRoot, dist/<id>-<version>.tar.gz) -> buildListingEntry(packageRoot, version, file) -> print`
@@ -296,7 +303,7 @@ The design decisions, with the report's gap numbers:
 
 ## Bounded Local / Internal Spines (If Applicable)
 
-- DS-002, attached at DS-009 (`writeApplicationDeclarations` after materializing), at `runProjectTypeCheck` (DS-001, DS-008), at `startProjectTypeCheckWatch` and the watcher's `application.json` change (DS-004) (parent: the declarations writer): `read application.json -> pick agentTools, configurationFields -> render .d.ts -> compare with existing -> write when different`. It matters because one writer keeps the derived view exact; writing only on a difference keeps `tsc --watch` quiet.
+- DS-002, attached at DS-009 (`writeApplicationDeclarations` after materializing), at `runProjectTypeCheck` (DS-001, DS-008), at `startProjectTypeCheckWatch` and every watched change (DS-004) (parent: the declarations writer): `read application.json -> pick agentTools, configurationFields -> render .d.ts -> compare with existing -> write when different`. It matters because one writer keeps the derived view exact; writing only on a difference keeps `tsc --watch` quiet.
 - DS-006, attached at the `loadApplicationDevkitConfig` call of DS-001 (`packApplicationProject`), DS-004 (session state, watcher) and DS-008 (parent: the config loader): `resolveApplicationDevkitConfigFile(root) -> none | .mjs | .ts | both→error -> .mjs: import | .ts: esbuild bundle (packages external) -> write .autobyteus-app.config.<uuid>.mjs in root -> import -> remove (finally)`. It matters because there are two forms and one resolver, and a temporary file is needed so bare imports resolve (P4b).
 - Type-check watch lifecycle, attached at DS-004 `startProjectTypeCheckWatch` (parent: the dev session): `no tsconfig -> not started | no TypeScript -> print once, not started | writeApplicationDeclarations -> spawn tsc -b --watch --preserveWatchOutput -> prefix lines "[typecheck] " -> close(): kill`. Its owner keeps it off the reload path, so a type error never blocks a reload.
 
@@ -337,7 +344,7 @@ Project type-check watch (devkit src/type-check/project-type-check-watch.ts; pla
 Application declarations writer (devkit src/type-check/application-declarations-writer.ts; planned)
 - Decides: the file content (the backend SDK module name, the interface, the literal)
 - Holds or writes: <root>/.autobyteus/types/application-declarations.d.ts (only when the content differs)
-- Used by: DS-002, called by `runCreateCommand` (DS-009), `runProjectTypeCheck` (typecheck, pack, release), `startProjectTypeCheckWatch` (dev start) and the dev sessions on an application.json change
+- Used by: DS-002, called by `runCreateCommand` (DS-009), `runProjectTypeCheck` (typecheck, pack, release), `startProjectTypeCheckWatch` (dev start) and the dev sessions on every watched change
 - Does not own: manifest validation (package validator), the mapping types (contracts)
 
 Config loader (devkit src/config/load-application-devkit-config.ts; existing, modified)
@@ -465,7 +472,7 @@ The CLI (`cli.ts`) and each `commands/*.ts` are thin entries. The commands decid
 | devkit `type-check/project-type-check-watch.ts` | devkit `type-check/project-type-check.ts` (rule, TypeScript resolution), `type-check/application-declarations-writer.ts` | DS-004 | Allowed |
 | devkit `development/application-project-watch.ts` | devkit `config/load-application-devkit-config.ts` (`resolveApplicationDevkitConfigCandidatePaths`, `loadApplicationDevkitConfig`) | DS-004, DS-006 | Allowed (replaces today's `resolveApplicationDevkitConfigPath` import) |
 | devkit `type-check/*` | devkit `commands/*`, `development/*`, `package/*` | — | Forbidden (keeps `type-check/` a leaf; FU-003's cycles are not extended) |
-| devkit `development/*-development-session.ts` | `type-check/project-type-check-watch.ts`; `type-check/application-declarations-writer.ts` (application.json change) | DS-004 | Allowed |
+| devkit `development/*-development-session.ts` | `type-check/project-type-check-watch.ts`; `type-check/application-declarations-writer.ts` (every watched change) | DS-004 | Allowed |
 | devkit `commands/release.ts` | `release/package-file-writer.ts`, `release/listing-entry.ts`, `package/package-assembler.ts` | DS-008 | Allowed |
 | devkit `release/*` | `tar` (npm, same major as the server) | DS-008 | Allowed |
 | devkit `package/*` | `type-check/*` | — | Forbidden (dev must not block on types) |
@@ -594,8 +601,8 @@ Paths relative to the worktree root. Contracts = `autobyteus-application-sdk-con
 | DK `src/config/load-typescript-config-module.ts` | File | Add | loader | esbuild bundle to a temporary root file, import, remove | P4b | — | — |
 | DK `src/config/application-devkit-config.ts` | File | Keep | | | | | |
 | DK `src/development/application-project-watch.ts` | File | Modify | watch | Both candidate paths from `resolveApplicationDevkitConfigCandidatePaths` watched | DS-006 | — | — |
-| DK `src/development/standalone-development-session.ts` | File | Modify | session | watch start (it refreshes the declarations) and close in `closeSession`; declarations on application.json change; maps; message names `configPath` (line 49) | DS-004 | — | — |
-| DK `src/development/studio-development-session.ts` | File | Modify | session | same (watch start and close, declarations on application.json change, maps) | DS-004 | — | — |
+| DK `src/development/standalone-development-session.ts` | File | Modify | session | watch start (it refreshes the declarations) and close in `closeSession`; declarations refreshed on every watched change, not by comparing the changed path (CR-002); maps; message names `configPath` (line 49) | DS-004 | — | — |
+| DK `src/development/studio-development-session.ts` | File | Modify | session | same (watch start and close, declarations refreshed on every watched change, maps) | DS-004 | — | — |
 | DK `src/development/atomic-application-pack.ts` | File | Modify | | passes `sourceMaps: true` | — | — | — |
 | DK `src/development/{application-development-project-state,development-browser-session,development-process-lifetime,studio-application-client}.ts` | Files | Keep | | | | | |
 | DK `src/package/package-assembler.ts` | File | Modify | assembler | `sourceMaps?: boolean` input, default `false` (public export) | — | type check | — |
@@ -653,6 +660,7 @@ Paths relative to the worktree root. Contracts = `autobyteus-application-sdk-con
 | `docs/custom-application-development.md` | File | Modify | docs | Compatibility-table row for the new SDK version (delivery, step 9); TypeScript section (layout, shared types, Node types, React/TSX `jsx: react-jsx`, inputs not validated, declarations, tests) and Release section | REQ-008 | — | hand `tar` instructions |
 | `GLOSSARY.md` | File | Modify | docs | "Application declarations"; `release` (command) under Application package file | — | — | — |
 | `pnpm-lock.yaml` | File | Modify | | tar, vitest, jsdom | — | — | — |
+| DK `tests/application-config-terminal.test.mjs` | File | Modify | test | PTY driver (`PTY_DRIVER`, line 71): write a step's bytes only when it has `hex` or a non-empty `send`; doc comment of `runInTerminal` (lines 32-36): an empty `send` only waits (SR-008) | REQ-015, D-10 | changes to any case's steps or expectations; a blanket `except OSError` around step writes | — |
 
 ## Folder Boundary Check
 
@@ -740,6 +748,8 @@ Starter `tsconfig.frontend.json` (backend is analogous with `lib: ["ES2022"]`, i
    4. From the tagged commit, `pnpm application-sdk:verify-packed --registry` (it now also runs the starter's `typecheck`, `test` and `release`). Then AC-004 once on the released AutoByteus build: a handler error in `dev` shows its `.ts` line.
    The guide's handler-error section names the release from step 1 as the version that prints stacks.
 
+SR-008 (test-only, D-10) is made with step 4 when that step is still open, or as its own commit before delivery; it does not depend on step 0.
+
 ## Key Tradeoffs
 
 - **Type check in the commands, not the assembler.** `dev` must not block on types (REQ-005). The cost is that each command that should check calls `runProjectTypeCheck` (three do). That function refreshes the declarations itself, so a caller cannot check against stale declarations.
@@ -782,6 +792,9 @@ Starter `tsconfig.frontend.json` (backend is analogous with `lib: ["ES2022"]`, i
 | Overlap check settled | Pass | — |
 | Every dependency used by a spine step | Pass | — |
 | Change inventory covers the area; every removal has a replacement | Pass | — |
+| SR-007, CR-001: UC-008, a declared setting with a `default` whose saved value no longer satisfies the declaration (app update changed options or limits) | Fixed | The first design typed it non-null from the declaration's shape. The host's reader answers `null` (A-19). Every declared non-secret value is now `\| null`; contracts comment, backend SDK README and the declared type test follow. Host unchanged (Scope Guardrail) |
+| SR-007, CR-002: UC-003 with UC-008, `application.json` saved during a rebuild, then another file saved before it ends | Fixed | The session saw only the later path and skipped the declarations. They are now refreshed on every watched change |
+| SR-008, FU-006: engine-config terminal cases on macOS; a case whose last step only waits for the final output | Fixed | The driver wrote `''` after the command exited and died on EIO (A-20). An empty `send` now writes nothing; cases that type keep writing, and a command that exits before reading typed input still fails |
 | SR-006, UC-011: release after merge; refusal paths (no AutoByteus release yet → `application-sdk:version` refuses; failed workflow → RELEASE.md § Recovery) | Pass | Delivery step 9 added; no new owner, file structure or contract |
 | SR-005, AR-001: UC-005 examples' `typecheck`/`test` from a fresh clone | Fixed | The scripts stay `autobyteus-app typecheck` and `vitest run`, like the starter's. Step 8 follows TESTING.md's order: build the devkit with its dependencies, re-install offline (links the bin), then run the apps. No `<app>...` selector |
 | SR-005, AR-002: server tests compile Brief Studio's backend without declarations; integration prerequisites pack with a type check; `packApplicationProject` gains an input | Fixed | Untyped-resolution invariant stated; prerequisites kept with reason; `sourceMaps?` optional, default `false` |
@@ -799,6 +812,7 @@ Starter `tsconfig.frontend.json` (backend is analogous with `lib: ["ES2022"]`, i
 - The `.ts` config temporary file is `<root>/.autobyteus-app.config.<uuid>.mjs`, removed in `finally`. It is not under a watched path.
 - In the worker catch, write the stack for errors thrown by `runtime.*` calls, then answer. Do not change `respondError`.
 - `release`: refuse before packing when the version is not `x.y.z`. Write the archive to `dist/.<file>.partial`, check its size and entry types, then rename.
+- Settings: the declared value types are `<type> | null` for every non-secret field. The guide's settings section shows the null check (`values.region ?? "eu"`) and says why: a saved value that no longer fits the declaration is read as `null` (A-19). Fix the contracts comment at `application-declared-types.ts:68`, the backend SDK README line on defaults and `tests/declared-definition.type-test.ts:48`, and add a type test case: a field with a `default` is `| null`.
 - GLOSSARY: add "Application declarations". Name `release` under "Application package file".
 - Docs: the guide's handler-error section names the AutoByteus version from which `dev` and `start` print stacks (the release that carries the worker change). The devkit and AutoByteus ship separately (DESIGN rule 9, third exception); older AutoByteus versions show the message only, as today.
 - The devkit release test reads the archive back with `tar.list` and checks the C-2 rules. It does not copy the server's filter. AC-011's proof installs the produced file through a running isolated AutoByteus.

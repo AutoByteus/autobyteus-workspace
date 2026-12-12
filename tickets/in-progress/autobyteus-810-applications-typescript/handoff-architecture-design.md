@@ -131,3 +131,27 @@ ARCH-REV-002: **Pass** on SR-005 (2026-12-12). The reviewer handed the package t
 ## SR-006 (2026-12-12)
 
 The founder put the releases in scope: "Of course this tickets were need to do releases please write in the requirement". `requirements-doc.md` now has UC-011, REQ-014, AC-012 and DEC-010. `design-spec.md` change sequence step 9: an AutoByteus release (beta or stable, the founder's choice at verification), then the npm publication of the four packages at the next SDK minor, with the minimum AutoByteus version and the compatibility row. No architecture change, so there is no re-review. The implementation engineer is informed so its handoff carries SR-006.
+
+## SR-007 (2026-12-12): revision for code review CRR-001
+
+Code review CRR-001 (`code-review-report.md`) failed IR-001 with CR-001 (Design Impact) and CR-002 (Local Fix). Both are resolved in `design-spec.md` SR-007 (Design Walk rows marked SR-007; evidence A-19):
+- **CR-001:** every declared non-secret settings value is typed `<type> | null`, also when the field has a `default`. The host's `readForBackend` (`application-configuration-service.ts:147`) answers `null` when a saved value no longer satisfies the declaration. The fix covers the contracts comment (`application-declared-types.ts:68`), the backend SDK README line, the declared type test (`:48`) and the guide's null check. The host is unchanged.
+- **CR-002:** the dev sessions refresh the declarations on every watched change, not only when the changed path is `application.json`.
+- `docs/design-cases.md` Case 24 is extended with this ticket.
+- Requirements are unchanged (SR-006). The classification stays Large / High.
+
+Route: `/architecture_reviewer` (Architecture Design Complete, Large or High).
+
+## SR-008 (2026-12-12): FU-006 taken into the ticket, test-only
+
+- Package: `autobyteus-810-applications-typescript`; worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript`, branch `codex/autobyteus-810-applications-typescript`, base `origin/personal` @ `a8d348cd22` (autobyteus-789 not merged yet; step 0 still applies to the product work)
+- Trigger: urgent follow-up FU-006 from API/E2E (API-03). The requester (`/project_task_manager`, for the founder) asked to fix it in this ticket as a small test-only item, noted in the delivery record as outside the product requirements
+- Approval: requirements `Approved` SR-008 (REQ-015, AC-013, DEC-011), approved by the Solution Designer within the requester's direction; the founder is informed through the PM
+- What changes: only `autobyteus-application-devkit/tests/application-config-terminal.test.mjs`. Its PTY driver writes a step's bytes only when the step has `hex` or a non-empty `send`; the `runInTerminal` doc comment says an empty `send` only waits (D-10). No step or expectation of any case changes; no blanket `except OSError` around step writes
+- Evidence: A-20 (driver line 71; case lines 287-291; probe `/tmp/ab810-fu006`: after the child exits, `os.write` of `b''` and `b'x'` both raise errno 5 on macOS 26.5.2 arm64); `evidence/api-e2e/API-03-engine-config.log`
+- Acceptance: AC-013. The case passes 3 times in a row alone; the whole `test:engine-config` passes (with the scripted `agy`, FU-007, where no signed-in Antigravity CLI exists); the diff touches only that test file
+- Classification: cumulative package Large / High (unchanged); this delta alone Small / Low
+- Open risks: none new. R-001..R-008 unchanged
+- Route: `/architecture_reviewer` (Architecture Design Complete, Large / High). The code and API/E2E stages after it rerun only what this touches (API-03), reusing the recorded results for the rest
+- Artifacts: requirements-doc.md, investigation-notes.md (A-20), design-spec.md (D-10, change inventory, Design Walk), solution-revision-record.md (SR-008), follow-ups.md (FU-006), all in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript/tickets/in-progress/autobyteus-810-applications-typescript/`
+

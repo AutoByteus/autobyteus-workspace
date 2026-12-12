@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Approved` (SR-006, the founder: releases are part of this ticket; SR-004 added DEC-008 and DEC-009 within the direction)
-- Current solution revision ID: `SR-006`
+- Status: `Approved` (SR-008: the requester asked to fix FU-006 in this ticket, test-only, DEC-011; SR-006, the founder: releases are part of this ticket; SR-004 added DEC-008 and DEC-009 within the direction)
+- Current solution revision ID: `SR-008`
 - Package identifier: `autobyteus-810-applications-typescript`
 - Request / ticket: Project Task `autobyteus-810`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder
 - Requirements owner: Solution Designer
 - Date: 2026-12-12
-- Approved by and reference: `User` (the founder), this conversation 2026-12-12: "we should be able to enable the user to build because it's a complete vertical AI application … type check around those commands" and "we should enable the developer to be using strong typing language … they can run multiple commands to check the types … just like how they develop their own applications". Scope G1–G8 within that direction by the Solution Designer (DEC-001), the founder informed in the same conversation. SR-003: the founder, same conversation: "I trust that you can make our framework much better so that the users can develop custom vertical AI application as easy as possible and to distribute it … this ticket is about the developing experience" (DEC-007: G9 added); an application marketplace is a separate ticket for the PM. SR-006: the founder, same conversation, 2026-12-12: "Of course this tickets were need to do releases please write in the requirement" (DEC-005 updated, DEC-010: the AutoByteus release and the npm publication of the four packages are part of this ticket's delivery)
-- Exact approved requirements baseline: SR-006 (UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012)
+- Approved by and reference: `User` (the founder), this conversation 2026-12-12: "we should be able to enable the user to build because it's a complete vertical AI application … type check around those commands" and "we should enable the developer to be using strong typing language … they can run multiple commands to check the types … just like how they develop their own applications". Scope G1–G8 within that direction by the Solution Designer (DEC-001), the founder informed in the same conversation. SR-003: the founder, same conversation: "I trust that you can make our framework much better so that the users can develop custom vertical AI application as easy as possible and to distribute it … this ticket is about the developing experience" (DEC-007: G9 added); an application marketplace is a separate ticket for the PM. SR-006: the founder, same conversation, 2026-12-12: "Of course this tickets were need to do releases please write in the requirement" (DEC-005 updated, DEC-010: the AutoByteus release and the npm publication of the four packages are part of this ticket's delivery). SR-008: `/project_task_manager` (the requester, for the founder), 2026-12-12, on urgent follow-up FU-006: "FIX IT INSIDE autobyteus-810 as a small, test-only item if you agree it adds no product risk"; the Solution Designer agrees (DEC-011, REQ-015)
+- Exact approved requirements baseline: SR-008 (UC-001..UC-011, REQ-001..REQ-015, AC-001..AC-013; REQ-015 and AC-013 are test-only)
 - Behavior-defining supplements: [typescript-for-applications-report.md](typescript-for-applications-report.md) (SR-001)
 
 ## Problem And Desired Outcome
@@ -56,9 +56,11 @@
 
 UC-001..UC-006, UC-008..UC-011 (gaps G1–G9 of the report and SR-003), and their release (SR-006): an AutoByteus release that carries the host and SDK changes, then the npm publication of the four application packages.
 
+Test-only (SR-008, DEC-011): the devkit's engine-config terminal test driver (FU-006), so `test:engine-config` passes on macOS. No product code changes for it.
+
 ### Out Of Scope
 
-FU-001, FU-002; an application marketplace (sent to the PM as its own ticket); a starter CI workflow that publishes the release file (G10, later); GraphQL and route typing; the package format, manifests, contract versions; autobyteus-789's chat panel API (typed by its own design).
+FU-001, FU-002, FU-003, FU-004, FU-005, FU-007, FU-008 (the PM bundles them); an application marketplace (sent to the PM as its own ticket); a starter CI workflow that publishes the release file (G10, later); GraphQL and route typing; the package format, manifests, contract versions; autobyteus-789's chat panel API (typed by its own design).
 
 ### Non-Goals
 
@@ -96,6 +98,7 @@ None. Sequencing with autobyteus-789 is a coordination decision (DEC-005), not a
 | REQ-012 | A starter has a `test` script with an example backend-handler test in TypeScript, and the backend SDK offers a way to build a handler context for tests with only the parts a test needs | UC-009 | Should | E-14 | — | DEC-001 |
 | REQ-013 | A `release` command writes the shareable package file named `<app-id>-<version>.tar.gz` with `version` from `package.json`, in the package-file layout the listing contract freezes, after the type check and the package checks; it prints the path, sha256 and a listing entry; it refuses on a type error, failed check, or a version that is not `x.y.z` | UC-010 | Should | Founder SR-003 | Layout fixed by `application_listing.md` | DEC-007 |
 | REQ-014 | The ticket's delivery releases the work, following RELEASE.md: (1) an AutoByteus release (`v*`, beta or stable as the founder decides at verification) that carries this ticket's host and SDK changes; then (2) the four `@autobyteus/application-*` packages published to npm at the next SDK version (a new minor while `0.x`: the handler types' clean cut is a type-level break), with the devkit's minimum AutoByteus version set to that release and the compatibility table's row added. When autobyteus-789's SDK changes are merged but not yet published, one publication carries both | UC-011 | Must | Founder SR-006 | RELEASE.md § Application SDK packages (npm), § Release Decision | DEC-005, DEC-010 |
+| REQ-015 | Test-only, no product change: the devkit's engine-config terminal test (`autobyteus-application-devkit/tests/application-config-terminal.test.mjs`) treats a step with an empty `send` and no `hex` as a wait only and writes nothing, so a wait for the command's last output followed by its exit is not a write to a closed terminal. Every step that types something still writes, and a write after the command exited still fails the test | — (test harness) | Must | PM SR-008, FU-006 | `evidence/api-e2e/API-03-engine-config.log`; investigation A-20 | DEC-011 |
 | REQ-010 | Existing untyped apps and projects without a tsconfig build and run unchanged | UC-007 | Must | Compatibility | — | — |
 
 ## Acceptance Criteria
@@ -113,6 +116,7 @@ None. Sequencing with autobyteus-789 is a coordination decision (DEC-005), not a
 | AC-010 | REQ-012 | UC-009 | Fresh starter: `test` | The example test passes; a broken assertion fails it; the test builds a context with only `storage` | — | `verify-packed` runs `test` with npm and pnpm |
 | AC-011 | REQ-013 | UC-010 | Fresh starter, version `0.1.0`: `release` | `dist/<app-id>-0.1.0.tar.gz` installs through AutoByteus's file install path (the server's package-file checks) and the printed sha256 matches the file | Type error / version `0.1`: no file, the reason | Devkit test + server package-file check on the produced file |
 | AC-012 | REQ-014 | UC-011 | Delivery after merge | An AutoByteus release tag exists that contains this ticket's changes; the `application-sdk-v<X.Y.Z>` workflow run is green; `npm view` shows the four packages at `<X.Y.Z>`; from the tagged commit `pnpm application-sdk:verify-packed --registry` passes, including the new starter's `typecheck`, `test` and `release`; the devkit's minimum AutoByteus version equals that release; the compatibility table has the row; with that AutoByteus build, a handler error in `dev` shows its `.ts` file and line (AC-004 on the released build) | A failed run is triaged per RELEASE.md § Recovery; nothing is published by hand | Delivery release report |
+| AC-013 | REQ-015 | — | macOS arm64 (the host where it failed), Linux where available | The case "a bare Escape key before Enter: the line still ends there" passes when run alone 3 times in a row, and the whole `test:engine-config` run passes (with the scripted `agy` of FU-007 when no signed-in Antigravity CLI is present); `git diff` of the change touches only that test file | Any other case regresses: the fix is wrong | API/E2E rerun of API-03 |
 | AC-008 | REQ-010 | UC-007 | The 0.2.0 starter source unchanged, built with the new devkit | Builds, validates, runs | — | Devkit tests |
 
 ## UI, Interaction, And Experience Requirements
@@ -163,6 +167,7 @@ None. Sequencing with autobyteus-789 is a coordination decision (DEC-005), not a
 | DEC-008 | Where does a handler's stack appear when `dev` runs in Studio (`dev --host studio`)? | UC-004 says "the `dev` terminal and worker log"; in Studio mode the engine is the desktop app's, not a child of the devkit (design A-05, A-06) | Stream worker logs from Studio to the devkit (a new API) vs. the worker log file | The standalone host (`dev` default, `start`) echoes the worker's stderr to its own stderr, which is the developer's terminal. In Studio mode the stack is in the application's worker log, and the docs say where. A log-streaming API is out of proportion for the default-off mode | Solution Designer | Decided (SR-004) |
 | DEC-009 | Where do the five server unit tests that import the example apps' frontend modules go once those modules are TypeScript? | REQ-007 converts them. The server's type gate would compile app `.ts` as server production code without DOM types and fail (design A-09) | Keep in the server with type workarounds vs. move into each app | Move them into the apps (`frontend-src/*.test.ts`, run by the app's `test`), which matches DESIGN rule 11 (tests follow the code). Their behavior and assertions are unchanged | Solution Designer | Decided (SR-004) |
 | DEC-010 | Which releases, in which order, of which kind? | The founder: "this tickets were need to do releases" (SR-006) | RELEASE.md: the SDK minimum must be an existing `v*` release, so AutoByteus is released first and the next beta suffices (lines 614-627); release kind is the user's choice at verification (lines 164-176) | Order: AutoByteus release, then the npm publication of the four packages at the next SDK minor (0.3.0 if no SDK release comes before; otherwise the next). Kind: recommend a beta first (it is enough for the SDK minimum and reaches beta users before everyone); the founder chooses beta or stable at verification | Founder (releases in scope; kind at verification); Solution Designer (order, version rule) | Decided; kind at verification |
+| DEC-011 | Fix FU-006 (the engine-config terminal test fails on macOS, also on the base commit) in this ticket? | The PM (requester) asked, rather than filing a ticket; the team has the reproduction and works in the devkit | Root cause A-20: the driver writes `''` after the command exited; on macOS any write to the pseudo-terminal after its child exited raises EIO (reproduced 2026-12-12). Options: skip an empty send; or ignore EIO on every write | Skip the empty send: an empty `send` means "wait only" in every place it is used. Ignoring EIO on all writes would hide a command that exits before input it should have read. Test-only, no product risk; recorded in the delivery record as outside the product requirements | Requester (PM, for the founder); Solution Designer (agrees, within the direction) | Decided |
 
 ## Traceability
 
@@ -178,6 +183,7 @@ None. Sequencing with autobyteus-789 is a coordination decision (DEC-005), not a
 | REQ-012 | UC-009 | AC-010 | E-14 |
 | REQ-013 | UC-010 | AC-011 | Guide § Release it |
 | REQ-014 | UC-011 | AC-012 | RELEASE.md |
+| REQ-015 | — (test harness) | AC-013 | FU-006, A-20 |
 | REQ-010 | UC-007 | AC-008 | — |
 
 ## Architecture Phase Input

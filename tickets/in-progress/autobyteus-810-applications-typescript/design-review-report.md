@@ -2,19 +2,21 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-003; DEC-008, DEC-009 added in SR-004)
-- Upstream Investigation Notes: `investigation-notes.md` (E-01..E-14, A-01..A-16, P1..P7)
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-004)
-- Reviewed Design Spec: `design-spec.md` (SR-005, status Ready; revised for ARCH-REV-001)
-- Supplemental Task Artifacts Reviewed: `typescript-for-applications-report.md` (headings and gap list), `evidence/design-prototype/` (README, `declared-types-sdk/index.d.ts`, `.autobyteus-types/application-declarations.d.ts`), `follow-ups.md`, `handoff-architecture-design.md`
-- Relevant Solution Revision IDs: SR-005 (design revision), SR-004 (first design), SR-003 (requirements basis)
+- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-008: REQ-015, AC-013, DEC-011 test-only; SR-006: UC-011, REQ-014, AC-012, DEC-010 added to SR-003; DEC-008, DEC-009 added in SR-004)
+- Upstream Investigation Notes: `investigation-notes.md` (E-01..E-14, A-01..A-20, P1..P7)
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-008)
+- Reviewed Design Spec: `design-spec.md` (SR-008, status Ready; test-only D-10 for FU-006, on top of SR-007)
+- Supplemental Task Artifacts Reviewed: `typescript-for-applications-report.md` (headings and gap list), `evidence/design-prototype/` (README, `declared-types-sdk/index.d.ts`, `.autobyteus-types/application-declarations.d.ts`), `follow-ups.md`, `handoff-architecture-design.md` (section SR-007), `code-review-report.md` (CRR-001: CR-001, CR-002), `docs/design-cases.md` Case 24
+- Relevant Solution Revision IDs: SR-008 (test-only D-10, FU-006), SR-007 (design revision for CRR-001), SR-006 (requirements: releases; design step 9), SR-005 (passed ARCH-REV-002), SR-004 (first design)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: Architecture Design Complete (revised, SR-005) for ARCH-REV-001, from the Solution Designer, 2026-12-12
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, Design Impact: AR-001 Medium; AR-002..AR-004 Low)
-- Latest Authoritative Round: ARCH-REV-002
-- Current-State Evidence Basis: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript`, HEAD = `origin/personal` = `a8d348cd22` (fetched again for round 2: still no drift). Every code citation below was opened at that commit.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger (round 4): Architecture Design Complete, SR-008 (FU-006 taken into the ticket at the requester's request; delta Small / Low, test-only), from the Solution Designer, 2026-12-12
+- Prior Review Round Reviewed (round 4): ARCH-REV-003 (Pass, 10/10)
+- Round 3 trigger, kept for reference: - Trigger: Architecture Design Complete (revised, SR-007) for code review CRR-001 (CR-001 Design Impact, CR-002 Local Fix), from the Solution Designer, 2026-12-12
+- Round 3 prior: ARCH-REV-002 (Pass, 10/10)
+- Latest Authoritative Round: ARCH-REV-004
+- Current-State Evidence Basis: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-810-applications-typescript`, `origin/personal` = `a8d348cd22` (fetched again for round 3: no drift; autobyteus-789 still unmerged). Since round 2 the branch carries IR-001's 12 commits on that base; round 3 opened the SR-007 citations in that implementation (contracts `application-declared-types.ts:62-75`, `application-configuration.ts:140-163`; server `application-configuration-service.ts:141-150, 256-285`; devkit `application-project-watch.ts:60-105`, both sessions' `onChange`, `application-declarations-writer.ts`).
 
 ## Routing Classification Review
 
@@ -22,31 +24,32 @@
 - Architectural risk: `High`
 - Classification rationale reviewed: five subsystems (contracts, both SDKs, devkit, server engine wiring), three example apps, public npm type contracts, CLI behavior (`pack` fails on type errors), host worker output, DESIGN rule 12 gates, overlap with autobyteus-789.
 - Independent Architecture Review required by the classification: `Yes`
-- Classification evidence or correction required: none. Design approval is `Not required`, so the route is consistent.
+- Classification evidence or correction required: none. Round 4: the SR-008 delta alone is Small / Low (one test file); the route holds because the cumulative package stays Large / High. Design approval is `Not required`, so the route is consistent.
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: yes. UC-001..UC-010, REQ-001..REQ-013, AC-001..AC-011 (founder, SR-003). DEC-008 and DEC-009 are solution details: where a stack shows in the default-off Studio mode, and where five existing tests live.
+- Approved requirements / intended behavior understood: yes. UC-001..UC-011, REQ-001..REQ-014, AC-001..AC-012 (founder, SR-003 and SR-006). UC-011 is the release, done by delivery under RELEASE.md (design step 9; no code path). DEC-008 and DEC-009 are solution details: where a stack shows in the default-off Studio mode, and where five existing tests live.
 - Relevant existing behavior and evidence confirmed: builders `sourcemap: false` (`frontend-builder.ts:78`); one assembler for `pack` and `dev` (`package-assembler.ts:61-102`, `atomic-application-pack.ts:17-21`); one `.mjs` name (`load-application-devkit-config.ts:10`, messages `standalone-development-session.ts:49`, `start.ts:30`); worker answers message-only (`application-worker-entry.ts:63-69,154-156`); stderr only to a log file (`application-worker-supervisor.ts:69-72`); engine stderr inherited by the devkit (`autobyteus-engine-controller.ts:117`); one supervisor creation point (`application-engine-launcher.ts:128-133`) behind one runtime builder used by both hosts (`start-standalone-application-host.ts:286`, `studio-application-services.ts:39`); the redactor patches `stderr.write` (`application-worker-output-redactor.ts:84-94`); handler generics unused (`git grep` finds only the declarations at contracts `index.ts:329,334`).
 - Scope guardrail confirmed: In Scope UC-001..UC-006, UC-008..UC-010; Out Of Scope FU-001/FU-002, marketplace, G10, GraphQL/route typing, package format; Preserved UC-007; Review Authority as written.
 - Approved change, preserved behavior, and outside scope understood: yes.
 - Every prospective blocking `Design Impact` finding is traceable to an approved requirement, acceptance criterion, or use-case ID: `Yes` (AR-001 → UC-005, REQ-007, AC-005; DESIGN rule 12).
 - Remaining material ambiguity: none.
 - Use cases missing from the design: none. Side paths checked: no tsconfig (UC-007), missing TypeScript, both config files, Studio-hosted `dev` (DEC-008), `start` for stacks, refusals of `release`.
-- Statements about existing code opened at their lines: all A-01..A-16 citations hold. Two derived consumers are not named (AR-002).
+- Statements about existing code opened at their lines: all A-01..A-20 citations hold. Round 4: A-20 confirmed — the driver writes `step['send'].encode()` unconditionally (`application-config-terminal.test.mjs:71`); the only empty-`send` step without `hex` is the last step of "before Enter" (`:290`), written after the command exits; the two `hex` steps (`:306-307`) keep writing. Reproduced independently on Darwin arm64: `os.write` of `b''` and `b'x'` to a pty whose child has exited both raise errno 5. Round 3: A-19 confirmed — `readForBackend` answers `state.issue ? null : state.value` (`:147`), and `valueState` uses the default only when nothing is saved (`:262-276`), so a field with a `default` is `null` when its saved value no longer validates. `ApplicationConfigurationSnapshot<M>.values` (read through `ApplicationConfiguration<M>.read`, `application-configuration.ts:146-162`) is the only typed reader of these values, so the `| null` change has no other consumer.
 
 | UC ID | UC Status | Design Alignment | Trigger / Current-State Evidence | Spines / Target Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | New | Pass | Pass (E-01, E-02, A-02) | Pass (DS-001) | Confirmed | — |
 | UC-002 | New | Pass | Pass (E-04..E-06, A-12, A-13) | Pass (DS-003, type level) | Confirmed | — |
-| UC-003 | Changed | Pass | Pass (E-09, A-03) | Pass (DS-004 + watch lifecycle) | Confirmed | — |
+| UC-003 | Changed | Pass | Pass (E-09, A-03; round 3: the watcher keeps one pending path, `application-project-watch.ts:80-90`) | Pass (DS-004 refreshes the declarations on every watched change, SR-007) | Confirmed | — |
 | UC-004 | Changed | Pass | Pass (E-07, E-08, A-05..A-07) | Pass (DS-005 attached at the worker catch in every host; `start` drawn) | Confirmed | — |
 | UC-005 | Changed | Pass | Pass (A-09, A-10, A-17) | Pass (step 8.4 follows TESTING.md's order; scripts as the starter's) | Confirmed | — |
 | UC-006 | New | Pass | Pass (E-10, A-04, P4b) | Pass (DS-006) | Confirmed | — |
-| UC-008 | New | Pass | Pass (E-13, P2, P6, A-18) | Pass (DS-002, DS-009) | Confirmed | — |
+| UC-008 | New | Pass | Pass (E-13, P2, P6, A-18, A-19) | Pass (DS-002, DS-009; settings values `\| null`, SR-007) | Confirmed | — |
 | UC-009 | New | Pass | Pass (E-14, P5) | Pass (DS-007, owned by `createTestHandlerContext`) | Confirmed | — |
 | UC-010 | New | Pass | Pass (A-08, A-16, P7) | Pass (DS-008) | Confirmed | — |
+| UC-011 | New | Pass | Pass (RELEASE.md; npm `latest` 0.2.0) | N/A (delivery step 9; no code path) | Confirmed | — |
 | UC-007 | Passing through | Pass | Pass | Pass (DS-001 skip branch; untyped defaults) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
@@ -71,6 +74,7 @@
 | Record / Message | Field Meaning, Writer, Reader | Identities, Lifecycle | Flows Walked With Examples | Checked Against Real Dependencies | Layers Follow It | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | Public SDK types (handlers, `M`, `ApplicationDeclarations`, `ApplicationClient<D>`, `createTestHandlerContext`) | Pass | Pass | Pass (P1, P2, P5, P6) | Pass (TS 5.9.3, vitest) | Pass | Pass |
+| Declared settings values (`ApplicationDeclaredConfigurationValues<M>`, SR-007) | Pass (writer: the host's `readForBackend`; every non-secret value `<type> \| null`, default or not) | Pass (null = not set and no default, or saved value no longer valid) | Pass (`region` example after an update removes `us`) | Pass (now derived from the reader, A-19; it was derived from the declaration's shape before) | Pass (contracts comment `:68`, README `:89`, type test `:48` plus a new case, guide's null check) | Pass |
 | Application declarations file | Pass | Pass (write on difference; deletion = untyped) | Pass | Pass (P2, P6) | Pass | Pass |
 | Package file (C-2) | Pass | Pass (temp + rename; no file on refusal) | Pass | Pass (P7 with the server's filter, `tar` 7.5.22) | Pass | Pass |
 | Listing entry (printed) | Pass (frozen fields only; `requires` from the packed manifest and bundle, A-16) | Pass (printed, never stored) | Pass | Pass (C-1 table, `application-listing-entry.ts:80-83`) | Pass | Pass |
@@ -87,7 +91,7 @@
 | Spine ID | Readable | Narrative | Facade Vs Owner | Naming | One Owner Per Node | Off-Spine Off Main Line | Secondary Attached | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (DS-009, DS-001/DS-008 at `runProjectTypeCheck`, DS-004 at the watch and the `application.json` change) | Pass |
+| DS-002 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (DS-009, DS-001/DS-008 at `runProjectTypeCheck`, DS-004 at the watch and at every watched change, SR-007) | Pass |
 | DS-003 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-004 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-005 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (the worker entry's request catch in every host: DS-004 `engine host`, the `start` path, Studio's engine) | Pass |
@@ -241,7 +245,14 @@ Vocabulary: `Pass` ("application declarations", "package file", "listing entry" 
 
 ## Design Walk Verdict
 
-`Pass`. In round 2 I repeated my walks of UC-001..UC-010 through DS-001..DS-009 against the SR-005 text and the code at `a8d348cd22`:
+`Pass`. Round 4 walked SR-008's D-10: with the change, "before Enter" waits for `SAVED_LINE` and writes nothing, so the driver reaches its exit drain and reports exit 0; every step that types (`send` non-empty or `hex`) still writes, so a command that exits before reading typed input still raises EIO and fails the run, which is why the rejected blanket EIO catch would have been wrong. No product code, no case's steps or expectations change; the `runInTerminal` doc comment states the wait-only meaning (Principle 19: the rule is written, not left to implementation).
+
+Round 3 walked the two paths SR-007 changes, against the IR-001 code:
+- UC-008, CR-001: an app update narrows a `choice`'s options; the saved value fails `validateApplicationConfigurationValue`, `valueState` returns it with an issue, and `readForBackend` gives `null` although the field has a `default`. With SR-007's type, `values.region.toUpperCase()` is a compile error and `values.region ?? "eu"` compiles; the old type let the first compile and fail at run time. A host fallback to the default would change host behavior and the guide (`custom-application-development.md:476`); SR-007 rightly leaves it out (Scope Guardrail).
+- UC-003, CR-002: `application.json` is saved while a rebuild runs, then a `.ts` file is saved; `schedule` overwrites `pendingPath`, so `onChange` sees only the `.ts` path. SR-007 refreshes the declarations on every change, so the save is not lost. Cost: one read and compare (the writer writes only on a difference, so `tsc --watch` stays quiet). No loop: the watcher ignores `.autobyteus` (round 1). Error path unchanged in effect: a malformed `application.json` makes the writer throw before the repack, which the watcher reports as "Application rebuild failed" — the same outcome the repack's own manifest read gives today. The refresh stays under the sessions' existing `typeCheckWatch` condition (no tsconfig → no declarations), as the watch lifecycle spine says. No new dependency edge: sessions → writer was already allowed.
+- UC-011 (SR-006): delivery step 9 follows RELEASE.md's order; no owner, file or contract added.
+
+Round 2's walks below still hold. In round 2 I repeated my walks of UC-001..UC-010 through DS-001..DS-009 against the SR-005 text and the code at `a8d348cd22`:
 - UC-005: on a fresh clone, step 8.4 builds the devkit with its dependencies (contracts, and both SDKs as workspace devDependencies), runs `pnpm install --frozen-lockfile --offline` again so the `autobyteus-app` bin is linked (TESTING.md:53), then runs each app's `typecheck` (which writes the declarations, then `tsc -b`) and `test`. No app script builds its own dependencies, so nothing runs the app's own `build`.
 - UC-001, UC-008, UC-010: `runProjectTypeCheck` now refreshes the declarations itself, so `typecheck`, `pack` and `release` cannot check against stale ones. `create` writes them through DS-009. The dev watch refreshes them before it starts, and the sessions refresh them on an `application.json` change. No caller can skip the refresh.
 - UC-004: the stack is written in the worker entry's catch in every host. The echo is required at each step, so a host that passes no value fails to compile instead of silently printing no stack. Studio passes `null` explicitly; `start` passes through the standalone host with `process.stderr`.
@@ -272,7 +283,7 @@ None.
 
 ## Findings
 
-None open. AR-001..AR-004 from ARCH-REV-001 are resolved in SR-005, verified in the current `design-spec.md` (see the revision record's prior-finding table).
+None open. Round 4 (SR-008, D-10) has no finding. Round 3 has no finding of its own: CRR-001's CR-001 and CR-002 are code-review findings, and SR-007 resolves both in the design (verified above). AR-001..AR-004 from ARCH-REV-001 stay resolved.
 
 ## Review Scorecard
 
@@ -298,7 +309,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-Implementation engineer (`/implementation_engineer`). Implementation begins at the design's step 0: rebase after autobyteus-789's SDK merge into `personal` (DEC-005).
+Implementation engineer (`/implementation_engineer`), for SR-008's D-10 (only `autobyteus-application-devkit/tests/application-config-terminal.test.mjs`; AC-013). Round 3's handoff, kept for reference — IR-001's rework: CR-001 per SR-007 (the `| null` type, contracts comment, README, type test plus the new case, guide), and CR-002 per SR-007 (refresh on every watched change in both sessions).
 
 ## Residual Risks
 
@@ -307,6 +318,8 @@ Implementation engineer (`/implementation_engineer`). Implementation begins at t
 - R-008 / MP-001 (recorded): "the type check writes no files" holds for a tsconfig with `noEmit`. The guide says so.
 - The printed entry's icon note, the `tar.list` release test plus AC-011 through the real install path, and the AutoByteus version that prints stacks are all recorded in SR-005.
 - FU-003 (kept devkit module cycles) is in `follow-ups.md`. The Solution Designer sends it when the ticket leaves the team.
+- Suggestion (not a finding): the design spec's "Architecture review basis" line still names ARCH-REV-001 and SR-005; it could name ARCH-REV-003. It misleads no one about what to build.
+- Case 24 (`docs/design-cases.md`) records the lesson: a type that promises a value is derived from the code that produces it.
 - Change Scope still says the declarations are regenerated at `pack` and at `dev` start. Since SR-005 this happens only when the project has a `tsconfig.json`, because the type check does it. The statement is true for every typed project and changes nothing that is built, so it is not a finding.
 
 ## Latest Authoritative Result
@@ -314,4 +327,4 @@ Implementation engineer (`/implementation_engineer`). Implementation begins at t
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass` (MP-001 `Unclear`, drives no finding)
 - Score: overall 10/10; no category below 10.
-- Notes: SR-005 resolves AR-001..AR-004 without new structure. The suggestion to have the type check refresh the declarations itself was adopted, so one owner now keeps the declarations fresh before every check.
+- Notes: ARCH-REV-004 (SR-008): test-only D-10, root cause reproduced, no structure, dependency or product change. ARCH-REV-003 (SR-007). CR-001: settings values are now typed from what the host's reader returns. CR-002: the dev refresh no longer depends on which path the watcher kept. Neither adds structure or a dependency. Earlier: SR-005 resolved AR-001..AR-004.

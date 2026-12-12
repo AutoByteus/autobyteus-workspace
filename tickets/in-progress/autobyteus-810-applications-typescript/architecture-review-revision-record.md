@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, Architecture Design Complete (Large / High) | SR-004 | N/A | Fail | 9.7; category 11 = 8 | AR-001, AR-002, AR-003, AR-004 |
 | ARCH-REV-002 | Round 2, revised design SR-005 | SR-005 | Fail | Pass | 10; all 10 | AR-001..AR-004 resolved |
+| ARCH-REV-003 | Round 3, revised design SR-007 (code review CRR-001) | SR-007, SR-006 | Pass | Pass | 10; all 10 | CR-001, CR-002 resolved in design |
+| ARCH-REV-004 | Round 4, SR-008 (FU-006, test-only D-10) | SR-008 | Pass | Pass | 10; all 10 | none |
 
 ## Revision Entries
 
@@ -53,3 +55,42 @@ None.
 - Score change: 9.7 → 10. Category 11 went from 8 to 10 (AR-001); categories 3, 6 and 8 went from 9.5 to 10 (AR-004, AR-003, AR-002).
 - Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` (informational)
 - Remaining risks or uncertainty: R-006, R-007, R-008 and FU-003 (see the report's Residual Risks).
+
+### ARCH-REV-003 — Round 3: SR-007 for code review CRR-001
+
+- Date: 2026-12-12
+- Round: 3
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-design.md` § "SR-007"; code review `code-review-report.md` CRR-001 (CR-001 Design Impact, CR-002 Local Fix)
+- Relevant solution revision IDs: SR-007 (also SR-006: UC-011 / REQ-014 / AC-012, delivery step 9)
+- Prior authoritative decision: `Pass` (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed: the base is unchanged (`a8d348cd22`; IR-001's commits on top). CR-001 was verified against the host: `readForBackend` (`application-configuration-service.ts:147`) answers `null` for a saved value with an issue, default or not (`valueState`, `:262-276`). The design now types every declared non-secret value `<type> | null`; `ApplicationConfiguration<M>.read` is the only typed reader. CR-002 was verified against the watcher: `schedule` keeps one `pendingPath` (`application-project-watch.ts:80-90`), so a path-keyed refresh can be skipped; the design now refreshes on every watched change, and the writer writes only on a difference. No new owner, file or dependency edge. UC-011 checked as a delivery-only use case.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 (code review) | Open (Medium) | Resolved in design | SR-007; Data Contract row `ApplicationDeclaredConfigurationValues<M>`, example `region`, Data Contract Validation UC-008 row, A-19, implementation guidance | Type derived from the host's reader; contracts comment, README, type test `:48` plus new case and guide listed; host unchanged |
+| CR-002 (code review) | Open (High) | Resolved in design | SR-007; Change Scope derived consumers, UC-003, DS-002, DS-004, dependency row, both session mapping rows | Refresh no longer keyed on the coalesced path; no loop (`.autobyteus` ignored); error outcome same as the repack's |
+| AR-001..AR-004 | Resolved | Resolved | SR-005 | Unchanged |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (Large / High)
+- Score change: 10 → 10
+- Recommended recipient: `/implementation_engineer` (primary, IR-001 rework); `/solution_designer` (informational)
+- Remaining risks or uncertainty: R-006, R-007, R-008, FU-003; suggestion to update the design spec's "Architecture review basis" line.
+
+### ARCH-REV-004 — Round 4: SR-008, FU-006 test-only driver fix
+
+- Date: 2026-12-12
+- Round: 4
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-architecture-design.md` § "SR-008"; FU-006 (API/E2E API-03)
+- Relevant solution revision IDs: SR-008 (REQ-015, AC-013, DEC-011, D-10, A-20)
+- Prior authoritative decision: `Pass` (ARCH-REV-003)
+- Current authoritative decision: `Pass`
+- What changed: base unchanged (`a8d348cd22`). The rest of the package is unchanged since SR-007 (diff of the ticket documents checked). D-10 verified against `application-config-terminal.test.mjs:32-36, 71, 287-291, 306-307`; the EIO-after-exit root cause reproduced independently (Darwin arm64, `b''` and `b'x'` both errno 5). The rejected blanket EIO catch is correctly rejected: it would hide a command exiting before reading typed input. Delta classification Small / Low inside the Large / High package; route consistent.
+- New or remaining finding IDs: none
+- Material classification changes: none (cumulative Large / High)
+- Score change: 10 → 10
+- Recommended recipient: `/implementation_engineer` (primary); `/solution_designer` (informational)
+- Remaining risks or uncertainty: unchanged (R-006, R-007, R-008, FU-003).
