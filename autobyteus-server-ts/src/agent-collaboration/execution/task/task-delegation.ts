@@ -1,3 +1,5 @@
+import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
+import { delegatedLaunchList } from "./delegated-launch-list.js";
 import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
 import type { DelegatorCatalog } from "./delegator-catalog.js";
 import type { RunOwnDelegation, RunOwnDelegations } from "./run-own-delegation.js";
@@ -198,7 +200,7 @@ export class TaskDelegation {
     await tasks.markStarted(execution);
     const delegatedRun: DelegatedRun = team ? { kind: "team", teamRunId: started.teamRunId, teamCoordinatorAgentRunId: entryAgentRunId } : { kind: "agent", agentRunId: entryAgentRunId };
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
-    return { outcome: { delegated: true, delegatedRun, node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
+    return { outcome: { delegated: true, delegatedRun, launches: delegatedLaunchList.ofPeer(started.launches), node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
       ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches };
   }
 
@@ -210,7 +212,8 @@ export class TaskDelegation {
     sender: CollaborationMemberExecutionIdentity;
     senderRun: RootExecutionIdentity;
     spawn: SpawnTaskInput;
-    resolvePlacement(work: DelegationWork, folder: string | null): Promise<LocalDelegationPlacement>;
+    runtimeChoice: Omit<RuntimeChoice, "chooser"> | null;
+    resolvePlacement(work: DelegationWork, folder: string | null, choice: RuntimeChoice | null): Promise<LocalDelegationPlacement>;
   }>): Promise<TaskDelegationOutcome> {
     const tasks = this.dependencies.tasks();
     let work: NewRunWork, placement: LocalDelegationPlacement;
@@ -227,17 +230,20 @@ export class TaskDelegation {
     const ownName = senderReference ? this.dependencies.tree().currentTaskOf(senderReference)?.recipientAddress : undefined;
     const ownNameRefused = ownNameRefusal(input.senderRun, ownName, input.spawn.recipient_address);
     if (ownNameRefused) throw ownNameRefused;
+    const choice = input.runtimeChoice ? { ...input.runtimeChoice, chooser: getAgentTeamAddressBasename(input.sender.memberAddress)! } : null;
     try {
-      placement = await input.resolvePlacement(work.delegation, folder);
+      placement = await input.resolvePlacement(work.delegation, folder, choice);
     } catch (error) {
+      if (error instanceof RuntimeChoiceError) return { delegated: false, message: error.message };
       // Today's refusal of the placement step: nothing at the address the sender can delegate to; anything else throws.
       if ((error as { code?: unknown } | null)?.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
       // A delegated run's member gets its delegator's catalog delegated run at that address, as base's hosted delegated run did (CR-461-041).
       let fromDelegator: LocalDelegationPlacement | null;
       try {
         fromDelegator = await this.dependencies.delegatorCatalog.placementAt({ senderRun: input.senderRun, senderAgentRunId: input.sender.agentRunId,
-          address: input.spawn.recipient_address, work: work.delegation, folder });
+          address: input.spawn.recipient_address, work: work.delegation, folder, choice });
       } catch (cause) {
+        if (cause instanceof RuntimeChoiceError) return { delegated: false, message: cause.message };
         if ((cause as { code?: unknown } | null)?.code === "COLLABORATION_TARGET_NOT_FOUND") return { delegated: false, message: message(cause) };
         throw cause;
       }
@@ -311,7 +317,7 @@ export class TaskDelegation {
     await tasks.markStarted(execution);
     if (placement.routingDecision) await this.recordRoutingDecision(placement, input.sender, { ...work.delegation.task, taskId: work.delegation.task.taskId ?? link.taskId });
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
-    return { delegated: true, delegatedRun, ...(createdTaskId ? { taskId: createdTaskId } : {}),
+    return { delegated: true, delegatedRun, launches: delegatedLaunchList.local(placement), ...(createdTaskId ? { taskId: createdTaskId } : {}),
       ...(placement.launchNotes?.length ? { launchNotes: placement.launchNotes } : {}) };
   }
 

@@ -1,3 +1,4 @@
+import { RuntimeChoiceCheck, type ChosenRuntimesReader } from "../runtime-choice/runtime-choice-check.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { InternalAgentVisibility } from "../../agent-definition/services/internal-agent-visibility.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
@@ -10,7 +11,7 @@ import type { RunModelSelectionValidator } from "../../llm-management/services/r
 import type { RuntimeAvailabilityService } from "../../runtime-management/runtime-availability-service.js";
 import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
 import { PROCESS_FALLBACK_LAUNCH, PROCESS_RUNTIME_EXHAUSTION } from "../../launch-preferences/launch-fallback-ports.js";
-import { NO_MODEL_ROUTING, type ModelRouterPort } from "../../model-routing/domain/model-routing-types.js";
+import type { ModelRouterPort } from "../../model-routing/domain/model-routing-types.js";
 
 export const createCollaboratorDefinitionCatalog = (services: Readonly<{
   agents: Pick<AgentDefinitionService, "getAllAgentDefinitions" | "getAgentDefinitionById">;
@@ -32,18 +33,23 @@ export const createCollaboratorAdmission = (
   catalog: CollaboratorDefinitionCatalog,
   modelSelectionValidator: RunModelSelectionValidator,
   runtimeAvailability: Pick<RuntimeAvailabilityService, "getRuntimeAvailability">,
-  modelRouter: ModelRouterPort = NO_MODEL_ROUTING,
-): CollaboratorAdmission =>
-  new CollaboratorAdmission({
+  modelRouter: ModelRouterPort,
+  reader: ChosenRuntimesReader,
+): CollaboratorAdmission => {
+  const usability = new LaunchUsabilityCheck({ availability: runtimeAvailability, validator: modelSelectionValidator });
+  const choiceCheck = new RuntimeChoiceCheck({ usability, reader });
+  return new CollaboratorAdmission({
+    choiceCheck,
     policy: new CollaboratorCandidatePolicy(catalog),
     entries: new CollaboratorEntryBuilder(catalog),
     launches: new CollaboratorLaunchResolver({
-      usability: new LaunchUsabilityCheck({ availability: runtimeAvailability, validator: modelSelectionValidator }),
+      usability, choiceCheck,
       router: modelRouter,
       exhaustion: PROCESS_RUNTIME_EXHAUSTION,
       fallback: PROCESS_FALLBACK_LAUNCH,
     }),
   });
+};
 
 let processAdmission: CollaboratorAdmission | null = null;
 

@@ -92,6 +92,11 @@ export class StandaloneRootMessageDelivery {
   }
 
   /** `list_available_agents` (DS-001): read-only. */
+  async describeTeam(sender: CollaborationMemberExecutionIdentity, address: string) {
+    const team = (await this.listAvailableAgents(sender)).find(item => item.address === address && item.kind === "agent_team");
+    return team ? this.options.recipients.delegationTargetAt(sender, team.address) : null;
+  }
+
   listAvailableAgents(sender: CollaborationMemberExecutionIdentity): Promise<readonly AvailableCollaborator[]> {
     this.options.authorizeIdentity(sender);
     return this.options.collaborators.listAvailable(sender.agentRunId);
@@ -193,8 +198,8 @@ export class StandaloneRootMessageDelivery {
   delegationSource(context: TaskDelegationContext): Omit<DelegationSource, "peerRunLinked"> {
     this.options.authorizeIdentity(context.identity);
     return Object.freeze({ sender: context.identity, senderRun: this.options.root,
-      resolvePlacement: async (address: string, work: Parameters<DelegationSource["resolvePlacement"]>[1], folder: string | null) =>
-        localPlacement(await this.options.recipients.resolveDelegationPlacement(context.identity, address, work, folder)) });
+      resolvePlacement: async (...args: Parameters<DelegationSource["resolvePlacement"]>) =>
+        localPlacement(await this.options.recipients.resolveDelegationPlacement(context.identity, ...args)) });
   }
 
   async reserveAgentInput(agentRunId: string, message: AgentInputUserMessage): Promise<AgentRunInputReservationResult> {

@@ -1,3 +1,5 @@
+import { choiceTargetOfSnapshot } from "../../agent-collaboration/runtime-choice/runtime-choice-matching.js";
+import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import { CollaborationContractError } from "../../agent-collaboration/domain/collaboration-contract-error.js";
 import { NOT_AN_AGENT_OF_THIS_RUN, type CrossRunAcceptInput } from "../../agent-collaboration/communication/cross-run-accept-input.js";
 import type { WorkPacket } from "../../agent-collaboration/execution/task/task-delegation.js";
@@ -231,7 +233,7 @@ export class TeamRunMessageDelivery {
   }
 
   /** `delegate_task(address)`: refuses the sender's own Team (CM-1), then a configured Agent (the team's, else one step 2 reaches), then the catalog. */
-  resolveDelegationPlacement(sender: CollaborationMemberExecutionIdentity, recipientAddress: string, work: DelegationWork, newDelegatedRunFolder: string | null): Promise<TeamDelegationPlacement> {
+  resolveDelegationPlacement(sender: CollaborationMemberExecutionIdentity, recipientAddress: string, work: DelegationWork, newDelegatedRunFolder: string | null, choice: RuntimeChoice | null): Promise<TeamDelegationPlacement> {
     const address = this.recipients.requireNonRootAddress(recipientAddress);
     const space = this.addressSpace();
     return resolveDelegationPlacement({
@@ -240,8 +242,25 @@ export class TeamRunMessageDelivery {
       address,
       newDelegatedRunFolder,
       resolveInRun: () => this.inRunPlacementAt(sender, address, space),
-      catalogSource: (workspaceRootPath) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath }),
+      choice,
+      chooseOnSnapshot: input => this.options.collaborators.chooseOnSnapshot(input),
+      catalogSource: (workspaceRootPath, choice) => this.options.collaborators.catalogTaskSource({ address, senderRunId: sender.agentRunId, work, workspaceRootPath, choice }),
     });
+  }
+
+  async describeTeam(sender: CollaborationMemberExecutionIdentity, address: string) {
+    const team = (await this.listAvailableAgents(sender)).find(item => item.address === address && item.kind === "agent_team");
+    return team ? this.delegationTargetAt(sender, team.address) : null;
+  }
+
+  private async delegationTargetAt(sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress) {
+    try {
+      const placement = await this.inRunPlacementAt(sender, address);
+      return placement.kind === "agent_team" ? choiceTargetOfSnapshot(address, placement.source) : null;
+    } catch (error) {
+      if (!(error instanceof CollaborationContractError) || error.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
+      return this.options.collaborators.catalogChoiceTarget(address);
+    }
   }
 
   private async inRunPlacementAt(sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress,

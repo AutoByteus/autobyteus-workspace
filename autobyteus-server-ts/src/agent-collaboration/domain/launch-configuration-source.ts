@@ -8,7 +8,7 @@ export type ConfiguredLaunchLayer = "agent_default" | "team_default";
 export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
 
 /**
- * Where an agent's (or a Team's) launch values came from: a configured layer, the node's Model Router, this agent's
+ * Where an agent's (or a Team's) launch values came from: the delegator, a configured layer, the node's Model Router, this agent's
  * history or the node's fallback (autobyteus-646 R-8, R-17: after a default was skipped as exhausted and the router did
  * not choose; R-19: also an automatic runtime switch's chooser), the run root,
  * (for a delegated run) the configured placement of the coordinating run it was started from (`configured`), or the

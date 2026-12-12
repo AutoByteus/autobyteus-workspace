@@ -22,6 +22,7 @@ export const createTeamFlatExecutionCallbacks = (input: {
   publish(event: TeamRunEvent): void;
   deliverInterAgentMessage: InterAgentMessageDeliveryHandler;
   /** The root's `list_available_agents`; absent in application-owned runs. */
+  describeTeam?: MemberExecutionContextBuildInput["describeTeam"];
   listAvailableAgents?: MemberExecutionContextBuildInput["listAvailableAgents"];
   commitPlatformBindingChange(change: CollaborationAgentPlatformBindingChange): Promise<void>;
   /** The root Team run: its members are told the Project it was started under, if any. */
@@ -33,6 +34,7 @@ export const createTeamFlatExecutionCallbacks = (input: {
     teamContext: input.teamContext,
     agentNode: sourceNode,
     deliverInterAgentMessage: input.deliverInterAgentMessage,
+    describeTeam: input.describeTeam ?? null,
     listAvailableAgents: input.listAvailableAgents ?? null,
     taskCapability: input.taskCapability,
     hostTeam,

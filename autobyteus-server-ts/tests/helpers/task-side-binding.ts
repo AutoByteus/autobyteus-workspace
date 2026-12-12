@@ -59,8 +59,8 @@ export const testTaskSide = (tasks: InMemoryTaskExecutionResources, channel?: ()
       const source = await sourceOf(root, context);
       if (!("sender" in source)) return source;
       if (input.node !== undefined) return remote.delegate({ ...input, node: input.node }, source);
-      return delegation.toNewRun({ sender: source.sender, senderRun: source.senderRun, spawn: input,
-        resolvePlacement: (work, folder) => source.resolvePlacement(input.recipient_address, work, folder) });
+      return delegation.toNewRun({ sender: source.sender, senderRun: source.senderRun, spawn: input, runtimeChoice: null,
+        resolvePlacement: (work, folder, choice) => source.resolvePlacement(input.recipient_address, work, folder, choice) });
     },
     assign: async (root: DelegatingRoot, context: TaskDelegationContext, input: AssignToExistingDelegatedRunInput): Promise<TaskDelegationOutcome> => {
       const source = await sourceOf(root, context);

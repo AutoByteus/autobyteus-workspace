@@ -63,7 +63,7 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
       projectId: request.task.projectId, title: request.task.title } };
     let resolved: CatalogTaskSource;
     try {
-      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work });
+      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work, choice: null });
     } catch (error) {
       if (!(error instanceof CollaboratorAddError)) throw error;
       const target = { kind: ref.kind, name: error.collaboratorName };

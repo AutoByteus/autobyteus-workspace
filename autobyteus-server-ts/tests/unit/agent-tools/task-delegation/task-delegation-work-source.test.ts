@@ -49,7 +49,7 @@ describe('`node`: a new copy on a registered peer node (DEC-111)', () => {
       .toEqual({ subject: 'new_copy', input: { recipient_address: '/publisher', task_id: 'A', node: 'docker' } });
   });
   it('keeps the local input unchanged without node, and rejects a blank node', () => {
-    expect(parseDelegateTaskInput({ recipient_address: '/writer', description: 'w' }).input).not.toHaveProperty('node');
+    expect(parseDelegateTaskInput({ recipient_address: '/writer', description: 'w' })).not.toHaveProperty('input.node');
     expect(() => parseDelegateTaskInput({ recipient_address: '/publisher', description: 'w', node: ' ' })).toThrow('Invalid delegate_task input');
     expect(() => parseDelegateTaskInput({ target_agent_run_id: 'a', task_id: 'B', node: ' ' })).toThrow('Invalid delegate_task input');
   });
@@ -58,6 +58,27 @@ describe('`node`: a new copy on a registered peer node (DEC-111)', () => {
       .toEqual({ subject: 'existing_delegated_run', input: { delegatedRun: { agentRunId: 'a' }, taskId: 'B', node: 'docker' } });
     expect(parseDelegateTaskInput({ target_team_run_id: 't', task_id: 'B', node: 'docker' }))
       .toEqual({ subject: 'existing_delegated_run', input: { delegatedRun: { teamRunId: 't' }, taskId: 'B', node: 'docker' } });
-    expect(parseDelegateTaskInput({ target_agent_run_id: 'a', task_id: 'B' }).input).not.toHaveProperty('node');
+    expect(parseDelegateTaskInput({ target_agent_run_id: 'a', task_id: 'B' })).not.toHaveProperty('input.node');
+  });
+});
+
+describe("runtime_model is strict and separate from the work source", () => {
+  const whole = { runtime: "codex_app_server", model: "review" };
+  const member = { name: "dev", ...whole, settings: { reasoning_effort: "high" } };
+  it.each([{}, { runtime: "a" }, { model: "b" }, { ...whole, swaps: [] }, { settings: {} },
+    { members: [{ name: "dev", runtime: "a" }] }, { members: [ { ...member, wrong: true } ] }, { ...whole, settings: [] },
+    { ...whole, settings: JSON.parse('{"__proto__":true}') }])(
+    "refuses %j", runtime_model => {
+      expect(parseDelegateTaskInput({ recipient_address: "/team", description: "work", runtime_model }))
+        .toMatchObject({ subject: "refused", message: expect.stringContaining("Nothing was started") });
+    });
+  it("refuses on a peer or existing run before delegation", () => {
+    expect(parseDelegateTaskInput({ recipient_address: "/agent", node: "peer", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("only on this node") });
+    expect(parseDelegateTaskInput({ target_agent_run_id: "agent", task_id: "T", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("new delegated run") });
+  });
+  it("preserves both levels for saved Tasks", () => {
+    expect(parseDelegateTaskInput({ recipient_address: "/team", task_id: "T", runtime_model: { ...whole, members: [member] } }))
+      .toEqual({ subject: "new_copy", input: { recipient_address: "/team", task_id: "T" },
+        runtimeChoice: { whole, members: [{ name: "dev", request: { ...whole, settings: member.settings } }] } });
   });
 });

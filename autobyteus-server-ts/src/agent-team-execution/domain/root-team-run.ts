@@ -278,7 +278,7 @@ export class RootTeamRun {
     });
   }
 
-  /** `list_available_agents` (DS-001): read-only, so it takes no gate. */
+  describeTeam(sender: CollaborationMemberExecutionIdentity, address: string) { return this.delivery.describeTeam(sender, address); }
   listAvailableAgents(sender: CollaborationMemberExecutionIdentity): Promise<readonly AvailableCollaborator[]> {
     return this.delivery.listAvailableAgents(sender);
   }
@@ -300,8 +300,8 @@ export class RootTeamRun {
     return this.materializationGate.run(async () => {
       this.authorizeIdentity(context.identity);
       return Object.freeze({ sender: context.identity, senderRun: context.identity.root,
-        resolvePlacement: (address: string, work: Parameters<DelegationSource["resolvePlacement"]>[1], folder: string | null) => this.materializationGate.run(async () =>
-          localPlacement(await this.delivery.resolveDelegationPlacement(context.identity, address, work, folder))),
+        resolvePlacement: (...args: Parameters<DelegationSource["resolvePlacement"]>) => this.materializationGate.run(async () =>
+          localPlacement(await this.delivery.resolveDelegationPlacement(context.identity, ...args))),
       });
     });
   }

@@ -1,3 +1,4 @@
+import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { afterEach, expect, it, vi } from "vitest";
 import fastify from "fastify";
 import { Ajv } from "ajv";
@@ -33,7 +34,7 @@ const checkSchema = (schema: object) => {
 const runId = "delegate-sender";
 const root = { rootSubjectKind: "agent", rootRunId: runId } as const;
 const taskDelegation = {
-  identity: { root, memberAddress: "/manager", agentRunId: runId },
+  identity: { root, memberAddress: assertAgentTeamAddress("/manager"), agentRunId: runId },
   commands: {
     root, ownedTaskOf: () => null,
     delegationSource: async () => ({ delegated: false, message: "Reached delegation" } as const),
@@ -43,9 +44,7 @@ const service = new TaskDelegationToolService({
   delegation: { toNewRun: vi.fn(), toExistingRun: vi.fn() }, remote: { delegate: vi.fn() },
 });
 
-// Step 0 isolates transport from the not-yet-implemented parser.
-const observeParser = () => vi.spyOn(getTaskDelegationToolManifestEntry(name), "parseInput")
-  .mockReturnValue({ subject: "new_copy", input: { recipient_address: "/team", description: "Review", reference_files: [] } });
+const observeParser = () => vi.spyOn(getTaskDelegationToolManifestEntry(name), "parseInput");
 afterEach(() => { vi.restoreAllMocks(); });
 
 it("preserves members[].settings through the native tool", async () => {

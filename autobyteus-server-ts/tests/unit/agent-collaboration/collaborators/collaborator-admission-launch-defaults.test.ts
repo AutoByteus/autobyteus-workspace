@@ -1,3 +1,6 @@
+import { configureRuntimeExhaustion } from "../../../../src/launch-preferences/launch-fallback-ports.js";
+import type { ChosenRuntimesReader } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
+import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../../src/agent-definition/domain/models.js";
 import { AgentTeamDefinition, TeamMember } from "../../../../src/agent-team-definition/domain/agent-team-definition.js";
@@ -39,7 +42,7 @@ const port = (): CollaboratorRootPort => ({
   addressesInUse: async () => new Set(["/project_task_manager"]),
 });
 
-const setup = (codexEnabled = true) => {
+const setup = (codexEnabled = true, router = NO_MODEL_ROUTING, reader: ChosenRuntimesReader = { read: async () => null }) => {
   const state = definitions();
   const catalog: CollaboratorDefinitionCatalog = {
     listAgentDefinitions: async () => state.agents,
@@ -50,7 +53,7 @@ const setup = (codexEnabled = true) => {
   };
   const validator = {
     validate: vi.fn(),
-    validateMany: vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string } }[]) =>
+    validateMany: vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string; llmConfig: unknown } }[]) =>
       inputs.map(({ selection }) => ({ kind: "valid" as const, selection: { llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig } }))),
   } as unknown as RunModelSelectionValidator;
   const availability = {
@@ -59,14 +62,14 @@ const setup = (codexEnabled = true) => {
       reason: runtimeKind === RuntimeKind.CODEX_APP_SERVER && !codexEnabled ? "Codex App Server command 'codex' is not available." : null,
     })),
   };
-  return { state, validator, admission: createCollaboratorAdmission(catalog, validator, availability) };
+  return { state, validator, admission: createCollaboratorAdmission(catalog, validator, availability, router, reader) };
 };
 const codexLaunch = { ...sol, autoExecuteTools: false, workspaceRootPath: "/work" };
 
 describe("admission honors definition launch defaults", () => {
   it("AC-001 / AC-015: a catalog Team copy runs its configured members on their defaults and the rest on the root's", async () => {
     const run = setup();
-    const copy = await run.admission.catalogTaskSource(port(), { address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
+    const copy = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
     expect(copy?.launchNotes).toEqual([]);
     expect(copy?.source).toMatchObject({
       kind: "agent_team", defaultLaunchConfiguration: root, defaultLaunchSource: { origin: "inherited", fallbacks: [] },
@@ -82,7 +85,7 @@ describe("admission honors definition launch defaults", () => {
 
   it("AC-005: when the configured runtime is unavailable, the copy starts on the root's launch and returns one note per skipped agent", async () => {
     const run = setup(false);
-    const copy = await run.admission.catalogTaskSource(port(), { address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
+    const copy = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
     expect(copy?.launchNotes).toEqual(["implementation_engineer", "code_reviewer"].map((name) =>
       `${name}: its agent default Codex App Server / sol-6.1 could not be used (Codex App Server command 'codex' is not available); it runs on Claude Agent SDK / opus (inherited from the run).`));
     expect(copy?.source.kind === "agent_team" && copy.source.members[1]).toEqual({
@@ -95,14 +98,63 @@ describe("admission honors definition launch defaults", () => {
 
   it("AC-008: a recorded copy keeps its values after the definition changes; a new copy uses the new default", async () => {
     const run = setup();
-    const recorded = await run.admission.catalogTaskSource(port(), { address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
+    const recorded = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/software_engineering_team", senderRunId: "pm", workspaceRootPath: null });
     run.state.agents.find((item) => item.id === "implementation_engineer")!.defaultLaunchConfig =
       { runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "local-model", llmConfig: null };
     // The started team's source is its own snapshot: a later definition change does not reach it (AC-008).
     const member = recorded!.source.kind === "agent_team"
       ? recorded!.source.members.find((candidate) => candidate.address === "/software_engineering_team/implementation_engineer") : null;
     expect(member?.launchConfiguration).toMatchObject({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "sol-6.1" });
-    const fresh = await run.admission.catalogTaskSource(port(), { address: "/implementation_engineer", senderRunId: "pm", workspaceRootPath: null });
+    const fresh = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/implementation_engineer", senderRunId: "pm", workspaceRootPath: null });
     expect(fresh?.source).toMatchObject({ kind: "agent", launchConfiguration: { runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "local-model" } });
+  });
+});
+
+describe("explicit runtime_model turns routing off for the whole delegation", () => {
+  const name = "implementation_engineer";
+  const address = "/software_engineering_team";
+  const request = { runtime: "codex_app_server", model: "review", settings: { reasoning_effort: "high" } };
+  const choice = { chooser: "manager", whole: null, members: [{ name, request }] };
+  const work = { text: "Review", task: { taskId: null, projectId: null, taskKey: null, title: "Review" } };
+  const input = { address, senderRunId: "pm", choice, work, workspaceRootPath: "/project" };
+
+  it("uses live blocks, not exhaustion memory, on both paths; unnamed members keep defaults/inheritance", async () => {
+    const openDelegation = vi.fn(async () => { throw new Error("routing must not be opened"); });
+    let blocked = false;
+    const read: ChosenRuntimesReader["read"] = async () => [{
+      signedOutRuntimes: new Set<string>(),
+      report: { checkedAt: "now", agentRuntimes: [{ runtime: "codex_app_server", name: "Codex", limits: "not reported",
+        models: [{ id: "review", name: "Review", ...(blocked ? { blocked: { by: "Weekly", until: "2026-12-14T09:00:00Z" } } : {}) }] }] },
+    }];
+    const { admission } = setup(true, { openDelegation }, { read });
+    const isExhausted = vi.fn(() => ({ until: "2027-01-01T00:00:00Z" }));
+    const binding = configureRuntimeExhaustion({ isExhausted });
+    try {
+      const target = await admission.catalogChoiceTarget(port(), address);
+      expect(target?.members.map(m => [m.name, m.coordinator, m.configured?.model])).toEqual([
+        ["solution_designer", true, undefined], [name, false, "sol-6.1"], ["code_reviewer", false, "sol-6.1"],
+      ]);
+      const catalog = () => admission.catalogTaskSource(port(), input);
+      const result = await catalog();
+      expect(result).not.toHaveProperty("routingDecision");
+      expect(result?.source).toMatchObject({ defaultLaunchSource: { origin: "inherited" }, members: [
+        { followsTeam: true, launchConfiguration: { llmModelIdentifier: "opus" } },
+        { followsTeam: false, launchConfiguration: { workspaceRootPath: "/project", llmModelIdentifier: "review", llmConfig: request.settings },
+          launchSource: { origin: "delegator", chooser: "manager" } },
+        { launchSource: { origin: "agent_default" }, launchConfiguration: { llmModelIdentifier: "sol-6.1" } },
+      ] });
+      const snapshot = () => admission.chooseOnSnapshot({ address, choice, source: result!.source });
+      expect(await snapshot()).toMatchObject({ source: result!.source, launchNotes: [expect.stringContaining("usage not reported")] });
+      const all = await admission.catalogTaskSource(port(), { ...input, choice: { ...choice, whole: { runtime: request.runtime, model: request.model } } });
+      expect(all?.source).toMatchObject({ defaultLaunchConfiguration: { llmModelIdentifier: "review", llmConfig: null },
+        defaultLaunchSource: { origin: "delegator", chooser: "manager", fallbacks: [] },
+        members: [{ followsTeam: true }, { followsTeam: false }, { followsTeam: true }] });
+      const agent = await admission.catalogTaskSource(port(), { ...input, address: "/writer", choice: { ...choice, whole: request, members: [] } });
+      expect(agent?.source).toMatchObject({ launchSource: { origin: "delegator" }, launchConfiguration: { llmConfig: request.settings } });
+      blocked = true;
+      for (const resolve of [catalog, snapshot]) await expect(resolve()).rejects.toThrow(/members\[implementation_engineer\].model: .*blocked until 2026-12-14 09:00 UTC/);
+      expect(isExhausted).not.toHaveBeenCalled();
+      expect(openDelegation).not.toHaveBeenCalled();
+    } finally { binding.close(); }
   });
 });

@@ -1,3 +1,4 @@
+import { NO_MODEL_ROUTING } from "../../src/model-routing/domain/model-routing-types.js";
 import { testViewStreams } from "../helpers/view-streams.js";
 import { noDelegations, openTaskRecords } from "../helpers/no-delegations.js";
 import { createCollaboratorAdmission } from "../../src/agent-collaboration/collaborators/collaborator-definition-catalog.js";
@@ -38,7 +39,7 @@ export const createStandaloneRunRootsFixture = (input: Readonly<{
         listAgentDefinitions: async () => [], listTeamDefinitions: async () => [],
         isAgentHidden: () => false,
         getAgentDefinition: async () => null, getTeamDefinition: async () => null,
-      }, { validate: async () => { throw new Error("unused"); }, validateMany: async () => [] } as never),
+      }, { validate: async () => { throw new Error("unused"); }, validateMany: async () => [] } as never, { getRuntimeAvailability: async runtimeKind => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null }),
     },
   });
 };

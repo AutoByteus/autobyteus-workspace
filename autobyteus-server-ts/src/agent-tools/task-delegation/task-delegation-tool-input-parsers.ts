@@ -1,10 +1,12 @@
+import { RuntimeChoiceError, type RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
 import { z } from "zod";
 import type { AssignToExistingDelegatedRunInput, SpawnTaskInput } from "../../agent-collaboration/execution/task/task-delegation-command.js";
 import { CollaborationContractError } from "../../agent-collaboration/domain/collaboration-contract-error.js";
 
 /** `delegate_task` input by subject: a new delegated run from an address, or an existing delegated run by its own ID. */
 export type DelegateTaskToolInput =
-  | Readonly<{ subject: "new_copy"; input: SpawnTaskInput }>
+  | Readonly<{ subject: "refused"; message: string }>
+  | Readonly<{ subject: "new_copy"; input: SpawnTaskInput; runtimeChoice?: Omit<RuntimeChoice, "chooser"> }>
   | Readonly<{ subject: "existing_delegated_run"; input: AssignToExistingDelegatedRunInput }>;
 
 const nonEmptyString = (fieldName: string) =>
@@ -53,7 +55,46 @@ const parseExistingDelegatedRunInput = (rawArguments: Record<string, unknown>): 
   return { subject: "existing_delegated_run", input: withNode({ delegatedRun: { agentRunId: result.data.target_agent_run_id }, taskId: result.data.task_id }, result.data.node) };
 };
 
+const requiredText = z.string().trim().min(1);
+// Keep every supplied key for the strict check. A parsed Zod record silently drops "__proto__".
+const settings = z.custom<Record<string, unknown>>(value =>
+  value !== null && typeof value === "object" && !Array.isArray(value),
+  "Give a settings object with the model's setting names.",
+).refine(value => !Object.hasOwn(value, "__proto__"), "__proto__ is not a model setting.").optional();
+const RuntimeModelSchema = z.strictObject({
+  runtime: requiredText.optional(), model: requiredText.optional(), settings,
+  members: z.array(z.strictObject({ name: requiredText, runtime: requiredText, model: requiredText, settings })).min(1).optional(),
+}).superRefine(({ runtime, model, settings, members }, ctx) => {
+  if (!!runtime !== !!model) ctx.addIssue({ code: "custom", message: "runtime and model go together: give both or neither." });
+  if (settings && !model) ctx.addIssue({ code: "custom", message: "settings need a runtime and a model." });
+  if (!runtime && !members) ctx.addIssue({ code: "custom", message: "Give runtime and model, members, or both." });
+});
+
+const refused = (...problems: string[]): DelegateTaskToolInput =>
+  ({ subject: "refused", message: new RuntimeChoiceError(problems).message });
+
 export const parseDelegateTaskInput = (
+  rawArguments: Record<string, unknown>,
+): DelegateTaskToolInput => {
+  if (!Object.hasOwn(rawArguments, "runtime_model")) return parseWork(rawArguments);
+  if (Object.hasOwn(rawArguments, "node")) return refused("A runtime choice applies only on this node. Omit node or delegate to the peer without runtime_model.");
+  if (Object.hasOwn(rawArguments, "target_team_run_id") || Object.hasOwn(rawArguments, "target_agent_run_id")) {
+    return refused("A runtime choice applies only when a new delegated run starts. Use recipient_address or assign without runtime_model.");
+  }
+  const { runtime_model, ...work } = rawArguments;
+  const parsed = RuntimeModelSchema.safeParse(runtime_model);
+  if (!parsed.success) return refused(...parsed.error.issues.map(issue =>
+    ["runtime_model", ...issue.path].join(".") + ": " + issue.message));
+  const result = parseWork(work);
+  if (result.subject !== "new_copy") return result;
+  const { runtime, model, settings, members } = parsed.data;
+  return { ...result, runtimeChoice: {
+    whole: runtime && model ? { runtime, model, ...(settings ? { settings } : {}) } : null,
+    members: (members ?? []).map(({ name, ...request }) => ({ name, request })),
+  } };
+};
+
+const parseWork = (
   rawArguments: Record<string, unknown>,
 ): DelegateTaskToolInput => {
   if (Object.hasOwn(rawArguments, "target_team_run_id") || Object.hasOwn(rawArguments, "target_agent_run_id")) {

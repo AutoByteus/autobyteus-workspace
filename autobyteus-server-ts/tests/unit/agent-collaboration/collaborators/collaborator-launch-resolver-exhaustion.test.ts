@@ -1,3 +1,4 @@
+import { RuntimeChoiceCheck } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { describe, expect, it, vi } from "vitest";
 import { CollaboratorLaunchResolver } from "../../../../src/agent-collaboration/collaborators/collaborator-launch-resolver.js";
 import type { CollaboratorDefinitionPlan } from "../../../../src/agent-collaboration/collaborators/collaborator-entry-builder.js";
@@ -44,17 +45,19 @@ const resolverOf = (picks: Record<string, string | null> = { operator: "sonnet",
   const fallbackLaunch = vi.fn(async (agentDefinitionId: string, withNodeFallback: boolean) => picks[agentDefinitionId]
     ? { runtimeKind: "claude_agent_sdk", llmModelIdentifier: picks[agentDefinitionId]!, chosenBy: "agent_history" as const }
     : withNodeFallback && nodePick ? { runtimeKind: "autobyteus", llmModelIdentifier: nodePick, chosenBy: "node_fallback" as const } : null);
+  const usability = new LaunchUsabilityCheck({
+    availability: { getRuntimeAvailability: async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null }) } as never,
+    validator,
+  });
+  const choiceCheck = new RuntimeChoiceCheck({ usability, reader: { read: async () => null } });
   const resolver = new CollaboratorLaunchResolver({
-    usability: new LaunchUsabilityCheck({
-      availability: { getRuntimeAvailability: async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null }) } as never,
-      validator,
-    }),
+    usability, choiceCheck,
     router,
     exhaustion: { isExhausted: (runtimeKind, model) => runtimeKind === "codex_app_server" && model === "gpt-sol" ? { until: "2026-11-27T09:00:00.000Z" } : null },
     fallback: { fallbackLaunch },
   });
   return { resolve: async (plans: CollaboratorDefinitionPlan[], base: Parameters<CollaboratorLaunchResolver["resolve"]>[1] = { kind: "inherited", launch: root }) =>
-    (await resolver.resolve(plans, base, WORK)).plans, fallbackLaunch };
+    (await resolver.resolve(plans, base, WORK, null)).plans, fallbackLaunch };
 };
 
 const EXHAUSTED_FALLBACK = { layer: "agent_default", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", reason: "blocked",

@@ -230,7 +230,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
   resolveCollaboratorMentions(input: Readonly<{ focusedAgentRunId: string; mentions: readonly CollaboratorMention[] }>): Promise<RootCollaboratorAdmissionResult> {
     return this.operationGate.run(async () => { this.assertAdmitting(); return this.delivery.resolveMentions(input); });
   }
-  /** `list_available_agents` (DS-001): read-only, so it takes no gate. */
+  describeTeam(sender: CollaborationMemberExecutionIdentity, address: string) { return this.delivery.describeTeam(sender, address); }
   listAvailableAgents(sender: CollaborationMemberExecutionIdentity): Promise<readonly AvailableCollaborator[]> { return this.delivery.listAvailableAgents(sender); }
   collaboratorPortFor(viewerAgentRunId: string): CollaboratorRootPort { return this.collaborators.portFor(viewerAgentRunId); }
 
@@ -239,8 +239,8 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     return this.operationGate.run(async () => {
       const own = this.delivery.delegationSource(context);
       return Object.freeze({ ...own,
-        resolvePlacement: (address: string, work: Parameters<DelegationSource["resolvePlacement"]>[1], folder: string | null) =>
-          this.operationGate.run(() => own.resolvePlacement(address, work, folder)),
+        resolvePlacement: (...args: Parameters<DelegationSource["resolvePlacement"]>) =>
+          this.operationGate.run(() => own.resolvePlacement(...args)),
       });
     });
   }

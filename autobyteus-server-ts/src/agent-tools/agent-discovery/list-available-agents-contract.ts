@@ -8,14 +8,19 @@ export const LIST_AVAILABLE_AGENTS_TOOL_NAME = "list_available_agents";
 
 /** The same wording on every runtime (local tool and Agent Tools MCP); wording authority §6 (autobyteus-261 DEC-406). */
 export const LIST_AVAILABLE_AGENTS_TOOL_DESCRIPTION =
-  "List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. This tool is read-only.";
+  "List the agents and agent teams you can work with, each with its name, kind (agent or agent_team), address and description (when it has one). With node, list what that peer node offers for delegation instead; use an address from that list as recipient_address in delegate_task with the same node. With team, give a local team address from this list to see member names for runtime_model, the coordinator and configured runtime and model (omitted means not set). Do not combine team and node. This tool is read-only.";
 
 export const LIST_AVAILABLE_AGENTS_NODE_DESCRIPTION =
   "Optional: the name of a peer node registered on this node. Without it, this node's agents and agent teams are listed.";
 
-export type ListAvailableAgentsResult = Readonly<{ agents: readonly AvailableCollaboratorEntry[] }>;
+export type ListAvailableAgentsResult =
+  | Readonly<{ agents: readonly AvailableCollaboratorEntry[] }>
+  | Readonly<{ team: { name: string; address: string; members: readonly {
+      name: string; coordinator?: true; runtime: string | null; model: string | null;
+    }[] } }>;
 
 export const buildListAvailableAgentsParameterSchema = (): ParameterSchema => new ParameterSchema([
+  new ParameterDefinition({ name: "team", type: ParameterType.STRING, required: false, description: "Local team address from this list, e.g. /design_team." }),
   new ParameterDefinition({ name: "node", type: ParameterType.STRING, description: LIST_AVAILABLE_AGENTS_NODE_DESCRIPTION, required: false }),
 ]);
 
@@ -30,6 +35,17 @@ export const listAvailableAgentsFor = async (
   discovery: PeerDiscoveryChannel,
 ): Promise<ListAvailableAgentsResult | AgentDiscoveryRefusal> => {
   const lister = requireDiscoveryContext(collaboration, LIST_AVAILABLE_AGENTS_TOOL_NAME);
+  if (args.team !== undefined) {
+    if (args.node !== undefined) return { accepted: false, code: "VALIDATION_ERROR", message: "Use team only on this node; omit node." };
+    const address = typeof args.team === "string" ? args.team.trim() : "";
+    const target = address ? await collaboration?.describeTeam?.(address) : null;
+    if (target?.kind !== "agent_team") return { accepted: false, code: "VALIDATION_ERROR",
+      message: "Give a local team address from list_available_agents." };
+    return { team: { name: target.name, address, members: target.members.map(member => ({
+      name: member.name, ...(member.coordinator ? { coordinator: true as const } : {}),
+      runtime: member.configured?.runtime ?? null, model: member.configured?.model ?? null,
+    })) } };
+  }
   if (args.node === undefined) {
     return Object.freeze({ agents: Object.freeze((await lister()).map(availableCollaboratorEntry)) });
   }
