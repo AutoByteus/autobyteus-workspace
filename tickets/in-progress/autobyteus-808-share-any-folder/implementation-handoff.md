@@ -36,7 +36,8 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-
 - Related code-review revision IDs: CRR-001, CRR-002 (Pass), CRR-003, CRR-004 (Pass), CRR-005, CRR-006 (Pass on
   IR-004 at `1509763a63`; CR-7 resolved), CRR-007 (Pass on IR-005 at `aaec5ea6ea`, a full re-audit of the update
   path; recorded `5168fb45c4`), CRR-009 (Pass on IR-006, the base merge at `3d8ddd65d6`/`fe1f4774cd`; recorded
-  `ce0090cf94`). Three Lows open, CR-8, CR-9 and CR-10: see Known Risks
+  `ce0090cf94`), CRR-011 (Pass on IR-007, the beta.8 merge at `38db0eeebc`/`536b2d48e1`, no new finding; recorded
+  `0dda869e97`). Three Lows open, CR-8, CR-9 and CR-10: see Known Risks
 - Related API/E2E revision IDs: API-REV-001 (Fail, F-808-1); F-808-2 (the failed Update without steps)
 - Related delivery revision IDs: DR-001 (closed by IR-006), DR-002 (Blocked, Local Fix: the beta.8 base refresh)
 - Triggering finding IDs: DR-002 (this round); DR-001 (round 6); AR27-005, AR27-006 (round 5, through SR-025); CR-7 (round 4); CR-6 (round 3); CR-1…CR-5 (round 2)

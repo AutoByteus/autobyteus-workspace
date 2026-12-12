@@ -259,3 +259,5 @@ changed the code.
 - Next recipient or routing: `get_handoff_rules` (Local Fix on a Large/High package → code review).
 - Remaining limitations or risks: API/E2E's PANEL CP-02 and the CMP-03/06, DSK-06 assessment, listed in the handoff;
   DEC-040's founder gate unchanged.
+- Review result (recorded after the round): CRR-011 Pass on the beta.8 merge, no new finding (report
+  `<ticket>/code-review-report.md`, recorded `0dda869e97`). CR-8, CR-9 and CR-10 stay open (Low).
