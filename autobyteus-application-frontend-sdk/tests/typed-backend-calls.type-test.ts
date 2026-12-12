@@ -7,7 +7,7 @@ import {
   type JsonSerialized,
 } from '../dist/index.js';
 import { showComputerScreen } from '../dist/computer-screen.js';
-import { mountAgentChat } from '../dist/agent-chat.js';
+import { mountAgentChat } from '../dist/agent-chat/index.js';
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends

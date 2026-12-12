@@ -15,7 +15,6 @@ import type { PublishedArtifactPublisher } from "../../services/published-artifa
 import type { PublishedArtifactSummary } from "../../services/published-artifacts/published-artifact-types.js";
 import type { ApplicationExecutionProfileInput } from "./application-execution-profile-builder.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
-import type { HistoryPageAt, HistoryRead } from "../../run-history/projection/history-window.js";
 
 export type ApplicationExecutionScopeIdentity = `application:${string}`;
 
@@ -110,12 +109,6 @@ export interface ApplicationExecutionStreaming {
     target: ResolvedApplicationAgentExecutionTarget,
     listener: (event: ApplicationAgentStreamSourceEvent) => void,
   ): () => void;
-}
-
-/** The stored history of an application's runs, by whole turns (autobyteus-789 conversation read). */
-export interface ApplicationExecutionHistory {
-  agentRunHistory(runId: string, page: HistoryPageAt | null): Promise<HistoryRead>;
-  teamMemberHistory(teamRunId: string, memberRunId: string, page: HistoryPageAt | null): Promise<HistoryRead>;
 }
 
 export interface ApplicationPublishedArtifactAccess {

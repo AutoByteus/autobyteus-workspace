@@ -6,7 +6,7 @@ import {
   type ApplicationAgentTargetAddress,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
-import type { ApplicationExecutionHistory } from "../../application-platform/execution/application-execution-scope-contracts.js";
+import type { ApplicationAgentConversationHistory } from "../domain/application-agent-conversation-history.js";
 import type { ApplicationAgentConversationMapper } from "./application-agent-conversation-mapper.js";
 
 const invalidTarget = (detail: string): ApplicationAgentTargetError =>
@@ -26,7 +26,7 @@ const requireAddress = (address: ApplicationAgentTargetAddress): ApplicationAgen
 export class ApplicationAgentConversationService {
   constructor(private readonly dependencies: Readonly<{
     host: Pick<ApplicationOrchestrationHostService, "getRunBinding" | "isBindingWorking" | "reopenRunBinding" | "interruptRun">;
-    history: ApplicationExecutionHistory;
+    history: ApplicationAgentConversationHistory;
     mapper: ApplicationAgentConversationMapper;
   }>) {}
 

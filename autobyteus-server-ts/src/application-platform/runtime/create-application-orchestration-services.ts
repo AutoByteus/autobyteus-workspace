@@ -6,6 +6,7 @@ import { getProcessProviderRelayAccess } from "../../credential-proxy/provider-r
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import { ApplicationAgentCommunicationService } from "../../application-agent-communication/services/application-agent-communication-service.js";
 import { ApplicationAgentConversationService } from "../../application-agent-communication/services/application-agent-conversation-service.js";
+import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import { ApplicationAgentConversationMapper } from "../../application-agent-communication/services/application-agent-conversation-mapper.js";
 import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
@@ -53,7 +54,6 @@ import type { RuntimeAvailabilityService } from "../../runtime-management/runtim
 import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
-  ApplicationExecutionHistory,
   ApplicationExecutionMemoryLookup,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
@@ -95,7 +95,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
   /** The app runs' stored history, for the page's conversation read (autobyteus-789). */
-  history: ApplicationExecutionHistory;
+  history: ApplicationAgentConversationHistory;
   runRows: ApplicationRunRows;
   runRemoval: ApplicationRunRemoval;
   runtimeAvailabilityService: RuntimeAvailabilityService;

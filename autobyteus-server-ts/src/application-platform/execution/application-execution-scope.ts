@@ -1,11 +1,11 @@
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
+import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { ApplicationAgentStreamRuntimeSource } from "../../application-agent-streaming/services/application-agent-stream-runtime-source.js";
 import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import type {
   ApplicationAgentExecution,
   ApplicationAgentLaunchResult,
-  ApplicationExecutionHistory,
   ApplicationExecutionInputDisposition,
   ApplicationExecutionLifecycle,
   ApplicationExecutionMemoryLookup,
@@ -38,7 +38,7 @@ export class ApplicationExecutionScope {
   readonly agentExecution: ApplicationAgentExecution;
   readonly teamExecution: ApplicationTeamExecution;
   readonly streaming: ApplicationExecutionStreaming;
-  readonly history: ApplicationExecutionHistory;
+  readonly history: ApplicationAgentConversationHistory;
   readonly artifacts: ApplicationPublishedArtifactAccess;
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
@@ -118,7 +118,7 @@ export class ApplicationExecutionScope {
     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
       attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
     });
-    this.history = Object.freeze<ApplicationExecutionHistory>({
+    this.history = Object.freeze<ApplicationAgentConversationHistory>({
       agentRunHistory: (runId, page) => this.access.runViews.agentViews.getHistory(runId, page),
       teamMemberHistory: (teamRunId, memberRunId, page) =>
         this.access.runViews.teamMemberViews.getHistory(teamRunId, memberRunId, page),

@@ -43,8 +43,8 @@
       "types": "./dist/computer-screen.d.ts"
     },
     "./agent-chat": {
-      "import": "./dist/agent-chat.js",
-      "types": "./dist/agent-chat.d.ts"
+      "import": "./dist/agent-chat/index.js",
+      "types": "./dist/agent-chat/index.d.ts"
     }
   }
 }
