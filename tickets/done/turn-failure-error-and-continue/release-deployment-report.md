@@ -91,7 +91,7 @@ Ticket `turn-failure-error-and-continue` (Project Task `autobyteus-83`), `Large`
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/turn-failure-error-and-continue`: filled at finalization (see below)
+- Ticket moved to `tickets/done/turn-failure-error-and-continue`: `Yes` (`git mv`, in the ticket branch commit `53be062c45`, before the merge)
 - Archived ticket path: `tickets/done/turn-failure-error-and-continue/`
 
 ## Version / Tag / Release Commit
@@ -100,7 +100,21 @@ None. No version bump, no tag, no release commit.
 
 ## Repository Finalization
 
-Filled in by the record commit after the push (below).
+- Bootstrap context source: the Code Reviewer's delivery message and `RELEASE.md` "Finalization Target": remote `origin`, branch `personal`; ticket worktree `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue`
+- Ticket branch: `codex/turn-failure-error-and-continue`
+- Ticket branch commit result: `Completed`: the delivery edits and the archive are commit `53be062c45` (on the merge `ea9c52e35a` of the base); hygiene (`python3 scripts/check_repository_artifact_hygiene.py`: passed, 117489 tracked files, longest path 200 chars) and licensing (`python3 scripts/check_licensing.py`: consistent, 9640 files) passed before it; the new evidence file names are OS-safe (letters, digits, `-`, `.`)
+- Ticket branch push result: `Not pushed` by design (the guide's flow merges the local ticket branch into `personal` and never publishes the ticket branch; deviation 3 above). The Secret Gate scanned the whole unpushed range first: `PATH=/root/.local/bin:$PATH scripts/check_secrets.sh origin/personal..HEAD` on the ticket branch: `PASS`, 115 commits.
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification / acceptance: `No` (`origin/personal` `c1c29f4283` at the start, after the rerun plan, before the merge and before the push; each time it was an ancestor of what was pushed)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/turn-failure-error-and-continue` created from `origin/personal` `c1c29f4283`
+- Merge into target result: `git merge --no-ff codex/turn-failure-error-and-continue`: merge commit **`cacda6f4aea5acf9f6f0c152110cb412b8515ba1`** (parents `c1c29f4283`, `53be062c45`); its tree is identical to the verified ticket head's (`git diff --stat 53be062c45 HEAD` empty), so the merged state is the one the rerun plan verified plus the delivery documents. Secret Gate on the merged state (`scripts/check_secrets.sh`, 116 commits): `PASS`
+- Push target branch result: `git push origin HEAD:personal`: `c1c29f4283..cacda6f4ae` (fast-forward; `git ls-remote origin personal` = `cacda6f4ae`). The Solution Designer was sent the merge commit before the push, as the requirements doc asks. A record commit (this file and the revision record) follows on top.
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): `Updated to cacda6f4ae` (was `f527ea0a18` on `personal`, no local commits, 246 behind; `git fetch origin personal` then `git merge --ff-only origin/personal`, exit 0; nothing was stashed, reset, checked out or committed there; the untracked `.claude/`, `task-plans/`, `web-ui-sites/` and `autobyteus-application-sdk-contracts/dist/` are untouched; `autobyteus-web/docker-compose.yml`, a tracked symlink identical in the old and new head, showed ` M` before the update and nothing after, a stale index stat that the update's refresh cleared, and its content and time are unchanged). It is updated again to the record commit after the record push. No `.git/index.lock`.
+- Repository finalization status: `Completed`
+- Blocker (if applicable): `None`
 
 ## Release / Publication / Deployment
 
@@ -110,6 +124,15 @@ Filled in by the record commit after the push (below).
 - Published artifacts checked against what the release should produce: `N/A`
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` (`release-notes.md` is written for the beta or stable that includes this change)
+- Blocker (if applicable): `None`
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/turn-failure-error-and-continue`
+- Worktree cleanup result: `Completed` after the record push (see the terminal message for the command results): `git worktree remove --force` (the untracked `dist/` folders of the application packages need `--force`; none of them is committed)
+- Worktree prune result: `Completed` (`git worktree prune`; the comparison worktree `/tmp/del83/base-wt` made for FU-020 was removed too)
+- Local ticket branch cleanup result: `Completed`: `codex/turn-failure-error-and-continue` and `finalize/turn-failure-error-and-continue` deleted (both are merged into `personal`; the ticket is archived on `personal`, so the user's checkout holds the only copy that matters)
+- Remote branch cleanup result: `Not required` (the ticket branch was never pushed)
 - Blocker (if applicable): `None`
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
@@ -134,4 +157,11 @@ Not a release, so no rollout to watch. If the merge must be undone: `git revert 
 
 ## Final Status
 
-Filled at the end of delivery.
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (from the evidence; no user check needed)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required: no release)
+- Applicable safe cleanup complete or not required: `Yes` (see Post-Finalization Cleanup)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`, immediately after the record commit and the cleanup, as `Delivery Completed` through the handoff rule for it
+- Terminal message/reference: the `send_message_to` to `/solution_designer` after this commit; it carries the commits, the archived ticket folder and the documents named in the handoff summary
