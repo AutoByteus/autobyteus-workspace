@@ -1,6 +1,20 @@
 # Delivery / release / deployment — autobyteus-789-lead-radar-chat-order-phone
 
-DR-003 · 2026-12-12 · Large / High · independent architecture, source and proportional test-code reviews; API/E2E. **Partial release — blocked before the Lead Radar tag.**
+DR-004 · Large / High · independent architecture, source and proportional test-code reviews; API/E2E.
+
+## DR-004 — reviewed repair, integrated and verified
+
+**Decision.** After the founder's “Tavily search worked I can confirm do release”, Solution Designer explicitly approved a new beta (1.5.16-beta.9 or next free after beta.8), SDK 0.4.1 on npm, Lead Radar 1.2.0 built on the registry patch and the signed listing. This is the delegated release decision; no stable AutoByteus release, user data changes or repeated live-provider harness. The devkit minimum follows RELEASE.md: the earliest v* release carrying 5520d355c8; neither beta.7 nor beta.8 contains it. Lead Radar runtime compatibility remains contract 7, including beta.7. Preserve all earlier tags and versions; the app notes retain the 1.1.0 download. No change to DEC-018/FU-007, DEC-019 or the AC-002 user check.
+
+**Base refresh and rerun plan.** Re-entry after IR-006 / CRR-011, API-REV-006 (96%) and CRR-012. First fetched origin/personal 5e81330a61 (beta.8, 778) and origin/main 21aa4cc. Lead Radar 2bab84a is one test commit ahead, no incoming work. Both candidates committed; no checkpoint required. AutoByteus cedb6ab1a3, merge base a8269cb0ed; `git merge --no-edit origin/personal` → b0dbf9f1bf, no conflicts. Own/incoming/both per `git diff --name-only` base→candidate and candidate→merge: 55/303/0. Only our four non-ticket paths: panel controller, two test files and test command. Incoming delegation and display changes do not import the controller or its fake DOM. No shared lists, setup, schema, package dependency changes, GraphQL changes or resolutions. Web version only. Checked in fresh detached checkout of the merge, `pnpm install --frozen-lockfile --offline`:
+
+1. `pnpm check:module-cycles` strict, [5e81330a61 → b0dbf9f1bf](evidence/delivery/dr-004/strict.log), exit 0, no findings or new reciprocal pairs. `pnpm check:contract-dist` all 3; `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py` passed. `pnpm -C autobyteus-server-ts typecheck` and `pnpm -C autobyteus-web typecheck` passed, 0 production errors; test baselines 848/275 and 85/35.
+2. Both: none.
+3. `pnpm -C autobyteus-application-frontend-sdk test` build and controller plus package tests 46/46, type tests passed. No other unit path in this delta. Real-node browser journey runs on the published candidate at release.
+4. No incoming tests drive the SDK panel or touch its harness. Prior unrelated checks and ticket evidence stand. No repeat of unrelated full suites. Inherited untracked work untouched.
+
+**Verification.** Revisited AC-005, 012 and 014 on top of DR-003's cumulative proof. Evidence in evidence/api-e2e/logs/: API-07-r6-full.log 9/9 in order, active-detail Stop and running-delete targeting; UI-80-02 Running → Offline still Offline after reload. UI-789-02 sees a stored failure with HTTP 200 before releasing Send. The prior fifth-turn timeout was a real late-attach defect (F-7 / CR-010), not a waived flake. API-07-r6-trace.log:48 shows the refused stream then history with five errors 7 ms after close. API-07-r6-phone.log 1/1; new controller tests failed on the old source and passed here. The repaired packed SDK fixes the observed behavior. FU-014: one catch-up read, not a reconnect policy for a connection lost during active work. CR-009 low comment position unchanged. Reviewed evidence sufficient to proceed; registry consumer and release proof still required. No terminal return yet.
+
 
 ## DR-003 — founder check complete; pre-tag browser failures
 

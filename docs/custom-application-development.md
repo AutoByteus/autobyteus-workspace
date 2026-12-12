@@ -622,8 +622,10 @@ chat.open();
 ```
 
 By default a message reopens the binding, connects and sends; give `send` (and `stop`) when your backend owns that, for
-example to queue work. After every turn the panel settles from the stored conversation, so what it shows matches what
-was stored. `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
+example to queue work. After a turn the panel reads the stored conversation. It also reads once when the live
+connection closes, so a turn that finished before the panel connected still appears, including a failure. The
+panel does not reconnect automatically. If the connection drops during ongoing work, reload to see later changes.
+`setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The
 panel adds one style element; restyle it with the `--agent-chat-*` custom properties.
 
 ## Delete the runs your application started

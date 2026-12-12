@@ -7,6 +7,7 @@ Large / High · independent architecture, source and test-code review; API/E2E.
 | DR-001 | CRR-007 after API-REV-003 | N/A | Blocked — Design Impact | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
 | DR-002 | CRR-009 after IR-005 / API-REV-004 | DR-001 blocked | Direct cycles resolved; real Tavily prerequisite open | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, lead-radar-release-notes.md |
 | DR-003 | Founder confirmation and release request | DR-002 blocked | Partial release; Lead Radar pre-tag desktop UI failures → API/E2E | handoff-summary.md, release-deployment-report.md, docs-sync-report.md, release notes |
+| DR-004 | IR-006 / CRR-011, API-REV-006, CRR-012 | DR-003 partial | Integrated and verified; fix-forward release started | handoff-summary.md, release-deployment-report.md, docs-sync-report.md, panel-release-notes.md |
 
 ## DR-001 — latest base introduced a mandatory dependency check
 
@@ -21,3 +22,7 @@ Large / High · independent architecture, source and test-code review; API/E2E.
 2026-12-12. The founder confirmed the real search and instructed release (exact words in release-deployment-report.md). The earlier stand-in evidence remains the proof of dated and undated handling. Actual date frequency unknown; no new vault path needed for this user check. Fetched both bases again; no advance. Verification passes. No terminal return before publication, rollout and cleanup.
 
 Solution Designer selected beta under the founder's delegated decision and accepted the contract-6 fallback and macOS package guard. AutoByteus v1.5.16-beta.7 (441b6f8666) and SDK 0.4.0 (a8269cb0ed) published and verified. Lead Radar 21aa4cc on main; release archive and 31 real-node cases passed, but the full desktop browser check failed UI-80-01, UI-80-02 and UI-789-01. Corrected phone setup passed, isolated UI-789-01 passed. See release-deployment-report.md and evidence/delivery/dr-003/. Blocked, ours: API/E2E to reproduce and stabilize, establish any product defect, and return via the reviewed route. No Lead Radar tag, listing, final cleanup or terminal return. Preserve published versions and the founder check.
+
+## DR-004 — repair and fix-forward release
+
+CR-010 corrected in 5520d355c8, desktop ordering and regression proof in Lead Radar 2bab84a. Re-entered on independent review pass, merged beta.8 into cedb6ab1a3 at b0dbf9f1bf. Strict gate and impact checks passed. User verification stands. Solution Designer authorized the next beta containing the SDK source, SDK 0.4.1, then Lead Radar and the signed listing. See the DR-004 report; completion requires the published consumer proof and rollout.
