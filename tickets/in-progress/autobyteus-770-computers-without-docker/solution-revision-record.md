@@ -13,6 +13,7 @@
 | SR-007 | Design | Implementation Design Impact (CRR-001 F-1): Lima's socket paths exceed 104 bytes inside `ctx.dir` | CRR-001 F-1, F-2 | Architecture review Pass (ARCH-REV-002) | Ready for architecture review (round 3) | design-spec C-1, C-2 (`ctx.shortDir`), DS-001, Ownership Map, File Mapping, Design Walk | short folder per extension in the app data; account names up to 34 characters |
 | SR-008 | Design | Code review CRR-003 (failure origin of API/E2E round 1): FO-1 Design Impact, FO-2 Unclear | FO-1, FO-2 | Architecture review Pass (ARCH-REV-003) | Ready for architecture review (round 4) | design-spec C-2 (stop cancels a start), DS-004, UC table, Ownership, Interfaces, File Mapping, Design Walk | core lets go of the engine before its provider stops; Remove/Update only after a finished stop |
 | SR-009 | Design | Architecture review ARCH-REV-004 Fail (narrow) | AR-009, AR-010, AR-011 | Ready for architecture review (round 4) | Ready for architecture review (round 5) | design-spec C-2, DS-004 step 3, Interfaces, Tests row, Design Walk, implementation notes | the listener never waits on the engine queue; the lifecycle stop never waits behind an action |
+| SR-010 | Requirements (scope) | Founder 2026-12-12: the Linux part goes to the Linux node's team; this ticket closes with the Mac part | DEC-013, FU-770-08 | T-1 delivered (DR-001); T-2 planned here | Complete (T-1); Linux moved out | UC-011, REQ-011, AC-010 (Moved); Scope Guardrail; design status | ticket closes with T-1 |
 
 ## Revision Entries
 
@@ -105,3 +106,11 @@
 - Changes: see design-spec "SR-009 changes"; SR-008's direction unchanged
 - Intended behavior changed: No
 - Next action: architecture review round 5
+
+### SR-010 — The Linux part moves to its own Task; this ticket closes with the Mac part
+
+- Phase and classification: Requirements (scope), the founder's decision
+- Trigger: founder 2026-12-12 (DEC-013, quoted in the requirements)
+- Changes: UC-011, REQ-011 and AC-010 are marked Moved; the Scope Guardrail is updated; the design status is Complete for T-1; FU-770-08 and `linux-slice-handoff.md` carry the Linux context
+- Intended behavior changed: Yes for this ticket's scope (the founder's decision); no change to what T-1 delivered
+- Next action: the PM creates the Linux Task and passes it to the Linux node's PM; follow-ups sent; delivery archives the ticket
