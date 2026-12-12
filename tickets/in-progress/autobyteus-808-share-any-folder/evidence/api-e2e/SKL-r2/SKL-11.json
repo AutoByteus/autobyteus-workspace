@@ -1,0 +1,64 @@
+{
+  "offered": {
+    "update": "available",
+    "catalogVersion": "1.0.1"
+  },
+  "progress": [
+    "Downloading Computer Engine 1.0.1",
+    "Updating to Lima 2.3.1",
+    "Starting the virtual machine",
+    "Updating Docker in the virtual machine to Docker Engine 29.10.2"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.1",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts"
+  },
+  "log": [
+    "2026-12-12T15:19:09.777Z install: downloading Lima 2.3.0 from /private/tmp/ab808d/lima-2.3.0-Darwin-arm64.tar.gz",
+    "2026-12-12T15:19:11.458Z install: downloading Docker Engine 29.10.1 from /private/tmp/ab808d/docker-29.10.1-linux-aarch64.tgz",
+    "2026-12-12T15:19:11.569Z install: downloading Docker CLI 29.10.1 from /private/tmp/ab808d/docker-29.10.1-darwin-aarch64.tgz",
+    "2026-12-12T15:21:34.098Z install: installing Docker in the virtual machine",
+    "2026-12-12T15:21:39.460Z install: Docker 29.10.1 answers in the virtual machine",
+    "2026-12-12T15:31:47.740Z update: to 1.0.1 from https://127.0.0.1:60489/computer-engine-1.0.1-6db8f731.tar.gz",
+    "2026-12-12T15:31:47.754Z install: downloading Lima 2.3.1 from /private/tmp/ab808d/lima-2.3.1-Darwin-arm64.tar.gz",
+    "2026-12-12T15:31:47.875Z install: downloading Docker CLI 29.10.2 from /private/tmp/ab808d/docker-29.10.2-darwin-aarch64.tgz",
+    "2026-12-12T15:31:47.900Z install: downloading Docker Engine 29.10.2 from /private/tmp/ab808d/docker-29.10.2-linux-aarch64.tgz",
+    "2026-12-12T15:31:48.085Z install: updating Lima 2.3.1, Docker CLI 29.10.2, Docker Engine 29.10.2; the virtual machine is kept",
+    "2026-12-12T15:31:59.755Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-12T15:32:03.850Z install: updated; the virtual machine is kept and stopped",
+    "2026-12-12T15:32:03.880Z update: computer-engine 1.0.1 installed"
+  ],
+  "states": {
+    "research": "stopped",
+    "lab": "stopped"
+  },
+  "before": {
+    "versions": {
+      "lima": "limactl version 2.3.0",
+      "dockerServer": "29.10.1",
+      "dockerClient": "29.10.1"
+    },
+    "disk": {
+      "name": "disk",
+      "size": 107374182400
+    },
+    "diskInode": 904219114,
+    "diskBirth": 1797088753304.2732,
+    "researchBefore": "ready"
+  },
+  "after": {
+    "versions": {
+      "lima": "limactl version 2.3.1",
+      "dockerServer": "29.10.2",
+      "dockerClient": "29.10.2"
+    },
+    "diskInode": 904219114,
+    "diskBirth": 1797088753304.2732
+  },
+  "back": {
+    "files": "",
+    "loggedIn": true
+  }
+}

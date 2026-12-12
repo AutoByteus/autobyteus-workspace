@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-002 F-808-2 | Pass, 10/10 (CRR-004) | Fail: Design Impact, Solution Designer | CR-7 (new) |
 | CRR-006 | `code-review-report.md` | Implementation Review, IR-004 (SR-024 / DEC-042 for CR-7) | Fail (CRR-005) | Pass, 10/10 (9.95), one Low | CR-7 (resolved), CR-8 (new, Low) |
 | CRR-007 | `code-review-report.md` | Implementation Review, IR-005 (SR-025 / DEC-043, the update-failure recovery) | Pass (CRR-006, superseded by SR-025) | Pass, 9.9/10, two Lows | CR-8 (open, Low), CR-9 (new, Low) |
+| CRR-008 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, API-REV-003 | Pass (CRR-007) | Pass | none (CR-8, CR-9 unchanged) |
 
 ## Revision Entries
 
@@ -273,3 +274,38 @@ None.
   - The publish and restore failures are proved only by injected errors.
   - `index.mjs` has 11 lines left under the 600 bound (FU-808-04).
   - The SKL-11 boot cause stays R-7.
+
+### CRR-008 — Proportional review of API/E2E's durable test changes
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the nine durable test paths changed in `5168fb45c4..1e0be2bc2d`. Outside `tickets/`, that range changes no production file.
+  - Added: the SKL live suite and its helper `engine-test-node.ts`, and `SharedFolderRow.spec.ts`.
+  - Updated: the CEL, CMP, application-computers and RDC suites, `test-engine-host.mjs`, and the phone fixture (Rule 9 baseline fix `5e9b989630`).
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-003 Pass, 95.0%)
+- Relevant solution revision IDs: SR-025 / DEC-043 (and DEC-040, DEC-041 for the residual owner checks)
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: CRR-007, Pass (implementation review)
+- Current authoritative result: `Pass`, no findings, at `1e0be2bc2d`
+- What changed in the review result and why:
+  - The tests assert the contract: the VM's mounts, the binds, the refusal codes, the same disk after the Update, the volumes gone after Delete, the released records file left untouched.
+  - The shared helper is extracted, not copied.
+  - The live suite is gated, isolated, and cleans up by exact name.
+  - The phone fixture makes its race happen on purpose (Rule 12).
+  - No skip, and no case removed.
+  - The live failed-Update probe is temporary evidence. The durable proof of the marker is the package tests (IMP-40) and the core unit tests (IMP-42).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-8, CR-9 | Open, Low (CRR-007) | Open, Low, unchanged | — | source findings; not in this review's scope |
+
+- New or remaining finding IDs: none from this review
+- Material score or classification changes: N/A (no scorecard in a test-code review)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the owner checks of DEC-040 before the personal merge (the final Mac install, CEL-03 and CMP with the founder's word, `/opt`, Finder); AC-012 belongs to the Linux build (DEC-041).

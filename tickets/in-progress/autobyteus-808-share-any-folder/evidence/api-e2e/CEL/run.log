@@ -1,0 +1,142 @@
+# CEL run.log | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+# CEL: tests/e2e/computers/computer-engine-live.e2e.test.ts ; Sat Dec 12 15:52:20 CET 2026; env -i; package extensions a0eb4a5
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /private/tmp/ab808w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:63007) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/computers/computer-engine-live.e2e.test.ts (13 tests | 1 failed) 743482ms
+     ✓ CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called  2575ms
+     ✓ CEL-09 (UC-001, DS-001): quit, then crash, during Install's machine creation leaves nothing; the next start clears it  38954ms
+     ✓ CEL-02 (AC-001 on a test node, QR-005, SR-007): Install brings the engine: progress, On, Ready, its machine in the short folder  144927ms
+     ✓ CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its folders, its screen  136216ms
+     ✓ CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next starts it within 30 s  15639ms
+     ✓ CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next start and create clear it  18567ms
+     ✓ CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On, create works  14203ms
+     ✓ CEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops and keeps the machine  14882ms
+     ✓ CEL-12 (AC-007 Update; SR-009 AR-010): Update right after the last computer went joins the machine's stop: no EXTENSION_STOP_FAILED  1152ms
+     ✓ CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update while the machine boots for a computer cancels the start; the new version installs and starts at the next create  31553ms
+     ✓ CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no extension file  3760ms
+     × CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): Off while a computer starts (its image downloading) removes it at once: no record left, none `removing` 278310ms
+     ✓ CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for a computer answers within seconds and leaves no process, folder or computer  23092ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this Mac (autobyteus-770 CEL-02…CEL-13) > CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): Off while a computer starts (its image downloading) removes it at once: no record left, none `removing`
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/computer-engine-live.e2e.test.ts:617:65
+    615|         recordsAfterRefusal, cleanupFailures, machineProcesses: machin…
+    616|       if (recordsAfterRefusal.length > 0 || cleanupFailures.length > 0…
+    617|       expect(recordsAtOff.some((r) => r.endsWith(":starting"))).toBe(t…
+       |                                                                 ^
+    618|       expect(recordsWhenOffAnswered, "the starting record is removed b…
+    619|       expect(refused).toMatchObject({ ok: false, code: "COMPUTER_REMOV…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  15:52:21
+   Duration  744.15s (transform 137ms, setup 118ms, import 83ms, tests 743.48s, environment 0ms)
+
+exit 1

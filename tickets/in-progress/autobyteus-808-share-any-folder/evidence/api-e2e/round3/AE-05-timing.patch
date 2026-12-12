@@ -1,0 +1,39 @@
+# AE-05-timing.patch 2026-12-12 97c70c5a71 macOS arm64 diagnostic patch applied to W before AE-05-timing
+diff --git a/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs b/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
+index 864933766..c8b17cab0 100644
+--- a/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
++++ b/autobyteus-web/tests/e2e/mobile-turn-failure-cases.mjs
+@@ -531,18 +531,21 @@ export const runTurnFailureCases = async (probe) => {
+         await holdScriptedModel(phoneB, pickerB);
+         const clickContinue = () => phoneA.cards().last().locator('[data-testid="turn-failure-continue"]').click();
+         const clickSwitch = () => pickerB.locator('[data-testid="turn-failure-picker-submit"]').click();
+-        if (order === 'continue-first') await Promise.all([clickContinue(), clickSwitch()]);
+-        else await Promise.all([clickSwitch(), clickContinue()]);
+-        await waitFor('one continue turn answered', async () => (await codexTurns()).length > turnsBefore || model.requests.length > nativeBefore, 120_000);
+-        await sleep(4_000);
+-        const continued = (await codexTurns()).slice(turnsBefore).filter(turn => turn.text.includes(CONTINUE_TEXT)).length
+-          + model.requests.slice(nativeBefore).filter(entry => entry.lastUser.includes(CONTINUE_TEXT)).length;
+-        const [a, b] = [await phoneA.cardFacts(), await phoneB.cardFacts()];
+-        await phoneA.shot(`MSP-83-5-${order}-phone-a`);
+-        await phoneB.shot(`MSP-83-5-${order}-phone-b`);
+-        assert(continued === 1, `${order}: exactly one continue turn in all`, { continued });
+-        assert(a.length === 1 && b.length === 1 && !a[0].continueButton && !b[0].continueButton && !a[0].switchButton && !b[0].switchButton, `${order}: neither card keeps its buttons`, { a, b });
+-        outcomes.push({ order, continued, a: a[0].refusal, b: b[0].refusal });
++        // Recreate the first phone finishing before Playwright has dispatched the second click.
++        const actions = async (p) => (await p.cardFacts()).map(({open,continueButton,switchButton,picker})=>({open,continueButton,switchButton,picker}))
++        const began = Date.now()
++        const before = await actions(phoneB)
++        await clickContinue()
++        await waitFor('B receives A’s successful continue',async () => !(await pickerB.count()), 30000)
++        const elapsedMs = Date.now()-began
++        const after = await actions(phoneB)
++        await waitFor('one scripted Continue',async () => (await codexTurns()).length>turnsBefore,30000)
++        const turns=(await codexTurns()).length-turnsBefore
++        const submitCount=await pickerB.locator('[data-testid="turn-failure-picker-submit"]').count()
++        const proof={before,after,elapsedMs,turns,submitCount}
++        console.log('AE-05 timing diagnostic',JSON.stringify(proof))
++        assert(before[0]?.picker && !after[0]?.picker && turns===1 && submitCount===0,'picker went away before the second action',proof)
++        return proof;
+       }
+       return { outcomes };
+     });

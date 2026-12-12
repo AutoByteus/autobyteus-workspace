@@ -1,0 +1,21 @@
+# API-REV-001 92cd7ce4c1 macOS Sat Dec 12 17:22:20 CET 2026 setup: pnpm install --frozen-lockfile; pnpm build; fetch.sh; test-engine-host.mjs teardown
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 9.2s using pnpm v10.28.2
+(node:11905) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+OK lima-2.3.1-Darwin-arm64.tar.gz
+OK ubuntu-26.04-server-cloudimg-arm64-20261129.img
+OK docker-29.10.2-linux-aarch64.tgz
+OK docker-29.10.2-darwin-aarch64.tgz
+GOT lima-2.3.0-Darwin-arm64.tar.gz b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc
+GOT docker-29.10.1-linux-aarch64.tgz a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e
+GOT docker-29.10.1-darwin-aarch64.tgz c4fc3a3afe720b76a23d499a8f43d5b9774a09f7b85f1af75d9005b32a7b2cf4
+GOT lima-2.3.0-SHA256SUMS 5f9eaa93d2b58986273347d0f139b95f8fb87f117d98897760dee8d5b9d45ca6
+b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc  lima-2.3.0-Darwin-arm64.tar.gz
+f43a1523a3a0a45692ca9cb3e5c61ae11b69ef04ca80081e8e05fe4df816a35a  lima-additional-guestagents-2.3.0-Darwin-arm64.tar.gz
+DONE
+time="2026-12-12T15:52:03+01:00" level=info msg="Deleted `c` (`/private/tmp/ab808e/v/c`)"
+2026-12-12T14:52:03.814Z removed /private/tmp/ab808e/v and /private/tmp/ab808e/d

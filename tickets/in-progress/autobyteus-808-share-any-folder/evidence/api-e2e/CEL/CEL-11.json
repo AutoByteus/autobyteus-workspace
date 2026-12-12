@@ -1,0 +1,17 @@
+{
+  "recordsAtOff": [
+    "cmp_9cf7d859ac:ready"
+  ],
+  "offMs": 3145,
+  "recordsWhenOffAnswered": [],
+  "createResult": {
+    "ok": true,
+    "code": null,
+    "message": null
+  },
+  "refusedMs": 3145,
+  "recordsAfterRefusal": [],
+  "cleanupFailures": [],
+  "machineProcesses": [],
+  "hostDockerCalls": []
+}

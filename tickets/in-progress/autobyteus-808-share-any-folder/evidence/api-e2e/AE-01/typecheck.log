@@ -1,0 +1,6 @@
+# AE-01 typecheck.log | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+# AE-01: node ./scripts/typecheck.mjs in autobyteus-server-ts; Sat Dec 12 16:19:01 CET 2026; after the SKL/CEL-11 test fixes
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.7s
+[typecheck] server tests (tsconfig.tests.json): 869 errors, exit 2, 35.8s
+[typecheck] production errors: 0; test-file errors: 869 in 283 files (baseline 869 in 283 files)
+[typecheck] PASS

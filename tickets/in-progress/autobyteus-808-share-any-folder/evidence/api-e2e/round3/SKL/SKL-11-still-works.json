@@ -1,0 +1,35 @@
+{
+  "header": "# SKL-11 Sat Dec 12 19:10:06 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-SKL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/SKL bash /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-api-e2e/tickets/in-progress/autobyteus-808-share-any-folder/probes/api-e2e/skl-11-recovery.sh",
+  "stillWorks": {
+    "versions": {
+      "lima": "limactl version 2.3.1",
+      "dockerServer": "29.10.2",
+      "dockerClient": "29.10.2"
+    },
+    "loggedIn": true,
+    "files": "kept-file\njust-written\n",
+    "homeMount": {
+      "type": "volume",
+      "name": "autobyteus-cmp_94d9458cb6-home",
+      "source": "/var/lib/docker/volumes/autobyteus-cmp_94d9458cb6-home/_data",
+      "destination": "/home/vncuser",
+      "readOnly": false
+    }
+  },
+  "disk": {
+    "ino": 907804447,
+    "birthtimeMs": 1797099017926.8428
+  },
+  "stamp": {
+    "pins": {
+      "lima": "79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1",
+      "cli": "d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6",
+      "engine": "99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f"
+    },
+    "image": {
+      "file": "ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+      "sha256": "acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89"
+    }
+  },
+  "hostDockerCalls": []
+}

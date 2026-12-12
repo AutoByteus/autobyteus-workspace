@@ -1,0 +1,25 @@
+{
+  "header": "# CEL Sat Dec 12 21:27:19 CET 2026 97c70c5a71 7990933 macOS arm64 v22.23.1 env -i PATH=<PATH> HOME=/private/tmp/ab808t/home-CEL USER=normy LOGNAME=normy TMPDIR=/private/tmp/ab808t RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-808-extensions/computer-engine COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS=/private/tmp/ab808d COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/private/tmp/ab808t/CEL pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-(0[23789]&#124;1[23])  --no-watch --reporter=verbose",
+  "processesAtUpdate": [
+    "87661 /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/vm/c8ce75/c/ha.pid --socket /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/vm/c8ce75/c/ha.sock --guestagent /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c",
+    "87914 /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/cel-c4519c/extensions/computer-engine/data/lima/bin/limactl stop c"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.2",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-12T20:33:13.637Z update: to 1.0.2 from https://127.0.0.1:50890/computer-engine-1.0.2-3c62daff.tar.gz",
+    "2026-12-12T20:33:13.648Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-12T20:33:13.731Z install: Lima 2.3.1 already downloaded",
+    "2026-12-12T20:33:13.742Z install: Docker CLI 29.10.2 already downloaded",
+    "2026-12-12T20:33:13.850Z install: Docker Engine 29.10.2 already downloaded",
+    "2026-12-12T20:33:13.850Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-12T20:33:13.852Z update: computer-engine 1.0.2 installed"
+  ],
+  "records": [],
+  "hostDockerCalls": []
+}

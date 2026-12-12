@@ -1,0 +1,213 @@
+# SKL-r3 run.log | 92cd7ce4c1 macOS arm64 Node 22 2026-12-12; see Cases in execution coverage report
+# SKL-r3: tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts ; Sat Dec 12 16:34:27 CET 2026; env -i; package extensions a0eb4a5
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /private/tmp/ab808w/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:36349) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts (12 tests | 5 failed) 1722358ms
+     ✓ SKL-01 (AC-018, AC-002, AC-008, AC-009, AC-016, AC-017, QR-001): the list, AutoByteus-Shared, each refusal and each access rule  687ms
+     ✓ SKL-02 (AC-027 before, AC-018): Install of the older pins; AutoByteus-Shared deleted while the engine is stopped  147894ms
+     ✓ SKL-03 (AC-001, AC-003, AC-004, AC-005, AC-010, AC-018; CR-1 pull with progress): two computers, the VM's mounts, access, live files  132824ms
+     ✓ SKL-04 (AC-011 on the real VM, AC-015): names and paths, the refusals an agent gets, folders made in AutoByteus-Shared  8071ms
+     ✓ SKL-05 (AC-006, AC-014, QR-003): a folder added while computers run waits; the last close or Restart now applies it  53273ms
+     ✓ SKL-06 (AC-019, AC-024, AC-020): a kept computer and a temporary one in the list; Close; a login and a file; Stop and Start  67639ms
+     ✓ SKL-07 (AC-020, AC-025): Restart now keeps Research; a file written just before AutoByteus quits; it starts again with both  32937ms
+     × SKL-08 (AC-021): Research's folders change; at its next start it is rebuilt with them, its home kept, its system layer not 604840ms
+     × SKL-09 (AC-023): the agent lists Research, runs a command in it by name (it starts), and cannot destroy it 61304ms
+     × SKL-10 (AC-026, REQ-025, CR-1): a kept computer With AutoByteus, its access code, a new release, an unknown image 21ms
+     × SKL-11 (AC-027): Update to the current pins keeps the machine; Lima and Docker report the new versions; Research comes back 600273ms
+     × SKL-12 (DS-011, DS-016b): Delete removes a kept computer and its volumes; Remove of the engine forgets the kept computers 5324ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-08 (AC-021): Research's folders change; at its next start it is rebuilt with them, its home kept, its system layer not
+Error: Timed out: Research starts with its new folders (Error: Research starts with its new folders: The Computer Engine could not start: Docker in the virtual machine did not answer: failed to connect to the docker API at unix:///private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-b9b300/vm/c8ce75/c/sock/docker.sock; check if the path is correct and )
+ ❯ until tests/e2e/computers/helpers/engine-test-node.ts:36:9
+     34|     await wait(everyMs);
+     35|   }
+     36|   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+       |         ^
+     37| };
+     38| /** Writes one value-free JSON summary per case into `dir` (nothing wi…
+ ❯ keptReady tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:170:5
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:693:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-09 (AC-023): the agent lists Research, runs a command in it by name (it starts), and cannot destroy it
+AssertionError: expected '' to be 'kept-file\n' // Object.is equality
+
+- Expected
++ Received
+
+- kept-file
+-
+
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:729:24
+    727|     expect(listed.ok, listed.text).toBe(true);
+    728|     expect(listed.result!.computers).toEqual([{ computerId: research, …
+    729|     expect(ran.stdout).toBe("kept-file\n");
+       |                        ^
+    730|     expect(await stateOf(research)).toBe("ready");
+    731|     expect(destroyed.code).toBe("COMPUTER_NOT_YOURS");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-10 (AC-026, REQ-025, CR-1): a kept computer With AutoByteus, its access code, a new release, an unknown image
+AssertionError: failed to connect to the docker API at unix:///private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-b9b300/vm/c8ce75/c/sock/docker.sock; check if the path is correct and if the daemon is running: dial unix /private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-b9b300/vm/c8ce75/c/sock/docker.sock: connect: no such file or directory
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:744:33
+    742|       child.on("close", (code) => resolve({ code, out }));
+    743|     });
+    744|     expect(load.code, load.out).toBe(0);
+       |                                 ^
+    745|     const created = await rest("POST", "/computers", { name: "Lab", ki…
+    746|     expect(created.status, JSON.stringify(created.body)).toBe(201);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-11 (AC-027): Update to the current pins keeps the machine; Lima and Docker report the new versions; Research comes back
+Error: Timed out: Research runs before the Update (Error: Research runs before the Update: The Computer Engine could not start: Docker in the virtual machine did not answer: failed to connect to the docker API at unix:///private/tmp/ab808w/autobyteus-server-ts/tests/.tmp/skl-b9b300/vm/c8ce75/c/sock/docker.sock; check if the path is correct and if th)
+ ❯ until tests/e2e/computers/helpers/engine-test-node.ts:36:9
+     34|     await wait(everyMs);
+     35|   }
+     36|   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+       |         ^
+     37| };
+     38| /** Writes one value-free JSON summary per case into `dir` (nothing wi…
+ ❯ keptReady tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:170:5
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:836:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-12 (DS-011, DS-016b): Delete removes a kept computer and its volumes; Remove of the engine forgets the kept computers
+AssertionError: expected [] to deeply equal [ 'autobyteus--data', …(3) ]
+
+- Expected
++ Received
+
+- [
+-   "autobyteus--data",
+-   "autobyteus--home",
+-   "autobyteus--root",
+-   "autobyteus--server-packages",
+- ]
++ []
+
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:880:24
+    878|     createdIds.delete(research);
+    879|     evidence("SKL-12", { labVolumes, deleted: deleted.status, labLeft,…
+    880|     expect(labVolumes).toEqual([`autobyteus-${lab}-data`, `autobyteus-…
+       |                        ^
+    881|     expect(deleted.status).toBe(204);
+    882|     expect(labLeft).toEqual({ container: false, volumes: [], listed: f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 7 passed (12)
+   Start at  16:34:29
+   Duration  1723.66s (transform 354ms, setup 303ms, import 156ms, tests 1722.36s, environment 0ms)
+
+exit 1

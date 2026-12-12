@@ -1,0 +1,28 @@
+{
+  "header": "# DSK-APP/DSK-APP-stop-Lab | 97c70c5a71 7990933 unsigned macOS ARM64 2026-12-12 isolated-app iso-59455-7cf5 | dsk-app-driver.mjs stop Lab",
+  "step": "stop",
+  "label": "Lab",
+  "at": "2026-12-12T21:01:47.985Z",
+  "stopped": {
+    "computerId": "cmp_f6160ba5db",
+    "text": "Lab Stopped With AutoByteus · No folders Open Start",
+    "state": "Stopped"
+  },
+  "nodes": [
+    {
+      "id": "embedded-local",
+      "name": "Embedded Node",
+      "nodeId": "srv_OhpuyqdkOpfNdEFudeUUSmSV41IhgTwO",
+      "baseUrl": "http://127.0.0.1:59456",
+      "nodeType": "embedded"
+    },
+    {
+      "id": "remote-fb38faa8-a13e-4852-85ed-2d912208e9b1",
+      "name": "Lab",
+      "nodeId": "srv_MiZPBRffCJc3TvBF15eVj3S9rphUgvOU",
+      "baseUrl": "http://127.0.0.1:61145",
+      "nodeType": "remote"
+    }
+  ],
+  "ok": true
+}

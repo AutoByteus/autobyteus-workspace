@@ -1,0 +1,64 @@
+{
+  "readyStop": {
+    "status": 200,
+    "state": "stopped",
+    "lastFailure": null,
+    "containerGone": true,
+    "pageQueryWhileStopped": {
+      "status": 409,
+      "code": "APPLICATION_STOPPED"
+    },
+    "pageListWhileStopped": {
+      "status": 200,
+      "body": {
+        "computers": []
+      }
+    },
+    "entered": 200,
+    "events": [
+      {
+        "eventId": "43c6c5f9-f7a9-46ff-948e-8de028f0ca52",
+        "family": "COMPUTER_READY",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d622d4b4e6e4f30462532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "45c2f1dc-fe5c-4aa6-8c3b-3223961833f6",
+        "producer": {
+          "agentRunId": "computer_agent_e40ed6830ef04e1dba02192d1cb04ec4",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_ae06d1ed66",
+          "kind": "plain"
+        },
+        "publishedAt": "2026-12-12T14:20:23.451Z",
+        "deliveredAt": "2026-12-12T14:20:23.490Z"
+      },
+      {
+        "eventId": "520d3924-a258-4255-8749-b76267aca04f",
+        "family": "COMPUTER_REMOVED",
+        "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466366612d706b672d622d4b4e6e4f30462532467061636b616765__636f6d70757465722d70726f6265",
+        "bindingId": "45c2f1dc-fe5c-4aa6-8c3b-3223961833f6",
+        "producer": {
+          "agentRunId": "computer_agent_e40ed6830ef04e1dba02192d1cb04ec4",
+          "displayName": null
+        },
+        "payload": {
+          "computerId": "cmp_ae06d1ed66",
+          "kind": "plain",
+          "reason": "application_stopped"
+        },
+        "publishedAt": "2026-12-12T14:20:27.594Z",
+        "deliveredAt": "2026-12-12T14:20:27.795Z"
+      }
+    ]
+  },
+  "startingStop": {
+    "stateAtStop": "starting",
+    "status": 200,
+    "lastFailure": null,
+    "createResult": "not logged (the run ended first)",
+    "serverLogNamesRefusal": false,
+    "containerGone": true,
+    "entered": 200,
+    "events": []
+  }
+}

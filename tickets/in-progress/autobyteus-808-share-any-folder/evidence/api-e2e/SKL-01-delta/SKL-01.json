@@ -1,0 +1,246 @@
+{
+  "sharedRootMade": true,
+  "keptWithFile": true,
+  "refusals": [
+    {
+      "label": "the home",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "home",
+      "ms": 5
+    },
+    {
+      "label": "the home's second name",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "home",
+      "ms": 3
+    },
+    {
+      "label": "~/.ssh",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 2
+    },
+    {
+      "label": "a link to ~/.ssh",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 6
+    },
+    {
+      "label": "~/.ssh by ..",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 3
+    },
+    {
+      "label": ".ssh on the test disk",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 5
+    },
+    {
+      "label": "20 levels deep",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 5
+    },
+    {
+      "label": "~/.ssh by its second name",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 3
+    },
+    {
+      "label": "~/.ssh through /System/Volumes/Data",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "credentials",
+      "ms": 3
+    },
+    {
+      "label": "in ~/Library",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "library",
+      "ms": 3
+    },
+    {
+      "label": "the node's data",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "appData",
+      "ms": 4
+    },
+    {
+      "label": "a folder containing the home",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "containsHome",
+      "ms": 3
+    },
+    {
+      "label": "/",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "containsHome",
+      "ms": 3
+    },
+    {
+      "label": "/System/Library",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "system",
+      "ms": 7
+    },
+    {
+      "label": "/cores",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "system",
+      "ms": 5
+    },
+    {
+      "label": "/dev",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "system",
+      "ms": 5
+    },
+    {
+      "label": "in AutoByteus-Shared",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "insideShared",
+      "ms": 6
+    },
+    {
+      "label": "not there",
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "notAFolder",
+      "ms": 3
+    }
+  ],
+  "added": {
+    "alpha": {
+      "status": 201,
+      "body": {
+        "name": "alpha",
+        "path": "<home>/Projects/alpha",
+        "writable": false,
+        "canBeWritable": true,
+        "missing": false,
+        "waiting": null
+      }
+    },
+    "inputs": {
+      "status": 201,
+      "body": {
+        "name": "inputs",
+        "path": "<disk>/inputs",
+        "writable": false,
+        "canBeWritable": true,
+        "missing": false,
+        "waiting": null
+      }
+    },
+    "outside": {
+      "status": 201,
+      "body": {
+        "name": "outside",
+        "path": "<outside>/outside",
+        "writable": false,
+        "canBeWritable": false,
+        "missing": false,
+        "waiting": null
+      }
+    }
+  },
+  "accessRules": {
+    "outside": {
+      "status": 400,
+      "code": "SHARED_FOLDER_NOT_WRITABLE_HERE"
+    },
+    "~/.local/t": {
+      "added": 201,
+      "canBeWritable": false,
+      "setWritable": 400,
+      "code": "SHARED_FOLDER_NOT_WRITABLE_HERE"
+    },
+    "~/Applications/t": {
+      "added": 201,
+      "canBeWritable": false,
+      "setWritable": 400,
+      "code": "SHARED_FOLDER_NOT_WRITABLE_HERE"
+    },
+    "disk": {
+      "status": 200,
+      "writable": true
+    }
+  },
+  "nested": {
+    "containsAdded": {
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "containsAdded"
+    },
+    "insideAdded": {
+      "status": 400,
+      "code": "SHARED_FOLDER_REFUSED",
+      "reason": "insideAdded"
+    },
+    "nameTaken": {
+      "status": 409,
+      "code": "SHARED_FOLDER_NAME_TAKEN",
+      "reason": null
+    }
+  },
+  "eleventh": {
+    "status": 409,
+    "code": "SHARED_FOLDER_LIMIT",
+    "message": "At most 10 folders can be added: remove one, or put the files in AutoByteus-Shared."
+  },
+  "filesKept": true,
+  "missing": true,
+  "list": {
+    "sharedRoot": {
+      "path": "<home>/AutoByteus-Shared",
+      "writable": false,
+      "canBeWritable": true
+    },
+    "added": [
+      {
+        "name": "alpha",
+        "path": "<home>/Projects/alpha",
+        "writable": false,
+        "canBeWritable": true,
+        "missing": false,
+        "waiting": null
+      },
+      {
+        "name": "inputs",
+        "path": "<disk>/inputs",
+        "writable": true,
+        "canBeWritable": true,
+        "missing": false,
+        "waiting": null
+      },
+      {
+        "name": "outside",
+        "path": "<outside>/outside",
+        "writable": false,
+        "canBeWritable": false,
+        "missing": false,
+        "waiting": null
+      }
+    ]
+  }
+}

@@ -293,15 +293,15 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
   const eventsFor = async (applicationId: string, computerId: string) => (await events(applicationId)).filter((e) => e.payload?.computerId === computerId);
   /** One entry per event: delivery is at least once (the developer docs: deduplicate by eventId). */
   const distinct = (list: Json[]): Json[] => [...new Map(list.map((e) => [e.eventId, e])).values()];
-  /** The node's computer records (the built server's data dir is the runtime root), for `lastUsedAt`. */
+  /** The node's computer records (the built server's data dir is the runtime root; autobyteus-808 `computer-lists/`), for `lastUsedAt`. */
   const lastUsedAt = (computerId: string): string | null => {
-    const file = path.join(runtimeRoot, "computers", "computers.json");
+    const file = path.join(runtimeRoot, "computer-lists", "computers.json");
     const records = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[] : [];
     return (records.find((record) => record.computerId === computerId)?.lastUsedAt as string | undefined) ?? null;
   };
   /** The computers the node counts against its limit: the IDs in its records file. */
   const nodeComputerIds = (): string[] => {
-    const file = path.join(runtimeRoot, "computers", "computers.json");
+    const file = path.join(runtimeRoot, "computer-lists", "computers.json");
     return fs.existsSync(file) ? ((JSON.parse(fs.readFileSync(file, "utf8")).computers ?? []) as Json[]).map((record) => record.computerId as string) : [];
   };
   const toolLog = (): Json[] => (fs.existsSync(toolLogFile) ? fs.readFileSync(toolLogFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
