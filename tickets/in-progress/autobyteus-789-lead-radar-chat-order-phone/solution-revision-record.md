@@ -163,3 +163,14 @@
 - Change: AC-004's expected outcome now names the app's part (the age rule in the first input, the date given to the agent, no app filter). The model's adherence is recorded per model, not judged as an app failure (DEC-019)
 - Not covered by DEC-019: the chat's stop wording after `submit_drafts` (the native model stops answering in the chat). API/E2E routes it separately through failure-origin review
 - Classification: unchanged (Large / High); no new review round
+
+### SR-012 — Base update: autobyteus-810 landed and released first
+
+- Phase and classification: Design refinement within the approved direction (integration order and version numbers only; no behavior change; no new review round: the change is the base and a version number, and its checks are 810's own Step 0 plan)
+- Trigger: `/project_task_manager` (2026-12-12): 810 released as AutoByteus `v1.5.16-beta.6`, SDK `0.3.0` on npm, `origin/personal` `c76435dee5`; 810's API-09 (its Step 0 reruns against this ticket's SDK change) belongs to whichever ticket merges second, which is this one
+- Changes (`design-spec.md`, Implementation Guidance items 6 and 7, File Mapping `application-client.ts`):
+  - the next implementation round rebases onto `c76435dee5` or newer; `application-client.ts` keeps 810's `ApplicationClient<D>` and adds this ticket's members; the agent-chat call joins 810's type test;
+  - 810's Step 0 rerun plan runs in that round; API/E2E reruns where the two tickets meet;
+  - SDK version `0.4.0` (above 810's `0.3.0`); frontend SDK contract `7` as designed (810 left it at `6`); compatibility row `0.4.0` → contract `7` → minimum AutoByteus = this release
+- Checked: `origin/personal` contracts `index.ts`: frontend contract `6`, backend definition `7`, bundle `1`; packages at `0.3.0`. This branch: frontend `7`, packages at `0.2.0`
+- Publication stays on the founder's word (DEC-016)

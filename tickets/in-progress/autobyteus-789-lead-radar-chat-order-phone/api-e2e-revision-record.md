@@ -53,3 +53,4 @@ None.
 - Prior: Fail, 76%. Current: Fail, 87%. F-5 (post age) superseded by DEC-019; not an app failure.
 - Active finding: F-6, native silent action requests after a completed search. Recommend Lead Radar implementation, Local Fix, subject to focused failure-origin review.
 - Remaining: real Tavily proof before release (DEC-009/015/016); Known Risk 1 outside supported scenarios (DEC-018); 66 default API-11 IDs and fresh unsigned desktop API-15 on corrected revision at safe load. No finished whole-phone or desktop-build result claimed.
+- Administrative supplement to API-REV-002 after the result: [SR-012 base notice](handoff-base-update-810.md) for the next implementation and overlap checks. No change to the tested builds, evidence at `992cd115a4`, classification or score.

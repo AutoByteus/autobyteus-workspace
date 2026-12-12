@@ -294,3 +294,7 @@ Found in round 1 (each in the report's Preliminary Classification):
 ### Round 2 — Known Risk 1 premise check
 
 The API-10n actual request advertises run_bash with run_in_background, even though Lead Radar does not declare that tool. Native prepends AUTOBYTEUS_DEFAULT_TOOL_NAMES (unchanged since base). No ordinary posts/search/chat scenario requires a shell, but absence of run_bash is not a valid reason for exclusion. Solution Designer reconfirmed DEC-018/FU-007 on supported-scenario grounds, corrected the premise; unchanged CONV-08 observations. Not a failure of a case.
+
+### Next-round base amendment (SR-012)
+
+See [handoff-base-update-810.md](handoff-base-update-810.md). After the next implementation's 810 Step 0 checks, reconcile evidence by impact. Verify 810's typed examples, the starter on SDK 0.4.0 / frontend contract 7, and the typed agent-chat call in the combined build. API-14 and API-16 on the earlier SDK are not proof for that package. No change to the round 2 result.

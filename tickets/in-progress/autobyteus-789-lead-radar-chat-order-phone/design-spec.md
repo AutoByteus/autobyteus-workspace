@@ -852,7 +852,7 @@ The draft and the final mapping are the same. See Target Subsystem / Folder / Fi
 | `…/src/index.ts` | File | Modify | Contracts | `ApplicationAgentExecution.reopen`, `shutDownIfIdle`; error code `RUN_NOT_RESTORED`; `APPLICATION_FRONTEND_SDK_CONTRACT_VERSION = "7"` | — |
 | `…/src/manifests.ts` | File | Modify | Contracts | `frontendSdkContractVersion: "7"` | — |
 | `autobyteus-application-backend-sdk/src/index.ts` | File | Modify | Backend SDK | Re-export new types | Logic |
-| `autobyteus-application-frontend-sdk/src/application-client.ts`, `application-client-transport.ts` | File | Modify | Frontend SDK | `agentCommunication.readConversation/reopen/interrupt` | — |
+| `autobyteus-application-frontend-sdk/src/application-client.ts`, `application-client-transport.ts` | File | Modify | Frontend SDK | `agentCommunication.readConversation/reopen/interrupt`, added to 810's typed `ApplicationClient<D>` after the base update (SR-012) | — |
 | `…/src/create-application-backend-mount-transport.ts` (and the page transport that implements `ApplicationClientTransport`) | File | Modify | Frontend SDK | HTTP calls to the page routes | — |
 | `…/src/application-agent-event-validator.ts` | File | Modify | Frontend SDK | Validate the tool events | — |
 | `…/src/agent-chat/agent-chat.ts` | File | Add | Panel | Panel controller + DOM (from the mock's `agent-chat.ts`) | App words, colours |
@@ -1031,8 +1031,13 @@ N/A. The existing layers hold.
    - agent.md;
    - page and chat glue;
    - docs.
-6. **Release order** (in scope, DEC-016; each repository's RELEASE.md; Lead Radar's gate needs one real Tavily search, DEC-009):
-   - the AutoByteus release with SDK packages published (contracts, frontend SDK, backend SDK, devkit at a new minor version);
+6. **Base update after autobyteus-810 (SR-012).** autobyteus-810 (TypeScript for applications) landed and was released first: `origin/personal` `c76435dee5`, AutoByteus `v1.5.16-beta.6`, the four `@autobyteus/application-*` packages at `0.3.0` (frontend SDK contract still `6`). It changed the same SDK files, with type-only changes: frontend SDK `application-client.ts` and contracts `src/index.ts`. The next implementation round, before its build, does this:
+   - Rebase (or merge) this branch onto `origin/personal` `c76435dee5` or newer.
+   - Resolve `application-client.ts` by keeping 810's written-out `ApplicationClient<D>` and adding this ticket's `agentCommunication` members (`readConversation`, `reopen`, `interrupt`) and the agent-chat entry to it. If the agent-chat panel takes a narrower client type than `ApplicationClient`, give it `<D extends ApplicationBackendCalls>` as on `showComputerScreen`. Extend 810's `tests/typed-backend-calls.type-test.ts` with the agent-chat call.
+   - The contract versions stay as designed: frontend SDK contract `7` (810 left it at `6`); backend definition `7` and bundle `1` unchanged. Check them in the apps' and the starter template's `application.json` and in the stack-report fixture.
+   - Run 810's Step 0 rerun plan (810's API-09, `tickets/done/autobyteus-810-applications-typescript/implementation-handoff.md` "Step 0", item 3). This ticket merges second, so it owns that plan: the contracts, backend SDK, frontend SDK and devkit tests; server and web `typecheck`; `application-framework-boundaries.test.ts`; `application-configuration-worker.integration.test.ts`; the three apps' `typecheck` and `test`; verify-packed. API/E2E then reruns only where the two tickets meet (`shared/reusing-test-results.md`), including 810's typed examples and its starter against this SDK.
+7. **Release order** (in scope, DEC-016; each repository's RELEASE.md; Lead Radar's gate needs one real Tavily search, DEC-009):
+   - the AutoByteus release with SDK packages published (contracts, frontend SDK, backend SDK, devkit at `0.4.0`: the next minor above 810's published `0.3.0`, as RELEASE.md asks for a contract change while `0.x`; the compatibility table gets the row `0.4.0` → frontend SDK contract `7` → minimum AutoByteus = this release's version);
    - then Lead Radar 1.2.0 on the published packages, its listing entry (`requires` frontend 7);
    - until then Lead Radar's branch builds from packed tarballs, and its merge waits for the published versions (R-001).
 
