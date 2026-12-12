@@ -1,3 +1,4 @@
+import type { Writable } from "node:stream";
 import type { ApplicationBundleService } from "../../../src/application-bundles/services/application-bundle-service.js";
 import { ApplicationBackendNotificationHub } from "../../../src/application-backend-api-gateway/notifications/application-backend-notification-hub.js";
 import { ApplicationBackendApiGatewayService } from "../../../src/application-backend-api-gateway/services/application-backend-api-gateway-service.js";
@@ -20,6 +21,8 @@ export const createApplicationEngineTestRuntime = (input: {
   applicationConfiguration?: ConstructorParameters<typeof ApplicationEngineLauncher>[0]["applicationConfiguration"];
   stopMarks?: ConstructorParameters<typeof ApplicationEngineLauncher>[0]["stopMarks"];
   runControl?: ConstructorParameters<typeof ApplicationBackendApiGatewayService>[0]["runControl"];
+  /** The standalone host's echo of each worker's stderr; `null` (Studio's): the worker log only. */
+  workerStderrEcho?: Writable | null;
 }) => {
   const engineController = input.engineController ?? new ApplicationEngineController();
   const engineLauncher = new ApplicationEngineLauncher({
@@ -33,6 +36,7 @@ export const createApplicationEngineTestRuntime = (input: {
     computers: {} as never,
     controller: engineController,
     stopMarks: input.stopMarks ?? { isStopped: () => false },
+    workerStderrEcho: input.workerStderrEcho ?? null,
   });
   const backendWebSocketSessionService = new ApplicationBackendWebSocketSessionService({
     engineController,

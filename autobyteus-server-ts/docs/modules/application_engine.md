@@ -118,6 +118,14 @@ Per application storage keeps:
 - `logs/worker.stdout.log`
 - `logs/worker.stderr.log`
 
+A request that fails in the backend (a handler, an event or artifact handler, an agent tool, a route) is answered with
+its message only, as before. The worker also writes `Application backend request <method> failed:` and the error's
+stack to its stderr, through the redactor's text pass, so the stack lands in `worker.stderr.log` (autobyteus-810). The
+worker enables Node's source maps at start, so a bundle built with inline maps (`autobyteus-app dev`,
+`pack --source-maps`) shows the `.ts` files and lines. The supervisor also writes the worker's stderr to the echo its
+host composition gives (`workerStderrEcho`): the standalone host passes its own `process.stderr`, which is the
+developer's `dev` or `start` terminal; Studio passes `null`, so there the stack is in the worker log only.
+
 Unexpected worker exit clears the in-memory runtime handle and moves engine status to `failed`.
 
 ## Startup Resume Hook

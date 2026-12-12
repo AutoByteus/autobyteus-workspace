@@ -1,3 +1,4 @@
+import type { Writable } from "node:stream";
 import type { PeerDiscoveryAccess } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AppConfig } from "../../config/app-config.js";
@@ -87,6 +88,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
   staticAdapterToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
   computers: ApplicationComputersHost;
+  /** autobyteus-810: where each application worker's stderr is also written: the standalone host's `process.stderr`, Studio's `null`. */
+  workerStderrEcho: Writable | null;
 }>;
 
 export const buildApplicationPlatformRuntime = (
@@ -188,6 +191,7 @@ export const buildApplicationPlatformRuntime = (
     staticAdapterToolNames: input.staticAdapterToolNames,
     applicationConfiguration,
     computers,
+    workerStderrEcho: input.workerStderrEcho,
     });
     if (studioComputers && input.computers.kind === "studio") {
       // Before `computers.start()` (the composition root calls it after this build), so the start sweep is heard (DS-009).

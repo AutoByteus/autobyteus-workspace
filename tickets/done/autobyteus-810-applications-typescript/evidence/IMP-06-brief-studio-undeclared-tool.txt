@@ -1,0 +1,8 @@
+# IMP-06 — an app's generated declarations apply: an undeclared tool name is refused (Brief Studio)
+# Steps: scratch file applications/brief-studio/backend-src/ab810-scratch-probe.ts with
+#   export const probe: ApplicationAgentToolHandler<"get_brief_contex"> = async () => ({ content: [] });
+#   then `pnpm -C applications/brief-studio typecheck`; the file was removed afterwards (typecheck passes again, IMP-01)
+# Commit: working tree equal to 4ca6d0c8f1; macOS (Darwin 25.5.0), Node 22.23.1; 2026-12-12
+# Output, copied from the terminal:
+backend-src/ab810-scratch-probe.ts(2,49): error TS2344: Type '"get_brief_contex"' does not satisfy the constraint '"get_brief_context"'.
+Type check failed.

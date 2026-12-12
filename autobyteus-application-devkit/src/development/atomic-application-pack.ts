@@ -18,6 +18,8 @@ export const packApplicationProjectAtomically = async (input: {
     projectRoot: input.projectRoot,
     outputPackageRootOverride: stagingRoot,
     metadataPackageRootOverride: packageRoot,
+    // `dev` only: handler stacks and the browser's devtools point at the `.ts` lines.
+    sourceMaps: true,
   });
   let movedPrevious = false;
   try {

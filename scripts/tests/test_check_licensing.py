@@ -134,6 +134,22 @@ class CheckLicensingTest(unittest.TestCase):
         exit_code, _, output = self.check()
         self.assertEqual(exit_code, 0, output)
 
+    def test_devkit_starter_0_2_0_fixture_manifest_is_ignored(self) -> None:
+        self.write_manifest("autobyteus-application-devkit/tests/fixtures/starter-0.2.0/package.json", None)
+        self.stage_all()
+        exit_code, _, output = self.check()
+        self.assertEqual(exit_code, 0, output)
+
+    def test_other_devkit_fixture_manifest_is_checked(self) -> None:
+        self.write_manifest("autobyteus-application-devkit/tests/fixtures/other-fixture/package.json", None)
+        self.stage_all()
+        exit_code, _, _ = self.check()
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(
+            self.violation_paths(),
+            ["autobyteus-application-devkit/tests/fixtures/other-fixture/package.json (license missing; expected Apache-2.0)"],
+        )
+
     def test_ticket_paths_are_ignored(self) -> None:
         self.write("tickets/done/old/notes.md", "This repository is licensed under the Apache License 2.0.\n")
         self.write_manifest("autobyteus-server-ts/tickets/old/package.json", None)

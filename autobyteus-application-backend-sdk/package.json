@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "vitest run --no-watch"
+    "test": "pnpm --filter \"@autobyteus/application-backend-sdk...\" run build && vitest run --no-watch && tsc -p tsconfig.type-tests.json && tsc -p tsconfig.type-tests-declared.json"
   },
   "dependencies": {
     "@autobyteus/application-sdk-contracts": "workspace:*"
@@ -38,6 +38,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./testing": {
+      "import": "./dist/testing.js",
+      "types": "./dist/testing.d.ts"
     }
   }
 }

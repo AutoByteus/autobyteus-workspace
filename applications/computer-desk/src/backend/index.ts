@@ -12,15 +12,15 @@ import { createDeskStore } from "./desk-store.js";
 const DESK_AGENT_SLOT = "deskAgent";
 const LIVE_BINDING = new Set(["ATTACHED"]);
 
-const textOf = (input: unknown, field: string): string => {
-  const value = (input as Record<string, unknown> | null)?.[field];
+/** The page's call is typed, but nothing checks the request at run time: a field the handler relies on is checked. */
+const requiredText = (value: string | undefined, field: string): string => {
   if (typeof value !== "string" || !value.trim()) throw new Error(`${field} is required.`);
   return value.trim();
 };
 
 /** Sends the prompt to the desk's agent, starting it on the first prompt or after its run ended. */
-const ask = async (input: unknown, context: ApplicationHandlerContext) => {
-  const text = textOf(input, "text");
+const ask = async (input: { text: string }, context: ApplicationHandlerContext) => {
+  const text = requiredText(input?.text, "text");
   const store = createDeskStore(context.storage.rootPath);
   const { bindingId } = await store.read();
   const binding = bindingId ? await context.agentExecution.get(bindingId) : null;
@@ -62,8 +62,8 @@ export default defineApplication({
   commands: {
     ask,
     /** The application removes one of its computers (`removed_by_application`). */
-    removeComputer: async (input, context) => {
-      await context.computers.remove(textOf(input, "computerId"));
+    removeComputer: async (input: { computerId: string }, context) => {
+      await context.computers.remove(requiredText(input?.computerId, "computerId"));
       return { removed: true };
     },
   },

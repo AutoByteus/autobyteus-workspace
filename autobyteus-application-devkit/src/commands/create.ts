@@ -1,4 +1,5 @@
 import { materializeApplicationTemplate } from '../template/template-materializer.js';
+import { writeApplicationDeclarations } from '../type-check/application-declarations-writer.js';
 import { parseCommandOptions, readBooleanFlag, readStringFlag } from './command-options.js';
 
 export const runCreateCommand = async (args: string[]): Promise<void> => {
@@ -22,6 +23,9 @@ export const runCreateCommand = async (args: string[]): Promise<void> => {
     packageName: readStringFlag(options, 'package-name'),
     force: readBooleanFlag(options, 'force'),
   });
+  // The editor shows the declared agent-tool and settings types right after the install.
+  await writeApplicationDeclarations(result.projectRoot);
   console.log(`Created AutoByteus application project at ${result.projectRoot}`);
   console.log(`Application id: ${result.applicationId}`);
+  console.log('Next: install its packages (npm install or pnpm install), then run it with npm run dev or pnpm dev.');
 };

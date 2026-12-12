@@ -632,7 +632,8 @@ server code; it runs the engine of the developer's installed AutoByteus.
   4. Watch the run: `gh run list --workflow release-application-sdk.yml --limit 1`, then
      `gh run watch <id> --exit-status`. `verify` must pass before `publish` starts.
   5. From the tagged commit, `pnpm application-sdk:verify-packed --registry` installs the published
-     packages in empty folders (npm and pnpm), creates a starter, packs and validates it; `npm view
+     packages in empty folders (npm and pnpm), creates a starter, runs its `typecheck` and `test`, packs,
+     validates and releases it; `npm view
      @autobyteus/application-devkit version` shows the version. The registry can lag behind the
      `publish` job: right after a green run `npm view` may answer `E404` for all four, and one
      package can take several minutes longer than the rest (the first publish took up to six). Retry
@@ -646,9 +647,11 @@ server code; it runs the engine of the developer's installed AutoByteus.
   their tests, `pnpm application-sdk:verify` (equal versions, starter ranges; on a tag also the tag
   name and the minimum), `pnpm application-sdk:verify-packed` (packs the four; rejects a `workspace:`
   range, a server dependency or an unexpected file; installs the tarballs with npm and with pnpm (the
-  repository's, 11 and the latest, the last two through corepack) in empty folders outside the
-  repository; creates a starter, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and
-  runs `pack` and `validate --target package`), and `npm publish --dry-run` on each tarball.
+  repository's, 11 and the latest; the last two are installed with npm into the script's scratch folder,
+  because corepack cannot start pnpm 12 and later) in empty folders outside the repository; creates a
+  starter, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and runs its `typecheck` and
+  `test`, checks that a type error fails `build`, then runs `build` (`pack`), `validate --target package`
+  and `release`), and `npm publish --dry-run` on each tarball.
   `publish` then publishes exactly the tarballs `verify` made.
 - **Dry run.** Publishing happens only for a tag push. Before merging a change to the four packages,
   `scripts/application-sdk/`, the workflow or the lockfile, push the ticket branch (after the

@@ -1,0 +1,23 @@
+# IMP-09 — npm 10 cannot install vitest 4.1 (why the starter pins vitest ~4.0.18)
+# Steps: empty scratch folders under /tmp, each with one package.json; `npm install --no-audit --no-fund`
+# Environment: macOS (Darwin 25.5.0), Node 22.23.1, npm 10.9.8 (PATH), npm 10.9.11 and npm 11 via `npx --yes npm@<v>`
+# Date: 2026-12-12; commit: n/a (registry behavior; the starter change is in df06fa4152)
+# Output copied from the terminal (the scratch folders were removed afterwards).
+
+devDependencies                                             npm        result
+{vitest ^4.1.12, @types/node ^22.19.11, typescript ^5.9.3}  10.9.8     exit 1: npm error Cannot read properties of null (reading 'edgesOut')
+{vitest ^4.1.12}                                            10.9.8     exit 1 (same error)
+{vitest ^4.1.12, @types/node ^22.19.11}                     10.9.8     exit 1 (same error)
+{vitest ^4.1.12, @types/node ^22.19.11, typescript ^5.9.3}  11 (npx)   exit 0: added 47 packages in 3s
+{vitest 4.1.11}                                             10.9.8     exit 1
+{vitest 4.1.0}                                              10.9.8     exit 1
+{vitest 4.0.18}                                             10.9.8     exit 0: added 40 packages in 3s
+{vitest 3.2.4}                                              10.9.8     exit 0: added 52 packages in 2s
+{vitest ~4.0.18, @types/node ^22.19.11, typescript ^5.9.3}  10.9.8     exit 0: added 43 packages in 2s (vitest 4.0.18)
+{vitest ^4.1.12, @types/node ^22.19.11, typescript ^5.9.3}  10.9.11    exit 1 (same error; 10.9.11 is the newest npm 10)
+
+npm's stack (debug log): TypeError: Cannot read properties of null (reading 'edgesOut')
+    at #loadPeerSet (.../npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:1289:38)
+    at async #buildDepStep (.../build-ideal-tree.js:904:11)
+It happens while npm resolves vitest's peers (the log's last fetches are vitest, @vitejs/devtools-vitest,
+@vitest/browser-playwright).

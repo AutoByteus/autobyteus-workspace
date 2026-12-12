@@ -6,13 +6,15 @@
 //       Packs the four packages (`pnpm pack`, which resolves `workspace:` ranges), inspects each
 //       tarball, then installs them from the tarballs into empty folders with npm and with pnpm,
 //       creates a starter with the packed devkit, checks the starter's files (.gitignore, the
-//       pnpm build approval) and runs `pnpm install`, `pack` and `validate --target package` in
-//       it. Publishes nothing. `--keep <dir>` leaves the four tarballs in <dir> (the publish job
+//       pnpm build approval) and runs `pnpm install`, `typecheck`, `test`, `build` (pack),
+//       `validate --target package` and `release` in it, and checks that a type error fails `build`
+//       (autobyteus-810). Publishes nothing. `--keep <dir>` leaves the four tarballs in <dir> (the publish job
 //       publishes exactly these files).
 //       pnpm runs once with the pnpm that runs this script and once with each newer pnpm line
-//       (11 and the latest) through corepack, because pnpm 11 and later refuse to install a
-//       dependency whose build script is not approved, where pnpm 10 only warns.
-//       `--installed-pnpm-only` skips the corepack runs (no corepack or no network for pnpm).
+//       (11 and the latest), installed with npm into the scratch folder, because pnpm 11 and later
+//       refuse to install a dependency whose build script is not approved, where pnpm 10 only warns.
+//       (Not through corepack: corepack cannot start pnpm 12 and later, which have no `bin/pnpm.cjs`.)
+//       `--installed-pnpm-only` skips the newer lines (no network for them).
 //   node scripts/application-sdk/verify-packed-packages.mjs --registry
 //       The same install and starter steps against the registry, after publishing (AC-011).
 //
@@ -34,10 +36,13 @@ const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencie
 const SERVER_IMPORT = /(?:from|import\s*\(|require\s*\()\s*['"]autobyteus-server-ts['"]/;
 
 const log = (message) => console.log(`[verify-packed] ${message}`);
+// A type error the starter's `build` must refuse (autobyteus-810, AC-001).
+const TYPE_ERROR_PROBE = "\nconst typeCheckProbe: number = 'not a number';\nvoid typeCheckProbe;\n";
 
 // NODE_ENV=production makes npm and pnpm skip devDependencies (the starter's devkit): the check
-// stands for a developer's own install, so it does not inherit the caller's NODE_ENV. Corepack
-// must neither ask before downloading a pnpm nor write a `packageManager` pin into a project.
+// stands for a developer's own install, so it does not inherit the caller's NODE_ENV. A pnpm on
+// PATH may be corepack's: it must neither ask before downloading a pnpm nor write a
+// `packageManager` pin into a project.
 const childEnvironment = () => {
   const environment = { ...process.env };
   delete environment.NODE_ENV;
@@ -62,6 +67,22 @@ const run = (command, args, options = {}) => {
     );
   }
   return result.stdout;
+};
+
+/** Runs a command that must fail; returns its output. */
+const runExpectingFailure = (command, args, options = {}) => {
+  const result = spawnSync(command, args, {
+    env: childEnvironment(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    shell: process.platform === 'win32',
+    maxBuffer: 64 * 1024 * 1024,
+    ...options,
+  });
+  if (result.status === 0) {
+    throw new Error(`${command} ${args.join(' ')} succeeded in ${options.cwd ?? process.cwd()}; it must fail.`);
+  }
+  return `${result.stdout ?? ''}${result.stderr ?? ''}`;
 };
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -175,23 +196,29 @@ const addPnpmOverride = (folder, specs) => {
 // command's flags and where the override lives; `label` names the run in the output.
 const NPM = { name: 'npm', label: 'npm', command: 'npm', prefix: [] };
 
-// The pnpm runs: the pnpm that runs this script, then each newer line through corepack, skipping
-// a line that resolves to the version already listed.
+// A newer pnpm line, installed with npm into its own scratch folder and started from there (run
+// directly, not through `npm exec`, whose `npm_config_*` variables pnpm would read as its own settings).
+const installPnpm = (spec, scratch) => {
+  const prefix = fs.mkdtempSync(path.join(scratch, 'pnpm-'));
+  try {
+    run('npm', ['install', '--prefix', prefix, '--no-save', '--no-audit', '--no-fund', `pnpm@${spec}`], { cwd: prefix });
+  } catch (error) {
+    throw new Error(`Could not install pnpm@${spec} with npm (no network? pass --installed-pnpm-only):\n${error.message}`);
+  }
+  return path.join(prefix, 'node_modules', '.bin', process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm');
+};
+
+// The pnpm runs: the pnpm that runs this script, then each newer line, skipping a line that
+// resolves to the version already listed.
 const resolvePnpmRuns = ({ scratch, installedOnly }) => {
   const installedVersion = run('pnpm', ['--version'], { cwd: scratch }).trim();
   const runs = [{ name: 'pnpm', label: `pnpm ${installedVersion}`, command: 'pnpm', prefix: [], version: installedVersion }];
   if (installedOnly) return runs;
   for (const spec of NEWER_PNPM_SPECS) {
-    let version;
-    try {
-      version = run('corepack', [`pnpm@${spec}`, '--version'], { cwd: scratch }).trim();
-    } catch (error) {
-      throw new Error(
-        `Could not run pnpm@${spec} through corepack (install corepack, or pass --installed-pnpm-only):\n${error.message}`,
-      );
-    }
+    const command = installPnpm(spec, scratch);
+    const version = run(command, ['--version'], { cwd: scratch }).trim();
     if (!runs.some((entry) => entry.version === version)) {
-      runs.push({ name: 'pnpm', label: `pnpm ${version}`, command: 'corepack', prefix: [`pnpm@${version}`], version });
+      runs.push({ name: 'pnpm', label: `pnpm ${version}`, command, prefix: [], version });
     }
   }
   return runs;
@@ -272,6 +299,21 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
     if (!fs.existsSync(installed)) problems.push(`${label}: ${name} is not installed for the starter.`);
     else if (readJson(installed).version !== version) problems.push(`${label}: ${name} is not at ${version} in the starter.`);
   }
+  log(`${label}: typecheck and test`);
+  runPackageManager(['run', 'typecheck'], { cwd: project });
+  runPackageManager(['run', 'test'], { cwd: project });
+  log(`${label}: a type error fails build`);
+  const page = path.join(project, 'src', 'frontend', 'app.ts');
+  const pageSource = fs.readFileSync(page, 'utf8');
+  fs.writeFileSync(page, `${pageSource}${TYPE_ERROR_PROBE}`);
+  try {
+    const output = runExpectingFailure(packageManager.command, [...packageManager.prefix, 'run', 'build'], { cwd: project });
+    if (!/src[\\/]frontend[\\/]app\.ts\(\d+,\d+\): error TS2322/.test(output)) {
+      problems.push(`${label}: build failed on the type error without naming it:\n${output}`);
+    }
+  } finally {
+    fs.writeFileSync(page, pageSource);
+  }
   log(`${label}: pack (no AutoByteus installation)`);
   runPackageManager(['run', 'build'], { cwd: project });
   const manifestFile = path.join(project, 'dist', 'importable-package', 'applications', SMOKE_APPLICATION_ID, 'application.json');
@@ -281,6 +323,10 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
   runPackageManager([...exec, 'autobyteus-app', 'validate', '--package-root', 'dist/importable-package', '--target', 'package'], {
     cwd: project,
   });
+  log(`${label}: release`);
+  runPackageManager(['run', 'release'], { cwd: project });
+  const releaseFile = path.join(project, 'dist', `${SMOKE_APPLICATION_ID}-${starterManifest.version}.tar.gz`);
+  if (!fs.existsSync(releaseFile)) problems.push(`${label}: release did not write ${releaseFile}.`);
   return problems;
 };
 
@@ -330,8 +376,8 @@ const main = () => {
     return 1;
   }
   log(options.registry
-    ? `the registry packages at ${version} install, create a starter, pack and validate`
-    : `the packed packages at ${version} install, create a starter, pack and validate`);
+    ? `the registry packages at ${version} install, create a starter, typecheck, test, pack, validate and release`
+    : `the packed packages at ${version} install, create a starter, typecheck, test, pack, validate and release`);
   return 0;
 };
 

@@ -1,3 +1,4 @@
+import type { ApplicationBackendCalls } from "@autobyteus/application-sdk-contracts";
 import { createApplicationClient } from "../application-client.js";
 import { createApplicationBackendMountTransport } from "../create-application-backend-mount-transport.js";
 import type {
@@ -23,8 +24,8 @@ type ApplicationStartupCoordinatorDependencies = {
 const toErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-export const startApplicationWithDependencies = (
-  options: StartApplicationOptions,
+export const startApplicationWithDependencies = <D extends ApplicationBackendCalls = ApplicationBackendCalls>(
+  options: StartApplicationOptions<D>,
   dependencies: ApplicationStartupCoordinatorDependencies = {},
 ): ApplicationStartupHandle => {
   if (!options.rootElement) {
@@ -63,7 +64,7 @@ export const startApplicationWithDependencies = (
       setState("starting_application");
       externalLinks = provider.createExternalLinks();
 
-      const applicationClient = createApplicationClient({
+      const applicationClient = createApplicationClient<D>({
         applicationId: runtimeBootstrap.application.applicationId,
         transport: createApplicationBackendMountTransport({
           backendBaseUrl: runtimeBootstrap.transport.backendBaseUrl,
@@ -106,6 +107,10 @@ export const startApplicationWithDependencies = (
   };
 };
 
-export const startApplication = (
-  options: StartApplicationOptions,
+/**
+ * Starts the page. `startApplication<typeof backend>(…)`, with the backend imported by `import type`, types the
+ * context's `applicationClient.backend.query`/`command` from the backend's handlers; nothing changes at run time.
+ */
+export const startApplication = <D extends ApplicationBackendCalls = ApplicationBackendCalls>(
+  options: StartApplicationOptions<D>,
 ): ApplicationStartupHandle => startApplicationWithDependencies(options);

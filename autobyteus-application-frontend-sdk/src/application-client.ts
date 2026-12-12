@@ -1,4 +1,11 @@
 import type {
+  ApplicationAgentTargetAddress,
+  ApplicationBackendCallArgs,
+  ApplicationBackendCallResult,
+  ApplicationBackendCalls,
+  ApplicationBackendCommands,
+  ApplicationBackendQueries,
+  ApplicationComputer,
   ApplicationGraphqlRequest,
   ApplicationNotificationMessage,
   ApplicationRequestContext,
@@ -7,14 +14,56 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 import { computersUnavailable } from "./application-computers-client.js";
-import type { ApplicationBackendWebSocketConnectOptions } from "./application-backend-websocket-connection.js";
-import type { ApplicationAgentConnectionOptions } from "./application-agent-connection.js";
-import type { ApplicationAgentTargetAddress, ApplicationComputer } from "@autobyteus/application-sdk-contracts";
+import type {
+  ApplicationBackendWebSocketConnection,
+  ApplicationBackendWebSocketConnectOptions,
+} from "./application-backend-websocket-connection.js";
+import type { ApplicationAgentConnection, ApplicationAgentConnectionOptions } from "./application-agent-connection.js";
 
 export type ApplicationClientOptions = {
   applicationId: string;
   requestContext?: ApplicationRequestContext | null;
   transport: ApplicationClientTransport;
+};
+
+/**
+ * A page's calls to its backend (autobyteus-810). `D` is the backend definition's type, imported with
+ * `import type backend from '../backend/index.js'`: then `query` and `command` take only its handlers' names, each
+ * handler's declared input, and give its result as JSON brings it (`JsonSerialized`). Without `D` they take any name
+ * and input and give `unknown`, as before. Types only: the input is not checked at run time.
+ */
+export type ApplicationBackendClient<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
+  query<K extends keyof ApplicationBackendQueries<D> & string>(
+    queryName: K,
+    ...input: ApplicationBackendCallArgs<ApplicationBackendQueries<D>[K]>
+  ): Promise<ApplicationBackendCallResult<ApplicationBackendQueries<D>[K]>>;
+  command<K extends keyof ApplicationBackendCommands<D> & string>(
+    commandName: K,
+    ...input: ApplicationBackendCallArgs<ApplicationBackendCommands<D>[K]>
+  ): Promise<ApplicationBackendCallResult<ApplicationBackendCommands<D>[K]>>;
+  graphql: (request: ApplicationGraphqlRequest) => Promise<unknown>;
+  route: (request: ApplicationRouteRequest) => Promise<ApplicationRouteResponse | unknown>;
+  connectWebSocket: (
+    path: string,
+    connectOptions?: ApplicationBackendWebSocketConnectOptions,
+  ) => ApplicationBackendWebSocketConnection;
+};
+
+/** What a page gets from `startApplication`; `D` types its backend calls (see `ApplicationBackendClient`). */
+export type ApplicationClient<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
+  getApplicationInfo: () => { applicationId: string; requestContext: ApplicationRequestContext | null };
+  agentCommunication: {
+    connect: (address: ApplicationAgentTargetAddress, connectOptions?: ApplicationAgentConnectionOptions) =>
+      ApplicationAgentConnection;
+  };
+  notifications: {
+    subscribe: (listener: (message: ApplicationNotificationMessage) => void) => { close: () => void };
+  };
+  backend: ApplicationBackendClient<D>;
+  /** autobyteus-752: the computers this application's agents created; show one with `computer-screen`. */
+  computers: {
+    list: () => Promise<ApplicationComputer[]>;
+  };
 };
 
 /**
@@ -27,21 +76,23 @@ const computerDesktopUrls = new WeakMap<object, NonNullable<ApplicationClientTra
 export const computerDesktopUrlOf = (client: object, computerId: string, mode: ApplicationComputerScreenMode): string | null =>
   computerDesktopUrls.get(client)?.(computerId, mode) ?? null;
 
-export const createApplicationClient = (options: ApplicationClientOptions) => {
+export const createApplicationClient = <D extends ApplicationBackendCalls = ApplicationBackendCalls>(
+  options: ApplicationClientOptions,
+): ApplicationClient<D> => {
   const getRequestContext = (): ApplicationRequestContext | null =>
     options.requestContext ?? { applicationId: options.applicationId };
 
-  const client = {
+  const client: ApplicationClient = {
     getApplicationInfo: () => ({
       applicationId: options.applicationId,
       requestContext: getRequestContext(),
     }),
     agentCommunication: {
-      connect: (address: ApplicationAgentTargetAddress, connectOptions?: ApplicationAgentConnectionOptions) =>
+      connect: (address, connectOptions) =>
         options.transport.connectAgentCommunication(address, connectOptions),
     },
     notifications: {
-      subscribe: (listener: (message: ApplicationNotificationMessage) => void): { close: () => void } =>
+      subscribe: (listener) =>
         options.transport.subscribeNotifications?.({ applicationId: options.applicationId, listener }) ?? { close: () => undefined },
     },
     backend: {
@@ -51,27 +102,25 @@ export const createApplicationClient = (options: ApplicationClientOptions) => {
       command: (commandName: string, input?: unknown) => options.transport.invokeCommand({
         applicationId: options.applicationId, commandName, requestContext: getRequestContext(), input: input ?? null,
       }),
-      graphql: (request: ApplicationGraphqlRequest) => options.transport.executeGraphql({
+      graphql: (request) => options.transport.executeGraphql({
         applicationId: options.applicationId, requestContext: getRequestContext(), request,
       }),
-      route: (request: ApplicationRouteRequest): Promise<ApplicationRouteResponse | unknown> => {
+      route: (request) => {
         if (!options.transport.invokeRoute) throw new Error("The application transport does not support route invocation.");
         return options.transport.invokeRoute({ applicationId: options.applicationId, requestContext: getRequestContext(), request });
       },
-      connectWebSocket: (path: string, connectOptions?: ApplicationBackendWebSocketConnectOptions) => {
+      connectWebSocket: (path, connectOptions) => {
         if (!options.transport.connectWebSocket) throw new Error("The application transport does not support WebSocket connections.");
         return options.transport.connectWebSocket(path, connectOptions);
       },
     },
-    /** autobyteus-752: the computers this application's agents created; show one with `computer-screen`. */
     computers: {
-      list: (): Promise<ApplicationComputer[]> =>
+      list: () =>
         options.transport.listComputers?.() ?? Promise.reject(computersUnavailable()),
     },
   };
   const desktopUrl = options.transport.computerDesktopUrl;
   if (desktopUrl) computerDesktopUrls.set(client, desktopUrl);
-  return client;
+  // The same object, its backend calls seen through the page's backend type: `D` changes types only.
+  return client as ApplicationClient<D>;
 };
-
-export type ApplicationClient = ReturnType<typeof createApplicationClient>;

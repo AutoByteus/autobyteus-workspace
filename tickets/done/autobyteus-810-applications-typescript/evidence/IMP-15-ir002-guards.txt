@@ -1,0 +1,20 @@
+# IMP-15 — IR-002 guard proofs: the new checks fail on the old code
+# (a) the old application.json-only condition put back in the built standalone session, AC-003 run, rebuilt to restore
+# (b) the old 'default -> never' branch put back in contracts, the declared type program run, file restored
+# Commit: 1fe7795f0f (tree equal at run time); macOS (Darwin 25.5.0), Node 22.23.1, pnpm 10.28.2; AUTOBYTEUS_* removed; 2026-12-12
+## (a) CR-002 guard: the old condition put back in dist/development/standalone-development-session.js
+80:                if (typeCheckWatch) {
+80:                if (typeCheckWatch && path.basename(changedPath) === 'application.json') {
+not ok 1 - AC-003: dev type-checks beside the reload: a saved type error is printed and the app still reloads, the fix clears it, and an application.json edit refreshes the declarations, as any watche
+    Timed out waiting for the declarations rewritten on a page save ([typecheck] 4:08:47 PM - Starting compilation in watch mode...
+# tests 1
+# pass 0
+# fail 1
+restored by rebuild: 1 occurrence
+## (b) CR-001 guard: the old 'default -> never' branch put back in contracts
+74:    : F extends { readonly key: infer K extends string } ? K : never]: DeclaredFieldValue<F> | (F extends { readonly default: unknown } ? never : null);
+tests/declared-definition.type-test.ts(50,1): error TS2578: Unused '@ts-expect-error' directive.
+tests/declared-definition.type-test.ts(52,1): error TS2578: Unused '@ts-expect-error' directive.
+declared program rc=2
+restored: declared program rc=0
+ 3 files changed, 10 insertions(+), 6 deletions(-)

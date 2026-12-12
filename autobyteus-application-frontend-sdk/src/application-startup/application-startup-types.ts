@@ -1,11 +1,12 @@
-import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationBackendCalls, ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClient } from "../application-client.js";
 
 export type ApplicationRootElement = HTMLElement;
 
-export type ApplicationBootstrappedContext = {
+/** `D`: the backend definition's type, which types the client's backend calls (`startApplication<typeof backend>`). */
+export type ApplicationBootstrappedContext<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
   runtimeBootstrap: ApplicationRuntimeBootstrap;
-  applicationClient: ApplicationClient;
+  applicationClient: ApplicationClient<D>;
   rootElement: ApplicationRootElement;
   /**
    * Opens a link from the app's own code, on a click (a button, say). Inside AutoByteus it asks AutoByteus, which
@@ -14,9 +15,9 @@ export type ApplicationBootstrappedContext = {
   openExternalLink: (url: string) => void;
 };
 
-export type StartApplicationOptions = {
+export type StartApplicationOptions<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
   rootElement: ApplicationRootElement | null | undefined;
-  onBootstrapped: (context: ApplicationBootstrappedContext) => void | Promise<void>;
+  onBootstrapped: (context: ApplicationBootstrappedContext<D>) => void | Promise<void>;
 };
 
 export type ApplicationStartupState =

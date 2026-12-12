@@ -349,7 +349,7 @@ Principle 1 (count callers at their call sites).
 - **Why it mattered:** a "process is exiting" shortcut taken on a path that is not exit-only leaks resources in every long-lived process that uses the same path.
 - **Notice it by:** a behavior justified by "only called from X" where the check stopped at the first caller; an exit-only shortcut placed in a close that a framework hook also runs. Follow the callers up to the entry points (hooks, tests, failure paths), or put the decision at the owner that knows the condition.
 
-### Case 24: A Stored Value Read By Its Type, Not By What Its Writer Meant (autobyteus-279, CRR-002 F-1)
+### Case 24: A Stored Value Read By Its Type, Not By What Its Writer Meant (autobyteus-279, CRR-002 F-1; autobyteus-810, CRR-001 CR-001)
 
 Principles 5 (persisted-data decision from the readers and writers) and 15 (one meaning per name).
 
@@ -358,6 +358,7 @@ Principles 5 (persisted-data decision from the readers and writers) and 15 (one 
 - **The fix (SR-003, SR-004):** a one-time migration in the iOS migration owner rewrites the placeholder to the host (the current "no known name"). One rule, as on Android: `knownName` (for the flow and the bridge's `hello`, `""` when none) and `shownName` (every native label: the known name or "AutoByteus node", never an address). A migrated computer gets a native name when it is paired again; its run list shows the page's own pairing name meanwhile. The first revision (SR-003) promised a rename "at the next open", but the page reports its name only right after a pairing: a promised behavior is a premise too; trace its trigger.
 - **Why it mattered:** every phone that had saved a nameless computer would show the wrong name after updating, with no way for the user to fix it.
 - **Notice it by:** a persisted-data decision that cites the field list but not each writer of each field and the value it wrote when it had nothing to write (a default, a placeholder, an empty string); a new reader whose meaning for "absent" differs from the old writer's.
+- **Again in autobyteus-810 (CRR-001 CR-001):** the public types for an application's declared settings were derived from the declaration's shape: "a field with a `default` always has a value", so non-null. The host's reader (`readForBackend`) answers `null` whenever a saved value no longer satisfies the declaration, default or not; the guide already said so. Typed code such as `values.region.toUpperCase()` would compile and fail after an app update changed a field's options. The fix types every declared value `| null`. The prototype checked the types against a stand-in SDK, never against what the host returns. A type that promises a value is a data contract too: derive it from the code that produces the value, not from the declaration that describes it.
 
 ### Case 25: "The Latest File" Taken By Position, Not At The Moment It Is Read (autobyteus-316 → autobyteus-583, PRB-001)
 

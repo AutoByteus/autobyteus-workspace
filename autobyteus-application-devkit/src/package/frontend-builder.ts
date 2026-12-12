@@ -51,9 +51,10 @@ const copyStaticFrontendAssets = async (input: {
 
 export const buildFrontendAssets = async (input: {
   paths: ResolvedApplicationProjectPaths;
-  uiRoot?: string;
-}): Promise<{ uiRoot: string; entryScript: string }> => {
-  const uiRoot = input.uiRoot ?? input.paths.generatedUiRoot;
+  /** Inline source maps (`dev`, `pack --source-maps`). */
+  sourceMaps: boolean;
+}): Promise<void> => {
+  const uiRoot = input.paths.generatedUiRoot;
   if (!await pathExists(input.paths.sourceFrontendEntryPoint)) {
     throw new Error(`Frontend entry point does not exist: ${input.paths.sourceFrontendEntryPoint}`);
   }
@@ -75,11 +76,9 @@ export const buildFrontendAssets = async (input: {
     platform: 'browser',
     format: 'esm',
     target: 'es2022',
-    sourcemap: false,
+    sourcemap: input.sourceMaps ? 'inline' : false,
     absWorkingDir: input.paths.projectRoot,
     logLevel: 'silent',
     legalComments: 'none',
   });
-
-  return { uiRoot, entryScript: 'app.js' };
 };
