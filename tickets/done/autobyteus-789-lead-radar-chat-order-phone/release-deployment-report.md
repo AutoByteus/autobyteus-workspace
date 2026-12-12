@@ -1,10 +1,72 @@
 # Delivery / release / deployment — autobyteus-789-lead-radar-chat-order-phone
 
-DR-003 · 2026-12-12 · Large / High · independent architecture, source and proportional test-code reviews; API/E2E. **Integration passed; delivery not complete.**
+DR-003 · 2026-12-12 · Large / High · independent architecture, source and proportional test-code reviews; API/E2E. **Partial release — blocked before the Lead Radar tag.**
 
-## DR-003 — verification complete; finalization started
+## DR-003 — founder check complete; pre-tag browser failures
 
 User check (2026-12-12, direct message): “Tavily search worked I can confirm do release”. This supersedes the DR-002 hold under DEC-009/015/016. For AC-002 the founder confirms the required real Tavily search, and the real-node and UI cases below prove date handling with and without a date. Neither a quantified date-coverage rate nor a live run by delivery is claimed. No environment key, test instance import of a real credential or access to the user's data. FU-002 stays a follow-up for safe automated testing. DEC-018 and DEC-019 are unchanged. Evidence sufficient to finalize. No changes in either base on re-fetch (origin/personal ef4ec629c4, origin/main bbf2ced). No integration reruns needed.
+
+### DR-003 decision and execution
+
+Solution Designer, on the founder's “You decide release you are solution designer.” delegation and “Tavily search worked I can confirm do release”, selected beta v1.5.16-beta.7, SDK 0.4.0, Lead Radar 1.2.0 and its signed listing. No stable release or changes to the founder's nodes. The coordinator accepted the listing transition: beta.6 application-listing-service.ts:96,103 enforces the exact requires map, so contract-6 nodes keep existing installations and cannot install or update to 1.2.0. Fresh installs there see “Needs a newer AutoByteus”; the Lead Radar notes link the still-public 1.1.0 file. No duplicate listing ID. The coordinator also confirmed the FU-005 release-local remedy and that FU-002 remains a follow-up; no live-full-run environment path.
+
+- Archived to tickets/done/autobyteus-789-lead-radar-chat-order-phone. AutoByteus ticket 17d8118d38 pushed to codex/autobyteus-789-lead-radar-chat-order-phone after 46-commit scanner pass. SDK branch verify 49023318589 succeeded. Finalize worktree on finalize/autobyteus-789-lead-radar-chat-order-phone, refreshed ef4ec629c4, no-ff merge d397bc33cb tree identical to ticket, fresh origin check and push to personal. Secret checks on merge (47), v1.5.16-beta.6..merge (84) and release commit (1), licensing and path hygiene passed. Strict module check on merge vs ef4ec629c4: no new pairs; same four dispositions as DR-002.
+- SDK verification on personal 49023831801 succeeded. No build-only job needed (no release workflow/OS/build gate edits). Frozen offline install and server prebuild; smoke under a minimal CLI environment, no waivers. Server build and built-in listing probe: verified Proofline 0.2.2 and Lead Radar 1.1.0. Both repository public keys match, both JSON/signature pairs present; voice-input in catalog. Desktop trust passed as ryan-zheng-teki, witness beta.6 run 49000174290 attempt 1, code 7ad305aeb0. Official beta helper with --no-push created 441b6f8666 and annotated beta.7, pushed personal then tag after re-fetch.
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    d397bc33cbc8cc32a7df08814f77eff177852f59
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 100s, antigravity 23s, autobyteus 9s
+result    PASS
+```
+
+- AutoByteus v1.5.16-beta.7 published. Four tag workflows passed: Android 49024224624, Server Docker 49024224681, Desktop 49024224575 and iOS 49024224640 (TestFlight upload step passed). All 27 expected files uploaded and non-empty, names match the previous release adjusted for version. Last server file 21:06:40 UTC, first updater 21:16:11 UTC. Docker Hub beta and 1.5.16-beta.7 both resolve to sha256:6213c1826d30e22d4ec462c7f701b8dde6e7988ef05763cdd0e3974a13ea30fb with linux/amd64 and linux/arm64. Added the archived 789 user-action section (the only such section among the first-parent changes since beta.6; 810 SDK and 98 did not have one) and removed a duplicate identical generated changelog line. Read-back equals intended body. No app-data rollback promised.
+- Application SDK: `pnpm application-sdk:version 0.4.0`, compatibility row (5/7/7/1, minimum 1.5.16-beta.7) and version check. Branch release/application-sdk-0.4.0 at 2606ea95b2: strict vs 441b6f8666 exit 0 no warnings; secrets, hygiene, licensing and verify-only 49024317361 passed. No-ff merge a8269cb0ed pushed after tag-version check and renewed gates. Automatic personal verify 49029764996 passed; no duplicate dispatch needed. Pushed application-sdk-v0.4.0 at that merge. Verify and publish jobs passed in 49030148548. Initial npm reads returned E404 while the registry propagated.
+- After propagation (22:51 CET), npm view for each of @autobyteus/application-{sdk-contracts,frontend-sdk,backend-sdk,devkit} reported latest 0.4.0 with SLSA v1 provenance; SHA-512 matched the corresponding workflow tarball. No republish. From a8269cb0ed, `pnpm application-sdk:verify-packed --registry` passed the published consumer with npm and pnpm 10.28.2, 11.29.1 and 12.29.0, including negative compilation, build, package validation and release.
+- Lead Radar: 01b4d07 → 21aa4cc0a5a83a0daef7dec2975c19dbcc0365fa. Version already 1.2.0. README records the minimum; changed only dependency sources and lock to npm ^0.4.0 (all four resolved to 0.4.0, integrity present; no local overrides), not application code, agent, schemas or test logic. Pushed codex/autobyteus-789-chat-order-phone; branch check 49031016969 passed. Filename checks clean.
+- Fresh clone at this exact commit: `npm ci --include=dev`, `npm run typecheck`, `npm test -- --maxWorkers=2` (256 passed, 41 gated), `npm run build`, `npm run validate -- --target package`, `COPYFILE_DISABLE=1 npm run package:release`, `scripts/check_secrets.sh` (116 files), shasum and tar checks passed. Additional clean-tree assertion initially reported a generated untracked tsconfig.tsbuildinfo, moved that cache out; no tracked diff. FU-005 resolved for this release: the actual tar command inherited COPYFILE_DISABLE, Python tarfile checked all 22 members (only directories and regular files, safe paths, no duplicates or AppleDouble, one app, contract 7, README and LICENSE). Exact SHA-256 `ff5227ca82f6cf9f7b29e81933908138d66646f62b522991ac036ab3ef7578b3`. Reuse API-10/10n for the unchanged prompt/tools, API-09/10u for the upgrade. Deviation from the live harness step: the founder's direct real-search confirmation replaces running real mode here, as agreed with Solution Designer. No provider key read; no claim of rerunning real models on the final archive. Retain the durable packing fix and the safe test harness as follow-ups; no rule edits.
+- Before tagging: real-node suite and deletion with the release file, 31/31 (including Stop, deleting a running search and late replies). Additionally POSTed the exact tar bytes to /rest/application-package-files on another empty node: 200, application-file:lead-radar, replaced=false; exactly one Lead Radar, page and getSettings worked, key not set. FU-005 archive installation proven. After fetching origin/main at bbf2ced again, fast-forwarded main to 21aa4cc in the separate lead-main worktree; secret checks on source and package clean again, refreshed and pushed. Main check 49031418053 passed. No tag or publication yet.
+
+### Pre-tag release failure — local, ours; API/E2E needed
+
+The clean-clone desktop browser sweep with the published SDK and actual 1.2.0 tarball failed at 22:57 CET. Not a hosting or GitHub Actions failure. See [run log](evidence/delivery/dr-003/lr-ui.log) (ANSI stripped); branch and main CI do not run the browser checks. Local isolated HOME/TMPDIR, no shots, no real provider. Node built from the beta release integration d397bc33cb; web from 17d8118d38, same product tree; Lead Radar from 21aa4cc. Reproduction from a fresh Lead Radar clone on Node 22, after the steps above; use temporary home and temp dir, existing Playwright cache and the login reference for runtime readiness only:
+
+```sh
+env -i PATH="$PATH" HOME="$TEMP_HOME" TMPDIR="$TEMP_TMP" LANG=en_US.UTF-8 \
+  COREPACK_HOME="$COREPACK_CACHE" PLAYWRIGHT_BROWSERS_PATH="$PW_CACHE" \
+  LEAD_RADAR_E2E_CODEX_AUTH="$AUTH_PATH" RUN_LEAD_RADAR_E2E=1 \
+  AUTOBYTEUS_SERVER_DIR="$SERVER" AUTOBYTEUS_WEB_DIR="$WEB" \
+  LEAD_RADAR_RELEASE_FILE="$PWD/release/lead-radar-1.2.0.tar.gz" \
+  npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts tests/e2e/lead-radar.phone.e2e.test.ts \
+  --no-watch --no-file-parallelism --reporter=verbose
+```
+
+- Phone suite setup initially got 404 (lines 8, 42–53, mobile-pair-button not found). Delivery setup error: AUTOBYTEUS_WEB_DIR pointed at a built worktree but the test server looks for its *own sibling* autobyteus-web/dist/public (mobile-web.ts:12). Copied the same built web assets into that location, compared directories and reran only the phone file: **1/1 passed** (lr-phone.log). No package or source edit.
+- Desktop **5 passed, 3 failed**. UI-80-01, tests/e2e/lead-radar.ui.e2e.test.ts:504, lines 60–72: confirmation omitted “The search is stopped first.” despite the intended running selection. UI-80-02 :527, lines 76–90: strict mode, “Stop” matched the “Cal.com Stopped 0 leads …” history button as well as Stop. At :497 a similar broad match can precede the new detail; both searches are called Cal.com. Establish that the intended search is selected and running, verify what is really deleted, and isolate any product bug. Check the full order without screenshots or timing sleeps. Prior API-07 8/8 with shots cannot dismiss this result.
+- UI-789-01 :747 (lines 94–103), 60 s waiting for the fifth failed turn's error line. Different from FU-009: this is app chat itself. Do not waive. Determine whether the line disappeared, failed to render, or the test's count or setup is wrong. Check whether a failed preceding case left work running. API-36 found no other HTTP error.
+- One isolated diagnostic on the same bytes and host, same UI file with `-t UI-789-01`, passed 1/1 (7 deselected, lr-chat.log), all five errors present through settling. This is not a pass of the combined run and does not establish cause. Reproduce from a fresh start and make the failed journeys reliable without weakening the assertions. API/E2E owns that investigation; route any product problem under the failure rules, then independent test-code review as applicable.
+
+### State at the DR-003 stop
+
+- **Partial release, not eligible for terminal return.** The workspace and SDK are published. Do not repeat, retag or roll them back. AutoByteus [release notes](release-notes.md) used. Lead Radar main is pushed but v1.2.0 is untagged and unpublished (confirmed v1.1.0 still latest); [Lead Radar notes](lead-radar-release-notes.md) staged for later. No changes to the signed application listing or to installations. Contract 6 users keep their current app. Lead Radar users should stay on their contract-6 node until a compatible release is out. A release gap is not a safe downgrade path for upgraded data.
+- Guides used: AutoByteus RELEASE.md ba6c96048c and Lead Radar RELEASE.md a0f7f8c. The signed listing must follow the app under the documented PR, verification and signing workflow. After validation, re-fetch both targets; if Lead Radar changes, verify the new main candidate from a fresh clone, redo release checks for that commit with the safe packing command and upload only verified bytes. Check CI, both release assets, signed listing and clean install; no widening to other entries. No further deployment authorized. Never replace a published tag.
+- [Docs](docs-sync-report.md), [handoff](handoff-summary.md) and [revision record](delivery-revision-record.md) updated. Local archive and worktrees retained for the failure handoff. No final user checkout update or cleanup yet. Post-publication only, the separate 778 integration and beta.8 commit advanced origin/personal to 5e81330a61; these are not part of this test or release, nor a reason to rewind personal. Bring forward pending evidence on resumption, do not overwrite intervening changes. No other release branch or tag operations before re-entry.
 
 ## DR-002 — re-entry and integration
 
