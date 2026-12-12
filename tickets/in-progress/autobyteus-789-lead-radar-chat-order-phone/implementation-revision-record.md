@@ -141,3 +141,28 @@ The current code and `implementation-handoff.md` are the authority. This record 
 - Remaining limitations or risks: `implementation-handoff.md` "Known Risks" 5–7.
   - The reviewer's suggestion 1 (await `whenPersisted` before the newest-page read) is not done. It is recorded as risk 6, with the API/E2E check asked for.
   - Suggestion 2 (key the trailing-end drop by member) is done.
+
+### IR-004 — Local Fix: the first search's end no longer forbids the chat's tools
+
+- Triggering role, report path, and round: Code Reviewer, `tickets/in-progress/autobyteus-789-lead-radar-chat-order-phone/code-review-report.md`, "Failure-Origin Review Round 5 (CRR-005)", the failure-origin review of API-REV-002 F-6 (committed `913d8f5f18` on `codex/autobyteus-789-api-e2e`).
+- Triggering finding IDs: CR-008 (High).
+- Classification: `Local Fix` (implementation, Lead Radar only). Classification stays Large/High.
+- Prior authoritative result: IR-003 (Lead Radar `ca6e1a3`, plus API/E2E's tests at `9ba0f15`). Two 1.1.0 texts forbade acting after the first search, and the chat this ticket added contradicted them: the first `submit_drafts` reply "… drafts saved. The search is complete; do not call any more tools." (it stays in the run's context) and `agent.md` step 5 "This ends the search; write nothing after it." On native gpt-5.4-mini a chat re-rank or rewrite produced no text and no tool call (API-10n).
+- Current authoritative result: the Lead Radar IR-004 commit (see `implementation-handoff.md`). Both texts end only the first search's turn and send later chat messages to the tools.
+- Related solution revision IDs: SR-009 (unchanged; SR-011/DEC-019 recorded by API/E2E for F-5).
+- Related architecture-review revision IDs: ARCH-REV-004.
+- Related code-review revision IDs: CRR-004, CRR-005.
+- Related API/E2E revision IDs: API-REV-002.
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: the code review's Local Fix.
+- Approved behavior or requirement IDs affected: UC-007 / AC-007 (rewrite drafts), UC-012 / AC-003 (another order); the chat's tools in general.
+- Implementation delta (Lead Radar only; AutoByteus code unchanged):
+  - `src/backend/services/search-result-service.ts`: `FIRST_SEARCH_COMPLETE`, the end of the first `submit_drafts` reply: "The first search is complete: end this turn now and write nothing more in it. When the user writes in the chat later, use the tools as the chat asks." The "N drafts saved." prefix, `searches.complete`, the chat reply "N drafts added." and every refusal are unchanged.
+  - `src/agents/lead-radar/agent.md` step 5: "This ends the first search: write nothing more in this turn. When the user writes to you in the chat later, that is new work: use the tools as "The chat" below describes."
+  - `tests/agent-instructions.test.ts`: neither text may forbid tools for the rest of the run (`do not call any more tools`, `ends the search; write nothing after it`, `the search is complete;`); the new wording is pinned. Both old texts match those patterns (IMP-22).
+  - `tests/search-result-service.test.ts`: the first `submit_drafts` reply is pinned in full.
+- Changed files or areas: the four Lead Radar files above.
+- Local validation and result: IMP-22 (`evidence/implementation/lead-radar-checks-ir004.log`, load 21): tsc exit 0; 256 tests passed, 41 skipped (the gated suites); secret check; build; "Package is valid" against this branch's engine; the packed step 5 carries the new text.
+- Next recipient or routing: Code Review (Large/High), a targeted delta review; then API/E2E reruns API-10n on native and the Codex chat case.
+- Remaining limitations or risks: whether gpt-5.4-mini now calls the chat's tools is a live model check (API-10n). The reviewer's replay that limited only these two clauses produced the tool calls (`API-10n-reverse.log:170-175`).
+
