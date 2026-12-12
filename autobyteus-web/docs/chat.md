@@ -536,6 +536,12 @@ target mode.
   separate collaborator rows, `collaborator_added` event or collaborator list. A new copy arrives
   as the tree's next change ([Run trees](./agent_execution_architecture.md#run-trees-autobyteus-461);
   it replaced `task_execution_started` / `TASK_EXECUTION_STARTED`).
+- **Launches in the conversation.** On desktop and phone, a successful new
+  `delegate_task` shows each agent's runtime, model and source below the call.
+  “Chosen by” names the agent that chose it. Expand **Team launches** to inspect
+  a group of more than three; smaller groups start open. The list and any usage
+  notes come from the tool result, including after reopening. Assigning work to
+  an existing run creates no launch, and older calls without a list stay that way.
 - **Delegated-run Artifacts.**
   - A delegated run's recorded Agent Artifacts load when that run is opened as its
     own run, together with its projection, by its own subject (`getRunFileChanges`
