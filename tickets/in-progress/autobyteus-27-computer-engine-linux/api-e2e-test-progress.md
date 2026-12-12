@@ -13,3 +13,6 @@
 | 2026-12-12 07:54 | API-07 | Started | | pack listing, platforms, licences, pins (light; alongside API-05's background runs) |
 | 2026-12-12 07:54 | API-07 | Completed | Pass | evidence/API/API-07/API-07-package-listing.log |
 | 2026-12-12 08:10 | API-05 | Checkpoint | | 7/9 states passed; ex4 (fedora) and ex5 (opensuse) failed TEST_SERVER_START_FAILED: Prisma reads the namespaced os-release. Probe fixed (host engine pair passed to the node); rerunning ex4, ex5 |
+| 2026-12-12 08:14 | API-05 | Completed | Pass | 9/9 states (ex4, ex5 on the second attempt after the probe fix); evidence/API/API-05/API-05-summary.md |
+| 2026-12-12 08:14 | API-06 | Started | | real part, real VM under /home/ryan-ai/hdd_drive/ab27/api-06; log evidence/API/API-06/API-06-access-lost.log |
+| 2026-12-12 08:18 | API-06 | Completed | Pass | 12/12; VM deleted, data root removed, no QEMU left. Observation: A-stop (cleanup step) took ~0.1 s, no forced-stop line; check stop timing in Phase 2 CEL-04/05/12 |

@@ -99,9 +99,9 @@ Code under validation (not merged, not pushed):
   - § Gates; § Test vault; Rules 2, 4, 5, 9.
   - The live suites' file headers give their gates and commands.
 - Conflicting or unclear instructions:
-  - The CEL suite requires the data root's real path ≤ 69 bytes on Linux. The data root is `<clone>/autobyteus-server-ts/tests/.tmp/cel-<6 hex>`, and `startBuiltTestServer` refuses a root outside `tests/.tmp`. So the clone itself must sit at a path of ≤ 25 bytes.
-  - The shortest clone inside `/home/ryan-ai/hdd_drive/ab27/` is `/home/ryan-ai/hdd_drive/ab27/w`, which gives 73 bytes.
-  - A compliant clone on the HDD must therefore sit outside `ab27/`, for example `/home/ryan-ai/hdd_drive/w27` (68 bytes). That needs the Solution Designer's word on the founder's location rule (asked with the evidence decision).
+  - The CEL suite requires the data root's real path ≤ 69 bytes on Linux. The data root is `<clone>/autobyteus-server-ts/tests/.tmp/cel-<6 hex>`: the clone's path plus 43 bytes. `startBuiltTestServer` refuses a root outside `tests/.tmp`. So the clone itself must sit at a path of ≤ 26 bytes.
+  - The shortest clone inside `/home/ryan-ai/hdd_drive/ab27/` is `/home/ryan-ai/hdd_drive/ab27/w`, which gives 73 bytes (measured with `wc -c`).
+  - A compliant clone on the HDD must therefore sit outside `ab27/`, for example `/home/ryan-ai/hdd_drive/w` (68 bytes). `/home/ryan-ai/hdd_drive/w27` gives 70 and is too long. That needs the Solution Designer's word on the founder's location rule (asked with the evidence decision).
 - Changed build-input paths: None. Core changes are test files whose import set is unchanged (CRR-001) and docs; the extensions repo has no build. No fresh-start build case.
 - Required secrets: the test vault is **absent** on this machine (`~/.autobyteus-test/vault` missing). CMP and DSK-06/07 need it.
 
@@ -219,4 +219,7 @@ None now. After the rebase: if `vmYaml`/`hostFoldersOf` change beyond the planne
 - Proceed To API/E2E Execution: `Yes` (API-01…07 now; Phase 2 after the rebase)
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No` (round 1)
 - Reroute Required Before Validation Execution: `No`
-- Notes: the evidence decision (vault-dependent cases) and the clone location go to the Solution Designer once API-05/06 show which of AC-006 still needs one.
+- Notes:
+  - API-05 and API-06 prove AC-006 live without a root change, so AC-006 needs no evidence decision.
+  - The Solution Designer is asked for two decisions: an evidence decision on the vault-dependent cases (API-10) and the Phase 2 clone location (API-08).
+  - API-05's probe passes this host's Prisma engine pair to the node. An emulated os-release must reach only the part (execution report, API-05 notes).

@@ -98,3 +98,12 @@ migrations/
 
 (node:552924) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/e2e/computers/ab27-api05-probe.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 73397[2mms[22m[39m
+     [33m[2m✓[22m[39m ex4-fedora-absent-no-qemu: Install fails before anything with the one step; create_computer relays it [33m 1564[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 08:10:27
+[2m   Duration [22m 116.35s[2m (transform 208ms, setup 210ms, import 101ms, tests 73.40s, environment 0ms)[22m
+
+exit 0

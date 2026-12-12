@@ -1,0 +1,13 @@
+# server build for API/E2E round 1 | core 4be598cbff | Node v22.23.2 | 2026-12-12 07:43 | pnpm -C autobyteus-server-ts build
+> autobyteus-server-ts@0.1.1 build:full /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:539271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+real	0m34,190s
+user	0m58,275s
+sys	0m2,263s
