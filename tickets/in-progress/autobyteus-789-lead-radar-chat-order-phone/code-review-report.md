@@ -14,21 +14,21 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-002`
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (checks IMP-01..IMP-13, 11 deviations, Known Risks)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation engineer, IR-001 ready for source review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): IR-002 is one Lead Radar commit `7f027b8` (`8ae4532..7f027b8`): `agent-config.json` (+2 tool names), `tests/manifest.test.ts` (+1 case), `lead-radar-model.ts` (−1 constant), `DESIGN.md` (+1 sentence). All inside CR-001/CR-002's files and behavior; no AutoByteus code changed (`480e1a8b23` is ticket docs and a log only). Round-1 evidence for every other check is carried forward.
+- Trigger: implementation engineer, IR-002 Local Fix for CRR-001
+- Prior Review Round Reviewed: 1 (`CRR-001`, Fail, Local Fix, CR-001, CR-002)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: N/A
 
 Code reviewed:
 
 - AutoByteus worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar`, branch `codex/autobyteus-789-lead-radar-chat-order-phone`, `a8d348cd22..c7bb93bcc9` (5fa686b52f adds ticket docs only).
-- Lead Radar worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app`, branch `codex/autobyteus-789-chat-order-phone`, `bbf2ced..8ae4532`.
+- Lead Radar worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app`, branch `codex/autobyteus-789-chat-order-phone`, `bbf2ced..8ae4532` (round 1) and `8ae4532..7f027b8` (round 2, IR-002).
 
 ## Routing Classification Review
 
@@ -49,16 +49,16 @@ Code reviewed:
 - Approved requirements basis understood: Yes (SR-005).
 - Design spec's use cases and production paths verified against the implementation: Yes, by tracing each DS spine in the code (below).
 - Design review report and round confirmed: ARCH-REV-002 round 2, Pass.
-- Behavior-basis status: `Confirmed`. Two use-case paths are broken in the code (CR-001); the basis itself is not in question.
+- Behavior-basis status: `Confirmed`. The paths CR-001 broke are restored in round 2.
 - Changed or newly discovered behavior: none.
 - Remaining material ambiguity: none.
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
 | UC-001..UC-006 (chat panel, conversation read, send, Stop, tool steps) | Confirmed | `application-agent-conversation-service.ts` / `-mapper.ts` (entries, cursor, RUNNING only on the newest working turn), `application-page-agent-conversations.ts` (GET / reopen / interrupt, 409 mapping), host `interruptRun`, SDK `agent-chat.ts` (load → connect → `defaultSend` = reopen → connect → sendInput), `agent-chat-model.ts`, `agent-chat-view.ts`; Lead Radar `search-chat-service.ts` in the per-search queue | — |
-| UC-007, UC-012 (more leads, another order, rewrite drafts by chat) | Confirmed (path broken in code: CR-001) | `search-result-service.ts` `rankLeads`, `rewriteDrafts`, `submitLeads` add semantics; handlers `rank-leads.ts`, `rewrite-drafts.ts`; manifest declares both. The agent's definition does not select them (CR-001) | — |
+| UC-007, UC-012 (more leads, another order, rewrite drafts by chat) | Confirmed (CR-001 resolved in `7f027b8`) | `search-result-service.ts` `rankLeads`, `rewriteDrafts`, `submitLeads` add semantics; handlers `rank-leads.ts`, `rewrite-drafts.ts`; manifest declares both; `agent-config.json` now selects both | — |
 | UC-008..UC-010 (dates, ages, continuity after close/reload/restart) | Confirmed | `tavily-client.ts` `include_published_date` / `toPublishedDate`; `post-age.ts`; continuation `reopen` (restore → `attachBinding({awaitInitialAttached:true})`); `recoverOnStart` | — |
-| UC-011 (1.1.0 search chat) | Confirmed (path broken in code: CR-001) | reopen of TERMINATED binding; `requestOfLaunchMessage` reads the 1.1.0 prefix; restore re-resolves tool exposure from the current definition (`resolveRuntimeAgentToolExposure`), so the new tools reach the agent only once the definition selects them | — |
+| UC-011 (1.1.0 search chat) | Confirmed (CR-001 resolved in `7f027b8`) | reopen of TERMINATED binding; `requestOfLaunchMessage` reads the 1.1.0 prefix; restore re-resolves tool exposure from the current definition (`resolveRuntimeAgentToolExposure`), so the new tools reach a reopened 1.1.0 run now that the definition selects them | — |
 | UC-013..UC-014 (idle shutdown, run-end table) | Confirmed | `application-run-binding-continuation-service.ts` (prepare → detach → finish → transition; cancel + reattach; owner Stop when finish fails), `RootTeamRun.tryPrepareShutdownIfQuiet`; Lead Radar `search-lifecycle-service.ts` `onTurnEnded` / `onRunEnded` (ignores `idle_shutdown` and stale non-failed ends of a re-ATTACHED binding) | — |
 | UC-015..UC-017 (phone Configure / New run / Run settings) | Confirmed | `useModelConfigEditing.ts` (extraction of `ModelConfigSection.vue` logic), `MobileModelSettingRows.vue`, `MobileApplicationSettingRow.vue`, `MobileApplicationConfigure.vue` (save bar only when dirty or saving; refusal at the first changed setting), `MobileTextSheet.vue`, `MobileMultiChoiceSheet.vue` | — |
 
@@ -76,8 +76,8 @@ Code reviewed:
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | Lead Finder agent's `toolNames` omit `rank_leads` and `rewrite_drafts` | S-01, S-02, S-03 | User asks for another order / rewrite | Framework exposes only the definition's `toolNames` (+ platform tools): `runtime-agent-tool-exposure.ts` `buildRuntimeAgentToolExposure`; `application-agent-tool-capability.ts` `resolveSelectedRoutes` iterates requested names only; docs `custom-application-development.md:316-318` "A declaration is also not a grant". The agent is told to call tools it does not have | `src/agents/lead-radar/agent-config.json:2-10` (unchanged by the branch); `agent.md:61-63`; `application.json` declares 9 tools | Promote → CR-001 | This ticket | Add the two names; add a check that keeps the manifest and the agent selection in step |
-| C-02 | `TAVILY_TIME_RANGES` exported, read nowhere | Principle 17 | — | Dead constant in a touched file; `timeRange` is validated by the manifest enum | `src/backend/domain/lead-radar-model.ts:44`; `git grep -w TAVILY_TIME_RANGES` = definition only | Promote → CR-002 | This ticket | Remove it |
+| C-01 | Lead Finder agent's `toolNames` omit `rank_leads` and `rewrite_drafts` | S-01, S-02, S-03 | User asks for another order / rewrite | Framework exposes only the definition's `toolNames` (+ platform tools): `runtime-agent-tool-exposure.ts` `buildRuntimeAgentToolExposure`; `application-agent-tool-capability.ts` `resolveSelectedRoutes` iterates requested names only; docs `custom-application-development.md:316-318` "A declaration is also not a grant". The agent is told to call tools it does not have | `src/agents/lead-radar/agent-config.json:2-10` (unchanged by the branch); `agent.md:61-63`; `application.json` declares 9 tools | Promote → CR-001 (resolved round 2) | This ticket | Add the two names; add a check that keeps the manifest and the agent selection in step |
+| C-02 | `TAVILY_TIME_RANGES` exported, read nowhere | Principle 17 | — | Dead constant in a touched file; `timeRange` is validated by the manifest enum | `src/backend/domain/lead-radar-model.ts:44`; `git grep -w TAVILY_TIME_RANGES` = definition only | Promote → CR-002 (resolved round 2) | This ticket | Remove it |
 | C-03 | Page conversation routes allowed for owner and phone, design text says owner-only | S-04 | — | REQ-006 needs the phone to chat; only `/computers` page routes are owner-only | `node-route-permissions.ts` (unchanged), handoff deviation | Reject (deviation recorded, reason holds) | — | Design text is stale: docs note for Solution Designer |
 | C-04 | Lead Radar ignores a stale non-failed `RUN_TERMINATED` after reopen | S-05 | — | Without it a late end would end chat work of the new run | `search-lifecycle-service.ts` `onRunEnded`; handoff deviation | Reject (supported, correct) | — | — |
 | C-05 | `stopAsOwner` throwing after a failed finish skips the terminal transition | UC-013 | Runtime failure during finish and then Stop | Same as `endBinding`'s behavior when terminate throws; the error surfaces to the caller | continuation service | Reject (consistent with the existing owner) | — | — |
@@ -90,7 +90,7 @@ Code reviewed:
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-001: chat re-rank and rewrite (S-01..S-03) cannot reach their tools. All other traced paths produce the approved outcome, refusals included (target errors → 409 with code; cursor expiry → `HISTORY_PAGE_EXPIRED`; `canWork` → `WORK_STOPPED`; Configure refusal at the first changed setting) | Fix CR-001 |
+| Runtime correctness | 1 | Pass | Round 2: `agent-config.json:2-12` selects all nine declared tools, so S-01..S-03 reach `rank_leads` / `rewrite_drafts` (CR-001 resolved). All other traced paths produce the approved outcome, refusals included (target errors → 409 with code; cursor expiry → `HISTORY_PAGE_EXPIRED`; `canWork` → `WORK_STOPPED`; Configure refusal at the first changed setting) | — |
 | Behavior-defining supplemental artifacts | 1 | Pass | Render evidence matches the code (Stop shown when working and the box is empty; save bar only when dirty) | — |
 | Data contract | 2 | Pass | Conversation page / entries / tool events as designed; tool `arguments` null over the size limit; Lead Radar `position`, `chat_work_since`, `request`, `publishedDate` passed to the agent but not stored | — |
 | Persisted-data transition | 2 | Pass | Migration 002 (rename `target`→`request`, add `chat_work_since`) as designed; 1.1.0 launch-message reader is UC-011's stored-history reader (C-06) | — |
@@ -113,10 +113,10 @@ Code reviewed:
 | Flat-vs-over-split | 7 | Pass | `agent-chat` split into controller / model / view / styles | — |
 | Naming | 8 | Pass | `request` replaces `target` consistently (migration, model, launch); `working`, `ended` match the glossary entries added | — |
 | Patch-on-patch | 9 | Pass | `shutDownIfQuiet` rewritten on `tryPrepareShutdownIfQuiet` rather than wrapped | — |
-| Test scenarios | 11 | Pass | Continuation, queue, mapper, projector, SDK panel, Lead Radar lifecycle/result/migration tests read against the traced paths. No test covers the agent's tool selection (part of CR-001's action) | — |
+| Test scenarios | 11 | Pass | Continuation, queue, mapper, projector, SDK panel, Lead Radar lifecycle/result/migration tests read against the traced paths. Round 2: `tests/manifest.test.ts` "gives its agent every tool it declares" asserts the agent's `toolNames` equal the manifest's `agentTools` (it failed before the fix, per IR-002) | — |
 | Test fixtures | 11 | Pass | — | — |
 | No stale tests | 11 | Pass | Lead Radar gated E2E suites are stale and skipped; handoff hands them to API/E2E explicitly | — |
-| API/E2E readiness | 11 | Pass after CR-001 | Without CR-001's fix AC-003, AC-007, AC-011 fail at their first live run | — |
+| API/E2E readiness | 11 | Pass | CR-001 resolved; IMP-14 (`evidence/implementation/lead-radar-checks-ir002.log`): typecheck, 249 passed / 28 skipped, build, `validate` "Package is valid", packed `agent-config.json` lists all nine tools | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -139,13 +139,13 @@ Effective lines = non-blank, non-comment lines.
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Contract 6→7 is a clean cut; the 1.1.0 launch-message reader serves UC-011 |
 | No legacy old-behavior retention | Pass | `isUrlTarget`, `MAX_TARGET_LENGTH` removed |
-| Dead code removed in touched files | Fail | CR-002 |
+| Dead code removed in touched files | Pass | CR-002 resolved: `TAVILY_TIME_RANGES` removed in `7f027b8`; `git grep -w TAVILY_TIME_RANGES 7f027b8` finds nothing |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
 | Item / Path | Type | Evidence | Why | Action |
 | --- | --- | --- | --- | --- |
-| Lead Radar `src/backend/domain/lead-radar-model.ts:44` `TAVILY_TIME_RANGES` | DeadCode | `git grep -w TAVILY_TIME_RANGES 8ae4532` finds only its definition (no source or test reader); the manifest enum validates `timeRange` | Principle 17 | Remove |
+None open. (Round 1: `TAVILY_TIME_RANGES`, CR-002, removed in `7f027b8`.)
 
 `tsc --noUnusedLocals --noUnusedParameters`: 0 errors in the server and in Lead Radar.
 
@@ -154,7 +154,7 @@ Effective lines = non-blank, non-comment lines.
 - Docs impact: `Yes`, done in the branch.
 - Why: new contract surfaces (conversation read, `reopen`, `shutDownIfIdle`, `interrupt`, `agent-chat`).
 - Files: `GLOSSARY.md`, `docs/custom-application-development.md`, `autobyteus-server-ts/docs/modules/application_communication_model.md`, `application_orchestration.md`, SDK READMEs, Lead Radar `DESIGN.md`, `README.md`. Up to date with the code.
-- For the Solution Designer (not a code finding): `design-spec.md` still says the page conversation routes are owner-only (C-03), and its file mapping does not list `src/agents/lead-radar/agent-config.json` (C-01).
+- For the Solution Designer (not a code finding): `design-spec.md` still says the page conversation routes are owner-only (C-03), and its file mapping does not list `src/agents/lead-radar/agent-config.json` (C-01). Lead Radar `DESIGN.md` now states the declaration-is-not-a-grant rule (round 2).
 
 ## Additional Material Premise Validation (When Required)
 
@@ -164,7 +164,7 @@ None new or reclassified.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-001 |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-001 resolved) |
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
@@ -173,12 +173,14 @@ None new or reclassified.
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 9.5 | CR-002 |
+| 10 | Cleanup Completeness | 10 | — (CR-002 resolved) |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 9.7 / 10. Pass bar not met (category 1 has a High).
+Overall: 10 / 10 (round 2; categories 2-9 and 11 carried from CRR-001, unaffected by the delta). Pass bar met.
 
 ## Findings
+
+No open findings. Round-1 findings, both resolved in round 2 (CRR-002):
 
 ### CR-001 — The Lead Finder agent cannot call `rank_leads` or `rewrite_drafts`
 
@@ -187,6 +189,7 @@ Overall: 9.7 / 10. Pass bar not met (category 1 has a High).
 - Problem: Lead Radar `src/agents/lead-radar/agent-config.json:2-10` selects `submit_profile, read_web_page, search_tavily, submit_leads, submit_companies, submit_drafts, report_search_failure`; the branch does not change it. The framework gives an agent only the tools its definition selects: `autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts` (`buildRuntimeAgentToolExposure` builds `requestedToolNames` from the definition's `toolNames` plus collaboration and platform names) and `ApplicationAgentToolCapability.resolveSelectedRoutes` resolves only requested names; `docs/custom-application-development.md:316-318` says "A declaration is also not a grant". So `application.json`'s new declarations and handlers are unreachable, while `agent.md:61-63` instructs the agent to call them. A chat request for another order or for rewritten drafts fails at the first live run. The unit tests call the services directly, `tests/manifest.test.ts:20` only compares the manifest with the handlers, and `autobyteus-app validate` checks only that selected names exist, so no check run catches it.
 - Required action: add `rank_leads` and `rewrite_drafts` to `agent-config.json` `toolNames`, and add a Lead Radar test that every declared agent tool the agent uses is in the agent's `toolNames` (or that the two sets are equal). Restore resolves exposure from the current definition (`resolveRuntimeAgentToolExposure` in each backend), so this also covers a reopened 1.1.0 run; API/E2E confirms AC-011 live.
 - Classification: `Local Fix`, implementation-owned.
+- Status: Resolved in Lead Radar `7f027b8` (both names added; manifest test asserts equality of the two lists).
 
 ### CR-002 — Dead constant `TAVILY_TIME_RANGES`
 
@@ -195,6 +198,7 @@ Overall: 9.7 / 10. Pass bar not met (category 1 has a High).
 - Problem: Lead Radar `src/backend/domain/lead-radar-model.ts:44` exports `TAVILY_TIME_RANGES`; nothing reads it (source or tests). `timeRange` is validated by the `search_tavily` input-schema enum in `application.json`.
 - Required action: remove it (or use it where a reader needs it, e.g. a manifest test comparing it with the schema enum).
 - Classification: `Local Fix`, implementation-owned.
+- Status: Resolved in `7f027b8` (removed; the `TavilyTimeRange` type stays and is used).
 
 ## Follow-ups
 
@@ -202,12 +206,11 @@ Overall: 9.7 / 10. Pass bar not met (category 1 has a High).
 
 ## Classification
 
-- `Local Fix` (CR-001, CR-002), implementation-owned.
+- None open (round 2 passes). Round 1: `Local Fix` (CR-001, CR-002), implementation-owned, resolved.
 
 ## Recommended Recipient
 
-- Implementation engineer (`/implementation_engineer`), per `get_handoff_rules`.
-- After the fix: source review (targeted delta) and API/E2E again.
+- API/E2E engineer (`/api_e2e_engineer`), per `get_handoff_rules`; informational pass note to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -217,11 +220,11 @@ Overall: 9.7 / 10. Pass bar not met (category 1 has a High).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7 / 10; category 1 = 7 (CR-001), category 10 = 9.5 (CR-002); all others 10.
+- Score: overall 10 / 10; every category 10.
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Apart from CR-001 and CR-002, the framework, SDK, phone and Lead Radar changes follow the design; the 11 recorded deviations were checked and their reasons hold.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Round 2 (targeted delta) verified CR-001 and CR-002 resolved in `7f027b8`. Apart from those, the framework, SDK, phone and Lead Radar changes follow the design; the 11 recorded deviations were checked and their reasons hold.
