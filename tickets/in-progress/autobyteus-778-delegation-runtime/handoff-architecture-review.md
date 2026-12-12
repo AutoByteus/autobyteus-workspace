@@ -1,4 +1,27 @@
-# Handoff — autobyteus-778 to architecture review (SR-006, for ARCH-REV-003)
+# Handoff — autobyteus-778 to architecture review (SR-007, for ARCH-REV-004)
+
+## SR-007 update (after the ARCH-REV-003 Pass)
+
+After the Pass, the founder changed the requirements in this conversation (DEC-010): a delegation with `runtime_model` runs as if Model Routing were off. His words are quoted in requirements-doc.md's Document status, and the requirements are approved by him at SR-007.
+
+- **Requirements:** REQ-003, REQ-004, REQ-007, AC-004 and the Preserved line are revised. With a choice:
+  - the router is not asked for any member;
+  - its remembered exhaustion is not consulted;
+  - no routing decision is recorded;
+  - unnamed members start as with routing off today (configured defaults, else inherited).
+  Without a choice, nothing changes.
+- **Design:** see design-spec.md's "Requirement Change Impact (SR-007)" at the end.
+  - The resolver skips `openDelegation()` when a choice is given.
+  - The checker takes no routing reading and holds no exhaustion port; `chooseOnSnapshot` never opens routing; the admission holds no router port. AR-010 is thus resolved by construction.
+  - The Model Routing vocabulary, records, statistics and web pages are no longer changed (the AR-006 changes are withdrawn).
+  - The walk and step 4's tests are updated.
+- **Implementation:** `/implementation_engineer` (run implementation_engineer_64efee7caa1d4ebba1f4f9051a06eab4) was told to hold sequence steps 4–6 and every Model Routing change in step 2 until this revision passes. Steps 0, 1, 3 and the launch-source part of step 2 continue.
+- **Classification:** Large / High, unchanged.
+
+The updates below still describe the rest of the package.
+
+---
+
 
 ## SR-006 update (after ARCH-REV-002)
 

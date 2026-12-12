@@ -8,6 +8,7 @@
 | SR-004 | Design | Approved requirements SR-003 | N/A (no design) | Design Ready; Large / High | UC-001..013, REQ-001..010, AC-001..009 | To architecture review |
 | SR-005 | Requirements + Design | ARCH-REV-001 Fail (AR-001..009) and the founder's change (no swap rule, `runtime_model`) | Approved (SR-003); Design Ready (SR-004), review Fail | Approved by the founder; Design Ready; Large / High | UC-005..008 changed, UC-006 removed; REQ-002..004/006/010; AC-004/005/009; DEC-005 superseded, DEC-009 | To architecture review (ARCH-REV-002) |
 | SR-006 | Design | ARCH-REV-002 Fail (AR-010, AR-011) | Design Ready (SR-005), review Fail | Design Ready; Large / High | UC-004/005/007/008 (no requirement change) | To architecture review (ARCH-REV-003) |
+| SR-007 | Requirements + Design | Founder: Model Routing off when `runtime_model` is passed (DEC-010) | Approved (SR-005); Design Ready (SR-006), ARCH-REV-003 Pass | Approved by the founder; Design Ready; Large / High | REQ-003/004/007, AC-004; DS-002/003 | To architecture review (ARCH-REV-004); implementation of affected steps on hold |
 
 ## SR-001 — Explicit local launch requests and transparent receipts (2026-12-12)
 - Initial baseline, new intended behavior proposed. Request from /project_task_manager, founder 10–12 Dec. Task re-read after handover and before approval request. No prior authoritative solution, finding, review or approval.
@@ -85,3 +86,19 @@
 - **Review impact:** ARCH-REV-002 covered SR-005; ARCH-REV-003 reviews SR-006.
 - **Next:** architecture review. A Pass counts as the founder's design approval.
 - **Review result (2026-12-12):** ARCH-REV-003 passed SR-006 at 10/10 with no open findings ([design-review-report.md](design-review-report.md)). Under the founder's standing rule this Pass is his design approval. The reviewer sent the package to `/implementation_engineer`; there is no Solution Designer handoff.
+
+## SR-007 — Model Routing is off for a delegation with `runtime_model` (2026-12-12)
+- **Trigger:** after ARCH-REV-003 passed SR-006, the founder said in this conversation: "when this option is sent the model routing is not considered … it seems like it's turned off". He confirmed for unnamed members: "if I pass the parameters … of course I will not use the model routing", and "otherwise there's a conflict".
+- **Requirements change** (a user change to intended behavior):
+  - DEC-010 added.
+  - REQ-003, REQ-004 and REQ-007, AC-004 and the Preserved line revised: with `runtime_model`, no router request for any member, no remembered exhaustion, no routing decision recorded; unnamed members start as with routing off today.
+  - **Approval:** by the founder, in his own words (quoted in the requirements' Document status). Requirements at SR-007.
+- **Implementation impact:** the implementation engineer was told at once to hold steps 4–6 and every Model Routing file change in step 2; steps 0, 1, 3 and the launch-source part of step 2 continue.
+- **Design revised** ([design-spec.md](design-spec.md), "Requirement Change Impact (SR-007)"):
+  - The resolver skips `openDelegation()` when a choice is given.
+  - The checker no longer takes a routing reading or holds the exhaustion port; `chooseOnSnapshot` never opens routing; the admission holds no router port.
+  - The Model Routing vocabulary, records, statistics and web pages are no longer changed (the AR-006 changes are withdrawn).
+  - Tests: with routing on and a choice, no router call and no decision on either path; without a choice, today's routing tests unchanged.
+- **Classification:** task_size Large (fewer files than SR-006), architectural_risk High (unchanged: the launch order, a stored union and a wire DTO still change).
+- **Review impact:** ARCH-REV-003 covered SR-006; ARCH-REV-004 reviews SR-007.
+- **Next:** architecture review, then the implementation engineer resumes from the revised design.

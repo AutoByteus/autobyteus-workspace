@@ -2,10 +2,10 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision:** `SR-006`. This is a design-only revision after ARCH-REV-002 (Fail, AR-010/011). It makes one owner read the Model Routing state for a choice on both paths and corrects the dependency record. SR-005 before it was a design revision after ARCH-REV-001 (AR-001..009), plus a founder-approved requirements change: the swap rule is removed and the input is named `runtime_model` (DEC-009). The requirements are unchanged since SR-005.
-- **Approved requirements:** [requirements-doc.md](requirements-doc.md) at SR-005.
+- **Current solution revision:** `SR-007`. A founder-approved requirements change (DEC-010): a delegation with `runtime_model` runs as if Model Routing were off. The resolver decides that once; the checker and the in-run path no longer touch routing, and the Model Routing records and pages are no longer changed. SR-006 (passed by ARCH-REV-003) had made one owner read the routing state on both paths and corrected the dependency record. SR-005 before it was a design revision after ARCH-REV-001 (AR-001..009), plus a founder-approved requirements change: the swap rule is removed and the input is named `runtime_model` (DEC-009). The requirements are at SR-007.
+- **Approved requirements:** [requirements-doc.md](requirements-doc.md) at SR-007.
   - SR-003 was approved by the Solution Designer within the direction.
-  - The SR-005 change was approved by the founder in this conversation on 2026-12-12; his words are quoted in the requirements' Document status.
+  - The SR-005 and SR-007 changes were approved by the founder in this conversation on 2026-12-12; his words are quoted in the requirements' Document status.
 - **Behavior-defining supplements:** none.
 - **User approval of the design:** not required before review. The founder's standing rule is that an architecture-review Pass counts as design approval. He reviewed the input shape in this conversation and shaped it himself (no swap, the name `runtime_model`, member > team > today).
 - **Design status:** `Ready`. ARCH-REV-003 passed SR-006 (10/10, 2026-12-12), which is the founder's design approval under his standing rule.
@@ -95,7 +95,7 @@ A1–A16 are recorded in investigation-notes.md under "SR-004"; A17–A22 under 
 | A4 | `collaborators/collaborator-launch-resolver.ts` (403 lines); `collaborator-admission.ts:128-166`; the roots' closures (team-run-message-delivery.ts:234-282, standalone-root-recipient-resolver.ts:31-49) | The layer order; `teamLevel` `ownLaunch` (:254); the in-run lookups live inside the closures. | Chosen slots form the top layer; one in-run lookup per root (AR-004) | — |
 | A5 | `agent-collaboration/domain/launch-configuration-source.ts`; `run-history/store/launch-configuration-source-schema.ts:21-45` | The origin union and its store parser. | The `delegator` variant | — |
 | A6 | `autobyteus-collaboration-stream-contracts/src/launch-source-dtos.ts` and tracked `dist/launch-source-dtos.*`; `delegation/run-tree-records.ts:50-56` | The DTO union; the package exports `dist`. | The DTO member; rebuild `dist` (AR-009) | — |
-| A7 | `model-routing/domain/model-routing-types.ts:43-48,109`; `model-routing/stores/routing-decision-log.ts:12` | Closed source sets. | Add `delegator` | — |
+| A7 | `model-routing/domain/model-routing-types.ts:43-48,109`; `model-routing/stores/routing-decision-log.ts:12` | Closed source sets. | Unchanged at SR-007: a delegation with a choice records no routing decision (DEC-010) | — |
 | A8 | `agent-team-execution/task-delegation/task-delegation-result-contract.ts`; serialization | The strict result union. | `launches` | — |
 | A9 | `autobyteus-web/utils/toolCardPresentation.ts`, `utils/computerToolResult.ts`, `components/conversation/ToolCallIndicator.vue` | A result-driven card action; parsing across result shapes. | The card's launch list | — |
 | A10 | `launch-preferences/launch-usability-check.ts:120-220` | Takes one `context` per call; canonical launches. | One call per distinct context (AR-003) | — |
@@ -109,7 +109,7 @@ A1–A16 are recorded in investigation-notes.md under "SR-004"; A17–A22 under 
 | A18 | `agent-execution/runtime/process-run-supervisor.ts:130-134`; `compositions/build-studio-server.ts:237,337`; `standalone-application-host/start-standalone-application-host.ts:239`; `compositions/model-routing-composition.ts:36-39` | The admission is built before the service exists; the standalone host has no service; the router's call-time lookup is the precedent. | Call-time lookup; loud refusal when absent (AR-001) | — |
 | A19 | `GLOSSARY.md:1-8, 17, 948-949` | The glossary is the word authority; "Launch choice" = the router's answer; never "copy" in code or UI. | Glossary entries; the name `ChosenLaunchRequest` (AR-005) | — |
 | A20 | `app-data-migrations/frozen/server/agent-collaboration/domain/launch-configuration-source.ts:34` | Frozen copies keep their own origin list. | Corrected no-migration reason (AR-007) | — |
-| A21 | `model-routing/services/routing-statistics.ts:17,77`; `autobyteus-web/components/settings/model-routing/modelRoutingPresentation.ts:15-25`; `ModelRoutingOverview.vue:116` | Per-source counts, colors and labels, and a hard-coded source list. | Inventory rows (AR-006) | — |
+| A21 | `model-routing/services/routing-statistics.ts:17,77`; `autobyteus-web/components/settings/model-routing/modelRoutingPresentation.ts:15-25`; `ModelRoutingOverview.vue:116` | Per-source counts, colors and labels, and a hard-coded source list. | AR-006 rows at SR-005; unchanged at SR-007 (DEC-010) | — |
 | A22 | Reviewer's module graph (design-review-report.md, Dependency Graph Verdict) | One pre-existing 77-module strongly connected set; the new edges lie inside it (corrected in A24). | Dependency rules note | — |
 | A23 | `model-routing/services/model-router.ts:123-135,157-170`; `collaborators/collaborator-launch-resolver.ts:113,325-327`; `collaborators/collaborator-definition-catalog.ts:31-46`; `launch-preferences/launch-fallback-ports.ts:39-41` | `openDelegation` is the delegation's one switch reading: null when off; on, it gives `facts`, which are null after a failed or timed-out read. Only the resolver holds the router and exhaustion ports today. | One routing reading per delegation, opened by the owner of each path and passed to the checker; the checker holds the exhaustion port; null facts → `readOne` (AR-010) | — |
 | A24 | `rg "available-agent-runtimes" autobyteus-server-ts/src/agent-execution` → 0 files | `agent-execution → available-agent-runtimes` is a new module edge | Two new module edges, both inside the set (AR-011) | — |
@@ -119,7 +119,7 @@ A1–A16 are recorded in investigation-notes.md under "SR-004"; A17–A22 under 
 1. `delegate_task` gains one optional object, `runtime_model`: a whole choice (runtime, model, settings) and/or member choices by name.
 2. It is parsed at the tool edge and carried beside the work, as an explicit argument, to the sender root's placement.
 3. It is matched (member > whole) and checked as one batch by `RuntimeChoiceCheck`. The check owns "offered for new runs" from the runtime facts, always reads those facts, and checks settings strictly.
-4. It is applied as the top launch layer, which refuses instead of falling back, on both the catalog and the in-run paths.
+4. It is applied as the top launch layer, which refuses instead of falling back, on both the catalog and the in-run paths. A delegation with a choice runs as if Model Routing were off (DEC-010): the router is not asked, its exhaustion memory is not consulted, and no routing decision is recorded.
 5. The new stored source is `delegator`.
 6. Every successful delegation returns a `launches` list, shown on the conversation card.
 7. Reads for choosing: `list_available_agent_runtimes{runtime}` (one runtime, with model settings) and `list_available_agents{team}` (members as the delegation would see them).
@@ -130,35 +130,28 @@ A1–A16 are recorded in investigation-notes.md under "SR-004"; A17–A22 under 
   - the `delegate_task` contract and parser;
   - delegation placement (catalog and in-run) and the roots' in-run lookup;
   - the launch resolver;
-  - the launch source vocabulary in store, DTO, routing decisions and statistics;
+  - the launch source vocabulary in store and DTO;
   - the two read tools;
   - the runtime availability read;
   - the settings schema view;
   - the process composition (the facts lookup);
-  - the web card, source labels and routing Overview;
+  - the web card and source labels;
   - the glossary, tool texts and docs.
 - **Derived consumers of changed shared structures (Principle 14),** re-grepped on 2026-12-12 with `rg "DecisionLaunchSource|LAUNCH_CONFIGURATION_ORIGINS|RunMemberLaunchSource|collaborationLaunchConfigurationSourceDtoSchema"` over server and web src.
   - `LaunchConfigurationSource`:
     - the store parser: extend;
     - `launchSourceDtoOf`: extend;
     - `launch-configuration-notes` `ORIGIN_LABEL`: extend;
-    - `routing-decision-draft`: extend;
+    - `routing-decision-draft`: keep (a delegation with a choice records no routing decision, DEC-010);
     - the resolver's `teamLevel` `ownLaunch`: count `delegator`, decided below;
     - `runtime-selection-rule.ts`: builds router sources only; keep;
     - frozen migration copies: keep their own frozen list and never read `delegator` (A20); keep.
   - The DTO union (src and tracked dist): the web `RecordedSource`, `RunMemberLaunchSource`, `SOURCE_LABEL_KEY` and labels: extend. The peer start answer widens; a peer never sends `delegator`.
-  - `DecisionLaunchSource`:
-    - the decision log `SOURCES`: extend;
-    - `routing-statistics.ts`'s `sources` record: add `delegator: 0`;
-    - web `types/modelRouting.ts`: extend;
-    - `modelRoutingPresentation.ts` `SOURCE_COLORS` and `SOURCE_KEY`: add a color and the label "Delegating agent";
-    - `ModelRoutingOverview.vue` source list: add `delegator`;
-    - the Decisions view label: extend;
-    - the "router" filter: `delegator` counts as not router; keep.
+  - `DecisionLaunchSource`, `RoutingCoveredAgent.source` and their readers (decision log, statistics, request text, web Overview, presentation, Decisions): keep. A delegation with a choice never reaches the router or the decision log (DEC-010), so `delegator` never appears there. This drops the SR-005 changes made for AR-006.
   - `DelegateTaskResultSchema` (MCP outputSchema): extend.
   - `AvailableModel`: `settings` only in `readOne`. The full `read()`, the Agent Runtimes page and the router's facts are unchanged.
 - **Deliberately left alone:**
-  - Model Router policy and prompts.
+  - Model Router policy and prompts, its decision records, statistics and pages.
   - Peer protocol (FU-002).
   - Definitions and Settings pages.
   - Running delegated runs (autobyteus-777).
@@ -219,7 +212,7 @@ As in the template; the sections follow.
   - **The same rule at two entry points** (catalog and in-run). One matcher, one checker and one record builder serve both. The choice is a required argument, so no root can drop it (AR-003).
   - **The same fact read at two places.** "What a member at address A is configured with" is needed by the team read and by delegation. One target owner, `choiceTargetOf…`, is fed by one per-root lookup (AR-004).
   - **Silent data loss.** For a choice only, the checker compares keys strictly (P2).
-  - **One state read on two paths** (AR-010). Whether Model Routing is on for a delegation, and its facts, are read once per delegation by `ModelRouterPort.openDelegation()`, as autobyteus-675 requires. The owner of each path opens it and passes the same reading to the checker: the resolver on the catalog path (as today), `chooseOnSnapshot` on the in-run path. The checker never reads the switch itself. It holds the exhaustion port and uses it only when the reading is not null. So a choice gets the same verdict on both paths.
+  - **One state read on two paths** (AR-010, simplified by DEC-010). A delegation with a choice runs with Model Routing off, so there is no routing state to read for it. The resolver, which already owns the one reading per delegation, skips `openDelegation()` when a choice is given. `chooseOnSnapshot` never opens routing, and the checker takes no routing reading and holds no exhaustion port. So a choice gets the same verdict on both paths by construction.
   - **A process-wide binding reached at call time** (AR-001). The `ChosenRuntimesReader` looks up `findAvailableAgentRuntimesService()` when a choice is checked, as the Model Router does (model-routing-composition.ts:36-39). Principle 13's conditions:
     1. The binding is set during startup (build-studio-server.ts:337). A choice checked before it exists, or on a host that never binds it (the standalone application host), finds `null`, and the choice is refused with "the runtime report is not available on this server; delegate without runtime_model". It is never checked without facts.
     2. A missing service fails loudly, as that refusal.
@@ -242,8 +235,6 @@ As in the template; the sections follow.
 | `RuntimeChoice` (domain) | In process: tool service → TaskDelegation → root → admission → resolver | `whole: ChosenLaunchRequest \| null`, `members: readonly {name, request: ChosenLaunchRequest}[]`, `chooser: string` | The parsed choice plus who made it | Parser (fields), TaskDelegation (chooser) | Matcher, checker, record builder |
 | `ChoiceTarget` (domain) | In process | `kind`, `name`, `members: [{key, name, coordinator, configured: {runtime, model} \| null}]` | A delegation target as the matcher and the team read see it | `choiceTargetOfPlan` / `choiceTargetOfSnapshot` | Matcher (names), team read (all) |
 | `LaunchConfigurationSource` variant | Run files, wire DTO, web | `origin: "delegator"`, `fallbacks: []`, `chooser: string` | Launch values chosen by the delegating agent | Record builder | Store parser, `launchSourceDtoOf`, web Settings rows ("Chosen by {chooser}"), notes, routing draft, result list |
-| `DecisionLaunchSource` | Routing decision log, statistics | `"delegator"` | A covered agent whose launch the delegator chose (recorded when routing is on) | `routing-decision-draft` | Log validator, `RoutingStatistics.sources`, web Overview and Decisions |
-| `RoutingCoveredAgent.source` | In process, to the router request | `"delegator"` | Context for the router | Resolver | `routing-request-text` |
 | `delegate_task` result (success) | Tool → agent | `launches: [{name, runtime, model, settings?, chosen_by, chooser?, reason?}]` (min 1) | Per agent or member: what it started on and who chose it. `chosen_by` is one of `delegator`, `agent_default`, `team_default`, `model_router`, `agent_history`, `node_fallback`, `inherited`, `configured`, `not_recorded`. | `delegatedLaunchList` | Agent; web card |
 | | | `launch_notes` (existing) | Also "usage not reported, not checked" for chosen launches | Checker → placement notes | Agent, card |
 | `list_available_agent_runtimes` input | Agent → tool | `runtime?: string` | Read one runtime | Agent | Tool |
@@ -324,8 +315,8 @@ As in the template; the sections follow.
 
 ## Persisted Data / State Transition Decision
 
-- **Stored subject:** launch sources in execution-tree files and standalone run metadata, and routing decision records. Each is one small object per agent per delegated run.
-- **Change:** an additive union variant (`delegator` + `chooser`) and an additive decision source value.
+- **Stored subject:** launch sources in execution-tree files and standalone run metadata. Routing decision records are not changed (DEC-010). Each is one small object per agent per delegated run.
+- **Change:** an additive union variant (`delegator` + `chooser`).
 - **Readers:** the live store parser rejects unknown origins, so old servers can't read new records. Per DESIGN.md rule 9, there is no cross-version promise. New servers read every old record unchanged. The frozen migration copies keep their own frozen origin list (A20); old data never holds `delegator`, as it never held `model_router`.
 - **Decision:** `Directly Usable — No Migration`.
 - **Supports:** the requirements' "Quality and continuity" rule.
@@ -365,12 +356,11 @@ As in the template; the sections follow.
 **DS-002** (attached at DS-001 at `CollaboratorLaunchResolver.resolve`; owner: the resolver)
 
 `resolve(plans, base, work, choice)`
-→ `routing = router.openDelegation()` (today's one reading per delegation).
+→ `routing = choice ? null : router.openDelegation()` (DEC-010: with a choice the delegation runs as if Model Routing were off; without one, today's one reading).
 → `matchRuntimeChoice(choiceTargetOfPlan(plan), choice)` gives requests per slot key, plus the whole request.
-→ `RuntimeChoiceCheck.check({requests with contexts, routing})` gives canonical launches and notes, or throws.
-→ `checkConfigured`: only slots that were not chosen, and the team default only without a whole choice.
-→ `planSlot`: chosen slots become `{kind:"chosen"}`.
-→ The router request: uncovered slots only, with chosen ones in `covered` (source "delegator").
+→ `RuntimeChoiceCheck.check({requests with contexts})` gives canonical launches and notes, or throws.
+→ `checkConfigured`: only slots that were not chosen, and the team default only without a whole choice; with `routing` null, as with routing off today (no facts, no exhaustion).
+→ `planSlot`: chosen slots become `{kind:"chosen"}`. Unchosen slots follow today's routing-off order: configured defaults, then inherited, then refusal. With routing null there is no router request and no exhausted skip, so no history or node-fallback layer.
 → Members: chosen ones use `chosenMember`.
 → `teamLevel`: a whole choice uses `chosenTeamLevel`; `ownLaunch` counts `delegator`, so a team where every member is named records no team-level "default skipped" note.
 
@@ -378,24 +368,21 @@ As in the template; the sections follow.
 
 `chooseOnSnapshot({address, source, choice})`
 → `choiceTargetOfSnapshot(address, source)`
-→ `matchRuntimeChoice` (refusals come before any routing read)
-→ `routing = router.openDelegation()` (the admission's router port, the same `PROCESS_MODEL_ROUTING` the resolver gets)
-→ `RuntimeChoiceCheck.check({requests, routing})`, each request with its member's context (workspace and auto-approve from the snapshot launch in the delegated run's folder)
+→ `matchRuntimeChoice`
+→ `RuntimeChoiceCheck.check({requests})`, each request with its member's context (workspace and auto-approve from the snapshot launch in the delegated run's folder)
 → `chosenAgent` / `chosenMember` / `chosenTeamLevel`
 → `{source, launchNotes}`.
 
-**Checker routing rule (AR-010):** the checker takes the delegation's one routing reading, `routing: DelegationRouting | null`, from the owner of the path. It never reads the switch.
+**Model Routing for a delegation with a choice (DEC-010; replaces SR-006's checker routing rule):**
 
-| Reading | Facts used | Exhaustion memory |
-| --- | --- | --- |
-| `null` (Model Routing off) | `readOne` for each distinct chosen runtime | Not checked (as autobyteus-675) |
-| On, `facts` present | `routing.facts` (no second read) | Checked through the checker's exhaustion port |
-| On, `facts` null (the read failed or ran past the budget) | `readOne` for each distinct chosen runtime | Checked |
-| `readOne` unavailable (no runtime service) or it throws | — | Refusal: "the runtime report is not available on this server; delegate without runtime_model" (service absent), or "this node's runtimes could not be read (reason); try again or delegate without runtime_model" |
+| Case | Router asked | Facts for the check | Exhaustion memory | Routing decision recorded |
+| --- | --- | --- | --- | --- |
+| No `runtime_model`, either path | As today | As today | As today | As today (catalog path, routing on) |
+| `runtime_model`, catalog path | No (`routing` = null) | `readOne` for each distinct chosen runtime | Not consulted | No (`modelRoutingOn` = false) |
+| `runtime_model`, in-run path | No (never opened) | `readOne` for each distinct chosen runtime | Not consulted | No (as today for in-run placements) |
+| `readOne` unavailable (no runtime service) or it throws | — | — | — | Refusal: "the runtime report is not available on this server; delegate without runtime_model" (service absent), or "this node's runtimes could not be read (reason); try again or delegate without runtime_model" |
 
-A router that is on but not active (`notActiveReason` set) changes nothing here: chosen slots are never routed, and its facts are used when present.
-
-Routing decisions stay as today. The catalog path records a decision draft when its reading is not null (collaborator-admission.ts:164-169), now with `delegator` for chosen agents. The in-run path has never recorded one, and `chooseOnSnapshot` opens the reading only for the check, so it records none.
+"Blocked by a used-up limit" is still refused for a chosen launch: it comes from the runtime's own usage report, which `readOne` reads. Only the Model Router's remembered exhaustion (autobyteus-646, consulted only with routing on, autobyteus-675) is not used.
 
 **Checker context rule (AR-003):** `LaunchUsabilityCheck.check` takes one context per call. The checker groups requests by distinct `(workspaceRootPath, autoExecuteTools)` and calls it once per group.
 - On the catalog path every request shares the delegated run's base context (one call).
@@ -407,7 +394,7 @@ Routing decisions stay as today. The catalog path records a decision draft when 
 | --- | --- | --- | --- | --- |
 | DS-001 | The parser makes `runtime_model` into a `RuntimeChoice` and refuses it with `node` or a run ID. `TaskDelegation` adds the chooser and passes the choice to the root's placement as a required argument. The placement applies it on whichever branch answers, in the delegated run's folder. The starter stores the launches. The outcome lists them. Any choice refusal returns before anything is created. | parser, TaskDelegation, root placement, admission, resolver, starter | TaskDelegation | facts lookup, settings view, refusal wording |
 | DS-002 | The resolver asks the matcher which slots are chosen, has them checked as a batch, and treats them as covered above every configured layer. Other slots follow today's order. | matcher, checker, resolver | Resolver | `LaunchUsabilityCheck`, facts reader |
-| DS-003 | The in-run snapshot, already in its folder, is matched on member names. The admission then opens the delegation's one routing reading, as the resolver does on the catalog path, and the same checker checks the choice with it. The snapshot is rewritten with the same record rules. | admission, matcher, checker, records | `CollaboratorAdmission.chooseOnSnapshot` | — |
+| DS-003 | The in-run snapshot, already in its folder, is matched on member names and checked with the same checker, with no routing involved (DEC-010). The snapshot is rewritten with the same record rules. | admission, matcher, checker, records | `CollaboratorAdmission.chooseOnSnapshot` | — |
 | DS-004 | One function turns the started source, or the peer's launches, into the list. | `delegatedLaunchList` | — | — |
 | DS-005 | One runtime is read with the full read's steps; its models get the settings view. | service | Service | `modelSettingsView` |
 | DS-006 | The team must be in the caller's list. The root finds the target as delegation would, and the same target functions give names, the coordinator and configured values. | root, admission, target functions | Root's `delegationTargetAt` | — |
@@ -439,22 +426,20 @@ RuntimeChoiceCheck (runtime-choice/runtime-choice-check.ts; planned)
   - not blocked (facts), with the reset time;
   - LaunchUsabilityCheck's verdict, grouped by context, for availability and settings validity, giving the canonical launch;
   - strict settings: every requested key is in the canonical config, else refused with the model's setting names; an invalid value is refused with its allowed values;
-  - exhaustion memory only when the delegation's routing reading is not null (as autobyteus-675);
   - usage-unknown notes.
-- Takes: the delegation's routing reading (`DelegationRouting | null`) from the owner of the path (the resolver, or `chooseOnSnapshot`).
-- Holds by constructor: `LaunchUsabilityCheck`, the `ChosenRuntimesReader` port and the `RuntimeExhaustionPort` (`PROCESS_RUNTIME_EXHAUSTION`).
-- Reads: `routing.facts` when present; otherwise (routing off, or on with null facts) `readOne` per distinct chosen runtime through the reader, merged. With no service: RuntimeChoiceError "the runtime report is not available on this server; delegate without runtime_model". A failed read: RuntimeChoiceError naming the reason. The routing-rule table under DS-003 is the full rule.
-- Does not own: the routing switch, availability, settings validation, blocked derivation.
+- Holds by constructor: `LaunchUsabilityCheck` and the `ChosenRuntimesReader` port.
+- Reads: `readOne` per distinct chosen runtime through the reader, merged, and passes them to `LaunchUsabilityCheck` as `facts` with `exhaustion: null`. With no service: RuntimeChoiceError "the runtime report is not available on this server; delegate without runtime_model". A failed read: RuntimeChoiceError naming the reason.
+- Does not own: Model Routing (it never reads the switch), availability, settings validation, blocked derivation.
 
 chosen launch records (runtime-choice/chosen-launch-records.ts; planned)
 - Decides: `chosenAgent`, `chosenMember` (named → own `delegator` source; whole → follower) and `chosenTeamLevel` (default = whole, source `delegator`).
 
-CollaboratorLaunchResolver (existing, modified): as DS-002. Passes its one routing reading to the checker. Does not own matching, checks or record shapes.
+CollaboratorLaunchResolver (existing, modified): as DS-002. Owns the rule that a delegation with a choice opens no routing (DEC-010). Does not own matching, checks or record shapes.
 
 CollaboratorAdmission (existing, modified)
 - Passes the choice to the resolver.
-- Holds the `RuntimeChoiceCheck` and the router port (`ModelRouterPort`, the same instance given to the resolver).
-- New `chooseOnSnapshot({address, source, choice}) → {source, launchNotes}` (DS-003). It opens the delegation's routing reading only after matching succeeds, and passes it to the checker.
+- Holds the `RuntimeChoiceCheck`.
+- New `chooseOnSnapshot({address, source, choice}) → {source, launchNotes}` (DS-003). It never opens routing.
 - New `catalogChoiceTarget(port, address) → ChoiceTarget | null`: catalogDefinitionAt + buildPlan + choiceTargetOfPlan, no launch resolution.
 - Merges the check's notes into the placement's launch notes.
 
@@ -485,10 +470,10 @@ ProcessRunSupervisor (agent-execution/runtime/process-run-supervisor.ts; existin
 - `createCollaboratorAdmission(…)` also gets the `ChosenRuntimesReader`, built as the call-time lookup.
 
 createCollaboratorAdmission (collaborator-definition-catalog.ts; existing, modified)
-- Builds one `RuntimeChoiceCheck` from the same `LaunchUsabilityCheck`, the reader and `PROCESS_RUNTIME_EXHAUSTION`.
-- Gives the check to the resolver and to the admission, and gives the router port (`PROCESS_MODEL_ROUTING` from the supervisor) to both.
+- Builds one `RuntimeChoiceCheck` from the same `LaunchUsabilityCheck` and the reader.
+- Gives the check to the resolver and to the admission. The router port stays the resolver's only, as today.
 
-Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation.launches, DelegatedLaunchList.vue, ToolCallIndicator; source labels; routing Overview/presentation.
+Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation.launches, DelegatedLaunchList.vue, ToolCallIndicator; run-settings source labels.
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -504,7 +489,7 @@ Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation
 
 | Concern | Spines | Serves | Responsibility | Why | Risk if on the main line |
 | --- | --- | --- | --- | --- | --- |
-| Runtime facts for chosen runtimes | DS-002/003 | RuntimeChoiceCheck | Reuse the routing reading's facts, else `readOne`; refuse when absent or failed | Blocked, sign-in and offered checks with routing off | The resolver gains I/O and composition order |
+| Runtime facts for chosen runtimes | DS-002/003 | RuntimeChoiceCheck | `readOne` for the chosen runtimes; refuse when absent or failed | Blocked, sign-in and offered checks with routing off | The resolver gains I/O and composition order |
 | Settings view | DS-005, checker | Service, checker | One derivation | Agent and refusals agree | Two normalizers |
 | Refusal wording | DS-001 | RuntimeChoiceError | One format | UC-008 | Scattered texts |
 | Labels | DS-007, Overview | Web | "Chosen by {name}", "Delegating agent" | REQ-008/009 | — |
@@ -550,7 +535,7 @@ Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation
 | Delegator's name | decisions; chooser | One owner | `getAgentTeamAddressBasename(sender.memberAddress)` | — |
 | Launch notes | `entryPlanLaunchNotes`; checker notes | Separate owners (skipped layers vs unchecked usage) | — | Concatenated in admission |
 | Domain words | glossary; design | One owner | GLOSSARY.md | Entries added |
-| Whether Model Routing is on for a delegation, and its facts | resolver; checker; `chooseOnSnapshot` | One owner | `ModelRouterPort.openDelegation()`, opened once by the owner of the path | The checker takes the reading and never reads the switch (AR-010) |
+| Whether Model Routing takes part in a delegation | resolver | One owner | The resolver: `openDelegation()` only without a choice (DEC-010) | The checker and `chooseOnSnapshot` never touch routing |
 
 **Pass 2:** the results list and `entryPlanLaunchNotes` produce different subjects. The facts reader and the router's `readNodeRuntimes` both look up the same service, but serve different readers (a choice vs the router), so they stay separate. No new overlap.
 
@@ -584,15 +569,14 @@ Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation
 | collaborators/collaborator-admission.ts | runtime-choice/{matching, check, chosen-launch-records} | DS-003, read | Allowed |
 | runtime-choice/runtime-choice-check.ts | launch-preferences/launch-usability-check.ts; available-agent-runtimes (types only); llm-management `modelSettingsView` | Checker | Allowed |
 | agent-execution/runtime/process-run-supervisor.ts | available-agent-runtimes `findAvailableAgentRuntimesService` (lookup at call time) | Reader composition | Allowed (a new module edge, A24) |
-| collaborators/collaborator-admission.ts | model-routing/domain `ModelRouterPort`, `DelegationRouting` (types) | DS-003 routing reading | Allowed (the resolver already has this edge) |
-| runtime-choice/* | agent-collaboration/execution/**, model-routing/services/**, available-agent-runtimes service value | — | Forbidden (back edge or hidden I/O; facts come through the port) |
+| runtime-choice/* | agent-collaboration/execution/**, model-routing/**, available-agent-runtimes service value | — | Forbidden (back edge or hidden I/O; facts come through the port) |
 | agent-tools/agent-runtimes, agent-discovery | service / member context | DS-005/006 | Allowed |
 | web DelegatedLaunchList.vue | utils/delegationToolResult.ts, localization | DS-007 | Allowed |
 
 - **Module cycles:** `autobyteus-server-ts/src` already forms one strongly connected set of all 77 top folders (A22). Two module edges are new:
   - `agent-collaboration → available-agent-runtimes` (type-only);
   - `agent-execution → available-agent-runtimes` (the supervisor's call-time lookup; no file under `agent-execution/` imports it today, A24).
-  Both lie inside that set, so no cycle is created or grown. `agent-collaboration → model-routing` already exists (the resolver).
+  Both lie inside that set, so no cycle is created or grown.
 - **Runtime pattern contracts:** None.
 - **Injection:**
   - `RuntimeChoiceCheck` is built in `ProcessRunSupervisor` beside `createCollaboratorAdmission`, from the same `LaunchUsabilityCheck` inputs, and a `ChosenRuntimesReader` that looks the service up at call time.
@@ -607,10 +591,10 @@ Web: toolResultRecord.ts (shared), delegationToolResult.ts, toolCardPresentation
 | `delegate_task.runtime_model` | runtime choice | Input | Team address + member name | Nested object; strict |
 | `choiceTargetOfPlan(plan)` / `choiceTargetOfSnapshot(address, source)` | target | Members and configured values | Plan / snapshot | Pure |
 | `matchRuntimeChoice(target, choice)` | covered agents | Mapping | `ChoiceTarget` | Pure; throws |
-| `RuntimeChoiceCheck.check({requests: [{key, request, context}], routing: DelegationRouting \| null})` | runnability | Batch check | Request keys | Returns `Map<key, AgentLaunchConfiguration>` + notes, or throws. `routing` is the caller's one reading; the checker never reads the switch. |
-| `new RuntimeChoiceCheck({usability, reader, exhaustion})` | composition | Ports | — | `exhaustion` = `PROCESS_RUNTIME_EXHAUSTION` |
+| `RuntimeChoiceCheck.check({requests: [{key, request, context}]})` | runnability | Batch check | Request keys | Returns `Map<key, AgentLaunchConfiguration>` + notes, or throws. Never reads Model Routing. |
+| `new RuntimeChoiceCheck({usability, reader})` | composition | Ports | — | — |
 | `ChosenRuntimesReader.read(kinds)` | facts | Read only those runtimes | Kinds | Returns null when the service is absent; throws when a read fails |
-| `ModelRouterPort.openDelegation()` (existing) | routing reading | One per delegation | — | Called by the resolver (catalog) or `chooseOnSnapshot` (in-run), never both for one delegation |
+| `ModelRouterPort.openDelegation()` (existing) | routing reading | One per delegation | — | Called only by the resolver, and only when the delegation has no choice (DEC-010) |
 | `CollaboratorAdmission.chooseOnSnapshot({address, source, choice}) → {source, launchNotes}` | in-run snapshot | Apply | address + source | One signature everywhere |
 | `CollaboratorAdmission.catalogChoiceTarget(port, address)` | catalog target | Describe | address | No resolution |
 | `resolveDelegationPlacement({…, choice, chooseOnSnapshot, catalogSource(folder, choice)})` | placement | Required choice | address | — |
@@ -633,8 +617,8 @@ Every interface has a single responsibility and an explicit identity, and its se
 | Team and standalone roots | In-run lookup, read binding | DS-001/006 | Extend |
 | `available-agent-runtimes`, `llm-management` | Reads, settings view | DS-005 | Extend |
 | `agent-execution/runtime` | Composition | — | Extend |
-| Source vocabulary (domain, store, DTO, routing) | `delegator` | DS-002 | Extend |
-| Web conversation and routing settings | Card, labels, Overview | DS-007 | Extend |
+| Source vocabulary (domain, store, DTO) | `delegator` | DS-002 | Extend |
+| Web conversation and run settings | Card, labels | DS-007 | Extend |
 | Glossary and docs | Words, texts | — | Extend |
 
 ## Draft File Responsibility Mapping
@@ -683,7 +667,6 @@ Paths are under `autobyteus-server-ts/src/` unless they are prefixed.
 | `agent-collaboration/collaborators/collaborator-definition-catalog.ts` | File | Modify | composition helper | `createCollaboratorAdmission` takes the reader, builds the one `RuntimeChoiceCheck` with `PROCESS_RUNTIME_EXHAUSTION`, and gives the check and the router port to the resolver and the admission | — |
 | `agent-collaboration/collaborators/catalog-delegation.ts` | File | Modify | placement | Required choice; order; applier | Error conversion |
 | `agent-collaboration/collaborators/launch-configuration-notes.ts` | File | Modify | notes | `ORIGIN_LABEL.delegator` | — |
-| `agent-collaboration/collaborators/routing-decision-draft.ts` | File | Modify | draft | `delegator` | — |
 | `agent-collaboration/domain/launch-configuration-source.ts` | File | Modify | vocabulary | Origin + variant | — |
 | `agent-collaboration/domain/agent-team-collaboration-llm-contract.ts` | File | Modify | tool texts | `runtime_model` text ("delegated run", "task agent") | "copy" |
 | `agent-collaboration/delegation/run-tree-records.ts` | File | Modify | DTO map | `chooser` | — |
@@ -706,7 +689,6 @@ Paths are under `autobyteus-server-ts/src/` unless they are prefixed.
 | `agent-tools/agent-discovery/list-available-agents-contract.ts` (+ tool) | Files | Modify | tool | `team`; `team` with `node` refused | — |
 | `available-agent-runtimes/available-agent-runtimes-service.ts`, `available-agent-runtimes-report.ts` | Files | Modify | service | `readOne`; `AvailableModel.settings?` | — |
 | `llm-management/services/model-config-schema-validation.ts` | File | Modify | validation | `modelSettingsView` | — |
-| `model-routing/domain/model-routing-types.ts`, `model-routing/stores/routing-decision-log.ts`, `model-routing/services/routing-request-text.ts`, `model-routing/services/routing-statistics.ts` | Files | Modify | routing | `delegator` | — |
 | `run-history/store/launch-configuration-source-schema.ts` | File | Modify | store | `chooser` | — |
 | `autobyteus-collaboration-stream-contracts/src/launch-source-dtos.ts` and tracked `dist/launch-source-dtos.{js,d.ts,js.map,d.ts.map}` | Files | Modify / rebuild | DTO | Union member | — |
 | `autobyteus-web/utils/toolResultRecord.ts` | File | Add | web | Shared result record | — |
@@ -716,8 +698,7 @@ Paths are under `autobyteus-server-ts/src/` unless they are prefixed.
 | `autobyteus-web/components/conversation/DelegatedLaunchList.vue` | File | Add | web | One line, or a folded team list (disclosure button with `aria-expanded`, folded above 3 members, 44 px touch rows) | Parsing |
 | `autobyteus-web/components/conversation/ToolCallIndicator.vue` | File | Modify | web | Mount | — |
 | `autobyteus-web/utils/runSettings/{runMemberTree,delegatedLaunchRows}.ts`, `components/run-settings/useRunMemberFacts.ts` | Files | Modify | web | `delegator` + `chooser` label | — |
-| `autobyteus-web/types/modelRouting.ts`, `components/settings/model-routing/{modelRoutingPresentation.ts,ModelRoutingOverview.vue,ModelRoutingDecisions.vue}` | Files | Modify | web | Source, color, label, Overview list | — |
-| `autobyteus-web/localization/messages/{en,zh-CN}/{runSettings,modelRoutingSettings,workspace}.ts` (+ generated) | Files | Modify | i18n | Labels | "copy" |
+| `autobyteus-web/localization/messages/{en,zh-CN}/{runSettings,workspace}.ts` (+ generated) | Files | Modify | i18n | Labels | "copy" |
 | `GLOSSARY.md` | File | Modify | words | The Terminology entries | — |
 | `autobyteus-server-ts/docs/modules/{agent_tools,agent_tools_mcp_server,agent_runtimes,model_routing,remote_collaboration}.md`, `autobyteus-server-ts/docs/design/collaboration_model.md` | Files | Modify | docs | REQ-010 | — |
 | `launch-preferences/launch-usability-check.ts`, `agent-collaboration/execution/delegation/delegated-run-starter.ts`, `collaborators/collaborator-candidate-policy.ts`, frozen migration copies | Files | Keep | — | Reused unchanged | — |
@@ -758,7 +739,7 @@ Tool edge → delegation order → root placement → admission/resolver → run
 
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
-| Where the choice applies | The top layer in the resolver; chosen slots never routed | Overriding after placement | Router calls, decisions and notes would be wrong |
+| Where the choice applies | The top layer in the resolver, with routing not opened for that delegation | Overriding after placement; mixing a choice with router choices for other members | Router calls, decisions and notes would be wrong; a mix brings back the opacity the founder wanted to avoid |
 | Refusal flow | `RuntimeChoiceError` passes through placement | A `CollaboratorAddError` subclass | It would become not-found and try another target |
 | Carrying the choice | A required argument beside `work` | A field in `DelegationWork`; an optional hook | `DelegationWork` crosses to peers; an optional hook can be dropped silently |
 | Team read | The same lookup and target functions as delegation | Catalog-only read | Org placements would answer wrong values |
@@ -767,14 +748,10 @@ Tool edge → delegation order → root placement → admission/resolver → run
 
 0. **Transport check first.** Add the `runtime_model` parameter schema, then list and call `delegate_task` through Agent Tools MCP from scripted Codex and Claude clients, and natively, with the nested `members[].settings`. If either client rejects it, escalate before anything else.
 1. Extract `new-run-work.ts`, and each root's `inRunPlacementAt`, with no behavior change. The existing tests pass.
-2. Vocabulary: domain, store, DTO src + dist rebuild, notes, draft, routing types/log/statistics/request text; web types, labels, Overview; glossary.
+2. Vocabulary: domain, store, DTO src + dist rebuild, notes; web run-settings labels; glossary. No Model Routing file changes.
 3. Settings view, `readOne`, the `runtime` parameter.
-4. The runtime-choice folder with unit tests: the prototype's cases, the claude `default` case, facts (blocked, signed out, missing service), usage notes, contexts, and every row of the checker routing rule:
-   - routing off: `readOne`, no exhaustion check;
-   - routing on with facts: no `readOne`, exhaustion checked;
-   - routing on with `facts: null`: `readOne`, exhaustion checked;
-   - a failed `readOne`: refusal.
-   Plus one admission-level test: with routing on and a used-up model, the same choice is refused on the catalog path and on the in-run (`chooseOnSnapshot`) path.
+4. The runtime-choice folder with unit tests: the prototype's cases, the claude `default` case, facts (blocked, signed out, missing service), usage notes, contexts, and a failed `readOne` (refusal).
+   Plus resolver and admission tests for DEC-010, with Model Routing on (a scripted router): with a choice, on both paths, the router port's `openDelegation()` is never called, no routing decision draft is made, unnamed members take their configured defaults or the inherited launch, and a model held as used up only in the exhaustion memory is not refused while one the usage report marks blocked is. Without a choice, today's routing tests pass unchanged.
 5. Process composition: the reader and the check into admission and resolver.
 6. Resolver and admission (DS-002/003), placement order, root threading, `TaskDelegation` refusal and `launches`, parser, serialization.
 7. Team read (DS-006).
@@ -784,7 +761,7 @@ Tool edge → delegation order → root placement → admission/resolver → run
 ## Key Tradeoffs
 
 - **Strict settings and "offered" for choices only.** Saved runs keep today's lenient path, so restores don't break.
-- **Facts per chosen runtime.** Faster, and starts no unrelated runtime clients. When routing is on, the facts it already read are reused.
+- **Facts per chosen runtime.** Faster, and starts no unrelated runtime clients.
 - **A refusal where no runtime report exists** (the standalone host). A choice can't be honored safely there.
 
 ## Risks
@@ -793,7 +770,6 @@ Tool edge → delegation order → root placement → admission/resolver → run
 - Delegation latency from the facts read, bounded by the service's step caps.
 - The resolver's size (target ≤ 480).
 - The standalone application host refuses every `runtime_model`, because it has no runtime report. The refusal is loud and removes nothing; the requirements do not mention that host.
-- With Model Routing on, an in-run choice now waits for the routing facts read (up to the 40 s budget), as the catalog path already does.
 
 ## Design Walk (Mandatory)
 
@@ -812,15 +788,18 @@ Tool edge → delegation order → root placement → admission/resolver → run
 | UC-009 | Pass | Old calls show no launches |
 | UC-010/011 | Pass | Parser refusals |
 | UC-012, UC-013 | Pass | — |
-| Routing on, choice given | Fixed (AR-006) | Statistics, Overview and colors include `delegator` |
-| Routing on, choice of a model the exhaustion memory holds as used up, catalog team vs Org-placed team (MP-003) | Fixed (AR-010) | The in-run path had no routing reading or exhaustion port, so the same choice could start there and be refused on the catalog path. Now `chooseOnSnapshot` opens the same reading and the checker holds the exhaustion port: both paths refuse it. |
-| Routing on, the facts read times out (`facts: null`) | Fixed (AR-010) | Not stated before. Now the checker reads the chosen runtimes with `readOne` and still checks exhaustion; a failed `readOne` is a refusal naming the reason. |
+| Routing on, choice given, catalog team | Fixed (DEC-010) | No router request and no routing decision; unnamed members take their configured defaults, else inherited; chosen launches checked with `readOne` facts. The SR-005 statistics/Overview changes (AR-006) are no longer needed. |
+| Routing on, choice given, Org-placed team (MP-003) | Pass (DEC-010) | Same verdict as the catalog path by construction: neither path reads routing or the exhaustion memory |
+| Routing on, a model the usage report marks blocked | Pass | Refused with the reset time on both paths (`readOne` facts) |
+| Routing on, no choice | Pass | Unchanged: today's routing, decisions and statistics |
 | Routing off, choice given, either path | Pass | `readOne` facts; no exhaustion check, as autobyteus-675 |
 | Overlap check settled | Pass | — |
 | Dependencies used by spine steps; cycle note | Pass | — |
 | Inventory covers the area (dist, glossary, composition) | Fixed (AR-001, 005, 009) | — |
 
 ## Review Findings Resolution (ARCH-REV-001)
+
+At SR-007, DEC-010 withdrew the AR-006 changes; see "Requirement Change Impact" below.
 
 | Finding | Resolution | Where |
 | --- | --- | --- |
@@ -837,6 +816,8 @@ Tool edge → delegation order → root placement → admission/resolver → run
 
 ## Review Findings Resolution (ARCH-REV-002)
 
+This is the SR-006 resolution as passed by ARCH-REV-003. At SR-007, DEC-010 simplified AR-010; see "Requirement Change Impact" below.
+
 | Finding | Resolution | Where |
 | --- | --- | --- |
 | AR-010 | One owner of the routing state per delegation: `ModelRouterPort.openDelegation()`, opened by the resolver on the catalog path and by `chooseOnSnapshot` on the in-run path (after matching), and passed to the checker. The checker takes `routing: DelegationRouting \| null`, holds `PROCESS_RUNTIME_EXHAUSTION` by constructor, and uses it only when the reading is not null. Null facts with routing on lead to `readOne`; a failed read is a refusal. Composition and interface rows added; the walk and step 4's tests cover both paths and the null-facts case. | Current-State Read; Task Design Health; DS-002/003 and the checker routing rule; Ownership Map; Interface mapping; Overlap Check; Walk; Sequence step 4 |
@@ -849,3 +830,12 @@ Tool edge → delegation order → root placement → admission/resolver → run
 - Keep `LaunchUsabilityCheck` unchanged. Call it once per distinct context, with `facts` set.
 - Tests follow TESTING.md: scripted runtime CLIs, recorded usage fixtures (P1), both tool transports, no founder node or real account.
 - AC-002/003 need a scripted runtime that records its launch arguments.
+
+## Requirement Change Impact (SR-007, after ARCH-REV-003)
+
+| Item | Change |
+| --- | --- |
+| DEC-010 | A delegation with `runtime_model` runs as if Model Routing were off. The resolver skips `openDelegation()` when a choice is given; unnamed members follow today's routing-off order; no routing decision is recorded. |
+| AR-010 resolution | Simplified: the checker takes no routing reading and holds no exhaustion port; `chooseOnSnapshot` never opens routing; the admission holds no router port. Both paths give the same verdict by construction. |
+| AR-006 resolution | Withdrawn: `DecisionLaunchSource`, `RoutingCoveredAgent.source`, the decision log, statistics, request text, decision draft and the web routing files are no longer changed. |
+| Kept from SR-006 | `readOne` facts for chosen runtimes, the call-time reader and its refusals (AR-001), "offered for new runs" (AR-002), the required placement input and context grouping (AR-003), the team read (AR-004), the two new module edges (AR-011). |
