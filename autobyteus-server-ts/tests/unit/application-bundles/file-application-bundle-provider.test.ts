@@ -139,7 +139,7 @@ describe("FileApplicationBundleProvider", () => {
           description: "Sample description",
           ui: {
             entryHtml: "ui/index.html",
-            frontendSdkContractVersion: "6",
+            frontendSdkContractVersion: "7",
           },
           backend: {
             bundleManifest: "backend/bundle.json",
@@ -175,7 +175,7 @@ describe("FileApplicationBundleProvider", () => {
           targetRuntime: { engine: "node", semver: ">=22 <23" },
           sdkCompatibility: {
             backendDefinitionContractVersion: "7",
-            frontendSdkContractVersion: "6",
+            frontendSdkContractVersion: "7",
           },
           supportedExposures: {
             queries: true,
@@ -471,7 +471,7 @@ describe("FileApplicationBundleProvider", () => {
           name: "Broken App",
           ui: {
             entryHtml: "ui/index.html",
-            frontendSdkContractVersion: "6",
+            frontendSdkContractVersion: "7",
           },
           backend: {
             bundleManifest: "backend/bundle.json",
@@ -703,7 +703,7 @@ describe("FileApplicationBundleProvider", () => {
           name: "Nested Mirror",
           ui: {
             entryHtml: "ui/index.html",
-            frontendSdkContractVersion: "6",
+            frontendSdkContractVersion: "7",
           },
           backend: {
             bundleManifest: "backend/bundle.json",

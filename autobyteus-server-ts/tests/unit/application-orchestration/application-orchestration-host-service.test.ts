@@ -5,6 +5,7 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import { ApplicationExecutionEventIngressService } from "../../../src/application-orchestration/services/application-execution-event-ingress-service.js";
 import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBindingOperationQueue } from "../../../src/application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunObserverService } from "../../../src/application-orchestration/services/application-run-observer-service.js";
 
 const applicationId = "app-1";
@@ -179,6 +180,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     };
 
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -236,6 +238,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     };
 
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -284,6 +287,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     };
 
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -343,6 +347,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
       getPublishedArtifactRevisionText: vi.fn(),
     };
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -371,6 +376,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     const binding = buildTeamBinding();
     const postMessage = vi.fn(async () => ({ accepted: true }));
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -419,6 +425,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
     const binding = buildTeamBinding();
     const postMessage = vi.fn(async () => ({ accepted: true }));
     const hostService = new ApplicationOrchestrationHostService({
+      queue: new ApplicationBindingOperationQueue(),
       startupGate: {
         awaitReady: vi.fn(async () => undefined),
       } as never,
@@ -474,6 +481,7 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
       };
       const resolveAgentRun = vi.fn();
       const hostService = new ApplicationOrchestrationHostService({
+        queue: new ApplicationBindingOperationQueue(),
         startupGate: { awaitReady: vi.fn(async () => undefined) } as never,
         bindingStore: {
           getBinding: vi.fn(async () => cloneBinding(terminalBinding)),

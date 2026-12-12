@@ -1,0 +1,32 @@
+# Commands: npx vitest run <the three files> --no-watch --reporter=verbose; then the same stack-report file with
+#   `process.setSourceMapsEnabled(true);` deleted from dist/application-engine/worker/application-worker-entry.js
+#   (a copy restored afterwards); AUTOBYTEUS_* removed
+# Commit: df06fa4152 (fresh clone, server built by test:integration:prepare); macOS (Darwin 25.5.0), Node 22.23.1; 2026-12-12
+# IMP-12 — stack reports: the three key files (verbose), then the source-maps guard proof
+# fresh clone df06fa4152, Sat Dec 12 15:46:28 CET 2026
+## (a) as built
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > AC-005: the backend reads values and secret state, sees a later save on its next read, and calls a service with the exact secret 219ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > AC-006/AC-007: a careless backend leaks the value through every outbound path and only the marker arrives 353ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > QR-002: a handler error carrying the value is answered and reported with the marker only 86ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > a 1 secret keeps every frame valid and routable: queries still answer, strings are redacted 85ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > a 1234 secret keeps every frame valid and routable: queries still answer, strings are redacted 92ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 273ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 202ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state 101ms
+ ✓ tests/integration/application-backend/application-worker-stack-report.integration.test.ts > a handler's error through a real worker > answers the message only, and writes the method and the stack at the .ts line to the log and the echo 85ms
+ ✓ tests/integration/application-backend/application-worker-stack-report.integration.test.ts > a handler's error through a real worker > without an echo (Studio), the report is in the worker log only 76ms
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+== (a) rc=0
+7:process.setSourceMapsEnabled(true);
+## (b) with process.setSourceMapsEnabled(true) removed from dist/application-engine/worker/application-worker-entry.js
+0
+ × tests/integration/application-backend/application-worker-stack-report.integration.test.ts > a handler's error through a real worker > answers the message only, and writes the method and the stack at the .ts line to the log and the echo 112ms
+   → expected 'Application backend request invokeApp…' to match /src[/\\]pricing\.…/\\]pricing\.ts:4:\d+
+ ✓ tests/integration/application-backend/application-worker-stack-report.integration.test.ts > a handler's error through a real worker > without an echo (Studio), the report is in the worker log only 78ms
+ FAIL  tests/integration/application-backend/application-worker-stack-report.integration.test.ts > a handler's error through a real worker > answers the message only, and writes the method and the stack at the .ts line to the log and the echo
+AssertionError: expected 'Application backend request invokeApp…' to match /src[/\\]pricing\.…/\\]pricing\.ts:4:\d+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+== (b) rc=1
+## restored: 1 occurrence

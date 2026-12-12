@@ -90,6 +90,7 @@ export async function registerRestRoutes(
     gateway: dependencies.application.backend,
     lifecycle: dependencies.lifecycleReadiness,
     computers: dependencies.application.computers,
+    agentConversations: dependencies.application.agentConversations,
   });
   await registerApplicationAvailabilityRoutes(app, {
     gateway: dependencies.application.backend,

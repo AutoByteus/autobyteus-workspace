@@ -1,0 +1,110 @@
+diff --git a/autobyteus-application-sdk-contracts/src/application-agent-events.ts b/autobyteus-application-sdk-contracts/src/application-agent-events.ts
+index 724a93835f..8063c1d5a8 100644
+--- a/autobyteus-application-sdk-contracts/src/application-agent-events.ts
++++ b/autobyteus-application-sdk-contracts/src/application-agent-events.ts
+@@ -8,7 +8,9 @@ export type ApplicationAgentStreamEvent =
+   | { type: "TEXT_DELTA"; delta: string }
+   | { type: "TURN_COMPLETED" }
+   | { type: "TURN_INTERRUPTED" }
+-  | { type: "ERROR"; message: string };
++  | { type: "ERROR"; message: string }
++  | { type: "TOOL_STARTED"; invocationId: string; toolName: string; arguments: Record<string, unknown> | null }
++  | { type: "TOOL_FINISHED"; invocationId: string; toolName: string; outcome: "SUCCEEDED" | "FAILED" | "INTERRUPTED" | "DENIED"; error: string | null };
+ 
+ export type ApplicationAgentEvent = {
+   sequence: number;
+diff --git a/autobyteus-application-sdk-contracts/src/index.ts b/autobyteus-application-sdk-contracts/src/index.ts
+index 147da78459..0d3cff5b69 100644
+--- a/autobyteus-application-sdk-contracts/src/index.ts
++++ b/autobyteus-application-sdk-contracts/src/index.ts
+@@ -240,6 +240,8 @@ export type ApplicationAgentExecution = {
+     options?: ApplicationAgentEventStreamOptions,
+   ) => Promise<ApplicationAgentEventStreamSubscription>;
+   terminate: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
++  /** PROTOTYPE autobyteus-789: reopens an ended binding (its run restored). */
++  reopen: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>;
+   /**
+    * Deletes one of this application's bindings with its runs: a running one is stopped first, then its runs' history,
+    * folders and memory, its event journal and the binding itself go. Resolves when the application has no binding with
+diff --git a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts
+index 8feb05bdff..962c93fc42 100644
+--- a/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts
++++ b/autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-event-projector.ts
+@@ -17,6 +17,18 @@ export class ApplicationAgentStreamEventProjector {
+         return { type: "TURN_COMPLETED" };
+       case AgentRunEventType.TURN_INTERRUPTED:
+         return { type: "TURN_INTERRUPTED" };
++      case AgentRunEventType.TOOL_EXECUTION_STARTED:
++        return { type: "TOOL_STARTED", invocationId: String(event.payload.invocation_id), toolName: String(event.payload.tool_name),
++          arguments: (event.payload.arguments ?? null) as Record<string, unknown> | null };
++      case AgentRunEventType.TOOL_EXECUTION_SUCCEEDED:
++      case AgentRunEventType.TOOL_EXECUTION_FAILED:
++      case AgentRunEventType.TOOL_EXECUTION_INTERRUPTED:
++      case AgentRunEventType.TOOL_DENIED:
++        return { type: "TOOL_FINISHED", invocationId: String(event.payload.invocation_id), toolName: String(event.payload.tool_name),
++          outcome: event.eventType === AgentRunEventType.TOOL_EXECUTION_SUCCEEDED ? "SUCCEEDED"
++            : event.eventType === AgentRunEventType.TOOL_EXECUTION_FAILED ? "FAILED"
++              : event.eventType === AgentRunEventType.TOOL_DENIED ? "DENIED" : "INTERRUPTED",
++          error: typeof event.payload.error === "string" ? event.payload.error : null };
+       case AgentRunEventType.ERROR: {
+         if (this.isDiagnostic(resolveAgentRunErrorEvidence(event)?.kind)) return null;
+         const message = this.requiredErrorMessage(event.payload.message);
+diff --git a/autobyteus-server-ts/src/application-engine/runtime/protocol.ts b/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
+index d3310df2f3..0fbdc7431b 100644
+--- a/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
++++ b/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
+@@ -113,6 +113,7 @@ export type ApplicationWorkerContextCapabilityInput =
+       input: { subscriptionId: string; reason: "UNSUBSCRIBED" | "ABORTED" };
+     }
+   | { capability: "agentExecution"; operation: "terminate"; input: { bindingId: string } }
++  | { capability: "agentExecution"; operation: "reopen"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "delete"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "get"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "list"; input: ApplicationAgentBindingListFilter | null }
+diff --git a/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts b/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
+index 59a6aca3fa..80f4c4d8d4 100644
+--- a/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
++++ b/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
+@@ -45,6 +45,7 @@ export class ApplicationEngineContextCapabilityHandler {
+             input.input.reason,
+           );
+           return { unsubscribed: true };
++        case "reopen": return orchestration.reopenRunBinding(applicationId, input.input.bindingId);
+         case "terminate":
+           return orchestration.terminateRunBinding(
+             applicationId,
+diff --git a/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts b/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
+index ee09ae4ea7..67d1eaeacf 100644
+--- a/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
++++ b/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
+@@ -102,6 +102,7 @@ export class ApplicationHandlerContextFactory {
+       startAgentTeam: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "startAgentTeam", input }) as Promise<ApplicationAgentTeamBinding>,
+       sendInput: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "sendInput", input }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>,
+       terminate: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "terminate", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
++      reopen: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "reopen", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>,
+       delete: async (bindingId) => { await this.input.invokeContextCapability({ capability: "agentExecution", operation: "delete", input: { bindingId } }); },
+       get: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "get", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
+       list: async (filter) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "list", input: filter ?? null }) as Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>,
+diff --git a/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts b/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
+index 1637869bf5..36d1d52030 100644
+--- a/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
++++ b/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
+@@ -312,6 +312,18 @@ export class ApplicationOrchestrationHostService {
+     return structuredClone(descriptor.binding);
+   }
+ 
++  /** PROTOTYPE autobyteus-789: reopens an ended binding by observing it again (the observer restores its run). */
++  async reopenRunBinding(applicationId: string, bindingId: string): Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding> {
++    await this.startupGate.awaitReady();
++    await this.requireApplicationActive(applicationId);
++    const binding = await this.bindingStore.getBinding(applicationId, bindingId);
++    if (!binding || binding.status === "ORPHANED") throw new Error("TARGET_NOT_AVAILABLE");
++    if (binding.status === "TERMINATED" && !(await this.runObserverService.attachBinding(binding, { emitAttachedEvent: false }))) {
++      throw new Error("The conversation could not be reopened.");
++    }
++    return toPublicApplicationAgentBinding((await this.bindingStore.getBinding(applicationId, bindingId))!);
++  }
++
+   async terminateRunBinding(
+     applicationId: string,
+     bindingId: string,

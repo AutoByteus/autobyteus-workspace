@@ -101,6 +101,7 @@ describe("application pages: the node admits Origin null only on an application'
         gateway: gateway as never,
         lifecycle,
         computers: { list: async () => [] },
+        agentConversations: {} as never,
       });
       rest.get("/applications/:applicationId/configuration", async () => { studioHandlers("configuration"); return {}; });
       rest.get("/node-access", async () => { studioHandlers("node-access"); return {}; });

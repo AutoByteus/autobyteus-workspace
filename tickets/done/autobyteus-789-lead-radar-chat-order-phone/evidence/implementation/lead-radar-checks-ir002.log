@@ -1,0 +1,19 @@
+# Lead Radar checks IR-002 (CR-001, CR-002), 2026-12-12T12:19:53Z, base 8ae4532 + working tree, load { 13.64 14.17 21.78 }
+$ npm run typecheck
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+exit 0
+$ npx vitest run --no-watch --maxWorkers=2
+ Test Files  15 passed | 3 skipped (18)
+      Tests  249 passed | 28 skipped (277)
+$ scripts/check_secrets.sh
+No secret-like value in 111 files.
+$ npm run build
+exit 0
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus ../autobyteus-789-lead-radar/autobyteus-server-ts
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/autobyteus-server-ts
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar-app/dist/importable-package
+exit 0
+$ packed agent-config toolNames
+['submit_profile', 'read_web_page', 'search_tavily', 'submit_leads', 'submit_companies', 'submit_drafts', 'rank_leads', 'rewrite_drafts', 'report_search_failure']

@@ -1,0 +1,1656 @@
+[
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-12T16:38:39Z",
+    "databaseId": 48998791811,
+    "event": "workflow_dispatch",
+    "headBranch": "codex/module-dependency-analysis",
+    "headSha": "3a2904b6723f426c24c58180c14c7572c21d03f6",
+    "status": "completed",
+    "updatedAt": "2026-12-12T17:08:28Z",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811",
+    "workflowName": "Desktop Release",
+    "jobs": [
+      {
+        "name": "Resolve Release Metadata",
+        "databaseId": 150710268829,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710268829",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Resolve release metadata",
+            "success"
+          ],
+          [
+            "Checkout release ref",
+            "success"
+          ],
+          [
+            "Check repository artifact hygiene",
+            "success"
+          ],
+          [
+            "Check licensing consistency",
+            "success"
+          ],
+          [
+            "Validate workspace package versions match release tag",
+            "skipped"
+          ],
+          [
+            "Resolve release commit SHA",
+            "success"
+          ],
+          [
+            "Post Checkout release ref",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:40:17.4105428Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Build Windows x64",
+        "databaseId": 150710838895,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710838895",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Build Electron Windows x64",
+            "success"
+          ],
+          [
+            "Upload Windows artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:42:13.6537958Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Build Linux ARM64",
+        "databaseId": 150710838975,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710838975",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux ARM64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux ARM64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:41:45.9465879Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Build Linux x64",
+        "databaseId": 150710838992,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710838992",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux x64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux x64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux x64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux x64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:42:01.4715808Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Build macOS ARM64",
+        "databaseId": 150710839004,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710839004",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS ARM64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma ARM64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime ARM64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy ARM64",
+            "success"
+          ],
+          [
+            "Upload macOS artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:44:16.4783050Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Build macOS Intel x64",
+        "databaseId": 150710839036,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150710839036",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS Intel x64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma x64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime x64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy x64",
+            "success"
+          ],
+          [
+            "Upload macOS Intel artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T16:45:02.4426510Z",
+          "sha": "3a2904b6723f426c24c58180c14c7572c21d03f6"
+        }
+      },
+      {
+        "name": "Sign authenticated Linux desktop releases",
+        "databaseId": 150713770167,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150713770167",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "name": "Publish GitHub Release",
+        "databaseId": 150720249356,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/48998791811/job/150720249356",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-12T17:07:26Z",
+    "databaseId": 49001753217,
+    "event": "push",
+    "headBranch": "codex/module-dependency-analysis",
+    "headSha": "d6d11cbd57f3d73c93a7132163be80394414b1d4",
+    "status": "completed",
+    "updatedAt": "2026-12-12T17:11:08Z",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001753217",
+    "workflowName": "Application SDK Release",
+    "jobs": [
+      {
+        "name": "Verify the four packages",
+        "databaseId": 150719905965,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001753217/job/150719905965",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Run actions/checkout@v4",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Test the publish step with the real npm",
+            "success"
+          ],
+          [
+            "Install dependencies",
+            "success"
+          ],
+          [
+            "Build the four packages",
+            "success"
+          ],
+          [
+            "Test the four packages",
+            "success"
+          ],
+          [
+            "Check the versions and, for a tag, the tag and the minimum AutoByteus version",
+            "success"
+          ],
+          [
+            "Pack, inspect and install the packed packages from an empty folder",
+            "success"
+          ],
+          [
+            "Dry-run npm publish for each tarball",
+            "success"
+          ],
+          [
+            "Keep the verified tarballs",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Run actions/checkout@v4",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "Publish to npm",
+        "databaseId": 150721142139,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001753217/job/150721142139",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-12T17:07:26Z",
+    "databaseId": 49001754069,
+    "event": "workflow_dispatch",
+    "headBranch": "codex/module-dependency-analysis",
+    "headSha": "d6d11cbd57f3d73c93a7132163be80394414b1d4",
+    "status": "completed",
+    "updatedAt": "2026-12-12T17:39:07Z",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069",
+    "workflowName": "Desktop Release",
+    "jobs": [
+      {
+        "name": "Resolve Release Metadata",
+        "databaseId": 150720249901,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720249901",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Resolve release metadata",
+            "success"
+          ],
+          [
+            "Checkout release ref",
+            "success"
+          ],
+          [
+            "Check repository artifact hygiene",
+            "success"
+          ],
+          [
+            "Check licensing consistency",
+            "success"
+          ],
+          [
+            "Validate workspace package versions match release tag",
+            "skipped"
+          ],
+          [
+            "Resolve release commit SHA",
+            "success"
+          ],
+          [
+            "Post Checkout release ref",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:10:26.0213028Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Build macOS ARM64",
+        "databaseId": 150720935457,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720935457",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS ARM64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma ARM64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime ARM64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy ARM64",
+            "success"
+          ],
+          [
+            "Upload macOS artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:13:32.3898090Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Build Linux ARM64",
+        "databaseId": 150720935463,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720935463",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux ARM64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux ARM64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:11:53.8997077Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Build Linux x64",
+        "databaseId": 150720935503,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720935503",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux x64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux x64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux x64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux x64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:11:45.4771479Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Build Windows x64",
+        "databaseId": 150720935505,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720935505",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Build Electron Windows x64",
+            "success"
+          ],
+          [
+            "Upload Windows artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:12:39.8387082Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Build macOS Intel x64",
+        "databaseId": 150720935550,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150720935550",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS Intel x64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma x64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime x64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy x64",
+            "success"
+          ],
+          [
+            "Upload macOS Intel artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:18:06.9445040Z",
+          "sha": "d6d11cbd57f3d73c93a7132163be80394414b1d4"
+        }
+      },
+      {
+        "name": "Sign authenticated Linux desktop releases",
+        "databaseId": 150723781374,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150723781374",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "name": "Publish GitHub Release",
+        "databaseId": 150730561818,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49001754069/job/150730561818",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-12T17:39:32Z",
+    "databaseId": 49005095446,
+    "event": "workflow_dispatch",
+    "headBranch": "codex/module-dependency-analysis",
+    "headSha": "423b9f63e1dda0294a0b4353369048b2f16fa08f",
+    "status": "completed",
+    "updatedAt": "2026-12-12T18:12:25Z",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446",
+    "workflowName": "Desktop Release",
+    "jobs": [
+      {
+        "name": "Resolve Release Metadata",
+        "databaseId": 150730703457,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150730703457",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Resolve release metadata",
+            "success"
+          ],
+          [
+            "Checkout release ref",
+            "success"
+          ],
+          [
+            "Check repository artifact hygiene",
+            "success"
+          ],
+          [
+            "Check licensing consistency",
+            "success"
+          ],
+          [
+            "Validate workspace package versions match release tag",
+            "skipped"
+          ],
+          [
+            "Resolve release commit SHA",
+            "success"
+          ],
+          [
+            "Post Checkout release ref",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:40:54.3461580Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Build Linux x64",
+        "databaseId": 150731182477,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150731182477",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux x64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux x64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux x64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux x64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux x64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:42:29.8409789Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Build macOS ARM64",
+        "databaseId": 150731182500,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150731182500",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS ARM64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma ARM64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime ARM64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy ARM64",
+            "success"
+          ],
+          [
+            "Upload macOS artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:44:03.5475920Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Build Linux ARM64",
+        "databaseId": 150731182522,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150731182522",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install Linux build deps",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Prepare desktop public trust or disposable build-only identity",
+            "success"
+          ],
+          [
+            "Check native and signed-record units",
+            "success"
+          ],
+          [
+            "Build Electron Linux ARM64",
+            "success"
+          ],
+          [
+            "Sign build-only final bytes with disposable trust",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage and updater metadata",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 AppImage runs in a clean Ubuntu image",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 Prisma engines",
+            "success"
+          ],
+          [
+            "Verify Linux ARM64 packaged server startup",
+            "success"
+          ],
+          [
+            "Upload Linux ARM64 artifacts",
+            "success"
+          ],
+          [
+            "Post Setup pinned native toolchain",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:42:32.4559300Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Build Windows x64",
+        "databaseId": 150731182543,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150731182543",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Build Electron Windows x64",
+            "success"
+          ],
+          [
+            "Upload Windows artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:43:07.7295052Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Build macOS Intel x64",
+        "databaseId": 150731182566,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150731182566",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Install workspace dependencies",
+            "success"
+          ],
+          [
+            "Install Python setuptools for node-gyp",
+            "success"
+          ],
+          [
+            "Import Apple code signing certificate",
+            "success"
+          ],
+          [
+            "Build Electron macOS Intel x64",
+            "success"
+          ],
+          [
+            "Verify bundled Prisma x64 engine target",
+            "success"
+          ],
+          [
+            "Verify packaged terminal runtime x64",
+            "success"
+          ],
+          [
+            "Verify macOS signing policy x64",
+            "success"
+          ],
+          [
+            "Upload macOS Intel artifacts",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Checkout workspace + submodules",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ],
+        "checkoutLog": {
+          "at": "2026-12-12T17:49:49.9380040Z",
+          "sha": "423b9f63e1dda0294a0b4353369048b2f16fa08f"
+        }
+      },
+      {
+        "name": "Sign authenticated Linux desktop releases",
+        "databaseId": 150734127901,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150734127901",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "name": "Publish GitHub Release",
+        "databaseId": 150741598547,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005095446/job/150741598547",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-12T17:39:31Z",
+    "databaseId": 49005094893,
+    "event": "push",
+    "headBranch": "codex/module-dependency-analysis",
+    "headSha": "423b9f63e1dda0294a0b4353369048b2f16fa08f",
+    "status": "completed",
+    "updatedAt": "2026-12-12T17:43:16Z",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005094893",
+    "workflowName": "Application SDK Release",
+    "jobs": [
+      {
+        "name": "Verify the four packages",
+        "databaseId": 150730696355,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005094893/job/150730696355",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Set up job",
+            "success"
+          ],
+          [
+            "Run actions/checkout@v4",
+            "success"
+          ],
+          [
+            "Setup pnpm",
+            "success"
+          ],
+          [
+            "Setup Node",
+            "success"
+          ],
+          [
+            "Test the publish step with the real npm",
+            "success"
+          ],
+          [
+            "Install dependencies",
+            "success"
+          ],
+          [
+            "Build the four packages",
+            "success"
+          ],
+          [
+            "Test the four packages",
+            "success"
+          ],
+          [
+            "Check the versions and, for a tag, the tag and the minimum AutoByteus version",
+            "success"
+          ],
+          [
+            "Pack, inspect and install the packed packages from an empty folder",
+            "success"
+          ],
+          [
+            "Dry-run npm publish for each tarball",
+            "success"
+          ],
+          [
+            "Keep the verified tarballs",
+            "success"
+          ],
+          [
+            "Post Setup Node",
+            "success"
+          ],
+          [
+            "Post Setup pnpm",
+            "success"
+          ],
+          [
+            "Post Run actions/checkout@v4",
+            "success"
+          ],
+          [
+            "Complete job",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "Publish to npm",
+        "databaseId": 150731945413,
+        "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49005094893/job/150731945413",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  }
+]

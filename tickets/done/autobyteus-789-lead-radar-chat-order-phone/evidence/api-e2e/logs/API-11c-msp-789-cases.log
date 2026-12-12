@@ -1,0 +1,12 @@
+Case API-11c-msp-789-cases | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | phone-probe.sh --cases=MSP-789-1,MSP-789-2
+[phone] Sat Dec 12 16:43:35 CET 2026 commit ec3f8d0e0a args: --cases=MSP-789-1,MSP-789-2
+
+> autobyteus@1.5.16-beta.5 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs -- --cases=MSP-789-1,MSP-789-2
+
+[mobile-shell] MSP-789-1 …
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 …
+[mobile-shell] MSP-789-2 Pass
+mobile-shell probe: Pass
+[phone] exit 0 Sat Dec 12 16:44:45 CET 2026

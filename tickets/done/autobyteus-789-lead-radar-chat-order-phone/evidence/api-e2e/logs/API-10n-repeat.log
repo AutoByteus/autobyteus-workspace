@@ -1,0 +1,152 @@
+API-10n Sat Dec 12 18:40:05 CET 2026 927801d105 + LR f8313b9 Mac arm64 node scripts/api-10n-real-model.mjs (LM Studio compatible catalog, OpenAI inference; synthetic Tavily)
+first input: {"clock":"2026-12-12T17:40:11.453Z","dates":[],"ageRule":true,"dateHints":[]}
+(node:19278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+background tool schema: true
+native completion 1 HTTP 200 messages 2 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input assistant []  [{"id":"call_gDtsb9pVBSO00Vaag0LRlbno","type":"function","function":{"name":"search_tools","arguments":"{\"query\":\"submit_profile search_tavily read
+input tool []  "Found 5 tools. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"submit_profile\",\"description\":\"Deliver the product profile. Call this first, after reading the product with read_web_page and search_tavily. A repeated call replaces the profile u
+native completion 2 HTTP 200 messages 4 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"Cal.com | Scheduling infrastructure for absolutely everyone\\n\\nCal.com is open source scheduling software that lets people book time with you without the back and forth.\"}]}"
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"url\\\":\\\"https://cal.com/pricing\\\",\\\"title\\\":\\\"Pricing | Cal.com\\\",\\\"content\\\":\\\"Cal.com is free for individuals. Teams pay per seat.\\\",\\\"publishedDate\\\":null},{\\\"url\\\":\\\"https://cal.com/\\\",\\\"title\\\":\\\"Cal.com
+native completion 3 HTTP 200 messages 7 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input assistant []  [{"id":"call_Osmu5twvh3WpKQ9vwFDGOLLz","type":"function","function":{"name":"call_tool","arguments":"{\"name\":\"submit_profile\",\"arguments\":{\"pro
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"Profile saved. Next, find the posts and call submit_leads.\"}]}"
+native completion 4 HTTP 200 messages 9 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input tool [ '2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07' ] lr0003 "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"url\\\":\\\"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/\\\",\\\"title\\\":\\\"Anyone found a scheduling tool that does not double book?\\\",\\\"content\\\":\\\"We run a small agency and eve
+input tool [ '2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07' ] lr0003 "{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"url\\\":\\\"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/\\\",\\\"title\\\":\\\"Anyone found a scheduling tool that does not double book?\\\",\\\"content\\\":\\\"We run a small agency and eve
+native completion 5 HTTP 200 messages 15 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input assistant [ '2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07' ] lr0003 [{"id":"call_uFrfVTgp2qzXsluAiM6HS9CU","type":"function","function":{"name":"call_tool","arguments":"{\"name\":\"submit_leads\",\"arguments\":{\"queri
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"5 leads saved (5 score 5 or more). Next, optionally call submit_companies, then call submit_drafts.\"}]}"
+native completion 6 HTTP 200 messages 17 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input assistant [] lr0003 [{"id":"call_ELAvD7p2lE4lTgktJ1GDkI8D","type":"function","function":{"name":"call_tool","arguments":"{\"name\":\"submit_drafts\",\"arguments\":{\"draf
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"5 drafts saved. The search is complete; do not call any more tools.\"}]}"
+native completion 7 HTTP 200 messages 19 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"5 drafts saved. The search is complete; do not call any more tools.\"}]}"
+native completion 8 HTTP 200 messages 20 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+input tool []  "{\"content\":[{\"type\":\"text\",\"text\":\"5 drafts saved. The search is complete; do not call any more tools.\"}]}"
+native completion 9 HTTP 200 messages 20 tools [
+  'run_bash',
+  'read_file',
+  'edit_file',
+  'write_file',
+  'search_tools',
+  'call_tool'
+]
+(node:19314) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T17:40:10.870Z node up http://127.0.0.1:55028 runtime=native tavily=stub
+import {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Fprivate%2Ftmp%2Fapi789%2Fnative%2Ftmp%2Flead-radar-livefull-vV3adt%2Frelease-extracted","applicationCount":1}]}}
+catalog models ["gpt-5.4-mini:lmstudio@127.0.0.1:55024"]
+chosen model gpt-5.4-mini:lmstudio@127.0.0.1:55024
+put slot 200
+set key 200
+2026-12-12T17:40:11.468Z startSearch 200 {"result":{"searchId":"47a5d5a0-d475-4c20-a50c-d9562e2e50ab"}}
+2026-12-12T17:40:15.497Z running stage=finding_posts kind=- leads=0 companies=0 drafts=0 tavilyCalls=2
+2026-12-12T17:40:19.518Z running stage=writing_drafts kind=- leads=5 companies=0 drafts=0 tavilyCalls=12
+2026-12-12T17:40:23.528Z done stage=writing_drafts kind=- leads=5 companies=0 drafts=5 tavilyCalls=12
+FINAL {
+ "status": "done",
+ "stage": "writing_drafts",
+ "failureKind": null,
+ "failureMessage": null,
+ "profile": {
+  "productName": "Cal.com",
+  "summary": "Open source scheduling software that lets people book time with you without the back and forth.",
+  "problems": [
+   "Avoiding back-and-forth when booking time",
+   "Preventing double booking",
+   "Letting people book time without manual scheduling"
+  ],
+  "idealCustomer": "People and teams who need others to book time with them, especially small agencies managing client calls and shared calendars.",
+  "painPhrases": [
+   "losing calls to double booking",
+   "need a scheduling link instead of back and forth",
+   "clients keep booking over each other",
+   "missing calls because my calendar is double booked",
+   "how do I stop double booking client calls"
+  ],
+  "website": "https://cal.com"
+ },
+ "queriesRun": [
+  "\"double booking\" agency calls calendar",
+  "\"clients keep booking\" calendar double booked",
+  "\"losing calls\" double booking scheduling",
+  "\"how do I stop\" double booking client calls",
+  "\"small agency\" scheduling tool double booking"
+ ],
+ "leads": 5,
+ "companies": 0,
+ "drafts": 5
+}
+lead {"score":10,"kind":"asking","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","quote":"We run a small agency and every week two clients end up booked into the same slot.","draft":"That sounds frustrating — double booking is exactly the kind of thing a calendar link should prevent. Cal.com checks availability before it "}
+lead {"score":9,"kind":"complaining","quoteCheck":"verified","platform":"reddit.com","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","quote":"Eight emails to agree on one call.","draft":"Totally agree — the back and forth wastes time and can cost the call. Cal.com lets prospects pick a slot on their own, which should cut down"}
+lead {"score":8,"kind":"asking","quoteCheck":"verified","platform":"news.ycombinator.com","url":"https://news.ycombinator.com/item?id=900001","quote":"Looking for an open source scheduling link we can host ourselves.","draft":"Five-person teams feel that per-seat pain fast. Cal.com is open source, so if self-hosting matters this may fit better than a typical per-se"}
+lead {"score":8,"kind":"asking","quoteCheck":"verified","platform":"indiehackers.com","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","quote":"Looking for a booking page that takes payment and syncs to Google Calendar.","draft":"If you want booking plus payment and Google Calendar sync, Cal.com covers that workflow. It can keep the whole process in one place instead "}
+lead {"score":6,"kind":"complaining","quoteCheck":"verified","platform":"x.com","url":"https://x.com/someone/status/1700000000000000001","quote":"scheduling links that cannot see my real calendar are useless","draft":"That’s a fair complaint — if a scheduler can’t see the real calendar, it creates more work. Cal.com is built to check availability first, so"}
+leads before the chat [{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001"},{"score":8,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"}]
+2026-12-12T17:40:23.628Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:40:26.646Z after {"status":"done","failureKind":null,"leads":[{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","draft":{"decision":"pending","text":"That sounds frustrating — double booking is exactly the kind of thing a calendar link should prevent. Cal.com checks availability before it offers times, so you"}},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","draft":{"decision":"pending","text":"Totally agree — the back and forth wastes time and can cost the call. Cal.com lets prospects pick a slot on their own, which should cut down on the email ping p"}},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001","draft":{"decision":"pending","text":"Five-person teams feel that per-seat pain fast. Cal.com is open source, so if self-hosting matters this may fit better than a typical per-seat scheduling tool. "}},{"score":8,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","draft":{"decision":"pending","text":"If you want booking plus payment and Google Calendar sync, Cal.com covers that workflow. It can keep the whole process in one place instead of stitching tools t"}},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001","draft":{"decision":"pending","text":"That’s a fair complaint — if a scheduler can’t see the real calendar, it creates more work. Cal.com is built to check availability first, so it avoids that mism"}}]}
+2026-12-12T17:40:26.748Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:40:29.768Z after {"status":"done","failureKind":null,"leads":[{"score":10,"postedAt":"2026-11-30","url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","draft":{"decision":"pending","text":"That sounds frustrating — double booking is exactly the kind of thing a calendar link should prevent. Cal.com checks availability before it offers times, so you"}},{"score":9,"postedAt":"2026-11-02","url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","draft":{"decision":"pending","text":"Totally agree — the back and forth wastes time and can cost the call. Cal.com lets prospects pick a slot on their own, which should cut down on the email ping p"}},{"score":8,"postedAt":"2026-04-26","url":"https://news.ycombinator.com/item?id=900001","draft":{"decision":"pending","text":"Five-person teams feel that per-seat pain fast. Cal.com is open source, so if self-hosting matters this may fit better than a typical per-seat scheduling tool. "}},{"score":8,"postedAt":"2025-11-07","url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","draft":{"decision":"pending","text":"If you want booking plus payment and Google Calendar sync, Cal.com covers that workflow. It can keep the whole process in one place instead of stitching tools t"}},{"score":6,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001","draft":{"decision":"pending","text":"That’s a fair complaint — if a scheduler can’t see the real calendar, it creates more work. Cal.com is built to check availability first, so it avoids that mism"}}]}
+tavily calls 12 [{"path":"/extract","authorizationIsKey":true,"original":"https://api.tavily.com/extract","query":["https://cal.com"],"depth":"basic"},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"cal.com site:cal.com","depth":"basic","max":5,"domains":["cal.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"double booking\" agency calls calendar","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"double booking\" agency calls calendar","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"clients keep booking\" calendar double booked","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"clients keep booking\" calendar double booked","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"losing calls\" double booking scheduling","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"losing calls\" double booking scheduling","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"how do I stop\" double booking client calls","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"how do I stop\" double booking client calls","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"small agency\" scheduling tool double booking","depth":"advanced","max":8,"domains":["reddit.com","news.ycombinator.com","indiehackers.com","stackoverflow.com","quora.com","x.com","twitter.com"]},{"path":"/search","authorizationIsKey":true,"original":"https://api.tavily.com/search","query":"\"small agency\" scheduling tool double booking","depth":"advanced","max":4,"domains":["linkedin.com","dev.to","medium.com"]}]
+the key found in node output or responses: false
+cleaned
+
+API-10n native calls 9 exit 0

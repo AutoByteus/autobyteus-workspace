@@ -37,6 +37,7 @@ describe("an application page's computer list (Studio)", () => {
     });
     await app.register(async (rest) => registerApplicationPageRestRoutes(rest, {
       pageTokens: tokens, assets: {} as never, gateway: {} as never, lifecycle: { awaitReady: async () => undefined } as never, computers,
+      agentConversations: {} as never,
     }), { prefix: "/rest" });
     await app.ready();
   });
@@ -83,6 +84,7 @@ describe("the standalone host's computer list (DS-008)", () => {
       lifecycle: { getState: () => "ready", getFailure: () => null, awaitReady: async () => undefined } as never,
       gateway: {} as never,
       computers: new StandaloneApplicationComputerService(),
+      agentConversations: {} as never,
     });
     await app.ready();
   });
@@ -99,6 +101,7 @@ describe("the standalone host's computer list (DS-008)", () => {
     await registerStandaloneApplicationRest(other, {
       selection: { applicationId: APP_A } as never, lifecycle: {} as never, gateway: {} as never,
       computers: { list: async () => { throw new ApplicationComputersError("COMPUTER_NOT_FOUND", "no such computer"); } },
+      agentConversations: {} as never,
     });
     const response = await other.inject({ method: "GET", url: "/_autobyteus/computers" });
     expect(response.json()).toEqual({ code: "COMPUTER_NOT_FOUND", message: "no such computer" });

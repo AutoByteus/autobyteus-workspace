@@ -1,4 +1,5 @@
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
+import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { ApplicationAgentStreamRuntimeSource } from "../../application-agent-streaming/services/application-agent-stream-runtime-source.js";
 import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
@@ -37,6 +38,7 @@ export class ApplicationExecutionScope {
   readonly agentExecution: ApplicationAgentExecution;
   readonly teamExecution: ApplicationTeamExecution;
   readonly streaming: ApplicationExecutionStreaming;
+  readonly history: ApplicationAgentConversationHistory;
   readonly artifacts: ApplicationPublishedArtifactAccess;
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
@@ -61,6 +63,13 @@ export class ApplicationExecutionScope {
       postAgentInput: (runId, message) => this.postAgentInput(runId, message),
       // The scope is the owner of its applications' runs: its Stop is the owner's (the app's host routes here).
       terminateAgentRun: (runId) => this.access.agentRuns.terminateAgentRunAsOwner(runId),
+      restoreAgentRun: async (runId) => {
+        if (this.access.agentRunReads.getActiveRun(runId)) return;
+        this.assertAcceptingRuns();
+        await this.access.agentRuns.restoreAgentRun(runId);
+      },
+      prepareIdleShutdown: (runId) => this.access.agentRuns.prepareIdleShutdownAsOwner(runId),
+      interruptAgentRun: async (runId) => { await this.access.agentRunReads.getActiveRun(runId)?.interrupt(null); },
       observeAgentRunLifecycle: (runId, listener) =>
         this.access.agentRuns.observeAgentRunLifecycle(runId, listener),
     });
@@ -79,6 +88,16 @@ export class ApplicationExecutionScope {
         this.postTeamInput(teamRunId, message, targetAgentRunId),
       terminateTeamRun: (teamRunId) =>
         this.access.teamRuns.terminateTeamRunAsOwner(teamRunId),
+      restoreTeamRunForInput: async (teamRunId) => {
+        if (this.access.teamRunReads.getActiveTeamRun(teamRunId)) return;
+        this.assertAcceptingRuns();
+        const restored = await this.access.teamRuns.restoreForInput(teamRunId);
+        if ("accepted" in restored) throw new Error(restored.message);
+      },
+      prepareIdleShutdown: (teamRunId) => this.access.teamRuns.prepareIdleShutdownAsOwner(teamRunId),
+      interruptTeamMember: async (teamRunId, memberRunId) => {
+        await this.access.teamRunReads.getActiveTeamRun(teamRunId)?.executeAgentCommand(memberRunId, { kind: "interrupt" });
+      },
       observeTeamRunLifecycle: (teamRunId, listener) =>
         this.access.teamRuns.observeTeamRunLifecycle(teamRunId, listener),
       requireLiveTeamMember: async (identity) => {
@@ -98,6 +117,11 @@ export class ApplicationExecutionScope {
     });
     this.streaming = Object.freeze<ApplicationExecutionStreaming>({
       attach: (descriptor, listener) => streamSource.attach(descriptor, listener),
+    });
+    this.history = Object.freeze<ApplicationAgentConversationHistory>({
+      agentRunHistory: (runId, page) => this.access.runViews.agentViews.getHistory(runId, page),
+      teamMemberHistory: (teamRunId, memberRunId, page) =>
+        this.access.runViews.teamMemberViews.getHistory(teamRunId, memberRunId, page),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>

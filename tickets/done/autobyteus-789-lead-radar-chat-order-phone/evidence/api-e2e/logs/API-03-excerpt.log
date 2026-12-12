@@ -1,0 +1,30 @@
+API-03 Sat Dec 12 17:24:09 CET 2026 8449f8823e env -i PATH=... HOME=/private/tmp/api789/all/home TMPDIR=/private/tmp/api789/all/tmp pnpm test:e2e; 17:24  up 10 days, 23:48, 9 users, load averages: 16.39 46.38 54.59
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ test:e2e /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 47241ms
+ ✓ tests/e2e/applications/application-agent-conversation.e2e.test.ts (8 tests) 27932ms
+     ✓ CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error  1572ms
+     ✓ CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED  1185ms
+     ✓ CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused  4063ms
+     ✓ CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory  2402ms
+     ✓ CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it  12640ms
+     ✓ CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run  2534ms
+ ✓ tests/e2e/applications/application-listing-lifecycle.e2e.test.ts (10 tests) 109002ms
+ ✓ tests/e2e/applications/application-launch-settings.e2e.test.ts (6 tests) 64315ms
+ ✓ tests/e2e/applications/application-run-deletion.e2e.test.ts (4 tests) 24654ms
+ ✓ tests/e2e/applications/application-run-control.e2e.test.ts (6 tests) 17761ms
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 17654ms
+ ✓ tests/e2e/applications/application-runs-outside-collaboration.e2e.test.ts (4 tests) 32199ms
+ ✓ tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 28279ms
+ ✓ tests/e2e/applications/application-listing.e2e.test.ts (9 tests) 9528ms
+ ✓ tests/e2e/applications/application-run-request.e2e.test.ts (1 test) 6527ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 2866ms
+ ✓ tests/e2e/applications/application-removed-never-started-restart.e2e.test.ts (1 test) 7008ms
+
+ Test Files  156 passed | 200 skipped (356)
+      Tests  713 passed | 979 skipped (1692)
+   Start at  17:24:15
+   Duration  2439.14s (transform 30.18s, setup 16.63s, import 721.48s, tests 1660.29s, environment 20ms)
+
+exit 0 Sat Dec 12 18:04:55 CET 2026

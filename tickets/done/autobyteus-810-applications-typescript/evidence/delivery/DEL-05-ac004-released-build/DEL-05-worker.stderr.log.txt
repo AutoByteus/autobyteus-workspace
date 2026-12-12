@@ -1,0 +1,7 @@
+# copy of /private/tmp/del810/ac004/starter/ts-journey/.autobyteus/dev/data/applications/ts-journey/logs/worker.stderr.log after the quote call (AC-004)
+Application backend request invokeApplicationCommand failed:
+Error: Price service refused 11 x widget for key <redacted-secret>
+    at priceFor (/private/tmp/del810/ac004/starter/ts-journey/src/backend/pricing.ts:6:11)
+    at quote (/private/tmp/del810/ac004/starter/ts-journey/src/backend/index.ts:18:23)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Interface.<anonymous> (file:///private/tmp/del810/ac004/app/AutoByteus.app/Contents/Resources/server/dist/application-engine/worker/application-worker-entry.js:78:42)

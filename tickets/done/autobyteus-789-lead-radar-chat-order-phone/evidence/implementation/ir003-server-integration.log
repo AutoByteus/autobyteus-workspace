@@ -1,0 +1,18 @@
+# IMP-16 test:integration:prepare + test:integration (env -i), IR-003 working tree on 4e64142ecb, load at start: { 63.21 56.27 54.47 }
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/applications/brief-studio/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-lead-radar/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+[22m[39mSEND_MESSAGE command not accepted for agent run agent-e2e: [ACTIVATION_FAILED] Failed to prepare agent run 'agent-e2e'.
+[22m[39mINTERRUPT_GENERATION rejected for agent run agent-interrupt-ack: [RUNTIME_COMMAND_FAILED] The provider could not interrupt the turn.
+[31m     [31m×[31m transports a canonical provider error through standalone, Team admission, and application projections (the Team view leaves it to the member)[39m[32m 8[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts[2m > [22mAgentRun-owned Team segment lifecycle[2m > [22mtransports a canonical provider error through standalone, Team admission, and application projections (the Team view leaves it to the member)
+[31m[1mAssertionError[22m: expected null to deeply equal { type: 'ERROR', …(1) }[39m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m101 passed[39m[22m[2m | [22m[33m21 skipped[39m[90m (123)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m599 passed[39m[22m[2m | [22m[33m72 skipped[39m[90m (672)[39m
+[2m   Duration [22m 201.01s[2m (transform 12.31s, setup 4.26s, import 86.89s, tests 98.31s, environment 7ms)[22m
+
+# Follow-up: team-agent-segment-admission asserted a raw team ERROR projects to the app's ERROR (old rule); updated to contract A (raw errors not projected; null). Rerun of that file under env -i:
+#   Test Files 1 passed (1); Tests 11 passed (11). The edited app WS integration test passed in the whole run above.

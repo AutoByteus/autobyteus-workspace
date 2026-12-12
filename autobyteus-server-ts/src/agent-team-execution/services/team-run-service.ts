@@ -1,3 +1,4 @@
+import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { TeamRunCopiedFrom } from "../domain/team-run-execution-tree.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
@@ -320,6 +321,19 @@ export class TeamRunService {
     const success = await this.manager.terminateTeamRun(teamRunId);
     if (success) await this.catalog.recordTeamRunTerminated({ teamRunId });
     return success;
+  }
+  /** The owner's idle shutdown (autobyteus-789): the root's all-or-nothing quiet preparation; recorded as the owner's Stop. */
+  async prepareIdleShutdownAsOwner(teamRunId: string): Promise<RunIdleShutdownPreparation> {
+    const normalized = required(teamRunId, "teamRunId");
+    const root = this.getActiveTeamRun(normalized);
+    if (!root) return { kind: "not_active" };
+    const prepared = await root.tryPrepareShutdownIfQuiet();
+    if (!prepared) return { kind: "not_quiet" };
+    return { kind: "prepared", cancel: () => prepared.cancel(), finish: async () => {
+      const result = await prepared.finish();
+      if (result.accepted) await this.catalog.recordTeamRunTerminated({ teamRunId: normalized });
+      return result.accepted;
+    } };
   }
   /** DS-5 (contract T-1, `model.py` `stop`; CR-461-001): as `AgentRunService.stopForTaskClosure`, for a team run. */
   async stopForTaskClosure(teamRunId: string, stillClosed: () => boolean): Promise<"stopped" | "kept_open" | "not_stopped"> {

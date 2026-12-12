@@ -113,6 +113,8 @@ export type ApplicationWorkerContextCapabilityInput =
       input: { subscriptionId: string; reason: "UNSUBSCRIBED" | "ABORTED" };
     }
   | { capability: "agentExecution"; operation: "terminate"; input: { bindingId: string } }
+  | { capability: "agentExecution"; operation: "reopen"; input: { bindingId: string } }
+  | { capability: "agentExecution"; operation: "shutDownIfIdle"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "delete"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "get"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "list"; input: ApplicationAgentBindingListFilter | null }

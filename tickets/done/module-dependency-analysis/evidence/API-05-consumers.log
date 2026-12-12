@@ -1,0 +1,74 @@
+# check API-05: product change
+# command: git show 10898b3806 --stat -p && git diff --name-only 10898b3806^ 10898b3806 && git grep -n "@autobyteus/application-sdk-contracts" HEAD -- autobyteus-server-ts/package.json $(git diff --name-only 10898b3806^ 10898b3806) && git diff --exit-code 10898b3806 HEAD -- autobyteus-server-ts autobyteus-application-sdk-contracts
+# cwd: /home/autobyteus/workspace/.codex/worktrees/module-dependency-analysis
+# commit: 972ad19e5c (docs(autobyteus-98): keep hosted proof with Delivery before merge (DEC); origin/personal = a8d348cd22
+# environment: linux aarch64 (root), node v22.23.5, pnpm 10.28.2, offline; date 2026-12-12T14:59:11Z
+
+commit 10898b3806e46f59444386035b0dc2948b8b6d63
+Author: AutoByteus Delivery Engineer <delivery-engineer@autobyteus.local>
+Date:   Sat Dec 12 13:42:50 2026 +0000
+
+    refactor(autobyteus-98): import ApplicationExecutionContext from the SDK contracts (Round 1)
+
+    Three type-only imports in autobyteus-server-ts/src named the SDK type through the
+    application-orchestration re-export, which made agent-collaboration, agent-tools and
+    services point at application-orchestration for a type that package owns elsewhere.
+    They now import it from @autobyteus/application-sdk-contracts, as run-history already
+    does. Only the module specifier of each import type changes; the re-export in
+    application-orchestration/domain/models.ts stays, so nothing else moves.
+
+    pnpm check:module-cycles --base HEAD^ on this commit: server depth 1 pairs 79 -> 77
+    (overall 97 -> 95); depth 2 and 3 unchanged.
+
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../execution/backends/configured-agent-execution-handle.ts             | 2 +-
+ autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts      | 2 +-
+ .../src/services/published-artifacts/published-artifact-publisher.ts    | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+index 63eb7e35b8..223f95d627 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+@@ -2,7 +2,7 @@ import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execu
+ import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
+ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+ import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+-import type { ApplicationExecutionContext } from "../../../application-orchestration/domain/models.js";
++import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+ import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
+ import { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config.js";
+ import type { AgentRun } from "../../../agent-execution/domain/agent-run.js";
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
+index f810a64005..7f31c2b64a 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
+@@ -1,6 +1,6 @@
+ import type { AgentRunMessageSenderContext } from "../../agent-communication/domain/agent-run-message-sender.js";
+ import type { RuntimeAgentToolExposure } from "../../agent-execution/shared/runtime-agent-tool-exposure.js";
+-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
++import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+ import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
+ import type {
+   PublishedArtifactPublisher,
+diff --git a/autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts b/autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts
+index 77d3275595..601be37c98 100644
+--- a/autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts
++++ b/autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts
+@@ -1,4 +1,4 @@
+-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
++import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+ import type { PublishArtifactsToolArtifactInput } from "./published-artifact-tool-contract.js";
+ import type {
+   PublishedArtifactSummary,
+autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts
+autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts
+autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts
+HEAD:autobyteus-server-ts/package.json:15:    "prepare:shared": "pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build",
+HEAD:autobyteus-server-ts/package.json:38:    "@autobyteus/application-sdk-contracts": "workspace:*",
+HEAD:autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:5:import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+HEAD:autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session.ts:3:import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+HEAD:autobyteus-server-ts/src/services/published-artifacts/published-artifact-publisher.ts:1:import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
+
+# exit 0; elapsed 0.1 s

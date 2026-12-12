@@ -27,6 +27,14 @@ type ExactApplicationAgentStreamEvent = Assert<Equal<
   | { type: 'TURN_COMPLETED' }
   | { type: 'TURN_INTERRUPTED' }
   | { type: 'ERROR'; message: string }
+  | { type: 'TOOL_STARTED'; invocationId: string; toolName: string; arguments: Record<string, unknown> | null }
+  | {
+    type: 'TOOL_FINISHED';
+    invocationId: string;
+    toolName: string;
+    outcome: 'SUCCEEDED' | 'FAILED' | 'INTERRUPTED' | 'DENIED';
+    error: string | null;
+  }
 >>;
 type ApplicationAgentProducerIsRequired = Assert<Equal<
   Extract<ApplicationAgentEvent['producer'], null>,

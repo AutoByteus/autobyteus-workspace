@@ -1,0 +1,12 @@
+{
+  "step": "API-11 phone-probe.sh --cases=MSP-84..88, 927801d105, macOS arm64",
+  "startedAt": "2026-12-12T17:21:14.312Z",
+  "cases": {
+    "MSP-84": "Pass",
+    "MSP-85": "Pass",
+    "MSP-86": "Pass",
+    "MSP-87": "Pass",
+    "MSP-88": "Pass"
+  },
+  "unknownBrowserErrors": 0
+}

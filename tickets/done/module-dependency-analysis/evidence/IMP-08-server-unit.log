@@ -1,0 +1,61 @@
+# check IMP-08: the whole server unit suite (tests/unit, tests/app-data-migrations, tests/architecture, tests/agent-work-journal; integration tests excluded)
+# command: cd autobyteus-server-ts && env -i PATH=$PATH HOME=<new temp dir> TMPDIR=/tmp pnpm exec vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts" --no-watch --testTimeout=180000 --hookTimeout=180000
+# commit: 10898b3806 (Round 1); environment: linux (root), node v22.23.5; date 2026-12-12T14:20Z; the full log (about 17,000 lines) stays outside the repository; this file is the excerpt
+# look for: "Test Files  6 failed | 1228 passed | 5 skipped (1239)" and "Tests  11 failed | 10557 passed | 15 skipped (10583)"; the eleven failures are environment-bound (classified below) and none involves ApplicationExecutionContext
+
+ Test Files  6 failed | 1228 passed | 5 skipped (1239)
+      Tests  11 failed | 10557 passed | 15 skipped (10583)
+   Duration  1359.71s (transform 39.81s, setup 64.44s, import 759.29s, tests 322.44s, environment 2.51s)
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a plain computer: the pinned desktop image, the screen port, the Chromium switch only, no pairing; ready when Chromium answers (UC-001)
+ FAIL  tests/unit/computers/computer-manager.test.ts > ComputerManager.create > refuses shared folders and packages that reach the user's home, credentials or app data
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts > a file that does not import the in-process server helper > keeps the default hook timeout
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+vitest exit code of the whole run: 1
+# Classification of the 11 failures (environment-bound; none of these tests reaches the three changed files' behavior):
+#  - unreadable-package-root.test.ts x2 and app-config.test.ts x1: rely on file permissions the root user ignores (a chmod'ed folder or read-only file is still readable and writable).
+#  - private-network-resolver.test.ts x2 (NAS-08): the environmental failure seen on earlier tickets in this environment.
+#  - computer-manager.test.ts x2: the shared-folder allow-list is the macOS one ("/Users, /Volumes, /private"); on Linux it is empty (received "...computers can share: .").
+#  - user-file-routes.test.ts x3 (F3, F10, F11 "same-size, same-mtime rewrite gets a new ETag"): timing flake (two writes in one millisecond give the same ETag). Different tests fail on each run: in the whole run F3, F10, F11; alone twice: once 3 failed and 22 passed of 25 together with the hook-timeout file, once only F13 failed (1 failed, 23 passed of 24); the failing assertion is always "expected '"25-<mtime>-<ctime>-3…' not to be '…'".
+#  - in-process-server-hook-timeout-default.test.ts x1: asserts the default hook timeout (10000) so it cannot pass with the --hookTimeout=180000 flag of the whole run (received 180000); alone without flags: "Test Files 1 passed (1)", "Tests 1 passed (1)".
+#
+# Baseline for the environment-bound files: the same four files (unreadable-package-root, computer-manager, app-config, private-network-resolver) run with the three Round 1 files restored to their base text
+# (git checkout 1498f18f65 -- <three files>; restored afterwards, the worktree equals HEAD) fail identically, 7 tests:
+#   tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+#   tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+#   tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a plain computer: the pinned desktop image, the screen port, the Chromium switch only, no pairing; ready when Chromium answers (UC-001)
+#   tests/unit/computers/computer-manager.test.ts > ComputerManager.create > refuses shared folders and packages that reach the user's home, credentials or app data
+#   tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+#   tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+#   tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+# Named evidence for UC-010 to UC-012 and the architecture rules, from the same run (file, tests, result):
+#   ✓ tests/architecture/application-framework-boundaries.test.ts (26 tests)
+#   ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests)
+#   ✓ tests/unit/agent-collaboration/configured-agent-execution-handle.test.ts (44 tests)
+#   ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts (18 tests)
+#   ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts (14 tests)
+#   ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests)
+#   ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests)
+#   ✓ tests/architecture/node-access-boundaries.test.ts (4 tests)
+#   ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests)
+#   ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests)
+#   ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests)
+#   ✓ tests/architecture/user-file-replies.test.ts (3 tests)
+#   ✓ tests/architecture/projects-boundaries.test.ts (4 tests)
+#   ✓ tests/architecture/server-package-contents.test.ts (5 tests)
+#   ✓ tests/architecture/application-database-opens.test.ts (2 tests)
+#   ✓ tests/architecture/application-computers-dependency-rules.test.ts (3 tests)
+#   ✓ tests/architecture/tracked-imports.test.ts (2 tests)
+#   ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test)
+#   ✓ tests/architecture/person-profile-boundaries.test.ts (2 tests)
+#   ✓ tests/architecture/studio-start-declares-mcp-startup-load.test.ts (2 tests)
+#   ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test)

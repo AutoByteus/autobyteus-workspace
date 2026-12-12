@@ -1,0 +1,16 @@
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1797068463499,"pid":67182,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:61555"}
+{"level":30,"time":1797068463500,"pid":67182,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:47911"}
+Standalone application ready: http://127.0.0.1:47911
+Application source changed: src/backend/index.ts
+Using AutoByteus 1.5.16-beta.5 at /tmp/ab810/engine/AutoByteus.app
+AgentFactory (Singleton) initialized.
+Platform detection: Windows=false
+App root directory: /private/tmp/ab810/engine/AutoByteus.app/Contents/Resources/server
+App data directory: /private/tmp/ab810/ts-probe/.autobyteus/dev/data
+Config file path: /private/tmp/ab810/ts-probe/.autobyteus/dev/data/.env
+Loading environment from: /private/tmp/ab810/ts-probe/.autobyteus/dev/data/.env
+◇ injected env (0) from .autobyteus/dev/data/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully

@@ -47,7 +47,7 @@ const RowsStub = defineComponent({
 });
 const SheetStub = defineComponent({
   name: 'MobileChoiceSheet',
-  props: ['modelValue', 'label', 'items', 'disabled', 'selectedLabel', 'testId', 'itemNoun'],
+  props: ['modelValue', 'label', 'items', 'disabled', 'selectedLabel', 'testId', 'itemNoun', 'help', 'error', 'sheetNote'],
   emits: ['update:modelValue', 'open'],
   setup(props, { slots }) {
     return () => h('div', { 'data-testid': props.testId, 'data-value': props.modelValue, 'data-label': props.selectedLabel }, slots.footer?.());
@@ -103,10 +103,13 @@ describe('MobileApplicationConfigure', () => {
     expect(heading.text()).toContain('Week Writer');
     expect(wrapper.get('[data-testid="rows"]').attributes()).toMatchObject({ 'data-runtime': 'codex_app_server', 'data-model': 'gpt-5.6-luna' });
     expect(wrapper.get('[data-testid="mobile-application-folder-writer"]').attributes('data-label')).toBe('Default folder');
-    expect(wrapper.get('[data-testid="mobile-application-key-state-apiKey"]').text()).toBe('Can’t be saved right now');
+    expect(wrapper.get('[data-testid="mobile-application-setting-apiKey-value"]').text()).toBe('Can’t be saved right now');
     expect(wrapper.find('[data-testid="mobile-application-setting-apiKey"] input').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="mobile-application-setting-apiKey-toggle"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-value"]').text()).toBe('Ryan');
     expect(wrapper.get('[data-testid="mobile-application-configure-computer-note"]').text()).toBe('Keys change in AutoByteus on your computer.');
-    expect(wrapper.get('[data-testid="mobile-application-configure-save"]').attributes('disabled')).toBeDefined();
+    // autobyteus-789 (DC-P05): no Save until something changes.
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
     expect(mocks.workspaces.refresh).toHaveBeenCalled();
   });
 
@@ -170,12 +173,41 @@ describe('MobileApplicationConfigure', () => {
     await flushPromises();
     expect(wrapper.emitted('saved')).toHaveLength(1);
 
-    mocks.setup.saveAll = vi.fn(async () => { mocks.setup.saveErrors.writer = 'That model is not offered here.'; mocks.setup.configuration.saveError = 'Your name is too long.'; return false; });
+    // The node refuses the settings' save as a whole: its reason shows at the first changed setting (DC-P04).
+    mocks.setup.configuration.drafts.disclosureName = { kind: 'text', value: 'Ryan Hart' };
+    mocks.setup.saveAll = vi.fn(async () => { mocks.setup.saveErrors.writer = 'That model is not offered here.'; mocks.setup.configuration.saveError = 'The node could not save this setting: its disk is full.'; return false; });
     await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
     await flushPromises();
     expect(wrapper.emitted('saved')).toHaveLength(1);
     expect(wrapper.get('[data-testid="mobile-application-slot-error-writer"]').text()).toBe('That model is not offered here.');
-    expect(wrapper.get('[data-testid="mobile-application-settings-error"]').text()).toBe('Your name is too long.');
+    expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-error"]').text()).toBe('The node could not save this setting: its disk is full.');
+    expect(wrapper.find('[data-testid="mobile-application-setting-apiKey-error"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="mobile-application-configure-save"]').attributes('disabled')).toBeUndefined();
+
+    // A rule the setting breaks shows under it before any save.
+    mocks.setup.configuration.saveError = null;
+    mocks.setup.configuration.fieldIssues = { disclosureName: 'This is required.' };
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-error"]').text()).toBe('This is required.');
+  });
+
+  it('Save shows only after a change, and "Saving…" with the rows waiting while it saves', async () => {
+    let finish: (saved: boolean) => void = () => undefined;
+    mocks.setup.saveAll = vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; }));
+    const wrapper = mountConfigure();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
+    mocks.setup.configuration.dirty = true;
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-configure-running-note"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    expect(wrapper.get('[data-testid="mobile-application-configure-save"]').text()).toBe('Saving…');
+    expect(wrapper.get('[data-testid="mobile-application-configure-save"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-toggle"]').attributes('disabled')).toBeDefined();
+    mocks.setup.configuration.dirty = false;
+    finish(true);
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
   });
 });

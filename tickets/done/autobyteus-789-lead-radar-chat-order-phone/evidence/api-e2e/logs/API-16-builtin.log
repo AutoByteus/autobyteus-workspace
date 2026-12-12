@@ -1,0 +1,55 @@
+Case API-16-builtin | 2026-12-12 | macOS arm64, Node 22 | AB 3be7e2db06, LR f8313b9 | api-16-apps-fresh-start.sh (see API-16 Cases)
+[api-16] Sat Dec 12 17:21:06 CET 2026 AutoByteus /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e commit 3be7e2db06
+[api-16] == brief-studio build
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> @autobyteus-example/brief-studio-authoring@ build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/brief-studio
+> autobyteus-app pack
+
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/brief-studio/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/brief-studio/dist/importable-package/applications/brief-studio
+[api-16] == brief-studio validate
+
+> @autobyteus-example/brief-studio-authoring@ validate /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/brief-studio
+> autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts
+
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:65165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/brief-studio/dist/importable-package
+[api-16] == socratic-math-teacher build
+
+> @autobyteus-example/socratic-math-teacher-authoring@ build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/socratic-math-teacher
+> autobyteus-app pack
+
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/socratic-math-teacher/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/socratic-math-teacher/dist/importable-package/applications/socratic-math-teacher
+[api-16] == socratic-math-teacher validate
+
+> @autobyteus-example/socratic-math-teacher-authoring@ validate /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/socratic-math-teacher
+> autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts
+
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:65588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/socratic-math-teacher/dist/importable-package
+[api-16] == computer-desk build
+
+> @autobyteus-example/computer-desk-authoring@ build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/computer-desk
+> autobyteus-app pack
+
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/computer-desk/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/computer-desk/dist/importable-package/applications/computer-desk
+[api-16] == computer-desk validate
+
+> @autobyteus-example/computer-desk-authoring@ validate /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/computer-desk
+> autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts
+
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:66302) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/applications/computer-desk/dist/importable-package
+[api-16] exit 0 Sat Dec 12 17:21:15 CET 2026

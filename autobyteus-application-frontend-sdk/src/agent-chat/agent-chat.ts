@@ -1,0 +1,295 @@
+import type { ApplicationAgentTargetAddress } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentConnection } from "../application-agent-connection.js";
+import type { ApplicationClient } from "../application-client.js";
+import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
+import {
+  AgentChatModel,
+  defaultErrorDescription,
+  historyToItems,
+  type AgentChatErrorDescription,
+  type AgentChatStep,
+} from "./agent-chat-model.js";
+import { ensureAgentChatStyles } from "./agent-chat-styles.js";
+import { createAgentChatView, type AgentChatView } from "./agent-chat-view.js";
+
+/** One agent conversation the panel shows, and how the app sends to it and stops it. */
+export type AgentChatConversation = {
+  address: ApplicationAgentTargetAddress;
+  /** Sends a message. Default: `agentCommunication.reopen(address)`, connect, then the connection's `sendInput`. */
+  send?: (text: string) => Promise<void>;
+  /** Stops the agent's current turn. Default: `agentCommunication.interrupt(address)`. */
+  stop?: () => Promise<void>;
+  /** A step's words for a tool call. Default: the tool's name. */
+  describeStep?: (step: AgentChatStep) => string;
+  /** How a person's stored message shows (`isFirst`: the conversation's first). Default: its text. */
+  presentUserMessage?: (message: { text: string; isFirst: boolean }) => string;
+  /**
+   * The error box's title and reason for a refused send (`during: "send"`) or a failed turn (`"turn"`). Default:
+   * "The agent couldn't start" / "The agent couldn't finish", with the node's reason.
+   */
+  describeError?: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
+};
+
+export type AgentChatOptions = {
+  client: ApplicationClient;
+  /** The agent's name, in the header and the empty state. */
+  agentName: string;
+  /** One line under the name: what this conversation is about. */
+  subtitle?: string;
+  placeholder?: string;
+  /** Up to four messages offered in an empty conversation; a tap sends one. */
+  suggestions?: string[];
+  /** Default "Chat with the agent". */
+  launcherLabel?: string;
+  /** The empty conversation's title (default "Ask <agentName>") and line under it. */
+  emptyTitle?: string;
+  emptyText?: string;
+  /** Wide pages: the app's element that makes room for the docked panel (it gets `abc-room` while the panel is open). */
+  roomFor?: HTMLElement;
+  conversation: AgentChatConversation | null;
+};
+
+export type AgentChatHandle = {
+  open(): void;
+  close(): void;
+  isOpen(): boolean;
+  showLauncher(shown: boolean): void;
+  setSubtitle(text: string): void;
+  /** Shows another conversation (or none: the empty state, and a message goes to `send` of the next one set). */
+  setConversation(conversation: AgentChatConversation | null): void;
+  /** A line from the app in the chat (e.g. "2 new leads added" with Show); the page's own, not stored. */
+  addNote(note: { text: string; action?: { label: string; run: () => void } }): void;
+  dispose(): void;
+};
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/**
+ * `@autobyteus/application-frontend-sdk/agent-chat` (autobyteus-789 DS-F4): a ready-made chat with one of the app's agent
+ * conversations. It shows the stored conversation, goes live when the conversation is open, settles every turn from the
+ * stored history (so events missed before it connected never leave it wrong), and sends and stops through the app's
+ * handlers or the framework's defaults. It adds its one style element to the page the first time it mounts.
+ */
+export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
+  const doc = document;
+  ensureAgentChatStyles(doc);
+  const agent = options.client.agentCommunication;
+  let conversation: AgentChatConversation | null = null;
+  let model = new AgentChatModel(presentersOf(null));
+  let generation = 0;
+  let connection: ApplicationAgentConnection | null = null;
+  let releaseConnection: Array<() => void> = [];
+  let loaded = false;
+  let loadError: string | null = null;
+  let earlier: string | null = null;
+  let loadingEarlier = false;
+  let ended = true;
+  let stopRequested = false;
+  let disposed = false;
+
+  const view: AgentChatView = createAgentChatView(doc, {
+    ...options,
+    onSubmit: (text) => { void sendText(text); },
+    onStop: () => { void stop(); },
+    onRetry: (text) => { void sendText(text); },
+    onReload: () => { if (conversation) void load(conversation); },
+    onNearTop: () => { void loadEarlier(); },
+  });
+  const draw = (follow = true): void => {
+    if (disposed) return;
+    view.draw({
+      items: model.items, working: model.working, loaded: loaded || !conversation, loadError,
+      loadingEarlier, currentStep: model.currentStep(),
+    }, follow);
+  };
+
+  function presentersOf(current: AgentChatConversation | null) {
+    return {
+      describeStep: current?.describeStep ?? ((step: AgentChatStep) => step.toolName),
+      presentUserMessage: current?.presentUserMessage ?? ((message: { text: string }) => message.text),
+      describeError: current?.describeError ?? defaultErrorDescription,
+    };
+  }
+
+  const disconnect = (): void => {
+    for (const release of releaseConnection.splice(0)) release();
+    connection?.close();
+    connection = null;
+  };
+
+  /**
+   * Re-reads the newest page; the stored history replaces the live turns up to now. Earlier pages already shown stay.
+   * `catchUp` (the connection just became ready, or there is none): the page's working fact is the truth.
+   */
+  const settle = async (catchUp = false): Promise<void> => {
+    const current = conversation;
+    const mine = generation;
+    if (!current) return;
+    const settledTurn = model.turn;
+    try {
+      const page = await agent.readConversation(current.address);
+      if (mine !== generation) return;
+      const ids = new Set(page.entries.map((entry) => entry.entryId));
+      const older = page.earlier === null ? [] : model.items.filter((item) => item.from === "history" && !ids.has(item.id));
+      model.settle(page.entries, page.earlier === null, settledTurn, older);
+      if (older.length === 0) earlier = page.earlier;
+      ended = page.ended;
+      if (catchUp || !connection) {
+        model.working = page.working;
+        if (!page.working) model.endTurn();
+      }
+    } catch {
+      // The live view stays; the next settle reads it again.
+    }
+    draw();
+  };
+
+  const connect = async (): Promise<void> => {
+    const current = conversation;
+    const mine = generation;
+    if (!current || (connection && connection.state !== "closed")) { await connection?.ready; return; }
+    const next = agent.connect(current.address);
+    connection = next;
+    releaseConnection = [
+      next.onEvent((event) => {
+        if (mine !== generation) return;
+        if (event.event.type === "TURN_INTERRUPTED") stopRequested = false;
+        if (model.apply(event.event) === "turn_ended") {
+          if (event.event.type === "TURN_COMPLETED") view.markUnseen();
+          void settle();
+        }
+        draw();
+      }),
+      next.onClose((close) => {
+        if (mine !== generation || connection !== next) return;
+        connection = null;
+        if (close.reason === "BINDING_ENDED") {
+          ended = true;
+          if (model.working) model.endTurn();
+          if (stopRequested) { stopRequested = false; model.addLocal({ kind: "stopped" }); }
+          void settle();
+        }
+        draw();
+      }),
+    ];
+    await next.ready;
+    if (mine === generation) void settle(true); // catch-up: what happened before the connection was ready
+  };
+
+  const load = async (current: AgentChatConversation): Promise<void> => {
+    const mine = generation;
+    loaded = false;
+    loadError = null;
+    draw();
+    try {
+      const page = await agent.readConversation(current.address);
+      if (mine !== generation) return;
+      model.items = historyToItems(page.entries, presentersOf(current), page.earlier === null);
+      model.working = page.working;
+      earlier = page.earlier;
+      ended = page.ended;
+      loaded = true;
+      draw();
+      if (!ended) await connect().catch(() => undefined);
+    } catch (error) {
+      if (mine !== generation) return;
+      loadError = messageOf(error);
+      draw();
+    }
+  };
+
+  async function loadEarlier(): Promise<void> {
+    const current = conversation;
+    const mine = generation;
+    if (!current || !earlier || loadingEarlier) return;
+    loadingEarlier = true;
+    draw(false);
+    try {
+      const page = await agent.readConversation(current.address, { before: earlier });
+      if (mine !== generation) return;
+      model.prependHistory(historyToItems(page.entries, presentersOf(current), page.earlier === null));
+      earlier = page.earlier;
+    } catch (error) {
+      if (mine === generation && (error as { code?: unknown }).code === CONVERSATION_PAGE_EXPIRED) {
+        earlier = null;
+        void load(current);
+      }
+    } finally {
+      if (mine === generation) { loadingEarlier = false; draw(false); }
+    }
+  }
+
+  const defaultSend = async (current: AgentChatConversation, text: string): Promise<void> => {
+    await agent.reopen(current.address);
+    await connect();
+    await connection!.sendInput({ text });
+  };
+
+  async function sendText(text: string): Promise<void> {
+    const current = conversation;
+    const mine = generation;
+    if (!current) return;
+    const pending = model.addPendingMessage(text);
+    draw();
+    try {
+      if (current.send) await current.send(text);
+      else await defaultSend(current, text);
+      if (mine !== generation) return;
+      ended = false;
+      model.working = true;
+      draw();
+      if (current.send) await connect().catch(() => undefined);
+    } catch (error) {
+      if (mine !== generation) return;
+      model.remove(pending);
+      model.addLocal({ kind: "error", ...presentersOf(current).describeError({ message: messageOf(error), during: "send" }), retry: text });
+      view.restoreInput(text);
+    }
+    draw();
+  }
+
+  async function stop(): Promise<void> {
+    const current = conversation;
+    if (!current) return;
+    stopRequested = true;
+    try {
+      await (current.stop ? current.stop() : agent.interrupt(current.address));
+    } catch (error) {
+      stopRequested = false;
+      model.addLocal({ kind: "error", title: "The agent couldn't be stopped", reason: messageOf(error), retry: null });
+      draw();
+    }
+  }
+
+  const setConversation = (next: AgentChatConversation | null): void => {
+    generation += 1;
+    disconnect();
+    conversation = next;
+    model = new AgentChatModel(presentersOf(next));
+    earlier = null;
+    loadingEarlier = false;
+    stopRequested = false;
+    ended = true;
+    loadError = null;
+    view.resetSteps();
+    if (next) void load(next);
+    else { loaded = true; draw(); }
+  };
+
+  setConversation(options.conversation);
+  return {
+    open: () => view.open(),
+    close: () => view.close(),
+    isOpen: () => view.isOpen(),
+    showLauncher: (shown) => view.showLauncher(shown),
+    setSubtitle: (text) => view.setSubtitle(text),
+    setConversation,
+    addNote: (note) => { model.addLocal({ kind: "note", text: note.text, action: note.action ?? null }); draw(); },
+    dispose: () => {
+      disposed = true;
+      generation += 1;
+      disconnect();
+      view.dispose();
+    },
+  };
+}

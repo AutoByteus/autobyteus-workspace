@@ -5,7 +5,7 @@ Developer tooling for building custom AutoByteus application packages.
 ## Prerequisites
 
 - Node.js 22 or later.
-- An AutoByteus installation for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [AutoByteus releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one (below). `pack` and `validate --target package` need none; `dev --host studio` needs a running AutoByteus.
+- An AutoByteus installation for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [AutoByteus releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one (below). `typecheck`, `pack`, `release` and `validate --target package` need none; `dev --host studio` needs a running AutoByteus.
 - When the engine is a built `autobyteus-server-ts` folder, it runs on your own Node: use Node.js ≥ 22.16 for it. From 22.16 an application's storage databases wait up to 5 s for another process's lock; earlier 22.x releases ignore that wait, so a running host and `config` would refuse each other's writes as busy. An installed AutoByteus brings its own runtime.
 
 ## Quickstart
@@ -14,9 +14,12 @@ Developer tooling for building custom AutoByteus application packages.
 pnpm dlx --package @autobyteus/application-devkit autobyteus-app create my-app --id my-app --name "My App"
 cd my-app
 pnpm install
-pnpm build      # pack: no AutoByteus installation needed
+pnpm typecheck  # type-checks the page and the backend
+pnpm test       # runs the backend handler tests (vitest)
+pnpm build      # type-check, then pack: no AutoByteus installation needed
 pnpm validate   # runs the engine check in your AutoByteus installation
-pnpm dev        # standalone host in your AutoByteus installation's engine
+pnpm dev        # standalone host in your AutoByteus installation's engine; type errors show beside the reload
+pnpm release    # writes dist/<app-id>-<version>.tar.gz to share and prints its listing entry
 ```
 
 With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-app --id my-app --name "My App"`, then `npm install` and `npm run build`.
@@ -25,15 +28,19 @@ With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my
 
 The starter has a `.gitignore` and a `pnpm-workspace.yaml` that approves esbuild's install script; pnpm 11 and later fail `pnpm install` without that approval (pnpm 10 only warns). Keep the file; npm ignores it.
 
+The devkit config is `autobyteus-app.config.ts` (the starter's) or `autobyteus-app.config.mjs`; a project with both is refused.
+
 The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Install `dist/importable-package` in AutoByteus (Applications page → Install from file or folder → From a folder).
 
 ## Commands
 
 - `autobyteus-app create <dir> --id <local-id> --name <name>` creates the canonical starter.
   Local application ids must start with a letter or number and contain only letters, numbers, underscores, or hyphens.
-- `autobyteus-app pack [--project-root <path>] [--out <path>]` builds `dist/importable-package`. It needs no AutoByteus installation.
+- `autobyteus-app typecheck [--project-root <path>]` refreshes the application declarations (`.autobyteus/types/application-declarations.d.ts`, from `application.json`'s `agentTools` and `configurationFields`), then runs the project's own TypeScript, `tsc -b`, over its `tsconfig.json`. Errors name the file and line; any error exits 1. It refuses a project without a `tsconfig.json` or without TypeScript installed.
+- `autobyteus-app pack [--project-root <path>] [--out <path>] [--source-maps]` type-checks the project as `typecheck` does when it has a `tsconfig.json` (a project without one packs as before), then builds `dist/importable-package`. A package carries no source maps unless `--source-maps` is given (inline maps; they expose your source). It needs no AutoByteus installation.
+- `autobyteus-app release [--project-root <path>]` writes the application package file to share, `dist/<app-id>-<version>.tar.gz` (version from `package.json`, which must be `x.y.z`): it type-checks, packs without source maps, archives the package in the layout AutoByteus installs (one `applications/<app-id>/` folder, files and folders only, at most 100 MiB), and prints the file's sha256 and a listing entry with `<publisher>` and `packageUrl` to fill in. A refused release (a version that is not `x.y.z`, a type error, a failed check) leaves no file. It publishes nothing.
 - `autobyteus-app validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]` checks a generated package root before distribution: the devkit's checks, then (standalone enabled, or `--target standalone`) the engine's standalone check in your AutoByteus installation. `--target package` runs only the devkit's checks.
-- `autobyteus-app dev [--host standalone|studio] [--autobyteus <path>] [options]` watches and repacks through the real package owner. Standalone is the default; Studio uses its public local-package import/reload API.
+- `autobyteus-app dev [--host standalone|studio] [--autobyteus <path>] [options]` watches and repacks through the real package owner, with inline source maps. Standalone is the default; Studio uses its public local-package import/reload API. Beside it runs the project's `tsc -b --watch` (with a `tsconfig.json`): its output is prefixed `[typecheck]`, and a type error never stops or delays a reload. An `application.json` change refreshes the application declarations. A backend handler's error stack (at the `.ts` lines) is printed in the standalone `dev` and `start` terminal and written to the application's `worker.stderr.log`; in Studio it is in the worker log only. That needs an AutoByteus that reports stacks (the release after devkit 0.2.0); an older one gives the message only.
 - `autobyteus-app start [--project-root <path>] [--package-root <path>] [--data-dir <path>] [--host <bind-host>] [--port <n>] [--public-base-url <origin>] [--autobyteus <path>]` validates and runs an existing build without packing it.
 
 - `autobyteus-app config <list | set <key> <value> | set-secret <key> | clear <key>> [--project-root <path>] [--package-root <path>] [--data-dir <path>] [--dev] [--autobyteus <path>]` lists and changes a standalone application's configuration (see below).

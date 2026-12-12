@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.type-tests.json",
+  "files": ["tests/declared-fixture.d.ts", "tests/declared-definition.type-test.ts"]
+}

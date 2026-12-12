@@ -41,7 +41,9 @@ const assertBackendEntrySelfContained = async (entryPath: string): Promise<void>
 
 export const buildBackendBundle = async (input: {
   paths: ResolvedApplicationProjectPaths;
-}): Promise<{ entryModuleRelativePath: string }> => {
+  /** Inline source maps (`dev`, `pack --source-maps`): stacks point at the `.ts` lines. */
+  sourceMaps: boolean;
+}): Promise<void> => {
   if (!await pathExists(input.paths.sourceBackendEntryPoint)) {
     throw new Error(`Backend entry point does not exist: ${input.paths.sourceBackendEntryPoint}`);
   }
@@ -57,12 +59,11 @@ export const buildBackendBundle = async (input: {
     platform: 'node',
     format: 'esm',
     target: 'node22',
-    sourcemap: false,
+    sourcemap: input.sourceMaps ? 'inline' : false,
     absWorkingDir: input.paths.projectRoot,
     logLevel: 'silent',
     legalComments: 'none',
     external: ['node:*'],
   });
   await assertBackendEntrySelfContained(entryPath);
-  return { entryModuleRelativePath: 'backend/dist/entry.mjs' };
 };

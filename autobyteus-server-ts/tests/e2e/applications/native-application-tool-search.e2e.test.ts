@@ -138,7 +138,7 @@ const writeFixtureApplication = async (packageRoot: string): Promise<void> => {
   for (const dir of ["ui", "backend", "agents/finder", "agents/desk"]) await fsp.mkdir(path.join(app, dir), { recursive: true });
   await fsp.writeFile(path.join(app, "ui/index.html"), "<!doctype html><title>NAT</title>");
   await fsp.writeFile(path.join(app, "application.json"), JSON.stringify({ manifestVersion: "5", id: "nat", name: "NAT",
-    ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "6" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [],
+    ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "7" }, backend: { bundleManifest: "backend/bundle.json" }, executionResourceSlots: [],
     agentTools: [
       { name: "lookup_record", description: "Look up one record of the NAT application by its id.", inputSchema: RECORD_SCHEMA },
       { name: "lookup_ticket", description: "Look up one support ticket of the NAT application by its number.", inputSchema: TICKET_SCHEMA },
@@ -151,7 +151,7 @@ const writeFixtureApplication = async (packageRoot: string): Promise<void> => {
   }
   await fsp.writeFile(path.join(app, "backend/bundle.json"), JSON.stringify({ contractVersion: "1", entryModule: "backend/entry.mjs", moduleFormat: "esm",
     distribution: "self-contained", targetRuntime: { engine: "node", semver: ">=22 <27" },
-    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "6" },
+    sdkCompatibility: { backendDefinitionContractVersion: "7", frontendSdkContractVersion: "7" },
     supportedExposures: { queries: true, commands: true, routes: false, graphql: false, notifications: false, eventHandlers: false, webSockets: false } }));
   await fsp.writeFile(path.join(app, "backend/entry.mjs"), `const subscriptions = [];
 const answer = (text) => ({ content: [{ type: 'text', text }] });

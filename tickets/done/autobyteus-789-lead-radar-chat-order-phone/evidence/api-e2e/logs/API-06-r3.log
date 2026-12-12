@@ -1,0 +1,46 @@
+API-06-r3 | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | scripts/lead-radar-suites.sh tests/e2e/lead-radar.e2e.test.ts --reporter=verbose, IR-004 tarball
+Case API-06 IR-004 205b517820 LR 6d7e094 macOS arm64 node v22.23.1 Sat Dec 12 19:47:14 CET 2026
+
+ RUN  v3.2.7 /private/tmp/api789/lr-fresh
+
+(node:27086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 134ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 104ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings 1414ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer 35851ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it 2958ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 406ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 3654ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing 3281ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs 862ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest 7863ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned 166977ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing 1648ms
+stdout | tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done
+API-32: 260 page reads, 0 refused by the node itself with "database is locked" (FU-005)
+
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done 4717ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-01: the search box takes a sentence: it goes to the agent as the user's request, is kept with the search, and a web address in it is the product's site 573ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-02: each posts result reaches the agent with the date its source reports; the lead keeps the date the agent gives, or none 1329ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-03: a finished search's run ends idle; its conversation reads back; a question in the chat reopens the same run with its memory, is answered, and changes nothing else 951ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-04: "find 2 more" adds new posts after the others (a duplicate is refused), re-ranks, drafts the new ones, and keeps the user's edits and decisions; a Tavily refusal in the chat changes nothing 1264ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-05: a draft rewritten at the user's request replaces its text and waits for a decision again; others stay; the rewrite keeps the disclosure rule 822ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-06: asking for another order re-ranks every lead exactly once (a missing or unknown lead is refused); the list follows the agent's order 821ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-07: a message sent while the first search works is taken by the same run, the search still ends done, and the agent answers it 582ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-08: Stop during chat work ends that work at once and keeps every result; a late tool call changes nothing; the next message reopens and works 3944ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-09: after AutoByteus restarts, the conversation reads back and a new message continues it with its context 6507ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 102ms
+ ✓ tests/e2e/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 72ms
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  19:47:15
+   Duration  251.83s (transform 93ms, setup 0ms, collect 118ms, tests 251.56s, environment 0ms, prepare 41ms)
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+rc=0 Sat Dec 12 19:51:27 CET 2026

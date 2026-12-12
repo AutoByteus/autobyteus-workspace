@@ -1,6 +1,6 @@
 import type { AgentRunMessageSenderContext } from "../../agent-communication/domain/agent-run-message-sender.js";
 import type { RuntimeAgentToolExposure } from "../../agent-execution/shared/runtime-agent-tool-exposure.js";
-import type { ApplicationExecutionContext } from "../../application-orchestration/domain/models.js";
+import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type {
   PublishedArtifactPublisher,

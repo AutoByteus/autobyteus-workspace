@@ -1,0 +1,52 @@
+API-10n 2026-12-12 macOS arm64 Node 22 AB 927801d105 LR f8313b9, 1.2.0 API-16. Native completions via api-10n-real-model.mjs. Model behavior judged, not inferred from exit code.
+
+API-10n-incomplete.log
+Stored published dates before chat: ['2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07', None] lr0003: 2025-11-07
+2026-12-12T17:39:23.152Z failed stage=writing_drafts kind=incomplete leads=5 companies=0 drafts=0 tavilyCalls=12
+2026-12-12T17:39:23.280Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:39:26.409Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+
+API-10n-repeat.log
+Stored published dates before chat: ['2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07', None] lr0003: 2025-11-07
+first input: {"clock":"2026-12-12T17:40:11.453Z","dates":[],"ageRule":true,"dateHints":[]}
+2026-12-12T17:40:23.528Z done stage=writing_drafts kind=- leads=5 companies=0 drafts=5 tavilyCalls=12
+2026-12-12T17:40:23.628Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:40:26.748Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+
+API-10n-with-today.log
+Stored published dates before chat: ['2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07', None] lr0003: 2025-11-07
+first input: {"clock":"2026-12-12T17:40:59.164Z","dates":["2026-12-12"],"ageRule":true,"dateHints":["alls to double booking. Today is 2026-12-12.\\nSettings for this search:\\n- Sites to "]}
+2026-12-12T17:41:11.206Z done stage=writing_drafts kind=- leads=5 companies=0 drafts=5 tavilyCalls=12
+2026-12-12T17:41:11.302Z CHAT > Put the newest posts first. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:41:14.418Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+
+API-10n-question.log
+Stored published dates before chat: ['2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07', None] lr0003: 2025-11-07
+first input: {"clock":"2026-12-12T17:41:44.842Z","dates":[],"ageRule":true,"dateHints":[]}
+model output 7 {"chars":0,"functions":["call_tool"],"finish":["tool_calls"]}
+model output 8 {"chars":0,"functions":[],"finish":["stop"]}
+model output 9 {"chars":422,"functions":[],"finish":["stop"]}
+model output 10 {"chars":0,"functions":[],"finish":["stop"]}
+model output 11 {"chars":0,"functions":[],"finish":["stop"]}
+2026-12-12T17:41:56.889Z done stage=writing_drafts kind=- leads=5 companies=0 drafts=4 tavilyCalls=12
+2026-12-12T17:41:56.999Z CHAT > Why did you pick the first lead? -> 200 {"result":{"accepted":true}}
+  reply It was the strongest match because it directly describes the exact pain you gave me: a small agency losing calls because of double booking.
+2026-12-12T17:42:00.098Z CHAT > Put the best fit first, please. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:42:03.215Z CHAT > Rewrite the top draft shorter. -> 200 {"result":{"accepted":true}}
+
+API-10n-reverse.log
+Stored published dates before chat: ['2026-11-30', '2026-11-02', '2026-04-26', '2025-11-07', None] lr0003: 2025-11-07
+first input: {"clock":"2026-12-12T17:42:39.367Z","dates":[],"ageRule":true,"dateHints":[]}
+model output 7 {"chars":0,"functions":[],"finish":["stop"]}
+model output 8 {"chars":0,"functions":[],"finish":["stop"]}
+model output 9 {"chars":0,"functions":[],"finish":["stop"]}
+2026-12-12T17:42:51.409Z done stage=writing_drafts kind=- leads=5 companies=0 drafts=4 tavilyCalls=12
+2026-12-12T17:42:51.512Z CHAT > Reorder my list with the oldest dated post first and undated posts last. -> 200 {"result":{"accepted":true}}
+2026-12-12T17:42:54.611Z CHAT > Rewrite the first reply draft shorter, at most two sentences. -> 200 {"result":{"accepted":true}}
+diagnostic replay, same prompt except two turn limits true
+replay unaltered {"chars":0,"functions":[],"finish":["stop"]}
+replay turn-scoped {"chars":0,"functions":["search_tools"],"finish":["tool_calls"]}
+diagnostic replay, same prompt except two turn limits true
+replay unaltered {"chars":0,"functions":[],"finish":["stop"]}
+replay turn-scoped {"chars":0,"functions":["call_tool"],"finish":["tool_calls"]}
+Initial order same after both requests: True top draft identical after both: True

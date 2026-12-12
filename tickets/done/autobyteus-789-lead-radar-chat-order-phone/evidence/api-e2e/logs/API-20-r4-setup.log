@@ -1,0 +1,12 @@
+API-20 clean committed trees, no tracked differences | IR-005 4718ef655c | AB ba4cc73c1b + Lead Radar 01b4d07 | macOS arm64 node v22.23.1 Sat Dec 12 21:13:08 CET 2026
+git merge-base --all origin/personal HEAD
+ef4ec629c42ba068b3e7dae62091df1f75a12947
+pnpm check:module-cycles --ticket
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/README.md, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/application.json, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/package.json, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/pnpm-workspace.yaml, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/src/backend/index.ts, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/src/frontend/app.ts, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/src/frontend/icon.svg, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/src/frontend/index.html, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/src/frontend/styles.css, autobyteus-application-devkit/.tmp-tests/1797105822905-67529-create/sample-app/tsconfig.backend.json, and 336 more; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+rc=2

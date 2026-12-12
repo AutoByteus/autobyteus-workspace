@@ -1,0 +1,94 @@
+API-19-starters | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | bash scripts/api-19-starters.sh (pin built server)
+Sat Dec 12 19:27:53 CET 2026 205b517820 macOS arm64 v22.23.1 npm 10.9.8
+
+up to date in 577ms
+Created AutoByteus application project at /private/tmp/api789/starters/current
+Application id: ts-journey
+Next: install its packages (npm install or pnpm install), then run it with npm run dev or pnpm dev.
+== current
+starter ^0.3.0 frontend contract 7
+
+added 58 packages in 5s
+@autobyteus-custom/ts-journey@0.1.0 /private/tmp/api789/starters/current
+├─┬ @autobyteus/application-backend-sdk@0.3.0
+│ └── @autobyteus/application-sdk-contracts@0.3.0 overridden
+├─┬ @autobyteus/application-devkit@0.3.0
+│ └── @autobyteus/application-sdk-contracts@0.3.0 deduped
+└─┬ @autobyteus/application-frontend-sdk@0.3.0
+  └── @autobyteus/application-sdk-contracts@0.3.0 deduped
+
+
+> @autobyteus-custom/ts-journey@0.1.0 typecheck
+> autobyteus-app typecheck
+
+Type check passed.
+
+> @autobyteus-custom/ts-journey@0.1.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v4.0.18 /private/tmp/api789/starters/current
+
+ ✓ src/backend/index.test.ts (2 tests) 2ms
+ ✓ src/backend/leads.test.ts (1 test) 2ms
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  19:28:01
+   Duration  149ms (transform 83ms, setup 0ms, import 111ms, tests 4ms, environment 0ms)
+
+
+> @autobyteus-custom/ts-journey@0.1.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/api789/starters/current/dist/importable-package
+Generated application root at /private/tmp/api789/starters/current/dist/importable-package/applications/ts-journey
+
+> @autobyteus-custom/ts-journey@0.1.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /private/tmp/api789/starters/current/dist/importable-package
+
+> @autobyteus-custom/ts-journey@0.1.0 validate
+> autobyteus-app validate --package-root dist/importable-package --autobyteus /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:61303) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /private/tmp/api789/starters/current/dist/importable-package
+Generated package failed validation: ui.frontendSdkContractVersion must be "7"; received "6".
+== previous
+starter ^0.2.0 frontend contract 7
+
+added 18 packages in 3s
+@autobyteus-custom/legacy-app@0.1.0 /private/tmp/api789/starters/previous
+├─┬ @autobyteus/application-backend-sdk@0.3.0
+│ └── @autobyteus/application-sdk-contracts@0.3.0 overridden
+├─┬ @autobyteus/application-devkit@0.3.0
+│ └── @autobyteus/application-sdk-contracts@0.3.0 deduped
+└─┬ @autobyteus/application-frontend-sdk@0.3.0
+  └── @autobyteus/application-sdk-contracts@0.3.0 deduped
+
+
+> @autobyteus-custom/legacy-app@0.1.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/api789/starters/previous/dist/importable-package
+Generated application root at /private/tmp/api789/starters/previous/dist/importable-package/applications/legacy-app
+
+> @autobyteus-custom/legacy-app@0.1.0 validate
+> autobyteus-app validate --package-root dist/importable-package --target package
+
+Package is valid: /private/tmp/api789/starters/previous/dist/importable-package
+
+> @autobyteus-custom/legacy-app@0.1.0 validate
+> autobyteus-app validate --package-root dist/importable-package --autobyteus /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+
+Using the AutoByteus server at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-789-api-e2e/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:63384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /private/tmp/api789/starters/previous/dist/importable-package
+Generated package failed validation: ui.frontendSdkContractVersion must be "7"; received "6".
+exit 0 Sat Dec 12 19:28:13 CET 2026

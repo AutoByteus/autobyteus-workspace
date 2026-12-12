@@ -31,6 +31,7 @@ const buildHarness = () => {
     computers: {} as never,
     controller,
     stopMarks: { isStopped: (applicationId: string) => stopped.has(applicationId) },
+    workerStderrEcho: null,
   });
   const handle = {
     client: { request: vi.fn(async () => toolResult), close: vi.fn(async () => undefined) },

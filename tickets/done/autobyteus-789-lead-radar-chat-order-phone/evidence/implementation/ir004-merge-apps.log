@@ -1,0 +1,19 @@
+# IMP-27 Step 0 item 3: the three apps' typecheck and test (contract 7 in each application.json and the starter template), merge in progress, load: { 27.11 46.39 53.89 }
+## brief-studio
+
+Type check passed.
+typecheck exit 0
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+## socratic-math-teacher
+
+Type check passed.
+typecheck exit 0
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m27 passed[39m[22m[90m (27)[39m
+## computer-desk
+
+Type check passed.
+typecheck exit 0
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m

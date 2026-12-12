@@ -1,0 +1,114 @@
+# IMP-14 — IR-002 (CR-002): devkit test files of the package's test script (116), including the extended AC-003
+# Command: node --test --test-concurrency=2 <the nine files of autobyteus-application-devkit's test script>, after pnpm --filter "@autobyteus/application-devkit..." run build
+# Commit: 1fe7795f0f (tree equal at run time); macOS (Darwin 25.5.0), Node 22.23.1, pnpm 10.28.2; AUTOBYTEUS_* removed; 2026-12-12
+ok 1 - openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr
+ok 2 - an engine without configureStandaloneApplication: canConfigure is false, and the runner refuses at run too
+ok 3 - the export's error passes through unchanged, and an installation below the minimum is refused first
+ok 4 - config list: stdout holds only the command's lines; the engine's own output and the announcement go to stderr
+ok 5 - config set types the value by the kind the package declares; an unknown kind is sent as text
+ok 6 - config set-secret: the secret reaches the engine only over its private channel and appears in no output
+ok 7 - config set-secret with an engine that cannot configure: refused with the update line before any prompt
+ok 8 - config list from a newer engine: unknown words are shown as given, extra properties ignored, the command succeeds
+ok 9 - known secret states map to Set, Not set and Vault unavailable
+ok 10 - known value sources map to "= value", "= value (default)" and "(none)"
+ok 11 - an unknown secret state is shown as given, never as another state
+ok 12 - an unknown value source is shown with its word, or (none) without a value
+ok 13 - an unknown kind is shown as given
+ok 14 - extra properties are ignored and missing optional properties are (none)
+ok 15 - a field's readiness issues and its own issue are printed once each
+ok 16 - the changed field's line, or its key when the result does not have it
+ok 17 - values are typed by the declared kind; text that is not of the kind's form, and an unknown kind, stay text
+ok 18 - create materializes the canonical source/dist project layout
+ok 19 - create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+ok 20 - create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+ok 21 - pack emits a valid importable package under dist/importable-package
+ok 22 - pack validates the real Brief Studio Team package through every current definition root
+ok 23 - pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+ok 24 - atomic development pack keeps generated package metadata canonical after staging rename
+ok 25 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+ok 26 - validator accepts declared configuration fields of every kind
+ok 27 - validator reports actionable diagnostics for missing generated files
+ok 28 - validator rejects an explicit v6 backend-definition compatibility fixture
+ok 29 - pack rejects unsafe application ids before package writes
+ok 30 - pack validates generated application roots as direct applications children
+ok 31 - pack rejects agents and agent-teams source/output overlap before output cleanup
+ok 32 - validator reports unsafe local application ids in generated packages
+ok 33 - controlled development browser retains and explicitly reloads the active page
+ok 34 - project watcher replaces resolved input subscriptions after config changes
+ok 35 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 36 - AC-007: the devkit config loads from autobyteus-app.config.ts (runtime imports included) or .mjs, and both is refused
+ok 37 - AC-004: pack builds without source maps by default; --source-maps and the dev pack inline them
+ok 38 - AC-008: the 0.2.0 starter source, unchanged, builds and validates with this devkit (no tsconfig, .mjs config)
+ok 39 - release writes dist/<id>-<version>.tar.gz in the package-file layout and prints its sha256 and listing entry
+ok 40 - release refuses a version that is not x.y.z before any work, and leaves no file
+ok 41 - release refuses a type error with the compiler output, and leaves no file
+ok 42 - release leaves out an icon the listing would refuse and says an icon must be added
+ok 43 - the package-file writer refuses a link, and leaves neither the file nor its partial
+ok 44 - a fresh starter passes typecheck, and pack type-checks it and writes the package
+ok 45 - typecheck and pack fail on type errors in page, backend and shared code, naming each file and line, and pack writes nothing
+ok 46 - without a tsconfig.json, typecheck refuses and pack builds as before (UC-007)
+ok 47 - without TypeScript installed, typecheck and pack say so and stop
+ok 48 - create writes the application declarations; typecheck follows application.json and rewrites only a changed file
+ok 49 - pack needs no AutoByteus installation, with standalone enabled
+ok 50 - validate --target package passes without an installation
+ok 51 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 52 - validate runs the engine check in the given installation and names it
+ok 53 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 54 - validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 55 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 56 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 57 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 58 - dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 59 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 60 - closing the terminal that runs dev or start closes the host once and leaves no process
+ok 61 - start exits 1 when the engine stops by itself
+ok 62 - AC-003: dev type-checks beside the reload: a saved type error is printed and the app still reloads, the fix clears it, and an application.json edit refreshes the declarations, as any watched save does (CR-002)
+ok 63 - minimum check orders beta releases and names both versions on refusal
+ok 64 - the recorded minimum is a valid AutoByteus release version
+ok 65 - validate runs the engine check in a separate process and reports the installation version
+ok 66 - validate rejects with the engine message when the engine refuses the package
+ok 67 - a server folder runs under the developer Node with no version line and no minimum check
+ok 68 - an installation older than the minimum is refused before the engine is imported
+ok 69 - host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+ok 70 - an engine that exits before it is ready is a failure that names the exit code
+ok 71 - an executable that cannot start is a failure, not a hang
+ok 72 - an engine that crashes after ready is reported through exited; stop then does nothing
+ok 73 - stop does not report the engine as crashed
+ok 74 - an engine that never finishes closing is force-killed after the stop timeout
+ok 75 - the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+ok 76 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+ok 77 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+ok 78 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+ok 79 - a write error on the runner's stdout during close does not end the close
+ok 80 - SIGTERM to the devkit stops the host once through IPC
+ok 81 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+ok 82 - an engine crash ends the stand-in start command with an error
+ok 83 - an explicit .app path is an installation run in Node mode
+ok 84 - an extracted Linux AppImage folder is an installation
+ok 85 - a Windows install folder is an installation
+ok 86 - an executable path finds its resources folder, on macOS and elsewhere
+ok 87 - a built server folder is run by the developer Node and has no version source
+ok 88 - a server folder without a build says to build it
+ok 89 - a packed AppImage is refused with the extraction command
+ok 90 - a folder that is no installation and a missing path are refused with a fix
+ok 91 - an installation without an engine is refused
+ok 92 - the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+ok 93 - a wrong explicit location is refused and never falls through to the environment
+ok 94 - standard install locations per operating system
+ok 95 - the first standard location that exists is used, in order
+ok 96 - --autobyteus and AUTOBYTEUS_INSTALLATION come before an existing standard location
+ok 97 - no standard location finds nothing, even with AutoByteus installed on this machine
+ok 98 - without given locations the standard install location is found on Windows, and a missing one says how to install
+ok 99 - Enter ends the line; printable text, pasted text and non-ASCII are kept as typed
+ok 100 - Backspace removes the last character; Ctrl-U clears the line
+ok 101 - arrow keys, Delete, Home, function keys and bracketed-paste markers are ignored as whole sequences
+ok 102 - a CSI or SS3 sequence split across writes is still ignored as a whole
+ok 103 - a bare Escape before the first character has no effect
+ok 104 - a bare Escape between characters has no effect on the text after it
+ok 105 - a bare Escape before a capital O or a [ does not start a sequence
+ok 106 - a bare Escape before Enter: the line still ends at that Enter
+ok 107 - ESC and one character in the same write (an Alt key) is still dropped as one key
+ok 108 - Ctrl-C cancels; Ctrl-D cancels on an empty line and is ignored otherwise; other control characters are ignored
+# tests 116
+# pass 116
+# fail 0

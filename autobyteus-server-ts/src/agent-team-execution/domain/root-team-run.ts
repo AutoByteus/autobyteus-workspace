@@ -429,22 +429,22 @@ export class RootTeamRun {
   }
 
   /**
-   * DS-7 (every delegated Team, DS-004's peer-started one too): ends quietly, in the gate, when its own all-or-nothing
-   * quiescent preparation succeeds, as base's delegated task Team (`tryShutDownRootTaskTeamIfQuiet`): a member starting or
-   * running is not quiet; a member whose start failed (`error`) is, as for an agent run (CR-461-061, F-43, DTL-005). It
-   * never interrupts a member, and it ends as a Stop ends (the package is kept). Its answer drives the idle schedule
-   * (autobyteus-725 C1): `not_applicable` when the Team is already stopping or closed, `not_quiet` when a member is not,
-   * `shut_down` when the stop was accepted, `failed` when it was not.
+   * DS-7 (every delegated Team, DS-004's too): ends quietly, never interrupting a member, as a Stop ends (package kept).
+   * Drives the idle schedule (autobyteus-725 C1): `not_applicable` (stopping or closed), `not_quiet`, `shut_down`, `failed`.
    */
   async shutDownIfQuiet(): Promise<IdleShutdownFireOutcome> {
     if (this.termination || !this.isAdmitting()) return "not_applicable";
-    const quiet = await this.materializationGate.run(async () => {
-      const prepared = await this.options.rootRun.tryPrepareTerminationIfQuiescent();
-      if (prepared) this.lifecycle = "terminating";
-      return prepared;
-    });
-    if (!quiet) return "not_quiet";
-    return (await this.terminate(quiet)).accepted ? "shut_down" : "failed";
+    const prepared = await this.tryPrepareShutdownIfQuiet();
+    return !prepared ? "not_quiet" : (await prepared.finish()).accepted ? "shut_down" : "failed";
+  }
+  /** Its first half in the gate (autobyteus-789 app idle shutdown too): the root's all-or-nothing quiescent preparation
+   * (a member starting or running is not quiet; one whose start failed is: CR-461-061, F-43, DTL-005), or null. */
+  async tryPrepareShutdownIfQuiet(): Promise<{ finish(): Promise<AgentOperationResult>; cancel(): void } | null> {
+    if (this.termination || !this.isAdmitting()) return null;
+    const quiet = await this.materializationGate.run(() => this.options.rootRun.tryPrepareTerminationIfQuiescent()
+      .then((prepared) => { if (prepared) this.lifecycle = "terminating"; return prepared; }));
+    return quiet && { finish: () => this.terminate(quiet), cancel: () => {
+      quiet.cancel(); if (!this.termination && this.lifecycle === "terminating") this.lifecycle = "active"; } };
   }
 
   terminate(quiet: PreparedLocalExecutionTermination | null = null): Promise<AgentOperationResult> {

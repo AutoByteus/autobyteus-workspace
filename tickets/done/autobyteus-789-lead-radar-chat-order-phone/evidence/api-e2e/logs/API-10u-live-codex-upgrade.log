@@ -1,0 +1,31 @@
+Case API-10u-live-codex-upgrade | 2026-12-12 | macOS arm64, Node 22 | AB 42c2c678ee IR-003; LR ca6e1a3 IR-003; round-2 tests per report | api-10u-live-codex-upgrade.sh
+(node:38507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-12T15:19:23.551Z base node up http://127.0.0.1:60531
+install 1.1.0 200
+set key 200
+2026-12-12T15:19:26.794Z 1.1.0 startSearch 200 searchId present
+2026-12-12T15:20:31.941Z 1.1.0 search {"status":"done","failureKind":null,"target":"cal.com","leads":[{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":9,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900001"},{"score":9,"postedAt":null,"url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":8,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"},{"score":3,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900002"},{"score":3,"postedAt":null,"url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a"}]}
+1.1.0 run TERMINATED
+Codex sessions after 1.1.0 [{"file":"sessions/2026/12/12/rollout-2026-12-12T16-19-26-01a26ad6-6aa0-7a30-a24d-78aaf5f49d3a.jsonl","threadId":"01a26ad6-6aa0-7a30-a24d-78aaf5f49d3a","lines":78,"anotherOrder":0,"oneOneZeroOpening":2}]
+2026-12-12T15:20:36.993Z this ticket's node up http://127.0.0.1:60749
+install 1.2.0 (replace) 200 {"replaced":true}
+the key after the upgrade set
+the 1.1.0 search on 1.2.0 {"status":"done","request":"cal.com","working":false,"conversation":"present","leads":[{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":9,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900001"},{"score":9,"postedAt":null,"url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":8,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"},{"score":3,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900002"},{"score":3,"postedAt":null,"url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a"}]}
+conversation read back {"entries":13,"firstKind":"USER_MESSAGE","firstText":"Find leads for this target: cal.com\nSettings for this search","tools":["read_web_page","search_tavily","submit_profile","search_tavily","search_tavily","search_tavily","search_tavily","search_tavily","submit_leads","search_tavily","search_tavily","submit_drafts"]}
+2026-12-12T15:20:38.397Z CHAT > Put the oldest posts first, undated ones last. -> 200 {"result":{"accepted":true}}
+  tool rank_leads SUCCEEDED {"leadUrls":["https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/","https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/","https://news.ycombinator.com/item?id=900001","https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls","https://x.com/someone/status/1700000000000000001
+2026-12-12T15:20:50.442Z after {"status":"done","failureKind":null,"leads":[{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":9,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900001"},{"score":9,"postedAt":null,"url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":8,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"},{"score":3,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900002"},{"score":3,"postedAt":null,"url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a"}]}
+2026-12-12T15:20:50.667Z CHAT > Without calling any tool: do your instructions have a section called "Another order"? Answer yes or no, and if yes quote its first sentence exactly. -> 200 {"result":{"accepted":true}}
+  reply Yes. “Another order ("newest first", "best fit first"): call `rank_leads` with every lead's url exactly once, in the order asked.”
+2026-12-12T15:20:59.706Z after {"status":"done","failureKind":null,"leads":[{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/SaaS/comments/lr0001/anyone_found_a_scheduling_tool_that_does_not_double_book/"},{"score":10,"postedAt":null,"url":"https://www.reddit.com/r/startups/comments/lr0002/calendar_ping_pong_is_killing_my_sales_calls/"},{"score":9,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900001"},{"score":9,"postedAt":null,"url":"https://www.indiehackers.com/post/lr0003-how-do-you-handle-booking-for-coaching-calls"},{"score":8,"postedAt":null,"url":"https://x.com/someone/status/1700000000000000001"},{"score":3,"postedAt":null,"url":"https://news.ycombinator.com/item?id=900002"},{"score":3,"postedAt":null,"url":"https://medium.com/@someone/how-to-set-up-a-booking-page-5a5a5a"}]}
+the same run reopened: true status TERMINATED
+Codex sessions after the chat [{"file":"sessions/2026/12/12/rollout-2026-12-12T16-19-26-01a26ad6-6aa0-7a30-a24d-78aaf5f49d3a.jsonl","threadId":"01a26ad6-6aa0-7a30-a24d-78aaf5f49d3a","lines":115,"anotherOrder":6,"oneOneZeroOpening":2}]
+tavily calls 14
+the key found in node output: false
+cleaned
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

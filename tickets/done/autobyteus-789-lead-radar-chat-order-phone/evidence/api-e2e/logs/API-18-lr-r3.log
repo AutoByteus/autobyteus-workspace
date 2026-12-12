@@ -1,0 +1,7 @@
+API-18-lr-r3 | 2026-12-12 macOS arm64 Node 22 | IR-004 205b517820 | npm run typecheck in packed LR clone including test 01b4d07
+Case API-18 IR-004 205b517820 LR 6d7e094 macOS arm64 node v22.23.1 Sat Dec 12 20:10:33 CET 2026
+
+> @autobyteus/lead-radar@1.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+rc=0 Sat Dec 12 20:10:35 CET 2026
