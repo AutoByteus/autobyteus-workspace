@@ -1,5 +1,17 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) IR-008 branch checks · 2026-12-13
+
+**Build-only blocked.** [Detailed receipt](evidence/DEL-B-CI-r3.md) at
+`cee95ba020`. Desktop 49124166445, [WSL job 151112487998](evidence/DEL-B-CI-r3-wsl.md)
+lines 1585–1586, 1600–1601: six-program check passed, then Chromium
+reported “No usable sandbox!”; the sign-in check timed out. Ours:
+archive-check environment. Sent to API/E2E for reproduction and routing.
+No same-SHA retry. No WSL upload and **no matched pair**. A corrected
+build is needed; do not substitute the prior image. Server Docker
+49124169120 passed. Retained SDK verification. No tag, release,
+publication or integration into `personal`.
+
 ## Part B · DEC-023(a) corrected Desktop check · 2026-12-13
 
 **Build-only passed.** [Run 49116622140 and artifact receipt](evidence/DEL-B-CI-r2.md)
