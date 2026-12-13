@@ -181,6 +181,7 @@
     "RebuildProjectTaskIndex": "settings",
     "RegenerateMemoryHubSourceCredential": "memory",
     "RejectPairRequest": "peers",
+    "ReinstallListedApplication": "applications",
     "ReloadAgentPackage": "definitions",
     "ReloadAgentPackageDefinitions": "definitions",
     "ReloadApplicationPackage": "applications",

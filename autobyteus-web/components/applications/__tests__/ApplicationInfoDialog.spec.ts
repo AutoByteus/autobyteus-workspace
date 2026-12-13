@@ -10,7 +10,7 @@ vi.mock('~/composables/useLocalization', async () => {
 
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: null, publisher: 'AutoByteus', version: '1.2.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: 'pkg', installedVersion: '1.2.0', updateAvailable: false, busy: false, ...fields,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: 'pkg', installedVersion: '1.2.0', updateAvailable: false, busy: false, ...fields,
 })
 const render = (listingItem: ApplicationListingItem | null) => mount(ApplicationInfoDialog, {
   props: { application: { id: 'a', packageId: 'pkg', name: 'Todo' }, initials: 'TO', listingItem },

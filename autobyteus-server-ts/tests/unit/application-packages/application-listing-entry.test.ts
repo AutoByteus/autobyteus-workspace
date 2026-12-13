@@ -1,6 +1,6 @@
 import { createHash, createPublicKey } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, isRunnableHere, readApplicationListingEntry } from "../../../src/application-packages/listing/application-listing-entry.js";
+import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, isRunnableHere, readApplicationListingEntry, runnabilityHere } from "../../../src/application-packages/listing/application-listing-entry.js";
 import { readApplicationListingSource, APPLICATIONS_LISTING_URL, APPLICATIONS_LISTING_PUBLIC_KEY_PEM } from "../../../src/application-packages/listing/application-listing-source.js";
 import { EXTENSIONS_CATALOG_PUBLIC_KEY_PEM } from "../../../src/extensions/catalog/extension-catalog-source.js";
 import { TEST_ICON } from "../../helpers/application-listing-publisher.js";
@@ -17,11 +17,22 @@ describe("readApplicationListingEntry (design-spec C-1)", () => {
     const read = readApplicationListingEntry({ ...entry({ translations: { "zh-CN": { name: "线索雷达", description: "找线索。" }, fr: { name: 1 } } }), futureField: { price: "9 EUR" } });
     expect(read).toEqual({
       id: "autobyteus/lead-radar", name: "Lead Radar", description: "Finds leads.", publisher: "AutoByteus", version: "1.0.0", icon: TEST_ICON,
-      translations: { "zh-CN": { name: "线索雷达", description: "找线索。" } },
+      minimumAutoByteus: null, translations: { "zh-CN": { name: "线索雷达", description: "找线索。" } },
       requires: { manifestVersion: "5", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" },
       packageUrl: expect.stringContaining("lead-radar-1.0.0.tar.gz"), sha256: "d".repeat(64),
     });
     expect(readApplicationListingEntry(entry()).translations).toBeNull();
+  });
+
+  it("keeps a well-formed minimum as a hint only; old or malformed hints do not exclude an entry", () => {
+    for (const minimumAutoByteus of ["9.9.9", "1.5.16-beta.9"]) {
+      const read = readApplicationListingEntry(entry({ minimumAutoByteus }));
+      expect(read.minimumAutoByteus).toBe(minimumAutoByteus);
+      expect(isRunnableHere(read)).toBe(true);
+    }
+    for (const minimumAutoByteus of [undefined, null, 1, {}, "9.9", " 9.9.9", "9.9.9-", "9.9.9+1"]) {
+      expect(readApplicationListingEntry(entry({ minimumAutoByteus })).minimumAutoByteus).toBeNull();
+    }
   });
 
   it("refuses an entry whose own fields do not read, naming the field", () => {
@@ -50,6 +61,25 @@ describe("readApplicationListingEntry (design-spec C-1)", () => {
 
   it("names the application the package must hold: the listing ID's second part", () => {
     expect(applicationIdOf("autobyteus/lead-radar")).toBe("lead-radar");
+  });
+});
+
+describe("runnabilityHere (AC-020)", () => {
+  it.each([
+    [{ frontendSdkContractVersion: "7" }, "RUNNABLE"],
+    [{ manifestVersion: "4" }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+    [{ frontendSdkContractVersion: "6" }, "MADE_FOR_OLDER_AUTOBYTEUS"],
+    [{ frontendSdkContractVersion: "10" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ unknown: "1" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ manifestVersion: "4", frontendSdkContractVersion: "8" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ manifestVersion: "6", frontendSdkContractVersion: "6" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ manifestVersion: "4", unknown: "1" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ manifestVersion: "4", backendDefinitionContractVersion: "x" }, "NEEDS_NEWER_AUTOBYTEUS"],
+    [{ manifestVersion: "05" }, "NEEDS_NEWER_AUTOBYTEUS"],
+  ] as const)("classifies %o", (requires, expected) => {
+    const read = readApplicationListingEntry(entry({ requires }));
+    expect(runnabilityHere(read)).toBe(expected);
+    expect(isRunnableHere(read)).toBe(expected === "RUNNABLE");
   });
 });
 

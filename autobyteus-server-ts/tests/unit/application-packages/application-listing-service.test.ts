@@ -33,7 +33,7 @@ const build = () => {
   });
   return { service, commands };
 };
-const publish = async (...entries: { id: string; version: string; requires?: Record<string, string>; name?: string }[]) => {
+const publish = async (...entries: { id: string; version: string; minimumAutoByteus?: string; requires?: Record<string, string>; name?: string }[]) => {
   const { bytes } = await packTestApplication("todo");
   web.publishListing(entries.map((entry) => web.publishPackage(bytes, entry)));
 };
@@ -58,15 +58,38 @@ describe("view (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007)", () => {
     expect(view.items[2]).toMatchObject({ needsNewerAutoByteus: true, installedPackageId: null, updateAvailable: false });
     expect(view.items[3]).toEqual({
       listingId: "gone/app", name: "Gone App", description: null, publisher: null, version: null, icon: null, translations: null,
-      needsNewerAutoByteus: false, installedPackageId: "application-listing:gone/app", installedVersion: "0.9.0", updateAvailable: false, busy: false,
+      minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: "application-listing:gone/app", installedVersion: "0.9.0", updateAvailable: false, busy: false,
     });
   });
 
+  it("does not suggest a host upgrade or accept any install action for an older entry (AC-020)", async () => {
+    const id = "acme/todo";
+    await publish({ id, name: "Todo", version: "2.0.0", minimumAutoByteus: "1.5.16-beta.9", requires: { frontendSdkContractVersion: "6" } });
+    const { service, commands } = build();
+    const [item] = (await service.view(true)).items;
+    expect(item).toMatchObject({ madeForOlderAutoByteus: true, needsNewerAutoByteus: false, minimumAutoByteus: null });
+    const refusal = { code: "APPLICATION_PACKAGE_REFUSED", message: "Todo 2.0.0 was made for an older AutoByteus." };
+    await expect(service.install(id)).rejects.toMatchObject(refusal);
+    installed = [record(id, "1.0.0")];
+    expect((await service.view(false)).items[0].updateAvailable).toBe(false);
+    await expect(service.update(id)).rejects.toMatchObject(refusal);
+    installed = [record(id, "2.0.0")];
+    await expect(service.reinstall(id)).rejects.toMatchObject(refusal);
+    expect(commands.installListedPackage).not.toHaveBeenCalled();
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
+  });
+
+  it("hides minimum on a runnable entry", async () => {
+    await publish({ id: "acme/todo", version: "1.1.0", minimumAutoByteus: "1.5.16-beta.9" });
+    const [item] = (await build().service.view(true)).items;
+    expect(item).toMatchObject({ madeForOlderAutoByteus: false, needsNewerAutoByteus: false, minimumAutoByteus: null });
+  });
+
   it("offers no update to an entry that needs a newer AutoByteus, even with a higher version", async () => {
-    await publish({ id: "acme/todo", version: "2.0.0", requires: { manifestVersion: "6" } });
+    await publish({ id: "acme/todo", version: "2.0.0", minimumAutoByteus: "9.9.9", requires: { manifestVersion: "6" } });
     installed = [record("acme/todo", "1.0.0")];
     const [item] = (await build().service.view(true)).items;
-    expect(item).toMatchObject({ needsNewerAutoByteus: true, updateAvailable: false, installedVersion: "1.0.0" });
+    expect(item).toMatchObject({ minimumAutoByteus: "9.9.9", needsNewerAutoByteus: true, updateAvailable: false, installedVersion: "1.0.0" });
   });
 
   it("an unreachable listing shows only the installed applications with their versions", async () => {
@@ -180,5 +203,47 @@ describe("install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007
     commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_NOT_INSTALLED", "Todo is not installed.", "Todo"));
     await refused(service.update("acme/todo"), "APPLICATION_NOT_INSTALLED");
     expect(commands.updateListedPackage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Reinstall (AC-016)", () => {
+  const id = "acme/todo";
+  beforeEach(() => { installed = [record(id, "1.2.0", "Todo")]; });
+
+  it("replaces the same version in place and returns the view", async () => {
+    await publish({ id, version: "1.2.0" });
+    const { service, commands } = build();
+    const view = await service.reinstall(id);
+    expect(commands.updateListedPackage).toHaveBeenCalledWith(expect.objectContaining({ id, version: "1.2.0" }));
+    expect(commands.installListedPackage).not.toHaveBeenCalled();
+    expect(view.items[0]).toMatchObject({ installedVersion: "1.2.0", updateAvailable: false });
+  });
+
+  it.each([
+    ["1.10.0", "Use Update"],
+    ["1.1.0", "Todo 1.2.0 is no longer listed."],
+    [null, "Todo 1.2.0 is no longer listed."],
+  ] as const)("refuses a changed or missing version (%s)", async (version, reason) => {
+    if (version) await publish({ id, version });
+    else web.publishListing([]);
+    const { service, commands } = build();
+    await expect(service.reinstall(id)).rejects.toMatchObject({
+      code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringContaining(reason),
+    });
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
+  });
+
+  it("requires a fresh verified listing, a runnable entry and an installed record", async () => {
+    const { service, commands } = build();
+    await publish({ id, version: "1.2.0" });
+    await service.view(true);
+    web.publishListing([], generateKeyPairSync("ed25519").privateKey);
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_LISTING_NOT_VERIFIED" });
+    await publish({ id, version: "1.2.0", requires: { manifestVersion: "6" } });
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_NEEDS_NEWER_AUTOBYTEUS" });
+    installed = [];
+    await publish({ id, version: "1.2.0" });
+    await expect(service.reinstall(id)).rejects.toMatchObject({ code: "APPLICATION_NOT_INSTALLED" });
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
   });
 });

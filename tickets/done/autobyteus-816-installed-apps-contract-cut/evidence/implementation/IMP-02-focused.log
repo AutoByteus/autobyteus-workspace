@@ -1,0 +1,9 @@
+# IMP-02-focused | 96a5d9b6b3 (working tree before commit) | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-server-ts: pnpm exec vitest run --maxWorkers=4 tests/unit/application-bundles tests/unit/api/graphql/types/application-resolver-unavailable.test.ts tests/unit/api/graphql/types/application-packages-resolver.test.ts tests/unit/application-orchestration/application-availability-service.test.ts; from autobyteus-web: pnpm exec vitest run --maxWorkers=2 components/applications/__tests__/ApplicationUnavailableCard.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts
+Test Files  7 passed (7)
+      Tests  69 passed (69)
+   Duration  8.23s (transform 2.71s, setup 371ms, import 5.38s, tests 1.07s, environment 0ms)
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (7 tests) 14ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (20 tests) 71ms
+ Test Files  2 passed (2)
+      Tests  27 passed (27)
+   Duration  6.25s (transform 3.80s, setup 11.41s, collect 127ms, tests 85ms, environment 270ms, prepare 214ms)

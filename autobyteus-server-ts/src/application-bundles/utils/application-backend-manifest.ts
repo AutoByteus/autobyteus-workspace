@@ -7,11 +7,17 @@ import {
   type ApplicationBackendBundleManifest,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBackendBundle } from "../domain/models.js";
+import type { ApplicationRefusal } from "../domain/application-catalog-snapshot.js";
+import { contractVersionRefusal } from "./application-contract-refusal.js";
 
 export class ApplicationBackendManifestParseError extends Error {
-  constructor(message: string) {
+  /** Set only for a contract version that is not this node's (autobyteus-816); any other parse error is INVALID. */
+  readonly refusal: ApplicationRefusal | undefined;
+
+  constructor(message: string, refusal?: ApplicationRefusal) {
     super(message);
     this.name = "ApplicationBackendManifestParseError";
+    this.refusal = refusal;
   }
 }
 
@@ -148,6 +154,7 @@ export const parseApplicationBackendManifest = (
   if (contractVersion !== APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION) {
     throw new ApplicationBackendManifestParseError(
       `Unsupported backend bundle contractVersion '${contractVersion}'.`,
+      contractVersionRefusal(contractVersion, APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION),
     );
   }
 
@@ -189,6 +196,7 @@ export const parseApplicationBackendManifest = (
   if (backendDefinitionContractVersion !== APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION) {
     throw new ApplicationBackendManifestParseError(
       `Unsupported backendDefinitionContractVersion '${backendDefinitionContractVersion}'.`,
+      contractVersionRefusal(backendDefinitionContractVersion, APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION),
     );
   }
   const frontendSdkContractVersion = normalizeRequiredString(
@@ -198,6 +206,7 @@ export const parseApplicationBackendManifest = (
   if (frontendSdkContractVersion !== APPLICATION_FRONTEND_SDK_CONTRACT_VERSION) {
     throw new ApplicationBackendManifestParseError(
       `Unsupported frontendSdkContractVersion '${frontendSdkContractVersion}'.`,
+      contractVersionRefusal(frontendSdkContractVersion, APPLICATION_FRONTEND_SDK_CONTRACT_VERSION),
     );
   }
 

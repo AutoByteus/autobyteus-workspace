@@ -6,13 +6,17 @@ import type { ApplicationListingItem } from '~/types/applicationListing'
 const { listing, packages, catalog, access, windowNode } = vi.hoisted(() => ({
   listing: {
     notOwner: false, items: [] as ApplicationListingItem[], failures: {} as Record<string, string>,
-    open: vi.fn(), close: vi.fn(), read: vi.fn(), install: vi.fn(), update: vi.fn(), remove: vi.fn(),
+    open: vi.fn(), close: vi.fn(), read: vi.fn(), install: vi.fn(), update: vi.fn(), reinstall: vi.fn(), remove: vi.fn(),
   },
   packages: {
     notOwner: false, error: '', applicationPackages: [] as { packageId: string; displayName: string; sourceKind: string }[],
     fetchApplicationPackages: vi.fn(), reloadApplicationPackage: vi.fn(), removeApplicationPackage: vi.fn(),
   },
-  catalog: { applications: [] as { id: string; packageId: string; name: string }[], fetchApplications: vi.fn() },
+  catalog: {
+    applications: [] as { id: string; packageId: string; name: string }[],
+    unavailableApplications: [] as { id: string; packageId: string; name: string }[],
+    fetchApplications: vi.fn(),
+  },
   access: { state: null as string | null, initialize: vi.fn(), stateOf: vi.fn() },
   windowNode: { isEmbeddedWindow: false, entryId: 'node-1' },
 }))
@@ -26,7 +30,7 @@ vi.mock('~/localization/runtime/localizationRuntime', () => ({ localizationRunti
 
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: null, publisher: null, version: '1.0.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: null, installedVersion: null, updateAvailable: false, busy: false, ...fields,
 })
 const app = (name: string, packageId = 'pkg') => ({ id: `bundle-app__${packageId}__${name}`, packageId, name })
 
@@ -38,11 +42,20 @@ describe('applicationsPageStore', () => {
     Object.assign(listing, { notOwner: false, items: [], failures: {} })
     Object.assign(packages, { notOwner: false, error: '', applicationPackages: [] })
     catalog.applications = []
+    catalog.unavailableApplications = []
     access.state = null
     access.stateOf.mockImplementation(() => access.state)
     windowNode.isEmbeddedWindow = false
-    for (const fn of [listing.open, listing.read, listing.install, listing.update, listing.remove, packages.fetchApplicationPackages,
+    for (const fn of [listing.open, listing.read, listing.install, listing.update, listing.reinstall, listing.remove, packages.fetchApplicationPackages,
       packages.reloadApplicationPackage, packages.removeApplicationPackage, catalog.fetchApplications, access.initialize]) fn.mockResolvedValue(undefined)
+  })
+
+  it('reinstalls a listing through the listing lifecycle and reads the refreshed catalogs', async () => {
+    await useApplicationsPageStore().reinstall('acme/probe')
+    expect(listing.reinstall).toHaveBeenCalledWith('acme/probe')
+    expect(listing.remove).not.toHaveBeenCalled()
+    expect(catalog.fetchApplications).toHaveBeenCalledWith(true)
+    expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
   })
 
   describe('owner window', () => {
@@ -94,6 +107,23 @@ describe('applicationsPageStore', () => {
       expect(store.removing?.kind).toBe('folder')
       store.askRemove(app('Brief Studio', 'briefs') as never, { sourceKind: 'LOCAL_PATH', displayName: 'briefs' } as never, null)
       expect(store.removing).toMatchObject({ name: 'briefs', kind: 'folderMany', applications: ['Brief Review', 'Brief Studio'] })
+    })
+
+    it('removes an application the node refused like any other, naming every application of its install (autobyteus-816, AR-003)', async () => {
+      const store = useApplicationsPageStore()
+      const refused = { ...app('Lead Radar', 'lead'), refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', removable: true }
+      catalog.applications = [app('Brief Studio', 'briefs')]
+      catalog.unavailableApplications = [refused, app('Brief Review', 'briefs')]
+
+      const item = listed({ listingId: 'autobyteus/lead-radar', installedPackageId: 'lead' })
+      store.askRemove(refused, null, item)
+      expect(store.removing).toEqual({ name: 'Lead Radar', kind: 'listing', applications: ['Lead Radar'], packageId: 'lead', listingItem: item })
+      await store.confirmRemove()
+      expect(listing.remove).toHaveBeenCalledWith(item)
+
+      // A folder holding a runnable and a refused application: Remove… names both, as a folder of several.
+      store.askRemove(app('Brief Review', 'briefs'), { sourceKind: 'LOCAL_PATH', displayName: 'briefs' } as never, null)
+      expect(store.removing).toMatchObject({ name: 'briefs', kind: 'folderMany', applications: ['Brief Review', 'Brief Studio'], packageId: 'briefs' })
     })
 
     it('removes a list application through the list, a folder install through the installs', async () => {

@@ -1,0 +1,38 @@
+# IMP-05-unit | 96a5d9b6b3; rerun with d56545353b test count | 2026-12-13 | macOS arm64, Node 22 | pnpm test:unit -- --maxWorkers=4; then pnpm exec vitest run tests/architecture/application-framework-boundaries.test.ts (server, env -i temporary HOME)
+4:10  up 11 days, 10:34, 9 users, load averages: 34.86 30.79 31.05
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (44 tests) 389ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (3 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts (4 tests) 4ms
+ ✓ tests/unit/api/graphql/types/application-resolver-unavailable.test.ts (3 tests) 3ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 3ms
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+AssertionError: expected [ …(32) ] to have a length of 31 but got 32
+
+- Expected
++ Received
+
+- 31
++ 32
+
+ ❯ tests/architecture/application-framework-boundaries.test.ts:1727:29
+    1725|     // autobyteus-774: + ApplicationAvailableCard, ApplicationCardMenu…
+    1726|     // ApplicationRemoveDialog (moved from Settings), ApplicationFolde…
+    1727|     expect(result.vueFiles).toHaveLength(31);
+       |                             ^
+    1728|     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
+    1729|     // autobyteus-80: the application platform constructs none of the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1238 passed | 5 skipped (1244)
+      Tests  1 failed | 10674 passed | 9 skipped (10684)
+   Start at  04:10:37
+   Duration  863.90s (transform 23.49s, setup 41.54s, import 364.53s, tests 345.98s, environment 65ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# After count 31 -> 32
+ ✓ tests/architecture/application-framework-boundaries.test.ts (26 tests) 3865ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Duration  4.78s (transform 149ms, setup 111ms, import 340ms, tests 3.87s, environment 0ms)

@@ -13,11 +13,11 @@ import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
  */
 const archive = new File(['x'], 'todo-1.1.0.tar.gz', { type: 'application/gzip' })
 
-const render = () => {
+const render = (reinstallPackageId?: string) => {
   const packages = useApplicationPackagesStore()
   const page = useApplicationsPageStore()
   const markNewInstalls = vi.spyOn(page, 'markNewInstalls').mockResolvedValue()
-  const wrapper = mount(ApplicationInstallDialog, { attachTo: document.body })
+  const wrapper = mount(ApplicationInstallDialog, { props: { reinstallPackageId }, attachTo: document.body })
   return { packages, markNewInstalls, wrapper }
 }
 type Wrapper = ReturnType<typeof render>['wrapper']
@@ -52,6 +52,27 @@ describe('ApplicationInstallDialog', () => {
   })
 
   describe('from a file', () => {
+    it('focuses file choice for Reinstall, keeps both confirmations and reports a Replace failure', async () => {
+      const id = 'application-file:todo'
+      const { packages, wrapper } = render(id)
+      const page = useApplicationsPageStore()
+      await flushPromises()
+      expect(document.activeElement).toBe(byId(wrapper, 'application-file-choose').element)
+      vi.spyOn(packages, 'installFile')
+        .mockRejectedValueOnce(new ApplicationPackageFileError('APPLICATION_ALREADY_INSTALLED', 'already', 'Todo'))
+        .mockImplementationOnce(async () => {
+          expect(page.pending[id]).toBe('reinstall')
+          throw new Error('Replace failed.')
+        })
+      await choose(wrapper)
+      await press(wrapper, 'application-file-install')
+      expect(page.failures[id]).toBeUndefined()
+      await press(wrapper, 'application-file-replace-confirm')
+      expect(page.pending[id]).toBeUndefined()
+      expect(page.failures[id]).toBe('Replace failed.')
+      wrapper.unmount()
+    })
+
     it('warns first, installs only after the owner agrees, then closes and marks the card Installed', async () => {
       const { packages, markNewInstalls, wrapper } = render()
       const install = vi.spyOn(packages, 'installFile').mockResolvedValue({ packageId: 'application-file:todo', applicationName: 'Todo', replaced: false })

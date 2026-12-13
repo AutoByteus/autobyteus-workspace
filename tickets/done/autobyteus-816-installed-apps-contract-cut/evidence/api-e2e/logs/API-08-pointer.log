@@ -1,0 +1,43 @@
+# API-08 chat Sun Dec 13 10:07:51 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+10:07  up  2:56, 8 users, load averages: 33.48 34.56 34.52
+125.3 (Renderer)
+77.9 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+73.6 /Users/normy/.hermes/node/bin/node
+55.6 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+(node:11912) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Start 9 file
+beta.9 file install 200 Proofline
+Setup disabled until configured; key Set; model changed
+Browser window {
+  outerWidth: 1320,
+  outerHeight: 700,
+  innerWidth: 1320,
+  innerHeight: 700
+}
+Time to hover in child (ms, max 3000): 3089
+Target ask-open { x: 821.5, y: 666 } hovered false
+Child hit ask-open <button type="button" id="ask-open"><span class="bar-label">Ask ab
+Mouse trace [] [["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointerdown",821.5,666,"IFRAME"],["click",821,666,"IFRAME"]]
+No mouse event observed on drawer button; tested keyboard activation
+Time to hover in child (ms, max 3000): 3063
+Target ask-go { x: 1272.7109375, y: 639.8125 } hovered false
+Child hit ask-go <button id="ask-go" type="submit">Ask</button>
+Mouse trace [["click",0,0,"ask-open"]] [["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",822.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointermove",821.5,666,"IFRAME"],["pointerdown",821.5,666,"IFRAME"],["click",821,666,"IFRAME"],["pointermove",1272.7109375,639.8125,"IFRAME"],["pointermove",1273.7109375,639.8125,"IFRAME"]]
+No mouse event observed on Ask; tested keyboard submit
+Question sent with Ask, visible answer: [stand-in] S1 answers: This entirely imaginary record exists for a software display check…
+1
+
+✓
+
+[stand-in] UniProt TEST816 (Example entry): function
+
+“This entirely imaginary record exists for a software display check with nine”
+1
+UniProt
+Function
+Six sections, synthetic source, verified claims, chat answer; model request records [{"n":2,"at":"2026-12-13T09:08:04.100Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":2,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":["uniprot_lookup","opentargets_target","pubmed_search","trials_search"]},{"n":3,"at":"2026-12-13T09:08:04.104Z","path":"/v1/chat/completions","kind":"planner","model":"stand-in/other-model","toolsOffered":4,"messages":7,"reasoningEffort":null,"authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":null,"toolCalls":[]},{"n":4,"at":"2026-12-13T09:08:04.107Z","path":"/v1/chat/completions","kind":"writer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":7,"invented":1,"sources":1},"toolCalls":[]},{"n":5,"at":"2026-12-13T09:08:10.951Z","path":"/v1/chat/completions","kind":"answer","model":"stand-in/other-model","toolsOffered":0,"messages":2,"reasoningEffort":"low","authorizationPresent":true,"authorizationIsExpectedKey":true,"keyInOtherHeaderNames":[],"keyInUrl":false,"keyInBody":false,"status":200,"counts":{"claims":1,"invented":0,"sources":1,"fullTextPassages":0},"toolCalls":[]}]
+Vault: 1 encrypted entry. No plaintext in data root or server output.
+rc=0
+Sun Dec 13 10:08:20 CET 2026
+10:08  up  2:57, 8 users, load averages: 24.79 32.29 33.69

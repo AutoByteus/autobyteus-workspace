@@ -19,7 +19,7 @@ const listing = (files: Map<string, Buffer>): typeof fetch => async (url) => {
 const stagingDirs = async () => fs.readdir(path.join(dataDir, "application-packages", ".staging")).catch(() => [] as string[]);
 const entryFor = (bytes: Buffer, overrides: Partial<ApplicationListingEntry> = {}): ApplicationListingEntry => ({
   id: "acme/todo", name: "Todo", description: "x", publisher: "Acme", version: "1.0.0", icon: "data:image/png;base64,AA==",
-  translations: null, requires: {}, packageUrl: "https://acme.test/todo.tar.gz", sha256: sha256Of(bytes), ...overrides,
+  translations: null, minimumAutoByteus: null, requires: {}, packageUrl: "https://acme.test/todo.tar.gz", sha256: sha256Of(bytes), ...overrides,
 });
 
 beforeEach(async () => {

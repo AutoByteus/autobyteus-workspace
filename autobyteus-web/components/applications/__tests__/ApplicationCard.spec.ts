@@ -24,7 +24,7 @@ const pkg = (sourceKind: ApplicationPackageListItem['sourceKind'], fields: Parti
 })
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'brief-studio', name: 'Brief Studio', description: null, publisher: 'AutoByteus', version: '1.2.0', icon: null, translations: null,
-  needsNewerAutoByteus: false, installedPackageId: 'pkg', installedVersion: '1.2.0', updateAvailable: false, busy: false, ...fields,
+  minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: 'pkg', installedVersion: '1.2.0', updateAvailable: false, busy: false, ...fields,
 })
 const render = (props: Record<string, unknown> = {}) => mount(ApplicationCard, {
   props: { application, ...props },
@@ -62,6 +62,17 @@ describe('ApplicationCard', () => {
     expect(update.attributes('aria-label')).toBe('Update to 1.3.0')
     await update.trigger('click')
     expect(wrapper.emitted('update')).toEqual([['brief-studio']])
+  })
+
+  it('does not tell the owner to update the host for an older listing', () => {
+    const wrapper = render({ owner: true, listingItem: listed({ version: '2.0.0', madeForOlderAutoByteus: true }) })
+    expect(has(wrapper, 'application-card-update-needs-newer')).toBe(false)
+    expect(has(wrapper, 'application-card-update')).toBe(false)
+  })
+
+  it('keeps the working card menu dots visible on white', () => {
+    const menu = render({ owner: true, pkg: pkg('LOCAL_PATH') }).get('[data-testid="application-card-menu-button"]')
+    expect(menu.classes()).toEqual(expect.arrayContaining(['text-slate-500', 'hover:bg-slate-100']))
   })
 
   it('opens the ⋯ with Reload and Remove… for a folder, and emits them', async () => {

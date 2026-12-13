@@ -1,0 +1,13 @@
+# IMP-11-identity | d56545353b | 2026-12-13 | macOS arm64, Node 22 | from autobyteus-server-ts: env -i PATH=... HOME=<scratch> TMPDIR=... node <evidence>/IMP-11-identity.mjs
+owner {
+  detail: 'Damaged: /synthetic/folder',
+  packageId: 'application-local:%2Fsynthetic%2Ffolder',
+  rootInPackageId: true,
+  rootInApplicationId: true
+}
+phone {
+  detail: null,
+  packageId: 'application-local:%2Fsynthetic%2Ffolder',
+  rootInPackageId: true,
+  rootInApplicationId: true
+}

@@ -101,6 +101,31 @@ describe('applicationStore', () => {
     expect(store.loading).toBe(false)
   })
 
+  it('reads the installed applications the node refused with the same query, sorted by name (autobyteus-816)', async () => {
+    const refused = (applicationId: string, name: string) => ({
+      __typename: 'UnavailableApplication', applicationId, packageId: `pkg-${applicationId}`, name, installedVersion: null,
+      sourceKind: 'FILE', removable: true, listingId: null, fileName: `${applicationId}.tar.gz`, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null,
+    })
+    apolloClientMock.query.mockResolvedValue({
+      data: {
+        listApplications: [buildCatalogQueryRecord('a', 'Alpha')],
+        listUnavailableApplications: [refused('p', 'Proofline'), { ...refused('l', 'Lead Radar'), sourceKind: 'LISTING', installedVersion: '1.1.0', listingId: 'autobyteus/lead-radar', fileName: null }],
+      },
+    })
+
+    const store = useApplicationStore()
+    await store.fetchApplications(true)
+
+    expect(store.applications.map((entry) => entry.id)).toEqual(['a'])
+    expect(store.unavailableApplications).toEqual([
+      { id: 'l', packageId: 'pkg-l', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+      { id: 'p', packageId: 'pkg-p', name: 'Proofline', installedVersion: null, sourceKind: 'FILE', removable: true, listingId: null, fileName: 'p.tar.gz', refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+    ])
+
+    store.invalidateApplications()
+    expect(store.unavailableApplications).toEqual([])
+  })
+
   it('finds the application a package holds, and answers null while the catalog does not hold it (REQ-001: an installed card opens it)', () => {
     const store = useApplicationStore()
     store.applications = [

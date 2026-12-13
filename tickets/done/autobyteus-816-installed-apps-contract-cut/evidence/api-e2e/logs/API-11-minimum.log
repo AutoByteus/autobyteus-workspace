@@ -1,0 +1,23 @@
+# API-11 minimum Sun Dec 13 10:03:06 CET 2026 1946b92890 Darwin arm64 Node v22.23.1
+10:03  up  2:51, 8 users, load averages: 31.55 38.65 35.74
+115.9 /Users/normy/.hermes/node/bin/node
+79.6 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+62.8 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+44.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+(node:50379) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test signed listing 1.2.0 0.2.2
+Start ticket minimum
+Direction {"status":"VERIFIED","items":[{"listingId":"autobyteus/lead-radar","madeForOlderAutoByteus":false,"needsNewerAutoByteus":true,"minimumAutoByteus":"9.9.9"},{"listingId":"acme/minimum","madeForOlderAutoByteus":false,"needsNewerAutoByteus":true,"minimumAutoByteus":"9.9.9"},{"listingId":"acme/missing","madeForOlderAutoByteus":false,"needsNewerAutoByteus":true,"minimumAutoByteus":null},{"listingId":"acme/malformed","madeForOlderAutoByteus":false,"needsNewerAutoByteus":true,"minimumAutoByteus":null},{"listingId":"acme/older","madeForOlderAutoByteus":true,"needsNewerAutoByteus":false,"minimumAutoByteus":null},{"listingId":"autobyteus/proofline","madeForOlderAutoByteus":false,"needsNewerAutoByteus":false,"minimumAutoByteus":null}]}
+acme/minimum Needs AutoByteus 9.9.9+ no button
+acme/missing Needs a newer AutoByteus no button
+acme/malformed Needs a newer AutoByteus no button
+acme/older Made for an older AutoByteus no button
+Old install rejected Sample older 1.2.0 was made for an older AutoByteus.
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"Update AutoByteus 9.9.9+","message":["Needs AutoByteus 9.9.9+."],"detailPresent":true}
+Renderer embedded destination confirmed: /settings?section=updates panel text length: 505
+Refused {"name":"Lead Radar","subtitle":"1.1.0","action":"Update AutoByteus 9.9.9+","message":["Needs AutoByteus 9.9.9+."],"detailPresent":true}
+Renderer remote destination confirmed: /nodes panel text length: 1496
+rc=0
+Sun Dec 13 10:03:34 CET 2026
+10:03  up  2:52, 8 users, load averages: 30.00 37.50 35.42
