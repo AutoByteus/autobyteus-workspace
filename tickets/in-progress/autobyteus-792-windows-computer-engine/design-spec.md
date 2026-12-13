@@ -691,17 +691,17 @@ Nothing else becomes dead.
 
      | Code | Title (en / zh-CN) | Line (en / zh-CN) | Action |
      | --- | --- | --- | --- |
-     | `VIRTUALIZATION_OFF` | Virtualization is turned off on this PC / 此电脑已关闭虚拟化 | AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again. / AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再检查一次。 | Check again / 再检查一次 |
-     | `WINDOWS_TOO_OLD` | This version of Windows is too old / 此 Windows 版本太旧 | AutoByteus needs Windows 11. Update Windows, then check again. / AutoByteus 需要 Windows 11。请更新 Windows，然后再检查一次。 | Check again |
+     | `VIRTUALIZATION_OFF` | Virtualization is turned off on this PC / 此电脑已关闭虚拟化 | AutoByteus runs in a small virtual machine, which needs virtualization. Turn it on in your PC's firmware (BIOS) settings, often called Intel VT-x, AMD-V or SVM, then check again. / AutoByteus 运行在一个小型虚拟机中，需要虚拟化。请在电脑的固件（BIOS）设置中开启它（通常叫 Intel VT-x、AMD-V 或 SVM），然后再次检查。 | Check again / 再次检查 |
+     | `WINDOWS_TOO_OLD` | This version of Windows is too old / 此 Windows 版本太旧 | AutoByteus needs Windows 11. Update Windows, then check again. / AutoByteus 需要 Windows 11。请更新 Windows，然后再次检查。 | Check again |
      | `NOT_X64` | This PC isn't supported yet / 暂不支持此电脑 | AutoByteus for Windows needs a PC with an Intel or AMD processor. PCs with an Arm processor aren't supported yet. / Windows 版 AutoByteus 需要 Intel 或 AMD 处理器的电脑，暂不支持 Arm 处理器的电脑。 | none |
-   - **Error information** (DEC-021): a failing step's "Copy details" carries Windows' or WSL's own error text, so the user learns why. One mapping is cheap and kept: when WSL's answer carries its "virtualization not enabled" error (`HCS_E_HYPERV_NOT_INSTALLED`, `0x80370102`), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。".
+   - **Error information** (DEC-021): a failing step's "Copy details" carries Windows' or WSL's own error text, so the user learns why. One mapping is cheap and kept: when WSL's answer carries its "virtualization not enabled" error (`HCS_E_HYPERV_NOT_INSTALLED`, `0x80370102`), the failing step's line adds "Virtualization may be turned off in your PC's BIOS settings." / "电脑的 BIOS 设置中可能关闭了虚拟化。". WSL can answer with it at Set up (`wsl --import` starts WSL's VM) or at Start, so the line goes on whichever step's answer carries it. It is a fallback: the virtualization check before the steps normally stops the setup first. The two space numbers are two guards: the drive choice keeps 10 GB free on C: before setup; `C_BELOW_5_GB` stops setup when C: falls below 5 GB during it (C: filled from elsewhere).
    - **On a step's line (as "Windows didn't get your permission"):** the line in place of the step's progress, with Try again; failures with a technical cause add "Copy details" (the not-answering screen's link), never the raw text inline.
 
      | Code | Step | Line (en / zh-CN) | Actions |
      | --- | --- | --- | --- |
      | `WSL_PROMPT_REFUSED` | Turn on WSL | the accepted line, plus: "On a work PC, your IT department may need to turn on WSL." / "如果这是工作电脑，可能需要你的 IT 部门来开启 WSL。" | Try again |
-     | `DOWNLOAD_FAILED` | Download | The download didn't finish. Check your internet connection; Try again continues where it stopped. / 下载没有完成。请检查网络连接；点"重试"会从中断处继续。 | Try again · Copy details |
-     | `ARCHIVE_MISMATCH` | Download | The download was damaged. Try again downloads the damaged part again. / 下载的文件已损坏。点"重试"会重新下载损坏的部分。 | Try again · Copy details |
+     | `DOWNLOAD_FAILED` | Download | The download didn't finish. Check your internet connection; Try again continues where it stopped. / 下载没有完成。请检查网络连接；点“重试”会从中断处继续。 | Try again · Copy details |
+     | `ARCHIVE_MISMATCH` | Download | The download was damaged. Try again downloads the damaged part again. / 下载的文件已损坏。点“重试”会重新下载损坏的部分。 | Try again · Copy details |
      | `IMPORT_FAILED` | Set up | Setting up on {drive}: didn't finish. Nothing was left half set up. / 在 {drive}: 盘上的设置没有完成，没有留下未完成的内容。 | Try again · Copy details |
      | `C_BELOW_5_GB` | Set up | Stopped so that C: keeps at least 5 GB free for Windows. Free up space on C:, then try again. / 已停止，以便 C: 盘为 Windows 保留至少 5 GB 空间。请清理 C: 盘后重试。 | Try again |
      | `START_FAILED` | Start | Your AutoByteus didn't start. / 你的 AutoByteus 没有启动。 | Try again · Copy details |
